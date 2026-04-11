@@ -1,52 +1,89 @@
-# sunshine
+# Sunshine
 
+โปรเจกต์ Sunshine - ระบบ backend API เขียนด้วย Rust
 
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## โครงสร้างโปรเจกต์
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/dt.ungkuiheng/sunshine.git
-git branch -M main
-git push -uf origin main
+sunshine/
+├── backend/              # Rust backend API
+│   ├── src/
+│   │   ├── config/      # Configuration
+│   │   ├── db/          # Database layer
+│   │   ├── handlers/    # Request handlers
+│   │   ├── middleware/  # Middleware
+│   │   ├── models/      # Data models
+│   │   ├── routes/      # API routes
+│   │   ├── services/    # Business logic
+│   │   └── utils/       # Utilities
+│   ├── tests/           # Integration tests
+│   └── Cargo.toml       # Rust dependencies
+└── README.md
 ```
 
-## Integrate with your tools
+## เทคโนโลยีที่ใช้
 
-* [Set up project integrations](https://gitlab.com/dt.ungkuiheng/sunshine/-/settings/integrations)
+- **Rust**: Programming language
+- **Axum**: Web framework
+- **Tokio**: Async runtime
+- **SQLx**: Database (PostgreSQL/MySQL)
+- **Serde**: Serialization
+- **Tracing**: Logging
 
-## Collaborate with your team
+## การเริ่มต้น
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Prerequisites
 
-## Test and Deploy
+- Rust 1.75+
+- PostgreSQL or MySQL (optional)
 
-Use the built-in continuous integration in GitLab.
+### การติดตั้ง
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+1. Clone repository:
+```bash
+git clone https://gitlab.com/dt.ungkuiheng/sunshine.git
+cd sunshine
+```
 
-***
+2. เข้าไปที่ backend และ build:
+```bash
+cd backend
+cargo build
+```
 
-# Editing this README
+3. Run server:
+```bash
+cargo run
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Server จะรันที่: `http://127.0.0.1:3000`
+
+## การทดสอบ
+
+```bash
+cd backend
+cargo test
+```
+
+## เอกสารเพิ่มเติม
+
+- [Backend README](backend/README.md) - คำแนะนำเฉพาะสำหรับ backend
+- [Architecture](backend/ARCHITECTURE.md) - สถาปัตยกรรมของระบบ
+
+## การพัฒนา
+
+```bash
+# Install cargo-watch สำหรับ auto-reload
+cargo install cargo-watch
+
+# Run in development mode
+cd backend
+cargo watch -x run
+```
+
+## License
+
+[ระบุ license]
 
 ## Suggestions for a good README
 
