@@ -1,4 +1,4 @@
-FROM golang:1.23-alpine AS builder
+FROM golang:alpine AS builder
 
 WORKDIR /app
 
@@ -19,9 +19,8 @@ RUN apk --no-cache add ca-certificates
 
 WORKDIR /root/
 
-# Copy binary and .env
+# Copy binary
 COPY --from=builder /app/sunshine .
-COPY --from=builder /app/.env .
 
 EXPOSE 3000
 

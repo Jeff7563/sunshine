@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sunshine-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: sun
+      MYSQL_DATABASE: intranet
+      MYSQL_USER: sun
+      MYSQL_PASSWORD: sun
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "sun", "-psun"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: sunshine-phpmyadmin
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: sun
+      PMA_PASSWORD: sun
+      PMA_ARBITRARY: 1
+      UPLOAD_LIMIT: 300M
+    ports:
+      - "8080:80"
+    volumes:
+      - ./phpmyadmin-config/config.user.inc.php:/etc/phpmyadmin/config.user.inc.php
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16
+    container_name: sunshine-postgres
+    environment:
+      POSTGRES_USER: sun
+      POSTGRES_PASSWORD: sun
+      POSTGRES_DB: sunshine
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sun"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: sunshine-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: sun@sun.com
+      PGADMIN_DEFAULT_PASSWORD: sun
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+    ports:
+      - "8081:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sunshine-backend
+    environment:
+      DATABASE_URL: sun:sun@tcp(mysql:3306)/intranet
+      JWT_SECRET: your-secret-key-min-32-characters-long!!
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  postgres_data:

@@ -1,13 +1,11 @@
 package entities
 
-import (
-	"time"
-)
+import "time"
 
-// User represents a user entity in the system
+// User แทนข้อมูลผู้ใช้สำหรับระบบ authentication
 type User struct {
-	ID           int       `json:"id"`
-	Email        string    `json:"email"`
-	PasswordHash string    `json:"-"`
-	CreatedAt    time.Time `json:"created_at"`
+	ID           int       `json:"id"`           // รหัสผู้ใช้
+	Username     string    `json:"username"`     // ชื่อผู้ใช้
+	PasswordHash string    `json:"-"`            // รหัสผ่านที่เข้ารหัสแล้ว (ไม่แสดงใน JSON)
+	CreatedAt    time.Time `json:"created_at"`   // วันที่สร้างบัญชี
 }

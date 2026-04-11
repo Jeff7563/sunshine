@@ -2,7 +2,7 @@
 
 Backend API ด้วย Golang Gin framework พร้อม JWT Authentication และ MySQL/PostgreSQL
 
-## 🎯 Features
+## Features
 
 - ✅ JWT Authentication (HS256)
 - ✅ User Registration & Login  
@@ -10,7 +10,8 @@ Backend API ด้วย Golang Gin framework พร้อม JWT Authentication
 - ✅ MySQL / PostgreSQL Database
 - ✅ RESTful API
 - ✅ Clean Architecture Pattern
-- ✅ Kubernetes Deployment
+- ✅ Docker Compose
+- ✅ phpMyAdmin + pgAdmin
 - ✅ Environment Configuration
 
 ## โครงสร้างโปรเจกต์ (Architecture)
@@ -78,7 +79,7 @@ sunshine/backend/
 6. **Middleware** (`middleware/`) - HTTP middlewares
    - `AuthMiddleware` - ตรวจสอบ JWT token ก่อนเข้า protected routes
 
-## 🔄 Data Flow (การไหลของข้อมูล)
+## Data Flow (การไหลของข้อมูล)
 
 ```
 HTTP Request
@@ -94,34 +95,35 @@ Repository (database access)
 Database
 ```
 
-## ⚡ Quick Start
+## Quick Start
 
 ### Prerequisites
 - Go 1.21+
-- Docker Desktop (สำหรับ Kubernetes)
+- Docker Desktop
 
-### 1. Setup Database บน Kubernetes
+### 1. Start Databases with Docker Compose
 
 ```powershell
-# Deploy MySQL + phpMyAdmin
-cd k8s
-.\deploy.ps1
+# Start MySQL, PostgreSQL, phpMyAdmin, pgAdmin
+docker-compose up -d
 
 # ตรวจสอบสถานะ
-kubectl get pods -n sunshine
+docker-compose ps
 ```
 
 **Access URLs:**
-- MySQL: `localhost:30306`
-- phpMyAdmin: http://localhost:30080 (user: `sun`, pass: `sun`)
+- **MySQL**: `localhost:3306` (user: `sun`, pass: `sun`)
+- **phpMyAdmin**: http://localhost:8080
+- **PostgreSQL**: `localhost:5432` (user: `sun`, pass: `sun`)
+- **pgAdmin**: http://localhost:8081 (email: `sun@sun.com`, pass: `sun`)
 
 ### 2. Setup Backend
 
 ```powershell
 cd backend
 
-# คัดลอก .env
-copy .env.example .env
+# ติดตั้ง MySQL driver
+go get github.com/go-sql-driver/mysql
 
 # ติดตั้ง dependencies
 go mod download
