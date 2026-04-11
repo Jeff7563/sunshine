@@ -1,15 +1,16 @@
 # Sunshine API - Golang Gin Backend
 
-Backend API ด้วย Golang Gin framework พร้อม JWT Authentication และ PostgreSQL
+Backend API ด้วย Golang Gin framework พร้อม JWT Authentication และ MySQL/PostgreSQL
 
-## Features
+## 🎯 Features
 
 - ✅ JWT Authentication (HS256)
-- ✅ User Registration & Login
+- ✅ User Registration & Login  
 - ✅ Password Hashing (bcrypt)
-- ✅ PostgreSQL Database
+- ✅ MySQL / PostgreSQL Database
 - ✅ RESTful API
 - ✅ Clean Architecture Pattern
+- ✅ Kubernetes Deployment
 - ✅ Environment Configuration
 
 ## โครงสร้างโปรเจกต์ (Architecture)
@@ -77,7 +78,7 @@ sunshine/backend/
 6. **Middleware** (`middleware/`) - HTTP middlewares
    - `AuthMiddleware` - ตรวจสอบ JWT token ก่อนเข้า protected routes
 
-## Data Flow (การไหลของข้อมูล)
+## 🔄 Data Flow (การไหลของข้อมูล)
 
 ```
 HTTP Request
@@ -92,3 +93,137 @@ Repository (database access)
     ↓
 Database
 ```
+
+## ⚡ Quick Start
+
+### Prerequisites
+- Go 1.21+
+- Docker Desktop (สำหรับ Kubernetes)
+
+### 1. Setup Database บน Kubernetes
+
+```powershell
+# Deploy MySQL + phpMyAdmin
+cd k8s
+.\deploy.ps1
+
+# ตรวจสอบสถานะ
+kubectl get pods -n sunshine
+```
+
+**Access URLs:**
+- MySQL: `localhost:30306`
+- phpMyAdmin: http://localhost:30080 (user: `sun`, pass: `sun`)
+
+### 2. Setup Backend
+
+```powershell
+cd backend
+
+# คัดลอก .env
+copy .env.example .env
+
+# ติดตั้ง dependencies
+go mod download
+
+# รัน API server
+go run main.go
+```
+
+Server จะรันที่: `http://localhost:3000`
+
+### 3. ทดสอบ API
+
+```powershell
+# Health check
+curl http://localhost:3000/health
+
+# Register
+curl -X POST http://localhost:3000/auth/register `
+  -H "Content-Type: application/json" `
+  -d '{\"email\":\"test@example.com\",\"password\":\"password123\"}'
+
+# Login
+curl -X POST http://localhost:3000/auth/login `
+  -H "Content-Type: application/json" `
+  -d '{\"email\":\"test@example.com\",\"password\":\"password123\"}'
+
+# Get current user (ใช้ token ที่ได้)
+curl http://localhost:3000/me `
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+## 📡 API Endpoints
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | `/health` | Health check | ❌ |
+| POST | `/auth/register` | Register new user | ❌ |
+| POST | `/auth/login` | Login user | ❌ |
+| GET | `/me` | Get current user | ✅ |
+
+## 🗄️ Database Options
+
+### Option 1: MySQL บน Kubernetes (แนะนำ)
+```powershell
+cd k8s
+.\deploy.ps1
+```
+
+`.env` configuration:
+```env
+DATABASE_URL=mysql://sun:sun@localhost:30306/sunshine
+```
+
+### Option 2: PostgreSQL (Docker)
+```powershell
+docker run -d --name postgres `
+  -e POSTGRES_USER=sun `
+  -e POSTGRES_PASSWORD=sun `
+  -e POSTGRES_DB=sunshine `
+  -p 5432:5432 `
+  postgres:16-alpine
+```
+
+`.env` configuration:
+```env
+DATABASE_URL=postgres://sun:sun@localhost:5432/sunshine
+```
+
+## 🛠️ Development
+
+### Hot Reload ด้วย Air
+
+```powershell
+# ติดตั้ง air
+go install github.com/air-verse/air@latest
+
+# รัน
+cd backend
+air
+```
+
+### Build
+
+```powershell
+cd backend
+go build -o sunshine.exe
+.\sunshine.exe
+```
+
+## 🐳 Docker
+
+```powershell
+cd backend
+docker build -t sunshine-api .
+docker run -p 3000:3000 --env-file .env sunshine-api
+```
+
+## 📚 เอกสารเพิ่มเติม
+
+- [Backend README](backend/README.md) - API documentation ฉบับเต็ม
+- [Kubernetes Setup](k8s/README.md) - คู่มือ deploy MySQL + phpMyAdmin
+
+---
+
+**Made with ❤️ using Golang & Gin**
