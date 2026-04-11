@@ -13,11 +13,11 @@ import (
 // JWTService จัดการการสร้าง ตรวจสอบ และยกเลิก JWT tokens
 // รวมถึงระบบการยกเลิก token (revocation) และการจำกัด session เดียวต่อผู้ใช้
 type JWTService struct {
-	SecretKey string                  // Secret key สำหรับเซ็น JWT
-	mu        sync.RWMutex            // Mutex สำหรับป้องกัน race condition
-	revoked   map[string]time.Time    // เก็บ token ที่ถูกยกเลิกแล้ว (tokenID -> expiresAt)
-	active    map[int]string          // เก็บ token ที่ active อยู่ของแต่ละผู้ใช้ (userID -> tokenID)
-	tokenExp  map[string]time.Time    // เก็บเวลาหมดอายุของ token (tokenID -> expiresAt)
+	SecretKey string               // Secret key สำหรับเซ็น JWT
+	mu        sync.RWMutex         // Mutex สำหรับป้องกัน race condition
+	revoked   map[string]time.Time // เก็บ token ที่ถูกยกเลิกแล้ว (tokenID -> expiresAt)
+	active    map[int]string       // เก็บ token ที่ active อยู่ของแต่ละผู้ใช้ (userID -> tokenID)
+	tokenExp  map[string]time.Time // เก็บเวลาหมดอายุของ token (tokenID -> expiresAt)
 }
 
 // Claims โครงสร้างข้อมูลที่เก็บใน JWT token

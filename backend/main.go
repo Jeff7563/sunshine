@@ -44,19 +44,19 @@ func main() {
 	// Routes แบบ public (ไม่ต้อง login)
 	auth := r.Group("/auth")
 	{
-		auth.POST("/register", authHandler.Register)  // ลงทะเบียนผู้ใช้ใหม่
-		auth.POST("/login", authHandler.Login)        // เข้าสู่ระบบ
-		auth.POST("/refresh", authHandler.Refresh)    // ต่ออายุ token
+		auth.POST("/register", authHandler.Register) // ลงทะเบียนผู้ใช้ใหม่
+		auth.POST("/login", authHandler.Login)       // เข้าสู่ระบบ
+		auth.POST("/refresh", authHandler.Refresh)   // ต่ออายุ token
 	}
 
 	// Routes ที่ต้องผ่าน authentication (ต้อง login)
 	protected := r.Group("/")
 	protected.Use(middleware.AuthMiddleware(jwtService))
 	{
-		protected.GET("/me", authHandler.Me)                      // ดูข้อมูลผู้ใช้ปัจจุบัน
-		protected.GET("/auth/session", authHandler.Session)       // ดูข้อมูล session ปัจจุบัน
-		protected.POST("/auth/logout", authHandler.Logout)        // ออกจากระบบ
-		protected.GET("/accounts", accountHandler.GetAllAccounts)  // ดึงรายการ account ทั้งหมด
+		protected.GET("/me", authHandler.Me)                          // ดูข้อมูลผู้ใช้ปัจจุบัน
+		protected.GET("/auth/session", authHandler.Session)           // ดูข้อมูล session ปัจจุบัน
+		protected.POST("/auth/logout", authHandler.Logout)            // ออกจากระบบ
+		protected.GET("/accounts", accountHandler.GetAllAccounts)     // ดึงรายการ account ทั้งหมด
 		protected.GET("/accounts/:id", accountHandler.GetAccountByID) // ดึงข้อมูล account ตาม ID
 	}
 
