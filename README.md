@@ -4,7 +4,8 @@ Backend API ด้วย Golang Gin framework พร้อม JWT Authentication
 
 ## Features
 
-- ✅ JWT Authentication (HS256)
+- ✅ JWT Authentication (HS256) พร้อม Token Revocation
+- ✅ Single Session Per User (ป้องกันการล็อกอินหลายเครื่อง)
 - ✅ User Registration & Login  
 - ✅ Password Hashing (bcrypt)
 - ✅ MySQL / PostgreSQL Database
@@ -13,63 +14,87 @@ Backend API ด้วย Golang Gin framework พร้อม JWT Authentication
 - ✅ Docker Compose
 - ✅ phpMyAdmin + pgAdmin
 - ✅ Environment Configuration
+- ✅ Account Management API
 
 ## โครงสร้างโปรเจกต์ (Architecture)
 
 ```
 sunshine/backend/
-├── main.go                    # จุดเริ่มต้นของ application
-├── .env                       # ตัวแปร environment
-├── go.mod                     # Go dependencies
+├── main.go                      # จุดเริ่มต้นของ application - ตั้งค่า routes และ server
+├── .env                         # ตัวแปร environment (DATABASE_URL, JWT_SECRET, PORT)
+├── go.mod                       # Go dependencies
 │
-├── config/                    # Configuration
-│   └── config.go             # โหลดค่า config จาก .env
+├── config/                      # Configuration Layer
+│   └── config.go               # โหลดค่า config จาก .env และ environment variables
 │
-├── database/                  # Database Layer
-│   └── database.go           # เชื่อมต่อ PostgreSQL และสร้าง schema
+├── database/                    # Database Layer
+│   └── database.go             # เชื่อมต่อ MySQL พร้อม parseTime=true
 │
-├── entities/                  # Domain Entities (โครงสร้างข้อมูลหลัก)
-│   └── user.go               # User entity - โครงสร้างผู้ใช้ในระบบ
+├── entities/                    # Domain Entities + DTOs
+│   ├── user.go                 # User entity - ข้อมูลผู้ใช้สำหรับ authentication
+│   ├── account.go              # Account entity - ข้อมูลพนักงานครบ 30+ ฟิลด์
+│   └── auth.go                 # DTOs สำหรับ authentication
+│                               # - RegisterRequest, LoginRequest
+│                               # - UserResponse, AuthResponse, SessionResponse
+│                               # - ErrorResponse
 │
-├── types/                     # DTOs (Data Transfer Objects)
-│   └── auth.go               # Request/Response types สำหรับ API
-│                             # - RegisterRequest, LoginRequest
-│                             # - UserResponse, AuthResponse, ErrorResponse
+├── repositories/                # Data Access Layer
+│   └── account_repository.go   # จัดการข้อมูลในฐานข้อมูล
+│       ├── UserRepository      # - Create, FindByUsername, FindByID
+│       │                       # - HashPassword, CheckPassword (bcrypt + plain text)
+│       └── AccountRepository   # - GetAllAccounts, GetAccountByID
 │
-├── repositories/              # Data Access Layer
-│   └── user_repository.go    # จัดการข้อมูล User ในฐานข้อมูล
-│                             # - Create, FindByEmail, FindByID
-│                             # - HashPassword, CheckPassword
+├── services/                    # Business Logic Layer
+│   └── jwt_service.go          # JWT Service พร้อมระบบ revocation
+│                               # - GenerateToken (single session per user)
+│                               # - ValidateToken (ตรวจสอบ revocation + active session)
+│                               # - RefreshToken, RevokeToken
+│                               # - In-memory revocation store
 │
-├── services/                  # Business Logic Layer
-│   └── jwt_service.go        # จัดการ JWT tokens
-│                             # - GenerateToken, ValidateToken, RefreshToken
+├── middleware/                  # HTTP Middlewares
+│   └── auth.go                 # AuthMiddleware - ตรวจสอบ JWT token
+│                               # เซ็ต user_id, username, issued_at, expires_at
 │
-├── middleware/                # HTTP Middlewares
-│   └── auth.go               # ตรวจสอบ JWT token จาก header
-│
-└── handlers/                  # HTTP Handlers (Controllers)
-    └── auth.go               # จัดการ API endpoints
-                              # - Register, Login, Me
-```
+└── handlers/                    # HTTP Handlers (Controllers)
+    ├── auth.go                 # Authentication endpoints
+    │                           # - Register, Login, Logout
+    │                           # - Me, Session, Refresh
+    └── account.go              # Account managemen + DTOs
+   - `User` - ข้อมูลผู้ใช้ (ID, Username, PasswordHash, CreatedAt)
+   - `Account` - ข้อมูลพนักงานครบถ้วน 30+ ฟิลด์ (AccID, AccUser, AccPass, AccFname, ...)
+   - `auth.go` - DTOs สำหรับ API (RegisterRequest, LoginRequest, AuthResponse, SessionResponse)
 
-## สถาปัตยกรรม (Architecture)
+2. **Repositories** (`repositories/`) - จัดการการเข้าถึงฐานข้อมูล
+   - `UserRepository` - จัดการข้อมูล authentication (ใช้ตาราง account)
+     - Create, FindByUsername, FindByID
+     - รองรับ bcrypt hashing + plain text password (backward compatible)
+   - `AccountRepository` - จัดการข้อมูลพนักงาน
+     - GetAllAccounts, GetAccountByID
 
-### Layers (ชั้นต่างๆ)
+3. **Services** (`services/`) - Business logic ของระบบ
+   - `JWTService` - จัดการ JWT authentication แบบครบวงจร
+     - สร้าง token พร้อม random token ID (JTI)
+     - **Single session per user** - login ใหม่จะยกเลิก session เก่าอัตโนมัติ
+     - **Token revocation** - เก็บรายการ token ที่ยกเลิกแล้ว (in-memory)
+     - ValidateToken ตรวจสอบ: signature, expiration, revocation, active session
+     - RefreshToken - ออก token ใหม่และยกเลิกเก่า
 
-1. **Entities** (`entities/`) - โครงสร้างข้อมูลหลักของระบบ
-   - `User` - ข้อมูลผู้ใช้ (ID, Email, Password, CreatedAt)
+4. **Handlers** (`handlers/`) - HTTP request handlers
+   - `AuthHandler` - endpoints สำหรับ authentication
+     - Register, Login - สร้างบัญชีและเข้าสู่ระบบ
+     - Logout - ยกเลิก token ปัจจุบัน
+     - Session - ดูข้อมูล session ปัจจุบัน
+     - Refresh - ต่ออายุ token
+     - Me - ดูข้อมูลผู้ใช้ปัจจุบัน
+   - `AccountHandler` - endpoints สำหรับจัดการข้อมูลพนักงาน
+     - GetAllAccounts - รายการพนักงานทั้งหมด
+     - GetAccountByID - ข้อมูลพนักงานตาม ID
 
-2. **Types** (`types/`) - โครงสร้างข้อมูลสำหรับรับส่งข้อมูล
-   - Request DTOs: `RegisterRequest`, `LoginRequest`
-   - Response DTOs: `UserResponse`, `AuthResponse`, `ErrorResponse`
-
-3. **Repositories** (`repositories/`) - จัดการการเข้าถึงฐานข้อมูล
-   - `UserRepository` - CRUD operations สำหรับ User
-   - แยก data access logic ออกจาก business logic
-
-4. **Services** (`services/`) - Business logic ของระบบ
-   - `JWTService` - จัดการ JWT authentication
+5. **Middleware** (`middleware/`) - HTTP middlewares
+   - `AuthMiddleware` - ตรวจสอบ JWT token ก่อนเข้า protected routes
+     - ดึง token จาก Authorization header
+     - ตรวจสอบความถูกต้องผ่าน JWTService
+     - เซ็ต user_id, username, issued_at, expires_at ลง context
    - `AuthService` (ในอนาคต) - จัดการ business logic ที่ซับซ้อน
 
 5. **Handlers** (`handlers/`) - HTTP request handlers
@@ -95,137 +120,44 @@ Repository (database access)
 Database
 ```
 
-## Quick Start
-
-### Prerequisites
-- Go 1.21+
-- Docker Desktop
-
-### 1. Start Databases with Docker Compose
-
-```powershell
-# Start MySQL, PostgreSQL, phpMyAdmin, pgAdmin
-docker-compose up -d
-
-# ตรวจสอบสถานะ
-docker-compose ps
-```
-
 **Access URLs:**
 - **MySQL**: `localhost:3306` (user: `sun`, pass: `sun`)
 - **phpMyAdmin**: http://localhost:8080
 - **PostgreSQL**: `localhost:5432` (user: `sun`, pass: `sun`)
 - **pgAdmin**: http://localhost:8081 (email: `sun@sun.com`, pass: `sun`)
 
-### 2. Setup Backend
 
-```powershell
-cd backend
+### JWT Features
+- ✅ **Token Expiration**: 24 ชั่วโมง
+- ✅ **Server-side Revocation**: token ที่ logout จะใช้งานไม่ได้ทันที
+- ✅ **Single SesConfiguration
 
-# ติดตั้ง MySQL driver
-go get github.com/go-sql-driver/mysql
 
-# ติดตั้ง dependencies
-go mod download
-
-# รัน API server
-go run main.go
+**หมายเหตุ**: ระบบรองรับทั้งรหัสผ่านแบบ plain text (ข้อมูลเก่า) และ bcrypt hash (ข้อมูลใหม่)H "Authorization: Bearer YOUR_TOKEN"
 ```
 
-Server จะรันที่: `http://localhost:3000`
+### JWT Authentication
+- **Algorithm**: HS256 (HMAC with SHA-256)
+- **Token ID**: Random 16-byte hex string (ป้องกัน collision)
+- **Claims**: UserID, Username, IssuedAt, ExpiresAt, TokenID
 
-### 3. ทดสอบ API
+### Token Revocation (Server-side)
+- เก็บรายการ token ที่ถูกยกเลิกใน **in-memory store**
+- ตรวจสอบทุกครั้งที่มีการใช้ token
+- ลบ token ที่หมดอายุออกจาก revocation list อัตโนมัติ
 
-```powershell
-# Health check
-curl http://localhost:3000/health
+### Single Session Per User
+- ผู้ใช้แต่ละคนมีได้แค่ **1 active session**
+- เมื่อ login ใหม่ → token เก่าจะถูกยกเลิกทันที
+- ป้องกันการใช้งานหลายเครื่องพร้อมกัน
 
-# Register
-curl -X POST http://localhost:3000/auth/register `
-  -H "Content-Type: application/json" `
-  -d '{\"email\":\"test@example.com\",\"password\":\"password123\"}'
+### Password Security
+- **Bcrypt hashing** สำหรับรหัสผ่านใหม่ (cost factor = 14)
+- **Backward compatible** - รองรับ plain text password สำหรับข้อมูลเก่า
+- แนะนำให้อัปเกรด schema: `ALTER TABLE account MODIFY AccPass VARCHAR(255);`
 
-# Login
-curl -X POST http://localhost:3000/auth/login `
-  -H "Content-Type: application/json" `
-  -d '{\"email\":\"test@example.com\",\"password\":\"password123\"}'
-
-# Get current user (ใช้ token ที่ได้)
-curl http://localhost:3000/me `
-  -H "Authorization: Bearer YOUR_TOKEN"
-```
-
-## 📡 API Endpoints
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/health` | Health check | ❌ |
-| POST | `/auth/register` | Register new user | ❌ |
-| POST | `/auth/login` | Login user | ❌ |
-| GET | `/me` | Get current user | ✅ |
-
-## 🗄️ Database Options
-
-### Option 1: MySQL บน Kubernetes (แนะนำ)
-```powershell
-cd k8s
-.\deploy.ps1
-```
-
-`.env` configuration:
-```env
-DATABASE_URL=mysql://sun:sun@localhost:30306/sunshine
-```
-
-### Option 2: PostgreSQL (Docker)
-```powershell
-docker run -d --name postgres `
-  -e POSTGRES_USER=sun `
-  -e POSTGRES_PASSWORD=sun `
-  -e POSTGRES_DB=sunshine `
-  -p 5432:5432 `
-  postgres:16-alpine
-```
-
-`.env` configuration:
-```env
-DATABASE_URL=postgres://sun:sun@localhost:5432/sunshine
-```
-
-## 🛠️ Development
-
-### Hot Reload ด้วย Air
-
-```powershell
-# ติดตั้ง air
-go install github.com/air-verse/air@latest
-
-# รัน
-cd backend
-air
-```
-
-### Build
-
-```powershell
-cd backend
-go build -o sunshine.exe
-.\sunshine.exe
-```
-
-## 🐳 Docker
-
-```powershell
-cd backend
-docker build -t sunshine-api .
-docker run -p 3000:3000 --env-file .env sunshine-api
-```
-
-## 📚 เอกสารเพิ่มเติม
-
-- [Backend README](backend/README.md) - API documentation ฉบับเต็ม
-- [Kubernetes Setup](k8s/README.md) - คู่มือ deploy MySQL + phpMyAdmin
-
----
+### Mutex Protection
+- ใช้ `sync.RWMutex` ป้องกัน race condition ใน revocation store
+- Thread-safe สำหรับการใช้งาน concurrent
 
 **Made with ❤️ using Golang & Gin**
