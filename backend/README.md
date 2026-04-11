@@ -30,19 +30,3 @@ sunshine/
 ├── .env                # Environment variables
 └── go.mod              # Go dependencies
 ```
-
-## Setup
-
-### 1. ติดตั้ง PostgreSQL
-
-#### Windows (Docker)
-```powershell
-docker run -d `
-  --name postgres `
-  -e POSTGRES_USER=sun `
-  -e POSTGRES_PASSWORD=sun `
-  -e POSTGRES_DB=sunshine `
-  -p 5432:5432 `
-  postgres:16-alpine
-```
-
