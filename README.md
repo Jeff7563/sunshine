@@ -1,130 +1,139 @@
-# Sunshine
+# Sunshine API
 
-โปรเจกต์ Sunshine - ระบบ backend API เขียนด้วย Rust
+Backend API ด้วย **Golang Gin** พร้อม JWT Authentication และ PostgreSQL
 
-## โครงสร้างโปรเจกต์
+## 🚀 Features
+
+- ✅ JWT Authentication (HS256)
+- ✅ User Registration & Login
+- ✅ Password Hashing (bcrypt)
+- ✅ PostgreSQL Database
+- ✅ RESTful API
+- ✅ Middleware Authentication
+
+## 📁 โครงสร้างโปรเจกต์
 
 ```
 sunshine/
-├── backend/              # Rust backend API
-│   ├── src/
-│   │   ├── config/      # Configuration
-│   │   ├── db/          # Database layer
-│   │   ├── handlers/    # Request handlers
-│   │   ├── middleware/  # Middleware
-│   │   ├── models/      # Data models
-│   │   ├── routes/      # API routes
-│   │   ├── services/    # Business logic
-│   │   └── utils/       # Utilities
-│   ├── tests/           # Integration tests
-│   └── Cargo.toml       # Rust dependencies
+├── backend/             # Golang Gin API
+│   ├── config/         # Configuration loader
+│   ├── database/       # PostgreSQL connection
+│   ├── handlers/       # API handlers
+│   ├── middleware/     # JWT middleware
+│   ├── models/         # Data models
+│   ├── main.go         # Entry point
+│   ├── go.mod          # Go dependencies
+│   ├── .env            # Environment variables
+│   └── README.md       # API documentation
 └── README.md
 ```
 
-## เทคโนโลยีที่ใช้
+## 🔧 เทคโนโลยีที่ใช้
 
-- **Rust**: Programming language
-- **Axum**: Web framework
-- **Tokio**: Async runtime
-- **SQLx**: Database (PostgreSQL/MySQL)
-- **Serde**: Serialization
-- **Tracing**: Logging
+- **Golang 1.23**: Programming language
+- **Gin**: Web framework
+- **PostgreSQL**: Database
+- **JWT**: Authentication
+- **Bcrypt**: Password hashing
 
-## การเริ่มต้น
+## ⚡ Quick Start
 
 ### Prerequisites
 
-- Rust 1.75+
-- PostgreSQL or MySQL (optional)
+- Go 1.21+
+- PostgreSQL (Docker recommended)
 
-### การติดตั้ง
+### 1. Clone & Setup
 
-1. Clone repository:
 ```bash
 git clone https://gitlab.com/dt.ungkuiheng/sunshine.git
-cd sunshine
+cd sunshine/backend
 ```
 
-2. เข้าไปที่ backend และ build:
+### 2. Start PostgreSQL
+
 ```bash
-cd backend
-cargo build
+docker run -d \
+  --name postgres \
+  -e POSTGRES_USER=sun \
+  -e POSTGRES_PASSWORD=sun \
+  -e POSTGRES_DB=sunshine \
+  -p 5432:5432 \
+  postgres:16-alpine
 ```
 
-3. Run server:
-```bash
-cargo run
+Windows PowerShell:
+```powershell
+docker run -d --name postgres -e POSTGRES_USER=sun -e POSTGRES_PASSWORD=sun -e POSTGRES_DB=sunshine -p 5432:5432 postgres:16-alpine
 ```
 
-Server จะรันที่: `http://127.0.0.1:3000`
-
-## การทดสอบ
+### 3. Run API
 
 ```bash
-cd backend
-cargo test
+go run main.go
 ```
 
-## เอกสารเพิ่มเติม
+Server จะรันที่: `http://localhost:3000`
 
-- [Backend README](backend/README.md) - คำแนะนำเฉพาะสำหรับ backend
-- [Architecture](backend/ARCHITECTURE.md) - สถาปัตยกรรมของระบบ
+## 📡 API Endpoints
 
-## การพัฒนา
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | `/health` | Health check | ❌ |
+| POST | `/auth/register` | Register new user | ❌ |
+| POST | `/auth/login` | Login user | ❌ |
+| GET | `/me` | Get current user | ✅ |
+
+## 🧪 ทดสอบ API
 
 ```bash
-# Install cargo-watch สำหรับ auto-reload
-cargo install cargo-watch
+# Register
+curl -X POST http://localhost:3000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"password123"}'
+
+# Login
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"password123"}'
+
+# Get current user (ใช้ token ที่ได้จาก login)
+curl http://localhost:3000/me \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE"
+```
+
+## 📚 เอกสารเพิ่มเติม
+
+- [Backend README](backend/README.md) - API documentation ฉบับเต็ม
+
+## 🛠️ Development
+
+```bash
+# Install air for hot reload
+go install github.com/air-verse/air@latest
 
 # Run in development mode
 cd backend
-cargo watch -x run
+air
 ```
 
-## License
+## 📦 Build
 
-[ระบุ license]
+```bash
+cd backend
+go build -o sunshine.exe
+./sunshine.exe
+```
 
-## Suggestions for a good README
+## 🐳 Docker
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```bash
+cd backend
+docker build -t sunshine-api .
+docker run -p 3000:3000 --env-file .env sunshine-api
+```
 
-## Name
-Choose a self-explaining name for your project.
+---
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+**Made with ❤️ using Golang & Gin**
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
