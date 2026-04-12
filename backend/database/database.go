@@ -1,41 +1,49 @@
 package database
 
 import (
-	"database/sql"
 	"log"
 	"strings"
 
-	_ "github.com/go-sql-driver/mysql"
+	"gorm.io/driver/mysql"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
 )
 
-// DB คือ connection pool สำหรับเชื่อมต่อฐานข้อมูล MySQL
-var DB *sql.DB
+// DB คือ GORM instance สำหรับเชื่อมต่อฐานข้อมูล
+var DB *gorm.DB
 
-// Connect เชื่อมต่อกับฐานข้อมูล MySQL
-// รองรับการ parse DATE/DATETIME เป็น time.Time โดยอัตโนมัติ
+// Connect เชื่อมต่อกับฐานข้อมูล (รองรับทั้ง MySQL และ PostgreSQL) ผ่าน GORM
+// ตรวจจับประเภทฐานข้อมูลจาก DSN โดยอัตโนมัติ
 func Connect(databaseURL string) error {
 	var err error
-	// เพิ่ม parseTime=true ถ้า DSN ยังไม่มี เพื่อให้ DATE/DATETIME
-	// ถูกแปลงเป็น time.Time ใน Go struct ได้อัตโนมัติ
-	if !strings.Contains(strings.ToLower(databaseURL), "parsetime=") {
-		if strings.Contains(databaseURL, "?") {
-			databaseURL += "&parseTime=true"
-		} else {
-			databaseURL += "?parseTime=true"
+	var dialector gorm.Dialector
+
+	// ตรวจสอบประเภทฐานข้อมูลจาก DSN
+	if strings.HasPrefix(databaseURL, "postgres://") || strings.HasPrefix(databaseURL, "postgresql://") {
+		// PostgreSQL
+		dialector = postgres.Open(databaseURL)
+		log.Println("Connecting to PostgreSQL...")
+	} else {
+		// MySQL (default)
+		// เพิ่ม parseTime=true ถ้า DSN ยังไม่มี เพื่อให้ DATE/DATETIME
+		// ถูกแปลงเป็น time.Time ใน Go struct ได้อัตโนมัติ
+		if !strings.Contains(strings.ToLower(databaseURL), "parsetime=") {
+			if strings.Contains(databaseURL, "?") {
+				databaseURL += "&parseTime=true"
+			} else {
+				databaseURL += "?parseTime=true"
+			}
 		}
+		dialector = mysql.Open(databaseURL)
+		log.Println("Connecting to MySQL...")
 	}
 
-	// เปิดการเชื่อมต่อฐานข้อมูล
-	DB, err = sql.Open("mysql", databaseURL)
+	// เปิดการเชื่อมต่อฐานข้อมูลผ่าน GORM
+	DB, err = gorm.Open(dialector, &gorm.Config{})
 	if err != nil {
 		return err
 	}
 
-	// ทดสอบการเชื่อมต่อว่าใช้งานได้จริง
-	if err = DB.Ping(); err != nil {
-		return err
-	}
-
-	log.Println("Database connected successfully")
+	log.Println("Database connected successfully with GORM")
 	return nil
 }

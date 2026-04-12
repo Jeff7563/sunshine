@@ -14,23 +14,23 @@ type LoginRequest struct {
 	Password string `json:"AccPass" binding:"required"` // รหัสผ่าน
 }
 
-// UserResponse ใช้สำหรับส่งข้อมูลผู้ใช้กลับไป
-type UserResponse struct {
-	ID       int    `json:"id"`       // รหัสผู้ใช้
+// AccountResponse ใช้สำหรับส่งข้อมูล account กลับไป
+type AccountResponse struct {
+	ID       int    `json:"id"`       // รหัส account
 	Username string `json:"username"` // ชื่อผู้ใช้
 }
 
 // AuthResponse ใช้สำหรับส่งผลลัพธ์การ authentication
 type AuthResponse struct {
-	Token string       `json:"token"` // JWT token
-	User  UserResponse `json:"user"`  // ข้อมูลผู้ใช้
+	Token   string          `json:"token"`   // JWT token
+	Account AccountResponse `json:"account"` // ข้อมูล account
 }
 
-// SessionResponse แทนข้อมูล session ปัจจุบันของผู้ใช้ที่ล็อกอินอยู่
+// SessionResponse แทนข้อมูล session ปัจจุบัน
 type SessionResponse struct {
-	User      UserResponse `json:"user"`       // ข้อมูลผู้ใช้
-	IssuedAt  time.Time    `json:"issued_at"`  // เวลาที่ออก token
-	ExpiresAt time.Time    `json:"expires_at"` // เวลาที่ token จะหมดอายุ
+	Account   AccountResponse `json:"account"`    // ข้อมูล account
+	IssuedAt  time.Time       `json:"issued_at"`  // เวลาที่ออก token
+	ExpiresAt time.Time       `json:"expires_at"` // เวลาที่ token จะหมดอายุ
 }
 
 // ErrorResponse ใช้สำหรับส่ง error message กลับไป

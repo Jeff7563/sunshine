@@ -46,8 +46,8 @@ func newTokenID() (string, error) {
 	return hex.EncodeToString(b), nil
 }
 
-// GenerateToken สร้าง JWT token ใหม่สำหรับผู้ใช้
-// ถ้าผู้ใช้มี token เก่าอยู่แล้ว จะยกเลิก token เก่าอัตโนมัติ (single session per user)
+// GenerateToken สร้าง JWT token ใหม่
+// ถ้ามี token เก่าอยู่แล้ว จะยกเลิก token เก่าอัตโนมัติ (single session)
 func (s *JWTService) GenerateToken(userID int, username string) (string, error) {
 	// สร้าง token ID ใหม่
 	tokenID, err := newTokenID()

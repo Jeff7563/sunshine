@@ -13,14 +13,14 @@ import (
 
 // AuthHandler จัดการ HTTP requests ที่เกี่ยวข้องกับ authentication
 type AuthHandler struct {
-	userRepo   *repositories.UserRepository
+	authRepo   *repositories.AuthRepository
 	jwtService *services.JWTService
 }
 
 // NewAuthHandler สร้าง AuthHandler ใหม่
 func NewAuthHandler(jwtService *services.JWTService) *AuthHandler {
 	return &AuthHandler{
-		userRepo:   repositories.NewUserRepository(),
+		authRepo:   repositories.NewAuthRepository(),
 		jwtService: jwtService,
 	}
 }
@@ -34,15 +34,15 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
-	// สร้างผู้ใช้ใหม่ในฐานข้อมูล
-	user, err := h.userRepo.Create(req.Username, req.Password)
+	// สร้าง account ใหม่
+	account, err := h.authRepo.Create(req.Username, req.Password)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, entities.ErrorResponse{Error: "username already exists or database error"})
 		return
 	}
 
-	// สร้าง JWT token สำหรับผู้ใช้ใหม่
-	token, err := h.jwtService.GenerateToken(user.ID, user.Username)
+	// สร้าง JWT token
+	token, err := h.jwtService.GenerateToken(account.AccID, account.AccUser)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to generate token"})
 		return
@@ -51,9 +51,9 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	// ส่งผลลัพธ์กลับไป
 	c.JSON(http.StatusCreated, entities.AuthResponse{
 		Token: token,
-		User: entities.UserResponse{
-			ID:       user.ID,
-			Username: user.Username,
+		Account: entities.AccountResponse{
+			ID:       account.AccID,
+			Username: account.AccUser,
 		},
 	})
 }
@@ -67,31 +67,31 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	// ค้นหาผู้ใช้จากฐานข้อมูล
-	user, err := h.userRepo.FindByUsername(req.Username)
-	if err != nil || !h.userRepo.CheckPassword(req.Password, user.PasswordHash) {
+	// ค้นหา account จากฐานข้อมูล
+	account, err := h.authRepo.FindByUsername(req.Username)
+	if err != nil || !h.authRepo.CheckPassword(req.Password, account.AccPass) {
 		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid username or password"})
 		return
 	}
 
-	// สร้าง JWT token (จะยกเลิก token เก่าถ้ามี - single session per user)
-	token, err := h.jwtService.GenerateToken(user.ID, user.Username)
+	// สร้าง JWT token (single session)
+	token, err := h.jwtService.GenerateToken(account.AccID, account.AccUser)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to generate token"})
 		return
 	}
 
-	// ส่ง token และข้อมูลผู้ใช้กลับไป
+	// ส่ง token และข้อมูล account กลับไป
 	c.JSON(http.StatusOK, entities.AuthResponse{
 		Token: token,
-		User: entities.UserResponse{
-			ID:       user.ID,
-			Username: user.Username,
+		Account: entities.AccountResponse{
+			ID:       account.AccID,
+			Username: account.AccUser,
 		},
 	})
 }
 
-// Me ดึงข้อมูลผู้ใช้ปัจจุบันจาก token - GET /me
+// Me ดึงข้อมูล account ปัจจุบันจาก token - GET /me
 func (h *AuthHandler) Me(c *gin.Context) {
 	// ดึง user_id จาก context (ถูกเซ็ตโดย AuthMiddleware)
 	userID, exists := c.Get("user_id")
@@ -100,17 +100,17 @@ func (h *AuthHandler) Me(c *gin.Context) {
 		return
 	}
 
-	// ค้นหาข้อมูลผู้ใช้จากฐานข้อมูล
-	user, err := h.userRepo.FindByID(userID.(int))
+	// ค้นหาข้อมูล account จากฐานข้อมูล
+	account, err := h.authRepo.FindByID(userID.(int))
 	if err != nil {
-		c.JSON(http.StatusNotFound, entities.ErrorResponse{Error: "user not found"})
+		c.JSON(http.StatusNotFound, entities.ErrorResponse{Error: "account not found"})
 		return
 	}
 
-	// ส่งข้อมูลผู้ใช้กลับไป
-	c.JSON(http.StatusOK, entities.UserResponse{
-		ID:       user.ID,
-		Username: user.Username,
+	// ส่งข้อมูล account กลับไป
+	c.JSON(http.StatusOK, entities.AccountResponse{
+		ID:       account.AccID,
+		Username: account.AccUser,
 	})
 }
 
@@ -129,7 +129,7 @@ func (h *AuthHandler) Session(c *gin.Context) {
 
 	// สร้าง response พร้อมข้อมูล session
 	response := entities.SessionResponse{
-		User: entities.UserResponse{
+		Account: entities.AccountResponse{
 			ID:       userID.(int),
 			Username: username.(string),
 		},
@@ -170,7 +170,7 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 	// ส่ง token ใหม่กลับไป
 	c.JSON(http.StatusOK, entities.AuthResponse{
 		Token: newToken,
-		User: entities.UserResponse{
+		Account: entities.AccountResponse{
 			ID:       claims.UserID,
 			Username: claims.Username,
 		},

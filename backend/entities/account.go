@@ -6,36 +6,41 @@ import (
 
 // Account แทนข้อมูลบัญชีผู้ใช้ในระบบ (ตาราง account ในฐานข้อมูล)
 type Account struct {
-	AccID          int       `json:"acc_id"`            // รหัสบัญชีผู้ใช้
-	GroupComID_acc int       `json:"group_com_id_acc"`  // รหัสกลุ่มบริษัท
-	BranchID       int       `json:"branch_id"`         // รหัสสาขา
-	PositionID     int       `json:"position_id"`       // รหัสตำแหน่งงาน
-	DepID          int       `json:"dep_id"`            // รหัสแผนก
-	AccStatus      string    `json:"acc_status"`        // สถานะบัญชี
-	UkhID          int       `json:"ukh_id"`            // รหัส UKH
-	IDCard         string    `json:"id_card"`           // เลขบัตรประชาชน
-	AccUser        string    `json:"acc_user"`          // ชื่อผู้ใช้ (username)
-	AccPass        string    `json:"-"`                 // รหัสผ่าน (ไม่แสดงใน JSON)
-	AccSex         string    `json:"acc_sex"`           // เพศ
-	PreName_acc    int       `json:"pre_name_acc"`      // คำนำหน้าชื่อ
-	AccFname       string    `json:"acc_fname"`         // ชื่อ
-	AccLname       string    `json:"acc_lname"`         // นามสกุล
-	NickName_acc   string    `json:"nick_name_acc"`     // ชื่อเล่น
-	AccDuty        string    `json:"acc_duty"`          // หน้าที่
-	AccTel         string    `json:"acc_tel"`           // เบอร์โทรศัพท์
-	AccLine        string    `json:"acc_line"`          // LINE ID
-	AccFacebook    string    `json:"acc_facebook"`      // Facebook
-	AccPicShowName string    `json:"acc_pic_show_name"` // ชื่อไฟล์รูปโปรไฟล์
-	AccPicPath     string    `json:"acc_pic_path"`      // path ของรูปโปรไฟล์
-	AccAddress     string    `json:"acc_address"`       // ที่อยู่ตามทะเบียนบ้าน
-	AccAddressNow  string    `json:"acc_address_now"`   // ที่อยู่ปัจจุบัน
-	AccStart       time.Time `json:"acc_start"`         // วันที่เริ่มงาน
-	AccEnd         time.Time `json:"acc_end"`           // วันที่สิ้นสุดงาน
-	OnOff          string    `json:"on_off"`            // สถานะเปิด/ปิดการใช้งาน
-	OffStatus      string    `json:"off_status"`        // สถานะการออก
-	Email          string    `json:"email"`             // อีเมล
-	PdpaAcc        int       `json:"pdpa_acc"`          // สถานะ PDPA
-	SignatureAcc   string    `json:"signature_acc"`     // ลายเซ็น
-	BankIDAcc      string    `json:"bank_id_acc"`       // รหัสธนาคาร
-	BankNameAcc    string    `json:"bank_name_acc"`     // ชื่อบัญชีธนาคาร
+	AccID          int       `gorm:"column:AccID;primaryKey" json:"acc_id"`          // รหัสบัญชีผู้ใช้
+	GroupComID_acc int       `gorm:"column:GroupComID_acc" json:"group_com_id_acc"`  // รหัสกลุ่มบริษัท
+	BranchID       int       `gorm:"column:BranchID" json:"branch_id"`               // รหัสสาขา
+	PositionID     int       `gorm:"column:PositionID" json:"position_id"`           // รหัสตำแหน่งงาน
+	DepID          int       `gorm:"column:DepID" json:"dep_id"`                     // รหัสแผนก
+	AccStatus      string    `gorm:"column:AccStatus" json:"acc_status"`             // สถานะบัญชี
+	UkhID          int       `gorm:"column:UkhID" json:"ukh_id"`                     // รหัส UKH
+	IDCard         string    `gorm:"column:IDCard" json:"id_card"`                   // เลขบัตรประชาชน
+	AccUser        string    `gorm:"column:AccUser" json:"acc_user"`                 // ชื่อผู้ใช้ (username)
+	AccPass        string    `gorm:"column:AccPass" json:"-"`                        // รหัสผ่าน (ไม่แสดงใน JSON)
+	AccSex         string    `gorm:"column:AccSex" json:"acc_sex"`                   // เพศ
+	PreName_acc    int       `gorm:"column:PreName_acc" json:"pre_name_acc"`         // คำนำหน้าชื่อ
+	AccFname       string    `gorm:"column:AccFname" json:"acc_fname"`               // ชื่อ
+	AccLname       string    `gorm:"column:AccLname" json:"acc_lname"`               // นามสกุล
+	NickName_acc   string    `gorm:"column:NickName_acc" json:"nick_name_acc"`       // ชื่อเล่น
+	AccDuty        string    `gorm:"column:AccDuty" json:"acc_duty"`                 // หน้าที่
+	AccTel         string    `gorm:"column:AccTel" json:"acc_tel"`                   // เบอร์โทรศัพท์
+	AccLine        string    `gorm:"column:AccLine" json:"acc_line"`                 // LINE ID
+	AccFacebook    string    `gorm:"column:AccFacebook" json:"acc_facebook"`         // Facebook
+	AccPicShowName string    `gorm:"column:AccPicShowName" json:"acc_pic_show_name"` // ชื่อไฟล์รูปโปรไฟล์
+	AccPicPath     string    `gorm:"column:AccPicPath" json:"acc_pic_path"`          // path ของรูปโปรไฟล์
+	AccAddress     string    `gorm:"column:AccAddress" json:"acc_address"`           // ที่อยู่ตามทะเบียนบ้าน
+	AccAddressNow  string    `gorm:"column:AccAddressNow" json:"acc_address_now"`    // ที่อยู่ปัจจุบัน
+	AccStart       time.Time `gorm:"column:AccStart" json:"acc_start"`               // วันที่เริ่มงาน
+	AccEnd         time.Time `gorm:"column:AccEnd" json:"acc_end"`                   // วันที่สิ้นสุดงาน
+	OnOff          string    `gorm:"column:OnOff" json:"on_off"`                     // สถานะเปิด/ปิดการใช้งาน
+	OffStatus      string    `gorm:"column:OffStatus" json:"off_status"`             // สถานะการออก
+	Email          string    `gorm:"column:Email" json:"email"`                      // อีเมล
+	PdpaAcc        int       `gorm:"column:PdpaAcc" json:"pdpa_acc"`                 // สถานะ PDPA
+	SignatureAcc   string    `gorm:"column:SignatureAcc" json:"signature_acc"`       // ลายเซ็น
+	BankIDAcc      string    `gorm:"column:BankIDAcc" json:"bank_id_acc"`            // รหัสธนาคาร
+	BankNameAcc    string    `gorm:"column:BankNameAcc" json:"bank_name_acc"`        // ชื่อบัญชีธนาคาร
+}
+
+// TableName กำหนดชื่อตาราง
+func (Account) TableName() string {
+	return "account"
 }

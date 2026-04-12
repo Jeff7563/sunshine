@@ -75,13 +75,13 @@ services:
       dockerfile: Dockerfile
     container_name: sunshine-backend
     environment:
-      DATABASE_URL: sun:sun@tcp(mysql:3306)/intranet
+      DATABASE_URL: postgres://sun:sun@postgres:5432/sunshine
       JWT_SECRET: your-secret-key-min-32-characters-long!!
       PORT: 3000
     ports:
       - "3000:3000"
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
     restart: unless-stopped
 
