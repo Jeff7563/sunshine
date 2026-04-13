@@ -27,7 +27,23 @@ deploy:
     - cd "$CI_PROJECT_DIR/docker"
     - export POSTGRES_HOST_PORT=55432
     - docker compose up -d --build --remove-orphans
-    - sleep 10
-    - curl -f http://localhost:3000/health
+    - docker compose ps
+    - |
+      ok=0
+      for i in $(seq 1 30); do
+        if curl -fsS http://localhost:3000/health >/dev/null; then
+          ok=1
+          echo "Backend health check passed"
+          break
+        fi
+        echo "Waiting for backend... ($i/30)"
+        sleep 2
+      done
+      if [ "$ok" -ne 1 ]; then
+        echo "Backend health check failed"
+        docker compose ps
+        docker compose logs --tail=200 backend
+        exit 1
+      fi
   only:
     - main
