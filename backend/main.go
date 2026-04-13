@@ -4,6 +4,7 @@ import (
 	"log"
 	"sunshine/config"
 	"sunshine/database"
+	accountentities "sunshine/entities/accounts"
 	"sunshine/handlers"
 	"sunshine/middleware"
 	"sunshine/services"
@@ -21,6 +22,10 @@ func main() {
 	// เชื่อมต่อกับฐานข้อมูล
 	if err := database.Connect(cfg.DatabaseURL); err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
+	}
+	// สร้างตารางสิทธิ์เมนูใน PostgreSQL ถ้ายังไม่มี
+	if err := database.GetDB().AutoMigrate(&accountentities.MenuPermission{}); err != nil {
+		log.Fatalf("Failed to migrate menu permissions table: %v", err)
 	}
 
 	// เชื่อมต่อฐานข้อมูล account/auth เพิ่มเติม (ถ้ากำหนด)
@@ -72,6 +77,7 @@ func main() {
 	// สร้าง handlers สำหรับ authentication และ account
 	authHandler := handlers.NewAuthHandler(jwtService)
 	accountHandler := handlers.NewAccountHandler()
+	menuHandler := handlers.NewMenuHandler()
 
 	// ========================================
 	// REST API Routes
@@ -94,6 +100,15 @@ func main() {
 		protected.POST("/auth/logout", authHandler.Logout)            // ออกจากระบบ
 		protected.GET("/accounts", accountHandler.GetAllAccounts)     // ดึงรายการ account ทั้งหมด
 		protected.GET("/accounts/:id", accountHandler.GetAccountByID) // ดึงข้อมูล account ตาม ID
+		protected.GET("/menus/me", menuHandler.GetMyMenus)            // ดึงเมนูที่ผู้ใช้เข้าถึงได้
+		protected.GET("/menus/check/:code", menuHandler.CheckMyMenuAccess)
+	}
+
+	// Routes จัดการสิทธิ์เมนู: อนุญาตเฉพาะผู้ใช้ที่มีสิทธิ์ admin เมนู
+	menuAdmin := protected.Group("/menus")
+	menuAdmin.Use(middleware.RequireMenuPermissionAdmin())
+	{
+		menuAdmin.POST("/permissions", menuHandler.UpsertMenuPermission)
 	}
 
 	// เริ่มต้น HTTP server

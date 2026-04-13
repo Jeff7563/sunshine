@@ -3,7 +3,7 @@ package repositories
 import (
 	"errors"
 	"sunshine/database"
-	"sunshine/entities"
+	accountentities "sunshine/entities/accounts"
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
@@ -35,11 +35,11 @@ func (r *AuthRepository) CheckPassword(password, storedPassword string) bool {
 }
 
 // Create สร้าง account ใหม่ในฐานข้อมูล
-func (r *AuthRepository) Create(username, password string) (*entities.Account, error) {
+func (r *AuthRepository) Create(username, password string) (*accountentities.Account, error) {
 	// หมายเหตุ: เก็บรหัสผ่านแบบ plain text เพื่อให้ตรงกับ schema เดิม (AccPass varchar(20))
 	// สำหรับ production ควร: ALTER TABLE account MODIFY AccPass VARCHAR(255); แล้วใช้ bcrypt
 
-	account := &entities.Account{
+	account := &accountentities.Account{
 		AccUser: username,
 		AccPass: password,
 	}
@@ -53,8 +53,8 @@ func (r *AuthRepository) Create(username, password string) (*entities.Account, e
 }
 
 // FindByUsername ค้นหา account จาก username (AccUser)
-func (r *AuthRepository) FindByUsername(username string) (*entities.Account, error) {
-	var account entities.Account
+func (r *AuthRepository) FindByUsername(username string) (*accountentities.Account, error) {
+	var account accountentities.Account
 	result := database.GetAccountDB().Where("AccUser = ?", username).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
@@ -66,8 +66,8 @@ func (r *AuthRepository) FindByUsername(username string) (*entities.Account, err
 }
 
 // FindByID ค้นหา account จาก ID (AccID)
-func (r *AuthRepository) FindByID(id int) (*entities.Account, error) {
-	var account entities.Account
+func (r *AuthRepository) FindByID(id int) (*accountentities.Account, error) {
+	var account accountentities.Account
 	result := database.GetAccountDB().First(&account, id)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
@@ -87,8 +87,8 @@ func NewAccountRepository() *AccountRepository {
 }
 
 // GetAllAccounts ดึงข้อมูล account ทั้งหมดจากตาราง account
-func (r *AccountRepository) GetAllAccounts() ([]entities.Account, error) {
-	var accounts []entities.Account
+func (r *AccountRepository) GetAllAccounts() ([]accountentities.Account, error) {
+	var accounts []accountentities.Account
 	result := database.GetAccountDB().Find(&accounts)
 	if result.Error != nil {
 		return nil, result.Error
@@ -97,8 +97,8 @@ func (r *AccountRepository) GetAllAccounts() ([]entities.Account, error) {
 }
 
 // GetAccountByID ดึงข้อมูล account ที่ระบุด้วย ID
-func (r *AccountRepository) GetAccountByID(id int) (*entities.Account, error) {
-	var account entities.Account
+func (r *AccountRepository) GetAccountByID(id int) (*accountentities.Account, error) {
+	var account accountentities.Account
 	result := database.GetAccountDB().First(&account, id)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
