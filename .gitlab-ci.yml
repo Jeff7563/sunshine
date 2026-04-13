@@ -20,6 +20,7 @@ deploy:
     - sun
   script:
     - cd "$CI_PROJECT_DIR/docker"
+    - export POSTGRES_HOST_PORT=55432
     - docker compose up -d --build --remove-orphans
     - sleep 10
     - curl -f http://localhost:3000/health
