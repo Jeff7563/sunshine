@@ -34,9 +34,7 @@ deploy:
     - cd "$DEPLOY_DIR"/docker
     # เปลี่ยนพอร์ตฝั่ง host ของ postgres กันชนกับ service อื่นบนเครื่อง
     - export POSTGRES_HOST_PORT=55432
-    # รีเซ็ตเฉพาะ volume ของ postgres ให้ init ใหม่ด้วย POSTGRES_USER/POSTGRES_PASSWORD จาก compose
-    - docker compose down --remove-orphans
-    - docker volume rm sunshine_postgres_data || true
+    # deploy ปกติ: ไม่ลบ volume เพื่อคงข้อมูลเดิม
     - docker compose up -d --build --remove-orphans
     - docker compose ps
     - |
