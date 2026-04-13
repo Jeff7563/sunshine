@@ -49,4 +49,4 @@ deploy:staging:
     url: http://localhost:3000
   only:
     - main
-  when: manual
+  when: on_success
