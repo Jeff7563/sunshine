@@ -30,7 +30,7 @@ deploy:
     - mkdir -p "$DEPLOY_DIR"
     # sync โค้ดจาก CI มายังปลายทาง โดยไม่ลบทั้งโฟลเดอร์
     # --delete จะลบเฉพาะไฟล์ที่หายจาก repo และคงโครงสร้างให้ตรงกัน
-    - rsync -a --delete --exclude='.git' "$CI_PROJECT_DIR"/ "$DEPLOY_DIR"/
+    - rsync -a --delete --no-group --no-perms --exclude='.git' "$CI_PROJECT_DIR"/ "$DEPLOY_DIR"/
     - cd "$DEPLOY_DIR"/docker
     # เปลี่ยนพอร์ตฝั่ง host ของ postgres กันชนกับ service อื่นบนเครื่อง
     - export POSTGRES_HOST_PORT=55432
