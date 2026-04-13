@@ -76,6 +76,7 @@ services:
       - sunshine-network
 
   backend:
+    image: ${BACKEND_IMAGE:-docker-backend:latest}
     build:
       context: ../backend
       dockerfile: Dockerfile
