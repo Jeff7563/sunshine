@@ -40,16 +40,16 @@ deploy:staging:
   tags:
     - sun
   script:
-    - echo "🚀 Deploying to Production..."
+    - echo "Deploying to production..."
     - rm -rf /home/ukhbox/sunshine
-    - git clone --depth=1 --branch main https://gitlab.com/dt.ungkuiheng/sunshine.git /home/ukhbox/sunshine
+    - mkdir -p /home/ukhbox/sunshine
+    - cp -a "$CI_PROJECT_DIR"/. /home/ukhbox/sunshine/
     - cd /home/ukhbox/sunshine
     - cd docker
-    - docker compose pull
     - docker compose up -d --build
-    - echo "⏳ Waiting for services to be ready..."
+    - echo "Waiting for services to be ready..."
     - sleep 10
-    - curl -f http://localhost:3000/health && echo "✅ Backend health check passed" || (echo "❌ Health check failed" && exit 1)
+    - curl -f http://localhost:3000/health && echo "Backend health check passed" || (echo "Health check failed" && exit 1)
   environment:
     name: production
     url: http://localhost:3000
