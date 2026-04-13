@@ -141,5 +141,6 @@ networks:
 volumes:
   mysql_data:
   postgres_data:
+    name: sunshine_postgres_data
   prometheus_data:
   grafana_data:
