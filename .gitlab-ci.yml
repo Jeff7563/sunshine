@@ -40,10 +40,11 @@ deploy:staging:
   tags:
     - sun
   script:
-    - echo " Deploying to Production..."
+    - echo "🚀 Deploying to Production..."
+    - rm -rf /home/ukhbox/sunshine
+    - git clone https://gitlab.com/dt.ungkuiheng/sunshine.git /home/ukhbox/sunshine
     - cd /home/ukhbox/sunshine
-    - git fetch origin
-    - git checkout -f origin/main
+    - git checkout origin/main
     - cd docker
     - docker compose pull
     - docker compose up -d --build
