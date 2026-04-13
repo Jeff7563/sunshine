@@ -28,32 +28,32 @@ deploy:production:
   tags:
     - sun
   script:
-    # ใช้ path มาตรฐานสำหรับ shell runner ที่เขียนได้แน่นอน
-    - export DEPLOY_DIR="${DEPLOY_DIR:-$HOME/apps/sunshine}"
-    - mkdir -p "$DEPLOY_DIR"
-
-    # sync โค้ดเพื่อใช้ docker-compose และ config ฝั่ง deploy
-    - rsync -a --no-group --no-perms --exclude='.git' "$CI_PROJECT_DIR"/ "$DEPLOY_DIR"/
-    - cd "$DEPLOY_DIR/docker"
-
-    # กันพอร์ต postgres ชน service อื่นบนเครื่อง
-    - export POSTGRES_HOST_PORT="${POSTGRES_HOST_PORT:-55432}"
-
-    # เก็บ image เดิมไว้ rollback หาก deploy ใหม่ไม่ผ่าน
-    - export PREV_IMAGE="$(docker inspect -f '{{.Config.Image}}' sunshine-backend 2>/dev/null || true)"
-    - 'echo "Previous image: ${PREV_IMAGE:-none}"'
-
-    # pull image ใหม่จาก registry แล้ว deploy ด้วย SHA ที่แน่นอน
-    - 'echo "Deploy SHA: $CI_COMMIT_SHA"'
-    - 'echo "Deploy image: $IMAGE_REPO:$CI_COMMIT_SHA"'
-    - docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
-    - docker pull "$IMAGE_REPO:$CI_COMMIT_SHA"
-    - export BACKEND_IMAGE="$IMAGE_REPO:$CI_COMMIT_SHA"
-    - docker compose up -d --remove-orphans --no-build
-    - docker compose ps
-
-    # health check พร้อม rollback ถ้าไม่ผ่าน
     - |
+      # ใช้ path มาตรฐานสำหรับ shell runner ที่เขียนได้แน่นอน
+      export DEPLOY_DIR="${DEPLOY_DIR:-$HOME/apps/sunshine}"
+      mkdir -p "$DEPLOY_DIR"
+
+      # sync โค้ดเพื่อใช้ docker-compose และ config ฝั่ง deploy
+      rsync -a --no-group --no-perms --exclude='.git' "$CI_PROJECT_DIR"/ "$DEPLOY_DIR"/
+      cd "$DEPLOY_DIR/docker"
+
+      # กันพอร์ต postgres ชน service อื่นบนเครื่อง
+      export POSTGRES_HOST_PORT="${POSTGRES_HOST_PORT:-55432}"
+
+      # เก็บ image เดิมไว้ rollback หาก deploy ใหม่ไม่ผ่าน
+      export PREV_IMAGE="$(docker inspect -f '{{.Config.Image}}' sunshine-backend 2>/dev/null || true)"
+      echo "Previous image: ${PREV_IMAGE:-none}"
+
+      # pull imageใหม่จาก registry แล้ว deploy ด้วย SHA ที่แน่นอน
+      echo "Deploy SHA: $CI_COMMIT_SHA"
+      echo "Deploy image: $IMAGE_REPO:$CI_COMMIT_SHA"
+      docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
+      docker pull "$IMAGE_REPO:$CI_COMMIT_SHA"
+      export BACKEND_IMAGE="$IMAGE_REPO:$CI_COMMIT_SHA"
+      docker compose up -d --remove-orphans --no-build
+      docker compose ps
+
+      # health check พร้อม rollback ถ้าไม่ผ่าน
       ok=0
       for i in $(seq 1 30); do
         if curl -fsS http://localhost:3000/health >/dev/null; then
