@@ -38,14 +38,18 @@ deploy:
     - docker compose up -d postgres
     - |
       for i in $(seq 1 30); do
-        if docker exec sunshine-postgres pg_isready -U postgres >/dev/null 2>&1; then
+        if docker exec -u postgres sunshine-postgres pg_isready -U postgres >/dev/null 2>&1; then
           break
         fi
         echo "Waiting for postgres... ($i/30)"
         sleep 2
       done
-    - docker exec sunshine-postgres psql -U postgres -d postgres -c "ALTER ROLE sun WITH PASSWORD 'sun';" || true
-    - docker exec sunshine-postgres psql -U postgres -d postgres -c "GRANT ALL PRIVILEGES ON DATABASE sunshine TO sun;" || true
+    - |
+      docker exec -u postgres sunshine-postgres sh -lc '
+        psql -v ON_ERROR_STOP=1 -d postgres -c "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = ''sun'') THEN CREATE ROLE sun LOGIN PASSWORD ''sun''; ELSE ALTER ROLE sun WITH LOGIN PASSWORD ''sun''; END IF; END $$;";
+        psql -v ON_ERROR_STOP=1 -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = ''sunshine''" | grep -q 1 || psql -v ON_ERROR_STOP=1 -d postgres -c "CREATE DATABASE sunshine OWNER sun;";
+        psql -v ON_ERROR_STOP=1 -d postgres -c "GRANT ALL PRIVILEGES ON DATABASE sunshine TO sun;";
+      '
     - docker compose up -d --build --remove-orphans
     - docker compose ps
     - |
