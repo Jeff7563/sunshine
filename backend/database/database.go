@@ -47,3 +47,8 @@ func Connect(databaseURL string) error {
 	log.Println("Database connected successfully with GORM")
 	return nil
 }
+
+// GetDB returns the database instance
+func GetDB() *gorm.DB {
+	return DB
+}

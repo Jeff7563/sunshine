@@ -48,3 +48,6 @@ logs/
 # Build artifacts
 bin/
 dist/
+
+# Docker volumes (local data)
+docker/data/

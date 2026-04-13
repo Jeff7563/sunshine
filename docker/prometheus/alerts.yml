@@ -1,0 +1,64 @@
+groups:
+  - name: sunshine_alerts
+    interval: 30s
+    rules:
+      # Backend down alert
+      - alert: BackendDown
+        expr: up{job="sunshine-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: backend
+        annotations:
+          summary: "Sunshine Backend is down"
+          description: "Backend service has been down for more than 1 minute."
+
+      # High error rate alert
+      - alert: HighErrorRate
+        expr: |
+          (sum(rate(http_requests_total{job="sunshine-backend",status=~"5.."}[5m])) 
+          / 
+          sum(rate(http_requests_total{job="sunshine-backend"}[5m]))) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "High HTTP error rate detected"
+          description: "Error rate is {{ $value | humanizePercentage }} over the last 5 minutes."
+
+      # High response time alert
+      - alert: HighResponseTime
+        expr: |
+          histogram_quantile(0.95, 
+            sum(rate(http_request_duration_seconds_bucket{job="sunshine-backend"}[5m])) by (le)
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "High response time detected"
+          description: "95th percentile response time is {{ $value }}s."
+
+      # High memory usage
+      - alert: HighMemoryUsage
+        expr: go_memstats_alloc_bytes{job="sunshine-backend"} > 536870912  # 512MB
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "High memory usage"
+          description: "Backend memory usage is {{ $value | humanize1024 }}."
+
+      # Database connection issues
+      - alert: DatabaseConnectionHigh
+        expr: database_connections_in_use{job="sunshine-backend"} > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "High database connection usage"
+          description: "In-use database connections: {{ $value }}."

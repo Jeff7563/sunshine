@@ -1,20 +1,66 @@
 # Sunshine API - Golang Gin Backend
 
-Backend API ด้วย Golang Gin framework พร้อม JWT Authentication และ MySQL/PostgreSQL
+Backend API ด้วย Golang Gin framework พร้อม JWT Authentication, PostgreSQL, และ **Prometheus + Grafana Monitoring**
 
-## Features
+## 🚀 Features
 
-- ✅ JWT Authentication (HS256) พร้อม Token Revocation
-- ✅ Single Session Per User (ป้องกันการล็อกอินหลายเครื่อง)
-- ✅ User Registration & Login  
-- ✅ Password Hashing (bcrypt)
-- ✅ MySQL / PostgreSQL Database
-- ✅ RESTful API
-- ✅ Clean Architecture Pattern
-- ✅ Docker Compose
-- ✅ phpMyAdmin + pgAdmin
-- ✅ Environment Configuration
-- ✅ Account Management API
+- ✅ **JWT Authentication** (HS256) พร้อม Token Revocation
+- ✅ **Single Session Per User** (ป้องกันการล็อกอินหลายเครื่อง)
+- ✅ **User Registration & Login**
+- ✅ **Password Hashing** (bcrypt)
+- ✅ **PostgreSQL** Database (with optional MySQL support)
+- ✅ **RESTful API** with Clean Architecture
+- ✅ **Docker Compose** - One-command deployment
+- ✅ **Prometheus Metrics** - Full observability
+- ✅ **Grafana Dashboard** - Pre-configured monitoring
+- ✅ **pgAdmin + phpMyAdmin** - Database management
+- ✅ **Account Management API**
+
+## 📦 Quick Start with Docker Compose
+
+### Windows
+```powershell
+.\deploy-docker.ps1
+```
+
+### Linux/Mac
+```bash
+chmod +x deploy-docker.sh
+./deploy-docker.sh
+```
+
+**หรือ manual:**
+```bash
+docker compose up -d --build
+```
+
+## 🌐 Access Services
+
+| Service | URL | Credentials |
+|---------|-----|-------------|
+| **Backend API** | http://localhost:3000 | - |
+| **Grafana Dashboard** | http://localhost:3001 | admin / admin123 |
+| **Prometheus** | http://localhost:9090 | - |
+| **pgAdmin** | http://localhost:8081 | sun@sun.com / sun |
+| **PostgreSQL** | localhost:5432 | sun / sun |
+
+## 📊 Monitoring & Observability
+
+### Grafana Dashboard
+เปิด http://localhost:3001 เพื่อดู real-time monitoring:
+- Request Rate & Response Time (p95, p99)
+- Error Rate %
+- Memory & CPU Usage
+- Database Connection Pool
+- Active Backend Instances
+
+Dashboard จะถูก import อัตโนมัติเมื่อรัน Docker Compose
+
+### Prometheus Metrics
+Backend expose metrics ที่ `/metrics` endpoint:
+- HTTP request metrics (rate, duration, status codes)
+- Database connection pool metrics
+- Go runtime metrics (memory, goroutines, GC)
 
 ## โครงสร้างโปรเจกต์ (Architecture)
 
@@ -159,5 +205,63 @@ Database
 ### Mutex Protection
 - ใช้ `sync.RWMutex` ป้องกัน race condition ใน revocation store
 - Thread-safe สำหรับการใช้งาน concurrent
+
+---
+
+## 📚 Documentation
+
+- **[Docker Deployment Guide](DOCKER_DEPLOYMENT.md)** - Complete deployment guide with monitoring
+
+## 🛠️ Development
+
+### Run Locally (without Docker)
+```bash
+cd backend
+cp .env.example .env
+# แก้ไข .env ตามต้องการ
+go run main.go
+```
+
+### Build Binary
+```bash
+cd backend
+go build -o sunshine-backend .
+./sunshine-backend
+```
+
+## 🔧 Configuration
+
+แก้ไข `docker-compose.yml` หรือ `backend/.env`:
+```env
+DATABASE_URL=postgres://sun:sun@postgres:5432/sunshine
+JWT_SECRET=your-secret-key-min-32-characters-long!!
+PORT=3000
+```
+
+## 📋 Useful Commands
+
+```bash
+# Docker Compose
+docker compose up -d              # Start all services
+docker compose down               # Stop all services
+docker compose logs -f backend    # View logs
+docker compose restart backend    # Restart backend
+docker compose ps                 # View status
+
+# Backend only
+docker compose up -d postgres     # Start DB only
+cd backend && go run main.go      # Run backend locally
+```
+
+## 🔐 Security Notes
+
+**สำหรับ Production:**
+- เปลี่ยน JWT_SECRET และ passwords ทั้งหมด
+- เปิดใช้งาน HTTPS
+- จำกัด network exposure
+- ใช้ secrets management
+- Enable authentication ใน Prometheus/Grafana
+
+---
 
 **Made with ❤️ using Golang & Gin**

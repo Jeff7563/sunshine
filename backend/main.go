@@ -7,8 +7,10 @@ import (
 	"sunshine/handlers"
 	"sunshine/middleware"
 	"sunshine/services"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 // ฟังก์ชันหลักของแอปพลิเคชัน - จุดเริ่มต้นของ backend server
@@ -16,7 +18,7 @@ func main() {
 	// โหลดค่าคอนฟิกจากไฟล์ .env และตัวแปร environment
 	cfg := config.Load()
 
-	// เชื่อมต่อกับฐานข้อมูล MySQL
+	// เชื่อมต่อกับฐานข้อมูล
 	if err := database.Connect(cfg.DatabaseURL); err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
@@ -32,14 +34,41 @@ func main() {
 	// ตั้งค่า Gin router สำหรับจัดการ HTTP requests
 	r := gin.Default()
 
+	// เพิ่ม Prometheus middleware สำหรับ metrics
+	r.Use(middleware.PrometheusMiddleware())
+
+	// Prometheus metrics endpoint
+	r.GET("/metrics", gin.WrapH(promhttp.Handler()))
+
 	// Endpoint สำหรับตรวจสอบสถานะ server
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
 
+	// Background task: อัพเดท database metrics ทุก 30 วินาที
+	go func() {
+		ticker := time.NewTicker(30 * time.Second)
+		defer ticker.Stop()
+		for range ticker.C {
+			db := database.GetDB()
+			if sqlDB, err := db.DB(); err == nil {
+				stats := sqlDB.Stats()
+				middleware.UpdateDatabaseMetrics(
+					stats.OpenConnections,
+					stats.InUse,
+					stats.Idle,
+				)
+			}
+		}
+	}()
+
 	// สร้าง handlers สำหรับ authentication และ account
 	authHandler := handlers.NewAuthHandler(jwtService)
 	accountHandler := handlers.NewAccountHandler()
+
+	// ========================================
+	// REST API Routes
+	// ========================================
 
 	// Routes แบบ public (ไม่ต้อง login)
 	auth := r.Group("/auth")
@@ -61,7 +90,8 @@ func main() {
 	}
 
 	// เริ่มต้น HTTP server
-	log.Printf("Server starting on port %s", cfg.Port)
+	log.Printf("Starting HTTP/REST server on port %s", cfg.Port)
+	log.Printf("REST API: http://localhost:%s", cfg.Port)
 	if err := r.Run(":" + cfg.Port); err != nil {
 		log.Fatalf("Failed to start server: %v", err)
 	}

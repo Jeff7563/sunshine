@@ -19,6 +19,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - sunshine-network
   
   phpmyadmin:
     image: phpmyadmin:latest
@@ -37,6 +39,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+    networks:
+      - sunshine-network
 
   postgres:
     image: postgres:16
@@ -54,6 +58,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - sunshine-network
 
   pgadmin:
     image: dpage/pgadmin4:latest
@@ -68,6 +74,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      - sunshine-network
 
   backend:
     build:
@@ -84,7 +92,56 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    networks:
+      - sunshine-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: sunshine-prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./docker/prometheus/alerts.yml:/etc/prometheus/alerts.yml
+      - prometheus_data:/prometheus
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - sunshine-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: sunshine-grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=http://localhost:3001
+      - GF_INSTALL_PLUGINS=redis-datasource
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - sunshine-network
+
+networks:
+  sunshine-network:
+    driver: bridge
 
 volumes:
   mysql_data:
   postgres_data:
+  prometheus_data:
+  grafana_data:
