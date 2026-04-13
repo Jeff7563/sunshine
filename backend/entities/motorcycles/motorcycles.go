@@ -8,7 +8,7 @@ type Motorcycles struct {
 	ColerID      int    `gorm:"column:ColerID" json:"coler_id"`                       // รหัสสีมอเตอร์ไซค์ (เชื่อมกับตาราง motorcycles_coler)
 	Year         int    `gorm:"column:Year" json:"year"`                               // ปีของมอเตอร์ไซค์
 	LicensePlate string `gorm:"column:LicensePlate" json:"license_plate"` // ป้ายทะเบียนมอเตอร์ไซค์
-	cc           int     
+	CC           int    `gorm:"column:CC" json:"cc"` // ความจุเครื่องยนต์ (cc)
 
 }
 

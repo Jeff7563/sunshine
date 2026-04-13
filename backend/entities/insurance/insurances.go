@@ -1,6 +1,6 @@
 package entities
 // Insurance แทนข้อมูลประกันในระบบ (ตาราง insurance ในฐานข้อมูล)
-type Insurance struct {
+type Insurances struct {
 	InsuranceID   int    `gorm:"column:InsuranceID;primaryKey" json:"insurance_id"` // รหัสประกัน
 	AccID         int    `gorm:"column:AccID" json:"acc_id"`                          // รหัสบัญชีผู้ใช้ที่มีประกัน
 	InsuranceType string `gorm:"column:InsuranceType" json:"insurance_type"`          // ประเภทของประกัน
@@ -10,6 +10,6 @@ type Insurance struct {
 }
 
 // TableName กำหนดชื่อตาราง
-func (Insurance) TableName() string {
-	return "insurance"
-}	
+func (Insurances) TableName() string {
+	return "insurances"
+}
