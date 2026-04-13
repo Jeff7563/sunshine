@@ -2,13 +2,7 @@ stages:
   - build
   - deploy
 
-variables:
-  REGISTRY: registry.gitlab.com
-  IMAGE_NAME: $REGISTRY/$CI_PROJECT_PATH
-  DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: "/certs"
-
-# ========== BUILD STAGE ==========
+# ===== BUILD =====
 build:backend:
   image: golang:1.25-alpine
   stage: build
@@ -16,43 +10,18 @@ build:backend:
     - cd backend
     - go mod download
     - CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o sunshine .
-  artifacts:
-    paths:
-      - backend/sunshine
-    expire_in: 1 day
   only:
     - main
 
-build:docker:
-  image: docker:latest
-  stage: build
-  services:
-    - docker:dind
-  script:
-    - docker build -f backend/Dockerfile -t $IMAGE_NAME:$CI_COMMIT_SHA -t $IMAGE_NAME:latest backend/
-    - docker image ls
-  only:
-    - main
-
-# ========== DEPLOY STAGE ==========
-deploy:staging:
+# ===== DEPLOY =====
+deploy:
   stage: deploy
   tags:
     - sun
   script:
-    - echo "Deploying to production..."
-    - rm -rf /home/ukhbox/sunshine
-    - mkdir -p /home/ukhbox/sunshine
-    - cp -a "$CI_PROJECT_DIR"/. /home/ukhbox/sunshine/
-    - cd /home/ukhbox/sunshine
-    - cd docker
-    - docker compose up -d --build
-    - echo "Waiting for services to be ready..."
+    - cd "$CI_PROJECT_DIR/docker"
+    - docker compose up -d --build --remove-orphans
     - sleep 10
-    - curl -f http://localhost:3000/health && echo "Backend health check passed" || (echo "Health check failed" && exit 1)
-  environment:
-    name: production
-    url: http://localhost:3000
+    - curl -f http://localhost:3000/health
   only:
     - main
-  when: on_success
