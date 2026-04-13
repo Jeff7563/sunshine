@@ -2,6 +2,11 @@ stages:
   - build
   - deploy
 
+variables:
+  GIT_STRATEGY: clone
+  GIT_DEPTH: "1"
+  GIT_CLEAN_FLAGS: none # ไม่ลบของเก่า
+
 # ===== BUILD =====
 build:backend:
   image: golang:1.25-alpine
