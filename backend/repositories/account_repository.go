@@ -44,7 +44,7 @@ func (r *AuthRepository) Create(username, password string) (*entities.Account, e
 		AccPass: password,
 	}
 
-	result := database.DB.Create(account)
+	result := database.GetAccountDB().Create(account)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -55,7 +55,7 @@ func (r *AuthRepository) Create(username, password string) (*entities.Account, e
 // FindByUsername ค้นหา account จาก username (AccUser)
 func (r *AuthRepository) FindByUsername(username string) (*entities.Account, error) {
 	var account entities.Account
-	result := database.DB.Where("AccUser = ?", username).First(&account)
+	result := database.GetAccountDB().Where("AccUser = ?", username).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}
@@ -68,7 +68,7 @@ func (r *AuthRepository) FindByUsername(username string) (*entities.Account, err
 // FindByID ค้นหา account จาก ID (AccID)
 func (r *AuthRepository) FindByID(id int) (*entities.Account, error) {
 	var account entities.Account
-	result := database.DB.First(&account, id)
+	result := database.GetAccountDB().First(&account, id)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}
@@ -89,7 +89,7 @@ func NewAccountRepository() *AccountRepository {
 // GetAllAccounts ดึงข้อมูล account ทั้งหมดจากตาราง account
 func (r *AccountRepository) GetAllAccounts() ([]entities.Account, error) {
 	var accounts []entities.Account
-	result := database.DB.Find(&accounts)
+	result := database.GetAccountDB().Find(&accounts)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -99,7 +99,7 @@ func (r *AccountRepository) GetAllAccounts() ([]entities.Account, error) {
 // GetAccountByID ดึงข้อมูล account ที่ระบุด้วย ID
 func (r *AccountRepository) GetAccountByID(id int) (*entities.Account, error) {
 	var account entities.Account
-	result := database.DB.First(&account, id)
+	result := database.GetAccountDB().First(&account, id)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}

@@ -12,10 +12,10 @@ import (
 // DB คือ GORM instance สำหรับเชื่อมต่อฐานข้อมูล
 var DB *gorm.DB
 
-// Connect เชื่อมต่อกับฐานข้อมูล (รองรับทั้ง MySQL และ PostgreSQL) ผ่าน GORM
-// ตรวจจับประเภทฐานข้อมูลจาก DSN โดยอัตโนมัติ
-func Connect(databaseURL string) error {
-	var err error
+// AccountDB คือ GORM instance สำหรับ account/auth โดยเฉพาะ
+var AccountDB *gorm.DB
+
+func openConnection(databaseURL string) (*gorm.DB, error) {
 	var dialector gorm.Dialector
 
 	// ตรวจสอบประเภทฐานข้อมูลจาก DSN
@@ -38,8 +38,14 @@ func Connect(databaseURL string) error {
 		log.Println("Connecting to MySQL...")
 	}
 
-	// เปิดการเชื่อมต่อฐานข้อมูลผ่าน GORM
-	DB, err = gorm.Open(dialector, &gorm.Config{})
+	return gorm.Open(dialector, &gorm.Config{})
+}
+
+// Connect เชื่อมต่อกับฐานข้อมูล (รองรับทั้ง MySQL และ PostgreSQL) ผ่าน GORM
+// ตรวจจับประเภทฐานข้อมูลจาก DSN โดยอัตโนมัติ
+func Connect(databaseURL string) error {
+	var err error
+	DB, err = openConnection(databaseURL)
 	if err != nil {
 		return err
 	}
@@ -48,7 +54,26 @@ func Connect(databaseURL string) error {
 	return nil
 }
 
+// ConnectAccount เชื่อมต่อฐานข้อมูลสำหรับ account/auth โดยเฉพาะ
+func ConnectAccount(databaseURL string) error {
+	db, err := openConnection(databaseURL)
+	if err != nil {
+		return err
+	}
+	AccountDB = db
+	log.Println("Account database connected successfully with GORM")
+	return nil
+}
+
 // GetDB returns the database instance
 func GetDB() *gorm.DB {
+	return DB
+}
+
+// GetAccountDB คืนค่า AccountDB ถ้ามี ไม่งั้น fallback เป็น DB หลัก
+func GetAccountDB() *gorm.DB {
+	if AccountDB != nil {
+		return AccountDB
+	}
 	return DB
 }

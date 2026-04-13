@@ -23,6 +23,13 @@ func main() {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
 
+	// เชื่อมต่อฐานข้อมูล account/auth เพิ่มเติม (ถ้ากำหนด)
+	if cfg.AccountDatabaseURL != "" {
+		if err := database.ConnectAccount(cfg.AccountDatabaseURL); err != nil {
+			log.Fatalf("Failed to connect to account database: %v", err)
+		}
+	}
+
 	// สร้าง schema ฐานข้อมูล (ถูกปิดใช้งาน - สร้างด้วยตนเองแทน)
 	// if err := database.InitSchema(); err != nil {
 	// 	log.Fatalf("Failed to initialize schema: %v", err)

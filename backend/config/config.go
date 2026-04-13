@@ -9,9 +9,10 @@ import (
 
 // Config เก็บค่าคอนฟิกต่างๆ ของแอปพลิเคชัน
 type Config struct {
-	DatabaseURL string // URL สำหรับเชื่อมต่อฐานข้อมูล
-	JWTSecret   string // Secret key สำหรับเซ็น JWT token
-	Port        string // Port ที่ server จะรัน
+	DatabaseURL        string // URL สำหรับเชื่อมต่อฐานข้อมูลหลัก
+	AccountDatabaseURL string // URL สำหรับเชื่อมต่อฐานข้อมูล account/auth
+	JWTSecret          string // Secret key สำหรับเซ็น JWT token
+	Port               string // Port ที่ server จะรัน
 }
 
 // Load โหลดค่าคอนฟิกจากไฟล์ .env และตัวแปร environment
@@ -22,9 +23,10 @@ func Load() *Config {
 	}
 
 	return &Config{
-		DatabaseURL: getEnv("DATABASE_URL", "postgres://sun:sun@localhost:5432/sunshine?sslmode=disable"),
-		JWTSecret:   getEnv("JWT_SECRET", "your-secret-key-min-32-characters-long!!"),
-		Port:        getEnv("PORT", "3000"),
+		DatabaseURL:        getEnv("DATABASE_URL", "postgres://sun:sun@localhost:5432/sunshine?sslmode=disable"),
+		AccountDatabaseURL: getEnv("ACCOUNT_DATABASE_URL", ""),
+		JWTSecret:          getEnv("JWT_SECRET", "your-secret-key-min-32-characters-long!!"),
+		Port:               getEnv("PORT", "3000"),
 	}
 }
 
