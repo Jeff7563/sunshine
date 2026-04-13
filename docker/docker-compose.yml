@@ -81,7 +81,7 @@ services:
       dockerfile: Dockerfile
     container_name: sunshine-backend
     environment:
-      DATABASE_URL: postgres://sun:sun@postgres:5432/sunshine
+      DATABASE_URL: postgres://sun:sun@postgres:5432/sunshine?sslmode=disable
       JWT_SECRET: your-secret-key-min-32-characters-long!!
       PORT: 3000
     ports:

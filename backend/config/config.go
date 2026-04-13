@@ -22,7 +22,7 @@ func Load() *Config {
 	}
 
 	return &Config{
-		DatabaseURL: getEnv("DATABASE_URL", "postgres://sun:sun@localhost:5432/sunshine"),
+		DatabaseURL: getEnv("DATABASE_URL", "postgres://sun:sun@localhost:5432/sunshine?sslmode=disable"),
 		JWTSecret:   getEnv("JWT_SECRET", "your-secret-key-min-32-characters-long!!"),
 		Port:        getEnv("PORT", "3000"),
 	}
