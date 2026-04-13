@@ -12,17 +12,11 @@ variables:
 # ========== TEST STAGE ==========
 test:go:
   stage: test
-  image: golang:1.25-alpine
-  before_script:
+  script:
     - cd backend
     - go mod download
-  script:
     - go test -v ./...
     - go vet ./...
-  artifacts:
-    reports:
-      junit: backend/test-results.xml
-    expire_in: 30 days
   only:
     - merge_requests
     - main
@@ -31,11 +25,9 @@ test:go:
 # ========== BUILD STAGE ==========
 build:backend:
   stage: build
-  image: golang:1.25-alpine
-  before_script:
+  script:
     - cd backend
     - go mod download
-  script:
     - CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o sunshine .
   artifacts:
     paths:
@@ -48,61 +40,50 @@ build:backend:
 
 build:docker:
   stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - docker build -f backend/Dockerfile -t $IMAGE_NAME:$CI_COMMIT_SHA -t $IMAGE_NAME:latest backend/
-    - docker push $IMAGE_NAME:$CI_COMMIT_SHA
-    - docker push $IMAGE_NAME:latest
+    - docker image ls
   only:
     - main
     - develop
 
 # ========== DEPLOY STAGE ==========
-deploy:production:
-  stage: deploy
-  image: alpine:latest
-  before_script:
-    - apk add --no-cache openssh-client rsync docker-cli bash
-    - mkdir -p ~/.ssh
-    - echo "$DEPLOY_SSH_KEY" > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - echo "$DEPLOY_HOST_KEY" >> ~/.ssh/known_hosts
-  script:
-    # Deploy source code to target directory
-    - rsync -avz --delete --exclude='.git' --exclude='node_modules' --exclude='.env' ./ $DEPLOY_USER@$DEPLOY_HOST:/home/ukhbox/sunshine/
-    
-    # SSH into deploy host and run docker compose
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "cd /home/ukhbox/sunshine/docker && docker compose pull && docker compose up -d --build"
-    
-    # Verify deployment health
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "sleep 10 && curl -f http://localhost:3000/health || exit 1"
-  environment:
-    name: production
-    url: http://localhost:3000
-  only:
-    - main
-  when: manual
-
 deploy:staging:
   stage: deploy
-  image: alpine:latest
-  before_script:
-    - apk add --no-cache openssh-client rsync docker-cli bash
-    - mkdir -p ~/.ssh
-    - echo "$DEPLOY_SSH_KEY" > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - echo "$DEPLOY_HOST_KEY" >> ~/.ssh/known_hosts
   script:
-    - rsync -avz --delete --exclude='.git' --exclude='node_modules' --exclude='.env' ./ $DEPLOY_USER@$DEPLOY_HOST:/home/ukhbox/sunshine-staging/
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "cd /home/ukhbox/sunshine-staging/docker && docker compose pull && docker compose up -d --build"
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "sleep 10 && curl -f http://localhost:3000/health || exit 1"
+    - echo "🚀 Deploying to Staging..."
+    - cd /home/ukhbox/sunshine
+    - git fetch origin
+    - git checkout -f origin/develop
+    - cd docker
+    - docker compose pull
+    - docker compose up -d --build
+    - echo "⏳ Waiting for services to be ready..."
+    - sleep 10
+    - curl -f http://localhost:3000/health && echo "✅ Backend health check passed" || (echo "❌ Health check failed" && exit 1)
   environment:
     name: staging
     url: http://localhost:3000
   only:
     - develop
   when: on_success
+
+deploy:production:
+  stage: deploy
+  script:
+    - echo "🚀 Deploying to Production..."
+    - cd /home/ukhbox/sunshine
+    - git fetch origin
+    - git checkout -f origin/main
+    - cd docker
+    - docker compose pull
+    - docker compose up -d --build
+    - echo "⏳ Waiting for services to be ready..."
+    - sleep 10
+    - curl -f http://localhost:3000/health && echo "✅ Backend health check passed" || (echo "❌ Health check failed" && exit 1)
+  environment:
+    name: production
+    url: http://localhost:3000
+  only:
+    - main
+  when: manual
