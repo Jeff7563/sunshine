@@ -5,6 +5,10 @@ import (
 	"sunshine/config"
 	"sunshine/database"
 	accountentities "sunshine/entities/accounts"
+	insuranceentities "sunshine/entities/insurance"
+	motorcyclesentities "sunshine/entities/motorcycles"
+	productentities "sunshine/entities/product"
+	sellentities "sunshine/entities/sell"
 	"sunshine/handlers"
 	"sunshine/middleware"
 	"sunshine/services"
@@ -23,9 +27,21 @@ func main() {
 	if err := database.Connect(cfg.DatabaseURL); err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
-	// สร้างตารางสิทธิ์เมนูใน PostgreSQL ถ้ายังไม่มี
-	if err := database.GetDB().AutoMigrate(&accountentities.MenuPermission{}); err != nil {
-		log.Fatalf("Failed to migrate menu permissions table: %v", err)
+	// สร้างตารางบน PostgreSQL (ยกเว้น account/auth ที่ใช้ MySQL)
+	if err := database.GetDB().AutoMigrate(
+		&accountentities.MenuPermission{},
+		&insuranceentities.InsuranceCompanys{},
+		&insuranceentities.InsuranceTypes{},
+		&insuranceentities.Insurances{},
+		&motorcyclesentities.MotorcyclesBrand{},
+		&motorcyclesentities.MotorcyclesColer{},
+		&motorcyclesentities.MotorcyclesModel{},
+		&motorcyclesentities.MotorcyclesTypes{},
+		&motorcyclesentities.Motorcycles{},
+		&productentities.ProductsType{},
+		&sellentities.Sell{},
+	); err != nil {
+		log.Fatalf("Failed to migrate PostgreSQL tables: %v", err)
 	}
 
 	// เชื่อมต่อฐานข้อมูล account/auth เพิ่มเติม (ถ้ากำหนด)
