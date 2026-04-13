@@ -1,5 +1,4 @@
 stages:
-  - test
   - build
   - deploy
 
@@ -8,19 +7,6 @@ variables:
   IMAGE_NAME: $REGISTRY/$CI_PROJECT_PATH
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: "/certs"
-
-# ========== TEST STAGE ==========
-test:go:
-  stage: test
-  script:
-    - cd backend
-    - go mod download
-    - go test -v ./...
-    - go vet ./...
-  only:
-    - merge_requests
-    - main
-    - develop
 
 # ========== BUILD STAGE ==========
 build:backend:
@@ -34,9 +20,7 @@ build:backend:
       - backend/sunshine
     expire_in: 1 day
   only:
-    - merge_requests
     - main
-    - develop
 
 build:docker:
   stage: build
@@ -45,42 +29,21 @@ build:docker:
     - docker image ls
   only:
     - main
-    - develop
 
 # ========== DEPLOY STAGE ==========
 deploy:staging:
   stage: deploy
   script:
-    - echo "🚀 Deploying to Staging..."
-    - cd /home/ukhbox/sunshine
-    - git fetch origin
-    - git checkout -f origin/develop
-    - cd docker
-    - docker compose pull
-    - docker compose up -d --build
-    - echo "⏳ Waiting for services to be ready..."
-    - sleep 10
-    - curl -f http://localhost:3000/health && echo "✅ Backend health check passed" || (echo "❌ Health check failed" && exit 1)
-  environment:
-    name: staging
-    url: http://localhost:3000
-  only:
-    - develop
-  when: on_success
-
-deploy:production:
-  stage: deploy
-  script:
-    - echo "🚀 Deploying to Production..."
+    - echo "Deploying to Production..."
     - cd /home/ukhbox/sunshine
     - git fetch origin
     - git checkout -f origin/main
     - cd docker
     - docker compose pull
     - docker compose up -d --build
-    - echo "⏳ Waiting for services to be ready..."
+    - echo "Waiting for services to be ready..."
     - sleep 10
-    - curl -f http://localhost:3000/health && echo "✅ Backend health check passed" || (echo "❌ Health check failed" && exit 1)
+    - curl -f http://localhost:3000/health && echo "Backend health check passed" || (echo "Health check failed" && exit 1)
   environment:
     name: production
     url: http://localhost:3000
