@@ -34,6 +34,18 @@ deploy:
     - cd "$DEPLOY_DIR"/docker
     # เปลี่ยนพอร์ตฝั่ง host ของ postgres กันชนกับ service อื่นบนเครื่อง
     - export POSTGRES_HOST_PORT=55432
+    # เปิด postgres ก่อน แล้วบังคับให้รหัสผ่าน user sun ตรงกับที่แอปใช้
+    - docker compose up -d postgres
+    - |
+      for i in $(seq 1 30); do
+        if docker exec sunshine-postgres pg_isready -U postgres >/dev/null 2>&1; then
+          break
+        fi
+        echo "Waiting for postgres... ($i/30)"
+        sleep 2
+      done
+    - docker exec sunshine-postgres psql -U postgres -d postgres -c "ALTER ROLE sun WITH PASSWORD 'sun';" || true
+    - docker exec sunshine-postgres psql -U postgres -d postgres -c "GRANT ALL PRIVILEGES ON DATABASE sunshine TO sun;" || true
     - docker compose up -d --build --remove-orphans
     - docker compose ps
     - |
