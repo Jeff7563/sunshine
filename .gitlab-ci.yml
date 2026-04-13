@@ -42,9 +42,8 @@ deploy:staging:
   script:
     - echo "🚀 Deploying to Production..."
     - rm -rf /home/ukhbox/sunshine
-    - git clone https://gitlab.com/dt.ungkuiheng/sunshine.git /home/ukhbox/sunshine
+    - git clone --depth=1 --branch main https://gitlab.com/dt.ungkuiheng/sunshine.git /home/ukhbox/sunshine
     - cd /home/ukhbox/sunshine
-    - git checkout origin/main
     - cd docker
     - docker compose pull
     - docker compose up -d --build
