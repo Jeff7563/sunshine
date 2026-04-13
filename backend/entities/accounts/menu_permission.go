@@ -1,19 +1,18 @@
 package entities
 
-import "time"
+import base "sunshine/entities/base"
 
 // MenuPermission เก็บสิทธิ์การเข้าถึงเมนูของผู้ใช้ใน PostgreSQL
 type MenuPermission struct {
-	ID        uint      `gorm:"primaryKey" json:"id"`
-	UserID    int       `gorm:"index:idx_user_menu,unique;not null" json:"user_id"`
-	MenuCode  string    `gorm:"size:100;index:idx_user_menu,unique;not null" json:"menu_code"`
-	MenuName  string    `gorm:"size:255;not null" json:"menu_name"`
-	CanView   bool      `gorm:"default:true" json:"can_view"`
-	CanCreate bool      `gorm:"default:false" json:"can_create"`
-	CanUpdate bool      `gorm:"default:false" json:"can_update"`
-	CanDelete bool      `gorm:"default:false" json:"can_delete"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID        uint   `gorm:"primaryKey" json:"id"`
+	UserID    int    `gorm:"index:idx_user_menu,unique;not null" json:"user_id"`
+	MenuCode  string `gorm:"size:100;index:idx_user_menu,unique;not null" json:"menu_code"`
+	MenuName  string `gorm:"size:255;not null" json:"menu_name"`
+	CanView   bool   `gorm:"default:true" json:"can_view"`
+	CanCreate bool   `gorm:"default:false" json:"can_create"`
+	CanUpdate bool   `gorm:"default:false" json:"can_update"`
+	CanDelete bool   `gorm:"default:false" json:"can_delete"`
+	base.AuditModel
 }
 
 // TableName กำหนดชื่อตารางใน PostgreSQL

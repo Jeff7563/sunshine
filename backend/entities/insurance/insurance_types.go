@@ -1,9 +1,12 @@
 package entities
 
+import base "sunshine/entities/base"
+
 // InsuranceTypes แทนข้อมูลประเภทประกันในระบบ (ตาราง insurance_types ในฐานข้อมูล)
 type InsuranceTypes struct {
 	TypeID   int    `gorm:"column:TypeID;primaryKey" json:"type_id"` // รหัสประเภทประกัน
-	TypeName string `gorm:"column:TypeName" json:"type_name"`       // ชื่อประเภทประกัน
+	TypeName string `gorm:"column:TypeName" json:"type_name"`        // ชื่อประเภทประกัน
+	base.AuditModel
 }
 
 // TableName กำหนดชื่อตาราง

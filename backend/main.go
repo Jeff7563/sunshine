@@ -37,6 +37,7 @@ func main() {
 		&motorcyclesentities.MotorcyclesColer{},
 		&motorcyclesentities.MotorcyclesModel{},
 		&motorcyclesentities.MotorcyclesTypes{},
+		&motorcyclesentities.MotorcyclesGrade{},
 		&motorcyclesentities.Motorcycles{},
 		&productentities.ProductsType{},
 		&sellentities.Sell{},
@@ -51,10 +52,6 @@ func main() {
 		}
 	}
 
-	// สร้าง schema ฐานข้อมูล (ถูกปิดใช้งาน - สร้างด้วยตนเองแทน)
-	// if err := database.InitSchema(); err != nil {
-	// 	log.Fatalf("Failed to initialize schema: %v", err)
-	// }
 
 	// ตั้งค่า JWT service สำหรับการจัดการ authentication
 	jwtService := services.NewJWTService(cfg.JWTSecret)
