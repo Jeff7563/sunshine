@@ -5,7 +5,8 @@ stages:
 variables:
   GIT_STRATEGY: clone
   GIT_DEPTH: "1"
-  IMAGE_REPO: "$CI_REGISTRY_IMAGE/sunshine-backend"
+  BACKEND_IMAGE_REPO: "$CI_REGISTRY_IMAGE/sunshine-backend"
+  FRONTEND_IMAGE_REPO: "$CI_REGISTRY_IMAGE/sunshine-frontend"
 
 # ===== BUILD + PUSH IMAGE =====
 build:push:image:
@@ -15,10 +16,13 @@ build:push:image:
     - docker:27-dind
   script:
     - 'echo "Build SHA: $CI_COMMIT_SHA"'
-    - 'echo "Build image: $IMAGE_REPO:$CI_COMMIT_SHA"'
+    - 'echo "Build backend image: $BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"'
+    - 'echo "Build frontend image: $FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA"'
     - docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
-    - docker build -f backend/Dockerfile -t "$IMAGE_REPO:$CI_COMMIT_SHA" backend
-    - docker push "$IMAGE_REPO:$CI_COMMIT_SHA"
+    - docker build -f backend/Dockerfile -t "$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA" backend
+    - docker push "$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
+    - docker build -f frontend/Dockerfile -t "$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA" frontend
+    - docker push "$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA"
   only:
     - main
 
@@ -41,23 +45,28 @@ deploy:production:
       export POSTGRES_HOST_PORT="${POSTGRES_HOST_PORT:-55432}"
 
       # เก็บ image เดิมไว้ rollback หาก deploy ใหม่ไม่ผ่าน
-      export PREV_IMAGE="$(docker inspect -f '{{.Config.Image}}' sunshine-backend 2>/dev/null || true)"
-      echo "Previous image: ${PREV_IMAGE:-none}"
+      export PREV_BACKEND_IMAGE="$(docker inspect -f '{{.Config.Image}}' sunshine-backend 2>/dev/null || true)"
+      export PREV_FRONTEND_IMAGE="$(docker inspect -f '{{.Config.Image}}' sunshine-frontend 2>/dev/null || true)"
+      echo "Previous backend image: ${PREV_BACKEND_IMAGE:-none}"
+      echo "Previous frontend image: ${PREV_FRONTEND_IMAGE:-none}"
 
       # pull imageใหม่จาก registry แล้ว deploy ด้วย SHA ที่แน่นอน
       echo "Deploy SHA: $CI_COMMIT_SHA"
-      echo "Deploy image: $IMAGE_REPO:$CI_COMMIT_SHA"
+      echo "Deploy backend image: $BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
+      echo "Deploy frontend image: $FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA"
       docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
-      docker pull "$IMAGE_REPO:$CI_COMMIT_SHA"
-      export BACKEND_IMAGE="$IMAGE_REPO:$CI_COMMIT_SHA"
+      docker pull "$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
+      docker pull "$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA"
+      export BACKEND_IMAGE="$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
+      export FRONTEND_IMAGE="$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA"
       docker compose up -d --remove-orphans --no-build
       docker compose ps
 
       # health check พร้อม rollback ถ้าไม่ผ่าน
-      ok=0
+      backend_ok=0
       for i in $(seq 1 30); do
         if curl -fsS http://localhost:3000/health >/dev/null; then
-          ok=1
+          backend_ok=1
           echo "Backend health check passed"
           break
         fi
@@ -65,15 +74,32 @@ deploy:production:
         sleep 2
       done
 
-      if [ "$ok" -ne 1 ]; then
-        echo "Backend health check failed"
+      frontend_ok=0
+      for i in $(seq 1 30); do
+        if curl -fsS http://localhost:3002 >/dev/null; then
+          frontend_ok=1
+          echo "Frontend health check passed"
+          break
+        fi
+        echo "Waiting for frontend... ($i/30)"
+        sleep 2
+      done
+
+      if [ "$backend_ok" -ne 1 ] || [ "$frontend_ok" -ne 1 ]; then
+        echo "Service health check failed"
         docker compose ps
         docker compose logs --tail=200 backend
+        docker compose logs --tail=200 frontend
 
-        if [ -n "$PREV_IMAGE" ]; then
-          echo "Rolling back to $PREV_IMAGE"
-          export BACKEND_IMAGE="$PREV_IMAGE"
-          docker compose up -d --no-build backend
+        if [ -n "$PREV_BACKEND_IMAGE" ] || [ -n "$PREV_FRONTEND_IMAGE" ]; then
+          echo "Rolling back to previous images"
+          if [ -n "$PREV_BACKEND_IMAGE" ]; then
+            export BACKEND_IMAGE="$PREV_BACKEND_IMAGE"
+          fi
+          if [ -n "$PREV_FRONTEND_IMAGE" ]; then
+            export FRONTEND_IMAGE="$PREV_FRONTEND_IMAGE"
+          fi
+          docker compose up -d --no-build backend frontend
           docker compose ps
         else
           echo "No previous image found, skip rollback"
