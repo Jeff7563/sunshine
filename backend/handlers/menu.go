@@ -21,17 +21,23 @@ func NewMenuHandler() *MenuHandler {
 
 // GetMyMenus ดึงเมนูที่ user ปัจจุบันเข้าถึงได้
 func (h *MenuHandler) GetMyMenus(c *gin.Context) {
-	userIDRaw, exists := c.Get("user_id")
+	username, exists := c.Get("username") // ดึง username จาก JWT context
 	if !exists {
 		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "unauthorized"})
 		return
 	}
 
-	menus, err := h.repo.GetMenusByUserID(userIDRaw.(int))
+	accUser := username.(string)
+	// Debug log
+	println("📋 GetMyMenus - AccUser:", accUser)
+
+	menus, err := h.repo.GetMenusByUserID(accUser)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to load menus"})
 		return
 	}
+
+	println("📋 Found menus count:", len(menus))
 
 	c.JSON(http.StatusOK, gin.H{
 		"menus": menus,
@@ -41,7 +47,7 @@ func (h *MenuHandler) GetMyMenus(c *gin.Context) {
 
 // CheckMyMenuAccess เช็กสิทธิ์เมนูของ user ปัจจุบันตาม menu code
 func (h *MenuHandler) CheckMyMenuAccess(c *gin.Context) {
-	userIDRaw, exists := c.Get("user_id")
+	username, exists := c.Get("username") // ดึง username จาก JWT context
 	if !exists {
 		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "unauthorized"})
 		return
@@ -53,7 +59,7 @@ func (h *MenuHandler) CheckMyMenuAccess(c *gin.Context) {
 		return
 	}
 
-	ok, err := h.repo.HasMenuAccess(userIDRaw.(int), menuCode)
+	ok, err := h.repo.HasMenuAccess(username.(string), menuCode)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to check menu access"})
 		return
@@ -84,19 +90,19 @@ func (h *MenuHandler) UpsertMenuPermission(c *gin.Context) {
 
 // SeedDefaultMenus เพิ่มเมนูเริ่มต้นให้ผู้ใช้ปัจจุบัน
 func (h *MenuHandler) SeedDefaultMenus(c *gin.Context) {
-	userIDRaw, exists := c.Get("user_id")
+	username, exists := c.Get("username") // ดึง username จาก JWT context
 	if !exists {
 		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "unauthorized"})
 		return
 	}
-	userID := userIDRaw.(int)
+	accUser := username.(string)
 
 	// เมนูเริ่มต้น
 	defaultMenus := []accountentities.UpsertMenuPermissionRequest{
-		{UserID: userID, MenuCode: "products", MenuName: "สินค้า", CanView: true, CanCreate: true, CanUpdate: true, CanDelete: false},
-		{UserID: userID, MenuCode: "motorcycles", MenuName: "มอเตอร์ไซค์", CanView: true, CanCreate: true, CanUpdate: true, CanDelete: false},
-		{UserID: userID, MenuCode: "insurance", MenuName: "ประกันภัย", CanView: true, CanCreate: true, CanUpdate: false, CanDelete: false},
-		{UserID: userID, MenuCode: "about", MenuName: "เกี่ยวกับ", CanView: true, CanCreate: false, CanUpdate: false, CanDelete: false},
+		{AccUser: accUser, MenuCode: "products", MenuName: "สินค้า", CanView: true, CanCreate: true, CanUpdate: true, CanDelete: false},
+		{AccUser: accUser, MenuCode: "motorcycles", MenuName: "มอเตอร์ไซค์", CanView: true, CanCreate: true, CanUpdate: true, CanDelete: false},
+		{AccUser: accUser, MenuCode: "insurance", MenuName: "ประกันภัย", CanView: true, CanCreate: true, CanUpdate: false, CanDelete: false},
+		{AccUser: accUser, MenuCode: "about", MenuName: "เกี่ยวกับ", CanView: true, CanCreate: false, CanUpdate: false, CanDelete: false},
 	}
 
 	var created []accountentities.MenuPermission

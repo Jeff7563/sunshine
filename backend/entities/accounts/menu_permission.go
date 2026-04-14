@@ -5,8 +5,8 @@ import base "sunshine/entities/base"
 // MenuPermission เก็บสิทธิ์การเข้าถึงเมนูของผู้ใช้ใน PostgreSQL
 type MenuPermission struct {
 	ID        uint   `gorm:"primaryKey" json:"id"`
-	UserID    int    `gorm:"index:idx_user_menu,unique;not null" json:"user_id"`
-	MenuCode  string `gorm:"size:100;index:idx_user_menu,unique;not null" json:"menu_code"`
+	AccUser   string `gorm:"column:acc_user;size:100;index:idx_accuser_menu,unique;not null" json:"acc_user"`
+	MenuCode  string `gorm:"size:100;index:idx_accuser_menu,unique;not null" json:"menu_code"`
 	MenuName  string `gorm:"size:255;not null" json:"menu_name"`
 	CanView   bool   `gorm:"default:true" json:"can_view"`
 	CanCreate bool   `gorm:"default:false" json:"can_create"`
@@ -22,7 +22,7 @@ func (MenuPermission) TableName() string {
 
 // UpsertMenuPermissionRequest ใช้สำหรับเพิ่ม/แก้ไขสิทธิ์เมนูของผู้ใช้
 type UpsertMenuPermissionRequest struct {
-	UserID    int    `json:"user_id" binding:"required"`
+	AccUser   string `json:"acc_user" binding:"required"`
 	MenuCode  string `json:"menu_code" binding:"required"`
 	MenuName  string `json:"menu_name" binding:"required"`
 	CanView   bool   `json:"can_view"`

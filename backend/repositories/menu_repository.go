@@ -15,11 +15,11 @@ func NewMenuRepository() *MenuRepository {
 	return &MenuRepository{}
 }
 
-// GetMenusByUserID ดึงเมนูที่ผู้ใช้มีสิทธิ์เข้าถึง
-func (r *MenuRepository) GetMenusByUserID(userID int) ([]accountentities.MenuPermission, error) {
+// GetMenusByUserID ดึงเมนูที่ผู้ใช้มีสิทธิ์เข้าถึง (รับ username)
+func (r *MenuRepository) GetMenusByUserID(username string) ([]accountentities.MenuPermission, error) {
 	var menus []accountentities.MenuPermission
 	err := database.GetDB().
-		Where("user_id = ? AND can_view = ?", userID, true).
+		Where("acc_user = ? AND can_view = ?", username, true).
 		Order("menu_code ASC").
 		Find(&menus).Error
 	if err != nil {
@@ -29,11 +29,11 @@ func (r *MenuRepository) GetMenusByUserID(userID int) ([]accountentities.MenuPer
 }
 
 // HasMenuAccess เช็กว่าผู้ใช้เข้าถึงเมนูนี้ได้หรือไม่
-func (r *MenuRepository) HasMenuAccess(userID int, menuCode string) (bool, error) {
+func (r *MenuRepository) HasMenuAccess(username string, menuCode string) (bool, error) {
 	var count int64
 	err := database.GetDB().
 		Model(&accountentities.MenuPermission{}).
-		Where("user_id = ? AND LOWER(menu_code) = ? AND can_view = ?", userID, strings.ToLower(menuCode), true).
+		Where("acc_user = ? AND LOWER(menu_code) = ? AND can_view = ?", username, strings.ToLower(menuCode), true).
 		Count(&count).Error
 	if err != nil {
 		return false, err
@@ -45,13 +45,14 @@ func (r *MenuRepository) HasMenuAccess(userID int, menuCode string) (bool, error
 func (r *MenuRepository) UpsertMenuPermission(req accountentities.UpsertMenuPermissionRequest) (*accountentities.MenuPermission, error) {
 	menuCode := strings.ToLower(strings.TrimSpace(req.MenuCode))
 	menuName := strings.TrimSpace(req.MenuName)
+	accUser := strings.TrimSpace(req.AccUser)
 
 	var rec accountentities.MenuPermission
-	err := database.GetDB().Where("user_id = ? AND menu_code = ?", req.UserID, menuCode).First(&rec).Error
+	err := database.GetDB().Where("acc_user = ? AND menu_code = ?", accUser, menuCode).First(&rec).Error
 	if err != nil {
 		if err == gorm.ErrRecordNotFound {
 			rec = accountentities.MenuPermission{
-				UserID:    req.UserID,
+				AccUser:   accUser,
 				MenuCode:  menuCode,
 				MenuName:  menuName,
 				CanView:   req.CanView,
