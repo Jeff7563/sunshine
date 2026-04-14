@@ -18,7 +18,10 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - sunshine-network
+      sunshine-network:
+        aliases:
+          - mysql
+          - sunshine-mysql
 
   phpmyadmin:
     image: phpmyadmin:latest
@@ -57,7 +60,10 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - sunshine-network
+      sunshine-network:
+        aliases:
+          - postgres
+          - sunshine-postgres
 
   pgadmin:
     image: dpage/pgadmin4:latest

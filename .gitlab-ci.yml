@@ -1,6 +1,8 @@
 stages:
   - build
-  - deploy
+  - deploy-backend
+  - deploy-frontend
+  - deploy-infra
 
 variables:
   GIT_STRATEGY: clone
@@ -9,7 +11,6 @@ variables:
   FRONTEND_IMAGE_REPO: "$CI_REGISTRY_IMAGE/sunshine-frontend"
   COMPOSE_PROJECT_NAME: docker
 
-# ===== BUILD + PUSH IMAGE =====
 build:push:image:
   image: docker:27
   stage: build
@@ -27,9 +28,8 @@ build:push:image:
   only:
     - main
 
-# ===== DEPLOY + ROLLBACK =====
 deploy:infra:
-  stage: deploy
+  stage: deploy-infra
   tags:
     - sun
   when: manual
@@ -50,15 +50,17 @@ deploy:infra:
     - main
 
 deploy:backend:
-  needs:
-    - build:push:image
-  stage: deploy
+  stage: deploy-backend
   tags:
     - sun
+  needs:
+    - build:push:image
   script:
     - |
+      export DEPLOY_DIR="${DEPLOY_DIR:-$HOME/apps/sunshine}"
       export BACKEND_COMPOSE_FILE="docker-compose.backend.yml"
       export STACK_NETWORK="${COMPOSE_PROJECT_NAME:-docker}_sunshine-network"
+      export POSTGRES_HOST_PORT="${POSTGRES_HOST_PORT:-55432}"
 
       log_section() {
         printf '\n========== %s ==========' "$1"
@@ -98,7 +100,7 @@ deploy:backend:
       print_service_logs() {
         local service_name="$1"
         log_section "${service_name} recent logs"
-        compose_backend logs --tail=200 "$service_name" || true
+        compose_backend logs --tail=80 "$service_name" || true
       }
 
       wait_for_http() {
@@ -109,32 +111,35 @@ deploy:backend:
         local success_message="$5"
 
         for i in $(seq 1 "$attempts"); do
-          local response
-          response="$(curl -fsS "$url" 2>&1)"
-          if [ $? -eq 0 ]; then
-            echo "${service_name} health check passed: ${success_message}"
-            if [ -n "$response" ]; then
-              echo "${service_name} response: $response"
-            fi
+          local http_code
+          local curl_exit_code
+          local probe_error
+
+          http_code="$(curl -sS -o /dev/null -w '%{http_code}' "$url" 2>/tmp/${service_name}_curl_error.log)"
+          curl_exit_code=$?
+          probe_error="$(cat /tmp/${service_name}_curl_error.log 2>/dev/null || true)"
+          rm -f /tmp/${service_name}_curl_error.log
+
+          if [ "$curl_exit_code" -eq 0 ]; then
+            echo "${service_name} health check passed: ${success_message} (status=${http_code})"
             return 0
           fi
 
-          echo "Waiting for ${service_name}... (${i}/${attempts})"
-          echo "${service_name} probe error: $response"
-          print_service_state "$service_name"
+          if [ "$i" -eq 1 ] || [ $((i % 10)) -eq 0 ] || [ "$i" -eq "$attempts" ]; then
+            echo "Waiting for ${service_name}... (${i}/${attempts})"
+            echo "${service_name} probe error: ${probe_error:-curl exited with code ${curl_exit_code}}"
+            print_service_state "$service_name"
+          fi
+
           sleep "$sleep_seconds"
         done
 
         return 1
       }
 
-      export DEPLOY_DIR="${DEPLOY_DIR:-$HOME/apps/sunshine}"
       mkdir -p "$DEPLOY_DIR"
-
       rsync -a --no-group --no-perms --exclude='.git' "$CI_PROJECT_DIR"/ "$DEPLOY_DIR"/
       cd "$DEPLOY_DIR/docker"
-
-      export POSTGRES_HOST_PORT="${POSTGRES_HOST_PORT:-55432}"
 
       log_section "infra preflight"
       docker network inspect "$STACK_NETWORK" >/dev/null 2>&1 || {
@@ -187,16 +192,18 @@ deploy:backend:
     - main
 
 deploy:frontend:
+  stage: deploy-frontend
+  tags:
+    - sun
   needs:
     - build:push:image
     - deploy:backend
-  stage: deploy
-  tags:
-    - sun
   script:
     - |
+      export DEPLOY_DIR="${DEPLOY_DIR:-$HOME/apps/sunshine}"
       export FRONTEND_COMPOSE_FILE="docker-compose.frontend.yml"
       export STACK_NETWORK="${COMPOSE_PROJECT_NAME:-docker}_sunshine-network"
+      export POSTGRES_HOST_PORT="${POSTGRES_HOST_PORT:-55432}"
 
       log_section() {
         printf '\n========== %s ==========' "$1"
@@ -236,7 +243,7 @@ deploy:frontend:
       print_service_logs() {
         local service_name="$1"
         log_section "${service_name} recent logs"
-        compose_frontend logs --tail=200 "$service_name" || true
+        compose_frontend logs --tail=80 "$service_name" || true
       }
 
       wait_for_http() {
@@ -247,35 +254,35 @@ deploy:frontend:
         local success_message="$5"
 
         for i in $(seq 1 "$attempts"); do
-          local response
-          response="$(curl -fsS "$url" 2>&1)"
-          if [ $? -eq 0 ]; then
-            echo "${service_name} health check passed: ${success_message}"
-            if [ -n "$response" ]; then
-              echo "${service_name} response: $response"
-            fi
+          local http_code
+          local curl_exit_code
+          local probe_error
+
+          http_code="$(curl -sS -o /dev/null -w '%{http_code}' "$url" 2>/tmp/${service_name}_curl_error.log)"
+          curl_exit_code=$?
+          probe_error="$(cat /tmp/${service_name}_curl_error.log 2>/dev/null || true)"
+          rm -f /tmp/${service_name}_curl_error.log
+
+          if [ "$curl_exit_code" -eq 0 ]; then
+            echo "${service_name} health check passed: ${success_message} (status=${http_code})"
             return 0
           fi
 
-          echo "Waiting for ${service_name}... (${i}/${attempts})"
-          echo "${service_name} probe error: $response"
-          print_service_state "$service_name"
+          if [ "$i" -eq 1 ] || [ $((i % 10)) -eq 0 ] || [ "$i" -eq "$attempts" ]; then
+            echo "Waiting for ${service_name}... (${i}/${attempts})"
+            echo "${service_name} probe error: ${probe_error:-curl exited with code ${curl_exit_code}}"
+            print_service_state "$service_name"
+          fi
+
           sleep "$sleep_seconds"
         done
 
         return 1
       }
 
-      # ใช้ path มาตรฐานสำหรับ shell runner ที่เขียนได้แน่นอน
-      export DEPLOY_DIR="${DEPLOY_DIR:-$HOME/apps/sunshine}"
       mkdir -p "$DEPLOY_DIR"
-
-      # sync โค้ดเพื่อใช้ docker-compose และ config ฝั่ง deploy
       rsync -a --no-group --no-perms --exclude='.git' "$CI_PROJECT_DIR"/ "$DEPLOY_DIR"/
       cd "$DEPLOY_DIR/docker"
-
-      # กันพอร์ต postgres ชน service อื่นบนเครื่อง
-      export POSTGRES_HOST_PORT="${POSTGRES_HOST_PORT:-55432}"
 
       log_section "infra preflight"
       docker network inspect "$STACK_NETWORK" >/dev/null 2>&1 || {
