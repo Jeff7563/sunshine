@@ -30,8 +30,6 @@ func main() {
 
 	// สร้างตารางบน PostgreSQL ด้วย GORM AutoMigrate
 	if err := database.GetDB().AutoMigrate(
-		// ตารางบัญชีผู้ใช้และการยืนยันตัวตน
-		&accountentities.Account{},
 		// ตารางเมนูและสิทธิ์ (2 ตาราง)
 		&accountentities.Menu{},
 		&accountentities.UserMenu{},
@@ -51,13 +49,16 @@ func main() {
 		log.Fatalf("Failed to migrate PostgreSQL tables: %v", err)
 	}
 
-	log.Println("PostgreSQL tables migrated successfully (Account + Menus + Permissions + Business)")
+	log.Println("PostgreSQL tables migrated successfully (Menus + Permissions + Business)")
 
-	// เชื่อมต่อฐานข้อมูลบัญชีผู้ใช้เพิ่มเติม (ถ้ากำหนด)
+	// เชื่อมต่อฐานข้อมูลบัญชีผู้ใช้เพิ่มเติม (MySQL เดิมสำหรับ auth/login)
 	if cfg.AccountDatabaseURL != "" {
 		if err := database.ConnectAccount(cfg.AccountDatabaseURL); err != nil {
 			log.Fatalf("Failed to connect to account database: %v", err)
 		}
+		log.Println("Account/auth database is using the dedicated MySQL connection")
+	} else {
+		log.Println("ACCOUNT_DATABASE_URL is empty, account/auth will fallback to the main database")
 	}
 
 	// ตั้งค่า JWT service สำหรับการจัดการการยืนยันตัวตน
