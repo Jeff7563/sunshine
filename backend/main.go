@@ -30,12 +30,9 @@ func main() {
 
 	// สร้างตารางบน PostgreSQL ด้วย GORM AutoMigrate
 	if err := database.GetDB().AutoMigrate(
-		// RBAC Tables
+		// Menu & Permissions (2 ตาราง)
 		&accountentities.Menu{},
-		&accountentities.Role{},
-		&accountentities.RolePermission{},
-		&accountentities.UserRole{},
-		&accountentities.MenuPermission{},
+		&accountentities.UserMenu{},
 		// Business Tables
 		&insuranceentities.InsuranceCompanys{},
 		&insuranceentities.InsuranceTypes{},
@@ -52,7 +49,7 @@ func main() {
 		log.Fatalf("Failed to migrate PostgreSQL tables: %v", err)
 	}
 
-	log.Println("✅ PostgreSQL tables migrated successfully (RBAC + Business)")
+	log.Println("✅ PostgreSQL tables migrated successfully (Menus + Permissions + Business)")
 
 	// เชื่อมต่อฐานข้อมูล account/auth เพิ่มเติม (ถ้ากำหนด)
 	if cfg.AccountDatabaseURL != "" {
@@ -66,6 +63,9 @@ func main() {
 
 	// ตั้งค่า Gin router สำหรับจัดการ HTTP requests
 	r := gin.Default()
+
+	// เพิ่ม CORS middleware สำหรับให้ frontend เรียก API ได้
+	r.Use(middleware.CORSMiddleware())
 
 	// เพิ่ม Prometheus middleware สำหรับ metrics
 	r.Use(middleware.PrometheusMiddleware())
@@ -99,7 +99,6 @@ func main() {
 	authHandler := handlers.NewAuthHandler(jwtService)
 	accountHandler := handlers.NewAccountHandler()
 	menuHandler := handlers.NewMenuHandler()
-	rbacHandler := handlers.NewRBACHandler()
 
 	// ========================================
 	// REST API Routes
@@ -122,42 +121,27 @@ func main() {
 		protected.POST("/auth/logout", authHandler.Logout)            // ออกจากระบบ
 		protected.GET("/accounts", accountHandler.GetAllAccounts)     // ดึงรายการ account ทั้งหมด
 		protected.GET("/accounts/:id", accountHandler.GetAccountByID) // ดึงข้อมูล account ตาม ID
-		protected.GET("/menus/me", menuHandler.GetMyMenus)            // ดึงเมนูที่ผู้ใช้เข้าถึงได้
-		protected.GET("/menus/check/:code", menuHandler.CheckMyMenuAccess)
-		protected.POST("/menus/seed", menuHandler.SeedDefaultMenus) // สร้างเมนูเริ่มต้นให้ user ปัจจุบัน
+
+		// User Menus
+		protected.GET("/menus/me", menuHandler.GetMyMenus)                 // ดึงเมนูที่ผู้ใช้เข้าถึงได้
+		protected.GET("/menus/check/:code", menuHandler.CheckMyMenuAccess) // เช็คสิทธิ์เมนู
+		protected.POST("/menus/seed", menuHandler.SeedDefaultData)         // Seed เมนู + กำหนดสิทธิ์เต็ม
 	}
 
-	// Routes จัดการสิทธิ์เมนู: อนุญาตเฉพาะผู้ใช้ที่มีสิทธิ์ admin เมนู
-	menuAdmin := protected.Group("/menus")
-	menuAdmin.Use(middleware.RequireMenuPermissionAdmin())
+	// Permissions Management (Admin only)
+	perms := protected.Group("/permissions")
+	// perms.Use(middleware.RequireMenuPermissionAdmin()) // TODO: เปิดใช้เมื่อต้องการ
 	{
-		menuAdmin.POST("/permissions", menuHandler.UpsertMenuPermission)
-	}
+		// Menus Management
+		perms.GET("/menus", menuHandler.GetAllMenus)
+		perms.POST("/menus", menuHandler.CreateMenu)
+		perms.PUT("/menus/:id", menuHandler.UpdateMenu)
+		perms.DELETE("/menus/:id", menuHandler.DeleteMenu)
 
-	// RBAC Management APIs (Admin only)
-	rbac := protected.Group("/rbac")
-	// rbac.Use(middleware.RequireMenuPermissionAdmin()) // TODO: เปิดใช้เมื่อ setup admin เสร็จ
-	{
-		// Menus
-		rbac.GET("/menus", rbacHandler.GetAllMenus)
-		rbac.POST("/menus", rbacHandler.CreateMenu)
-		rbac.PUT("/menus/:id", rbacHandler.UpdateMenu)
-		rbac.DELETE("/menus/:id", rbacHandler.DeleteMenu)
-
-		// Roles
-		rbac.GET("/roles", rbacHandler.GetAllRoles)
-		rbac.POST("/roles", rbacHandler.CreateRole)
-		rbac.PUT("/roles/:id", rbacHandler.UpdateRole)
-		rbac.DELETE("/roles/:id", rbacHandler.DeleteRole)
-
-		// User Roles
-		rbac.POST("/user-roles", rbacHandler.AssignRoleToUser)
-		rbac.GET("/user-roles/:username", rbacHandler.GetUserRoles)
-		rbac.DELETE("/user-roles/:username/:roleId", rbacHandler.RemoveRoleFromUser)
-
-		// Role Permissions
-		rbac.POST("/role-permissions", rbacHandler.SetRolePermission)
-		rbac.GET("/role-permissions/:roleId", rbacHandler.GetRolePermissions)
+		// Users & Permissions
+		perms.GET("/users", menuHandler.GetAllUsers)                     // ดึงรายชื่อ users ทั้งหมด
+		perms.GET("/users/:username", menuHandler.GetUserPermissions)    // ดึงสิทธิ์ของ user
+		perms.POST("/users/permissions", menuHandler.SetUserPermissions) // กำหนดสิทธิ์ให้ user (bulk)
 	}
 
 	// เริ่มต้น HTTP server
