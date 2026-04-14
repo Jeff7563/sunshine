@@ -22,14 +22,37 @@ type JWTService struct {
 
 // Claims โครงสร้างข้อมูลที่เก็บใน JWT token
 type Claims struct {
-	UserID    int    `json:"user_id"`    // รหัสผู้ใช้
-	Username  string `json:"username"`   // ชื่อผู้ใช้
-	FirstName string `json:"first_name"` // ชื่อ
-	LastName  string `json:"last_name"`  // นามสกุล
-	Status    string `json:"status"`     // สถานะ
-	Duty      string `json:"duty"`       // ตำแหน่ง
-	Tel       string `json:"tel"`        // เบอร์โทรศัพท์
-	Email     string `json:"email"`      // อีเมล
+	UserID      int       `json:"user_id"`       // รหัสผู้ใช้
+	Username    string    `json:"username"`      // ชื่อผู้ใช้
+	FirstName   string    `json:"first_name"`    // ชื่อ
+	LastName    string    `json:"last_name"`     // นามสกุล
+	Status      string    `json:"status"`        // สถานะ
+	Duty        string    `json:"duty"`          // ตำแหน่ง
+	Tel         string    `json:"tel"`           // เบอร์โทรศัพท์
+	Email       string    `json:"email"`         // อีเมล
+	GroupComID  int       `json:"group_com_id"`  // รหัสกลุ่มบริษัท
+	BranchID    int       `json:"branch_id"`     // รหัสสาขา
+	PositionID  int       `json:"position_id"`   // รหัสตำแหน่งงาน
+	DepID       int       `json:"dep_id"`        // รหัสแผนก
+	UkhID       int       `json:"ukh_id"`        // รหัส UKH
+	IDCard      string    `json:"id_card"`       // เลขบัตรประชาชน
+	Sex         string    `json:"sex"`           // เพศ
+	PreName     int       `json:"pre_name"`      // คำนำหน้าชื่อ
+	NickName    string    `json:"nick_name"`     // ชื่อเล่น
+	Line        string    `json:"line"`          // LINE ID
+	Facebook    string    `json:"facebook"`      // Facebook
+	PicShowName string    `json:"pic_show_name"` // ชื่อไฟล์รูปโปรไฟล์
+	PicPath     string    `json:"pic_path"`      // path ของรูปโปรไฟล์
+	Address     string    `json:"address"`       // ที่อยู่ตามทะเบียนบ้าน
+	AddressNow  string    `json:"address_now"`   // ที่อยู่ปัจจุบัน
+	AccStart    time.Time `json:"acc_start"`     // วันที่เริ่มงาน
+	AccEnd      time.Time `json:"acc_end"`       // วันที่สิ้นสุดงาน
+	OnOff       string    `json:"on_off"`        // สถานะเปิด/ปิดการใช้งาน
+	OffStatus   string    `json:"off_status"`    // สถานะการออก
+	Pdpa        int       `json:"pdpa"`          // สถานะ PDPA
+	Signature   string    `json:"signature"`     // ลายเซ็น
+	BankID      string    `json:"bank_id"`       // รหัสธนาคาร
+	BankName    string    `json:"bank_name"`     // ชื่อบัญชีธนาคาร
 	jwt.RegisteredClaims
 }
 
@@ -54,7 +77,10 @@ func newTokenID() (string, error) {
 
 // GenerateToken สร้าง JWT token ใหม่พร้อมข้อมูลเต็ม
 // ถ้ามี token เก่าอยู่แล้ว จะยกเลิก token เก่าอัตโนมัติ (single session)
-func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, status, duty, tel, email string) (string, error) {
+func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, status, duty, tel, email string,
+	groupComID, branchID, positionID, depID, ukhID int, idCard, sex string, preName int,
+	nickName, line, facebook, picShowName, picPath, address, addressNow string,
+	accStart, accEnd time.Time, onOff, offStatus string, pdpa int, signature, bankID, bankName string) (string, error) {
 	// สร้าง token ID ใหม่
 	tokenID, err := newTokenID()
 	if err != nil {
@@ -80,14 +106,37 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 
 	// สร้าง JWT claims พร้อมข้อมูลเต็ม
 	claims := Claims{
-		UserID:    userID,
-		Username:  username,
-		FirstName: firstName,
-		LastName:  lastName,
-		Status:    status,
-		Duty:      duty,
-		Tel:       tel,
-		Email:     email,
+		UserID:      userID,
+		Username:    username,
+		FirstName:   firstName,
+		LastName:    lastName,
+		Status:      status,
+		Duty:        duty,
+		Tel:         tel,
+		Email:       email,
+		GroupComID:  groupComID,
+		BranchID:    branchID,
+		PositionID:  positionID,
+		DepID:       depID,
+		UkhID:       ukhID,
+		IDCard:      idCard,
+		Sex:         sex,
+		PreName:     preName,
+		NickName:    nickName,
+		Line:        line,
+		Facebook:    facebook,
+		PicShowName: picShowName,
+		PicPath:     picPath,
+		Address:     address,
+		AddressNow:  addressNow,
+		AccStart:    accStart,
+		AccEnd:      accEnd,
+		OnOff:       onOff,
+		OffStatus:   offStatus,
+		Pdpa:        pdpa,
+		Signature:   signature,
+		BankID:      bankID,
+		BankName:    bankName,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ID:        tokenID,
 			ExpiresAt: jwt.NewNumericDate(expiresAt),
@@ -233,5 +282,28 @@ func (s *JWTService) RefreshToken(oldToken string) (string, error) {
 		claims.Duty,
 		claims.Tel,
 		claims.Email,
+		claims.GroupComID,
+		claims.BranchID,
+		claims.PositionID,
+		claims.DepID,
+		claims.UkhID,
+		claims.IDCard,
+		claims.Sex,
+		claims.PreName,
+		claims.NickName,
+		claims.Line,
+		claims.Facebook,
+		claims.PicShowName,
+		claims.PicPath,
+		claims.Address,
+		claims.AddressNow,
+		claims.AccStart,
+		claims.AccEnd,
+		claims.OnOff,
+		claims.OffStatus,
+		claims.Pdpa,
+		claims.Signature,
+		claims.BankID,
+		claims.BankName,
 	)
 }
