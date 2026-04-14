@@ -52,7 +52,6 @@ func main() {
 		}
 	}
 
-
 	// ตั้งค่า JWT service สำหรับการจัดการ authentication
 	jwtService := services.NewJWTService(cfg.JWTSecret)
 
@@ -115,6 +114,7 @@ func main() {
 		protected.GET("/accounts/:id", accountHandler.GetAccountByID) // ดึงข้อมูล account ตาม ID
 		protected.GET("/menus/me", menuHandler.GetMyMenus)            // ดึงเมนูที่ผู้ใช้เข้าถึงได้
 		protected.GET("/menus/check/:code", menuHandler.CheckMyMenuAccess)
+		protected.POST("/menus/seed", menuHandler.SeedDefaultMenus) // สร้างเมนูเริ่มต้นให้ user ปัจจุบัน
 	}
 
 	// Routes จัดการสิทธิ์เมนู: อนุญาตเฉพาะผู้ใช้ที่มีสิทธิ์ admin เมนู

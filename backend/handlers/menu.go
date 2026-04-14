@@ -81,3 +81,37 @@ func (h *MenuHandler) UpsertMenuPermission(c *gin.Context) {
 
 	c.JSON(http.StatusOK, rec)
 }
+
+// SeedDefaultMenus เพิ่มเมนูเริ่มต้นให้ผู้ใช้ปัจจุบัน
+func (h *MenuHandler) SeedDefaultMenus(c *gin.Context) {
+	userIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "unauthorized"})
+		return
+	}
+	userID := userIDRaw.(int)
+
+	// เมนูเริ่มต้น
+	defaultMenus := []accountentities.UpsertMenuPermissionRequest{
+		{UserID: userID, MenuCode: "products", MenuName: "สินค้า", CanView: true, CanCreate: true, CanUpdate: true, CanDelete: false},
+		{UserID: userID, MenuCode: "motorcycles", MenuName: "มอเตอร์ไซค์", CanView: true, CanCreate: true, CanUpdate: true, CanDelete: false},
+		{UserID: userID, MenuCode: "insurance", MenuName: "ประกันภัย", CanView: true, CanCreate: true, CanUpdate: false, CanDelete: false},
+		{UserID: userID, MenuCode: "about", MenuName: "เกี่ยวกับ", CanView: true, CanCreate: false, CanUpdate: false, CanDelete: false},
+	}
+
+	var created []accountentities.MenuPermission
+	for _, menu := range defaultMenus {
+		rec, err := h.repo.UpsertMenuPermission(menu)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to create menu: " + menu.MenuCode})
+			return
+		}
+		created = append(created, *rec)
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "default menus created successfully",
+		"menus":   created,
+		"total":   len(created),
+	})
+}
