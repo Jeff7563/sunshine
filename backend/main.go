@@ -30,6 +30,8 @@ func main() {
 
 	// สร้างตารางบน PostgreSQL ด้วย GORM AutoMigrate
 	if err := database.GetDB().AutoMigrate(
+		// Account & Auth
+		&accountentities.Account{},
 		// Menu & Permissions (2 ตาราง)
 		&accountentities.Menu{},
 		&accountentities.UserMenu{},
@@ -49,7 +51,7 @@ func main() {
 		log.Fatalf("Failed to migrate PostgreSQL tables: %v", err)
 	}
 
-	log.Println("✅ PostgreSQL tables migrated successfully (Menus + Permissions + Business)")
+	log.Println("✅ PostgreSQL tables migrated successfully (Account + Menus + Permissions + Business)")
 
 	// เชื่อมต่อฐานข้อมูล account/auth เพิ่มเติม (ถ้ากำหนด)
 	if cfg.AccountDatabaseURL != "" {
