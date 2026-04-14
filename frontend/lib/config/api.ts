@@ -1,5 +1,8 @@
-// Backend URL (for reference)
-export const BACKEND_URL = 'http://10.10.10.68';
+// Backend URL used by Next.js route handlers / server-side proxy
+export const BACKEND_URL =
+  process.env.BACKEND_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  'http://10.10.10.68';
 
 // Use Next.js API routes as proxy to avoid CORS issues
 export const API_ENDPOINTS = {

@@ -30,6 +30,22 @@ type Response struct {
 	Permissions map[string]bool `json:"permissions,omitempty"`
 }
 
+func currentUsername(c *gin.Context) (string, bool) {
+	if username, exists := c.Get("username"); exists {
+		if value, ok := username.(string); ok && value != "" {
+			return value, true
+		}
+	}
+
+	if username, exists := c.Get("AccUser"); exists {
+		if value, ok := username.(string); ok && value != "" {
+			return value, true
+		}
+	}
+
+	return "", false
+}
+
 func (h *Handler) GetAllMenus(c *gin.Context) {
 	menus, err := h.menuRepo.GetAllMenus()
 	if err != nil {
@@ -90,14 +106,23 @@ func (h *Handler) DeleteMenu(c *gin.Context) {
 }
 
 func (h *Handler) GetMyMenus(c *gin.Context) {
-	accUser, _ := c.Get("AccUser")
-	userMenus, err := h.menuRepo.GetUserMenus(accUser.(string))
+	username, ok := currentUsername(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
+	userMenus, err := h.menuRepo.GetUserMenus(username)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 	var menuResponses []Response
 	for _, userMenu := range userMenus {
+		if userMenu.Menu == nil {
+			continue
+		}
+
 		menuResponses = append(menuResponses, Response{
 			ID:       userMenu.Menu.ID,
 			Name:     userMenu.Menu.Name,
@@ -121,13 +146,18 @@ func (h *Handler) GetMyMenus(c *gin.Context) {
 }
 
 func (h *Handler) CheckMyMenuAccess(c *gin.Context) {
-	accUser, _ := c.Get("AccUser")
+	username, ok := currentUsername(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
 	menuCode := c.Param("code")
 	action := c.Query("action")
 	if action == "" {
 		action = "view"
 	}
-	hasAccess, err := h.menuRepo.CheckUserPermission(accUser.(string), menuCode, action)
+	hasAccess, err := h.menuRepo.CheckUserPermission(username, menuCode, action)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -165,6 +195,10 @@ func (h *Handler) GetUserPermissions(c *gin.Context) {
 	}
 	var permissions []PermissionResponse
 	for _, userMenu := range userMenus {
+		if userMenu.Menu == nil {
+			continue
+		}
+
 		permissions = append(permissions, PermissionResponse{
 			MenuID:     userMenu.MenuID,
 			MenuCode:   userMenu.Menu.Code,
@@ -224,7 +258,12 @@ func (h *Handler) SetUserPermissions(c *gin.Context) {
 }
 
 func (h *Handler) SeedDefaultData(c *gin.Context) {
-	accUser, _ := c.Get("AccUser")
+	username, ok := currentUsername(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
 	parentMenus := []accountentities.Menu{
 		{Name: "Dashboard", Code: "dashboard", Path: "/", Icon: "Home", OrderNum: 1, IsActive: true},
 		{Name: "Business", Code: "business", Path: "#", Icon: "Briefcase", OrderNum: 2, IsActive: true},
@@ -273,7 +312,7 @@ func (h *Handler) SeedDefaultData(c *gin.Context) {
 
 	for _, item := range allMenus {
 		userMenu := accountentities.UserMenu{
-			AccUser:    accUser.(string),
+			AccUser:    username,
 			MenuID:     item.ID,
 			CanView:    true,
 			CanCreate:  true,

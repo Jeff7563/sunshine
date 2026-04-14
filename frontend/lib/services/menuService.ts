@@ -19,7 +19,8 @@ export const menuService = {
       });
 
       if (!response.ok) {
-        console.error('Failed to fetch menus:', response.status);
+        const errorPayload = await response.json().catch(() => ({}));
+        console.error('Failed to fetch menus:', response.status, errorPayload);
         return [];
       }
 
