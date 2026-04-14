@@ -10,8 +10,9 @@ type RegisterRequest struct {
 
 // LoginRequest ใช้สำหรับรับข้อมูลการเข้าสู่ระบบ
 type LoginRequest struct {
-	Username string `json:"AccUser" binding:"required"` // ชื่อผู้ใช้
-	Password string `json:"AccPass" binding:"required"` // รหัสผ่าน
+	Username   string `json:"AccUser" binding:"required"` // ชื่อผู้ใช้
+	Password   string `json:"AccPass" binding:"required"` // รหัสผ่าน
+	RememberMe bool   `json:"rememberMe"`                 // จดจำฉันไว้
 }
 
 // AccountResponse ใช้สำหรับส่งข้อมูล account กลับไป

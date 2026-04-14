@@ -80,7 +80,8 @@ func newTokenID() (string, error) {
 func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, status, duty, tel, email string,
 	groupComID, branchID, positionID, depID, ukhID int, idCard, sex string, preName int,
 	nickName, line, facebook, picShowName, picPath, address, addressNow string,
-	accStart, accEnd time.Time, onOff, offStatus string, pdpa int, signature, bankID, bankName string) (string, error) {
+	accStart, accEnd time.Time, onOff, offStatus string, pdpa int, signature, bankID, bankName string,
+	rememberMe bool) (string, error) {
 	// สร้าง token ID ใหม่
 	tokenID, err := newTokenID()
 	if err != nil {
@@ -88,7 +89,13 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 	}
 
 	now := time.Now()
-	expiresAt := now.Add(24 * time.Hour) // token หมดอายุใน 24 ชั่วโมง
+	// ถ้า rememberMe = true ให้ token อายุ 30 วัน ถ้าไม่ใช้ 24 ชั่วโมง
+	var expiresAt time.Time
+	if rememberMe {
+		expiresAt = now.Add(30 * 24 * time.Hour) // 30 วัน
+	} else {
+		expiresAt = now.Add(24 * time.Hour) // 24 ชั่วโมง
+	}
 
 	// ตรวจสอบและยกเลิก token เก่าถ้ามี (เพื่อให้มีแค่ session เดียวต่อผู้ใช้)
 	s.mu.Lock()
@@ -305,5 +312,6 @@ func (s *JWTService) RefreshToken(oldToken string) (string, error) {
 		claims.Signature,
 		claims.BankID,
 		claims.BankName,
+		false, // ไม่ได้ remember me ตอน refresh
 	)
 }

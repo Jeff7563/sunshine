@@ -74,6 +74,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		account.SignatureAcc,
 		account.BankIDAcc,
 		account.BankNameAcc,
+		false, // ไม่ใช้ remember me ตอน register
 	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to generate token"})
@@ -168,6 +169,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		account.SignatureAcc,
 		account.BankIDAcc,
 		account.BankNameAcc,
+		req.RememberMe, // ใช้ค่า remember me จาก request
 	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to generate token"})
