@@ -280,9 +280,10 @@ func (h *Handler) SeedDefaultData(c *gin.Context) {
 	businessID := parentMenus[1].ID
 	businessMenus := []accountentities.Menu{
 		{Name: "Motorcycles", Code: "motorcycles", Path: "/motorcycles", Icon: "Bike", OrderNum: 1, ParentID: &businessID, IsActive: true},
-		{Name: "Products", Code: "products", Path: "/products", Icon: "Package", OrderNum: 2, ParentID: &businessID, IsActive: true},
-		{Name: "Sales", Code: "sales", Path: "/sales", Icon: "ShoppingCart", OrderNum: 3, ParentID: &businessID, IsActive: true},
-		{Name: "Insurance", Code: "insurance", Path: "/insurance", Icon: "Shield", OrderNum: 4, ParentID: &businessID, IsActive: true},
+		{Name: "Stock", Code: "stock", Path: "/stock", Icon: "Boxes", OrderNum: 2, ParentID: &businessID, IsActive: true},
+		{Name: "Products", Code: "products", Path: "/products", Icon: "Package", OrderNum: 3, ParentID: &businessID, IsActive: true},
+		{Name: "Sales", Code: "sales", Path: "/sales", Icon: "ShoppingCart", OrderNum: 4, ParentID: &businessID, IsActive: true},
+		{Name: "Insurance", Code: "insurance", Path: "/insurance", Icon: "Shield", OrderNum: 5, ParentID: &businessID, IsActive: true},
 	}
 
 	for i := range businessMenus {

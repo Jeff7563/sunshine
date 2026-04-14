@@ -9,6 +9,7 @@ import (
 	motorcyclesentities "sunshine/entities/motorcycles"
 	productentities "sunshine/entities/product"
 	sellentities "sunshine/entities/sell"
+	stockentities "sunshine/entities/stock"
 	"sunshine/middleware"
 	"sunshine/routes"
 	"sunshine/services"
@@ -45,6 +46,9 @@ func main() {
 		&motorcyclesentities.Motorcycles{},
 		&productentities.ProductsType{},
 		&sellentities.Sell{},
+		&stockentities.Branch{},
+		&stockentities.Warehouse{},
+		&stockentities.StockItem{},
 	); err != nil {
 		log.Fatalf("Failed to migrate PostgreSQL tables: %v", err)
 	}

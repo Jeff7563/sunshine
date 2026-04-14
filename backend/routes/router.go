@@ -7,6 +7,7 @@ import (
 	"sunshine/handlers/motorcycles"
 	producthandler "sunshine/handlers/product"
 	sellhandler "sunshine/handlers/sell"
+	stockhandler "sunshine/handlers/stock"
 	"sunshine/middleware"
 	"sunshine/services"
 
@@ -33,4 +34,5 @@ func Regions(r *gin.Engine, jwtService *services.JWTService) {
 	motorcycles.RegionsRoutes(protected)
 	producthandler.RegionsRoutes(protected)
 	sellhandler.RegionsRoutes(protected)
+	stockhandler.RegionsRoutes(protected)
 }

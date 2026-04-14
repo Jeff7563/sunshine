@@ -75,6 +75,7 @@ export const menuService = {
     const pathMap: Record<string, string> = {
       'home': '/',
       'products': '/products',
+      'stock': '/stock',
       'motorcycles': '/motorcycles',
       'insurance': '/insurance',
       'about': '/about',
