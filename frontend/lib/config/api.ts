@@ -5,6 +5,10 @@ export const BACKEND_URL = 'http://10.10.10.68';
 export const API_ENDPOINTS = {
   LOGIN: '/api/auth/login',
   LOGOUT: '/api/auth/logout',
-  REGISTER: '/api/auth/register',
-  // เพิ่ม endpoints อื่นๆ ตามต้องการ
+  MENUS_ME: '/api/menus/me',
+  MENUS_SEED: '/api/menus/seed',
+  PERMISSIONS_MENUS: '/api/permissions/menus',
+  PERMISSIONS_USERS: '/api/permissions/users',
+  PERMISSIONS_USER: (username: string) => `/api/permissions/users/${encodeURIComponent(username)}`,
+  PERMISSIONS_SAVE: '/api/permissions/users/permissions',
 };

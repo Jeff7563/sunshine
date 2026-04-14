@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-const BACKEND_URL = 'http://10.10.10.68';
+import { BACKEND_URL } from '@/lib/config/api';
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,6 +9,7 @@ export async function POST(request: NextRequest) {
     const backendPayload = {
       AccUser: body.username || body.AccUser,
       AccPass: body.password || body.AccPass,
+      rememberMe: Boolean(body.rememberMe),
     };
 
     const response = await fetch(`${BACKEND_URL}/auth/login`, {

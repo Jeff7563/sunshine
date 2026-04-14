@@ -25,6 +25,8 @@ export const authService = {
       if (data.token) {
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
+        // แจ้งให้ component อื่นรู้ว่า login สำเร็จ
+        window.dispatchEvent(new Event('auth-change'));
       }
 
       return data;
@@ -50,10 +52,14 @@ export const authService = {
 
       localStorage.removeItem('token');
       localStorage.removeItem('user');
+      // แจ้งให้ component อื่นรู้ว่า logout สำเร็จ
+      window.dispatchEvent(new Event('auth-change'));
     } catch (error) {
       console.error('Logout error:', error);
       localStorage.removeItem('token');
       localStorage.removeItem('user');
+      // แจ้งให้ component อื่นรู้ว่า logout สำเร็จ
+      window.dispatchEvent(new Event('auth-change'));
     }
   },
 

@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-const BACKEND_URL = 'http://10.10.10.68';
+import { BACKEND_URL } from '@/lib/config/api';
 
 export async function POST(request: NextRequest) {
   try {
     const token = request.headers.get('Authorization');
 
-    const response = await fetch(`${BACKEND_URL}/api/logout`, {
+    const response = await fetch(`${BACKEND_URL}/auth/logout`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -14,7 +13,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     return NextResponse.json(data, { status: response.status });
   } catch (error) {

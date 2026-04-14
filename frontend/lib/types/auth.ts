@@ -36,6 +36,7 @@ export interface User {
 export interface LoginCredentials {
   username: string;
   password: string;
+  rememberMe?: boolean;
 }
 
 export interface LoginResponse {
@@ -48,4 +49,49 @@ export interface LoginResponse {
 export interface AuthResponse {
   token: string;
   user: User;
+}
+
+// Menu Permission interface
+export interface MenuPermission {
+  menu_id: number;
+  menu_code: string;
+  menu_name: string;
+  menu_path: string;
+  menu_icon: string;
+  parent_id: number | null;
+  order_num: number;
+  can_view: boolean;
+  can_create: boolean;
+  can_update: boolean;
+  can_delete: boolean;
+  can_export: boolean;
+  can_print: boolean;
+  can_approve: boolean;
+  is_override: boolean;
+}
+
+export interface Menu {
+  id: number;
+  code: string;
+  name: string;
+  path: string;
+  icon: string;
+  parent_id: number | null;
+  order_num: number;
+  is_active: boolean;
+  description: string;
+}
+
+export interface Role {
+  id: number;
+  code: string;
+  name: string;
+  description: string;
+  is_active: boolean;
+  level: number;
+}
+
+export interface MenuResponse {
+  menus: MenuPermission[];
+  total: number;
 }
