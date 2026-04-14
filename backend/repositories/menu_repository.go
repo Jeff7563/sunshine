@@ -1,81 +1,51 @@
 package repositories
 
 import (
-	"strings"
-	"sunshine/database"
 	accountentities "sunshine/entities/accounts"
-
-	"gorm.io/gorm"
 )
 
 // MenuRepository จัดการข้อมูลสิทธิ์เมนูใน PostgreSQL
-type MenuRepository struct{}
+// ใช้ RBACRepository ภายใน (wrapper for backward compatibility)
+type MenuRepository struct {
+	rbac *RBACRepository
+}
 
 func NewMenuRepository() *MenuRepository {
-	return &MenuRepository{}
+	return &MenuRepository{
+		rbac: NewRBACRepository(),
+	}
 }
 
 // GetMenusByUserID ดึงเมนูที่ผู้ใช้มีสิทธิ์เข้าถึง (รับ username)
-func (r *MenuRepository) GetMenusByUserID(username string) ([]accountentities.MenuPermission, error) {
-	var menus []accountentities.MenuPermission
-	err := database.GetDB().
-		Where("acc_user = ? AND can_view = ?", username, true).
-		Order("menu_code ASC").
-		Find(&menus).Error
-	if err != nil {
-		return nil, err
-	}
-	return menus, nil
+// ใช้ระบบ RBAC ใหม่
+func (r *MenuRepository) GetMenusByUserID(username string) ([]MenuWithPermission, error) {
+	return r.rbac.GetUserMenusWithPermissions(username)
 }
 
 // HasMenuAccess เช็กว่าผู้ใช้เข้าถึงเมนูนี้ได้หรือไม่
 func (r *MenuRepository) HasMenuAccess(username string, menuCode string) (bool, error) {
-	var count int64
-	err := database.GetDB().
-		Model(&accountentities.MenuPermission{}).
-		Where("acc_user = ? AND LOWER(menu_code) = ? AND can_view = ?", username, strings.ToLower(menuCode), true).
-		Count(&count).Error
-	if err != nil {
-		return false, err
-	}
-	return count > 0, nil
+	return r.rbac.CheckUserPermission(username, menuCode, "view")
 }
 
-// UpsertMenuPermission เพิ่มหรืออัปเดตสิทธิ์เมนูของผู้ใช้
+// UpsertMenuPermission เพิ่มหรืออัปเดตสิทธิ์เมนูของผู้ใช้ (override)
 func (r *MenuRepository) UpsertMenuPermission(req accountentities.UpsertMenuPermissionRequest) (*accountentities.MenuPermission, error) {
-	menuCode := strings.ToLower(strings.TrimSpace(req.MenuCode))
-	menuName := strings.TrimSpace(req.MenuName)
-	accUser := strings.TrimSpace(req.AccUser)
+	perm := &accountentities.MenuPermission{
+		AccUser:    req.AccUser,
+		MenuID:     req.MenuID,
+		CanView:    req.CanView,
+		CanCreate:  req.CanCreate,
+		CanUpdate:  req.CanUpdate,
+		CanDelete:  req.CanDelete,
+		CanExport:  req.CanExport,
+		CanPrint:   req.CanPrint,
+		CanApprove: req.CanApprove,
+		IsOverride: true,
+	}
 
-	var rec accountentities.MenuPermission
-	err := database.GetDB().Where("acc_user = ? AND menu_code = ?", accUser, menuCode).First(&rec).Error
+	err := r.rbac.SetUserMenuPermission(perm)
 	if err != nil {
-		if err == gorm.ErrRecordNotFound {
-			rec = accountentities.MenuPermission{
-				AccUser:   accUser,
-				MenuCode:  menuCode,
-				MenuName:  menuName,
-				CanView:   req.CanView,
-				CanCreate: req.CanCreate,
-				CanUpdate: req.CanUpdate,
-				CanDelete: req.CanDelete,
-			}
-			if createErr := database.GetDB().Create(&rec).Error; createErr != nil {
-				return nil, createErr
-			}
-			return &rec, nil
-		}
 		return nil, err
 	}
 
-	rec.MenuName = menuName
-	rec.CanView = req.CanView
-	rec.CanCreate = req.CanCreate
-	rec.CanUpdate = req.CanUpdate
-	rec.CanDelete = req.CanDelete
-	if saveErr := database.GetDB().Save(&rec).Error; saveErr != nil {
-		return nil, saveErr
-	}
-
-	return &rec, nil
+	return perm, nil
 }

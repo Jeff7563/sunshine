@@ -12,6 +12,9 @@ import (
 // DB คือ GORM instance สำหรับเชื่อมต่อฐานข้อมูล
 var DB *gorm.DB
 
+// PG คือ GORM instance สำหรับ PostgreSQL (alias ของ DB)
+var PG *gorm.DB
+
 // AccountDB คือ GORM instance สำหรับ account/auth โดยเฉพาะ
 var AccountDB *gorm.DB
 
@@ -49,6 +52,9 @@ func Connect(databaseURL string) error {
 	if err != nil {
 		return err
 	}
+
+	// Set PG as alias for PostgreSQL operations
+	PG = DB
 
 	log.Println("Database connected successfully with GORM")
 	return nil

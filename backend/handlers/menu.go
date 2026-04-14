@@ -88,7 +88,8 @@ func (h *MenuHandler) UpsertMenuPermission(c *gin.Context) {
 	c.JSON(http.StatusOK, rec)
 }
 
-// SeedDefaultMenus เพิ่มเมนูเริ่มต้นให้ผู้ใช้ปัจจุบัน
+// SeedDefaultMenus สร้างเมนูเริ่มต้นและกำหนดสิทธิ์ให้ผู้ใช้ปัจจุบัน
+// ใช้สำหรับ testing และ development
 func (h *MenuHandler) SeedDefaultMenus(c *gin.Context) {
 	username, exists := c.Get("username") // ดึง username จาก JWT context
 	if !exists {
@@ -97,27 +98,18 @@ func (h *MenuHandler) SeedDefaultMenus(c *gin.Context) {
 	}
 	accUser := username.(string)
 
-	// เมนูเริ่มต้น
-	defaultMenus := []accountentities.UpsertMenuPermissionRequest{
-		{AccUser: accUser, MenuCode: "products", MenuName: "สินค้า", CanView: true, CanCreate: true, CanUpdate: true, CanDelete: false},
-		{AccUser: accUser, MenuCode: "motorcycles", MenuName: "มอเตอร์ไซค์", CanView: true, CanCreate: true, CanUpdate: true, CanDelete: false},
-		{AccUser: accUser, MenuCode: "insurance", MenuName: "ประกันภัย", CanView: true, CanCreate: true, CanUpdate: false, CanDelete: false},
-		{AccUser: accUser, MenuCode: "about", MenuName: "เกี่ยวกับ", CanView: true, CanCreate: false, CanUpdate: false, CanDelete: false},
-	}
-
-	var created []accountentities.MenuPermission
-	for _, menu := range defaultMenus {
-		rec, err := h.repo.UpsertMenuPermission(menu)
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to create menu: " + menu.MenuCode})
-			return
-		}
-		created = append(created, *rec)
-	}
+	println("📋 SeedDefaultMenus - AccUser:", accUser)
+	println("⚠️  WARNING: ต้องสร้างเมนูใน menus table ก่อน และ assign role ให้ user")
+	println("⚠️  API นี้ไม่ทำงานจนกว่าจะรัน migration และ seed data")
 
 	c.JSON(http.StatusOK, gin.H{
-		"message": "default menus created successfully",
-		"menus":   created,
-		"total":   len(created),
+		"message": "RBAC system activated. Please run migrations first.",
+		"instructions": []string{
+			"1. Run migration to create: menus, roles, role_permissions, user_roles tables",
+			"2. Insert menus into 'menus' table",
+			"3. Create roles in 'roles' table",
+			"4. Assign permissions in 'role_permissions' table",
+			"5. Assign roles to user in 'user_roles' table",
+		},
 	})
 }

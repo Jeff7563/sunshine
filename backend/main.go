@@ -27,9 +27,16 @@ func main() {
 	if err := database.Connect(cfg.DatabaseURL); err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
-	// สร้างตารางบน PostgreSQL (ยกเว้น account/auth ที่ใช้ MySQL)
+
+	// สร้างตารางบน PostgreSQL ด้วย GORM AutoMigrate
 	if err := database.GetDB().AutoMigrate(
+		// RBAC Tables
+		&accountentities.Menu{},
+		&accountentities.Role{},
+		&accountentities.RolePermission{},
+		&accountentities.UserRole{},
 		&accountentities.MenuPermission{},
+		// Business Tables
 		&insuranceentities.InsuranceCompanys{},
 		&insuranceentities.InsuranceTypes{},
 		&insuranceentities.Insurances{},
@@ -44,6 +51,8 @@ func main() {
 	); err != nil {
 		log.Fatalf("Failed to migrate PostgreSQL tables: %v", err)
 	}
+
+	log.Println("✅ PostgreSQL tables migrated successfully (RBAC + Business)")
 
 	// เชื่อมต่อฐานข้อมูล account/auth เพิ่มเติม (ถ้ากำหนด)
 	if cfg.AccountDatabaseURL != "" {
@@ -90,6 +99,7 @@ func main() {
 	authHandler := handlers.NewAuthHandler(jwtService)
 	accountHandler := handlers.NewAccountHandler()
 	menuHandler := handlers.NewMenuHandler()
+	rbacHandler := handlers.NewRBACHandler()
 
 	// ========================================
 	// REST API Routes
@@ -122,6 +132,32 @@ func main() {
 	menuAdmin.Use(middleware.RequireMenuPermissionAdmin())
 	{
 		menuAdmin.POST("/permissions", menuHandler.UpsertMenuPermission)
+	}
+
+	// RBAC Management APIs (Admin only)
+	rbac := protected.Group("/rbac")
+	// rbac.Use(middleware.RequireMenuPermissionAdmin()) // TODO: เปิดใช้เมื่อ setup admin เสร็จ
+	{
+		// Menus
+		rbac.GET("/menus", rbacHandler.GetAllMenus)
+		rbac.POST("/menus", rbacHandler.CreateMenu)
+		rbac.PUT("/menus/:id", rbacHandler.UpdateMenu)
+		rbac.DELETE("/menus/:id", rbacHandler.DeleteMenu)
+
+		// Roles
+		rbac.GET("/roles", rbacHandler.GetAllRoles)
+		rbac.POST("/roles", rbacHandler.CreateRole)
+		rbac.PUT("/roles/:id", rbacHandler.UpdateRole)
+		rbac.DELETE("/roles/:id", rbacHandler.DeleteRole)
+
+		// User Roles
+		rbac.POST("/user-roles", rbacHandler.AssignRoleToUser)
+		rbac.GET("/user-roles/:username", rbacHandler.GetUserRoles)
+		rbac.DELETE("/user-roles/:username/:roleId", rbacHandler.RemoveRoleFromUser)
+
+		// Role Permissions
+		rbac.POST("/role-permissions", rbacHandler.SetRolePermission)
+		rbac.GET("/role-permissions/:roleId", rbacHandler.GetRolePermissions)
 	}
 
 	// เริ่มต้น HTTP server
