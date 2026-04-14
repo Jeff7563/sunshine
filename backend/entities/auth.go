@@ -2,12 +2,6 @@ package entities
 
 import "time"
 
-// RegisterRequest ใช้สำหรับรับข้อมูลการลงทะเบียนผู้ใช้ใหม่
-type RegisterRequest struct {
-	Username string `json:"AccUser" binding:"required,min=3"` // ชื่อผู้ใช้ (ต้องมีอย่างน้อย 3 ตัวอักษร)
-	Password string `json:"AccPass" binding:"required,min=6"` // รหัสผ่าน (ต้องมีอย่างน้อย 6 ตัวอักษร)
-}
-
 // LoginRequest ใช้สำหรับรับข้อมูลการเข้าสู่ระบบ
 type LoginRequest struct {
 	Username   string `json:"AccUser" binding:"required"` // ชื่อผู้ใช้

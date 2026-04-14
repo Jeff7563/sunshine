@@ -10,17 +10,17 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-// JWTService จัดการการสร้าง ตรวจสอบ และยกเลิก JWT tokens
-// รวมถึงระบบการยกเลิก token (revocation) และการจำกัด session เดียวต่อผู้ใช้
+// JWTService จัดการการสร้าง ตรวจสอบ และยกเลิกโทเค็น JWT
+// รวมถึงระบบยกเลิกโทเค็นและการจำกัดให้ผู้ใช้มีได้เพียงหนึ่ง session
 type JWTService struct {
-	SecretKey string               // Secret key สำหรับเซ็น JWT
-	mu        sync.RWMutex         // Mutex สำหรับป้องกัน race condition
-	revoked   map[string]time.Time // เก็บ token ที่ถูกยกเลิกแล้ว (tokenID -> expiresAt)
-	active    map[int]string       // เก็บ token ที่ active อยู่ของแต่ละผู้ใช้ (userID -> tokenID)
-	tokenExp  map[string]time.Time // เก็บเวลาหมดอายุของ token (tokenID -> expiresAt)
+	SecretKey string               // กุญแจลับสำหรับเซ็น JWT
+	mu        sync.RWMutex         // ตัวล็อกสำหรับป้องกัน race condition
+	revoked   map[string]time.Time // เก็บโทเค็นที่ถูกยกเลิกแล้ว (tokenID -> expiresAt)
+	active    map[int]string       // เก็บโทเค็นที่กำลังใช้งานของแต่ละผู้ใช้ (userID -> tokenID)
+	tokenExp  map[string]time.Time // เก็บเวลาหมดอายุของโทเค็น (tokenID -> expiresAt)
 }
 
-// Claims โครงสร้างข้อมูลที่เก็บใน JWT token
+// Claims โครงสร้างข้อมูลที่เก็บในโทเค็น JWT
 type Claims struct {
 	UserID      int       `json:"user_id"`       // รหัสผู้ใช้
 	Username    string    `json:"username"`      // ชื่อผู้ใช้
@@ -40,9 +40,9 @@ type Claims struct {
 	PreName     int       `json:"pre_name"`      // คำนำหน้าชื่อ
 	NickName    string    `json:"nick_name"`     // ชื่อเล่น
 	Line        string    `json:"line"`          // LINE ID
-	Facebook    string    `json:"facebook"`      // Facebook
+	Facebook    string    `json:"facebook"`      // เฟซบุ๊ก
 	PicShowName string    `json:"pic_show_name"` // ชื่อไฟล์รูปโปรไฟล์
-	PicPath     string    `json:"pic_path"`      // path ของรูปโปรไฟล์
+	PicPath     string    `json:"pic_path"`      // ที่อยู่ไฟล์ของรูปโปรไฟล์
 	Address     string    `json:"address"`       // ที่อยู่ตามทะเบียนบ้าน
 	AddressNow  string    `json:"address_now"`   // ที่อยู่ปัจจุบัน
 	AccStart    time.Time `json:"acc_start"`     // วันที่เริ่มงาน
@@ -56,7 +56,7 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-// NewJWTService สร้าง JWTService ใหม่พร้อม revocation store
+// NewJWTService สร้าง JWTService ใหม่พร้อมที่เก็บข้อมูลโทเค็นที่ถูกยกเลิก
 func NewJWTService(secretKey string) *JWTService {
 	return &JWTService{
 		SecretKey: secretKey,
@@ -66,7 +66,7 @@ func NewJWTService(secretKey string) *JWTService {
 	}
 }
 
-// newTokenID สร้าง random token ID (ใช้เป็น JTI ใน JWT)
+// newTokenID สร้างรหัสโทเค็นแบบสุ่ม (ใช้เป็น JTI ใน JWT)
 func newTokenID() (string, error) {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {
@@ -75,21 +75,21 @@ func newTokenID() (string, error) {
 	return hex.EncodeToString(b), nil
 }
 
-// GenerateToken สร้าง JWT token ใหม่พร้อมข้อมูลเต็ม
-// ถ้ามี token เก่าอยู่แล้ว จะยกเลิก token เก่าอัตโนมัติ (single session)
+// GenerateToken สร้างโทเค็น JWT ใหม่พร้อมข้อมูลผู้ใช้ครบถ้วน
+// ถ้ามีโทเค็นเก่าอยู่แล้ว จะยกเลิกโทเค็นเก่าอัตโนมัติเพื่อให้เหลือ session เดียว
 func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, status, duty, tel, email string,
 	groupComID, branchID, positionID, depID, ukhID int, idCard, sex string, preName int,
 	nickName, line, facebook, picShowName, picPath, address, addressNow string,
 	accStart, accEnd time.Time, onOff, offStatus string, pdpa int, signature, bankID, bankName string,
 	rememberMe bool) (string, error) {
-	// สร้าง token ID ใหม่
+	// สร้างรหัสโทเค็นใหม่
 	tokenID, err := newTokenID()
 	if err != nil {
 		return "", err
 	}
 
 	now := time.Now()
-	// ถ้า rememberMe = true ให้ token อายุ 30 วัน ถ้าไม่ใช้ 24 ชั่วโมง
+	// ถ้า rememberMe = true ให้โทเค็นอายุ 30 วัน ถ้าไม่ใช้ให้มีอายุ 24 ชั่วโมง
 	var expiresAt time.Time
 	if rememberMe {
 		expiresAt = now.Add(30 * 24 * time.Hour) // 30 วัน
@@ -97,7 +97,7 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 		expiresAt = now.Add(24 * time.Hour) // 24 ชั่วโมง
 	}
 
-	// ตรวจสอบและยกเลิก token เก่าถ้ามี (เพื่อให้มีแค่ session เดียวต่อผู้ใช้)
+	// ตรวจสอบและยกเลิกโทเค็นเก่าถ้ามี เพื่อให้เหลือเพียง session เดียวต่อผู้ใช้
 	s.mu.Lock()
 	if oldTokenID, ok := s.active[userID]; ok && oldTokenID != "" {
 		if oldExp, hasExp := s.tokenExp[oldTokenID]; hasExp {
@@ -106,12 +106,12 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 			s.revoked[oldTokenID] = expiresAt
 		}
 	}
-	// บันทึก token ใหม่เป็น active token ของผู้ใช้
+	// บันทึกโทเค็นใหม่เป็นโทเค็นที่กำลังใช้งานของผู้ใช้
 	s.active[userID] = tokenID
 	s.tokenExp[tokenID] = expiresAt
 	s.mu.Unlock()
 
-	// สร้าง JWT claims พร้อมข้อมูลเต็ม
+	// สร้าง claims ของ JWT พร้อมข้อมูลผู้ใช้ทั้งหมด
 	claims := Claims{
 		UserID:      userID,
 		Username:    username,
@@ -151,7 +151,7 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 		},
 	}
 
-	// เซ็น JWT token
+	// เซ็นโทเค็น JWT
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	return token.SignedString([]byte(s.SecretKey))
 }

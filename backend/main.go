@@ -9,8 +9,8 @@ import (
 	motorcyclesentities "sunshine/entities/motorcycles"
 	productentities "sunshine/entities/product"
 	sellentities "sunshine/entities/sell"
-	"sunshine/handlers"
 	"sunshine/middleware"
+	"sunshine/routes"
 	"sunshine/services"
 	"time"
 
@@ -18,9 +18,9 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
-// ฟังก์ชันหลักของแอปพลิเคชัน - จุดเริ่มต้นของ backend server
+// ฟังก์ชันหลักของแอปพลิเคชัน - จุดเริ่มต้นของเซิร์ฟเวอร์ backend
 func main() {
-	// โหลดค่าคอนฟิกจากไฟล์ .env และตัวแปร environment
+	// โหลดค่าคอนฟิกจากไฟล์ .env และตัวแปรแวดล้อม
 	cfg := config.Load()
 
 	// เชื่อมต่อกับฐานข้อมูล
@@ -30,12 +30,12 @@ func main() {
 
 	// สร้างตารางบน PostgreSQL ด้วย GORM AutoMigrate
 	if err := database.GetDB().AutoMigrate(
-		// Account & Auth
+		// ตารางบัญชีผู้ใช้และการยืนยันตัวตน
 		&accountentities.Account{},
-		// Menu & Permissions (2 ตาราง)
+		// ตารางเมนูและสิทธิ์ (2 ตาราง)
 		&accountentities.Menu{},
 		&accountentities.UserMenu{},
-		// Business Tables
+		// ตารางข้อมูลธุรกิจ
 		&insuranceentities.InsuranceCompanys{},
 		&insuranceentities.InsuranceTypes{},
 		&insuranceentities.Insurances{},
@@ -51,36 +51,36 @@ func main() {
 		log.Fatalf("Failed to migrate PostgreSQL tables: %v", err)
 	}
 
-	log.Println("✅ PostgreSQL tables migrated successfully (Account + Menus + Permissions + Business)")
+	log.Println("PostgreSQL tables migrated successfully (Account + Menus + Permissions + Business)")
 
-	// เชื่อมต่อฐานข้อมูล account/auth เพิ่มเติม (ถ้ากำหนด)
+	// เชื่อมต่อฐานข้อมูลบัญชีผู้ใช้เพิ่มเติม (ถ้ากำหนด)
 	if cfg.AccountDatabaseURL != "" {
 		if err := database.ConnectAccount(cfg.AccountDatabaseURL); err != nil {
 			log.Fatalf("Failed to connect to account database: %v", err)
 		}
 	}
 
-	// ตั้งค่า JWT service สำหรับการจัดการ authentication
+	// ตั้งค่า JWT service สำหรับการจัดการการยืนยันตัวตน
 	jwtService := services.NewJWTService(cfg.JWTSecret)
 
-	// ตั้งค่า Gin router สำหรับจัดการ HTTP requests
+	// ตั้งค่า Gin router สำหรับจัดการคำขอ HTTP
 	r := gin.Default()
 
 	// เพิ่ม CORS middleware สำหรับให้ frontend เรียก API ได้
 	r.Use(middleware.CORSMiddleware())
 
-	// เพิ่ม Prometheus middleware สำหรับ metrics
+	// เพิ่ม Prometheus middleware สำหรับเก็บค่าตัวชี้วัด
 	r.Use(middleware.PrometheusMiddleware())
 
-	// Prometheus metrics endpoint
+	// endpoint สำหรับดูค่าตัวชี้วัดของ Prometheus
 	r.GET("/metrics", gin.WrapH(promhttp.Handler()))
 
-	// Endpoint สำหรับตรวจสอบสถานะ server
+	// endpoint สำหรับตรวจสอบสถานะเซิร์ฟเวอร์
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
 
-	// Background task: อัพเดท database metrics ทุก 30 วินาที
+	// งานเบื้องหลัง: อัปเดตค่าตัวชี้วัดฐานข้อมูลทุก 30 วินาที
 	go func() {
 		ticker := time.NewTicker(30 * time.Second)
 		defer ticker.Stop()
@@ -97,56 +97,9 @@ func main() {
 		}
 	}()
 
-	// สร้าง handlers สำหรับ authentication และ account
-	authHandler := handlers.NewAuthHandler(jwtService)
-	accountHandler := handlers.NewAccountHandler()
-	menuHandler := handlers.NewMenuHandler()
+	routes.Regions(r, jwtService)
 
-	// ========================================
-	// REST API Routes
-	// ========================================
-
-	// Routes แบบ public (ไม่ต้อง login)
-	auth := r.Group("/auth")
-	{
-		auth.POST("/register", authHandler.Register) // ลงทะเบียนผู้ใช้ใหม่
-		auth.POST("/login", authHandler.Login)       // เข้าสู่ระบบ
-		auth.POST("/refresh", authHandler.Refresh)   // ต่ออายุ token
-	}
-
-	// Routes ที่ต้องผ่าน authentication (ต้อง login)
-	protected := r.Group("/")
-	protected.Use(middleware.AuthMiddleware(jwtService))
-	{
-		protected.GET("/me", authHandler.Me)                          // ดูข้อมูลผู้ใช้ปัจจุบัน
-		protected.GET("/auth/session", authHandler.Session)           // ดูข้อมูล session ปัจจุบัน
-		protected.POST("/auth/logout", authHandler.Logout)            // ออกจากระบบ
-		protected.GET("/accounts", accountHandler.GetAllAccounts)     // ดึงรายการ account ทั้งหมด
-		protected.GET("/accounts/:id", accountHandler.GetAccountByID) // ดึงข้อมูล account ตาม ID
-
-		// User Menus
-		protected.GET("/menus/me", menuHandler.GetMyMenus)                 // ดึงเมนูที่ผู้ใช้เข้าถึงได้
-		protected.GET("/menus/check/:code", menuHandler.CheckMyMenuAccess) // เช็คสิทธิ์เมนู
-		protected.POST("/menus/seed", menuHandler.SeedDefaultData)         // Seed เมนู + กำหนดสิทธิ์เต็ม
-	}
-
-	// Permissions Management (Admin only)
-	perms := protected.Group("/permissions")
-	// perms.Use(middleware.RequireMenuPermissionAdmin()) // TODO: เปิดใช้เมื่อต้องการ
-	{
-		// Menus Management
-		perms.GET("/menus", menuHandler.GetAllMenus)
-		perms.POST("/menus", menuHandler.CreateMenu)
-		perms.PUT("/menus/:id", menuHandler.UpdateMenu)
-		perms.DELETE("/menus/:id", menuHandler.DeleteMenu)
-
-		// Users & Permissions
-		perms.GET("/users", menuHandler.GetAllUsers)                     // ดึงรายชื่อ users ทั้งหมด
-		perms.GET("/users/:username", menuHandler.GetUserPermissions)    // ดึงสิทธิ์ของ user
-		perms.POST("/users/permissions", menuHandler.SetUserPermissions) // กำหนดสิทธิ์ให้ user (bulk)
-	}
-
-	// เริ่มต้น HTTP server
+	// เริ่มต้นเซิร์ฟเวอร์ HTTP
 	log.Printf("Starting HTTP/REST server on port %s", cfg.Port)
 	log.Printf("REST API: http://localhost:%s", cfg.Port)
 	if err := r.Run(":" + cfg.Port); err != nil {

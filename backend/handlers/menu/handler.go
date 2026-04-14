@@ -1,4 +1,4 @@
-package handlers
+package menu
 
 import (
 	"net/http"
@@ -10,17 +10,15 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type MenuHandler struct {
+type Handler struct {
 	menuRepo *repositories.MenuRepository
 }
 
-func NewMenuHandler() *MenuHandler {
-	return &MenuHandler{
-		menuRepo: repositories.NewMenuRepository(),
-	}
+func NewHandler() *Handler {
+	return &Handler{menuRepo: repositories.NewMenuRepository()}
 }
 
-type MenuResponse struct {
+type Response struct {
 	ID          uint            `json:"id"`
 	Name        string          `json:"name"`
 	Code        string          `json:"code"`
@@ -28,61 +26,61 @@ type MenuResponse struct {
 	Icon        string          `json:"icon"`
 	OrderNum    int             `json:"order_num"`
 	ParentID    *uint           `json:"parent_id"`
-	Children    []MenuResponse  `json:"children,omitempty"`
+	Children    []Response      `json:"children,omitempty"`
 	Permissions map[string]bool `json:"permissions,omitempty"`
 }
 
-func (h *MenuHandler) GetAllMenus(c *gin.Context) {
+func (h *Handler) GetAllMenus(c *gin.Context) {
 	menus, err := h.menuRepo.GetAllMenus()
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	var menuResponses []MenuResponse
-	for _, menu := range menus {
-		menuResponses = append(menuResponses, MenuResponse{
-			ID:       menu.ID,
-			Name:     menu.Name,
-			Code:     menu.Code,
-			Path:     menu.Path,
-			Icon:     menu.Icon,
-			OrderNum: menu.OrderNum,
-			ParentID: menu.ParentID,
+	var menuResponses []Response
+	for _, item := range menus {
+		menuResponses = append(menuResponses, Response{
+			ID:       item.ID,
+			Name:     item.Name,
+			Code:     item.Code,
+			Path:     item.Path,
+			Icon:     item.Icon,
+			OrderNum: item.OrderNum,
+			ParentID: item.ParentID,
 		})
 	}
 	c.JSON(http.StatusOK, menuResponses)
 }
 
-func (h *MenuHandler) CreateMenu(c *gin.Context) {
-	var menu accountentities.Menu
-	if err := c.ShouldBindJSON(&menu); err != nil {
+func (h *Handler) CreateMenu(c *gin.Context) {
+	var item accountentities.Menu
+	if err := c.ShouldBindJSON(&item); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	menu.IsActive = true
-	if err := h.menuRepo.CreateMenu(&menu); err != nil {
+	item.IsActive = true
+	if err := h.menuRepo.CreateMenu(&item); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusCreated, menu)
+	c.JSON(http.StatusCreated, item)
 }
 
-func (h *MenuHandler) UpdateMenu(c *gin.Context) {
+func (h *Handler) UpdateMenu(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
-	var menu accountentities.Menu
-	if err := c.ShouldBindJSON(&menu); err != nil {
+	var item accountentities.Menu
+	if err := c.ShouldBindJSON(&item); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	menu.ID = uint(id)
-	if err := h.menuRepo.UpdateMenu(&menu); err != nil {
+	item.ID = uint(id)
+	if err := h.menuRepo.UpdateMenu(&item); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, menu)
+	c.JSON(http.StatusOK, item)
 }
 
-func (h *MenuHandler) DeleteMenu(c *gin.Context) {
+func (h *Handler) DeleteMenu(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	if err := h.menuRepo.DeleteMenu(uint(id)); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -91,16 +89,16 @@ func (h *MenuHandler) DeleteMenu(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Menu deleted successfully"})
 }
 
-func (h *MenuHandler) GetMyMenus(c *gin.Context) {
+func (h *Handler) GetMyMenus(c *gin.Context) {
 	accUser, _ := c.Get("AccUser")
 	userMenus, err := h.menuRepo.GetUserMenus(accUser.(string))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	var menuResponses []MenuResponse
+	var menuResponses []Response
 	for _, userMenu := range userMenus {
-		menuResponses = append(menuResponses, MenuResponse{
+		menuResponses = append(menuResponses, Response{
 			ID:       userMenu.Menu.ID,
 			Name:     userMenu.Menu.Name,
 			Code:     userMenu.Menu.Code,
@@ -122,9 +120,9 @@ func (h *MenuHandler) GetMyMenus(c *gin.Context) {
 	c.JSON(http.StatusOK, menuResponses)
 }
 
-func (h *MenuHandler) CheckMyMenuAccess(c *gin.Context) {
+func (h *Handler) CheckMyMenuAccess(c *gin.Context) {
 	accUser, _ := c.Get("AccUser")
-	menuCode := c.Param("menu_code")
+	menuCode := c.Param("code")
 	action := c.Query("action")
 	if action == "" {
 		action = "view"
@@ -137,7 +135,7 @@ func (h *MenuHandler) CheckMyMenuAccess(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"has_access": hasAccess})
 }
 
-func (h *MenuHandler) GetAllUsers(c *gin.Context) {
+func (h *Handler) GetAllUsers(c *gin.Context) {
 	users, err := h.menuRepo.GetAllUsersWithPermissions()
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -146,7 +144,7 @@ func (h *MenuHandler) GetAllUsers(c *gin.Context) {
 	c.JSON(http.StatusOK, users)
 }
 
-func (h *MenuHandler) GetUserPermissions(c *gin.Context) {
+func (h *Handler) GetUserPermissions(c *gin.Context) {
 	accUser := c.Param("username")
 	userMenus, err := h.menuRepo.GetUserPermissions(accUser)
 	if err != nil {
@@ -197,7 +195,7 @@ type SetPermissionsRequest struct {
 	} `json:"permissions" binding:"required"`
 }
 
-func (h *MenuHandler) SetUserPermissions(c *gin.Context) {
+func (h *Handler) SetUserPermissions(c *gin.Context) {
 	var req SetPermissionsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -225,10 +223,8 @@ func (h *MenuHandler) SetUserPermissions(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Permissions updated successfully"})
 }
 
-func (h *MenuHandler) SeedDefaultData(c *gin.Context) {
+func (h *Handler) SeedDefaultData(c *gin.Context) {
 	accUser, _ := c.Get("AccUser")
-
-	// สร้าง Parent Menus ก่อน
 	parentMenus := []accountentities.Menu{
 		{Name: "Dashboard", Code: "dashboard", Path: "/", Icon: "Home", OrderNum: 1, IsActive: true},
 		{Name: "Business", Code: "business", Path: "#", Icon: "Briefcase", OrderNum: 2, IsActive: true},
@@ -242,7 +238,6 @@ func (h *MenuHandler) SeedDefaultData(c *gin.Context) {
 		}
 	}
 
-	// สร้าง Child Menus ภายใต้ Business
 	businessID := parentMenus[1].ID
 	businessMenus := []accountentities.Menu{
 		{Name: "Motorcycles", Code: "motorcycles", Path: "/motorcycles", Icon: "Bike", OrderNum: 1, ParentID: &businessID, IsActive: true},
@@ -258,7 +253,6 @@ func (h *MenuHandler) SeedDefaultData(c *gin.Context) {
 		}
 	}
 
-	// สร้าง Child Menus ภายใต้ Administration
 	adminID := parentMenus[2].ID
 	adminMenus := []accountentities.Menu{
 		{Name: "Accounts", Code: "accounts", Path: "/accounts", Icon: "Users", OrderNum: 1, ParentID: &adminID, IsActive: true},
@@ -273,16 +267,14 @@ func (h *MenuHandler) SeedDefaultData(c *gin.Context) {
 		}
 	}
 
-	// รวมเมนูทั้งหมดเพื่อกำหนดสิทธิ์
 	allMenus := append([]accountentities.Menu{}, parentMenus...)
 	allMenus = append(allMenus, businessMenus...)
 	allMenus = append(allMenus, adminMenus...)
 
-	// กำหนดสิทธิ์เต็มทุกเมนูให้ผู้ใช้ที่เรียก seed
-	for _, menu := range allMenus {
+	for _, item := range allMenus {
 		userMenu := accountentities.UserMenu{
 			AccUser:    accUser.(string),
-			MenuID:     menu.ID,
+			MenuID:     item.ID,
 			CanView:    true,
 			CanCreate:  true,
 			CanUpdate:  true,

@@ -9,13 +9,13 @@ import (
 	"gorm.io/gorm"
 )
 
-// DB คือ GORM instance สำหรับเชื่อมต่อฐานข้อมูล
+// DB คืออินสแตนซ์ GORM สำหรับเชื่อมต่อฐานข้อมูล
 var DB *gorm.DB
 
-// PG คือ GORM instance สำหรับ PostgreSQL (alias ของ DB)
+// PG คืออินสแตนซ์ GORM สำหรับ PostgreSQL (ชื่ออ้างอิงของ DB)
 var PG *gorm.DB
 
-// AccountDB คือ GORM instance สำหรับ account/auth โดยเฉพาะ
+// AccountDB คืออินสแตนซ์ GORM สำหรับบัญชีผู้ใช้และการยืนยันตัวตนโดยเฉพาะ
 var AccountDB *gorm.DB
 
 func openConnection(databaseURL string) (*gorm.DB, error) {
@@ -23,11 +23,11 @@ func openConnection(databaseURL string) (*gorm.DB, error) {
 
 	// ตรวจสอบประเภทฐานข้อมูลจาก DSN
 	if strings.HasPrefix(databaseURL, "postgres://") || strings.HasPrefix(databaseURL, "postgresql://") {
-		// PostgreSQL
+		// ใช้ PostgreSQL
 		dialector = postgres.Open(databaseURL)
 		log.Println("Connecting to PostgreSQL...")
 	} else {
-		// MySQL (default)
+		// ใช้ MySQL เป็นค่าเริ่มต้น
 		// เพิ่ม parseTime=true ถ้า DSN ยังไม่มี เพื่อให้ DATE/DATETIME
 		// ถูกแปลงเป็น time.Time ใน Go struct ได้อัตโนมัติ
 		if !strings.Contains(strings.ToLower(databaseURL), "parsetime=") {
@@ -53,7 +53,7 @@ func Connect(databaseURL string) error {
 		return err
 	}
 
-	// Set PG as alias for PostgreSQL operations
+	// กำหนดให้ PG เป็นชื่ออ้างอิงสำหรับการใช้งาน PostgreSQL
 	PG = DB
 
 	log.Println("Database connected successfully with GORM")
@@ -71,7 +71,7 @@ func ConnectAccount(databaseURL string) error {
 	return nil
 }
 
-// GetDB returns the database instance
+// GetDB คืนค่าอินสแตนซ์ฐานข้อมูลหลัก
 func GetDB() *gorm.DB {
 	return DB
 }

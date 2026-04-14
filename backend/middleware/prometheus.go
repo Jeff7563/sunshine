@@ -10,7 +10,7 @@ import (
 )
 
 var (
-	// HTTP request counter
+	// ตัวนับจำนวนคำขอ HTTP
 	httpRequestsTotal = promauto.NewCounterVec(
 		prometheus.CounterOpts{
 			Name: "http_requests_total",
@@ -19,7 +19,7 @@ var (
 		[]string{"method", "path", "status"},
 	)
 
-	// HTTP request duration histogram
+	// ฮิสโตแกรมเก็บระยะเวลาของคำขอ HTTP
 	httpRequestDuration = promauto.NewHistogramVec(
 		prometheus.HistogramOpts{
 			Name:    "http_request_duration_seconds",
@@ -29,7 +29,7 @@ var (
 		[]string{"method", "path", "status"},
 	)
 
-	// Database connection gauge
+	// เกจสำหรับจำนวนการเชื่อมต่อฐานข้อมูล
 	databaseConnections = promauto.NewGaugeVec(
 		prometheus.GaugeOpts{
 			Name: "database_connections",
@@ -38,7 +38,7 @@ var (
 		[]string{"state"},
 	)
 
-	// Database errors counter
+	// ตัวนับจำนวนข้อผิดพลาดของฐานข้อมูล
 	databaseErrors = promauto.NewCounter(
 		prometheus.CounterOpts{
 			Name: "database_errors_total",
@@ -46,7 +46,7 @@ var (
 		},
 	)
 
-	// Active sessions gauge
+	// เกจสำหรับจำนวน session ที่กำลังใช้งาน
 	activeSessions = promauto.NewGauge(
 		prometheus.GaugeOpts{
 			Name: "active_sessions_total",
@@ -55,7 +55,7 @@ var (
 	)
 )
 
-// PrometheusMiddleware tracks HTTP request metrics
+// PrometheusMiddleware ใช้ติดตามค่าตัวชี้วัดของคำขอ HTTP
 func PrometheusMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		start := time.Now()
@@ -64,10 +64,10 @@ func PrometheusMiddleware() gin.HandlerFunc {
 			path = c.Request.URL.Path
 		}
 
-		// Process request
+		// ประมวลผลคำขอ
 		c.Next()
 
-		// Record metrics
+		// บันทึกค่าตัวชี้วัด
 		duration := time.Since(start).Seconds()
 		status := strconv.Itoa(c.Writer.Status())
 		method := c.Request.Method
@@ -77,19 +77,19 @@ func PrometheusMiddleware() gin.HandlerFunc {
 	}
 }
 
-// UpdateDatabaseMetrics updates database connection metrics
+// UpdateDatabaseMetrics อัปเดตค่าตัวชี้วัดการเชื่อมต่อฐานข้อมูล
 func UpdateDatabaseMetrics(open, inUse, idle int) {
 	databaseConnections.WithLabelValues("open").Set(float64(open))
 	databaseConnections.WithLabelValues("in_use").Set(float64(inUse))
 	databaseConnections.WithLabelValues("idle").Set(float64(idle))
 }
 
-// RecordDatabaseError increments database error counter
+// RecordDatabaseError เพิ่มตัวนับข้อผิดพลาดของฐานข้อมูล
 func RecordDatabaseError() {
 	databaseErrors.Inc()
 }
 
-// UpdateActiveSessions updates the active sessions gauge
+// UpdateActiveSessions อัปเดตเกจของจำนวน session ที่กำลังใช้งาน
 func UpdateActiveSessions(count int) {
 	activeSessions.Set(float64(count))
 }
