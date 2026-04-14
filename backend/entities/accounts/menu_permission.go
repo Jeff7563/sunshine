@@ -20,7 +20,7 @@ func (MenuPermission) TableName() string {
 	return "menu_permissions"
 }
 
-// UpsertMenuPermissionRequest ใช้สำหรับเพิ่ม/แก้ไขสิทธิ์เมนูของผู้ใช้
+// UpsertMenuPermissionRequest ใช้สำหรับเพิ่ม/แก้ไขสิทธิ์เมนูของผู้ใช้การรับข้อมูลจาก API
 type UpsertMenuPermissionRequest struct {
 	AccUser   string `json:"acc_user" binding:"required"`
 	MenuCode  string `json:"menu_code" binding:"required"`
@@ -30,3 +30,4 @@ type UpsertMenuPermissionRequest struct {
 	CanUpdate bool   `json:"can_update"`
 	CanDelete bool   `json:"can_delete"`
 }
+
