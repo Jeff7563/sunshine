@@ -23,11 +23,13 @@ func Regions(r *gin.Engine, jwtService *services.JWTService) {
 
 	protected := r.Group("/")
 	protected.Use(middleware.AuthMiddleware(jwtService))
+	permissionProtected := r.Group("/")
+	permissionProtected.Use(middleware.AuthMiddleware(jwtService), middleware.RequireMenuPermissionAdmin())
 
 	authhandler.RegionsProtectedRoutes(protected, authHandler)
 	accounthandler.RegionsRoutes(protected, accountHandler)
 	menuhandler.RegionsMenuRoutes(protected, menuHandler)
-	menuhandler.RegionsPermissionRoutes(protected, menuHandler)
+	menuhandler.RegionsPermissionRoutes(permissionProtected, menuHandler)
 	motorcycles.RegionsRoutes(protected)
 	producthandler.RegionsRoutes(protected)
 	sellhandler.RegionsRoutes(protected)

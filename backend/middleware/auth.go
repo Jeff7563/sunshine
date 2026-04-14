@@ -40,6 +40,7 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 		// เซ็ตข้อมูลผู้ใช้ลงใน context เพื่อให้ handlers อื่นใช้งานได้
 		c.Set("user_id", claims.UserID)
 		c.Set("username", claims.Username)
+		c.Set("AccUser", claims.Username)
 		c.Set("first_name", claims.FirstName)
 		c.Set("last_name", claims.LastName)
 		c.Set("status", claims.Status)
