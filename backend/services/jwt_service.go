@@ -22,8 +22,14 @@ type JWTService struct {
 
 // Claims โครงสร้างข้อมูลที่เก็บใน JWT token
 type Claims struct {
-	UserID   int    `json:"user_id"`  // รหัสผู้ใช้
-	Username string `json:"username"` // ชื่อผู้ใช้
+	UserID    int    `json:"user_id"`    // รหัสผู้ใช้
+	Username  string `json:"username"`   // ชื่อผู้ใช้
+	FirstName string `json:"first_name"` // ชื่อ
+	LastName  string `json:"last_name"`  // นามสกุล
+	Status    string `json:"status"`     // สถานะ
+	Duty      string `json:"duty"`       // ตำแหน่ง
+	Tel       string `json:"tel"`        // เบอร์โทรศัพท์
+	Email     string `json:"email"`      // อีเมล
 	jwt.RegisteredClaims
 }
 
@@ -46,9 +52,9 @@ func newTokenID() (string, error) {
 	return hex.EncodeToString(b), nil
 }
 
-// GenerateToken สร้าง JWT token ใหม่
+// GenerateToken สร้าง JWT token ใหม่พร้อมข้อมูลเต็ม
 // ถ้ามี token เก่าอยู่แล้ว จะยกเลิก token เก่าอัตโนมัติ (single session)
-func (s *JWTService) GenerateToken(userID int, username string) (string, error) {
+func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, status, duty, tel, email string) (string, error) {
 	// สร้าง token ID ใหม่
 	tokenID, err := newTokenID()
 	if err != nil {
@@ -72,10 +78,16 @@ func (s *JWTService) GenerateToken(userID int, username string) (string, error) 
 	s.tokenExp[tokenID] = expiresAt
 	s.mu.Unlock()
 
-	// สร้าง JWT claims
+	// สร้าง JWT claims พร้อมข้อมูลเต็ม
 	claims := Claims{
-		UserID:   userID,
-		Username: username,
+		UserID:    userID,
+		Username:  username,
+		FirstName: firstName,
+		LastName:  lastName,
+		Status:    status,
+		Duty:      duty,
+		Tel:       tel,
+		Email:     email,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ID:        tokenID,
 			ExpiresAt: jwt.NewNumericDate(expiresAt),
@@ -211,6 +223,15 @@ func (s *JWTService) RefreshToken(oldToken string) (string, error) {
 	// ยกเลิก token เก่าเพื่อป้องกันการนำ token เก่ามาใช้ซ้ำ
 	s.revokeByClaims(claims)
 
-	// สร้าง token ใหม่ด้วยข้อมูลผู้ใช้เดิม
-	return s.GenerateToken(claims.UserID, claims.Username)
+	// สร้าง token ใหม่ด้วยข้อมูลผู้ใช้เดิมจาก claims
+	return s.GenerateToken(
+		claims.UserID,
+		claims.Username,
+		claims.FirstName,
+		claims.LastName,
+		claims.Status,
+		claims.Duty,
+		claims.Tel,
+		claims.Email,
+	)
 }

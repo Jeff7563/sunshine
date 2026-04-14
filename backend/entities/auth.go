@@ -16,8 +16,14 @@ type LoginRequest struct {
 
 // AccountResponse ใช้สำหรับส่งข้อมูล account กลับไป
 type AccountResponse struct {
-	ID       int    `json:"id"`       // รหัส account
-	Username string `json:"username"` // ชื่อผู้ใช้
+	ID        int    `json:"id"`         // รหัส account
+	Username  string `json:"username"`   // ชื่อผู้ใช้
+	FirstName string `json:"first_name"` // ชื่อ
+	LastName  string `json:"last_name"`  // นามสกุล
+	Status    string `json:"status"`     // สถานะ
+	Duty      string `json:"duty"`       // ตำแหน่ง/หน้าที่
+	Tel       string `json:"tel"`        // เบอร์โทรศัพท์
+	Email     string `json:"email"`      // อีเมล
 }
 
 // AuthResponse ใช้สำหรับส่งผลลัพธ์การ authentication

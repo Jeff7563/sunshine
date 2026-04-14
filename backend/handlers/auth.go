@@ -41,8 +41,17 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
-	// สร้าง JWT token
-	token, err := h.jwtService.GenerateToken(account.AccID, account.AccUser)
+	// สร้าง JWT token พร้อมข้อมูลเต็ม
+	token, err := h.jwtService.GenerateToken(
+		account.AccID,
+		account.AccUser,
+		account.AccFname,
+		account.AccLname,
+		account.AccStatus,
+		account.AccDuty,
+		account.AccTel,
+		account.Email,
+	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to generate token"})
 		return
@@ -52,8 +61,14 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	c.JSON(http.StatusCreated, entities.AuthResponse{
 		Token: token,
 		Account: entities.AccountResponse{
-			ID:       account.AccID,
-			Username: account.AccUser,
+			ID:        account.AccID,
+			Username:  account.AccUser,
+			FirstName: account.AccFname,
+			LastName:  account.AccLname,
+			Status:    account.AccStatus,
+			Duty:      account.AccDuty,
+			Tel:       account.AccTel,
+			Email:     account.Email,
 		},
 	})
 }
@@ -74,8 +89,17 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	// สร้าง JWT token (single session)
-	token, err := h.jwtService.GenerateToken(account.AccID, account.AccUser)
+	// สร้าง JWT token พร้อมข้อมูลเต็ม (single session)
+	token, err := h.jwtService.GenerateToken(
+		account.AccID,
+		account.AccUser,
+		account.AccFname,
+		account.AccLname,
+		account.AccStatus,
+		account.AccDuty,
+		account.AccTel,
+		account.Email,
+	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to generate token"})
 		return
@@ -85,8 +109,14 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	c.JSON(http.StatusOK, entities.AuthResponse{
 		Token: token,
 		Account: entities.AccountResponse{
-			ID:       account.AccID,
-			Username: account.AccUser,
+			ID:        account.AccID,
+			Username:  account.AccUser,
+			FirstName: account.AccFname,
+			LastName:  account.AccLname,
+			Status:    account.AccStatus,
+			Duty:      account.AccDuty,
+			Tel:       account.AccTel,
+			Email:     account.Email,
 		},
 	})
 }
@@ -116,7 +146,7 @@ func (h *AuthHandler) Me(c *gin.Context) {
 
 // Session ดึงข้อมูล session ปัจจุบันจาก JWT claims - GET /auth/session
 func (h *AuthHandler) Session(c *gin.Context) {
-	// ดึงข้อมูลจาก context (ถูกเซ็ตโดย AuthMiddleware)
+	// ดึงข้อมูลจาก context (ถูกเซ็ตโดย AuthMiddleware จาก JWT Claims)
 	userID, exists := c.Get("user_id")
 	if !exists {
 		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "unauthorized"})
@@ -124,14 +154,26 @@ func (h *AuthHandler) Session(c *gin.Context) {
 	}
 
 	username, _ := c.Get("username")
+	firstName, _ := c.Get("first_name")
+	lastName, _ := c.Get("last_name")
+	status, _ := c.Get("status")
+	duty, _ := c.Get("duty")
+	tel, _ := c.Get("tel")
+	email, _ := c.Get("email")
 	issuedAt, _ := c.Get("issued_at")
 	expiresAt, _ := c.Get("expires_at")
 
-	// สร้าง response พร้อมข้อมูล session
+	// สร้าง response จากข้อมูลใน JWT Claims (ไม่ต้อง query database)
 	response := entities.SessionResponse{
 		Account: entities.AccountResponse{
-			ID:       userID.(int),
-			Username: username.(string),
+			ID:        userID.(int),
+			Username:  username.(string),
+			FirstName: asString(firstName),
+			LastName:  asString(lastName),
+			Status:    asString(status),
+			Duty:      asString(duty),
+			Tel:       asString(tel),
+			Email:     asString(email),
 		},
 	}
 
@@ -143,6 +185,14 @@ func (h *AuthHandler) Session(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, response)
+}
+
+// asString helper function to safely convert interface{} to string
+func asString(v interface{}) string {
+	if s, ok := v.(string); ok {
+		return s
+	}
+	return ""
 }
 
 // Refresh ออก token ใหม่จาก token ปัจจุบัน - POST /auth/refresh
