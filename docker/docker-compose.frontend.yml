@@ -1,0 +1,21 @@
+services:
+  frontend:
+    image: ${FRONTEND_IMAGE:-docker-frontend:latest}
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: sunshine-frontend
+    environment:
+      BACKEND_URL: http://sunshine-backend:3000
+      NEXT_PUBLIC_BACKEND_URL: http://localhost:3000
+      PORT: 3000
+    ports:
+      - "3002:3000"
+    restart: unless-stopped
+    networks:
+      - sunshine-network
+
+networks:
+  sunshine-network:
+    external: true
+    name: ${COMPOSE_PROJECT_NAME:-docker}_sunshine-network

@@ -49,14 +49,15 @@ deploy:infra:
   only:
     - main
 
-deploy:production:
+deploy:backend:
+  needs:
+    - build:push:image
   stage: deploy
   tags:
     - sun
   script:
     - |
-      export APP_COMPOSE_FILE="docker-compose.app.yml"
-      export INFRA_COMPOSE_FILE="docker-compose.infra.yml"
+      export BACKEND_COMPOSE_FILE="docker-compose.backend.yml"
       export STACK_NETWORK="${COMPOSE_PROJECT_NAME:-docker}_sunshine-network"
 
       log_section() {
@@ -64,8 +65,8 @@ deploy:production:
         printf '\n'
       }
 
-      compose_app() {
-        docker compose -f "$APP_COMPOSE_FILE" "$@"
+      compose_backend() {
+        docker compose -f "$BACKEND_COMPOSE_FILE" "$@"
       }
 
       require_running_container() {
@@ -88,7 +89,7 @@ deploy:production:
         local container_name="sunshine-${service_name}"
 
         log_section "${service_name} container state"
-        compose_app ps "$service_name" || true
+        compose_backend ps "$service_name" || true
         docker inspect "$container_name" \
           --format 'name={{.Name}} status={{.State.Status}} running={{.State.Running}} restarting={{.State.Restarting}} exitCode={{.State.ExitCode}} startedAt={{.State.StartedAt}} finishedAt={{.State.FinishedAt}} error={{.State.Error}}' \
           2>/dev/null || true
@@ -97,7 +98,145 @@ deploy:production:
       print_service_logs() {
         local service_name="$1"
         log_section "${service_name} recent logs"
-        compose_app logs --tail=200 "$service_name" || true
+        compose_backend logs --tail=200 "$service_name" || true
+      }
+
+      wait_for_http() {
+        local service_name="$1"
+        local url="$2"
+        local attempts="$3"
+        local sleep_seconds="$4"
+        local success_message="$5"
+
+        for i in $(seq 1 "$attempts"); do
+          local response
+          response="$(curl -fsS "$url" 2>&1)"
+          if [ $? -eq 0 ]; then
+            echo "${service_name} health check passed: ${success_message}"
+            if [ -n "$response" ]; then
+              echo "${service_name} response: $response"
+            fi
+            return 0
+          fi
+
+          echo "Waiting for ${service_name}... (${i}/${attempts})"
+          echo "${service_name} probe error: $response"
+          print_service_state "$service_name"
+          sleep "$sleep_seconds"
+        done
+
+        return 1
+      }
+
+      export DEPLOY_DIR="${DEPLOY_DIR:-$HOME/apps/sunshine}"
+      mkdir -p "$DEPLOY_DIR"
+
+      rsync -a --no-group --no-perms --exclude='.git' "$CI_PROJECT_DIR"/ "$DEPLOY_DIR"/
+      cd "$DEPLOY_DIR/docker"
+
+      export POSTGRES_HOST_PORT="${POSTGRES_HOST_PORT:-55432}"
+
+      log_section "infra preflight"
+      docker network inspect "$STACK_NETWORK" >/dev/null 2>&1 || {
+        echo "Docker network $STACK_NETWORK was not found. Run deploy:infra first."
+        exit 1
+      }
+      require_running_container mysql sunshine-mysql || exit 1
+      require_running_container postgres sunshine-postgres || exit 1
+
+      export PREV_BACKEND_IMAGE="$(docker inspect -f '{{.Config.Image}}' sunshine-backend 2>/dev/null || true)"
+      echo "Previous backend image: ${PREV_BACKEND_IMAGE:-none}"
+
+      echo "Deploy SHA: $CI_COMMIT_SHA"
+      echo "Deploy backend image: $BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
+      docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
+      docker pull "$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
+      export BACKEND_IMAGE="$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
+
+      log_section "docker compose up"
+      compose_backend up -d --remove-orphans --no-build backend
+
+      log_section "docker compose ps"
+      compose_backend ps
+
+      backend_ok=0
+      if wait_for_http backend http://localhost:3000/health 30 2 'GET /health returned success'; then
+        backend_ok=1
+      fi
+
+      if [ "$backend_ok" -ne 1 ]; then
+        log_section "service health check failed"
+        echo "backend_ok=$backend_ok"
+        compose_backend ps
+        print_service_state backend
+        print_service_logs backend
+
+        if [ -n "$PREV_BACKEND_IMAGE" ]; then
+          log_section "rolling back to previous image"
+          export BACKEND_IMAGE="$PREV_BACKEND_IMAGE"
+          compose_backend up -d --no-build backend
+          log_section "docker compose ps after rollback"
+          compose_backend ps
+          print_service_state backend
+        else
+          echo "No previous backend image found, skip rollback"
+        fi
+        exit 1
+      fi
+  only:
+    - main
+
+deploy:frontend:
+  needs:
+    - build:push:image
+    - deploy:backend
+  stage: deploy
+  tags:
+    - sun
+  script:
+    - |
+      export FRONTEND_COMPOSE_FILE="docker-compose.frontend.yml"
+      export STACK_NETWORK="${COMPOSE_PROJECT_NAME:-docker}_sunshine-network"
+
+      log_section() {
+        printf '\n========== %s ==========' "$1"
+        printf '\n'
+      }
+
+      compose_frontend() {
+        docker compose -f "$FRONTEND_COMPOSE_FILE" "$@"
+      }
+
+      require_running_container() {
+        local service_name="$1"
+        local container_name="$2"
+        local status
+
+        status="$(docker inspect -f '{{.State.Status}}' "$container_name" 2>/dev/null || true)"
+        if [ "$status" != "running" ]; then
+          echo "${service_name} is not running. current_status=${status:-missing}"
+          return 1
+        fi
+
+        echo "${service_name} is running"
+        return 0
+      }
+
+      print_service_state() {
+        local service_name="$1"
+        local container_name="sunshine-${service_name}"
+
+        log_section "${service_name} container state"
+        compose_frontend ps "$service_name" || true
+        docker inspect "$container_name" \
+          --format 'name={{.Name}} status={{.State.Status}} running={{.State.Running}} restarting={{.State.Restarting}} exitCode={{.State.ExitCode}} startedAt={{.State.StartedAt}} finishedAt={{.State.FinishedAt}} error={{.State.Error}}' \
+          2>/dev/null || true
+      }
+
+      print_service_logs() {
+        local service_name="$1"
+        log_section "${service_name} recent logs"
+        compose_frontend logs --tail=200 "$service_name" || true
       }
 
       wait_for_http() {
@@ -143,66 +282,44 @@ deploy:production:
         echo "Docker network $STACK_NETWORK was not found. Run deploy:infra first."
         exit 1
       }
-      require_running_container mysql sunshine-mysql || exit 1
-      require_running_container postgres sunshine-postgres || exit 1
+      require_running_container backend sunshine-backend || exit 1
 
-      # เก็บ image เดิมไว้ rollback หาก deploy ใหม่ไม่ผ่าน
-      export PREV_BACKEND_IMAGE="$(docker inspect -f '{{.Config.Image}}' sunshine-backend 2>/dev/null || true)"
       export PREV_FRONTEND_IMAGE="$(docker inspect -f '{{.Config.Image}}' sunshine-frontend 2>/dev/null || true)"
-      echo "Previous backend image: ${PREV_BACKEND_IMAGE:-none}"
       echo "Previous frontend image: ${PREV_FRONTEND_IMAGE:-none}"
 
-      # pull imageใหม่จาก registry แล้ว deploy ด้วย SHA ที่แน่นอน
       echo "Deploy SHA: $CI_COMMIT_SHA"
-      echo "Deploy backend image: $BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
       echo "Deploy frontend image: $FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA"
       docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
-      docker pull "$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
       docker pull "$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA"
-      export BACKEND_IMAGE="$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
       export FRONTEND_IMAGE="$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA"
 
       log_section "docker compose up"
-      compose_app up -d --remove-orphans --no-build backend frontend
+      compose_frontend up -d --remove-orphans --no-build frontend
 
       log_section "docker compose ps"
-      compose_app ps
-
-      # health check พร้อม rollback ถ้าไม่ผ่าน
-      backend_ok=0
-      if wait_for_http backend http://localhost:3000/health 30 2 'GET /health returned success'; then
-        backend_ok=1
-      fi
+      compose_frontend ps
 
       frontend_ok=0
       if wait_for_http frontend http://localhost:3002 30 2 'GET / returned success'; then
         frontend_ok=1
       fi
 
-      if [ "$backend_ok" -ne 1 ] || [ "$frontend_ok" -ne 1 ]; then
+      if [ "$frontend_ok" -ne 1 ]; then
         log_section "service health check failed"
-        echo "backend_ok=$backend_ok frontend_ok=$frontend_ok"
-        compose_app ps
-        print_service_state backend
-        print_service_logs backend
+        echo "frontend_ok=$frontend_ok"
+        compose_frontend ps
         print_service_state frontend
         print_service_logs frontend
 
-        if [ -n "$PREV_BACKEND_IMAGE" ] || [ -n "$PREV_FRONTEND_IMAGE" ]; then
-          log_section "rolling back to previous images"
-          if [ -n "$PREV_BACKEND_IMAGE" ]; then
-            export BACKEND_IMAGE="$PREV_BACKEND_IMAGE"
-          fi
-          if [ -n "$PREV_FRONTEND_IMAGE" ]; then
-            export FRONTEND_IMAGE="$PREV_FRONTEND_IMAGE"
-          fi
-          compose_app up -d --no-build backend frontend
+        if [ -n "$PREV_FRONTEND_IMAGE" ]; then
+          log_section "rolling back to previous image"
+          export FRONTEND_IMAGE="$PREV_FRONTEND_IMAGE"
+          compose_frontend up -d --no-build frontend
           log_section "docker compose ps after rollback"
-          compose_app ps
-          print_service_state backend
+          compose_frontend ps
           print_service_state frontend
         else
-          echo "No previous image found, skip rollback"
+          echo "No previous frontend image found, skip rollback"
         fi
         exit 1
       fi
