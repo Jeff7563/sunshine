@@ -158,11 +158,15 @@ services:
 
 networks:
   sunshine-network:
+    name: ${COMPOSE_PROJECT_NAME:-docker}_sunshine-network
     driver: bridge
 
 volumes:
   mysql_data:
+    name: ${COMPOSE_PROJECT_NAME:-docker}_mysql_data
   postgres_data:
     name: sunshine_postgres_data
   prometheus_data:
+    name: ${COMPOSE_PROJECT_NAME:-docker}_prometheus_data
   grafana_data:
+    name: ${COMPOSE_PROJECT_NAME:-docker}_grafana_data

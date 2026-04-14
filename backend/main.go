@@ -46,11 +46,20 @@ func main() {
 		&motorcyclesentities.Motorcycles{},
 		&productentities.ProductsType{},
 		&sellentities.Sell{},
-		&stockentities.Branch{},
-		&stockentities.Warehouse{},
-		&stockentities.StockItem{},
 	); err != nil {
 		log.Fatalf("Failed to migrate PostgreSQL tables: %v", err)
+	}
+
+	if err := database.GetDB().AutoMigrate(&stockentities.Branch{}); err != nil {
+		log.Fatalf("Failed to migrate stock branches table: %v", err)
+	}
+
+	if err := database.GetDB().AutoMigrate(&stockentities.Warehouse{}); err != nil {
+		log.Fatalf("Failed to migrate stock warehouses table: %v", err)
+	}
+
+	if err := database.GetDB().AutoMigrate(&stockentities.StockItem{}); err != nil {
+		log.Fatalf("Failed to migrate stock items table: %v", err)
 	}
 
 	log.Println("PostgreSQL tables migrated successfully (Menus + Permissions + Business)")

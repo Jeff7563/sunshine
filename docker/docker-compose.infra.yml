@@ -1,0 +1,130 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sunshine-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: sun
+      MYSQL_DATABASE: intranet
+      MYSQL_USER: sun
+      MYSQL_PASSWORD: sun
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../mysql-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "sun", "-psun"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sunshine-network
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: sunshine-phpmyadmin
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: sun
+      PMA_PASSWORD: sun
+      PMA_ARBITRARY: 1
+      UPLOAD_LIMIT: 300M
+    ports:
+      - "8080:80"
+    volumes:
+      - ../phpmyadmin-config/config.user.inc.php:/etc/phpmyadmin/config.user.inc.php
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - sunshine-network
+
+  postgres:
+    image: postgres:16
+    container_name: sunshine-postgres
+    environment:
+      POSTGRES_USER: sun
+      POSTGRES_PASSWORD: sun
+      POSTGRES_DB: sunshine
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sun"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sunshine-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: sunshine-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: sun@sun.com
+      PGADMIN_DEFAULT_PASSWORD: sun
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+    ports:
+      - "8081:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - sunshine-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: sunshine-prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml
+      - prometheus_data:/prometheus
+    restart: unless-stopped
+    networks:
+      - sunshine-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: sunshine-grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=http://localhost:3001
+      - GF_INSTALL_PLUGINS=redis-datasource
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - sunshine-network
+
+networks:
+  sunshine-network:
+    name: ${COMPOSE_PROJECT_NAME:-docker}_sunshine-network
+    driver: bridge
+
+volumes:
+  mysql_data:
+    name: ${COMPOSE_PROJECT_NAME:-docker}_mysql_data
+  postgres_data:
+    name: sunshine_postgres_data
+  prometheus_data:
+    name: ${COMPOSE_PROJECT_NAME:-docker}_prometheus_data
+  grafana_data:
+    name: ${COMPOSE_PROJECT_NAME:-docker}_grafana_data
