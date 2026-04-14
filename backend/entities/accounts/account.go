@@ -42,5 +42,5 @@ type Account struct {
 
 // TableName กำหนดชื่อตาราง
 func (Account) TableName() string {
-	return "account"
+	return "ac_account"
 }

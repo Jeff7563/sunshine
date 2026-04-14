@@ -11,5 +11,5 @@ type MotorcyclesBrand struct {
 
 // TableName กำหนดชื่อตาราง
 func (MotorcyclesBrand) TableName() string {
-	return "motorcycles_brand"
+	return "mt_motorcycles_brand"
 }

@@ -11,5 +11,5 @@ type ProductsType struct {
 
 // TableName กำหนดชื่อตาราง
 func (ProductsType) TableName() string {
-	return "products_type"
+	return "pd_products_type"
 }

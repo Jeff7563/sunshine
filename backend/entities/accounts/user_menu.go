@@ -26,5 +26,5 @@ type UserMenu struct {
 }
 
 func (UserMenu) TableName() string {
-	return "user_menus"
+	return "mn_user_menus"
 }

@@ -11,5 +11,5 @@ type InsuranceTypes struct {
 
 // TableName กำหนดชื่อตาราง
 func (InsuranceTypes) TableName() string {
-	return "insurance_types"
+	return "isr_insurance_types"
 }

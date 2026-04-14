@@ -15,5 +15,5 @@ type Sell struct {
 
 // TableName กำหนดชื่อตาราง
 func (Sell) TableName() string {
-	return "sell"
+	return "sl_sells"
 }

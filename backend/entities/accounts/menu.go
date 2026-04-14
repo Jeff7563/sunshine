@@ -18,5 +18,5 @@ type Menu struct {
 
 // TableName กำหนดชื่อตารางใน PostgreSQL
 func (Menu) TableName() string {
-	return "menus"
+	return "mn_menus"
 }
