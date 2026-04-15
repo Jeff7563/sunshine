@@ -97,3 +97,15 @@ func (r *AccountRepository) GetAccountByID(id int) (*accountentities.Account, er
 	}
 	return &account, nil
 }
+
+// UpdateAccountProfile อัปเดตข้อมูลส่วนตัวที่แก้ไขได้ของ account
+func (r *AccountRepository) UpdateAccountProfile(id int, updates map[string]interface{}) error {
+	result := accountQuery().Where("AccID = ?", id).Updates(updates)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return errors.New("account not found")
+	}
+	return nil
+}

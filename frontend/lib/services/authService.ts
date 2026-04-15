@@ -75,4 +75,35 @@ export const authService = {
   isAuthenticated(): boolean {
     return !!this.getToken();
   },
+
+  async updateProfile(id: number, data: {
+    tel?: string;
+    email?: string;
+    line?: string;
+    facebook?: string;
+    nick_name?: string;
+    address?: string;
+    address_now?: string;
+  }): Promise<{ success: boolean; message?: string }> {
+    const token = this.getToken();
+    const response = await fetch(API_ENDPOINTS.UPDATE_PROFILE(id), {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(data),
+    });
+    const result = await response.json();
+    if (result.success) {
+      // อัปเดต user ใน localStorage
+      const user = this.getUser();
+      if (user) {
+        const updated = { ...user, ...data };
+        localStorage.setItem('user', JSON.stringify(updated));
+        window.dispatchEvent(new Event('auth-change'));
+      }
+    }
+    return result;
+  },
 };

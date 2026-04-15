@@ -14,4 +14,5 @@ export const API_ENDPOINTS = {
   PERMISSIONS_USERS: '/api/permissions/users',
   PERMISSIONS_USER: (username: string) => `/api/permissions/users/${encodeURIComponent(username)}`,
   PERMISSIONS_SAVE: '/api/permissions/users/permissions',
+  UPDATE_PROFILE: (id: number) => `/api/accounts/${id}`,
 };
