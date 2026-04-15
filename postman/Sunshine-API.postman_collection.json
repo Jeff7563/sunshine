@@ -59,7 +59,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}"
+              "raw": "{\n  \"AccUser\": \"x\",\n  \"AccPass\": \"x\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/auth/login",
