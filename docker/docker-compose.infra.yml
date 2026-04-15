@@ -18,10 +18,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      sunshine-network:
-        aliases:
-          - mysql
-          - sunshine-mysql
+      - sunshine
 
   phpmyadmin:
     image: phpmyadmin:latest
@@ -41,7 +38,7 @@ services:
       mysql:
         condition: service_healthy
     networks:
-      - sunshine-network
+      - sunshine
 
   postgres:
     image: postgres:16
@@ -60,10 +57,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      sunshine-network:
-        aliases:
-          - postgres
-          - sunshine-postgres
+      - sunshine
 
   pgadmin:
     image: dpage/pgadmin4:latest
@@ -79,7 +73,7 @@ services:
       postgres:
         condition: service_healthy
     networks:
-      - sunshine-network
+      - sunshine
 
   prometheus:
     image: prom/prometheus:latest
@@ -98,7 +92,7 @@ services:
       - prometheus_data:/prometheus
     restart: unless-stopped
     networks:
-      - sunshine-network
+      - sunshine
 
   grafana:
     image: grafana/grafana:latest
@@ -107,10 +101,10 @@ services:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin123
       - GF_USERS_ALLOW_SIGN_UP=false
-      - GF_SERVER_ROOT_URL=http://localhost:3001
+      - GF_SERVER_ROOT_URL=http://localhost:3010
       - GF_INSTALL_PLUGINS=redis-datasource
     ports:
-      - "3001:3000"
+      - "3010:3000"
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning
       - grafana_data:/var/lib/grafana
@@ -118,11 +112,10 @@ services:
       - prometheus
     restart: unless-stopped
     networks:
-      - sunshine-network
+      - sunshine
 
 networks:
-  sunshine-network:
-    name: ${COMPOSE_PROJECT_NAME:-docker}_sunshine-network
+  sunshine:
     driver: bridge
 
 volumes:

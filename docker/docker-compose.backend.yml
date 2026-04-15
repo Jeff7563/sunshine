@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ${BACKEND_IMAGE:-docker-backend:latest}
+    image: ${BACKEND_IMAGE:-sunshine-backend:latest}
     build:
       context: ../backend
       dockerfile: Dockerfile
@@ -19,13 +19,13 @@ services:
       postgres:
         condition: service_healthy
     networks:
-      - sunshine-network
+      - sunshine
   
   mysql:
     container_name: sunshine-mysql
     image: mysql:8.0
     networks:
-      - sunshine-network
+      - sunshine
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "sun", "-psun"]
       interval: 5s
@@ -37,7 +37,7 @@ services:
     container_name: sunshine-postgres
     image: postgres:16
     networks:
-      - sunshine-network
+      - sunshine
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sun"]
       interval: 5s
@@ -46,6 +46,5 @@ services:
       start_period: 20s
 
 networks:
-  sunshine-network:
+  sunshine:
     external: true
-    name: ${COMPOSE_PROJECT_NAME:-docker}_sunshine-network
