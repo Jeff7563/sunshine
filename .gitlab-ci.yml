@@ -3,36 +3,10 @@ stages:
   - deploy
 
 variables:
-  GIT_STRATEGY: clone
-  GIT_DEPTH: "1"
-  BACKEND_IMAGE_REPO: "$CI_REGISTRY_IMAGE/sunshine-backend"
-  FRONTEND_IMAGE_REPO: "$CI_REGISTRY_IMAGE/sunshine-frontend"
-  COMPOSE_PROJECT_NAME: docker
+  BACKEND_IMAGE: "$CI_REGISTRY_IMAGE/sunshine-backend:latest"
+  FRONTEND_IMAGE: "$CI_REGISTRY_IMAGE/sunshine-frontend:latest"
   DEPLOY_DIR: "/home/ukhbox/sunshine"
   POSTGRES_HOST_PORT: "55432"
-
-.deploy_common: &deploy_common
-  tags: [sun]
-  before_script:
-    - mkdir -p "$DEPLOY_DIR"
-    - rsync -a --no-group --no-perms --exclude='.git' "$CI_PROJECT_DIR"/ "$DEPLOY_DIR"/
-    - cd "$DEPLOY_DIR/docker"
-    - docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
-
-.wait_http: &wait_http |
-  wait_http() {
-    local url=$1 name=${2:-service} max=${3:-30}
-    for i in $(seq 1 $max); do
-      if curl -sf "$url" >/dev/null 2>&1; then
-        echo "$name is ready"
-        return 0
-      fi
-      [ $((i % 10)) -eq 0 ] && echo "Waiting for $name... ($i/$max)"
-      sleep 2
-    done
-    echo "$name health check failed"
-    return 1
-  }
 
 build:backend:
   image: docker:27
@@ -41,8 +15,8 @@ build:backend:
   only: [main]
   script:
     - docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
-    - docker build -f backend/Dockerfile -t "$BACKEND_IMAGE_REPO:latest" backend
-    - docker push "$BACKEND_IMAGE_REPO:latest"
+    - docker build -f backend/Dockerfile -t "$BACKEND_IMAGE" backend
+    - docker push "$BACKEND_IMAGE"
 
 build:frontend:
   image: docker:27
@@ -51,72 +25,41 @@ build:frontend:
   only: [main]
   script:
     - docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
-    - docker build -f frontend/Dockerfile -t "$FRONTEND_IMAGE_REPO:latest" frontend
-    - docker push "$FRONTEND_IMAGE_REPO:latest"
+    - docker build -f frontend/Dockerfile -t "$FRONTEND_IMAGE" frontend
+    - docker push "$FRONTEND_IMAGE"
+
+deploy:
+  tags: [sun]
+  stage: deploy
+  only: [main]
+  needs:
+    - job: build:backend
+    - job: build:frontend
+  before_script:
+    - mkdir -p "$DEPLOY_DIR"
+    - rsync -a --no-group --no-perms --exclude='.git' "$CI_PROJECT_DIR"/ "$DEPLOY_DIR"/
+    - cd "$DEPLOY_DIR/docker"
+    - docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
+  script:
+    - docker network create sunshine 2>/dev/null || true
+    - docker compose -f docker-compose.infra.yml up -d --pull missing
+    - sleep 20
+    - docker pull "$BACKEND_IMAGE"
+    - docker pull "$FRONTEND_IMAGE"
+    - BACKEND_IMAGE="$BACKEND_IMAGE" docker compose -f docker-compose.backend.yml up -d
+    - FRONTEND_IMAGE="$FRONTEND_IMAGE" docker compose -f docker-compose.frontend.yml up -d
+    - docker ps | grep sunshine
 
 deploy:infra:
-  <<: *deploy_common
+  tags: [sun]
   stage: deploy
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
       when: manual
+  before_script:
+    - cd "$DEPLOY_DIR/docker"
+    - docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
   script:
+    - docker network create sunshine 2>/dev/null || true
     - docker compose -f docker-compose.infra.yml up -d --pull missing --remove-orphans
     - docker compose -f docker-compose.infra.yml ps
-
-deploy:backend:
-  <<: *deploy_common
-  stage: deploy
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-      when: on_success
-  needs:
-    - job: build:backend
-      optional: true
-      artifacts: false
-  script:
-    - *wait_http
-    - |
-      # Create network if not exists
-      docker network create sunshine 2>/dev/null || true
-      
-      # Start infra first
-      docker compose -f docker-compose.infra.yml up -d --pull missing
-      sleep 10
-      
-      # Pull and deploy backend
-      docker pull "$BACKEND_IMAGE_REPO:latest" || true
-      export BACKEND_IMAGE="$BACKEND_IMAGE_REPO:latest"
-      docker compose -f docker-compose.backend.yml up -d --remove-orphans
-      
-      # Health check
-      wait_http http://localhost:3008/health backend 60 || {
-        docker compose -f docker-compose.backend.yml logs --tail=100
-        exit 1
-      }
-
-deploy:frontend:
-  <<: *deploy_common
-  stage: deploy
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-      when: on_success
-  needs:
-    - job: build:frontend
-      optional: true
-      artifacts: false
-    - job: deploy:backend
-      optional: true
-  script:
-    - *wait_http
-    - |
-      # Pull and deploy frontend
-      docker pull "$FRONTEND_IMAGE_REPO:latest" || true
-      export FRONTEND_IMAGE="$FRONTEND_IMAGE_REPO:latest"
-      docker compose -f docker-compose.frontend.yml up -d --remove-orphans
-      
-      # Health check
-      wait_http http://localhost:3009 frontend 60 || {
-        docker compose -f docker-compose.frontend.yml logs --tail=100
-        exit 1
-      }
