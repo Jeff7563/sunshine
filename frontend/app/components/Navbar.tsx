@@ -86,12 +86,12 @@ export default function Navbar() {
           <div className="hidden md:flex items-center space-x-4">
             {isLoggedIn ? (
               <>
-                <div className="flex items-center space-x-2 text-gray-700">
+                <Link href="/profile" className="flex items-center space-x-2 text-gray-700 hover:text-black transition-colors">
                   <User size={18} />
                   <span className="text-sm font-normal">
                     {user?.first_name || user?.username || 'ผู้ใช้'}
                   </span>
-                </div>
+                </Link>
                 <button
                   onClick={handleLogout}
                   className="flex items-center space-x-2 px-6 py-2 text-xs font-semibold text-black border border-black hover:bg-black hover:text-white transition-all"
