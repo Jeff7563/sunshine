@@ -47,14 +47,6 @@ build:backend:
     - docker push "$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
     - docker push "$BACKEND_IMAGE_REPO:main"
 
-build:backend:manual:
-  extends: build:backend
-  only:
-    - main
-  except:
-    changes: [backend/**, docker/docker-compose.backend.yml]
-  when: manual
-
 build:frontend:
   image: docker:27
   stage: build
@@ -67,14 +59,6 @@ build:frontend:
     - docker build -f frontend/Dockerfile -t "$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA" -t "$FRONTEND_IMAGE_REPO:main" frontend
     - docker push "$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA"
     - docker push "$FRONTEND_IMAGE_REPO:main"
-
-build:frontend:manual:
-  extends: build:frontend
-  only:
-    - main
-  except:
-    changes: [frontend/**, docker/docker-compose.frontend.yml]
-  when: manual
 
 deploy:infra:
   <<: *deploy_common
