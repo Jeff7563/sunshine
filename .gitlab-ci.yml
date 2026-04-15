@@ -46,8 +46,10 @@ deploy:
     - sleep 20
     - docker pull "$BACKEND_IMAGE"
     - docker pull "$FRONTEND_IMAGE"
-    - BACKEND_IMAGE="$BACKEND_IMAGE" docker compose -f docker-compose.backend.yml up -d
-    - FRONTEND_IMAGE="$FRONTEND_IMAGE" docker compose -f docker-compose.frontend.yml up -d
+    - docker tag "$BACKEND_IMAGE" sunshine-backend:latest
+    - docker tag "$FRONTEND_IMAGE" sunshine-frontend:latest
+    - docker compose -f docker-compose.backend.yml up -d
+    - docker compose -f docker-compose.frontend.yml up -d
     - sleep 5
     - echo "===== CONTAINERS ====="
     - docker ps | grep sunshine
