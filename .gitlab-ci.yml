@@ -93,7 +93,7 @@ deploy:backend:
         docker pull "$BACKEND_IMAGE_REPO:main"
         export BACKEND_IMAGE="$BACKEND_IMAGE_REPO:main"
       fi
-      docker compose -f docker-compose.backend.yml up -d backend
+      docker compose -f docker-compose.backend.yml up -d --remove-orphans backend
       
       # Health check
       if ! wait_http http://localhost:3000/health backend 30; then
@@ -125,7 +125,7 @@ deploy:frontend:
         docker pull "$FRONTEND_IMAGE_REPO:main"
         export FRONTEND_IMAGE="$FRONTEND_IMAGE_REPO:main"
       fi
-      docker compose -f docker-compose.frontend.yml up -d frontend
+      docker compose -f docker-compose.frontend.yml up -d --remove-orphans frontend
       
       # Health check
       if ! wait_http http://localhost:3002 frontend 30; then
