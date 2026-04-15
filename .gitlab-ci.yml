@@ -8,7 +8,7 @@ variables:
   BACKEND_IMAGE_REPO: "$CI_REGISTRY_IMAGE/sunshine-backend"
   FRONTEND_IMAGE_REPO: "$CI_REGISTRY_IMAGE/sunshine-frontend"
   COMPOSE_PROJECT_NAME: docker
-  DEPLOY_DIR: "$HOME/apps/sunshine"
+  DEPLOY_DIR: "/home/ukhbox/sunshine"
   POSTGRES_HOST_PORT: "55432"
 
 .deploy_common: &deploy_common
@@ -119,19 +119,6 @@ deploy:backend:
         exit 1
       fi
 
-deploy:backend:manual:
-  extends: deploy:backend
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-      when: manual
-  needs:
-    - job: build:backend
-      optional: true
-      artifacts: false
-    - job: build:backend:manual
-      optional: true
-      artifacts: false
-
 deploy:frontend:
   <<: *deploy_common
   stage: deploy
@@ -163,18 +150,3 @@ deploy:frontend:
         docker compose -f docker-compose.frontend.yml ps
         exit 1
       fi
-
-deploy:frontend:manual:
-  extends: deploy:frontend
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-      when: manual
-  needs:
-    - job: build:frontend
-      optional: true
-      artifacts: false
-    - job: build:frontend:manual
-      optional: true
-      artifacts: false
-    - job: deploy:backend
-      optional: true
