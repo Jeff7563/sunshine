@@ -50,6 +50,38 @@ GET  /metrics             # Prometheus metrics
 
 ---
 
+## Postman Setup
+
+### 1. Import Collection
+1. เปิด Postman
+2. คลิก **Import** → เลือกไฟล์ `postman/Sunshine-API.postman_collection.json`
+3. Collection จะถูก import พร้อม variables และ auth configuration
+
+### 2. Variables
+Collection มี variables พร้อมใช้งาน:
+- `base_url` = `http://10.10.10.68:3008` (URL ของ Backend API)
+- `token` = จะถูกเซ็ตอัตโนมัติหลัง login สำเร็จ
+
+### 3. Authentication Flow
+1. เปิด request **Authentication → Login**
+2. แก้ไข body ตามต้องการ:
+   ```json
+   {
+     "AccUser": "X",
+     "AccPass": "X"
+   }
+   ```
+3. กด **Send** → Token จะถูกเซ็ตอัตโนมัติใน collection variables
+4. Request อื่นๆ จะใช้ token นี้ผ่าน Bearer Auth อัตโนมัติ
+
+### 4. ทดสอบ Endpoints
+- **GET /me** - ดูข้อมูล user ปัจจุบัน
+- **GET /menus/me** - ดูเมนูที่ user เข้าถึงได้
+- **GET /motorcycles** - ดูรายการมอเตอร์ไซค์
+- **POST /auth/logout** - ออกจากระบบ
+
+---
+
 ## Architecture
 
 ```
