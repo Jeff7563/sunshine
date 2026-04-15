@@ -13,7 +13,7 @@ export default function Home() {
             SUNSHINE
           </h1>
           <p className="text-xl md:text-2xl font-light mb-12 tracking-wide">
-            ระบบจัดการมอเตอร์ไซค์ระดับพรีเมียม
+            ระบบจัดการมอเตอร์ไซค์ ครบวงจร
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
