@@ -3,6 +3,7 @@ package database
 import (
 	"log"
 	"strings"
+	"time"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/postgres"
@@ -23,13 +24,10 @@ func openConnection(databaseURL string) (*gorm.DB, error) {
 
 	// ตรวจสอบประเภทฐานข้อมูลจาก DSN
 	if strings.HasPrefix(databaseURL, "postgres://") || strings.HasPrefix(databaseURL, "postgresql://") {
-		// ใช้ PostgreSQL
 		dialector = postgres.Open(databaseURL)
 		log.Println("Connecting to PostgreSQL...")
 	} else {
-		// ใช้ MySQL เป็นค่าเริ่มต้น
-		// เพิ่ม parseTime=true ถ้า DSN ยังไม่มี เพื่อให้ DATE/DATETIME
-		// ถูกแปลงเป็น time.Time ใน Go struct ได้อัตโนมัติ
+		// เพิ่ม parseTime=true ถ้า DSN ยังไม่มี
 		if !strings.Contains(strings.ToLower(databaseURL), "parsetime=") {
 			if strings.Contains(databaseURL, "?") {
 				databaseURL += "&parseTime=true"
@@ -41,7 +39,38 @@ func openConnection(databaseURL string) (*gorm.DB, error) {
 		log.Println("Connecting to MySQL...")
 	}
 
-	return gorm.Open(dialector, &gorm.Config{})
+	var db *gorm.DB
+	var err error
+
+	// retry 10 ครั้ง รอ 3 วินาทีต่อครั้ง รองรับกรณี DB เพิ่งเริ่ม/restart
+	for i := 1; i <= 10; i++ {
+		db, err = gorm.Open(dialector, &gorm.Config{})
+		if err == nil {
+			// ทดสอบ ping จริงว่าเชื่อมต่อได้
+			sqlDB, pingErr := db.DB()
+			if pingErr == nil {
+				pingErr = sqlDB.Ping()
+			}
+			if pingErr == nil {
+				break
+			}
+			err = pingErr
+		}
+		log.Printf("DB connection attempt %d/10 failed: %v — retrying in 3s...", i, err)
+		time.Sleep(3 * time.Second)
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	// ตั้งค่า connection pool เพื่อป้องกัน stale connections
+	sqlDB, _ := db.DB()
+	sqlDB.SetMaxOpenConns(25)
+	sqlDB.SetMaxIdleConns(5)
+	sqlDB.SetConnMaxLifetime(5 * time.Minute)
+	sqlDB.SetConnMaxIdleTime(2 * time.Minute)
+
+	return db, nil
 }
 
 // Connect เชื่อมต่อกับฐานข้อมูล (รองรับทั้ง MySQL และ PostgreSQL) ผ่าน GORM
