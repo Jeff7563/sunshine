@@ -96,7 +96,7 @@ deploy:backend:
       docker compose -f docker-compose.backend.yml up -d --remove-orphans backend
       
       # Health check
-      if ! wait_http http://localhost:3000/health backend 30; then
+      if ! wait_http http://localhost:3008/health backend 30; then
         echo "Deployment failed, showing logs:"
         docker compose -f docker-compose.backend.yml logs --tail=50 backend
         docker compose -f docker-compose.backend.yml ps
@@ -128,7 +128,7 @@ deploy:frontend:
       docker compose -f docker-compose.frontend.yml up -d --remove-orphans frontend
       
       # Health check
-      if ! wait_http http://localhost:3002 frontend 30; then
+      if ! wait_http http://localhost:3009 frontend 30; then
         echo "Deployment failed, showing logs:"
         docker compose -f docker-compose.frontend.yml logs --tail=50 frontend
         docker compose -f docker-compose.frontend.yml ps

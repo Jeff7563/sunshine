@@ -38,7 +38,7 @@ docker compose up -d --build
 
 | Service | URL | Credentials |
 |---------|-----|-------------|
-| **Backend API** | http://localhost:3000 | - |
+| **Backend API** | http://localhost:3008 | - |
 | **Grafana Dashboard** | http://localhost:3001 | admin / admin123 |
 | **Prometheus** | http://localhost:9090 | - |
 | **pgAdmin** | http://localhost:8081 | sun@sun.com / sun |
