@@ -1,13 +1,129 @@
-# Sunshine API - Golang Gin Backend
+# Sunshine - ระบบจัดการมอเตอร์ไซค์
 
-Backend API ด้วย Golang Gin framework พร้อม JWT Authentication, PostgreSQL, และ **Prometheus + Grafana Monitoring**
+ระบบจัดการมอเตอร์ไซค์ครบวงจร พัฒนาด้วย Go (Gin) + Next.js พร้อม CI/CD บน GitLab
 
-## 🚀 Features
+---
 
-- ✅ **JWT Authentication** (HS256) พร้อม Token Revocation
-- ✅ **Single Session Per User** (ป้องกันการล็อกอินหลายเครื่อง)
-- ✅ **User Registration & Login**
-- ✅ **Password Hashing** (bcrypt)
+## Services & Ports
+
+| Service | URL | รายละเอียด |
+|---------|-----|------------|
+| **Backend API** | http://localhost:3008 | Go + Gin |
+| **Frontend** | http://localhost:3009 | Next.js |
+| **Grafana** | http://localhost:3010 | admin / admin123 |
+| **Prometheus** | http://localhost:9090 | Metrics |
+| **phpMyAdmin** | http://localhost:8080 | MySQL GUI |
+| **pgAdmin** | http://localhost:8081 | sun@sun.com / sun |
+| **MySQL** | localhost:3306 | sun / sun |
+| **PostgreSQL** | localhost:55432 | sun / sun |
+
+---
+
+## Database
+
+**PostgreSQL** (`sunshine` database) — ข้อมูลหลักของระบบ
+- motorcycles, brands, types, grades, colors, models
+- sell, stock_items, branches, warehouses
+- menus, user_menus, insurance
+
+**MySQL** (`intranet` database) — ข้อมูล account/auth
+- account (ข้อมูลพนักงาน)
+
+---
+
+## CI/CD
+
+Push code ไป branch `main` → **GitLab Pipeline** รันอัตโนมัติ:
+
+```
+build:backend   ──┐
+                   ├──► deploy (infra → backend → frontend)
+build:frontend  ──┘
+
+deploy:infra  (manual)
+```
+
+**Pipeline จะ:**
+1. Build Docker image backend + frontend
+2. Push image ไป GitLab Registry
+3. rsync ไฟล์ไป server
+4. Start infra (mysql, postgres, grafana, prometheus)
+5. Deploy backend port 3008
+6. Deploy frontend port 3009
+7. แสดง health check + DB tables + logs
+
+---
+
+## โครงสร้างโปรเจกต์
+
+```
+sunshine/
+├── backend/          # Go + Gin API
+│   ├── entities/     # Database models
+│   ├── handlers/     # HTTP handlers
+│   ├── repositories/ # Database queries
+│   ├── services/     # Business logic (JWT)
+│   └── middleware/   # Auth, CORS, Prometheus
+├── frontend/         # Next.js
+│   ├── app/          # Pages + API routes
+│   └── lib/          # Services, types, config
+└── docker/           # Docker Compose files
+    ├── docker-compose.backend.yml
+    ├── docker-compose.frontend.yml
+    └── docker-compose.infra.yml
+```
+
+---
+
+## Quick Deploy (manual)
+
+```bash
+cd /home/ukhbox/sunshine/docker
+
+# Start infra
+docker network create sunshine 2>/dev/null || true
+docker compose -f docker-compose.infra.yml up -d
+
+# Start backend
+docker compose -f docker-compose.backend.yml up -d
+
+# Start frontend
+docker compose -f docker-compose.frontend.yml up -d
+
+# Check status
+docker ps | grep sunshine
+```
+
+---
+
+## API Endpoints หลัก
+
+```
+POST /auth/login          # Login
+POST /auth/logout         # Logout
+GET  /me                  # User info
+GET  /health              # Health check
+GET  /metrics             # Prometheus metrics
+
+GET  /motorcycles         # รายการมอเตอร์ไซค์
+GET  /motorcycles/brands  # ยี่ห้อ
+GET  /motorcycles/types   # ประเภท
+GET  /sales               # การขาย
+GET  /stock/items         # Stock
+GET  /menus/me            # เมนูของ user
+```
+
+---
+
+## Environment Variables (Backend)
+
+```env
+DATABASE_URL=postgres://sun:sun@sunshine-postgres:5432/sunshine?sslmode=disable
+ACCOUNT_DATABASE_URL=sun:sun@tcp(sunshine-mysql:3306)/intranet
+JWT_SECRET=your-secret-key-min-32-characters-long!!
+PORT=3008
+```
+
 - ✅ **PostgreSQL** Database (with optional MySQL support)
 - ✅ **RESTful API** with Clean Architecture
 - ✅ **Docker Compose** - One-command deployment
