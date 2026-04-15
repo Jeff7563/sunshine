@@ -1,0 +1,820 @@
+{
+  "info": {
+    "name": "Sunshine Backend API",
+    "description": "API collection for Sunshine Motorcycle Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://10.10.10.68:3008",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"token\", jsonData.token);",
+                  "    console.log(\"Token saved:\", jsonData.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": ["{{base_url}}"],
+              "path": ["me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Get All Accounts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/accounts",
+              "host": ["{{base_url}}"],
+              "path": ["accounts"]
+            }
+          }
+        },
+        {
+          "name": "Get Account By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/accounts/1",
+              "host": ["{{base_url}}"],
+              "path": ["accounts", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Menus",
+      "item": [
+        {
+          "name": "Get My Menus",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/menus/me",
+              "host": ["{{base_url}}"],
+              "path": ["menus", "me"]
+            }
+          }
+        },
+        {
+          "name": "Get All Menus",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/menus",
+              "host": ["{{base_url}}"],
+              "path": ["menus"]
+            }
+          }
+        },
+        {
+          "name": "Get Menu By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/menus/1",
+              "host": ["{{base_url}}"],
+              "path": ["menus", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Menu",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"menu_name\": \"Stock Management\",\n  \"menu_path\": \"/stock\",\n  \"parent_id\": 0,\n  \"sequence\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/menus",
+              "host": ["{{base_url}}"],
+              "path": ["menus"]
+            }
+          }
+        },
+        {
+          "name": "Update Menu",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"menu_name\": \"Stock Management\",\n  \"menu_path\": \"/stock\",\n  \"sequence\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/menus/1",
+              "host": ["{{base_url}}"],
+              "path": ["menus", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Menu",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/menus/1",
+              "host": ["{{base_url}}"],
+              "path": ["menus", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Motorcycles",
+      "item": [
+        {
+          "name": "Get All Motorcycles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/motorcycles",
+              "host": ["{{base_url}}"],
+              "path": ["motorcycles"]
+            }
+          }
+        },
+        {
+          "name": "Get Motorcycle By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/motorcycles/1",
+              "host": ["{{base_url}}"],
+              "path": ["motorcycles", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Motorcycle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand_id\": 1,\n  \"model_id\": 10,\n  \"type_id\": 2,\n  \"grade_id\": 3,\n  \"color_id\": 5,\n  \"year\": 2024,\n  \"price\": 85000.00,\n  \"engine_size\": \"125cc\",\n  \"status\": \"available\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/motorcycles",
+              "host": ["{{base_url}}"],
+              "path": ["motorcycles"]
+            }
+          }
+        },
+        {
+          "name": "Update Motorcycle",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 89000.00,\n  \"status\": \"sold\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/motorcycles/1",
+              "host": ["{{base_url}}"],
+              "path": ["motorcycles", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Motorcycle",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/motorcycles/1",
+              "host": ["{{base_url}}"],
+              "path": ["motorcycles", "1"]
+            }
+          }
+        },
+        {
+          "name": "Brands",
+          "item": [
+            {
+              "name": "Get All Brands",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/motorcycles/brands",
+                  "host": ["{{base_url}}"],
+                  "path": ["motorcycles", "brands"]
+                }
+              }
+            },
+            {
+              "name": "Create Brand",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"brand_name\": \"Honda\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/motorcycles/brands",
+                  "host": ["{{base_url}}"],
+                  "path": ["motorcycles", "brands"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Types",
+          "item": [
+            {
+              "name": "Get All Types",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/motorcycles/types",
+                  "host": ["{{base_url}}"],
+                  "path": ["motorcycles", "types"]
+                }
+              }
+            },
+            {
+              "name": "Create Type",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type_name\": \"Sport\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/motorcycles/types",
+                  "host": ["{{base_url}}"],
+                  "path": ["motorcycles", "types"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Grades",
+          "item": [
+            {
+              "name": "Get All Grades",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/motorcycles/grades",
+                  "host": ["{{base_url}}"],
+                  "path": ["motorcycles", "grades"]
+                }
+              }
+            },
+            {
+              "name": "Create Grade",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"grade_name\": \"Standard\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/motorcycles/grades",
+                  "host": ["{{base_url}}"],
+                  "path": ["motorcycles", "grades"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Colors",
+          "item": [
+            {
+              "name": "Get All Colors",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/motorcycles/colers",
+                  "host": ["{{base_url}}"],
+                  "path": ["motorcycles", "colers"]
+                }
+              }
+            },
+            {
+              "name": "Create Color",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"coler_name\": \"Red\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/motorcycles/colers",
+                  "host": ["{{base_url}}"],
+                  "path": ["motorcycles", "colers"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Models",
+          "item": [
+            {
+              "name": "Get All Models",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/motorcycles/models",
+                  "host": ["{{base_url}}"],
+                  "path": ["motorcycles", "models"]
+                }
+              }
+            },
+            {
+              "name": "Create Model",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"model_name\": \"Wave 125i\",\n  \"brand_id\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/motorcycles/models",
+                  "host": ["{{base_url}}"],
+                  "path": ["motorcycles", "models"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Premiums",
+      "item": [
+        {
+          "name": "Get All Premiums",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/premiums",
+              "host": ["{{base_url}}"],
+              "path": ["premiums"]
+            }
+          }
+        },
+        {
+          "name": "Get Premium By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/premiums/1",
+              "host": ["{{base_url}}"],
+              "path": ["premiums", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Premium",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"premium_name\": \"Insurance Premium Type 1\",\n  \"price\": 5000.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/premiums",
+              "host": ["{{base_url}}"],
+              "path": ["premiums"]
+            }
+          }
+        },
+        {
+          "name": "Update Premium",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"premium_name\": \"Insurance Premium Type 1+\",\n  \"price\": 5500.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/premiums/1",
+              "host": ["{{base_url}}"],
+              "path": ["premiums", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Premium",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/premiums/1",
+              "host": ["{{base_url}}"],
+              "path": ["premiums", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get All Product Types",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products/types",
+              "host": ["{{base_url}}"],
+              "path": ["products", "types"]
+            }
+          }
+        },
+        {
+          "name": "Create Product Type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type_name\": \"Accessories\",\n  \"description\": \"Motorcycle accessories\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/products/types",
+              "host": ["{{base_url}}"],
+              "path": ["products", "types"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "item": [
+        {
+          "name": "Get All Sales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sales",
+              "host": ["{{base_url}}"],
+              "path": ["sales"]
+            }
+          }
+        },
+        {
+          "name": "Get Sale By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sales/1",
+              "host": ["{{base_url}}"],
+              "path": ["sales", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Sale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motorcycle_id\": 15,\n  \"customer_name\": \"สมชาย ใจดี\",\n  \"customer_phone\": \"081-234-5678\",\n  \"sale_price\": 89000.00,\n  \"sale_date\": \"2026-04-15T14:30:00Z\",\n  \"payment_method\": \"cash\",\n  \"notes\": \"ลูกค้าประจำ\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/sales",
+              "host": ["{{base_url}}"],
+              "path": ["sales"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stock",
+      "item": [
+        {
+          "name": "Branches",
+          "item": [
+            {
+              "name": "Get All Branches",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/stock/branches",
+                  "host": ["{{base_url}}"],
+                  "path": ["stock", "branches"]
+                }
+              }
+            },
+            {
+              "name": "Create Branch",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"branch_name\": \"สาขาเชียงใหม่\",\n  \"address\": \"123 ถนนห้วยแก้ว\",\n  \"phone\": \"053-123456\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/stock/branches",
+                  "host": ["{{base_url}}"],
+                  "path": ["stock", "branches"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Warehouses",
+          "item": [
+            {
+              "name": "Get All Warehouses",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/stock/warehouses",
+                  "host": ["{{base_url}}"],
+                  "path": ["stock", "warehouses"]
+                }
+              }
+            },
+            {
+              "name": "Create Warehouse",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"warehouse_name\": \"คลังสินค้าหลัก\",\n  \"location\": \"นิคมอุตสาหกรรม\",\n  \"capacity\": 1000\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/stock/warehouses",
+                  "host": ["{{base_url}}"],
+                  "path": ["stock", "warehouses"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Items",
+          "item": [
+            {
+              "name": "Get All Stock Items",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/stock/items",
+                  "host": ["{{base_url}}"],
+                  "path": ["stock", "items"]
+                }
+              }
+            },
+            {
+              "name": "Create Stock Item",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"motorcycle_id\": 15,\n  \"warehouse_id\": 1,\n  \"quantity\": 10,\n  \"status\": \"available\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/stock/items",
+                  "host": ["{{base_url}}"],
+                  "path": ["stock", "items"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Metrics",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/metrics",
+              "host": ["{{base_url}}"],
+              "path": ["metrics"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
