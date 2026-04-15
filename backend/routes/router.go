@@ -5,6 +5,7 @@ import (
 	authhandler "sunshine/handlers/auth"
 	menuhandler "sunshine/handlers/menu"
 	"sunshine/handlers/motorcycles"
+	premiumhandler "sunshine/handlers/premiums"
 	producthandler "sunshine/handlers/product"
 	sellhandler "sunshine/handlers/sell"
 	stockhandler "sunshine/handlers/stock"
@@ -32,6 +33,7 @@ func Regions(r *gin.Engine, jwtService *services.JWTService) {
 	menuhandler.RegionsMenuRoutes(protected, menuHandler)
 	menuhandler.RegionsPermissionRoutes(permissionProtected, menuHandler)
 	motorcycles.RegionsRoutes(protected)
+	premiumhandler.RegionsRoutes(protected)
 	producthandler.RegionsRoutes(protected)
 	sellhandler.RegionsRoutes(protected)
 	stockhandler.RegionsRoutes(protected)
