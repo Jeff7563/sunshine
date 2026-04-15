@@ -48,7 +48,13 @@ deploy:
     - docker pull "$FRONTEND_IMAGE"
     - BACKEND_IMAGE="$BACKEND_IMAGE" docker compose -f docker-compose.backend.yml up -d
     - FRONTEND_IMAGE="$FRONTEND_IMAGE" docker compose -f docker-compose.frontend.yml up -d
+    - sleep 5
+    - echo "===== CONTAINERS ====="
     - docker ps | grep sunshine
+    - echo "===== BACKEND LOGS ====="
+    - docker logs sunshine-backend --tail=50
+    - echo "===== FRONTEND LOGS ====="
+    - docker logs sunshine-frontend --tail=30
 
 deploy:infra:
   tags: [sun]
