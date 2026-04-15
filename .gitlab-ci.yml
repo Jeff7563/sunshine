@@ -59,6 +59,7 @@ deploy:backend:
     - |
       export DEPLOY_DIR="${DEPLOY_DIR:-$HOME/apps/sunshine}"
       export BACKEND_COMPOSE_FILE="docker-compose.backend.yml"
+      export INFRA_COMPOSE_FILE="docker-compose.infra.yml"
       export STACK_NETWORK="${COMPOSE_PROJECT_NAME:-docker}_sunshine-network"
       export POSTGRES_HOST_PORT="${POSTGRES_HOST_PORT:-55432}"
 
@@ -69,6 +70,10 @@ deploy:backend:
 
       compose_backend() {
         docker compose -f "$BACKEND_COMPOSE_FILE" "$@"
+      }
+
+      compose_infra() {
+        docker compose -f "$INFRA_COMPOSE_FILE" "$@"
       }
 
       require_running_container() {
@@ -84,6 +89,61 @@ deploy:backend:
 
         echo "${service_name} is running"
         return 0
+      }
+
+      get_container_health() {
+        local container_name="$1"
+        docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}no-healthcheck{{end}}' "$container_name" 2>/dev/null || true
+      }
+
+      print_infra_service_state() {
+        local service_name="$1"
+        local container_name="$2"
+
+        log_section "${service_name} container state"
+        compose_infra ps "$service_name" || true
+        docker inspect "$container_name" \
+          --format 'name={{.Name}} status={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} running={{.State.Running}} restarting={{.State.Restarting}} exitCode={{.State.ExitCode}} startedAt={{.State.StartedAt}} finishedAt={{.State.FinishedAt}} error={{.State.Error}}' \
+          2>/dev/null || true
+      }
+
+      print_infra_service_logs() {
+        local service_name="$1"
+        log_section "${service_name} recent logs"
+        compose_infra logs --tail=80 "$service_name" || true
+      }
+
+      ensure_infra_service() {
+        local service_name="$1"
+        local container_name="$2"
+        local attempts="${3:-20}"
+        local sleep_seconds="${4:-3}"
+
+        log_section "ensure ${service_name}"
+        compose_infra up -d "$service_name"
+
+        for i in $(seq 1 "$attempts"); do
+          local status
+          local health
+
+          status="$(docker inspect -f '{{.State.Status}}' "$container_name" 2>/dev/null || true)"
+          health="$(get_container_health "$container_name")"
+
+          if [ "$status" = "running" ] && { [ "$health" = "healthy" ] || [ "$health" = "no-healthcheck" ]; }; then
+            echo "${service_name} is ready (status=${status}, health=${health})"
+            return 0
+          fi
+
+          if [ "$i" -eq 1 ] || [ $((i % 5)) -eq 0 ] || [ "$i" -eq "$attempts" ]; then
+            echo "Waiting for ${service_name}... (${i}/${attempts}) status=${status:-missing} health=${health:-missing}"
+            print_infra_service_state "$service_name" "$container_name"
+          fi
+
+          sleep "$sleep_seconds"
+        done
+
+        print_infra_service_logs "$service_name"
+        return 1
       }
 
       print_service_state() {
@@ -142,12 +202,12 @@ deploy:backend:
       cd "$DEPLOY_DIR/docker"
 
       log_section "infra preflight"
+      ensure_infra_service mysql sunshine-mysql || exit 1
+      ensure_infra_service postgres sunshine-postgres || exit 1
       docker network inspect "$STACK_NETWORK" >/dev/null 2>&1 || {
-        echo "Docker network $STACK_NETWORK was not found. Run deploy:infra first."
+        echo "Docker network $STACK_NETWORK was not found after starting infra services."
         exit 1
       }
-      require_running_container mysql sunshine-mysql || exit 1
-      require_running_container postgres sunshine-postgres || exit 1
 
       export PREV_BACKEND_IMAGE="$(docker inspect -f '{{.Config.Image}}' sunshine-backend 2>/dev/null || true)"
       echo "Previous backend image: ${PREV_BACKEND_IMAGE:-none}"
