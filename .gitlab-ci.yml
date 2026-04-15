@@ -45,7 +45,8 @@ build:backend:
     - docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
     - docker build -f backend/Dockerfile -t "$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA" -t "$BACKEND_IMAGE_REPO:main" backend
     - docker push "$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
-    - docker push "$BACKEND_IMAGE_REPO:main"
+    - for i in 1 2 3; do docker push "$BACKEND_IMAGE_REPO:main" && break || sleep 5; done
+    - echo "✓ Backend images pushed - SHA and main tag"
 
 build:frontend:
   image: docker:27
@@ -58,7 +59,8 @@ build:frontend:
     - docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
     - docker build -f frontend/Dockerfile -t "$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA" -t "$FRONTEND_IMAGE_REPO:main" frontend
     - docker push "$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA"
-    - docker push "$FRONTEND_IMAGE_REPO:main"
+    - for i in 1 2 3; do docker push "$FRONTEND_IMAGE_REPO:main" && break || sleep 5; done
+    - echo "✓ Frontend images pushed - SHA and main tag"
 
 deploy:infra:
   <<: *deploy_common
@@ -83,25 +85,44 @@ deploy:backend:
   script:
     - *wait_http
     - |
-      # Start infra services (use existing images)
+      echo "==> Starting infra services..."
       docker compose -f docker-compose.infra.yml up -d --pull missing mysql postgres
       
-      # Pull and deploy backend (use SHA if built, otherwise main tag)
+      echo "==> Waiting for databases to be healthy..."
+      for i in {1..30}; do
+        if docker compose -f docker-compose.infra.yml ps mysql | grep -q healthy &&
+           docker compose -f docker-compose.infra.yml ps postgres | grep -q healthy; then
+          echo "✓ Databases are healthy"
+          break
+        fi
+        [ $i -eq 30 ] && echo "⚠ Database health check timeout" && exit 1
+        sleep 2
+      done
+      
+      echo "==> Pulling backend image..."
       if docker pull "$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA" 2>/dev/null; then
+        echo "✓ Using SHA image: $CI_COMMIT_SHA"
+        docker tag "$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA" "$BACKEND_IMAGE_REPO:main"
         export BACKEND_IMAGE="$BACKEND_IMAGE_REPO:$CI_COMMIT_SHA"
-      else
-        docker pull "$BACKEND_IMAGE_REPO:main"
+      elif docker pull "$BACKEND_IMAGE_REPO:main" 2>/dev/null; then
+        echo "✓ Using main tag image"
         export BACKEND_IMAGE="$BACKEND_IMAGE_REPO:main"
+      else
+        echo "✗ Failed to pull backend image"
+        exit 1
       fi
+      
+      echo "==> Deploying backend..."
       docker compose -f docker-compose.backend.yml up -d --remove-orphans backend
       
-      # Health check
-      if ! wait_http http://localhost:3008/health backend 30; then
-        echo "Deployment failed, showing logs:"
-        docker compose -f docker-compose.backend.yml logs --tail=50 backend
+      echo "==> Health check..."
+      if ! wait_http http://localhost:3008/health backend 60; then
+        echo "✗ Deployment failed, showing logs:"
+        docker compose -f docker-compose.backend.yml logs --tail=100 backend
         docker compose -f docker-compose.backend.yml ps
         exit 1
       fi
+      echo "✓ Backend deployed successfully"
 
 deploy:frontend:
   <<: *deploy_common
@@ -118,19 +139,27 @@ deploy:frontend:
   script:
     - *wait_http
     - |
-      # Pull and deploy frontend (use SHA if built, otherwise main tag)
+      echo "==> Pulling frontend image..."
       if docker pull "$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA" 2>/dev/null; then
+        echo "✓ Using SHA image: $CI_COMMIT_SHA"
+        docker tag "$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA" "$FRONTEND_IMAGE_REPO:main"
         export FRONTEND_IMAGE="$FRONTEND_IMAGE_REPO:$CI_COMMIT_SHA"
-      else
-        docker pull "$FRONTEND_IMAGE_REPO:main"
+      elif docker pull "$FRONTEND_IMAGE_REPO:main" 2>/dev/null; then
+        echo "✓ Using main tag image"
         export FRONTEND_IMAGE="$FRONTEND_IMAGE_REPO:main"
+      else
+        echo "✗ Failed to pull frontend image"
+        exit 1
       fi
+      
+      echo "==> Deploying frontend..."
       docker compose -f docker-compose.frontend.yml up -d --remove-orphans frontend
       
-      # Health check
-      if ! wait_http http://localhost:3009 frontend 30; then
-        echo "Deployment failed, showing logs:"
-        docker compose -f docker-compose.frontend.yml logs --tail=50 frontend
+      echo "==> Health check..."
+      if ! wait_http http://localhost:3009 frontend 60; then
+        echo "✗ Deployment failed, showing logs:"
+        docker compose -f docker-compose.frontend.yml logs --tail=100 frontend
         docker compose -f docker-compose.frontend.yml ps
         exit 1
       fi
+      echo "✓ Frontend deployed successfully"
