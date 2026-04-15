@@ -8,14 +8,14 @@
 
 | Service | URL | รายละเอียด |
 |---------|-----|------------|
-| **Backend API** | http://localhost:3008 | Go + Gin |
-| **Frontend** | http://localhost:3009 | Next.js |
-| **Grafana** | http://localhost:3010 | admin / admin123 |
-| **Prometheus** | http://localhost:9090 | Metrics |
-| **phpMyAdmin** | http://localhost:8080 | MySQL GUI |
-| **pgAdmin** | http://localhost:8081 | sun@sun.com / sun |
-| **MySQL** | localhost:3306 | sun / sun |
-| **PostgreSQL** | localhost:55432 | sun / sun |
+| **Backend API** | http://10.10.10.68:3008 | Go + Gin |
+| **Frontend** | http://10.10.10.68:3009 | Next.js |
+| **Grafana** | http://10.10.10.68:3010 | admin / admin123 |
+| **Prometheus** | http://10.10.10.68:9090 | Metrics |
+| **phpMyAdmin** | http://10.10.10.68:8080 | MySQL GUI |
+| **pgAdmin** | http://10.10.10.68:8081 | sun@sun.com / sun |
+| **MySQL** | 10.10.10.68:3306 | sun / sun |
+| **PostgreSQL** | 10.10.10.68:55432 | sun / sun |
 
 ---
 
@@ -154,16 +154,16 @@ docker compose up -d --build
 
 | Service | URL | Credentials |
 |---------|-----|-------------|
-| **Backend API** | http://localhost:3008 | - |
-| **Grafana Dashboard** | http://localhost:3001 | admin / admin123 |
-| **Prometheus** | http://localhost:9090 | - |
-| **pgAdmin** | http://localhost:8081 | sun@sun.com / sun |
-| **PostgreSQL** | localhost:5432 | sun / sun |
+| **Backend API** | http://10.10.10.68:3008 | - |
+| **Grafana Dashboard** | http://10.10.10.68:3001 | admin / admin123 |
+| **Prometheus** | http://10.10.10.68:9090 | - |
+| **pgAdmin** | http://10.10.10.68:8081 | sun@sun.com / sun |
+| **PostgreSQL** | 10.10.10.68:5432 | sun / sun |
 
 ## 📊 Monitoring & Observability
 
 ### Grafana Dashboard
-เปิด http://localhost:3001 เพื่อดู real-time monitoring:
+เปิด http://10.10.10.68:3001 เพื่อดู real-time monitoring:
 - Request Rate & Response Time (p95, p99)
 - Error Rate %
 - Memory & CPU Usage
@@ -283,10 +283,10 @@ Database
 ```
 
 **Access URLs:**
-- **MySQL**: `localhost:3306` (user: `sun`, pass: `sun`)
-- **phpMyAdmin**: http://localhost:8080
-- **PostgreSQL**: `localhost:5432` (user: `sun`, pass: `sun`)
-- **pgAdmin**: http://localhost:8081 (email: `sun@sun.com`, pass: `sun`)
+- **MySQL**: `10.10.10.68:3306` (user: `sun`, pass: `sun`)
+- **phpMyAdmin**: http://10.10.10.68:8080
+- **PostgreSQL**: `10.10.10.68:5432` (user: `sun`, pass: `sun`)
+- **pgAdmin**: http://10.10.10.68:8081 (email: `sun@sun.com`, pass: `sun`)
 
 
 ### JWT Features
