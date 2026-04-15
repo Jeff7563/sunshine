@@ -53,6 +53,14 @@ deploy:
     - sleep 5
     - echo "===== CONTAINERS ====="
     - docker ps | grep sunshine
+    - echo "===== BACKEND HEALTH ====="
+    - curl -sf http://localhost:3008/health && echo "Backend OK" || echo "Backend FAIL"
+    - echo "===== FRONTEND HEALTH ====="
+    - curl -sf http://localhost:3009 -o /dev/null && echo "Frontend OK" || echo "Frontend FAIL"
+    - echo "===== POSTGRES TABLES ====="
+    - docker exec sunshine-postgres psql -U sun -d sunshine -c "\dt" || echo "Cannot query postgres"
+    - echo "===== MYSQL TABLES ====="
+    - docker exec sunshine-mysql mysql -u sun -psun intranet -e "SHOW TABLES;" || echo "Cannot query mysql"
     - echo "===== BACKEND LOGS ====="
     - docker logs sunshine-backend --tail=50
     - echo "===== FRONTEND LOGS ====="
