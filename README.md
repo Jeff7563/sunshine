@@ -29,23 +29,6 @@ Go (Gin) + Next.js + PostgreSQL/MySQL พร้อม CI/CD
 
 ---
 
-## Quick Deploy
-
-```bash
-cd /home/ukhbox/sunshine/docker
-
-# Start all
-docker network create sunshine 2>/dev/null || true
-docker compose -f docker-compose.infra.yml up -d
-docker compose -f docker-compose.backend.yml up -d
-docker compose -f docker-compose.frontend.yml up -d
-
-# Check status
-docker ps | grep sunshine
-```
-
----
-
 ## API Endpoints
 
 **Full Documentation**: [backend/API.md](backend/API.md)
@@ -87,17 +70,6 @@ sunshine/
 
 ---
 
-## Environment Variables
-
-```env
-DATABASE_URL=postgres://sun:sun@sunshine-postgres:5432/sunshine?sslmode=disable
-ACCOUNT_DATABASE_URL=sun:sun@tcp(sunshine-mysql:3306)/intranet
-JWT_SECRET=your-secret-key-min-32-characters-long!!
-PORT=3008
-```
-
----
-
 ## CI/CD
 
 Push to `main` → Auto deploy via GitLab Pipeline:
@@ -109,36 +81,6 @@ build:frontend  ──┘
 ```
 
 Pipeline จะ build image → push registry → deploy to server (3008, 3009)
-
----
-
-## Development
-
-```bash
-# Local run
-cd backend
-go run main.go
-
-# Docker
-docker build -t sunshine-backend .
-docker run -p 3008:3008 --env-file .env sunshine-backend
-```
-
----
-
-## Useful Commands
-
-```bash
-# Docker
-docker compose up -d                      # Start
-docker compose down                       # Stop
-docker compose logs -f backend            # Logs
-docker compose restart backend            # Restart
-
-# Database
-docker exec sunshine-postgres psql -U sun -d sunshine -c "\dt"
-docker exec sunshine-mysql mysql -u sun -psun intranet -e "SHOW TABLES;"
-```
 
 ---
 
