@@ -1,7 +1,7 @@
 // Protected Route Component
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/hooks/useAuth';
-import Loading from '../../../components/common/Loading';
+
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -9,13 +9,10 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute = ({ children, requiredPermission }: ProtectedRouteProps) => {
-  const { isAuthenticated, loading, hasPermission } = useAuth();
+  const { isAuthenticated, hasPermission } = useAuth();
   const location = useLocation();
 
-  // Show loading while checking auth
-  if (loading) {
-    return <Loading message="Checking authentication..." />;
-  }
+ 
 
   // Redirect to login if not authenticated
   if (!isAuthenticated) {
