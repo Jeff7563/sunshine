@@ -37,8 +37,8 @@ export const authAPI = {
 
       if (data.token) {
         localStorage.setItem('token', data.token);
-        if (data.user) {
-          localStorage.setItem('currentUser', JSON.stringify(data.user));
+        if (data.account) {
+          localStorage.setItem('currentUser', JSON.stringify(data.account));
         }
       }
 
