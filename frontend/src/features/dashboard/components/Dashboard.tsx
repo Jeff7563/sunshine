@@ -3,6 +3,7 @@ import { useAuth } from '../../auth/hooks/useAuth';
 import { motorcyclesAPI } from '../../motorcycles/services/motorcyclesApi';
 import { useState, useEffect } from 'react';
 import { formatNumber } from '../../../utils';
+import { FaMotorcycle, FaReceipt, FaBox, FaClock, FaCircleCheck, FaUser, FaChartBar } from 'react-icons/fa6';
 
 interface DashboardStats {
   totalMotorcycles: number;
@@ -41,14 +42,14 @@ const Dashboard = () => {
     }
   };
 
-  const StatCard = ({ title, value, icon, color }: { title: string; value: number; icon: string; color: string }) => (
+  const StatCard = ({ title, value, icon: Icon, color }: { title: string; value: number; icon: any; color: string }) => (
     <div className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-gray-500 text-sm">{title}</p>
           <p className="text-3xl font-bold text-gray-800 mt-1">{formatNumber(value)}</p>
         </div>
-        <div className={`text-4xl p-3 rounded-full ${color}`}>{icon}</div>
+        <div className={`text-4xl p-3 rounded-full ${color} flex items-center justify-center`}><Icon /></div>
       </div>
     </div>
   );
@@ -78,25 +79,25 @@ const Dashboard = () => {
         <StatCard
           title="Total Motorcycles"
           value={stats.totalMotorcycles}
-          icon="🏍️"
+          icon={FaMotorcycle}
           color="bg-purple-100"
         />
         <StatCard
           title="Total Sales"
           value={stats.totalSales}
-          icon="💰"
+          icon={FaReceipt}
           color="bg-green-100"
         />
         <StatCard
           title="Total Stock"
           value={stats.totalStock}
-          icon="📦"
+          icon={FaBox}
           color="bg-blue-100"
         />
         <StatCard
           title="Pending Orders"
           value={stats.pendingOrders}
-          icon="⏳"
+          icon={FaClock}
           color="bg-orange-100"
         />
       </div>
@@ -106,19 +107,22 @@ const Dashboard = () => {
         <h2 className="text-xl font-bold text-gray-800 mb-4">Recent Activity</h2>
         <div className="space-y-4">
           {[
-            { action: 'New motorcycle added', time: '2 hours ago', icon: '🏍️' },
-            { action: 'Order #1234 completed', time: '3 hours ago', icon: '✅' },
-            { action: 'Stock updated for Wave 125i', time: '5 hours ago', icon: '📦' },
-            { action: 'New customer registered', time: '1 day ago', icon: '👤' },
-          ].map((activity, index) => (
-            <div key={index} className="flex items-center gap-4 p-3 hover:bg-gray-50 rounded-lg">
-              <div className="text-2xl">{activity.icon}</div>
-              <div className="flex-1">
-                <p className="font-medium text-gray-800">{activity.action}</p>
-                <p className="text-sm text-gray-500">{activity.time}</p>
+            { action: 'New motorcycle added', time: '2 hours ago', icon: FaMotorcycle },
+            { action: 'Order #1234 completed', time: '3 hours ago', icon: FaCircleCheck },
+            { action: 'Stock updated for Wave 125i', time: '5 hours ago', icon: FaBox },
+            { action: 'New customer registered', time: '1 day ago', icon: FaUser },
+          ].map((activity, index) => {
+            const ActivityIcon = activity.icon;
+            return (
+              <div key={index} className="flex items-center gap-4 p-3 hover:bg-gray-50 rounded-lg">
+                <div className="text-2xl text-gray-600"><ActivityIcon /></div>
+                <div className="flex-1">
+                  <p className="font-medium text-gray-800">{activity.action}</p>
+                  <p className="text-sm text-gray-500">{activity.time}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -127,19 +131,19 @@ const Dashboard = () => {
         <h2 className="text-xl font-bold text-gray-800 mb-4">Quick Actions</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <button className="flex items-center justify-center gap-2 p-4 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors">
-            <span>🏍️</span>
+            <FaMotorcycle className="text-lg" />
             <span className="font-medium">Add Motorcycle</span>
           </button>
           <button className="flex items-center justify-center gap-2 p-4 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors">
-            <span>💰</span>
+            <FaReceipt className="text-lg" />
             <span className="font-medium">New Sale</span>
           </button>
           <button className="flex items-center justify-center gap-2 p-4 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
-            <span>📦</span>
+            <FaBox className="text-lg" />
             <span className="font-medium">Check Stock</span>
           </button>
           <button className="flex items-center justify-center gap-2 p-4 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors">
-            <span>📊</span>
+            <FaChartBar className="text-lg" />
             <span className="font-medium">Reports</span>
           </button>
         </div>
