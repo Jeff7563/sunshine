@@ -18,15 +18,15 @@ build:backend:
     - docker build -f backend/Dockerfile -t "$BACKEND_IMAGE" backend
     - docker push "$BACKEND_IMAGE"
 
-# build:frontend:
-#   image: docker:27
-#   stage: build
-#   services: [docker:27-dind]
-#   only: [main]
-#   script:
-#     - docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
-#     - docker build -f frontend/Dockerfile -t "$FRONTEND_IMAGE" frontend
-#     - docker push "$FRONTEND_IMAGE"
+build:frontend:
+  image: docker:27
+  stage: build
+  services: [docker:27-dind]
+  only: [main]
+  script:
+    - docker login -u gitlab-ci-token -p "$CI_JOB_TOKEN" "$CI_REGISTRY"
+    - docker build -f frontend/Dockerfile -t "$FRONTEND_IMAGE" frontend
+    - docker push "$FRONTEND_IMAGE"
 
 deploy:
   tags: [sun]
@@ -34,7 +34,7 @@ deploy:
   only: [main]
   needs:
     - job: build:backend
-    # - job: build:frontend
+    - job: build:frontend
   before_script:
     - mkdir -p "$DEPLOY_DIR"
     - rsync -a --no-group --no-perms --exclude='.git' "$CI_PROJECT_DIR"/ "$DEPLOY_DIR"/
@@ -53,27 +53,30 @@ deploy:
         sleep 2
       done
     - docker pull "$BACKEND_IMAGE"
-    # - docker pull "$FRONTEND_IMAGE"
+    - docker pull "$FRONTEND_IMAGE"
     - docker tag "$BACKEND_IMAGE" sunshine-backend:latest
-    # - docker tag "$FRONTEND_IMAGE" sunshine-frontend:latest
+    - docker tag "$FRONTEND_IMAGE" sunshine-frontend:latest
+    - echo "Connecting containers to sunshine network..."
+    - docker network connect sunshine sunshine-postgres 2>/dev/null || true
+    - docker network connect sunshine sunshine-mysql 2>/dev/null || true
     - docker compose -f docker-compose.backend.yml up -d
-    # - docker compose -f docker-compose.frontend.yml up -d
+    - docker compose -f docker-compose.frontend.yml up -d
     - echo "Waiting for backend to start..."
     - sleep 10
     - echo "===== CONTAINERS ====="
     - docker ps | grep sunshine
     - echo "===== BACKEND HEALTH ====="
     - curl -sf http://localhost:3008/health && echo "Backend OK" || echo "Backend FAIL"
-    # - echo "===== FRONTEND HEALTH ====="
-    # - curl -sf http://localhost:3009 -o /dev/null && echo "Frontend OK" || echo "Frontend FAIL"
+    - echo "===== FRONTEND HEALTH ====="
+    - curl -sf http://localhost:3009 -o /dev/null && echo "Frontend OK" || echo "Frontend FAIL"
     - echo "===== POSTGRES TABLES ====="
     - docker exec sunshine-postgres psql -U sun -d sunshine -c "\dt" || echo "Cannot query postgres"
     - echo "===== MYSQL TABLES ====="
     - docker exec sunshine-mysql mysql -u sun -psun intranet -e "SHOW TABLES;" || echo "Cannot query mysql"
     - echo "===== BACKEND LOGS ====="
     - docker logs sunshine-backend --tail=50
-    # - echo "===== FRONTEND LOGS ====="
-    # - docker logs sunshine-frontend --tail=30
+    - echo "===== FRONTEND LOGS ====="
+    - docker logs sunshine-frontend --tail=30
 
 deploy:infra:
   tags: [sun]
