@@ -45,7 +45,9 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
         }
       `}</style>
     </div>
-  );
+  ); 
 };
+
+// asdea
 
 export default AuthLayout;
