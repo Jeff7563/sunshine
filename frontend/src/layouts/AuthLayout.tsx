@@ -8,7 +8,7 @@ interface AuthLayoutProps {
 const AuthLayout = ({ children }: AuthLayoutProps) => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-600 to-purple-800 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md animate-fade-in-up">
+      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent">
@@ -18,7 +18,7 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
         </div>
 
         {/* Content */}
-        <div className="auth-content">
+        <div>
           {children}
         </div>
 
@@ -28,22 +28,6 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
         </div>
       </div>
 
-      <style>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .animate-fade-in-up {
-          animation: fadeInUp 0.5s ease-out;
-        }
-      `}</style>
     </div>
   ); 
 };
