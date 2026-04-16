@@ -1,5 +1,5 @@
 
-import type { LoginCredentials, User, Menu } from '../types';
+import type { LoginCredentials, User } from '../types';
 
 // Get backend URL from environment variables
 const getBackendURL = (): string => {
