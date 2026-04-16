@@ -1,6 +1,6 @@
 // Main Layout - ครอบหน้าที่ต้อง Authentication
 import { useAuth } from '../features/auth/hooks/useAuth';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 const menuItems = [
   { path: '/dashboard', label: 'Dashboard', icon: '📊' },
@@ -12,7 +12,7 @@ const menuItems = [
 ];
 
 interface MainLayoutProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 const MainLayout = ({ children }: MainLayoutProps) => {
@@ -91,7 +91,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         </header>
 
         <div className="flex-1 p-8 overflow-y-auto">
-          {children}
+          {children || <Outlet />}
         </div>
       </main>
     </div>
