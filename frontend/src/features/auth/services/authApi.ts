@@ -1,5 +1,5 @@
 
-import type { LoginCredentials, User, Menu } from '../types';
+import type { LoginCredentials, User } from '../types';
 
 // Get backend URL from environment variables
 const getBackendURL = (): string => {
@@ -20,8 +20,8 @@ export const authAPI = {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          username: credentials.username,
-          password: credentials.password,
+          AccUser: credentials.username,
+          AccPass: credentials.password,
         }),
       });
 
@@ -128,5 +128,3 @@ export const authAPI = {
     }
   },
 };
-
-export default authAPI;

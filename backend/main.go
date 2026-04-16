@@ -76,7 +76,7 @@ func main() {
 		log.Println("ACCOUNT_DATABASE_URL is empty, account/auth will fallback to the main database")
 	}
 
-	// ตั้งค่า JWT service สำหรับการจัดการการยืนยันตัวตน
+	// ตั้งค่า JWT service สำหรับการจัดการการยืนยันตัวตน session และ token
 	jwtService := services.NewJWTService(cfg.JWTSecret)
 
 	// ตั้งค่า Gin router สำหรับจัดการคำขอ HTTP
