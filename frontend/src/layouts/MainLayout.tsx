@@ -1,16 +1,25 @@
 // Main Layout - ครอบหน้าที่ต้อง Authentication
+
 import { useAuth } from '../features/auth/hooks/useAuth';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { FaChartBar, FaMotorcycle, FaBox, FaReceipt, FaGem, FaBagShopping, FaDoorOpen } from 'react-icons/fa6';
+import {
+  FaChartBar,
+  FaMotorcycle,
+  FaBox,
+  FaReceipt,
+  FaBagShopping,
+  FaDoorOpen,
+} from 'react-icons/fa6';
 
 const menuItems = [
   { path: '/dashboard', label: 'Dashboard', icon: FaChartBar },
   { path: '/motorcycles', label: 'Motorcycles', icon: FaMotorcycle },
   { path: '/stock', label: 'Stock', icon: FaBox },
   { path: '/sales', label: 'Sales', icon: FaReceipt },
-  { path: '/premiums', label: 'Premiums', icon: FaGem },
   { path: '/products', label: 'Products', icon: FaBagShopping },
 ];
+
+
 
 interface MainLayoutProps {
   children?: React.ReactNode;
@@ -21,10 +30,12 @@ const MainLayout = ({ children }: MainLayoutProps) => {
   const location = useLocation();
   const navigate = useNavigate();
 
+
   const handleLogout = async () => {
     await logout();
     navigate('/login');
   };
+
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -42,15 +53,15 @@ const MainLayout = ({ children }: MainLayoutProps) => {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center px-6 py-4 text-white transition-all duration-300 border-l-3 border-transparent hover:bg-white/10 hover:border-white ${
-                  location.pathname === item.path ? 'bg-white/20 border-white font-semibold' : ''
-                }`}
+                className={`flex items-center px-6 py-4 text-white transition-all duration-300 border-l-3 border-transparent hover:bg-white/10 hover:border-white ${location.pathname === item.path ? 'bg-white/20 border-white font-semibold' : ''
+                  }`}
               >
                 <IconComponent className="text-xl w-8 text-center mr-4" />
                 <span className="flex-1">{item.label}</span>
               </Link>
             );
           })}
+
         </nav>
 
         <div className="p-6 border-t border-white/10">
