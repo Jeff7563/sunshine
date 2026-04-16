@@ -4,6 +4,7 @@ import { useBranches, useWarehouses, useStockItems } from '../hooks/useStock';
 import stockAPI from '../services/stockApi';
 import { formatCurrency, formatNumber } from '../../../utils';
 import type { BranchFormData, WarehouseFormData, StockItemFormData } from '../types';
+import { FaBox, FaBuilding, FaStore } from 'react-icons/fa6';
 
 type TabType = 'items' | 'warehouses' | 'branches';
 
@@ -25,10 +26,10 @@ const StockManagement = () => {
 
   const loading = branchesLoading || warehousesLoading || itemsLoading;
 
-  const tabs: { key: TabType; label: string; icon: string }[] = [
-    { key: 'items', label: 'Stock Items', icon: '📦' },
-    { key: 'warehouses', label: 'Warehouses', icon: '🏭' },
-    { key: 'branches', label: 'Branches', icon: '🏢' },
+  const tabs: { key: TabType; label: string; icon: any }[] = [
+    { key: 'items', label: 'Stock Items', icon: FaBox },
+    { key: 'warehouses', label: 'Warehouses', icon: FaBuilding },
+    { key: 'branches', label: 'Branches', icon: FaStore },
   ];
 
   const openAddModal = () => {
@@ -132,7 +133,7 @@ const StockManagement = () => {
     <div>
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">📦 Stock Management</h1>
+        <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2"><FaBox /> Stock Management</h1>
         <button
           onClick={openAddModal}
           className="bg-orange-500 text-white px-5 py-2 rounded-lg hover:bg-orange-600 transition-colors text-sm font-medium"
@@ -143,19 +144,23 @@ const StockManagement = () => {
 
       {/* Tabs */}
       <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-xl w-fit">
-        {tabs.map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-              activeTab === tab.key
-                ? 'bg-white text-orange-600 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            {tab.icon} {tab.label}
-          </button>
-        ))}
+        {tabs.map((tab) => {
+          const TabIcon = tab.icon;
+          return (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
+                activeTab === tab.key
+                  ? 'bg-white text-orange-600 shadow-sm'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <TabIcon className="w-4 h-4" />
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Content */}

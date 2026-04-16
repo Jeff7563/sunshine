@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useMotorcycles, useMotorcycleCategories } from '../hooks/useMotorcycles';
 import { formatCurrency, formatNumber } from '../../../utils';
 import type { MotorcycleFormData } from '../types';
+import { FaMotorcycle } from 'react-icons/fa6';
 
 const MotorcycleList = () => {
   const { motorcycles, loading, error, refetch } = useMotorcycles();
@@ -53,7 +54,7 @@ const MotorcycleList = () => {
     <div className="p-6">
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold text-gray-800">🏍️ Motorcycles</h1>
+        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2"><FaMotorcycle /> Motorcycles</h1>
         <button
           onClick={() => setShowAddModal(true)}
           className="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition-colors"
