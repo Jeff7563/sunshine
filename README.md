@@ -27,6 +27,63 @@ Go (Gin) + Next.js + PostgreSQL/MySQL พร้อม CI/CD
 **MySQL** - `intranet` (Authentication)
 - Account management
 
+### เข้าใช้งาน Database
+
+#### PostgreSQL
+
+**1. ผ่าน pgAdmin (Web UI) - แนะนำ:**
+- URL: http://10.10.10.68:8081
+- Login:
+  - Email: `sun@sun.com`
+  - Password: `sun`
+- สร้าง Server Connection:
+  - Host: `sunshine-postgres` (ใน Docker network) หรือ `10.10.10.68` (จากภายนอก)
+  - Port: `5432` (ใน container) หรือ `55432` (จากภายนอก)
+  - Database: `sunshine`
+  - Username: `sun`
+  - Password: `sun`
+
+**2. ผ่าน Command Line:**
+```bash
+# เข้า psql shell
+docker exec -it sunshine-postgres psql -U sun -d sunshine
+
+# รัน query เดียว
+docker exec sunshine-postgres psql -U sun -d sunshine -c "SELECT * FROM menus;"
+```
+
+**3. เชื่อมต่อจาก Database Client (DBeaver, TablePlus, etc.):**
+- Host: `10.10.10.68`
+- Port: `55432`
+- Database: `sunshine`
+- Username: `sun`
+- Password: `sun`
+
+#### MySQL
+
+**1. ผ่าน phpMyAdmin (Web UI) - แนะนำ:**
+- URL: http://10.10.10.68:8080
+- Server: `mysql`
+- Username: `sun`
+- Password: `sun`
+- Database: `intranet`
+
+**2. ผ่าน Command Line:**
+```bash
+# เข้า MySQL shell
+docker exec -it sunshine-mysql mysql -u sun -psun intranet
+
+# รัน query เดียว
+docker exec sunshine-mysql mysql -u sun -psun intranet -e "SHOW TABLES;"
+```
+
+**3. เชื่อมต่อจาก Database Client:**
+- Host: `10.10.10.68`
+- Port: `3306`
+- Database: `intranet`
+- Username: `sun`
+- Password: `sun`
+
 ---
 
 ## API Endpoints

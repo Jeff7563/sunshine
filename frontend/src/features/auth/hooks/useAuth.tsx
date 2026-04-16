@@ -1,7 +1,7 @@
 // Auth Feature Hook
 import { useState, useEffect, useContext, createContext } from 'react';
 import type { LoginCredentials, User, Menu } from '../types';
-import authAPI from '../services/authApi';
+import { authAPI } from '../services/authApi';
 import { useLocalStorage } from '../../../hooks';
 
 interface AuthContextType {

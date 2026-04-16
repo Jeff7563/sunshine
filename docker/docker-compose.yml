@@ -18,7 +18,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - sunshine-network
+      - sunshine
   
   phpmyadmin:
     image: phpmyadmin:latest
@@ -38,7 +38,7 @@ services:
       mysql:
         condition: service_healthy
     networks:
-      - sunshine-network
+      - sunshine
 
   postgres:
     image: postgres:16
@@ -57,7 +57,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - sunshine-network
+      - sunshine
 
   pgadmin:
     image: dpage/pgadmin4:latest
@@ -73,7 +73,7 @@ services:
       postgres:
         condition: service_healthy
     networks:
-      - sunshine-network
+      - sunshine
 
   backend:
     image: ${BACKEND_IMAGE:-docker-backend:latest}
@@ -95,25 +95,24 @@ services:
         condition: service_healthy
     restart: unless-stopped
     networks:
-      - sunshine-network
+      - sunshine
 
   frontend:
-    image: ${FRONTEND_IMAGE:-docker-frontend:latest}
+    image: ${FRONTEND_IMAGE:-sunshine-frontend:latest}
     build:
       context: ../frontend
       dockerfile: Dockerfile
     container_name: sunshine-frontend
     environment:
-      BACKEND_URL: http://backend:3000
-      NEXT_PUBLIC_BACKEND_URL: http://localhost:3000
-      PORT: 3000
+      VITE_BACKEND_URL: http://10.10.10.68:3008
+      VITE_APP_TITLE: "Sunshine - ระบบจัดการมอเตอร์ไซค์"
     ports:
-      - "3002:3000"
+      - "3009:3009"
     depends_on:
       - backend
     restart: unless-stopped
     networks:
-      - sunshine-network
+      - sunshine
 
   prometheus:
     image: prom/prometheus:latest
@@ -134,7 +133,7 @@ services:
       - backend
     restart: unless-stopped
     networks:
-      - sunshine-network
+      - sunshine
 
   grafana:
     image: grafana/grafana:latest
@@ -154,11 +153,10 @@ services:
       - prometheus
     restart: unless-stopped
     networks:
-      - sunshine-network
+      - sunshine
 
 networks:
-  sunshine-network:
-    name: ${COMPOSE_PROJECT_NAME:-docker}_sunshine-network
+  sunshine:
     driver: bridge
 
 volumes:
