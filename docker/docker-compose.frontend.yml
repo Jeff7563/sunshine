@@ -6,11 +6,12 @@ services:
       dockerfile: Dockerfile
     container_name: sunshine-frontend
     environment:
-      BACKEND_URL: http://sunshine-backend:3008
-      NEXT_PUBLIC_BACKEND_URL: http://localhost:3008
-      PORT: 3009
+      VITE_BACKEND_URL: http://10.10.10.68:3008
+      VITE_APP_TITLE: "Sunshine - ระบบจัดการมอเตอร์ไซค์"
     ports:
-      - "3009:3009"
+      - "3009:3000"
+    depends_on:
+      - backend
     restart: unless-stopped
     networks:
       - sunshine
