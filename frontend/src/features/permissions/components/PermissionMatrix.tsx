@@ -33,7 +33,7 @@ const PermissionMatrix = ({
     >
       <div className="flex flex-col gap-4 border-b border-stone-100 bg-[linear-gradient(180deg,#ffffff_0%,#fff7ed_100%)] px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.32em] text-orange-600">Permission matrix</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.32em] text-orange-600">Role & permissions</div>
           <div className="mt-2 text-2xl font-black uppercase tracking-tight text-stone-900">
             {selectedUser ? `${selectedUser.acc_fname} ${selectedUser.acc_lname}` : 'ยังไม่ได้เลือกผู้ใช้'}
           </div>

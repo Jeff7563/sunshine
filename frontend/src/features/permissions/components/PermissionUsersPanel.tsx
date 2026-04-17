@@ -23,8 +23,8 @@ const PermissionUsersPanel = ({
     >
       <div className="flex items-center justify-between border-b border-stone-100 bg-[linear-gradient(180deg,#ffffff_0%,#fff7ed_100%)] px-5 py-4">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.32em] text-orange-600">Operators</div>
-          <div className="mt-1 text-lg font-black uppercase tracking-tight text-stone-900">Select Driver</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.32em] text-orange-600">Role directory</div>
+          <div className="mt-1 text-lg font-black uppercase tracking-tight text-stone-900">Select User</div>
         </div>
         <div className="h-10 w-1 bg-orange-500" />
       </div>

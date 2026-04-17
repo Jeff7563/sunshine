@@ -22,7 +22,7 @@ const menuItems: { path: string; label: string; icon: IconType; color: string }[
   { path: '/sales', label: 'Sales', icon: TbCurrencyDollar, color: 'text-emerald-400' },
   { path: '/premiums', label: 'Premiums', icon: TbStar, color: 'text-purple-400' },
   { path: '/products', label: 'Products', icon: TbShoppingBag, color: 'text-pink-400' },
-  { path: '/permissions', label: 'Permissions', icon: TbShieldLock, color: 'text-amber-400' },
+  { path: '/permissions', label: 'Role & Permissions', icon: TbShieldLock, color: 'text-amber-400' },
 ];
 
 interface MainLayoutProps {

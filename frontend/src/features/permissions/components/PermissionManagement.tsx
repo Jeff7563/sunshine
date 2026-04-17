@@ -61,28 +61,28 @@ const PermissionManagement = () => {
             <div className="relative max-w-2xl space-y-5">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.28em] text-orange-200 backdrop-blur">
                 <TbShieldHalfFilled size={16} />
-                Permissions Control Centre
+                Role & Permissions Dashboard
               </div>
 
               <div className="space-y-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-orange-300">Motorsport-grade access orchestration</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-orange-300">Role governance and permission control</p>
                 <h1 className="max-w-xl text-4xl font-black uppercase leading-none tracking-tight md:text-5xl">
-                  จัดการสิทธิ์
-                  <span className="block text-orange-400">ให้คม เร็ว ชัด</span>
+                  Role & Permissions
+                  <span className="block text-orange-400">Dashboard</span>
                 </h1>
                 <p className="max-w-xl text-sm leading-6 text-white/72 md:text-base">
-                  อินเทอร์เฟซนี้ถูกจัดวางให้เห็นผู้ใช้ สถานะ และเมทริกซ์สิทธิ์พร้อมกันในจอเดียว เพื่อให้การควบคุมสิทธิ์เร็วแบบงาน operation จริง
+                  มองเห็นผู้ใช้ ตำแหน่งงาน และ permission matrix พร้อมกันในจอเดียว เพื่อจัดการ role-based access ได้เร็วและแม่นยำขึ้น
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-4 text-sm text-white/80">
                 <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2">
                   <span className="h-2 w-2 rounded-full bg-orange-400" />
-                  User-by-user governance
+                  Role-aware governance
                 </div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2">
                   <TbArrowUpRight size={14} />
-                  Fast bulk permission editing
+                  Fast permission updates
                 </div>
               </div>
             </div>
@@ -92,7 +92,7 @@ const PermissionManagement = () => {
             <div className="space-y-4">
               <div>
                 <div className="text-[11px] font-semibold uppercase tracking-[0.32em] text-orange-600">Live overview</div>
-                <h2 className="mt-2 text-2xl font-black uppercase tracking-tight text-stone-900">Permission Deck</h2>
+                <h2 className="mt-2 text-2xl font-black uppercase tracking-tight text-stone-900">Dashboard Overview</h2>
               </div>
 
               <div className="grid gap-3">
@@ -102,7 +102,7 @@ const PermissionManagement = () => {
                 >
                   <div className="text-xs uppercase tracking-[0.24em] text-orange-600">Users</div>
                   <div className="mt-2 text-4xl font-black leading-none text-stone-950">{users.length}</div>
-                  <div className="mt-2 text-sm text-stone-600">ผู้ใช้ที่พร้อมจัดสิทธิ์ตอนนี้</div>
+                  <div className="mt-2 text-sm text-stone-600">ผู้ใช้ที่พร้อมบริหาร role และสิทธิ์</div>
                 </div>
 
                 <div
@@ -111,14 +111,14 @@ const PermissionManagement = () => {
                 >
                   <div className="text-xs uppercase tracking-[0.24em] text-white/50">Menus</div>
                   <div className="mt-2 text-4xl font-black leading-none text-orange-400">{menus.length}</div>
-                  <div className="mt-2 text-sm text-white/70">เมนูที่อยู่ใน permission matrix</div>
+                  <div className="mt-2 text-sm text-white/70">รายการเมนูที่ถูกควบคุมใน dashboard นี้</div>
                 </div>
 
                 <div
                   className="border border-stone-200 bg-white px-4 py-4"
                   style={{ clipPath: 'polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%)' }}
                 >
-                  <div className="text-xs uppercase tracking-[0.24em] text-stone-400">Selected user</div>
+                  <div className="text-xs uppercase tracking-[0.24em] text-stone-400">Selected profile</div>
                   <div className="mt-2 text-lg font-bold text-stone-900">
                     {selectedUser ? `${selectedUser.acc_fname} ${selectedUser.acc_lname}` : 'ยังไม่ได้เลือก'}
                   </div>
