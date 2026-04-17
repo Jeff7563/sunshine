@@ -1,22 +1,48 @@
-import { useMemo, useState } from 'react';
-import { TbChecklist, TbGift, TbSparkles } from 'react-icons/tb';
-import { fallbackMenu, sectionClassName, stockMenus } from './constants';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { TbChecklist, TbLoader2 } from 'react-icons/tb';
+import { stockMenus } from './constants';
 import PendingAllocationSection from './sections/PendingAllocationSection';
 import SellGiftsSection from './sections/SellGiftsSection';
 import ReportsSection from './sections/ReportsSection';
 import NonMovingSection from './sections/NonMovingSection';
+import { premiumsAPI, type PremiumRecord } from '../services/premiumsApi';
 import type { GiftProduct, PendingGiftRecord, SaleRecord, StockMenuKey } from './types';
+
+/** map backend record → local GiftProduct */
+const toGiftProduct = (r: PremiumRecord): GiftProduct => ({
+    id: r.premium_id,
+    code: `PM-${String(r.premium_id).padStart(5, '0')}`,
+    name: r.premium_name,
+    premiumStock: 0,
+    normalStock: 0,
+    price: r.price,
+});
 
 const GiftPartsStockPage = () => {
     const [activeMenu, setActiveMenu] = useState<StockMenuKey>('sell-gifts');
-    const [products, setProducts] = useState<GiftProduct[]>([
-        { id: 1, code: 'GF-00125', name: 'หมวกกันน็อกเต็มใบ', premiumStock: 3, normalStock: 4 },
-        { id: 2, code: 'SP-00078', name: 'น้ำมันเครื่อง 1L', premiumStock: 0, normalStock: 8 },
-        { id: 3, code: 'GF-00130', name: 'เสื้อกันฝน', premiumStock: 1, normalStock: 0 },
-    ]);
+    const [products, setProducts] = useState<GiftProduct[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [apiError, setApiError] = useState<string | null>(null);
     const [recentSales, setRecentSales] = useState<SaleRecord[]>([]);
     const [pendingRecords, setPendingRecords] = useState<PendingGiftRecord[]>([]);
     const openPendingCount = pendingRecords.filter((item) => item.status !== 'ส่งมอบแล้ว').length;
+
+    const fetchProducts = useCallback(async () => {
+        try {
+            setLoading(true);
+            setApiError(null);
+            const data = await premiumsAPI.getAll();
+            setProducts(data.map(toGiftProduct));
+        } catch (err: any) {
+            setApiError(err.message ?? 'โหลดข้อมูลไม่สำเร็จ');
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchProducts();
+    }, [fetchProducts]);
 
     const createRef = (prefix: string) => `${prefix}-${Date.now().toString().slice(-6)}`;
     const nowIso = () => new Date().toISOString();
@@ -234,133 +260,111 @@ const GiftPartsStockPage = () => {
     };
 
     const currentMenu = useMemo(
-        () => stockMenus.find((menu) => menu.key === activeMenu) ?? fallbackMenu,
+        () => stockMenus.find((menu) => menu.key === activeMenu) ?? stockMenus[0]!,
         [activeMenu]
     );
 
     return (
-        <div className="space-y-6 text-zinc-900">
-            <section className="sticky top-0 z-20 bg-gray-100/95 backdrop-blur-sm -mx-2 px-2 py-1 rounded-2xl">
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="space-y-5 text-zinc-900">
+            {/* menu tabs */}
+            <nav className="sticky top-0 z-20 bg-gray-100/90 backdrop-blur -mx-2 px-2 py-2">
+                <div className="grid grid-cols-2 xl:grid-cols-4 gap-2">
                     {stockMenus.map((menu) => {
                         const Icon = menu.icon;
                         const isActive = menu.key === activeMenu;
-
                         return (
                             <button
                                 type="button"
                                 key={menu.key}
                                 onClick={() => setActiveMenu(menu.key)}
-                                className={`text-left rounded-2xl border p-4 transition-all duration-200 ${isActive
-                                    ? 'border-orange-400 bg-black text-white shadow-md'
-                                    : 'border-zinc-200 bg-white hover:border-orange-300 hover:shadow-sm'
+                                className={`text-left rounded-xl px-3 py-2.5 transition-all ${isActive
+                                    ? 'bg-zinc-900 text-white shadow'
+                                    : 'bg-white border border-zinc-200 hover:border-zinc-300'
                                     }`}
                             >
-                                <div className="flex items-start gap-3">
-                                    <div
-                                        className={`w-10 h-10 rounded-xl flex items-center justify-center ${isActive ? 'bg-orange-500 text-black' : 'bg-zinc-100 text-zinc-600'
-                                            }`}
-                                    >
-                                        <Icon size={20} />
-                                    </div>
-                                    <div>
-                                        <h2 className={`font-semibold text-sm leading-snug ${isActive ? 'text-white' : 'text-zinc-800'}`}>
-                                            {menu.title}
-                                        </h2>
-                                        <p className={`text-xs mt-1 line-clamp-2 ${isActive ? 'text-zinc-300' : 'text-zinc-500'}`}>
-                                            {menu.description}
-                                        </p>
-                                        <div className="mt-2 flex flex-wrap gap-1.5">
-                                            {menu.tags.map((tag) => (
-                                                <span
-                                                    key={tag}
-                                                    className={`text-[10px] px-2 py-0.5 rounded-full ${isActive
-                                                        ? 'bg-zinc-800 text-orange-200 border border-zinc-700'
-                                                        : 'bg-orange-50 text-orange-700 border border-orange-200'
-                                                        }`}
-                                                >
-                                                    {tag}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </div>
+                                <div className="flex items-center gap-2">
+                                    <Icon size={16} className={isActive ? 'text-orange-400' : 'text-zinc-400'} />
+                                    <span className={`text-sm font-medium ${isActive ? 'text-white' : 'text-zinc-700'}`}>
+                                        {menu.title}
+                                    </span>
+                                </div>
+                                <div className="mt-1.5 flex flex-wrap gap-1">
+                                    {menu.tags.map((tag) => (
+                                        <span
+                                            key={tag}
+                                            className={`text-[10px] px-1.5 py-0.5 rounded-full ${isActive
+                                                ? 'bg-zinc-800 text-orange-300'
+                                                : 'bg-zinc-100 text-zinc-500'
+                                                }`}
+                                        >
+                                            {tag}
+                                        </span>
+                                    ))}
                                 </div>
                             </button>
                         );
                     })}
                 </div>
-            </section>
+            </nav>
 
-            <section className="rounded-3xl bg-gradient-to-r from-black via-zinc-900 to-black p-[1px] shadow-lg">
-                <div className="rounded-3xl bg-gradient-to-r from-orange-50 via-white to-orange-100 p-6 border border-orange-200">
-                    <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-black text-orange-300 flex items-center justify-center shadow-md">
-                            <TbGift size={24} />
-                        </div>
-                        <div>
-                            <p className="text-xs uppercase tracking-[0.2em] text-orange-700 flex items-center gap-1"><TbSparkles size={14} /> Premiums Center</p>
-                            <h1 className="text-2xl font-bold text-zinc-900 mt-1">สต็อกของแถม + อะไหล่</h1>
-                            <p className="text-zinc-700 mt-1">
-                                เลือกเมนูการทำงานเพื่อขายของแถม, จัดของค้าง และติดตามรายงานสต็อก
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section className={sectionClassName}>
-                <div className="flex items-start justify-between gap-4 mb-5 pb-4 border-b border-zinc-200">
-                    <div>
-                        <h3 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
-                            <TbChecklist className="text-orange-500" size={20} /> {currentMenu.title}
-                        </h3>
-                        <p className="text-sm text-zinc-600 mt-1">{currentMenu.description}</p>
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                            {currentMenu.tags.map((tag) => (
-                                <span
-                                    key={tag}
-                                    className="text-[11px] px-2.5 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-700"
-                                >
-                                    #{tag}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
+            {/* content */}
+            <section className="rounded-2xl border border-zinc-200 bg-white p-5">
+                <div className="flex items-center gap-2 mb-4 pb-3 border-b border-zinc-100">
+                    <TbChecklist className="text-orange-500" size={18} />
+                    <h3 className="text-base font-semibold text-zinc-800">{currentMenu.title}</h3>
+                    <span className="text-xs text-zinc-400 ml-1">{currentMenu.description}</span>
                 </div>
 
-                {activeMenu === 'sell-gifts' && (
-                    <SellGiftsSection
-                        products={products}
-                        recentSales={recentSales}
-                        pendingCount={openPendingCount}
-                        onSubmitSale={handleSubmitSale}
-                        onCreatePending={handleCreatePending}
-                    />
+                {loading && (
+                    <div className="flex items-center justify-center py-12 text-zinc-400">
+                        <TbLoader2 size={24} className="animate-spin mr-2" /> กำลังโหลดข้อมูล...
+                    </div>
                 )}
-                {activeMenu === 'pending-allocation' && (
-                    <PendingAllocationSection
-                        pendingRecords={pendingRecords}
-                        products={products}
-                        onCheckStock={handleCheckPendingStock}
-                        onMarkAvailable={handleMarkPendingAvailable}
-                        onMarkWaiting={handleMarkPendingWaiting}
-                        onGoStockCheck={() => setActiveMenu('sell-gifts')}
-                    />
+
+                {apiError && !loading && (
+                    <div className="rounded-lg bg-red-50 text-red-600 px-4 py-3 text-sm mb-4">
+                        {apiError}
+                        <button type="button" onClick={fetchProducts} className="ml-2 underline hover:no-underline">ลองใหม่</button>
+                    </div>
                 )}
-                {activeMenu === 'reports' && (
-                    <ReportsSection
-                        pendingRecords={pendingRecords}
-                        recentSales={recentSales}
-                    />
-                )}
-                {activeMenu === 'non-moving' && (
-                    <NonMovingSection
-                        pendingRecords={pendingRecords}
-                        products={products}
-                        onCheckStock={handleCheckPendingStock}
-                        onCloseWithStock={handleMarkPendingAvailable}
-                        onMarkWaiting={handleMarkPendingWaiting}
-                    />
+
+                {!loading && !apiError && (
+                    <>
+                        {activeMenu === 'sell-gifts' && (
+                            <SellGiftsSection
+                                products={products}
+                                recentSales={recentSales}
+                                pendingCount={openPendingCount}
+                                onSubmitSale={handleSubmitSale}
+                                onCreatePending={handleCreatePending}
+                            />
+                        )}
+                        {activeMenu === 'pending-allocation' && (
+                            <PendingAllocationSection
+                                pendingRecords={pendingRecords}
+                                products={products}
+                                onCheckStock={handleCheckPendingStock}
+                                onMarkAvailable={handleMarkPendingAvailable}
+                                onMarkWaiting={handleMarkPendingWaiting}
+                                onGoStockCheck={() => setActiveMenu('sell-gifts')}
+                            />
+                        )}
+                        {activeMenu === 'reports' && (
+                            <ReportsSection
+                                pendingRecords={pendingRecords}
+                                recentSales={recentSales}
+                            />
+                        )}
+                        {activeMenu === 'non-moving' && (
+                            <NonMovingSection
+                                pendingRecords={pendingRecords}
+                                products={products}
+                                onCheckStock={handleCheckPendingStock}
+                                onCloseWithStock={handleMarkPendingAvailable}
+                                onMarkWaiting={handleMarkPendingWaiting}
+                            />
+                        )}
+                    </>
                 )}
             </section>
         </div>

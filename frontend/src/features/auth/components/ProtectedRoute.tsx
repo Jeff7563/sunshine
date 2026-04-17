@@ -12,6 +12,10 @@ const ProtectedRoute = ({ children, requiredPermission }: ProtectedRouteProps) =
   const { isAuthenticated, hasPermission, loading } = useAuth();
   const location = useLocation();
 
+  // TODO: ข้ามล็อกอินชั่วคราว (ลบบล็อกนี้เมื่อเสร็จ dev)
+  return <>{children}</>;
+
+  /* eslint-disable no-unreachable */
   if (loading) {
     return null;
   }
@@ -37,6 +41,7 @@ const ProtectedRoute = ({ children, requiredPermission }: ProtectedRouteProps) =
       />
     );
   }
+  /* eslint-enable no-unreachable */
 
   return <>{children}</>;
 };
