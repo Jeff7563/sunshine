@@ -116,7 +116,7 @@ const BrandSetup = () => {
         title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
         icon={FaPencil}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2  gap-6">
           {/* Brand Code */}
           <FormInput
             label="รหัสยี่ห้อสินค้า"
@@ -136,7 +136,7 @@ const BrandSetup = () => {
           />
 
           {/* Logo Image */}
-          <div className="md:col-span-2 lg:col-span-1">
+          <div className="md:col-span-2 ">
             <ImageUpload
               label="โลโก้ยี่ห้อสินค้า"
               value={formData.logoImage}

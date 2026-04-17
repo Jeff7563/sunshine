@@ -3,12 +3,12 @@ export { default as ParametersPage } from './product-type/pages/SetupProductPage
 export { default as ProductSetup } from './product-type/pages/ProductSetup';
 
 // Export all setup components
-export { BrandSetup } from './brand';
-export { ModelSetup } from './model';
-export { StyleSetup } from './style';
-export { ColorSetup } from './color';
-export { SizeSetup } from './size';
-export { PriceSetup } from './price';
+export { BrandSetup } from './product-brand';
+export { ModelSetup } from './product-model';
+export { StyleSetup } from './product-style';
+export { ColorSetup } from './product-color';
+export { SizeSetup } from './product-size';
+export { PriceSetup } from './product-price';
 
 // Export shared components
 export { default as TabNavigation } from './shared/components/TabNavigation';
@@ -27,9 +27,9 @@ export {
 } from './shared/mockData';
 
 // Export types
-export type { BrandItem, BrandFormData } from './brand/type';
-export type { ModelItem, ModelFormData } from './model/type';
-export type { StyleItem, StyleFormData } from './style/type';
-export type { ColorItem, ColorFormData } from './color/type';
-export type { SizeItem, SizeFormData } from './size/type';
-export type { PriceItem, PriceFormData } from './price/type';
+export type { BrandItem, BrandFormData } from './product-brand/type';
+export type { ModelItem, ModelFormData } from './product-model/type';
+export type { StyleItem, StyleFormData } from './product-style/type';
+export type { ColorItem, ColorFormData } from './product-color/type';
+export type { SizeItem, SizeFormData } from './product-size/type';
+export type { PriceItem, PriceFormData } from './product-price/type';

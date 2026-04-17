@@ -31,7 +31,7 @@ const initialData: ParameterItem[] = [
   { id: 5, code: 'CAT-005', name: 'เครื่องใช้ไฟฟ้า', priceRange: '990.00 - 35,000.00', status: 'active' },
 ];
 
-const ProductSetup = ({  }: ProductSetupProps) => {
+const ProductSetup = ({ }: ProductSetupProps) => {
   const [items, setItems] = useState<ParameterItem[]>(initialData);
   const [editingId, setEditingId] = useState<number | null>(null);
 
@@ -131,21 +131,6 @@ const ProductSetup = ({  }: ProductSetupProps) => {
                 className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all"
                 placeholder="เช่น เครื่องใช้ไฟฟ้า"
               />
-            </div>
-
-            {/* Status */}
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">สถานะการใช้งาน</label>
-              <select
-                value={formData.status}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, status: e.target.value as 'active' | 'inactive' }))
-                }
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all bg-white cursor-pointer"
-              >
-                <option value="active">เปิดใช้งาน (Active)</option>
-                <option value="inactive">ระงับการใช้งาน (Inactive)</option>
-              </select>
             </div>
 
             {/* Note */}

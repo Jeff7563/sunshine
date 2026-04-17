@@ -217,59 +217,68 @@ const PriceSetup = () => {
         title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
         icon={FaPencil}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Product Status */}
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-600">
-              สถานะสินค้า <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={formData.productStatus}
-              onChange={(e) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  productStatus: e.target.value as 'new' | 'old',
-                }))
-              }
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all bg-white cursor-pointer"
-            >
-              <option value="new">ใหม่</option>
-              <option value="old">เก่า</option>
-            </select>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Basic Info Card */}
+          <div className="bg-white p-4 rounded-lg shadow-sm">
+            <h4 className="text-sm font-semibold mb-3">ข้อมูลทั่วไป</h4>
+            <div className="flex items-center gap-4 mb-3">
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="productStatus"
+                  value="new"
+                  checked={formData.productStatus === 'new'}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, productStatus: e.target.value as 'new' | 'old' }))}
+                  className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+                />
+                <span className="text-sm text-gray-700">ใหม่</span>
+              </label>
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="productStatus"
+                  value="old"
+                  checked={formData.productStatus === 'old'}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, productStatus: e.target.value as 'new' | 'old' }))}
+                  className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+                />
+                <span className="text-sm text-gray-700">เก่า</span>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <SearchableDropdown
+                label="ยี่ห้อ"
+                placeholder="เลือกยี่ห้อ..."
+                options={MOCK_BRANDS}
+                value={formData.brand}
+                onChange={(value) => setFormData((prev) => ({ ...prev, brand: value }))}
+                required
+              />
+
+              <SearchableDropdown
+                label="รุ่น"
+                placeholder="เลือกรุ่น..."
+                options={MOCK_MODELS}
+                value={formData.model}
+                onChange={(value) => setFormData((prev) => ({ ...prev, model: value }))}
+                required
+              />
+
+              <SearchableDropdown
+                label="แบบ"
+                placeholder="เลือกแบบ..."
+                options={MOCK_STYLES}
+                value={formData.style}
+                onChange={(value) => setFormData((prev) => ({ ...prev, style: value }))}
+                required
+              />
+            </div>
           </div>
 
-          {/* Brand Dropdown */}
-          <SearchableDropdown
-            label="ยี่ห้อ"
-            placeholder="เลือกยี่ห้อ..."
-            options={MOCK_BRANDS}
-            value={formData.brand}
-            onChange={(value) => setFormData((prev) => ({ ...prev, brand: value }))}
-            required
-          />
-
-          {/* Model Dropdown */}
-          <SearchableDropdown
-            label="รุ่น"
-            placeholder="เลือกรุ่น..."
-            options={MOCK_MODELS}
-            value={formData.model}
-            onChange={(value) => setFormData((prev) => ({ ...prev, model: value }))}
-            required
-          />
-
-          {/* Style Dropdown */}
-          <SearchableDropdown
-            label="แบบ"
-            placeholder="เลือกแบบ..."
-            options={MOCK_STYLES}
-            value={formData.style}
-            onChange={(value) => setFormData((prev) => ({ ...prev, style: value }))}
-            required
-          />
-
-          {/* Details */}
-          <div className="lg:col-span-4">
+          {/* Details & Specs */}
+          <div className="bg-white p-4 rounded-lg shadow-sm">
+            <h4 className="text-sm font-semibold mb-3">สเปค / รายละเอียด</h4>
             <FormInput
               label="รายละเอียด"
               placeholder="ระบุรายละเอียดเพิ่มเติม..."
@@ -278,60 +287,61 @@ const PriceSetup = () => {
               type="textarea"
               rows={2}
             />
+
+            <div className="grid grid-cols-2 gap-3 mt-3">
+              <SearchableDropdown
+                label="สี"
+                placeholder="เลือกสี..."
+                options={MOCK_COLORS}
+                value={formData.color}
+                onChange={(value) => setFormData((prev) => ({ ...prev, color: value }))}
+                required
+              />
+              <SearchableDropdown
+                label="ขนาด (ซีซี)"
+                placeholder="เลือกขนาด..."
+                options={MOCK_SIZES}
+                value={formData.size}
+                onChange={(value) => setFormData((prev) => ({ ...prev, size: value }))}
+                required
+              />
+            </div>
           </div>
 
-          {/* Color Dropdown */}
-          <SearchableDropdown
-            label="สี"
-            placeholder="เลือกสี..."
-            options={MOCK_COLORS}
-            value={formData.color}
-            onChange={(value) => setFormData((prev) => ({ ...prev, color: value }))}
-            required
-          />
-
-          {/* Size Dropdown */}
-          <SearchableDropdown
-            label="ขนาด (ซีซี)"
-            placeholder="เลือกขนาด..."
-            options={MOCK_SIZES}
-            value={formData.size}
-            onChange={(value) => setFormData((prev) => ({ ...prev, size: value }))}
-            required
-          />
-
-          {/* Cost Price */}
-          <FormInput
-            label="ราคาต้นทุนไม่รวมภาษี"
-            placeholder="0.00"
-            value={formData.costPrice}
-            onChange={(value) => setFormData((prev) => ({ ...prev, costPrice: value as number }))}
-            type="number"
-            required
-          />
-
-          {/* Retail Price */}
-          <FormInput
-            label="ราคาขายหน้าร้านรวมภาษี"
-            placeholder="0.00"
-            value={formData.retailPrice}
-            onChange={(value) => setFormData((prev) => ({ ...prev, retailPrice: value as number }))}
-            type="number"
-            required
-          />
-
-          {/* Promotion */}
-          <div className="lg:col-span-2">
-            <FormInput
-              label="ส่งเสริมการขาย"
-              placeholder="เช่น ขายดี, ลดราคา"
-              value={formData.promotion}
-              onChange={(value) => setFormData((prev) => ({ ...prev, promotion: value as string }))}
-            />
+          {/* Pricing */}
+          <div className="bg-white p-4 rounded-lg shadow-sm">
+            <h4 className="text-sm font-semibold mb-3">ราคา</h4>
+            <div className="grid grid-cols-2 gap-3">
+              <FormInput
+                label="ราคาต้นทุนไม่รวมภาษี"
+                placeholder="0.00"
+                value={formData.costPrice}
+                onChange={(value) => setFormData((prev) => ({ ...prev, costPrice: value as number }))}
+                type="number"
+                required
+              />
+              <FormInput
+                label="ราคาขายหน้าร้านรวมภาษี"
+                placeholder="0.00"
+                value={formData.retailPrice}
+                onChange={(value) => setFormData((prev) => ({ ...prev, retailPrice: value as number }))}
+                type="number"
+                required
+              />
+            </div>
+            <div className="mt-3">
+              <FormInput
+                label="ส่งเสริมการขาย"
+                placeholder="เช่น ขายดี, ลดราคา"
+                value={formData.promotion}
+                onChange={(value) => setFormData((prev) => ({ ...prev, promotion: value as string }))}
+              />
+            </div>
           </div>
 
-          {/* Car Image */}
-          <div className="lg:col-span-2">
+          {/* Media & Notes */}
+          <div className="bg-white p-4 rounded-lg shadow-sm">
+            <h4 className="text-sm font-semibold mb-3">สื่อ / หมายเหตุ</h4>
             <ImageUpload
               label="รูปรถ"
               value={formData.carImage}
@@ -342,18 +352,17 @@ const PriceSetup = () => {
               accept="image/*"
               maxSizeMB={5}
             />
-          </div>
 
-          {/* Note */}
-          <div className="lg:col-span-4">
-            <FormInput
-              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-              placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับราคานี้..."
-              value={formData.note}
-              onChange={(value) => setFormData((prev) => ({ ...prev, note: value as string }))}
-              type="textarea"
-              rows={2}
-            />
+            <div className="mt-3">
+              <FormInput
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับราคานี้..."
+                value={formData.note}
+                onChange={(value) => setFormData((prev) => ({ ...prev, note: value as string }))}
+                type="textarea"
+                rows={2}
+              />
+            </div>
           </div>
         </div>
 

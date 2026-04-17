@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { FaBox, FaCopyright, FaTag, FaLayerGroup, FaPalette, FaRulerCombined, FaDollarSign } from 'react-icons/fa6';
 import ProductSetup from './ProductSetup';
-import { BrandSetup } from '../../brand';
-import { ModelSetup } from '../../model';
-import { StyleSetup } from '../../style';
-import { ColorSetup } from '../../color';
-import { SizeSetup } from '../../size';
-import { PriceSetup } from '../../price';
+import  BrandSetup  from '../../product-brand/pages/BrandSetup';
+import  ModelSetup  from '../../product-model/pages/ModelSetup';
+import  StyleSetup  from '../../product-style/pages/StyleSetup';
+import ColorSetup from '../../product-color/pages/ColorSetup';
+import SizeSetup from '../../product-size/pages/SizeSetup';
+import PriceSetup from '../../product-price/pages/PriceSetup';
 import TabNavigation from '../../shared/components/TabNavigation';
 
 interface TabConfig {
