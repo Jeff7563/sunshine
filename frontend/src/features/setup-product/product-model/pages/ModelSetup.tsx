@@ -171,7 +171,7 @@ const ModelSetup = () => {
           </button>
           <button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
+            className="bg-orangeUKH text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
           >
             {editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
           </button>
@@ -182,7 +182,7 @@ const ModelSetup = () => {
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-50 flex items-center justify-between">
           <h3 className="font-bold flex items-center gap-2 text-gray-700">
-            <FaListUl className="text-accent-500 w-4 h-4" />
+            <FaListUl className="text-orangeUKH w-4 h-4" />
             รายการข้อมูลที่บันทึกแล้ว
           </h3>
           <div className="flex gap-2">
@@ -215,7 +215,7 @@ const ModelSetup = () => {
                 </tr>
               ) : (
                 items.map((item) => (
-                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
+                  <tr key={item.id} className="hover:bg-orangeUKH/20/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.modelCode}</td>
                     <td className="px-6 py-4 text-gray-600 font-medium">{item.modelName}</td>
                     <td className="px-6 py-4 text-gray-600">{item.brand}</td>
@@ -256,7 +256,7 @@ const ModelSetup = () => {
             <button className="w-8 h-8 rounded border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50 cursor-not-allowed text-gray-300">
               <FaChevronLeft className="w-3 h-3" />
             </button>
-            <button className="w-8 h-8 rounded bg-accent-500 text-white flex items-center justify-center font-bold">
+            <button className="w-8 h-8 rounded bg-orangeUKH text-white flex items-center justify-center font-bold">
               1
             </button>
             <button className="w-8 h-8 rounded border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50">

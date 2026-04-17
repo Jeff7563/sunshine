@@ -35,11 +35,11 @@ const TabNavigation = ({ activeTab, onTabChange }: TabNavigationProps) => {
               onClick={() => onTabChange(tab.id)}
               className={`flex items-center gap-2 px-6 py-4 whitespace-nowrap transition-all duration-200 border-b-2 flex-shrink-0
                 ${isActive
-                  ? 'border-accent-500 text-accent-600 bg-accent-50/30 font-bold'
+                  ? 'border-orangeUKH text-orangeUKH/90 bg-orangeUKH/20 font-bold'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                 }`}
             >
-              <IconComponent className={`w-5 h-5 ${isActive ? 'text-accent-500' : 'text-gray-400'}`} />
+              <IconComponent className={`w-5 h-5 ${isActive ? 'text-orangeUKH' : 'text-gray-400'}`} />
               <span className="text-sm">{tab.label}</span>
             </button>
           );

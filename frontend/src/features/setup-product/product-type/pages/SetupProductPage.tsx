@@ -56,7 +56,7 @@ const SetupProductPage = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <IconComponent className="w-6 h-6 text-accent-500" />
+        <IconComponent className="w-6 h-6 text-orangeUKH" />
         <h2 className="text-xl font-bold text-gray-800">{activeItem?.label || 'ตั้งค่าพารามิเตอร์'}</h2>
       </div>
 

@@ -39,7 +39,7 @@ const FormInput = ({
           value={value as string}
           onChange={handleChange}
           disabled={disabled}
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all resize-none disabled:bg-gray-100 disabled:text-gray-500"
+          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orangeUKH focus:ring-4 focus:ring-orangeUKH/10 outline-none transition-all resize-none disabled:bg-gray-100 disabled:text-gray-500"
           placeholder={placeholder}
         />
       ) : (
@@ -48,7 +48,7 @@ const FormInput = ({
           value={value}
           onChange={handleChange}
           disabled={disabled}
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all disabled:bg-gray-100 disabled:text-gray-500"
+          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orangeUKH focus:ring-4 focus:ring-orangeUKH/10 outline-none transition-all disabled:bg-gray-100 disabled:text-gray-500"
           placeholder={placeholder}
         />
       )}
