@@ -12,6 +12,7 @@ import (
 type Config struct {
 	DatabaseURL        string // URL สำหรับเชื่อมต่อฐานข้อมูลหลัก
 	AccountDatabaseURL string // URL สำหรับเชื่อมต่อฐานข้อมูล account/auth
+	RedisURL           string // URL สำหรับเชื่อมต่อ Redis สำหรับ session/token state
 	JWTSecret          string // Secret key สำหรับเซ็น JWT token
 	Port               string // Port ที่ server จะรัน
 }
@@ -26,6 +27,7 @@ func Load() *Config {
 	return &Config{
 		DatabaseURL:        getEnv("DATABASE_URL", defaultDatabaseURL()),
 		AccountDatabaseURL: getEnv("ACCOUNT_DATABASE_URL", defaultAccountDatabaseURL()),
+		RedisURL:           getEnv("REDIS_URL", defaultRedisURL()),
 		JWTSecret:          getEnv("JWT_SECRET", "your-secret-key-min-32-characters-long!!"),
 		Port:               getEnv("PORT", "3000"),
 	}
@@ -49,7 +51,7 @@ func loadDotEnv() bool {
 }
 
 func hasInjectedConfig() bool {
-	return os.Getenv("DATABASE_URL") != "" || os.Getenv("ACCOUNT_DATABASE_URL") != ""
+	return os.Getenv("DATABASE_URL") != "" || os.Getenv("ACCOUNT_DATABASE_URL") != "" || os.Getenv("REDIS_URL") != ""
 }
 
 func defaultDatabaseURL() string {
@@ -66,6 +68,14 @@ func defaultAccountDatabaseURL() string {
 	}
 
 	return ""
+}
+
+func defaultRedisURL() string {
+	if isRunningInDocker() {
+		return "redis://sunshine-redis:6379/0"
+	}
+
+	return "redis://localhost:6379/0"
 }
 
 func isRunningInDocker() bool {

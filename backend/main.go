@@ -77,7 +77,10 @@ func main() {
 	}
 
 	// ตั้งค่า JWT service สำหรับการจัดการการยืนยันตัวตน session และ token
-	jwtService := services.NewJWTService(cfg.JWTSecret)
+	jwtService, err := services.NewJWTService(cfg.JWTSecret, cfg.RedisURL)
+	if err != nil {
+		log.Fatalf("Failed to initialize JWT service: %v", err)
+	}
 
 	// ตั้งค่า Gin router สำหรับจัดการคำขอ HTTP
 	r := gin.Default()
