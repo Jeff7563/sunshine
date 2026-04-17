@@ -14,7 +14,7 @@ interface PermissionMatrixProps {
   onToggleAll: (menuId: number, checked: boolean) => void;
   onUpdatePermission: (menuId: number, key: keyof PermissionFlags, checked: boolean) => void;
 }
-// Permission Matrix Component
+// Permission Matrix Componentsassign permissions to user
 const PermissionMatrix = ({
   selectedAccount,
   selectedAccUser,
