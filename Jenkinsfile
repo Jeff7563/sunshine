@@ -42,34 +42,19 @@ pipeline {
                         sh "docker stop sunshine-prometheus 2>/dev/null || true"
                         sh "docker rm -f sunshine-prometheus 2>/dev/null || true"
                         
-                        // ทำความสะอาด prometheus directories ที่อาจจะถูกสร้างผิดพลาด
-                        echo "ตรวจสอบและแก้ไข prometheus files"
+                        // แก้ไข prometheus files โดยลบ directory ทั้งหมดแล้วคัดลอกใหม่
+                        echo "แก้ไข prometheus directory"
                         sh '''
-                            echo "ตรวจสอบ prometheus directory structure:"
-                            ls -la prometheus/ || true
+                            echo "ลบ prometheus directory เก่า"
+                            rm -rf prometheus
                             
-                            # ลบ directories ที่ชื่อเหมือนไฟล์
-                            if [ -d prometheus/prometheus.yml ]; then
-                                echo "พบ prometheus.yml เป็น directory - ลบออก"
-                                rm -rf prometheus/prometheus.yml
-                            fi
-                            if [ -d prometheus/alerts.yml ]; then
-                                echo "พบ alerts.yml เป็น directory - ลบออก"
-                                rm -rf prometheus/alerts.yml
-                            fi
+                            echo "คัดลอก prometheus จาก source code"
+                            cp -r ../docker/prometheus .
                             
-                            # สร้างไฟล์ถ้ายังไม่มี
-                            if [ ! -f prometheus/prometheus.yml ]; then
-                                echo "สร้างไฟล์ prometheus.yml ใหม่"
-                                touch prometheus/prometheus.yml
-                            fi
-                            if [ ! -f prometheus/alerts.yml ]; then
-                                echo "สร้างไฟล์ alerts.yml ใหม่"
-                                touch prometheus/alerts.yml
-                            fi
-                            
-                            echo "หลังแก้ไข:"
+                            echo "ตรวจสอบ prometheus files:"
                             ls -la prometheus/
+                            file prometheus/prometheus.yml
+                            file prometheus/alerts.yml
                         '''
                         
                         // Deploy Infrastructure
