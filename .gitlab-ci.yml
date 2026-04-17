@@ -75,7 +75,7 @@ deploy:
     - echo "เริ่ม backend"
     - docker compose -f docker-compose.backend.yml up -d --force-recreate
     - echo "เริ่ม frontend"
-    - docker compose -f docker-compose.frontend.yml up -d --force-recreate
+    - docker compose -f docker-compose.frontend.yml up -d --force-recreate frontend
     - |
       echo "สรุป backend"
       echo -n "PORT="

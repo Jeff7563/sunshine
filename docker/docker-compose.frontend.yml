@@ -7,15 +7,7 @@ services:
     container_name: sunshine-frontend
     ports:
       - "3009:3009"
-    depends_on:
-      - backend
     restart: unless-stopped
-    networks:
-      - sunshine
-
-  backend:
-    container_name: sunshine-backend
-    image: sunshine-backend:latest
     networks:
       - sunshine
 
