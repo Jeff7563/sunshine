@@ -37,9 +37,18 @@ pipeline {
                         // สร้างเครือข่าย
                         sh "docker network create sunshine 2>/dev/null || true"
                         
+                        // หยุดและลบ prometheus container ก่อน
+                        echo "หยุดและลบ prometheus container"
+                        sh "docker stop sunshine-prometheus 2>/dev/null || true"
+                        sh "docker rm -f sunshine-prometheus 2>/dev/null || true"
+                        
                         // ทำความสะอาด prometheus directories ที่อาจจะถูกสร้างผิดพลาด
-                        echo "ตรวจสอบและลบ prometheus directories ที่มีปัญหา"
+                        echo "ตรวจสอบและแก้ไข prometheus files"
                         sh '''
+                            echo "ตรวจสอบ prometheus directory structure:"
+                            ls -la prometheus/ || true
+                            
+                            # ลบ directories ที่ชื่อเหมือนไฟล์
                             if [ -d prometheus/prometheus.yml ]; then
                                 echo "พบ prometheus.yml เป็น directory - ลบออก"
                                 rm -rf prometheus/prometheus.yml
@@ -48,10 +57,23 @@ pipeline {
                                 echo "พบ alerts.yml เป็น directory - ลบออก"
                                 rm -rf prometheus/alerts.yml
                             fi
+                            
+                            # สร้างไฟล์ถ้ายังไม่มี
+                            if [ ! -f prometheus/prometheus.yml ]; then
+                                echo "สร้างไฟล์ prometheus.yml ใหม่"
+                                touch prometheus/prometheus.yml
+                            fi
+                            if [ ! -f prometheus/alerts.yml ]; then
+                                echo "สร้างไฟล์ alerts.yml ใหม่"
+                                touch prometheus/alerts.yml
+                            fi
+                            
+                            echo "หลังแก้ไข:"
+                            ls -la prometheus/
                         '''
                         
                         // Deploy Infrastructure
-                        sh "docker compose -f docker-compose.infra.yml up -d --pull missing"
+                        sh "docker compose -f docker-compose.infra.yml up -d --pull missing --force-recreate prometheus"
                         
                         echo "เริ่ม deploy branch=${env.BRANCH_NAME} commit=${env.GIT_COMMIT}"
                         
