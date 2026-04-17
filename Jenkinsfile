@@ -33,20 +33,6 @@ pipeline {
         stage('Deploy') {
             steps {
                 script {
-                    // ทำความสะอาดและดึงไฟล์ใหม่จาก Git
-                    echo "ทำความสะอาด prometheus directory"
-                    sh '''
-                        echo "ลบ prometheus directory ที่มีปัญหา"
-                        rm -rf docker/prometheus
-                        
-                        echo "ดึงไฟล์จาก Git ใหม่"
-                        git checkout HEAD -- docker/prometheus/
-                        
-                        echo "ตรวจสอบไฟล์ด้วย stat:"
-                        stat docker/prometheus/prometheus.yml || ls -l docker/prometheus/prometheus.yml
-                        stat docker/prometheus/alerts.yml || ls -l docker/prometheus/alerts.yml
-                    '''
-                    
                     dir('docker') {
                         // สร้างเครือข่าย
                         sh "docker network create sunshine 2>/dev/null || true"
@@ -65,6 +51,24 @@ pipeline {
                             docker system prune -f 2>/dev/null || true
                             
                             echo "Docker cleanup เสร็จสิ้น"
+                        '''
+                        
+                        // สร้าง temp directory สำหรับ prometheus config
+                        echo "เตรียม prometheus config ใน temp directory"
+                        sh '''
+                            # ลบ temp directory เก่า
+                            rm -rf /tmp/prometheus-config
+                            
+                            # สร้าง temp directory ใหม่
+                            mkdir -p /tmp/prometheus-config
+                            
+                            # คัดลอกไฟล์จาก workspace
+                            cp prometheus/prometheus.yml /tmp/prometheus-config/
+                            cp prometheus/alerts.yml /tmp/prometheus-config/
+                            
+                            # ตรวจสอบ
+                            echo "Files in /tmp/prometheus-config:"
+                            ls -la /tmp/prometheus-config/
                         '''
                         
                         // Deploy Infrastructure
