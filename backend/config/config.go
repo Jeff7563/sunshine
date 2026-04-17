@@ -1,5 +1,5 @@
 package config
-//ss
+// setup.go
 import (
 	"log"
 	"os"
