@@ -68,7 +68,8 @@ export const usePermissionManagement = () => {
 
       try {
         const accountPermissions = await permissionsApi.getAccountPermissions(selectedAccUser);
-        const nextPermissions = accountPermissions.reduce<Record<number, PermissionFlags>>((acc, item: AccountPermission) => {
+        const safePermissions = Array.isArray(accountPermissions) ? accountPermissions : [];
+        const nextPermissions = safePermissions.reduce<Record<number, PermissionFlags>>((acc, item: AccountPermission) => {
           acc[item.menu_id] = {
             can_view: item.can_view,
             can_create: item.can_create,

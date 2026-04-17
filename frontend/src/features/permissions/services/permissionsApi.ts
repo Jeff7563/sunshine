@@ -33,6 +33,10 @@ const getHeaders = (): HeadersInit => {
   return headers;
 };
 
+const ensureArray = <T>(value: T[] | null | undefined): T[] => {
+	return Array.isArray(value) ? value : [];
+};
+
 const apiRequest = async <T>(endpoint: string, options: RequestInit = {}): Promise<T> => {
   const response = await fetch(`${getBackendURL()}${endpoint}`, {
     ...options,
@@ -64,16 +68,18 @@ export const permissionsApi = {
   },
 
   getMenus: async (): Promise<PermissionMenu[]> => {
-    return apiRequest<PermissionMenu[]>('/permissions/menus');
+    const response = await apiRequest<PermissionMenu[] | null>('/permissions/menus');
+    return ensureArray(response);
   },
 
   getAccounts: async (): Promise<PermissionAccount[]> => {
     const response = await apiRequest<{ accounts: PermissionAccount[] }>('/accounts');
-    return response.accounts ?? [];
+    return ensureArray(response?.accounts);
   },
 
   getAccountPermissions: async (accUser: string): Promise<AccountPermission[]> => {
-    return apiRequest<AccountPermission[]>(`/permissions/accounts/${accUser}`);
+    const response = await apiRequest<AccountPermission[] | null>(`/permissions/accounts/${accUser}`);
+    return ensureArray(response);
   },
 
   saveAccountPermissions: async (payload: AccountPermissionPayload): Promise<void> => {
