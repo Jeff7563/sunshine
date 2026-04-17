@@ -3,6 +3,7 @@ package config
 import (
 	"log"
 	"os"
+	"path/filepath"
 
 	"github.com/joho/godotenv"
 )
@@ -17,9 +18,9 @@ type Config struct {
 
 // Load โหลดค่าคอนฟิกจากไฟล์ .env และตัวแปร environment
 func Load() *Config {
-	// พยายามโหลดไฟล์ .env (ถ้าไม่มีก็ใช้ค่า default)
-	if err := godotenv.Load(); err != nil {
-		log.Println("No .env file found")
+	// พยายามโหลดไฟล์ .env จากตำแหน่งที่เป็นไปได้ทั้ง local และ container
+	if !loadDotEnv() && !hasInjectedConfig() {
+		log.Println("No .env file found in the runtime paths; falling back to injected environment variables or defaults")
 	}
 
 	return &Config{
@@ -28,6 +29,27 @@ func Load() *Config {
 		JWTSecret:          getEnv("JWT_SECRET", "your-secret-key-min-32-characters-long!!"),
 		Port:               getEnv("PORT", "3000"),
 	}
+}
+
+func loadDotEnv() bool {
+	paths := []string{".env", "/root/.env", "/app/.env"}
+
+	if executablePath, err := os.Executable(); err == nil {
+		paths = append(paths, filepath.Join(filepath.Dir(executablePath), ".env"))
+	}
+
+	for _, path := range paths {
+		if err := godotenv.Load(path); err == nil {
+			log.Printf("Loaded environment from %s", path)
+			return true
+		}
+	}
+
+	return false
+}
+
+func hasInjectedConfig() bool {
+	return os.Getenv("DATABASE_URL") != "" || os.Getenv("ACCOUNT_DATABASE_URL") != ""
 }
 
 func defaultDatabaseURL() string {

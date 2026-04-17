@@ -62,6 +62,13 @@ deploy:
     - echo "Removing old containers to ensure clean environment..."
     - docker compose -f docker-compose.backend.yml down 2>/dev/null || true
     - docker compose -f docker-compose.frontend.yml down 2>/dev/null || true
+    - |
+      echo "Checking backend env file..."
+      if [ ! -f ../backend/.env ]; then
+        echo "ERROR: missing $DEPLOY_DIR/backend/.env on deploy target"
+        exit 1
+      fi
+      echo "Found $DEPLOY_DIR/backend/.env"
     - echo "Starting backend with environment variables from docker-compose.backend.yml..."
     - docker compose -f docker-compose.backend.yml up -d
     - echo "Starting frontend..."
