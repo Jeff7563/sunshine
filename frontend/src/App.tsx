@@ -6,6 +6,7 @@ import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
 import { GiftPartsStockPage } from './features/premiums';
+import { PermissionManagement } from './features/permissions';
 
 function App() {
   return (
