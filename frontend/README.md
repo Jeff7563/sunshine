@@ -94,7 +94,7 @@ The frontend connects to the backend API at `VITE_BACKEND_URL`. All API calls ar
 
 ## 📦 Available Scripts
 
-- `npm run dev` - Start development server (http://localhost:3002)
+- `npm run dev` - Start development server (http://localhost:3009)
 - `npm run build` - Build for production
 - `npm run preview` - Preview production build
 - `npm run lint` - Run ESLint
