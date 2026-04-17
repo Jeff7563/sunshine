@@ -33,29 +33,28 @@ pipeline {
         stage('Deploy') {
             steps {
                 script {
+                    // ทำความสะอาดและดึงไฟล์ใหม่จาก Git
+                    echo "ทำความสะอาด prometheus directory"
+                    sh '''
+                        echo "ลบ prometheus directory ที่มีปัญหา"
+                        rm -rf docker/prometheus
+                        
+                        echo "ดึงไฟล์จาก Git ใหม่"
+                        git checkout HEAD -- docker/prometheus/
+                        
+                        echo "ตรวจสอบไฟล์:"
+                        ls -la docker/prometheus/
+                        file docker/prometheus/prometheus.yml
+                        file docker/prometheus/alerts.yml
+                    '''
+                    
                     dir('docker') {
                         // สร้างเครือข่าย
                         sh "docker network create sunshine 2>/dev/null || true"
                         
-                        // หยุดและลบ prometheus container ก่อน
-                        echo "หยุดและลบ prometheus container"
+                        // หยุดและลบ prometheus container
                         sh "docker stop sunshine-prometheus 2>/dev/null || true"
                         sh "docker rm -f sunshine-prometheus 2>/dev/null || true"
-                        
-                        // แก้ไข prometheus files โดยลบ directory ทั้งหมดแล้วคัดลอกใหม่
-                        echo "แก้ไข prometheus directory"
-                        sh '''
-                            echo "ลบ prometheus directory เก่า"
-                            rm -rf prometheus
-                            
-                            echo "คัดลอก prometheus จาก source code"
-                            cp -r ../docker/prometheus .
-                            
-                            echo "ตรวจสอบ prometheus files:"
-                            ls -la prometheus/
-                            file prometheus/prometheus.yml
-                            file prometheus/alerts.yml
-                        '''
                         
                         // Deploy Infrastructure
                         sh "docker compose -f docker-compose.infra.yml up -d --pull missing --force-recreate prometheus"
