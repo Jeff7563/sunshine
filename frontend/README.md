@@ -84,13 +84,13 @@ src/
 Create a `.env` file in the frontend directory:
 
 ```env
-VITE_BACKEND_URL=http://10.10.10.68:3008
+VITE_BACKEND_URL=
 VITE_APP_TITLE=Sunshine - ระบบจัดการมอเตอร์ไซค์
 ```
 
 ### Backend API Connection
 
-The frontend connects to the backend API at `VITE_BACKEND_URL`. All API calls are made through the centralized API service in `src/services/api.js`.
+If `VITE_BACKEND_URL` is empty, the frontend falls back to the current browser host on port `3008`. For local development, the Vite `/api` proxy also falls back to `http://localhost:3008`.
 
 ## 📦 Available Scripts
 
