@@ -9,10 +9,12 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute = ({ children, requiredPermission }: ProtectedRouteProps) => {
-  const { isAuthenticated, hasPermission } = useAuth();
+  const { isAuthenticated, hasPermission, loading } = useAuth();
   const location = useLocation();
 
- 
+  if (loading) {
+    return null;
+  }
 
   // Redirect to login if not authenticated
   if (!isAuthenticated) {

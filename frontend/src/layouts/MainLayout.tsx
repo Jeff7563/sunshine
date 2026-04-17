@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import {
   TbLayoutDashboard,
+  TbShieldLock,
   TbMotorbike,
   TbPackage,
   TbCurrencyDollar,
@@ -19,8 +20,9 @@ const menuItems: { path: string; label: string; icon: IconType; color: string }[
   { path: '/motorcycles', label: 'Motorcycles', icon: TbMotorbike, color: 'text-green-400' },
   { path: '/stock', label: 'Stock', icon: TbPackage, color: 'text-primary-400' },
   { path: '/sales', label: 'Sales', icon: TbCurrencyDollar, color: 'text-emerald-400' },
-  { path: '/premiums', label: 'Premiums', icon: TbStar, color: 'text-purple-400' },
+  { path: '/premiums', label: 'สต็อกของแถม+อะไหล่', icon: TbStar, color: 'text-orange-400' },
   { path: '/products', label: 'Products', icon: TbShoppingBag, color: 'text-pink-400' },
+  { path: '/permissions', label: 'Role & Permissions', icon: TbShieldLock, color: 'text-amber-400' },
 ];
 
 interface MainLayoutProps {
@@ -28,7 +30,7 @@ interface MainLayoutProps {
 }
 
 const MainLayout = ({ children }: MainLayoutProps) => {
-  const { user, logout } = useAuth();
+  const { user, logout, hasPermission, isAdmin } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useLocalStorage('sidebar-collapsed', false);
@@ -40,6 +42,13 @@ const MainLayout = ({ children }: MainLayoutProps) => {
 
   const sidebarWidth = collapsed ? 'w-[68px]' : 'w-64';
   const mainMargin = collapsed ? 'ml-[68px]' : 'ml-64';
+  const visibleMenuItems = menuItems.filter((item) => {
+    if (item.path === '/permissions') {
+      return isAdmin() || hasPermission('/permissions');
+    }
+
+    return true;
+  });
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -72,7 +81,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         {/* Navigation */}
         <nav className="flex-1 py-4 overflow-y-auto overflow-x-hidden">
           <ul className="space-y-1 px-2">
-            {menuItems.map((item) => {
+            {visibleMenuItems.map((item) => {
               const isActive = location.pathname === item.path;
               const Icon = item.icon;
               return (
@@ -89,9 +98,8 @@ const MainLayout = ({ children }: MainLayoutProps) => {
                     <span className={`flex-shrink-0 ${isActive ? item.color : 'text-slate-400 group-hover:' + item.color}`}>
                       <Icon size={20} />
                     </span>
-                    <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${
-                      collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
-                    }`}>
+                    <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
+                      }`}>
                       {item.label}
                     </span>
                     {/* Active indicator */}
@@ -118,9 +126,8 @@ const MainLayout = ({ children }: MainLayoutProps) => {
               <div className="w-8 h-8 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0" title={`${user.first_name} ${user.last_name}`}>
                 {user.first_name?.charAt(0) || 'U'}
               </div>
-              <div className={`min-w-0 overflow-hidden transition-all duration-300 ease-in-out ${
-                collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
-              }`}>
+              <div className={`min-w-0 overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
+                }`}>
                 <div className="text-sm font-medium text-white truncate">
                   {user.first_name} {user.last_name}
                 </div>
@@ -134,9 +141,8 @@ const MainLayout = ({ children }: MainLayoutProps) => {
             className="w-full flex items-center rounded-lg px-3 py-2.5 text-slate-400 hover:text-red-400 hover:bg-slate-700/50 transition-colors duration-200 justify-center"
           >
             <TbLogout size={20} className="flex-shrink-0" />
-            <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${
-              collapsed ? 'w-0 ml-0 opacity-0' : 'w-16 ml-3 opacity-100'
-            }`}>
+            <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-16 ml-3 opacity-100'
+              }`}>
               Logout
             </span>
           </button>

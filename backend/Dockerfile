@@ -22,6 +22,6 @@ WORKDIR /root/
 # Copy binary
 COPY --from=builder /app/sunshine .
 
-EXPOSE 3000
+EXPOSE 3008
 
 CMD ["./sunshine"]

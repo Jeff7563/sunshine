@@ -6,17 +6,27 @@ import type {
   MotorcycleType,
   MotorcycleColer,
   MotorcycleFormData,
-  MotorcycleSearchParams,
 } from '../types';
+import { clearStoredAuth, getStoredToken } from '../../../utils';
 
 // Get backend URL from environment variables
 const getBackendURL = (): string => {
-  return (import.meta as any).env.VITE_BACKEND_URL || 'http://10.10.10.68:3008';
+  const envURL = (import.meta as any).env.VITE_BACKEND_URL;
+
+  if (envURL) {
+    return String(envURL).replace(/\/$/, '');
+  }
+
+  if (typeof window !== 'undefined') {
+    return `${window.location.protocol}//${window.location.hostname}:3008`;
+  }
+
+  return 'http://localhost:3008';
 };
 
 // Helper function to get headers
 const getHeaders = (): HeadersInit => {
-  const token = localStorage.getItem('token');
+  const token = getStoredToken();
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
   };
@@ -47,8 +57,7 @@ const apiRequest = async <T = any>(
 
     // Handle 401 Unauthorized
     if (response.status === 401) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('currentUser');
+      clearStoredAuth();
       window.location.href = '/login';
       throw new Error('Unauthorized');
     }
@@ -71,7 +80,7 @@ export const motorcyclesAPI = {
   /**
    * Get all motorcycles
    */
-  getAll: async (params?: MotorcycleSearchParams): Promise<Motorcycle[]> => {
+  getAll: async (): Promise<Motorcycle[]> => {
     return apiRequest<Motorcycle[]>('/motorcycles');
   },
 

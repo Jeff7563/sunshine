@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 	"sunshine/entities"
+	accountentities "sunshine/entities/accounts"
 	"sunshine/repositories"
 	"sunshine/services"
 	"time"
@@ -79,40 +80,8 @@ func (h *Handler) Login(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, entities.AuthResponse{
-		Token: token,
-		Account: entities.AccountResponse{
-			ID:          account.AccID,
-			Username:    account.AccUser,
-			FirstName:   account.AccFname,
-			LastName:    account.AccLname,
-			Status:      account.AccStatus,
-			Duty:        account.AccDuty,
-			Tel:         account.AccTel,
-			Email:       account.Email,
-			GroupComID:  account.GroupComID_acc,
-			BranchID:    account.BranchID,
-			PositionID:  account.PositionID,
-			DepID:       account.DepID,
-			UkhID:       account.UkhID,
-			IDCard:      account.IDCard,
-			Sex:         account.AccSex,
-			PreName:     account.PreName_acc,
-			NickName:    account.NickName_acc,
-			Line:        account.AccLine,
-			Facebook:    account.AccFacebook,
-			PicShowName: account.AccPicShowName,
-			PicPath:     account.AccPicPath,
-			Address:     account.AccAddress,
-			AddressNow:  account.AccAddressNow,
-			AccStart:    account.AccStart,
-			AccEnd:      account.AccEnd,
-			OnOff:       account.OnOff,
-			OffStatus:   account.OffStatus,
-			Pdpa:        account.PdpaAcc,
-			Signature:   account.SignatureAcc,
-			BankID:      account.BankIDAcc,
-			BankName:    account.BankNameAcc,
-		},
+		Token:   token,
+		Account: accountResponse(account),
 	})
 }
 
@@ -129,7 +98,7 @@ func (h *Handler) Me(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, entities.AccountResponse{ID: account.AccID, Username: account.AccUser})
+	c.JSON(http.StatusOK, accountResponse(account))
 }
 
 func (h *Handler) Session(c *gin.Context) {
@@ -234,4 +203,40 @@ func extractBearerToken(c *gin.Context) (string, bool) {
 	}
 
 	return token, true
+}
+
+func accountResponse(account *accountentities.Account) entities.AccountResponse {
+	return entities.AccountResponse{
+		ID:          account.AccID,
+		Username:    account.AccUser,
+		FirstName:   account.AccFname,
+		LastName:    account.AccLname,
+		Status:      account.AccStatus,
+		Duty:        account.AccDuty,
+		Tel:         account.AccTel,
+		Email:       account.Email,
+		GroupComID:  account.GroupComID_acc,
+		BranchID:    account.BranchID,
+		PositionID:  account.PositionID,
+		DepID:       account.DepID,
+		UkhID:       account.UkhID,
+		IDCard:      account.IDCard,
+		Sex:         account.AccSex,
+		PreName:     account.PreName_acc,
+		NickName:    account.NickName_acc,
+		Line:        account.AccLine,
+		Facebook:    account.AccFacebook,
+		PicShowName: account.AccPicShowName,
+		PicPath:     account.AccPicPath,
+		Address:     account.AccAddress,
+		AddressNow:  account.AccAddressNow,
+		AccStart:    account.AccStart,
+		AccEnd:      account.AccEnd,
+		OnOff:       account.OnOff,
+		OffStatus:   account.OffStatus,
+		Pdpa:        account.PdpaAcc,
+		Signature:   account.SignatureAcc,
+		BankID:      account.BankIDAcc,
+		BankName:    account.BankNameAcc,
+	}
 }
