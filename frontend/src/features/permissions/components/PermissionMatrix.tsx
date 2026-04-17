@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { TbCheck, TbDeviceFloppy, TbHierarchy3, TbLock, TbRefresh, TbShieldCheck, TbShieldX } from 'react-icons/tb';
+import { TbDeviceFloppy, TbRefresh } from 'react-icons/tb';
 import { emptyPermissionFlags, permissionColumns } from '../constants';
 import type { MenuTreeItem, PermissionAccount, PermissionFlags } from '../types';
 
@@ -14,7 +14,7 @@ interface PermissionMatrixProps {
   onToggleAll: (menuId: number, checked: boolean) => void;
   onUpdatePermission: (menuId: number, key: keyof PermissionFlags, checked: boolean) => void;
 }
-// Permission Matrix Componentsassign permissions to user
+
 const PermissionMatrix = ({
   selectedAccount,
   selectedAccUser,
@@ -32,103 +32,69 @@ const PermissionMatrix = ({
   }, 0);
 
   return (
-    <section
-      className="overflow-hidden rounded-[28px] border border-stone-900/10 bg-white shadow-[0_24px_50px_rgba(15,23,42,0.06)]"
-      style={{ clipPath: 'polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%)' }}
-    >
-      <div className="border-b border-stone-100 bg-[linear-gradient(180deg,#ffffff_0%,#fff7ed_100%)] px-6 py-5">
-        <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-          <div className="space-y-4">
-            <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.32em] text-orange-600">Permission matrix</div>
-              <div className="mt-2 text-2xl font-black uppercase tracking-tight text-stone-900">
-                {selectedAccount ? `${selectedAccount.acc_fname} ${selectedAccount.acc_lname}` : 'ยังไม่ได้เลือกผู้ใช้'}
-              </div>
-              {selectedAccount && (
-                <div className="mt-1 text-sm text-stone-500">
-                  @{selectedAccount.acc_user} · {selectedAccount.acc_duty || 'ไม่ระบุตำแหน่ง'}
-                </div>
-              )}
-            </div>
-
-            <div className="grid gap-3 md:grid-cols-3">
-              <div className="rounded-[20px] border border-stone-200 bg-white px-4 py-3 shadow-sm">
-                <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-stone-400">
-                  <TbHierarchy3 size={14} />
-                  Modules
-                </div>
-                <div className="mt-2 text-2xl font-black text-stone-900">{menuTree.length}</div>
-              </div>
-              <div className="rounded-[20px] border border-orange-200 bg-orange-50 px-4 py-3 shadow-sm">
-                <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-orange-700">
-                  <TbShieldCheck size={14} />
-                  Granted rows
-                </div>
-                <div className="mt-2 text-2xl font-black text-stone-900">{grantedRules}</div>
-              </div>
-              <div className="rounded-[20px] border border-stone-200 bg-stone-950 px-4 py-3 text-white shadow-sm">
-                <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-white/50">
-                  <TbShieldX size={14} />
-                  Scope
-                </div>
-                <div className="mt-2 text-2xl font-black text-orange-400">{totalRules}</div>
-              </div>
+    <div className=\"rounded-xl bg-white shadow-sm\">
+      <div className=\"border-b border-gray-200 p-6\">
+        <div className=\"flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between\">
+          <div>
+            <h2 className=\"text-xl font-semibold text-gray-900\">
+              {selectedAccount ? `${selectedAccount.acc_fname} ${selectedAccount.acc_lname}` : 'กรุณาเลือกผู้ใช้งาน'}
+            </h2>
+            {selectedAccount && (
+              <p className=\"mt-1 text-sm text-gray-600\">
+                @{selectedAccount.acc_user} · {selectedAccount.acc_duty || 'ไม่ระบุตำแหน่ง'}
+              </p>
+            )}
+            <div className=\"mt-3 flex gap-4 text-sm\">
+              <span className=\"text-gray-600\">
+                สิทธิ์ที่กำหนด: <span className=\"font-semibold text-orange-600\">{grantedRules}</span> / {totalRules}
+              </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className=\"flex gap-3\">
             <button
-              type="button"
+              type=\"button\"
               onClick={onReload}
-              className="inline-flex items-center gap-2 border border-orange-200 bg-white px-4 py-2.5 text-sm font-medium text-orange-700 transition hover:border-orange-300 hover:bg-orange-50"
-              style={{ clipPath: 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)' }}
+              className=\"inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50\"
             >
               <TbRefresh size={18} />
               รีเฟรช
             </button>
             <button
-              type="button"
+              type=\"button\"
               onClick={onSave}
               disabled={!selectedAccUser || saving}
-              className="inline-flex items-center gap-2 bg-stone-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-stone-300"
-              style={{ clipPath: 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)' }}
+              className=\"inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:bg-gray-300\"
             >
-              <TbDeviceFloppy size={18} className="text-orange-400" />
-              {saving ? 'กำลังบันทึก...' : 'บันทึกสิทธิ์'}
+              <TbDeviceFloppy size={18} />
+              {saving ? 'กำลังบันทึก...' : 'บันทึก'}
             </button>
           </div>
         </div>
       </div>
 
-      <div className="overflow-x-auto bg-[linear-gradient(180deg,#ffffff_0%,#fffaf5_100%)]">
-        <table className="min-w-full border-separate border-spacing-0">
+      <div className=\"overflow-x-auto\">
+        <table className=\"w-full\">
           <thead>
-            <tr className="bg-stone-950 text-left text-xs uppercase tracking-[0.22em] text-white/70">
-              <th className="sticky left-0 z-10 min-w-[320px] border-b border-stone-800 bg-stone-950 px-6 py-4">เมนู</th>
-              <th className="border-b border-stone-800 px-3 py-4 text-center">ทั้งหมด</th>
+            <tr className=\"border-b border-gray-200 bg-gray-50 text-left text-sm text-gray-700\">
+              <th className=\"sticky left-0 z-10 min-w-[300px] bg-gray-50 px-6 py-3 font-semibold\">เมนู</th>
+              <th className=\"px-3 py-3 text-center font-semibold\">ทั้งหมด</th>
               {permissionColumns.map((column) => (
-                <th key={column.key} className="border-b border-stone-800 px-3 py-4 text-center">{column.short}</th>
+                <th key={column.key} className=\"px-3 py-3 text-center font-semibold\">{column.label}</th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className=\"divide-y divide-gray-100\">
             {menuTree.map((parent) => (
               <Fragment key={parent.id}>
-                <tr className="bg-[linear-gradient(90deg,#fff7ed_0%,#ffffff_100%)] text-stone-900">
-                  <td className="sticky left-0 z-10 border-b border-orange-100 bg-[linear-gradient(90deg,#fff7ed_0%,#ffffff_100%)] px-6 py-4">
-                    <div className="flex items-center gap-3 font-semibold">
-                      <span className="rounded-[18px] bg-stone-950 p-2 text-orange-400 shadow-sm">
-                        <TbLock size={16} />
-                      </span>
-                      <div>
-                        <div className="uppercase tracking-[0.08em]">{parent.name}</div>
-                        <div className="text-xs font-normal text-stone-500">{parent.code}</div>
-                      </div>
-                    </div>
+                <tr className=\"bg-orange-50\">
+                  <td className=\"sticky left-0 z-10 bg-orange-50 px-6 py-3\">
+                    <div className=\"font-semibold text-gray-900\">{parent.name}</div>
+                    <div className=\"text-xs text-gray-600\">{parent.code}</div>
                   </td>
-                  <td className="border-b border-orange-200 px-3 py-4 text-center text-xs text-stone-500">หมวดเมนู</td>
+                  <td className=\"px-3 py-3 text-center text-xs text-gray-500\">—</td>
                   {permissionColumns.map((column) => (
-                    <td key={`parent-${parent.id}-${column.key}`} className="border-b border-orange-200 px-3 py-4 text-center text-xs text-stone-400">-</td>
+                    <td key={`parent-${parent.id}-${column.key}`} className=\"px-3 py-3 text-center text-xs text-gray-400\">—</td>
                   ))}
                 </tr>
 
@@ -137,33 +103,28 @@ const PermissionMatrix = ({
                   const allEnabled = permissionColumns.every((column) => current[column.key]);
 
                   return (
-                    <tr key={menu.id} className="group hover:bg-orange-50/70">
-                      <td className="sticky left-0 z-10 border-b border-stone-100 bg-white px-6 py-4 group-hover:bg-orange-50/70">
-                        <div className="flex items-start gap-3 pl-5">
-                          <span className="mt-0.5 rounded-[18px] bg-stone-950 p-2 text-orange-400">
-                            <TbCheck size={15} />
-                          </span>
-                          <div>
-                            <div className="font-semibold uppercase tracking-[0.08em] text-stone-900">{menu.name}</div>
-                            <div className="text-[11px] uppercase tracking-[0.18em] text-stone-500">{menu.path || menu.code}</div>
-                          </div>
+                    <tr key={menu.id} className=\"hover:bg-orange-50/50\">
+                      <td className=\"sticky left-0 z-10 bg-white px-6 py-3 hover:bg-orange-50/50\">
+                        <div className=\"pl-4\">
+                          <div className=\"font-medium text-gray-900\">{menu.name}</div>
+                          <div className=\"text-xs text-gray-500\">{menu.path || menu.code}</div>
                         </div>
                       </td>
-                      <td className="border-b border-stone-100 px-3 py-4 text-center">
+                      <td className=\"px-3 py-3 text-center\">
                         <input
-                          type="checkbox"
+                          type=\"checkbox\"
                           checked={allEnabled}
                           onChange={(event) => onToggleAll(menu.id, event.target.checked)}
-                          className="h-4 w-4 rounded border-orange-300 text-orange-500 focus:ring-orange-500"
+                          className=\"h-4 w-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500\"
                         />
                       </td>
                       {permissionColumns.map((column) => (
-                        <td key={`${menu.id}-${column.key}`} className="border-b border-stone-100 px-3 py-4 text-center">
+                        <td key={`${menu.id}-${column.key}`} className=\"px-3 py-3 text-center\">
                           <input
-                            type="checkbox"
+                            type=\"checkbox\"
                             checked={current[column.key]}
                             onChange={(event) => onUpdatePermission(menu.id, column.key, event.target.checked)}
-                            className="h-4 w-4 rounded border-orange-300 text-orange-500 focus:ring-orange-500"
+                            className=\"h-4 w-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500\"
                           />
                         </td>
                       ))}
@@ -175,7 +136,7 @@ const PermissionMatrix = ({
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
   );
 };
 
