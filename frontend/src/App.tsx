@@ -35,13 +35,17 @@ function App() {
           />
 
           {/* Protected Routes with MainLayout */}
-          <Route
+          {/* <Route
             path="/"
             element={
               <ProtectedRoute>
                 <MainLayout />
               </ProtectedRoute>
             }
+          > */}
+          <Route
+            path="/"
+            element={<MainLayout />}
           >
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
