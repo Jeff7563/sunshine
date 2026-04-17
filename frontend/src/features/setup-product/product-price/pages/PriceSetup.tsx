@@ -411,7 +411,6 @@ const PriceSetup = () => {
                 <th className="px-4 py-4 font-bold">ขนาด</th>
                 <th className="px-4 py-4 font-bold">ต้นทุน</th>
                 <th className="px-4 py-4 font-bold">ขายหน้าร้าน</th>
-                <th className="px-4 py-4 font-bold">โปรโมชั่น</th>
                 <th className="px-4 py-4 font-bold">รูป</th>
                 <th className="px-4 py-4 font-bold text-right">เครื่องมือ</th>
               </tr>
@@ -448,9 +447,7 @@ const PriceSetup = () => {
                     <td className="px-4 py-4 text-gray-600 font-medium">
                       {formatPrice(item.retailPrice)}
                     </td>
-                    <td className="px-4 py-4 text-gray-600 max-w-xs truncate">
-                      {item.promotion || '-'}
-                    </td>
+                    
                     <td className="px-4 py-4">
                       {item.carPreviewUrl ? (
                         <img
