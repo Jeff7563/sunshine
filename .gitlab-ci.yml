@@ -59,8 +59,15 @@ deploy:
     - echo "Connecting containers to sunshine network..."
     - docker network connect sunshine sunshine-postgres 2>/dev/null || true
     - docker network connect sunshine sunshine-mysql 2>/dev/null || true
-    - docker compose -f docker-compose.backend.yml up -d --force-recreate
-    - docker compose -f docker-compose.frontend.yml up -d --force-recreate
+    - echo "Removing old containers to ensure clean environment..."
+    - docker compose -f docker-compose.backend.yml down 2>/dev/null || true
+    - docker compose -f docker-compose.frontend.yml down 2>/dev/null || true
+    - echo "Starting backend with environment variables from docker-compose.backend.yml..."
+    - docker compose -f docker-compose.backend.yml up -d
+    - echo "Starting frontend..."
+    - docker compose -f docker-compose.frontend.yml up -d
+    - echo "Verifying backend environment variables..."
+    - docker inspect sunshine-backend | grep -A 5 '"Env"' || echo "Cannot inspect backend"
     - echo "Waiting for backend to start..."
     - sleep 10
     - echo "===== CONTAINERS ====="
