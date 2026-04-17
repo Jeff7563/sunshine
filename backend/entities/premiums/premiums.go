@@ -12,5 +12,5 @@ type Premiums struct {
 
 // TableName กำหนดชื่อตาราง
 func (Premiums) TableName() string {
-	return "mt_premiums"
+	return "premiums"
 }
