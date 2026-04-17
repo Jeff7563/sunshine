@@ -46,9 +46,8 @@ pipeline {
                             # ลบ dangling volumes ที่เกี่ยวข้อง
                             docker volume ls -qf dangling=true | xargs -r docker volume rm 2>/dev/null || true
                             
-                            # Prune volumes และ system ที่ไม่ได้ใช้
+                            # Prune volumes ที่ไม่ได้ใช้
                             docker volume prune -f 2>/dev/null || true
-                            docker system prune -f 2>/dev/null || true
                             
                             echo "Docker cleanup เสร็จสิ้น"
                         '''
@@ -97,6 +96,9 @@ pipeline {
                         
                         // ข้าม .env check - ใช้ environment block ใน docker-compose แทน
                         echo "ใช้ environment variables จาก docker-compose.backend.yml"
+                        
+                        // สร้าง network อีกครั้ง (เผื่อถูกลบจาก down)
+                        sh "docker network create sunshine 2>/dev/null || true"
                         
                         // เริ่ม backend
                         echo "เริ่ม backend"
