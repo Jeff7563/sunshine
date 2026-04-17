@@ -75,6 +75,55 @@ services:
     networks:
       - sunshine
 
+  redis:
+    image: redis:7-alpine
+    container_name: sunshine-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sunshine
+
+  kafka:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.10
+    container_name: sunshine-kafka
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp
+      - "1"
+      - --memory
+      - "512M"
+      - --reserve-memory
+      - "0M"
+      - --node-id
+      - "0"
+      - --check=false
+      - --kafka-addr
+      - PLAINTEXT://0.0.0.0:9092,OUTSIDE://0.0.0.0:19092
+      - --advertise-kafka-addr
+      - PLAINTEXT://sunshine-kafka:9092,OUTSIDE://localhost:19092
+    ports:
+      - "19092:19092"
+      - "9644:9644"
+    volumes:
+      - kafka_data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy: true'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    networks:
+      - sunshine
+
   prometheus:
     image: prom/prometheus:latest
     container_name: sunshine-prometheus
@@ -127,3 +176,7 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME:-docker}_prometheus_data
   grafana_data:
     name: ${COMPOSE_PROJECT_NAME:-docker}_grafana_data
+  redis_data:
+    name: ${COMPOSE_PROJECT_NAME:-docker}_redis_data
+  kafka_data:
+    name: ${COMPOSE_PROJECT_NAME:-docker}_kafka_data

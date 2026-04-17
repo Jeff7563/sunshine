@@ -1,9 +1,20 @@
 
 import type { LoginCredentials, User } from '../types';
+import { getStoredToken } from '../../../utils';
 
 // Get backend URL from environment variables
 const getBackendURL = (): string => {
-  return (import.meta as any).env.VITE_BACKEND_URL || 'http://10.10.10.68:3008';
+  const envURL = (import.meta as any).env.VITE_BACKEND_URL;
+
+  if (envURL) {
+    return String(envURL).replace(/\/$/, '');
+  }
+
+  if (typeof window !== 'undefined') {
+    return `${window.location.protocol}//${window.location.hostname}:3008`;
+  }
+
+  return 'http://localhost:3008';
 };
 
 // Export auth functions directly from the main API service
@@ -35,13 +46,6 @@ export const authAPI = {
 
       const data = await response.json();
 
-      if (data.token) {
-        localStorage.setItem('token', data.token);
-        if (data.account) {
-          localStorage.setItem('currentUser', JSON.stringify(data.account));
-        }
-      }
-
       return {
         success: true,
         data: data,
@@ -59,7 +63,7 @@ export const authAPI = {
    */
   logout: async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getStoredToken();
       const backendURL = getBackendURL();
       await fetch(`${backendURL}/auth/logout`, {
         method: 'POST',
@@ -69,12 +73,8 @@ export const authAPI = {
         },
       });
 
-      localStorage.removeItem('token');
-      localStorage.removeItem('currentUser');
       return { success: true };
     } catch (error: any) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('currentUser');
       return {
         success: false,
         error: error.message || 'Logout failed',
@@ -87,7 +87,7 @@ export const authAPI = {
    */
   getCurrentUser: async (): Promise<User | null> => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getStoredToken();
       if (!token) return null;
 
       const backendURL = getBackendURL();
@@ -110,7 +110,7 @@ export const authAPI = {
    */
   refreshUser: async (): Promise<User | null> => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getStoredToken();
       if (!token) return null;
 
       const backendURL = getBackendURL();

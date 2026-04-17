@@ -1,23 +1,22 @@
 package services
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
-	"sync"
+	"strconv"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/redis/go-redis/v9"
 )
 
 // JWTService จัดการการสร้าง ตรวจสอบ และยกเลิกโทเค็น JWT
 // รวมถึงระบบยกเลิกโทเค็นและการจำกัดให้ผู้ใช้มีได้เพียงหนึ่ง session
 type JWTService struct {
-	SecretKey string               // กุญแจลับสำหรับเซ็น JWT
-	mu        sync.RWMutex         // ตัวล็อกสำหรับป้องกัน race condition
-	revoked   map[string]time.Time // เก็บโทเค็นที่ถูกยกเลิกแล้ว (tokenID -> expiresAt)
-	active    map[int]string       // เก็บโทเค็นที่กำลังใช้งานของแต่ละผู้ใช้ (userID -> tokenID)
-	tokenExp  map[string]time.Time // เก็บเวลาหมดอายุของโทเค็น (tokenID -> expiresAt)
+	SecretKey   string
+	redisClient *redis.Client
 }
 
 // Claims โครงสร้างข้อมูลที่เก็บในโทเค็น JWT
@@ -56,14 +55,27 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-// NewJWTService สร้าง JWTService ใหม่พร้อมที่เก็บข้อมูลโทเค็นที่ถูกยกเลิก
-func NewJWTService(secretKey string) *JWTService {
-	return &JWTService{
-		SecretKey: secretKey,
-		revoked:   make(map[string]time.Time),
-		active:    make(map[int]string),
-		tokenExp:  make(map[string]time.Time),
+const redisOperationTimeout = 5 * time.Second
+
+// NewJWTService สร้าง JWTService ใหม่พร้อม Redis สำหรับเก็บ session state
+func NewJWTService(secretKey, redisURL string) (*JWTService, error) {
+	options, err := redis.ParseURL(redisURL)
+	if err != nil {
+		return nil, err
 	}
+
+	client := redis.NewClient(options)
+	ctx, cancel := context.WithTimeout(context.Background(), redisOperationTimeout)
+	defer cancel()
+
+	if err := client.Ping(ctx).Err(); err != nil {
+		return nil, err
+	}
+
+	return &JWTService{
+		SecretKey:   secretKey,
+		redisClient: client,
+	}, nil
 }
 
 // newTokenID สร้างรหัสโทเค็นแบบสุ่ม (ใช้เป็น JTI ใน JWT)
@@ -96,20 +108,6 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 	} else {
 		expiresAt = now.Add(24 * time.Hour) // 24 ชั่วโมง
 	}
-
-	// ตรวจสอบและยกเลิกโทเค็นเก่าถ้ามี เพื่อให้เหลือเพียง session เดียวต่อผู้ใช้
-	s.mu.Lock()
-	if oldTokenID, ok := s.active[userID]; ok && oldTokenID != "" {
-		if oldExp, hasExp := s.tokenExp[oldTokenID]; hasExp {
-			s.revoked[oldTokenID] = oldExp
-		} else {
-			s.revoked[oldTokenID] = expiresAt
-		}
-	}
-	// บันทึกโทเค็นใหม่เป็นโทเค็นที่กำลังใช้งานของผู้ใช้
-	s.active[userID] = tokenID
-	s.tokenExp[tokenID] = expiresAt
-	s.mu.Unlock()
 
 	// สร้าง claims ของ JWT พร้อมข้อมูลผู้ใช้ทั้งหมด
 	claims := Claims{
@@ -153,71 +151,146 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 
 	// เซ็นโทเค็น JWT
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString([]byte(s.SecretKey))
-}
-
-// isRevoked ตรวจสอบว่า token ถูกยกเลิกแล้วหรือยัง
-func (s *JWTService) isRevoked(tokenID string, now time.Time) bool {
-	if tokenID == "" {
-		return false
+	tokenString, err := token.SignedString([]byte(s.SecretKey))
+	if err != nil {
+		return "", err
 	}
 
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.replaceActiveSession(userID, tokenID, expiresAt); err != nil {
+		return "", err
+	}
 
-	// ลบข้อมูล token ที่หมดอายุแล้วออกจาก revocation list
-	for id, expiresAt := range s.revoked {
-		if now.After(expiresAt) {
-			delete(s.revoked, id)
-			delete(s.tokenExp, id)
+	return tokenString, nil
+}
+
+func activeSessionKey(userID int) string {
+	return "jwt:active:" + redisKeySegment(userID)
+}
+
+func sessionKey(tokenID string) string {
+	return "jwt:session:" + tokenID
+}
+
+func revokedTokenKey(tokenID string) string {
+	return "jwt:revoked:" + tokenID
+}
+
+func redisKeySegment(userID int) string {
+	return strconv.Itoa(userID)
+}
+
+func (s *JWTService) redisContext() (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.Background(), redisOperationTimeout)
+}
+
+func (s *JWTService) replaceActiveSession(userID int, tokenID string, expiresAt time.Time) error {
+	ttl := time.Until(expiresAt)
+	if ttl <= 0 {
+		return errors.New("token already expired")
+	}
+
+	ctx, cancel := s.redisContext()
+	defer cancel()
+
+	oldTokenID, err := s.redisClient.Get(ctx, activeSessionKey(userID)).Result()
+	if err != nil && !errors.Is(err, redis.Nil) {
+		return err
+	}
+
+	pipe := s.redisClient.TxPipeline()
+	pipe.Set(ctx, activeSessionKey(userID), tokenID, ttl)
+	pipe.HSet(ctx, sessionKey(tokenID), map[string]interface{}{
+		"user_id": userID,
+		"status":  "active",
+	})
+	pipe.Expire(ctx, sessionKey(tokenID), ttl)
+
+	if oldTokenID != "" && oldTokenID != tokenID {
+		oldTTL, ttlErr := s.redisClient.TTL(ctx, sessionKey(oldTokenID)).Result()
+		if ttlErr != nil && !errors.Is(ttlErr, redis.Nil) {
+			return ttlErr
 		}
+		if oldTTL > 0 {
+			pipe.Set(ctx, revokedTokenKey(oldTokenID), "1", oldTTL)
+		}
+		pipe.Del(ctx, sessionKey(oldTokenID))
 	}
 
-	// ตรวจสอบว่า token นี้ถูกยกเลิกหรือไม่
-	expiresAt, ok := s.revoked[tokenID]
-	if !ok {
-		return false
-	}
-
-	// ถ้าหมดอายุแล้วก็ลบออก
-	if now.After(expiresAt) {
-		delete(s.revoked, tokenID)
-		delete(s.tokenExp, tokenID)
-		return false
-	}
-
-	return true
+	_, err = pipe.Exec(ctx)
+	return err
 }
 
-// revokeByClaims ยกเลิก token โดยเพิ่มเข้า revocation list
-func (s *JWTService) revokeByClaims(claims *Claims) {
-	if claims == nil || claims.ID == "" || claims.ExpiresAt == nil {
-		return
-	}
-
-	s.mu.Lock()
-	s.revoked[claims.ID] = claims.ExpiresAt.Time
-	// ลบออกจาก active session ถ้า token นี้ตรงกัน
-	if activeID, ok := s.active[claims.UserID]; ok && activeID == claims.ID {
-		delete(s.active, claims.UserID)
-	}
-	s.mu.Unlock()
-}
-
-// isActiveSession ตรวจสอบว่า token นี้เป็น active session ของผู้ใช้หรือไม่
-func (s *JWTService) isActiveSession(userID int, tokenID string) bool {
+func (s *JWTService) isRevoked(tokenID string) (bool, error) {
 	if tokenID == "" {
-		return false
+		return false, nil
 	}
 
-	s.mu.RLock()
-	activeTokenID, ok := s.active[userID]
-	s.mu.RUnlock()
-	if !ok {
-		return false
+	ctx, cancel := s.redisContext()
+	defer cancel()
+
+	count, err := s.redisClient.Exists(ctx, revokedTokenKey(tokenID)).Result()
+	if err != nil {
+		return false, err
 	}
 
-	return activeTokenID == tokenID
+	return count > 0, nil
+}
+
+func (s *JWTService) revokeByClaims(claims *Claims) error {
+	if claims == nil || claims.ID == "" || claims.ExpiresAt == nil {
+		return nil
+	}
+
+	ttl := time.Until(claims.ExpiresAt.Time)
+	if ttl <= 0 {
+		return nil
+	}
+
+	ctx, cancel := s.redisContext()
+	defer cancel()
+
+	activeTokenID, err := s.redisClient.Get(ctx, activeSessionKey(claims.UserID)).Result()
+	if err != nil && !errors.Is(err, redis.Nil) {
+		return err
+	}
+
+	pipe := s.redisClient.TxPipeline()
+	pipe.Set(ctx, revokedTokenKey(claims.ID), "1", ttl)
+	pipe.Del(ctx, sessionKey(claims.ID))
+	if activeTokenID == claims.ID {
+		pipe.Del(ctx, activeSessionKey(claims.UserID))
+	}
+
+	_, err = pipe.Exec(ctx)
+	return err
+}
+
+func (s *JWTService) isActiveSession(userID int, tokenID string) (bool, error) {
+	if tokenID == "" {
+		return false, nil
+	}
+
+	ctx, cancel := s.redisContext()
+	defer cancel()
+
+	activeTokenID, err := s.redisClient.Get(ctx, activeSessionKey(userID)).Result()
+	if errors.Is(err, redis.Nil) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+
+	if activeTokenID != tokenID {
+		return false, nil
+	}
+
+	count, err := s.redisClient.Exists(ctx, sessionKey(tokenID)).Result()
+	if err != nil {
+		return false, err
+	}
+
+	return count > 0, nil
 }
 
 // ValidateToken ตรวจสอบและ parse JWT token
@@ -243,12 +316,20 @@ func (s *JWTService) ValidateToken(tokenString string) (*Claims, error) {
 	}
 
 	// ตรวจสอบว่า token ถูกยกเลิกหรือไม่
-	if s.isRevoked(claims.ID, time.Now()) {
+	revoked, err := s.isRevoked(claims.ID)
+	if err != nil {
+		return nil, err
+	}
+	if revoked {
 		return nil, errors.New("token revoked")
 	}
 
 	// ตรวจสอบว่ายังเป็น active session หรือถูกแทนที่โดย token ใหม่
-	if !s.isActiveSession(claims.UserID, claims.ID) {
+	active, err := s.isActiveSession(claims.UserID, claims.ID)
+	if err != nil {
+		return nil, err
+	}
+	if !active {
 		return nil, errors.New("token superseded")
 	}
 
@@ -264,8 +345,7 @@ func (s *JWTService) RevokeToken(tokenString string) error {
 	}
 
 	// เพิ่มเข้า revocation list
-	s.revokeByClaims(claims)
-	return nil
+	return s.revokeByClaims(claims)
 }
 
 // RefreshToken สร้าง token ใหม่ที่มีอายุยาวขึ้นจาก token เก่า
@@ -277,7 +357,9 @@ func (s *JWTService) RefreshToken(oldToken string) (string, error) {
 	}
 
 	// ยกเลิก token เก่าเพื่อป้องกันการนำ token เก่ามาใช้ซ้ำ
-	s.revokeByClaims(claims)
+	if err := s.revokeByClaims(claims); err != nil {
+		return "", err
+	}
 
 	// สร้าง token ใหม่ด้วยข้อมูลผู้ใช้เดิมจาก claims
 	return s.GenerateToken(

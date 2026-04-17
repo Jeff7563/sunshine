@@ -7,6 +7,7 @@ import (
 	accountentities "sunshine/entities/accounts"
 	insuranceentities "sunshine/entities/insurance"
 	motorcyclesentities "sunshine/entities/motorcycles"
+	premiumsentities "sunshine/entities/premiums"
 	productentities "sunshine/entities/product"
 	sellentities "sunshine/entities/sell"
 	stockentities "sunshine/entities/stock"
@@ -46,6 +47,7 @@ func main() {
 		&motorcyclesentities.MotorcyclesTypes{},
 		&motorcyclesentities.MotorcyclesGrade{},
 		&motorcyclesentities.Motorcycles{},
+		&premiumsentities.Premiums{},
 		&productentities.ProductsType{},
 		&sellentities.Sell{},
 	); err != nil {
@@ -77,7 +79,10 @@ func main() {
 	}
 
 	// ตั้งค่า JWT service สำหรับการจัดการการยืนยันตัวตน session และ token
-	jwtService := services.NewJWTService(cfg.JWTSecret)
+	jwtService, err := services.NewJWTService(cfg.JWTSecret, cfg.RedisURL)
+	if err != nil {
+		log.Fatalf("Failed to initialize JWT service: %v", err)
+	}
 
 	// ตั้งค่า Gin router สำหรับจัดการคำขอ HTTP
 	r := gin.Default()

@@ -19,14 +19,27 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
   const [token, setToken] = useLocalStorage<string | null>('token', null);
   const [storedUser, setStoredUser] = useLocalStorage<User | null>('currentUser', null);
+  const [user, setUser] = useState<User | null>(storedUser);
+  const [loading, setLoading] = useState(true);
 
   // Load user on mount
   useEffect(() => {
     const loadUser = async () => {
+      setLoading(true);
+
+      if (!token) {
+        setUser(null);
+        setStoredUser(null);
+        setLoading(false);
+        return;
+      }
+
+      if (storedUser) {
+        setUser(storedUser);
+      }
+
       if (token) {
         try {
           const currentUser = await authAPI.getCurrentUser();
@@ -54,8 +67,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     if (result.success && result.data) {
       setToken(result.data.token);
-      setUser(result.data.user);
-      setStoredUser(result.data.user);
+      setUser(result.data.account);
+      setStoredUser(result.data.account);
       return { success: true };
     }
 
