@@ -3,7 +3,17 @@ import type { LoginCredentials, User } from '../types';
 
 // Get backend URL from environment variables
 const getBackendURL = (): string => {
-  return (import.meta as any).env.VITE_BACKEND_URL || 'http://10.10.10.68:3008';
+  const envURL = (import.meta as any).env.VITE_BACKEND_URL;
+
+  if (envURL) {
+    return String(envURL).replace(/\/$/, '');
+  }
+
+  if (typeof window !== 'undefined') {
+    return `${window.location.protocol}//${window.location.hostname}:3008`;
+  }
+
+  return 'http://localhost:3008';
 };
 
 // Export auth functions directly from the main API service

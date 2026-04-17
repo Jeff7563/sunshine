@@ -8,6 +8,9 @@ services:
     env_file:
       - ../backend/.env
     environment:
+      DATABASE_URL: postgres://sun:sun@sunshine-postgres:5432/sunshine?sslmode=disable
+      ACCOUNT_DATABASE_URL: sun:sun@tcp(sunshine-mysql:3306)/intranet
+      REDIS_URL: redis://sunshine-redis:6379/0
       PORT: 3008
     volumes:
       - ../backend/.env:/root/.env:ro
