@@ -1,5 +1,5 @@
 package config
-
+// setup.go sets up the configuration for the application by loading environment variables from a .env file or using defaults. It supports both local development and Docker environments, allowing for flexible configuration management. The Config struct holds all necessary configuration values for the application to run properly.
 import (
 	"log"
 	"os"

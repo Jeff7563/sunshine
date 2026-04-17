@@ -55,6 +55,154 @@ sunshine/
 └── .gitlab-ci.yml   # Build and deploy pipeline
 ```
 
+## Main API Endpoints
+
+```text
+POST /auth/login
+POST /auth/refresh
+POST /auth/logout
+GET  /me
+GET  /auth/session
+
+GET  /accounts
+GET  /accounts/:id
+PUT  /accounts/:id/profile
+
+GET  /menus/me
+GET  /menus/check/:code
+POST /menus/seed
+
+GET  /permissions/menus
+POST /permissions/menus
+PUT  /permissions/menus/:id
+DELETE /permissions/menus/:id
+GET  /permissions/accounts
+GET  /permissions/accounts/:accUser
+POST /permissions/accounts/permissions
+
+GET  /motorcycles
+GET  /motorcycles/:id
+POST /motorcycles
+PUT  /motorcycles/:id
+DELETE /motorcycles/:id
+GET  /motorcycles/brands
+POST /motorcycles/brands
+PUT  /motorcycles/brands/:id
+DELETE /motorcycles/brands/:id
+GET  /motorcycles/types
+POST /motorcycles/types
+PUT  /motorcycles/types/:id
+DELETE /motorcycles/types/:id
+GET  /motorcycles/grades
+POST /motorcycles/grades
+PUT  /motorcycles/grades/:id
+DELETE /motorcycles/grades/:id
+GET  /motorcycles/colers
+POST /motorcycles/colers
+PUT  /motorcycles/colers/:id
+DELETE /motorcycles/colers/:id
+GET  /motorcycles/models
+POST /motorcycles/models
+PUT  /motorcycles/models/:id
+DELETE /motorcycles/models/:id
+
+GET  /premiums
+GET  /premiums/:id
+POST /premiums
+PUT  /premiums/:id
+DELETE /premiums/:id
+
+GET  /products/types
+GET  /products/types/:id
+POST /products/types
+PUT  /products/types/:id
+DELETE /products/types/:id
+
+GET  /sales
+GET  /sales/:id
+POST /sales
+PUT  /sales/:id
+DELETE /sales/:id
+
+GET  /stock/branches
+GET  /stock/branches/:id
+POST /stock/branches
+PUT  /stock/branches/:id
+DELETE /stock/branches/:id
+GET  /stock/warehouses
+GET  /stock/warehouses/:id
+POST /stock/warehouses
+PUT  /stock/warehouses/:id
+DELETE /stock/warehouses/:id
+GET  /stock/items
+GET  /stock/items/:id
+POST /stock/items
+PUT  /stock/items/:id
+DELETE /stock/items/:id
+
+GET  /health
+GET  /metrics
+```
+
+## API Structure
+
+โครงสร้าง API ของ backend ถูกจัดตาม module และระดับการเข้าถึงดังนี้
+
+### 1. Public Routes
+
+route กลุ่มนี้ไม่ต้องใช้ JWT
+
+- `POST /auth/login`
+- `POST /auth/refresh`
+
+ใช้สำหรับเริ่ม session และ refresh token
+
+### 2. Protected Routes
+
+route กลุ่มนี้ต้องส่ง `Authorization: Bearer <token>`
+
+- auth/session: `GET /me`, `GET /auth/session`, `POST /auth/logout`
+- account: `GET /accounts`, `GET /accounts/:id`, `PUT /accounts/:id/profile`
+- menu ของ account ปัจจุบัน: `GET /menus/me`, `GET /menus/check/:code`, `POST /menus/seed`
+- motorcycles: CRUD หลักอยู่ใต้ `/motorcycles` และ master data อยู่ใต้ `/motorcycles/brands`, `/types`, `/grades`, `/colers`, `/models`
+- premiums: CRUD อยู่ใต้ `/premiums`
+- products: product type CRUD อยู่ใต้ `/products/types`
+- sales: CRUD อยู่ใต้ `/sales`
+- stock: branch CRUD อยู่ใต้ `/stock/branches`, warehouse CRUD อยู่ใต้ `/stock/warehouses`, stock item CRUD อยู่ใต้ `/stock/items`
+
+### 3. Permission Admin Routes
+
+route กลุ่มนี้นอกจากต้อง login แล้ว ยังต้องผ่าน middleware `RequireMenuPermissionAdmin()` ด้วย
+
+- menu management: `GET /permissions/menus`, `POST /permissions/menus`, `PUT /permissions/menus/:id`, `DELETE /permissions/menus/:id`
+- account permissions: `GET /permissions/accounts`, `GET /permissions/accounts/:accUser`, `POST /permissions/accounts/permissions`
+
+จุดสำคัญ:
+
+- ระบบสิทธิ์ของโปรเจกต์นี้เป็น ACL ตามเมนู ไม่ใช่ RBAC เต็มรูปแบบ
+- สิทธิ์ถูกเก็บใน `mn_menus` และ `mn_user_menus`
+- action หลักที่ใช้คือ `can_view`, `can_create`, `can_update`, `can_delete`, `can_export`, `can_print`, `can_approve`
+
+### 4. System Routes
+
+- `GET /health` ใช้เช็กสถานะ service
+- `GET /metrics` ใช้ให้ Prometheus scrape metrics
+
+### 5. Router Composition
+
+backend รวม route ทั้งหมดไว้ที่ [backend/routes/router.go](backend/routes/router.go) แล้วแยก module ย่อยไปตาม handler แต่ละชุด เช่น:
+
+- [backend/handlers/auth/routes.go](backend/handlers/auth/routes.go)
+- [backend/handlers/account/routes.go](backend/handlers/account/routes.go)
+- [backend/handlers/menu/routes.go](backend/handlers/menu/routes.go)
+- [backend/handlers/motorcycles/routes.go](backend/handlers/motorcycles/routes.go)
+- [backend/handlers/premiums/routes.go](backend/handlers/premiums/routes.go)
+- [backend/handlers/product/routes.go](backend/handlers/product/routes.go)
+- [backend/handlers/sell/routes.go](backend/handlers/sell/routes.go)
+- [backend/handlers/stock/routes.go](backend/handlers/stock/routes.go)
+
+แนวทางนี้ทำให้ API แยกตาม business module ชัด และแต่ละ module คุม route ของตัวเองได้โดยไม่ไปรวม logic ไว้ไฟล์เดียว
+
 ## Authentication
 
 ระบบ auth ปัจจุบันทำงานแบบ JWT Bearer token

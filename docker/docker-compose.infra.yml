@@ -163,6 +163,20 @@ services:
     networks:
       - sunshine
 
+  jenkins:
+    build:
+      context: ./jenkins
+    container_name: sunshine-jenkins
+    ports:
+      - "8082:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+    networks:
+      - sunshine
+
 networks:
   sunshine:
     driver: bridge
@@ -180,3 +194,5 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME:-docker}_redis_data
   kafka_data:
     name: ${COMPOSE_PROJECT_NAME:-docker}_kafka_data
+  jenkins_data:
+    name: ${COMPOSE_PROJECT_NAME:-docker}_jenkins_data

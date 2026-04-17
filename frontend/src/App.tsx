@@ -6,6 +6,7 @@ import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
 import { GiftPartsStockPage } from './features/premiums';
+import { PermissionManagement } from './features/permissions';
 
 function App() {
   return (
@@ -34,7 +35,7 @@ function App() {
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="motorcycles" element={<MotorcycleList />} />
-            <Route path="stock" element={<Navigate to="/premiums" replace />} />
+            <Route path="permissions" element={<PermissionManagement />} />
 
             {/* Placeholder routes for other features */}
             <Route path="sales" element={<div className="p-6"><h1 className="text-2xl font-bold">Sales Management - Coming Soon</h1></div>} />
