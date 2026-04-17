@@ -136,8 +136,6 @@ services:
     ports:
       - "9090:9090"
     volumes:
-      - /tmp/prometheus-config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - /tmp/prometheus-config/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus_data:/prometheus
     restart: unless-stopped
     networks:

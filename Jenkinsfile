@@ -53,26 +53,21 @@ pipeline {
                             echo "Docker cleanup เสร็จสิ้น"
                         '''
                         
-                        // สร้าง temp directory สำหรับ prometheus config
-                        echo "เตรียม prometheus config ใน temp directory"
+                        // Deploy Prometheus ด้วย docker cp (เลี่ยง bind mount เพราะ Jenkins อยู่ใน container)
+                        echo "สร้าง prometheus container แล้ว copy config เข้าไป"
                         sh '''
-                            # ลบ temp directory เก่า
-                            rm -rf /tmp/prometheus-config
+                            # สร้าง container แต่ยังไม่ start
+                            docker compose -f docker-compose.infra.yml create --pull missing --force-recreate prometheus
                             
-                            # สร้าง temp directory ใหม่
-                            mkdir -p /tmp/prometheus-config
+                            # Copy config files เข้าไปใน container
+                            docker cp prometheus/prometheus.yml sunshine-prometheus:/etc/prometheus/prometheus.yml
+                            docker cp prometheus/alerts.yml sunshine-prometheus:/etc/prometheus/alerts.yml
                             
-                            # คัดลอกไฟล์จาก workspace
-                            cp prometheus/prometheus.yml /tmp/prometheus-config/
-                            cp prometheus/alerts.yml /tmp/prometheus-config/
+                            # Start container
+                            docker start sunshine-prometheus
                             
-                            # ตรวจสอบ
-                            echo "Files in /tmp/prometheus-config:"
-                            ls -la /tmp/prometheus-config/
+                            echo "Prometheus started successfully"
                         '''
-                        
-                        // Deploy Infrastructure
-                        sh "docker compose -f docker-compose.infra.yml up -d --pull missing --force-recreate prometheus"
                         
                         echo "เริ่ม deploy branch=${env.BRANCH_NAME} commit=${env.GIT_COMMIT}"
                         
