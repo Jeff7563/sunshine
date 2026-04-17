@@ -54,8 +54,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     if (result.success && result.data) {
       setToken(result.data.token);
-      setUser(result.data.user);
-      setStoredUser(result.data.user);
+      setUser(result.data.account);
+      setStoredUser(result.data.account);
       return { success: true };
     }
 

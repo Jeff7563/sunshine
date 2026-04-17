@@ -35,13 +35,6 @@ export const authAPI = {
 
       const data = await response.json();
 
-      if (data.token) {
-        localStorage.setItem('token', data.token);
-        if (data.account) {
-          localStorage.setItem('currentUser', JSON.stringify(data.account));
-        }
-      }
-
       return {
         success: true,
         data: data,
@@ -69,12 +62,8 @@ export const authAPI = {
         },
       });
 
-      localStorage.removeItem('token');
-      localStorage.removeItem('currentUser');
       return { success: true };
     } catch (error: any) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('currentUser');
       return {
         success: false,
         error: error.message || 'Logout failed',
