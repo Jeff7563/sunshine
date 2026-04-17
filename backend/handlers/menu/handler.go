@@ -181,6 +181,22 @@ func (h *Handler) CheckMyMenuAccess(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"has_access": hasAccess})
 }
 
+func (h *Handler) CheckPermissionAdminAccess(c *gin.Context) {
+	accUser, ok := currentAccUser(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
+	hasAccess, err := h.menuService.CanManagePermissions(accUser)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to verify permission access"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"has_access": hasAccess})
+}
+
 func (h *Handler) GetAllAccounts(c *gin.Context) {
 	accounts, err := h.menuService.ListAccountsWithPermissions()
 	if err != nil {

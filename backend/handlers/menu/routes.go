@@ -4,6 +4,7 @@ import "github.com/gin-gonic/gin"
 
 func RegionsMenuRoutes(protected *gin.RouterGroup, handler *Handler) {
 	protected.GET("/menus/me", handler.GetMyMenus)
+	protected.GET("/menus/check/permission-admin", handler.CheckPermissionAdminAccess)
 	protected.GET("/menus/check/:code", handler.CheckMyMenuAccess)
 	protected.POST("/menus/seed", handler.SeedDefaultData)
 }

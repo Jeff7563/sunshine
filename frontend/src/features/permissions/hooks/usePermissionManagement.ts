@@ -13,6 +13,7 @@ export const usePermissionManagement = () => {
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [canManagePermissions, setCanManagePermissions] = useState(true);
   const [reloadVersion, setReloadVersion] = useState(0);
 
   useEffect(() => {
@@ -21,6 +22,18 @@ export const usePermissionManagement = () => {
       setError(null);
 
       try {
+        const allowed = await permissionsApi.canManagePermissions();
+        setCanManagePermissions(allowed);
+
+        if (!allowed) {
+          setMenus([]);
+          setAccounts([]);
+          setSelectedAccUser('');
+          setPermissions({});
+          setError('คุณไม่มีสิทธิ์จัดการหน้าสิทธิ์การใช้งาน');
+          return;
+        }
+
         const [allMenus, accounts] = await Promise.all([
           permissionsApi.getMenus(),
           permissionsApi.getAccounts(),
@@ -44,7 +57,7 @@ export const usePermissionManagement = () => {
   }, []);
 
   useEffect(() => {
-    if (!selectedAccUser) {
+    if (!canManagePermissions || !selectedAccUser) {
       setPermissions({});
       return;
     }
@@ -75,7 +88,7 @@ export const usePermissionManagement = () => {
     };
 
     loadAccountPermissions();
-  }, [selectedAccUser, reloadVersion]);
+  }, [canManagePermissions, selectedAccUser, reloadVersion]);
 
   const filteredAccounts = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -131,6 +144,11 @@ export const usePermissionManagement = () => {
       return;
     }
 
+    if (!canManagePermissions) {
+      setError('คุณไม่มีสิทธิ์จัดการหน้าสิทธิ์การใช้งาน');
+      return;
+    }
+
     setSaving(true);
     setError(null);
 
@@ -164,6 +182,7 @@ export const usePermissionManagement = () => {
     search,
     error,
     notice,
+    canManagePermissions,
     filteredAccounts,
     menuTree,
     selectedAccount,

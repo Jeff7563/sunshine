@@ -58,6 +58,11 @@ const apiRequest = async <T>(endpoint: string, options: RequestInit = {}): Promi
 };
 
 export const permissionsApi = {
+  canManagePermissions: async (): Promise<boolean> => {
+    const response = await apiRequest<{ has_access: boolean }>('/menus/check/permission-admin');
+    return response.has_access;
+  },
+
   getMenus: async (): Promise<PermissionMenu[]> => {
     return apiRequest<PermissionMenu[]>('/permissions/menus');
   },
