@@ -8,6 +8,10 @@ export interface PermissionMenu {
   parent_id: number | null;
 }
 
+export interface MenuTreeItem extends PermissionMenu {
+  children: PermissionMenu[];
+}
+
 export interface PermissionUser {
   acc_id: number;
   acc_user: string;

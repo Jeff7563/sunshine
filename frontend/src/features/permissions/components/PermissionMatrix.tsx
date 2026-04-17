@@ -1,0 +1,144 @@
+import { Fragment } from 'react';
+import { TbCheck, TbDeviceFloppy, TbLock, TbRefresh } from 'react-icons/tb';
+import { emptyPermissionFlags, permissionColumns } from '../constants';
+import type { MenuTreeItem, PermissionFlags, PermissionUser } from '../types';
+
+interface PermissionMatrixProps {
+  selectedUser: PermissionUser | null;
+  selectedUsername: string;
+  saving: boolean;
+  menuTree: MenuTreeItem[];
+  permissions: Record<number, PermissionFlags>;
+  onReload: () => void;
+  onSave: () => void;
+  onToggleAll: (menuId: number, checked: boolean) => void;
+  onUpdatePermission: (menuId: number, key: keyof PermissionFlags, checked: boolean) => void;
+}
+
+const PermissionMatrix = ({
+  selectedUser,
+  selectedUsername,
+  saving,
+  menuTree,
+  permissions,
+  onReload,
+  onSave,
+  onToggleAll,
+  onUpdatePermission,
+}: PermissionMatrixProps) => {
+  return (
+    <section className="overflow-hidden rounded-[28px] border border-orange-100 bg-white shadow-[0_18px_40px_rgba(15,23,42,0.05)]">
+      <div className="flex flex-col gap-4 border-b border-stone-100 px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-stone-400">ผู้ใช้ที่เลือก</div>
+          <div className="mt-2 text-2xl font-bold text-stone-900">
+            {selectedUser ? `${selectedUser.acc_fname} ${selectedUser.acc_lname}` : 'ยังไม่ได้เลือกผู้ใช้'}
+          </div>
+          {selectedUser && (
+            <div className="mt-1 text-sm text-stone-500">
+              @{selectedUser.acc_user} · {selectedUser.acc_duty || 'ไม่ระบุตำแหน่ง'}
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={onReload}
+            className="inline-flex items-center gap-2 rounded-xl border border-orange-200 px-4 py-2.5 text-sm font-medium text-orange-700 transition hover:border-orange-300 hover:bg-orange-50"
+          >
+            <TbRefresh size={18} />
+            รีเฟรช
+          </button>
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={!selectedUsername || saving}
+            className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-stone-300"
+          >
+            <TbDeviceFloppy size={18} />
+            {saving ? 'กำลังบันทึก...' : 'บันทึกสิทธิ์'}
+          </button>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="min-w-full border-separate border-spacing-0">
+          <thead>
+            <tr className="bg-orange-50 text-left text-xs uppercase tracking-[0.18em] text-stone-500">
+              <th className="sticky left-0 z-10 min-w-[280px] border-b border-orange-100 bg-orange-50 px-6 py-4">เมนู</th>
+              <th className="border-b border-stone-200 px-3 py-4 text-center">ทั้งหมด</th>
+              {permissionColumns.map((column) => (
+                <th key={column.key} className="border-b border-orange-100 px-3 py-4 text-center">{column.short}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {menuTree.map((parent) => (
+              <Fragment key={parent.id}>
+                <tr className="bg-orange-100/80 text-stone-900">
+                  <td className="sticky left-0 z-10 border-b border-orange-200 bg-orange-100/95 px-6 py-4">
+                    <div className="flex items-center gap-3 font-semibold">
+                      <span className="rounded-xl bg-white p-2 text-orange-600 shadow-sm">
+                        <TbLock size={16} />
+                      </span>
+                      <div>
+                        <div>{parent.name}</div>
+                        <div className="text-xs font-normal text-stone-500">{parent.code}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="border-b border-orange-200 px-3 py-4 text-center text-xs text-stone-500">หมวดเมนู</td>
+                  {permissionColumns.map((column) => (
+                    <td key={`parent-${parent.id}-${column.key}`} className="border-b border-orange-200 px-3 py-4 text-center text-xs text-stone-400">-</td>
+                  ))}
+                </tr>
+
+                {parent.children.map((menu) => {
+                  const current = permissions[menu.id] || emptyPermissionFlags();
+                  const allEnabled = permissionColumns.every((column) => current[column.key]);
+
+                  return (
+                    <tr key={menu.id} className="group hover:bg-orange-50/60">
+                      <td className="sticky left-0 z-10 border-b border-stone-100 bg-white px-6 py-4 group-hover:bg-orange-50/60">
+                        <div className="flex items-start gap-3 pl-5">
+                          <span className="mt-0.5 rounded-xl bg-orange-100 p-2 text-orange-600">
+                            <TbCheck size={15} />
+                          </span>
+                          <div>
+                            <div className="font-medium text-stone-900">{menu.name}</div>
+                            <div className="text-xs text-stone-500">{menu.path || menu.code}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="border-b border-stone-100 px-3 py-4 text-center">
+                        <input
+                          type="checkbox"
+                          checked={allEnabled}
+                          onChange={(event) => onToggleAll(menu.id, event.target.checked)}
+                          className="h-4 w-4 rounded border-orange-300 text-orange-500 focus:ring-orange-500"
+                        />
+                      </td>
+                      {permissionColumns.map((column) => (
+                        <td key={`${menu.id}-${column.key}`} className="border-b border-stone-100 px-3 py-4 text-center">
+                          <input
+                            type="checkbox"
+                            checked={current[column.key]}
+                            onChange={(event) => onUpdatePermission(menu.id, column.key, event.target.checked)}
+                            className="h-4 w-4 rounded border-orange-300 text-orange-500 focus:ring-orange-500"
+                          />
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+};
+
+export default PermissionMatrix;
