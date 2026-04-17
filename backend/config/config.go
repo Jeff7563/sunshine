@@ -29,7 +29,7 @@ func Load() *Config {
 		AccountDatabaseURL: getEnv("ACCOUNT_DATABASE_URL", defaultAccountDatabaseURL()),
 		RedisURL:           getEnv("REDIS_URL", defaultRedisURL()),
 		JWTSecret:          getEnv("JWT_SECRET", "your-secret-key-min-32-characters-long!!"),
-		Port:               getEnv("PORT", "3000"),
+		Port:               getEnv("PORT", "3008"),
 	}
 }
 
