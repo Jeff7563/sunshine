@@ -7,6 +7,7 @@ import (
 	accountentities "sunshine/entities/accounts"
 	insuranceentities "sunshine/entities/insurance"
 	motorcyclesentities "sunshine/entities/motorcycles"
+	premiumsentities "sunshine/entities/premiums"
 	productentities "sunshine/entities/product"
 	sellentities "sunshine/entities/sell"
 	stockentities "sunshine/entities/stock"
@@ -46,6 +47,7 @@ func main() {
 		&motorcyclesentities.MotorcyclesTypes{},
 		&motorcyclesentities.MotorcyclesGrade{},
 		&motorcyclesentities.Motorcycles{},
+		&premiumsentities.Premiums{},
 		&productentities.ProductsType{},
 		&sellentities.Sell{},
 	); err != nil {
