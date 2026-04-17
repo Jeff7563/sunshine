@@ -5,7 +5,6 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 import {
   TbLayoutDashboard,
   TbMotorbike,
-  TbPackage,
   TbCurrencyDollar,
   TbStar,
   TbShoppingBag,
@@ -17,9 +16,8 @@ import type { IconType } from 'react-icons';
 const menuItems: { path: string; label: string; icon: IconType; color: string }[] = [
   { path: '/dashboard', label: 'Dashboard', icon: TbLayoutDashboard, color: 'text-blue-400' },
   { path: '/motorcycles', label: 'Motorcycles', icon: TbMotorbike, color: 'text-green-400' },
-  { path: '/stock', label: 'Stock', icon: TbPackage, color: 'text-yellow-400' },
   { path: '/sales', label: 'Sales', icon: TbCurrencyDollar, color: 'text-emerald-400' },
-  { path: '/premiums', label: 'Premiums', icon: TbStar, color: 'text-purple-400' },
+  { path: '/premiums', label: 'สต็อกของแถม+อะไหล่', icon: TbStar, color: 'text-orange-400' },
   { path: '/products', label: 'Products', icon: TbShoppingBag, color: 'text-pink-400' },
 ];
 
@@ -89,9 +87,8 @@ const MainLayout = ({ children }: MainLayoutProps) => {
                     <span className={`flex-shrink-0 ${isActive ? item.color : 'text-gray-400 group-hover:' + item.color}`}>
                       <Icon size={20} />
                     </span>
-                    <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${
-                      collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
-                    }`}>
+                    <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
+                      }`}>
                       {item.label}
                     </span>
                     {/* Active indicator */}
@@ -118,9 +115,8 @@ const MainLayout = ({ children }: MainLayoutProps) => {
               <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0" title={`${user.first_name} ${user.last_name}`}>
                 {user.first_name?.charAt(0) || 'U'}
               </div>
-              <div className={`min-w-0 overflow-hidden transition-all duration-300 ease-in-out ${
-                collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
-              }`}>
+              <div className={`min-w-0 overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
+                }`}>
                 <div className="text-sm font-medium text-white truncate">
                   {user.first_name} {user.last_name}
                 </div>
@@ -134,9 +130,8 @@ const MainLayout = ({ children }: MainLayoutProps) => {
             className="w-full flex items-center rounded-lg px-3 py-2.5 text-gray-400 hover:text-red-400 hover:bg-gray-800 transition-colors duration-200 justify-center"
           >
             <TbLogout size={20} className="flex-shrink-0" />
-            <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${
-              collapsed ? 'w-0 ml-0 opacity-0' : 'w-16 ml-3 opacity-100'
-            }`}>
+            <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-16 ml-3 opacity-100'
+              }`}>
               Logout
             </span>
           </button>
