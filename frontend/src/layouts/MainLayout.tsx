@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import {
   TbLayoutDashboard,
+  TbShieldLock,
   TbMotorbike,
   TbPackage,
   TbCurrencyDollar,
@@ -21,6 +22,7 @@ const menuItems: { path: string; label: string; icon: IconType; color: string }[
   { path: '/sales', label: 'Sales', icon: TbCurrencyDollar, color: 'text-emerald-400' },
   { path: '/premiums', label: 'Premiums', icon: TbStar, color: 'text-purple-400' },
   { path: '/products', label: 'Products', icon: TbShoppingBag, color: 'text-pink-400' },
+  { path: '/permissions', label: 'Permissions', icon: TbShieldLock, color: 'text-amber-400' },
 ];
 
 interface MainLayoutProps {
@@ -28,7 +30,7 @@ interface MainLayoutProps {
 }
 
 const MainLayout = ({ children }: MainLayoutProps) => {
-  const { user, logout } = useAuth();
+  const { user, logout, hasPermission, isAdmin } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useLocalStorage('sidebar-collapsed', false);
@@ -40,6 +42,13 @@ const MainLayout = ({ children }: MainLayoutProps) => {
 
   const sidebarWidth = collapsed ? 'w-[68px]' : 'w-64';
   const mainMargin = collapsed ? 'ml-[68px]' : 'ml-64';
+  const visibleMenuItems = menuItems.filter((item) => {
+    if (item.path === '/permissions') {
+      return isAdmin() || hasPermission('/permissions');
+    }
+
+    return true;
+  });
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -72,7 +81,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         {/* Navigation */}
         <nav className="flex-1 py-4 overflow-y-auto overflow-x-hidden">
           <ul className="space-y-1 px-2">
-            {menuItems.map((item) => {
+            {visibleMenuItems.map((item) => {
               const isActive = location.pathname === item.path;
               const Icon = item.icon;
               return (
