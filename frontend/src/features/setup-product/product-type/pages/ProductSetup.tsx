@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import {
-  FaPlus,
   FaTrash,
   FaPencil,
   FaFileExport,
   FaPrint,
   FaChevronLeft,
   FaChevronRight,
-  FaMagnifyingGlass,
   FaListUl,
 } from 'react-icons/fa6';
 
@@ -33,9 +31,8 @@ const initialData: ParameterItem[] = [
   { id: 5, code: 'CAT-005', name: 'เครื่องใช้ไฟฟ้า', priceRange: '990.00 - 35,000.00', status: 'active' },
 ];
 
-const ProductSetup = ({ categoryLabel }: ProductSetupProps) => {
+const ProductSetup = ({  }: ProductSetupProps) => {
   const [items, setItems] = useState<ParameterItem[]>(initialData);
-  const [searchTerm, setSearchTerm] = useState('');
   const [editingId, setEditingId] = useState<number | null>(null);
 
   // Form state
@@ -45,12 +42,6 @@ const ProductSetup = ({ categoryLabel }: ProductSetupProps) => {
     status: 'active' as 'active' | 'inactive',
     note: '',
   });
-
-  const filteredItems = items.filter(
-    (item) =>
-      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.code.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   const handleSubmit = () => {
     if (!formData.code || !formData.name) return;
@@ -100,41 +91,6 @@ const ProductSetup = ({ categoryLabel }: ProductSetupProps) => {
 
   return (
     <div className="space-y-6">
-      {/* Header Area */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-gray-800">{categoryLabel}</h2>
-          <nav className="flex text-xs text-gray-400 gap-2 mt-1">
-            <span>ตั้งค่าระบบ</span>
-            <span>/</span>
-            <span>หมวดสินค้า</span>
-            <span>/</span>
-            <span className="text-accent-500 font-semibold">ประเภทสินค้า</span>
-          </nav>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="ค้นหาข้อมูล..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-accent-200 focus:border-accent-400 rounded-full text-sm w-64 transition-all outline-none border"
-            />
-            <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-          </div>
-          <button
-            onClick={() => {
-              resetForm();
-              document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2"
-          >
-            <FaPlus className="w-4 h-4" />
-            เพิ่มข้อมูลใหม่
-          </button>
-        </div>
-      </div>
 
       {/* Form Section */}
       <section
@@ -253,14 +209,14 @@ const ProductSetup = ({ categoryLabel }: ProductSetupProps) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
-              {filteredItems.length === 0 ? (
+              {items.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
                     ไม่พบข้อมูล
                   </td>
                 </tr>
               ) : (
-                filteredItems.map((item) => (
+                items.map((item) => (
                   <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.code}</td>
                     <td className="px-6 py-4 text-gray-600 font-medium">{item.name}</td>
@@ -302,7 +258,7 @@ const ProductSetup = ({ categoryLabel }: ProductSetupProps) => {
         {/* Pagination */}
         <div className="p-6 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
           <p>
-            แสดง 1 ถึง {filteredItems.length} จากทั้งหมด {filteredItems.length} รายการ
+            แสดง 1 ถึง {items.length} จากทั้งหมด {items.length} รายการ
           </p>
           <div className="flex gap-2">
             <button className="w-8 h-8 rounded border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50 cursor-not-allowed text-gray-300">
