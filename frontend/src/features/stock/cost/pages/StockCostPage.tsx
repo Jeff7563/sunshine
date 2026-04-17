@@ -9,6 +9,10 @@ import { useStockCost } from '../hooks/useStockCost';
 import { useStockBranch } from '../../branch/hooks/useStockBranch';
 import { useStockReceive } from '../../receive/hooks/useStockReceive';
 import type { StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
+import LookupModal from '../../components/LookupModal';
+import LookupField from '../../components/LookupField';
+import InquiryButton from '../../components/InquiryButton';
+import { formatDate } from '../../utils/formatDate';
 
 const emptyCostForm: StockCostFormData = {
   cost_code: '', receive_code: '', cost_date: new Date().toISOString().split('T')[0] ?? '',
@@ -28,6 +32,7 @@ const StockCostPage = () => {
   const [activeTab, setActiveTab] = useState<'cost' | 'vehicles'>('cost');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [branchModalOpen, setBranchModalOpen] = useState(false);
 
   // === Form State ===
   const [formData, setFormData] = useState<StockCostFormData>({ ...emptyCostForm });
@@ -175,10 +180,25 @@ const StockCostPage = () => {
             className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
           <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
         </div>
-        <button onClick={handleNewCost}
-          className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
-          <FaPlus className="w-4 h-4" />บันทึกต้นทุนใหม่
-        </button>
+        <div className="flex items-center gap-3">
+          <InquiryButton
+            title="สอบถามเอกสารต้นทุนสินค้ารับ"
+            columns={[
+              { key: 'cost_code', label: 'เลขที่เอกสาร' },
+              { key: 'receive_code', label: 'เลขที่ใบรับ' },
+              { key: 'cost_date', label: 'วันที่เอกสาร' },
+              { key: 'creditor_name', label: 'ชื่อเจ้าหนี้' },
+              { key: 'tax_invoice_no', label: 'เลขใบกำกับภาษี' },
+              { key: 'status', label: 'สถานะ' },
+            ]}
+            data={items}
+            onSelect={(row) => handleEdit(row)}
+          />
+          <button onClick={handleNewCost}
+            className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+            <FaPlus className="w-4 h-4" />บันทึกต้นทุนใหม่
+          </button>
+        </div>
       </div>
 
       {/* ========== Form Section ========== */}
@@ -233,12 +253,7 @@ const StockCostPage = () => {
                 </div>
                 {/* สาขา */}
                 <div className="space-y-2">
-                  <label className={labelClass}>สาขา</label>
-                  <select value={formData.branch_id} onChange={(e) => setFormData((p) => ({ ...p, branch_id: Number(e.target.value) }))}
-                    className={`${inputClass} bg-white cursor-pointer`}>
-                    <option value={0}>-- เลือกสาขา --</option>
-                    {branches.filter((b) => b.is_active).map((b) => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
-                  </select>
+                  <LookupField label="สาขา" value={branches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} placeholder="-- เลือกสาขา --" onClick={() => setBranchModalOpen(true)} />
                 </div>
                 {/* รหัสเจ้าหนี้ */}
                 <div className="space-y-2">
@@ -450,7 +465,7 @@ const StockCostPage = () => {
                   <tr key={item.id} className="hover:bg-primary-50/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.cost_code}</td>
                     <td className="px-6 py-4 text-gray-500 text-xs">{item.receive_code}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.cost_date}</td>
+                    <td className="px-6 py-4 text-gray-600">{formatDate(item.cost_date)}</td>
                     <td className="px-6 py-4 text-gray-600">
                       <div>
                         <p className="font-medium">{item.creditor_code}</p>
@@ -481,6 +496,11 @@ const StockCostPage = () => {
           </table>
         </div>
       </section>
+      {/* Lookup Modal */}
+      <LookupModal open={branchModalOpen} title="เลือกสาขา"
+        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
+        data={branches.filter((b) => b.is_active) as any[]} onClose={() => setBranchModalOpen(false)}
+        onSelect={(b) => { setFormData((p) => ({ ...p, branch_id: Number(b.id) })); setBranchModalOpen(false); }} />
     </div>
   );
 };

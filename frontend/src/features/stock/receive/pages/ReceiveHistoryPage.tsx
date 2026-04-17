@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { TbTruckDelivery } from 'react-icons/tb';
 import { useStockReceive } from '../hooks/useStockReceive';
+import { formatDate } from '../../utils/formatDate';
 
 const ReceiveHistoryPage = () => {
   const { items } = useStockReceive();
@@ -41,40 +42,36 @@ const ReceiveHistoryPage = () => {
         </div>
       </div>
 
-      {/* Summary Cards */}
+      {/* Summary Cards (clickable for status filter) */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <button onClick={() => setStatusFilter('all')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'all' ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <p className="text-sm text-gray-500">ใบรับทั้งหมด</p>
           <p className="text-2xl font-bold text-gray-800 mt-1">{items.length}</p>
-        </div>
+        </button>
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
           <p className="text-sm text-gray-500">รถทั้งหมด</p>
           <p className="text-2xl font-bold text-blue-600 mt-1">{items.reduce((s, i) => s + i.vehicles.length, 0)} คัน</p>
         </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <button onClick={() => setStatusFilter('received')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'received' ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <p className="text-sm text-gray-500">รับแล้ว</p>
           <p className="text-2xl font-bold text-green-600 mt-1">{items.filter((i) => i.status === 'received').length}</p>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        </button>
+        <button onClick={() => setStatusFilter('pending')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'pending' ? 'border-primary-400 ring-2 ring-primary-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <p className="text-sm text-gray-500">รอรับ</p>
           <p className="text-2xl font-bold text-primary-600 mt-1">{items.filter((i) => i.status === 'pending').length}</p>
-        </div>
+        </button>
       </div>
 
-      {/* Search + Filter */}
+      {/* Search */}
       <div className="flex items-center gap-4">
         <div className="relative">
           <input type="text" placeholder="ค้นหาเลขที่รับ, เจ้าหนี้, เลขที่ใบส่ง..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
           <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 rounded-full border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none cursor-pointer">
-          <option value="all">ทุกสถานะ</option>
-          <option value="received">รับแล้ว</option>
-          <option value="pending">รอรับ</option>
-          <option value="cancelled">ยกเลิก</option>
-        </select>
       </div>
 
       {/* Table */}
@@ -100,7 +97,7 @@ const ReceiveHistoryPage = () => {
                 filteredItems.map((item) => (
                   <tr key={item.id} className="hover:bg-primary-50/30 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.receive_code}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.receive_date}</td>
+                    <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
                     <td className="px-6 py-4 text-gray-600">{item.branch_name}</td>
                     <td className="px-6 py-4 text-gray-600">
                       <div>

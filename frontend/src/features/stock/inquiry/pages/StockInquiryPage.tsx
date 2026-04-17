@@ -44,41 +44,37 @@ const StockInquiryPage = () => {
         </div>
       </div>
 
-      {/* Summary Cards */}
+      {/* Summary Cards (clickable for status filter) */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <button onClick={() => setStatusFilter('all')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'all' ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <p className="text-sm text-gray-500">ทั้งหมด</p>
           <p className="text-2xl font-bold text-gray-800 mt-1">{items.length}</p>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        </button>
+        <button onClick={() => setStatusFilter('in_stock')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'in_stock' ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <p className="text-sm text-gray-500">ในสต๊อก</p>
           <p className="text-2xl font-bold text-green-600 mt-1">{inStockCount}</p>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        </button>
+        <button onClick={() => setStatusFilter('sold')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'sold' ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <p className="text-sm text-gray-500">ขายแล้ว</p>
           <p className="text-2xl font-bold text-blue-600 mt-1">{soldCount}</p>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        </button>
+        <button onClick={() => setStatusFilter('reserved')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'reserved' ? 'border-purple-400 ring-2 ring-purple-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <p className="text-sm text-gray-500">จอง</p>
           <p className="text-2xl font-bold text-purple-600 mt-1">{reservedCount}</p>
-        </div>
+        </button>
       </div>
 
-      {/* Search + Filter */}
+      {/* Search */}
       <div className="flex items-center gap-4">
         <div className="relative">
           <input type="text" placeholder="ค้นหาชื่อรถ, รหัส, เลขตัวถัง..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
           <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 rounded-full border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none cursor-pointer">
-          <option value="all">ทุกสถานะ</option>
-          <option value="in_stock">ในสต๊อก</option>
-          <option value="sold">ขายแล้ว</option>
-          <option value="reserved">จอง</option>
-          <option value="transferred">โอนย้าย</option>
-        </select>
       </div>
 
       {/* Table */}

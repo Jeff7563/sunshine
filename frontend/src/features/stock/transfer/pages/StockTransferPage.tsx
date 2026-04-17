@@ -10,6 +10,10 @@ import { useStockTransfer, mockAvailableVehicles } from '../hooks/useStockTransf
 import { useStockBranch } from '../../branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../warehouse/hooks/useStockWarehouse';
 import type { StockTransferFormData, TransferVehicleItem, TransferVehicleFormData } from '../types';
+import LookupModal from '../../components/LookupModal';
+import LookupField from '../../components/LookupField';
+import InquiryButton from '../../components/InquiryButton';
+import { formatDate } from '../../utils/formatDate';
 
 const emptyTransferForm: StockTransferFormData = {
   transfer_code: '', transfer_date: new Date().toISOString().split('T')[0] ?? '',
@@ -28,6 +32,10 @@ const StockTransferPage = () => {
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [fromBranchModalOpen, setFromBranchModalOpen] = useState(false);
+  const [fromWarehouseModalOpen, setFromWarehouseModalOpen] = useState(false);
+  const [toBranchModalOpen, setToBranchModalOpen] = useState(false);
+  const [toWarehouseModalOpen, setToWarehouseModalOpen] = useState(false);
 
   // === Form State ===
   const [formData, setFormData] = useState<StockTransferFormData>({ ...emptyTransferForm });
@@ -175,10 +183,25 @@ const StockTransferPage = () => {
             className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
           <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
         </div>
-        <button onClick={handleNewTransfer}
-          className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
-          <FaPlus className="w-4 h-4" />สร้างรายการโอนย้าย
-        </button>
+        <div className="flex items-center gap-3">
+          <InquiryButton
+            title="สอบถามรายการโอนย้ายสินค้า"
+            columns={[
+              { key: 'transfer_code', label: 'เลขที่โอน' },
+              { key: 'transfer_date', label: 'วันที่โอน' },
+              { key: 'from_warehouse_name', label: 'จากคลัง' },
+              { key: 'to_warehouse_name', label: 'ไปยังคลัง' },
+              { key: 'approver', label: 'ผู้อนุมัติ' },
+              { key: 'status', label: 'สถานะ' },
+            ]}
+            data={items}
+            onSelect={(row) => handleEdit(row)}
+          />
+          <button onClick={handleNewTransfer}
+            className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+            <FaPlus className="w-4 h-4" />สร้างรายการโอนย้าย
+          </button>
+        </div>
       </div>
 
       {/* ========== Form Section ========== */}
@@ -224,38 +247,17 @@ const StockTransferPage = () => {
                 </div>
                 {/* From */}
                 <div className="space-y-2">
-                  <label className={labelClass}>จากสาขา <span className="text-red-500">*</span></label>
-                  <select value={formData.from_branch_id} onChange={(e) => setFormData((p) => ({ ...p, from_branch_id: Number(e.target.value), from_warehouse_id: 0 }))}
-                    className={`${inputClass} bg-white cursor-pointer`}>
-                    <option value={0}>-- เลือกสาขาต้นทาง --</option>
-                    {activeBranches.map((b) => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
-                  </select>
+                  <LookupField label="จากสาขา" required value={activeBranches.find((b) => b.id === formData.from_branch_id)?.branch_name ?? ''} placeholder="-- เลือกสาขาต้นทาง --" onClick={() => setFromBranchModalOpen(true)} />
                 </div>
                 <div className="space-y-2">
-                  <label className={labelClass}>จากคลัง <span className="text-red-500">*</span></label>
-                  <select value={formData.from_warehouse_id} onChange={(e) => setFormData((p) => ({ ...p, from_warehouse_id: Number(e.target.value) }))}
-                    className={`${inputClass} bg-white cursor-pointer`}>
-                    <option value={0}>-- เลือกคลังต้นทาง --</option>
-                    {fromWarehouses.map((w) => <option key={w.id} value={w.id}>{w.warehouse_name}</option>)}
-                  </select>
+                  <LookupField label="จากคลัง" required value={fromWarehouses.find((w) => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''} placeholder="-- เลือกคลังต้นทาง --" onClick={() => setFromWarehouseModalOpen(true)} />
                 </div>
-                <div />
                 {/* To */}
                 <div className="space-y-2">
-                  <label className={labelClass}>ไปยังสาขา <span className="text-red-500">*</span></label>
-                  <select value={formData.to_branch_id} onChange={(e) => setFormData((p) => ({ ...p, to_branch_id: Number(e.target.value), to_warehouse_id: 0 }))}
-                    className={`${inputClass} bg-white cursor-pointer`}>
-                    <option value={0}>-- เลือกสาขาปลายทาง --</option>
-                    {activeBranches.map((b) => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
-                  </select>
+                  <LookupField label="ไปยังสาขา" required value={activeBranches.find((b) => b.id === formData.to_branch_id)?.branch_name ?? ''} placeholder="-- เลือกสาขาปลายทาง --" onClick={() => setToBranchModalOpen(true)} />
                 </div>
                 <div className="space-y-2">
-                  <label className={labelClass}>ไปยังคลัง <span className="text-red-500">*</span></label>
-                  <select value={formData.to_warehouse_id} onChange={(e) => setFormData((p) => ({ ...p, to_warehouse_id: Number(e.target.value) }))}
-                    className={`${inputClass} bg-white cursor-pointer`}>
-                    <option value={0}>-- เลือกคลังปลายทาง --</option>
-                    {toWarehouses.map((w) => <option key={w.id} value={w.id}>{w.warehouse_name}</option>)}
-                  </select>
+                  <LookupField label="ไปยังคลัง" required value={toWarehouses.find((w) => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} placeholder="-- เลือกคลังปลายทาง --" onClick={() => setToWarehouseModalOpen(true)} />
                 </div>
                 <div className="space-y-2">
                   <label className={labelClass}>สถานะ</label>
@@ -433,7 +435,7 @@ const StockTransferPage = () => {
                 filteredItems.map((item) => (
                   <tr key={item.id} className="hover:bg-primary-50/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.transfer_code}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.transfer_date}</td>
+                    <td className="px-6 py-4 text-gray-600">{formatDate(item.transfer_date)}</td>
                     <td className="px-6 py-4 text-gray-600">
                       <div>
                         <p className="font-medium">{item.from_warehouse_name}</p>
@@ -464,6 +466,24 @@ const StockTransferPage = () => {
           </table>
         </div>
       </section>
+
+      {/* Lookup Modals */}
+      <LookupModal open={fromBranchModalOpen} title="เลือกสาขาต้นทาง"
+        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
+        data={activeBranches as any[]} onClose={() => setFromBranchModalOpen(false)}
+        onSelect={(b) => { setFormData((p) => ({ ...p, from_branch_id: Number(b.id), from_warehouse_id: 0 })); setFromBranchModalOpen(false); }} />
+      <LookupModal open={fromWarehouseModalOpen} title="เลือกคลังต้นทาง"
+        columns={[{ key: 'warehouse_code', label: 'รหัสคลัง' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }, { key: 'branch_name', label: 'สาขา' }]}
+        data={fromWarehouses as any[]} onClose={() => setFromWarehouseModalOpen(false)}
+        onSelect={(w) => { setFormData((p) => ({ ...p, from_warehouse_id: Number(w.id) })); setFromWarehouseModalOpen(false); }} />
+      <LookupModal open={toBranchModalOpen} title="เลือกสาขาปลายทาง"
+        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
+        data={activeBranches as any[]} onClose={() => setToBranchModalOpen(false)}
+        onSelect={(b) => { setFormData((p) => ({ ...p, to_branch_id: Number(b.id), to_warehouse_id: 0 })); setToBranchModalOpen(false); }} />
+      <LookupModal open={toWarehouseModalOpen} title="เลือกคลังปลายทาง"
+        columns={[{ key: 'warehouse_code', label: 'รหัสคลัง' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }, { key: 'branch_name', label: 'สาขา' }]}
+        data={toWarehouses as any[]} onClose={() => setToWarehouseModalOpen(false)}
+        onSelect={(w) => { setFormData((p) => ({ ...p, to_warehouse_id: Number(w.id) })); setToWarehouseModalOpen(false); }} />
     </div>
   );
 };

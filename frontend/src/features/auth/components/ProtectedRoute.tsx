@@ -8,35 +8,34 @@ interface ProtectedRouteProps {
   requiredPermission?: string;
 }
 
-const ProtectedRoute = ({ children, requiredPermission }: ProtectedRouteProps) => {
-  const { isAuthenticated, hasPermission, loading } = useAuth();
-  const location = useLocation();
+const ProtectedRoute = ({ children, requiredPermission: _requiredPermission }: ProtectedRouteProps) => {
+  // TODO: เปิด authen กลับมาเมื่อ backend พร้อม
+  // const { isAuthenticated, hasPermission, loading } = useAuth();
+  // const location = useLocation();
 
-  if (loading) {
-    return null;
-  }
+  // if (loading) {
+  //   return null;
+  // }
 
-  // Redirect to login if not authenticated
-  if (!isAuthenticated) {
-    return (
-      <Navigate
-        to="/login"
-        state={{ from: location.pathname }}
-        replace
-      />
-    );
-  }
+  // if (!isAuthenticated) {
+  //   return (
+  //     <Navigate
+  //       to="/login"
+  //       state={{ from: location.pathname }}
+  //       replace
+  //     />
+  //   );
+  // }
 
-  // Check permission if required
-  if (requiredPermission && !hasPermission(requiredPermission)) {
-    return (
-      <Navigate
-        to="/dashboard"
-        state={{ from: location.pathname }}
-        replace
-      />
-    );
-  }
+  // if (requiredPermission && !hasPermission(requiredPermission)) {
+  //   return (
+  //     <Navigate
+  //       to="/dashboard"
+  //       state={{ from: location.pathname }}
+  //       replace
+  //     />
+  //   );
+  // }
 
   return <>{children}</>;
 };

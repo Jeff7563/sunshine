@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { FaMagnifyingGlass, FaListUl } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileCheck, TbTruck, TbClockHour4 } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
+import { formatDate } from '../../utils/formatDate';
 
 const TransferHistoryPage = () => {
   const { items } = useStockTransfer();
@@ -50,48 +51,44 @@ const TransferHistoryPage = () => {
         </div>
       </div>
 
-      {/* Summary Cards */}
+      {/* Summary Cards (clickable for status filter) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <button onClick={() => setStatusFilter('all')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'all' ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center"><TbFileCheck className="w-5 h-5 text-blue-600" /></div>
             <div><p className="text-xs text-gray-400">เอกสารโอนทั้งหมด</p><p className="text-xl font-bold text-gray-900">{summary.totalTransfers}</p></div>
           </div>
-        </div>
+        </button>
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center"><TbTruck className="w-5 h-5 text-purple-600" /></div>
             <div><p className="text-xs text-gray-400">รถที่โอนทั้งหมด</p><p className="text-xl font-bold text-gray-900">{summary.totalVehicles} คัน</p></div>
           </div>
         </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <button onClick={() => setStatusFilter('completed')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'completed' ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center"><TbFileCheck className="w-5 h-5 text-green-600" /></div>
             <div><p className="text-xs text-gray-400">โอนแล้ว</p><p className="text-xl font-bold text-green-600">{summary.completed}</p></div>
           </div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        </button>
+        <button onClick={() => setStatusFilter('pending')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'pending' ? 'border-primary-400 ring-2 ring-primary-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center"><TbClockHour4 className="w-5 h-5 text-primary-600" /></div>
             <div><p className="text-xs text-gray-400">รอโอน</p><p className="text-xl font-bold text-primary-600">{summary.pending}</p></div>
           </div>
-        </div>
+        </button>
       </div>
 
-      {/* Search + Filter */}
+      {/* Search */}
       <div className="flex items-center gap-4">
         <div className="relative">
           <input type="text" placeholder="ค้นหาเลขที่โอน, คลัง, เลขตัวถัง..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
           <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 rounded-full text-sm border border-gray-200 bg-white cursor-pointer focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none">
-          <option value="all">สถานะทั้งหมด</option>
-          <option value="completed">โอนแล้ว</option>
-          <option value="pending">รอโอน</option>
-          <option value="cancelled">ยกเลิก</option>
-        </select>
       </div>
 
       {/* Data Table */}
@@ -121,7 +118,7 @@ const TransferHistoryPage = () => {
                 filteredItems.map((item) => (
                   <tr key={item.id} className="hover:bg-primary-50/30 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.transfer_code}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.transfer_date}</td>
+                    <td className="px-6 py-4 text-gray-600">{formatDate(item.transfer_date)}</td>
                     <td className="px-6 py-4 text-gray-600">
                       <div>
                         <p className="font-medium">{item.from_warehouse_name}</p>

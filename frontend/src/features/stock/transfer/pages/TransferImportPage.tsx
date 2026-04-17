@@ -7,6 +7,8 @@ import Swal from 'sweetalert2';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../warehouse/hooks/useStockWarehouse';
+import LookupModal from '../../components/LookupModal';
+import InquiryButton from '../../components/InquiryButton';
 import type { TransferVehicleItem } from '../types';
 
 interface ImportRecord {
@@ -45,6 +47,8 @@ const TransferImportPage = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedTransferId, setSelectedTransferId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [transferLookupOpen, setTransferLookupOpen] = useState(false);
 
   // Pending transfers that haven't been imported yet
   const pendingTransfers = transferItems.filter(
@@ -53,11 +57,13 @@ const TransferImportPage = () => {
 
   const selectedTransfer = pendingTransfers.find((t) => t.id === selectedTransferId) ?? null;
 
-  const filteredRecords = importRecords.filter(
-    (r) =>
-      r.import_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.transfer_code.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredRecords = importRecords
+    .filter((r) => statusFilter === 'all' || r.status === statusFilter)
+    .filter(
+      (r) =>
+        r.import_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        r.transfer_code.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
   const summary = useMemo(() => ({
     total: importRecords.length,
@@ -107,32 +113,35 @@ const TransferImportPage = () => {
         </div>
       </div>
 
-      {/* Summary Cards */}
+      {/* Summary Cards (clickable for status filter) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <button onClick={() => setStatusFilter('all')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'all' ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center"><TbFileCheck className="w-5 h-5 text-blue-600" /></div>
             <div><p className="text-xs text-gray-400">เอกสารรับทั้งหมด</p><p className="text-xl font-bold text-gray-900">{summary.total}</p></div>
           </div>
-        </div>
+        </button>
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center"><TbTruck className="w-5 h-5 text-purple-600" /></div>
             <div><p className="text-xs text-gray-400">รถที่รับทั้งหมด</p><p className="text-xl font-bold text-gray-900">{summary.totalVehicles} คัน</p></div>
           </div>
         </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <button onClick={() => setStatusFilter('imported')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'imported' ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center"><TbFileCheck className="w-5 h-5 text-green-600" /></div>
             <div><p className="text-xs text-gray-400">รับแล้ว</p><p className="text-xl font-bold text-green-600">{summary.imported}</p></div>
           </div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        </button>
+        <button onClick={() => setStatusFilter('pending')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'pending' ? 'border-primary-400 ring-2 ring-primary-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center"><TbClockHour4 className="w-5 h-5 text-primary-600" /></div>
             <div><p className="text-xs text-gray-400">รอโอนเข้า</p><p className="text-xl font-bold text-primary-600">{pendingTransfers.length}</p></div>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Search + Add */}
@@ -142,10 +151,25 @@ const TransferImportPage = () => {
             className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
           <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
         </div>
-        <button onClick={() => { setIsFormOpen(true); setSelectedTransferId(null); }}
-          className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
-          <FaPlus className="w-4 h-4" />รับสินค้าจากใบโอน
-        </button>
+        <div className="flex items-center gap-3">
+          <InquiryButton
+            title="สอบถามรายการรับสินค้าจากโอนย้าย"
+            columns={[
+              { key: 'import_code', label: 'เลขที่รับ' },
+              { key: 'transfer_code', label: 'เลขที่โอน' },
+              { key: 'import_date', label: 'วันที่รับ' },
+              { key: 'from_branch_name', label: 'จากสาขา' },
+              { key: 'to_branch_name', label: 'ไปสาขา' },
+              { key: 'status', label: 'สถานะ' },
+            ]}
+            data={importRecords}
+            onSelect={() => {}}
+          />
+          <button onClick={() => { setIsFormOpen(true); setSelectedTransferId(null); }}
+            className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+            <FaPlus className="w-4 h-4" />รับสินค้าจากใบโอน
+          </button>
+        </div>
       </div>
 
       {/* ===== Import Form ===== */}
@@ -157,16 +181,20 @@ const TransferImportPage = () => {
             </h3>
           </div>
           <div className="p-8 space-y-6">
-            {/* Transfer Selection */}
+            {/* Transfer Selection via Lookup */}
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600">เลขที่โอนย้าย <span className="text-red-500">*</span></label>
-              <select value={selectedTransferId ?? ''} onChange={(e) => setSelectedTransferId(e.target.value ? Number(e.target.value) : null)}
-                className="w-full max-w-md px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all bg-white cursor-pointer">
-                <option value="">-- เลือกเลขที่โอนย้าย --</option>
-                {pendingTransfers.map((t) => (
-                  <option key={t.id} value={t.id}>{t.transfer_code} — จาก {t.from_branch_name} → {t.to_branch_name} ({t.vehicles.length} คัน)</option>
-                ))}
-              </select>
+              <div className="flex items-center gap-2 max-w-md">
+                <input type="text" readOnly
+                  value={selectedTransfer ? `${selectedTransfer.transfer_code} — จาก ${selectedTransfer.from_branch_name} → ${selectedTransfer.to_branch_name}` : ''}
+                  placeholder="-- เลือกเลขที่โอนย้าย --"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all bg-white cursor-pointer"
+                  onClick={() => setTransferLookupOpen(true)} />
+                <button onClick={() => setTransferLookupOpen(true)}
+                  className="bg-primary-500 text-white p-2.5 rounded-xl hover:bg-primary-600 transition-all flex-shrink-0">
+                  <FaMagnifyingGlass className="w-4 h-4" />
+                </button>
+              </div>
               {pendingTransfers.length === 0 && (
                 <p className="text-xs text-gray-400">ไม่มีรายการโอนย้ายที่รอรับเข้า</p>
               )}
@@ -284,6 +312,21 @@ const TransferImportPage = () => {
           </table>
         </div>
       </section>
+
+      {/* Transfer Lookup Modal */}
+      <LookupModal
+        open={transferLookupOpen}
+        title="เลือกเลขที่โอนย้าย"
+        columns={[
+          { key: 'transfer_code', label: 'เลขที่โอน' },
+          { key: 'from_branch_name', label: 'จากสาขา' },
+          { key: 'to_branch_name', label: 'ไปยังสาขา' },
+          { key: 'vehicle_count', label: 'จำนวนคัน' },
+        ]}
+        data={pendingTransfers.map((t) => ({ ...t, vehicle_count: `${t.vehicles.length} คัน` }))}
+        onClose={() => setTransferLookupOpen(false)}
+        onSelect={(row) => { setSelectedTransferId(Number(row.id)); setTransferLookupOpen(false); }}
+      />
     </div>
   );
 };

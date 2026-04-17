@@ -7,6 +7,8 @@ import { TbTools, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockRepair } from '../hooks/useStockRepair';
 import type { StockRepairFormData, RepairLineFormData } from '../types';
+import InquiryButton from '../../components/InquiryButton';
+import { formatDate } from '../../utils/formatDate';
 
 const emptyForm: StockRepairFormData = {
   repair_code: '', chassis_no: '', engine_no: '', brand: '', model: '', color: '',
@@ -147,10 +149,25 @@ const StockRepairPage = () => {
             className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
           <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
         </div>
-        <button onClick={handleNewRepair}
-          className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
-          <FaPlus className="w-4 h-4" />เพิ่มรายการซ่อม
-        </button>
+        <div className="flex items-center gap-3">
+          <InquiryButton
+            title="สอบถามรายการซ่อม/แต่ง"
+            columns={[
+              { key: 'repair_code', label: 'รหัสซ่อม' },
+              { key: 'chassis_no', label: 'เลขตัวถัง' },
+              { key: 'brand', label: 'ยี่ห้อ' },
+              { key: 'model', label: 'รุ่น' },
+              { key: 'mechanic_code', label: 'รหัสช่าง' },
+              { key: 'status', label: 'สถานะ' },
+            ]}
+            data={items}
+            onSelect={(row) => handleEdit(row)}
+          />
+          <button onClick={handleNewRepair}
+            className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+            <FaPlus className="w-4 h-4" />เพิ่มรายการซ่อม
+          </button>
+        </div>
       </div>
 
       {/* ========== Form Section ========== */}
@@ -277,10 +294,12 @@ const StockRepairPage = () => {
                       className={inputClass} placeholder="0.00" />
                   </div>
                 </div>
-                <button onClick={handleAddLine}
-                  className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-600 transition-all flex items-center gap-2">
-                  <FaPlus className="w-3 h-3" />{editingLineIdx !== null ? 'อัพเดทรายการ' : 'เพิ่มรายการ'}
-                </button>
+                <div className="flex justify-end">
+                  <button onClick={handleAddLine}
+                    className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-600 transition-all flex items-center gap-2">
+                    <FaPlus className="w-3 h-3" />{editingLineIdx !== null ? 'อัพเดทรายการ' : 'เพิ่มรายการ'}
+                  </button>
+                </div>
               </div>
 
               {/* Line items table */}
@@ -399,7 +418,7 @@ const StockRepairPage = () => {
                       <span className="bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full text-xs font-bold">{item.repair_items.length} รายการ</span>
                     </td>
                     <td className="px-6 py-4 text-right font-medium text-gray-900">{fmt(item.total_cost)}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.repair_date}</td>
+                    <td className="px-6 py-4 text-gray-600">{formatDate(item.repair_date)}</td>
                     <td className="px-6 py-4 text-center">{statusBadge(item.status)}</td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">

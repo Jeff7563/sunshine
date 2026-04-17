@@ -16,6 +16,7 @@ import { useStockBranch } from '../../branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../warehouse/hooks/useStockWarehouse';
 import LookupModal from '../../components/LookupModal';
 import LookupField from '../../components/LookupField';
+import InquiryButton from '../../components/InquiryButton';
 import { formatDate } from '../../utils/formatDate';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 
@@ -197,10 +198,24 @@ const StockReceivePage = () => {
             className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
           <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
         </div>
-        <button onClick={handleNewReceive}
-          className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
-          <FaPlus className="w-4 h-4" />รับรถเข้าใหม่
-        </button>
+        <div className="flex items-center gap-3">
+          <InquiryButton
+            title="สอบถามใบรับรถเข้าสต๊อก"
+            columns={[
+              { key: 'receive_code', label: 'เลขที่รับ' },
+              { key: 'receive_date', label: 'วันที่รับ' },
+              { key: 'creditor_name', label: 'ชื่อเจ้าหนี้' },
+              { key: 'delivery_no', label: 'เลขใบส่ง' },
+              { key: 'status', label: 'สถานะ' },
+            ]}
+            data={items}
+            onSelect={(row) => handleEdit(row)}
+          />
+          <button onClick={handleNewReceive}
+            className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+            <FaPlus className="w-4 h-4" />รับรถเข้าใหม่
+          </button>
+        </div>
       </div>
 
       {/* ========== Form Section ========== */}
@@ -364,7 +379,7 @@ const StockReceivePage = () => {
                     <input type="text" value={vehicleForm.note} onChange={(e) => setVehicleForm((p) => ({ ...p, note: e.target.value }))}
                       className={inputClass} placeholder="หมายเหตุ" />
                   </div>
-                  <div className="flex items-end gap-2 lg:col-span-2">
+                  <div className="flex items-end justify-end gap-2 lg:col-span-2">
                     <button onClick={handleAddVehicle}
                       className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:opacity-90 transition-all flex items-center gap-2">
                       <FaPlus className="w-3 h-3" />{editingVehicleId ? 'อัพเดท' : 'เพิ่มรายการ'}

@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { FaMagnifyingGlass, FaListUl } from 'react-icons/fa6';
 import { TbTools, TbFileCheck, TbCurrencyBaht, TbClockHour4 } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
+import { formatDate } from '../../utils/formatDate';
 
 const RepairHistoryPage = () => {
   const { items } = useStockRepair();
@@ -49,48 +50,44 @@ const RepairHistoryPage = () => {
         </div>
       </div>
 
-      {/* Summary Cards */}
+      {/* Summary Cards (clickable for status filter) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <button onClick={() => setStatusFilter('all')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'all' ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center"><TbFileCheck className="w-5 h-5 text-blue-600" /></div>
             <div><p className="text-xs text-gray-400">เอกสารซ่อมทั้งหมด</p><p className="text-xl font-bold text-gray-900">{summary.total}</p></div>
           </div>
-        </div>
+        </button>
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center"><TbCurrencyBaht className="w-5 h-5 text-purple-600" /></div>
             <div><p className="text-xs text-gray-400">ค่าซ่อมรวม</p><p className="text-xl font-bold text-gray-900">{fmt(summary.totalCost)}</p></div>
           </div>
         </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <button onClick={() => setStatusFilter('completed')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'completed' ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center"><TbFileCheck className="w-5 h-5 text-green-600" /></div>
             <div><p className="text-xs text-gray-400">เสร็จแล้ว</p><p className="text-xl font-bold text-green-600">{summary.completed}</p></div>
           </div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        </button>
+        <button onClick={() => setStatusFilter('pending')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'pending' ? 'border-primary-400 ring-2 ring-primary-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center"><TbClockHour4 className="w-5 h-5 text-primary-600" /></div>
             <div><p className="text-xs text-gray-400">รอดำเนินการ</p><p className="text-xl font-bold text-primary-600">{summary.pending}</p></div>
           </div>
-        </div>
+        </button>
       </div>
 
-      {/* Search + Filter */}
+      {/* Search */}
       <div className="flex items-center gap-4">
         <div className="relative">
           <input type="text" placeholder="ค้นหารหัสซ่อม, เลขตัวถัง, ยี่ห้อ..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
           <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 rounded-full text-sm border border-gray-200 bg-white cursor-pointer focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none">
-          <option value="all">สถานะทั้งหมด</option>
-          <option value="completed">เสร็จแล้ว</option>
-          <option value="in_progress">กำลังดำเนินการ</option>
-          <option value="pending">รอดำเนินการ</option>
-        </select>
       </div>
 
       {/* Data Table */}
@@ -128,7 +125,7 @@ const RepairHistoryPage = () => {
                       <span className="bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full text-xs font-bold">{item.repair_items.length} รายการ</span>
                     </td>
                     <td className="px-6 py-4 text-right font-medium text-gray-900">{fmt(item.total_cost)}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.repair_date}</td>
+                    <td className="px-6 py-4 text-gray-600">{formatDate(item.repair_date)}</td>
                     <td className="px-6 py-4 text-center">{statusBadge(item.status)}</td>
                   </tr>
                 ))

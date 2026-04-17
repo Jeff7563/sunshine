@@ -3,6 +3,9 @@ import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../branch/hooks/useStockBranch';
+import LookupModal from '../../components/LookupModal';
+import LookupField from '../../components/LookupField';
+import { formatDate } from '../../utils/formatDate';
 
 const TransferReportCheckPage = () => {
   const { items } = useStockTransfer();
@@ -13,6 +16,8 @@ const TransferReportCheckPage = () => {
     date_from: '', date_to: '',
     data_type: 'vehicle' as 'vehicle' | 'equipment',
   });
+  const [fromBranchModalOpen, setFromBranchModalOpen] = useState(false);
+  const [toBranchModalOpen, setToBranchModalOpen] = useState(false);
 
   const activeBranches = branches.filter((b) => b.is_active);
 
@@ -49,20 +54,10 @@ const TransferReportCheckPage = () => {
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-600">โอนจากสาขา</label>
-            <select value={filters.from_branch_id} onChange={(e) => setFilters((p) => ({ ...p, from_branch_id: Number(e.target.value) }))}
-              className={`${inputClass} bg-white cursor-pointer`}>
-              <option value={0}>-- ทั้งหมด --</option>
-              {activeBranches.map((b) => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
-            </select>
+            <LookupField label="โอนจากสาขา" value={activeBranches.find((b) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ทั้งหมด --" onClick={() => setFromBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-600">โอนไปสาขา</label>
-            <select value={filters.to_branch_id} onChange={(e) => setFilters((p) => ({ ...p, to_branch_id: Number(e.target.value) }))}
-              className={`${inputClass} bg-white cursor-pointer`}>
-              <option value={0}>-- ทั้งหมด --</option>
-              {activeBranches.map((b) => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
-            </select>
+            <LookupField label="โอนไปสาขา" value={activeBranches.find((b) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทั้งหมด --" onClick={() => setToBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
             <label className="text-sm font-semibold text-gray-600">ประเภทข้อมูล</label>
@@ -82,7 +77,7 @@ const TransferReportCheckPage = () => {
             <input type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
               className={inputClass} />
           </div>
-          <div className="flex items-end">
+          <div className="flex items-end justify-end">
             <button onClick={() => window.print()}
               className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
               <FaPrint className="w-3 h-3" />ดูรายงาน / พิมพ์
@@ -121,7 +116,7 @@ const TransferReportCheckPage = () => {
                   item.vehicles.map((v, idx) => (
                     <tr key={`${item.id}-${v.id}`} className="hover:bg-primary-50/30 transition-all">
                       <td className="px-4 py-3 font-medium text-gray-900">{idx === 0 ? item.transfer_code : ''}</td>
-                      <td className="px-4 py-3 text-gray-600">{idx === 0 ? item.transfer_date : ''}</td>
+                      <td className="px-4 py-3 text-gray-600">{idx === 0 ? formatDate(item.transfer_date) : ''}</td>
                       <td className="px-4 py-3 text-gray-600">{idx === 0 ? item.from_branch_name : ''}</td>
                       <td className="px-4 py-3 text-gray-600">{idx === 0 ? item.to_branch_name : ''}</td>
                       <td className="px-4 py-3 text-gray-600">{v.brand}</td>
@@ -152,6 +147,15 @@ const TransferReportCheckPage = () => {
           </table>
         </div>
       </section>
+      {/* Lookup Modals */}
+      <LookupModal open={fromBranchModalOpen} title="เลือกสาขาต้นทาง"
+        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
+        data={activeBranches as any[]} onClose={() => setFromBranchModalOpen(false)}
+        onSelect={(b) => { setFilters((p) => ({ ...p, from_branch_id: Number(b.id) })); setFromBranchModalOpen(false); }} />
+      <LookupModal open={toBranchModalOpen} title="เลือกสาขาปลายทาง"
+        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
+        data={activeBranches as any[]} onClose={() => setToBranchModalOpen(false)}
+        onSelect={(b) => { setFilters((p) => ({ ...p, to_branch_id: Number(b.id) })); setToBranchModalOpen(false); }} />
     </div>
   );
 };

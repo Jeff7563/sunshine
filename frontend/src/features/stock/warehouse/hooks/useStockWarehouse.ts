@@ -15,6 +15,12 @@ interface WarehouseApiResponse {
   is_active: boolean;
 }
 
+const mockWarehouses: WarehouseItem[] = [
+  { id: 1, warehouse_id: 1, warehouse_code: 'SNC01', warehouse_name: 'คลังกลางสำนักงานใหญ่', branch_id: 1, branch_name: 'สาขา 1 (สำนักงานใหญ่)', location: 'อาคาร A ชั้น 1', is_active: true },
+  { id: 2, warehouse_id: 2, warehouse_code: 'SNC02', warehouse_name: 'คลังสาขา 2', branch_id: 2, branch_name: 'สาขา 2', location: 'อาคาร B ชั้น 1', is_active: true },
+  { id: 3, warehouse_id: 3, warehouse_code: 'SNC03', warehouse_name: 'คลังสาขา 3', branch_id: 3, branch_name: 'สาขา 3', location: 'อาคาร C ชั้น 1', is_active: true },
+];
+
 export const useStockWarehouse = () => {
   const [items, setItems] = useState<WarehouseItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -39,7 +45,8 @@ export const useStockWarehouse = () => {
       );
       setItems(mapped);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลคลังได้');
+      console.warn('Warehouse API unavailable, using mock data:', err);
+      setItems(mockWarehouses);
     } finally {
       setLoading(false);
     }

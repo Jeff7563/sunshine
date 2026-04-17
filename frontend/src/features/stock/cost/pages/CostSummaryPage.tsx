@@ -4,6 +4,9 @@ import { TbReportMoney } from 'react-icons/tb';
 import { useStockCost } from '../hooks/useStockCost';
 import { useStockBranch } from '../../branch/hooks/useStockBranch';
 import type { PurchaseTaxReportFilter } from '../types';
+import LookupModal from '../../components/LookupModal';
+import LookupField from '../../components/LookupField';
+import { formatDate } from '../../utils/formatDate';
 
 const defaultFilter: PurchaseTaxReportFilter = {
   branch_id: 0, creditor_code: '',
@@ -17,6 +20,7 @@ const CostSummaryPage = () => {
   const { items: branches } = useStockBranch();
   const [filter, setFilter] = useState<PurchaseTaxReportFilter>({ ...defaultFilter });
   const [showReport, setShowReport] = useState(false);
+  const [branchModalOpen, setBranchModalOpen] = useState(false);
 
   // Filter items
   const filteredItems = useMemo(() => {
@@ -78,12 +82,7 @@ const CostSummaryPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* สาขา */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">สาขา</label>
-              <select value={filter.branch_id} onChange={(e) => setFilter((p) => ({ ...p, branch_id: Number(e.target.value) }))}
-                className={`${inputClass} bg-white cursor-pointer`}>
-                <option value={0}>ทุกสาขา</option>
-                {branches.filter((b) => b.is_active).map((b) => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
-              </select>
+              <LookupField label="สาขา" value={branches.find((b) => b.id === filter.branch_id)?.branch_name ?? ''} placeholder="ทุกสาขา" onClick={() => setBranchModalOpen(true)} />
             </div>
             {/* บริษัทเจ้าหนี้ */}
             <div className="space-y-2">
@@ -215,7 +214,7 @@ const CostSummaryPage = () => {
                   filteredItems.map((item, idx) => (
                     <tr key={item.id} className="hover:bg-primary-50/30 transition-all">
                       <td className="px-6 py-4 text-gray-400 text-xs">{idx + 1}</td>
-                      <td className="px-6 py-4 text-gray-600">{item.tax_invoice_date || '-'}</td>
+                      <td className="px-6 py-4 text-gray-600">{formatDate(item.tax_invoice_date) || '-'}</td>
                       <td className="px-6 py-4 text-gray-900 font-medium">{item.tax_invoice_no || '-'}</td>
                       <td className="px-6 py-4 text-gray-600">
                         <div>
@@ -254,6 +253,11 @@ const CostSummaryPage = () => {
           </div>
         </section>
       )}
+      {/* Lookup Modal */}
+      <LookupModal open={branchModalOpen} title="เลือกสาขา"
+        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
+        data={branches.filter((b) => b.is_active) as any[]} onClose={() => setBranchModalOpen(false)}
+        onSelect={(b) => { setFilter((p) => ({ ...p, branch_id: Number(b.id) })); setBranchModalOpen(false); }} />
     </div>
   );
 };
