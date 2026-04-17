@@ -37,6 +37,19 @@ pipeline {
                         // สร้างเครือข่าย
                         sh "docker network create sunshine 2>/dev/null || true"
                         
+                        // ทำความสะอาด prometheus directories ที่อาจจะถูกสร้างผิดพลาด
+                        echo "ตรวจสอบและลบ prometheus directories ที่มีปัญหา"
+                        sh '''
+                            if [ -d prometheus/prometheus.yml ]; then
+                                echo "พบ prometheus.yml เป็น directory - ลบออก"
+                                rm -rf prometheus/prometheus.yml
+                            fi
+                            if [ -d prometheus/alerts.yml ]; then
+                                echo "พบ alerts.yml เป็น directory - ลบออก"
+                                rm -rf prometheus/alerts.yml
+                            fi
+                        '''
+                        
                         // Deploy Infrastructure
                         sh "docker compose -f docker-compose.infra.yml up -d --pull missing"
                         
