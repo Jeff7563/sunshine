@@ -23,11 +23,35 @@ func Load() *Config {
 	}
 
 	return &Config{
-		DatabaseURL:        getEnv("DATABASE_URL", "postgres://sun:sun@localhost:5432/sunshine?sslmode=disable"),
-		AccountDatabaseURL: getEnv("ACCOUNT_DATABASE_URL", ""),
+		DatabaseURL:        getEnv("DATABASE_URL", defaultDatabaseURL()),
+		AccountDatabaseURL: getEnv("ACCOUNT_DATABASE_URL", defaultAccountDatabaseURL()),
 		JWTSecret:          getEnv("JWT_SECRET", "your-secret-key-min-32-characters-long!!"),
 		Port:               getEnv("PORT", "3000"),
 	}
+}
+
+func defaultDatabaseURL() string {
+	if isRunningInDocker() {
+		return "postgres://sun:sun@sunshine-postgres:5432/sunshine?sslmode=disable"
+	}
+
+	return "postgres://sun:sun@localhost:5432/sunshine?sslmode=disable"
+}
+
+func defaultAccountDatabaseURL() string {
+	if isRunningInDocker() {
+		return "sun:sun@tcp(sunshine-mysql:3306)/intranet"
+	}
+
+	return ""
+}
+
+func isRunningInDocker() bool {
+	if _, err := os.Stat("/.dockerenv"); err == nil {
+		return true
+	}
+
+	return false
 }
 
 // getEnv ดึงค่าจาก environment variable หรือใช้ค่า default ถ้าไม่มี
