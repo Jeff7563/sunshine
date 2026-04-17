@@ -6,18 +6,18 @@ import { usePermissionManagement } from '../hooks/usePermissionManagement';
 const PermissionManagement = () => {
   const {
     menus,
-    users,
-    selectedUsername,
+    accounts,
+    selectedAccUser,
     permissions,
     loading,
     saving,
     search,
     error,
     notice,
-    filteredUsers,
+    filteredAccounts,
     menuTree,
-    selectedUser,
-    setSelectedUsername,
+    selectedAccount,
+    setSelectedAccUser,
     setSearch,
     updatePermission,
     toggleAllForMenu,
@@ -101,7 +101,7 @@ const PermissionManagement = () => {
                   style={{ clipPath: 'polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%)' }}
                 >
                   <div className="text-xs uppercase tracking-[0.24em] text-orange-600">Users</div>
-                  <div className="mt-2 text-4xl font-black leading-none text-stone-950">{users.length}</div>
+                  <div className="mt-2 text-4xl font-black leading-none text-stone-950">{accounts.length}</div>
                   <div className="mt-2 text-sm text-stone-600">ผู้ใช้ที่พร้อมบริหาร role และสิทธิ์</div>
                 </div>
 
@@ -120,10 +120,10 @@ const PermissionManagement = () => {
                 >
                   <div className="text-xs uppercase tracking-[0.24em] text-stone-400">Selected profile</div>
                   <div className="mt-2 text-lg font-bold text-stone-900">
-                    {selectedUser ? `${selectedUser.acc_fname} ${selectedUser.acc_lname}` : 'ยังไม่ได้เลือก'}
+                    {selectedAccount ? `${selectedAccount.acc_fname} ${selectedAccount.acc_lname}` : 'ยังไม่ได้เลือก'}
                   </div>
                   <div className="mt-1 text-sm text-stone-500">
-                    {selectedUser ? `@${selectedUser.acc_user}` : 'เลือกผู้ใช้เพื่อเริ่มแก้สิทธิ์'}
+                    {selectedAccount ? `@${selectedAccount.acc_user}` : 'เลือกผู้ใช้เพื่อเริ่มแก้สิทธิ์'}
                   </div>
                 </div>
               </div>
@@ -152,16 +152,16 @@ const PermissionManagement = () => {
 
       <div className="grid gap-6 xl:grid-cols-[340px_minmax(0,1fr)]">
         <PermissionUsersPanel
-          users={filteredUsers}
-          selectedUsername={selectedUsername}
+          accounts={filteredAccounts}
+          selectedAccUser={selectedAccUser}
           search={search}
           onSearchChange={setSearch}
-          onSelectUser={setSelectedUsername}
+          onSelectAccount={setSelectedAccUser}
         />
 
         <PermissionMatrix
-          selectedUser={selectedUser}
-          selectedUsername={selectedUsername}
+          selectedAccount={selectedAccount}
+          selectedAccUser={selectedAccUser}
           saving={saving}
           menuTree={menuTree}
           permissions={permissions}

@@ -1,20 +1,20 @@
 import { TbSearch, TbUser } from 'react-icons/tb';
-import type { PermissionUser } from '../types';
+import type { PermissionAccount } from '../types';
 
 interface PermissionUsersPanelProps {
-  users: PermissionUser[];
-  selectedUsername: string;
+  accounts: PermissionAccount[];
+  selectedAccUser: string;
   search: string;
   onSearchChange: (value: string) => void;
-  onSelectUser: (username: string) => void;
+  onSelectAccount: (accUser: string) => void;
 }
 
 const PermissionUsersPanel = ({
-  users,
-  selectedUsername,
+  accounts,
+  selectedAccUser,
   search,
   onSearchChange,
-  onSelectUser,
+  onSelectAccount,
 }: PermissionUsersPanelProps) => {
   return (
     <section
@@ -38,7 +38,7 @@ const PermissionUsersPanel = ({
           <input
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="ค้นหาชื่อหรือ username"
+            placeholder="ค้นหาชื่อหรือ acc_user"
             className="w-full bg-transparent text-sm text-stone-700 outline-none placeholder:text-stone-400"
           />
         </div>
@@ -46,13 +46,13 @@ const PermissionUsersPanel = ({
 
       <div className="max-h-[70vh] overflow-y-auto p-3">
         <div className="space-y-2">
-          {users.map((user) => {
-            const active = user.acc_user === selectedUsername;
+          {accounts.map((account) => {
+            const active = account.acc_user === selectedAccUser;
             return (
               <button
-                key={user.acc_user}
+                key={account.acc_user}
                 type="button"
-                onClick={() => onSelectUser(user.acc_user)}
+                onClick={() => onSelectAccount(account.acc_user)}
                 className={`w-full border px-4 py-4 text-left transition-all ${
                   active
                     ? 'border-orange-300 bg-[linear-gradient(135deg,#fff7ed_0%,#ffffff_100%)] shadow-[0_18px_36px_rgba(251,146,60,0.14)]'
@@ -66,16 +66,16 @@ const PermissionUsersPanel = ({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-bold text-stone-900">
-                      {user.acc_fname} {user.acc_lname}
+                      {account.acc_fname} {account.acc_lname}
                     </div>
-                    <div className="truncate text-xs text-stone-500">@{user.acc_user}</div>
+                    <div className="truncate text-xs text-stone-500">@{account.acc_user}</div>
                     <div className="mt-3 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.18em]">
                       <span className="rounded-full bg-orange-50 px-2.5 py-1 text-orange-700">
-                        {user.acc_duty || 'ไม่ระบุตำแหน่ง'}
+                        {account.acc_duty || 'ไม่ระบุตำแหน่ง'}
                       </span>
-                      {user.on_off && (
-                        <span className={`rounded-full px-2.5 py-1 ${user.on_off === 'on' ? 'bg-orange-100 text-orange-700' : 'bg-stone-200 text-stone-600'}`}>
-                          {user.on_off === 'on' ? 'ใช้งานอยู่' : 'ปิดใช้งาน'}
+                      {account.on_off && (
+                        <span className={`rounded-full px-2.5 py-1 ${account.on_off === 'on' ? 'bg-orange-100 text-orange-700' : 'bg-stone-200 text-stone-600'}`}>
+                          {account.on_off === 'on' ? 'ใช้งานอยู่' : 'ปิดใช้งาน'}
                         </span>
                       )}
                     </div>
@@ -85,7 +85,7 @@ const PermissionUsersPanel = ({
             );
           })}
 
-          {users.length === 0 && (
+          {accounts.length === 0 && (
             <div className="rounded-2xl border border-dashed border-stone-300 px-4 py-8 text-center text-sm text-stone-500">
               ไม่พบผู้ใช้ที่ค้นหา
             </div>

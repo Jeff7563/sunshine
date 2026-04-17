@@ -1,7 +1,7 @@
 import { clearStoredAuth, getStoredToken } from '../../../utils';
 import type {
   PermissionMenu,
-  PermissionUser,
+  PermissionAccount,
   UserPermission,
   UserPermissionPayload,
 } from '../types';
@@ -62,13 +62,13 @@ export const permissionsApi = {
     return apiRequest<PermissionMenu[]>('/permissions/menus');
   },
 
-  getAccounts: async (): Promise<PermissionUser[]> => {
-    const response = await apiRequest<{ accounts: PermissionUser[] }>('/accounts');
+  getAccounts: async (): Promise<PermissionAccount[]> => {
+    const response = await apiRequest<{ accounts: PermissionAccount[] }>('/accounts');
     return response.accounts ?? [];
   },
 
-  getUserPermissions: async (username: string): Promise<UserPermission[]> => {
-    return apiRequest<UserPermission[]>(`/permissions/users/${username}`);
+  getAccPermissions: async (accUser: string): Promise<UserPermission[]> => {
+    return apiRequest<UserPermission[]>(`/permissions/users/${accUser}`);
   },
 
   saveUserPermissions: async (payload: UserPermissionPayload): Promise<void> => {

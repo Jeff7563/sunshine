@@ -15,6 +15,6 @@ func RegionsPermissionRoutes(protected *gin.RouterGroup, handler *Handler) {
 	perms.PUT("/menus/:id", handler.UpdateMenu)
 	perms.DELETE("/menus/:id", handler.DeleteMenu)
 	perms.GET("/users", handler.GetAllUsers)
-	perms.GET("/users/:username", handler.GetUserPermissions)
+	perms.GET("/users/:accUser", handler.GetUserPermissions)
 	perms.POST("/users/permissions", handler.SetUserPermissions)
 }

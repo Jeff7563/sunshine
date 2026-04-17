@@ -12,7 +12,7 @@ export interface MenuTreeItem extends PermissionMenu {
   children: PermissionMenu[];
 }
 
-export interface PermissionUser {
+export interface PermissionAccount {
   acc_id: number;
   acc_user: string;
   acc_fname: string;
@@ -40,6 +40,6 @@ export interface UserPermission extends PermissionFlags {
 }
 
 export interface UserPermissionPayload {
-  username: string;
+  acc_user: string;
   permissions: Array<PermissionFlags & { menu_id: number }>;
 }

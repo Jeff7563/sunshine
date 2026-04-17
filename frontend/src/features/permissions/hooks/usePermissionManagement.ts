@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { permissionColumns, emptyPermissionFlags } from '../constants';
 import { permissionsApi } from '../services/permissionsApi';
-import type { MenuTreeItem, PermissionFlags, PermissionMenu, PermissionUser } from '../types';
+import type { MenuTreeItem, PermissionAccount, PermissionFlags, PermissionMenu } from '../types';
 
 export const usePermissionManagement = () => {
   const [menus, setMenus] = useState<PermissionMenu[]>([]);
-  const [users, setUsers] = useState<PermissionUser[]>([]);
-  const [selectedUsername, setSelectedUsername] = useState('');
+  const [accounts, setAccounts] = useState<PermissionAccount[]>([]);
+  const [selectedAccUser, setSelectedAccUser] = useState('');
   const [permissions, setPermissions] = useState<Record<number, PermissionFlags>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -27,11 +27,11 @@ export const usePermissionManagement = () => {
         ]);
 
         setMenus(allMenus);
-        setUsers(accounts);
+        setAccounts(accounts);
 
         const firstAccount = accounts[0];
         if (firstAccount) {
-          setSelectedUsername((current) => current || firstAccount.acc_user);
+          setSelectedAccUser((current) => current || firstAccount.acc_user);
         }
       } catch (requestError: any) {
         setError(requestError.message || 'โหลดข้อมูลสิทธิ์ไม่สำเร็จ');
@@ -44,7 +44,7 @@ export const usePermissionManagement = () => {
   }, []);
 
   useEffect(() => {
-    if (!selectedUsername) {
+    if (!selectedAccUser) {
       setPermissions({});
       return;
     }
@@ -54,7 +54,7 @@ export const usePermissionManagement = () => {
       setNotice(null);
 
       try {
-        const userPermissions = await permissionsApi.getUserPermissions(selectedUsername);
+        const userPermissions = await permissionsApi.getAccPermissions(selectedAccUser);
         const nextPermissions = userPermissions.reduce<Record<number, PermissionFlags>>((acc, item) => {
           acc[item.menu_id] = {
             can_view: item.can_view,
@@ -75,19 +75,19 @@ export const usePermissionManagement = () => {
     };
 
     loadUserPermissions();
-  }, [selectedUsername, reloadVersion]);
+  }, [selectedAccUser, reloadVersion]);
 
-  const filteredUsers = useMemo(() => {
+  const filteredAccounts = useMemo(() => {
     const keyword = search.trim().toLowerCase();
     if (!keyword) {
-      return users;
+      return accounts;
     }
 
-    return users.filter((user) => {
-      const fullName = `${user.acc_fname} ${user.acc_lname}`.toLowerCase();
-      return fullName.includes(keyword) || user.acc_user.toLowerCase().includes(keyword);
+    return accounts.filter((account) => {
+      const fullName = `${account.acc_fname} ${account.acc_lname}`.toLowerCase();
+      return fullName.includes(keyword) || account.acc_user.toLowerCase().includes(keyword);
     });
-  }, [search, users]);
+  }, [search, accounts]);
 
   const menuTree = useMemo<MenuTreeItem[]>(() => {
     const parents = menus
@@ -102,7 +102,7 @@ export const usePermissionManagement = () => {
     }));
   }, [menus]);
 
-  const selectedUser = users.find((user) => user.acc_user === selectedUsername) ?? null;
+  const selectedAccount = accounts.find((account) => account.acc_user === selectedAccUser) ?? null;
 
   const updatePermission = (menuId: number, key: keyof PermissionFlags, checked: boolean) => {
     setPermissions((current) => ({
@@ -127,7 +127,7 @@ export const usePermissionManagement = () => {
   };
 
   const handleSave = async () => {
-    if (!selectedUsername) {
+    if (!selectedAccUser) {
       return;
     }
 
@@ -136,7 +136,7 @@ export const usePermissionManagement = () => {
 
     try {
       await permissionsApi.saveUserPermissions({
-        username: selectedUsername,
+        acc_user: selectedAccUser,
         permissions: menus.map((menu) => ({
           menu_id: menu.id,
           ...(permissions[menu.id] || emptyPermissionFlags()),
@@ -156,18 +156,18 @@ export const usePermissionManagement = () => {
 
   return {
     menus,
-    users,
-    selectedUsername,
+    accounts,
+    selectedAccUser,
     permissions,
     loading,
     saving,
     search,
     error,
     notice,
-    filteredUsers,
+    filteredAccounts,
     menuTree,
-    selectedUser,
-    setSelectedUsername,
+    selectedAccount,
+    setSelectedAccUser,
     setSearch,
     updatePermission,
     toggleAllForMenu,

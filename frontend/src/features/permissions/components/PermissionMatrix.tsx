@@ -1,11 +1,11 @@
 import { Fragment } from 'react';
 import { TbCheck, TbDeviceFloppy, TbLock, TbRefresh } from 'react-icons/tb';
 import { emptyPermissionFlags, permissionColumns } from '../constants';
-import type { MenuTreeItem, PermissionFlags, PermissionUser } from '../types';
+import type { MenuTreeItem, PermissionAccount, PermissionFlags } from '../types';
 
 interface PermissionMatrixProps {
-  selectedUser: PermissionUser | null;
-  selectedUsername: string;
+  selectedAccount: PermissionAccount | null;
+  selectedAccUser: string;
   saving: boolean;
   menuTree: MenuTreeItem[];
   permissions: Record<number, PermissionFlags>;
@@ -16,8 +16,8 @@ interface PermissionMatrixProps {
 }
 
 const PermissionMatrix = ({
-  selectedUser,
-  selectedUsername,
+  selectedAccount,
+  selectedAccUser,
   saving,
   menuTree,
   permissions,
@@ -35,11 +35,11 @@ const PermissionMatrix = ({
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-[0.32em] text-orange-600">Role & permissions</div>
           <div className="mt-2 text-2xl font-black uppercase tracking-tight text-stone-900">
-            {selectedUser ? `${selectedUser.acc_fname} ${selectedUser.acc_lname}` : 'ยังไม่ได้เลือกผู้ใช้'}
+            {selectedAccount ? `${selectedAccount.acc_fname} ${selectedAccount.acc_lname}` : 'ยังไม่ได้เลือกผู้ใช้'}
           </div>
-          {selectedUser && (
+          {selectedAccount && (
             <div className="mt-1 text-sm text-stone-500">
-              @{selectedUser.acc_user} · {selectedUser.acc_duty || 'ไม่ระบุตำแหน่ง'}
+              @{selectedAccount.acc_user} · {selectedAccount.acc_duty || 'ไม่ระบุตำแหน่ง'}
             </div>
           )}
         </div>
@@ -57,7 +57,7 @@ const PermissionMatrix = ({
           <button
             type="button"
             onClick={onSave}
-            disabled={!selectedUsername || saving}
+            disabled={!selectedAccUser || saving}
             className="inline-flex items-center gap-2 bg-stone-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-stone-300"
             style={{ clipPath: 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)' }}
           >
