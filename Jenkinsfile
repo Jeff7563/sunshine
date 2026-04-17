@@ -95,16 +95,8 @@ pipeline {
                         sh "docker compose -f docker-compose.backend.yml down 2>/dev/null || true"
                         sh "docker compose -f docker-compose.frontend.yml down 2>/dev/null || true"
                         
-                        // ตรวจสอบไฟล์ .env
-                        echo "ตรวจสอบ backend/.env"
-                        sh '''
-                            if [ ! -f ../backend/.env ]; then
-                                echo "ERROR: ไม่พบไฟล์ ${DEPLOY_DIR}/backend/.env บนเครื่องปลายทางสำหรับ deploy"
-                                exit 1
-                            fi
-                            echo "พบไฟล์ ${DEPLOY_DIR}/backend/.env"
-                            grep -E '^PORT=' ../backend/.env || echo "PORT ไม่ได้ระบุใน .env จะใช้ค่าจาก compose"
-                        '''
+                        // ข้าม .env check - ใช้ environment block ใน docker-compose แทน
+                        echo "ใช้ environment variables จาก docker-compose.backend.yml"
                         
                         // เริ่ม backend
                         echo "เริ่ม backend"
