@@ -1,0 +1,64 @@
+// Mock data for dropdown components in setup product pages
+
+export const MOCK_BRANDS = [
+  'Honda',
+  'Yamaha',
+  'Kawasaki',
+  'Suzuki',
+  'Ducati',
+  'BMW',
+  'KTM',
+  'Royal Enfield'
+];
+
+export const MOCK_MODELS = [
+  'CB150R',
+  'NMAX',
+  'Ninja 300',
+  'GSX-R150',
+  'R15',
+  'V-Strom',
+  'Monster',
+  'Duke',
+  'PCX',
+  'Beat',
+  'Click',
+  'Scoopy'
+];
+
+export const MOCK_STYLES = [
+  'Sport',
+  'Scooter',
+  'Touring',
+  'Commuter',
+  'Cruiser',
+  'Adventure',
+  'Naked',
+  'Supermoto'
+];
+
+export const MOCK_COLORS = [
+  'Red',
+  'Black',
+  'White',
+  'Blue',
+  'Grey',
+  'Yellow',
+  'Green',
+  'Orange',
+  'Silver',
+  'Gold'
+];
+
+export const MOCK_SIZES = [
+  '110',
+  '125',
+  '150',
+  '250',
+  '300',
+  '500',
+  '600',
+  '1000',
+  '1200',
+  '1500'
+];
