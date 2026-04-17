@@ -17,9 +17,23 @@ const PermissionUsersPanel = ({
   onSelectUser,
 }: PermissionUsersPanelProps) => {
   return (
-    <section className="overflow-hidden rounded-[28px] border border-orange-100 bg-white shadow-[0_18px_40px_rgba(15,23,42,0.05)]">
+    <section
+      className="overflow-hidden rounded-[28px] border border-orange-100 bg-white shadow-[0_18px_40px_rgba(15,23,42,0.06)]"
+      style={{ clipPath: 'polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%)' }}
+    >
+      <div className="flex items-center justify-between border-b border-stone-100 bg-[linear-gradient(180deg,#ffffff_0%,#fff7ed_100%)] px-5 py-4">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.32em] text-orange-600">Operators</div>
+          <div className="mt-1 text-lg font-black uppercase tracking-tight text-stone-900">Select Driver</div>
+        </div>
+        <div className="h-10 w-1 bg-orange-500" />
+      </div>
+
       <div className="border-b border-stone-100 px-5 py-5">
-        <div className="flex items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3">
+        <div
+          className="flex items-center gap-3 border border-orange-200 bg-orange-50 px-4 py-3"
+          style={{ clipPath: 'polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%)' }}
+        >
           <TbSearch size={18} className="text-orange-500" />
           <input
             value={search}
@@ -39,14 +53,15 @@ const PermissionUsersPanel = ({
                 key={user.acc_user}
                 type="button"
                 onClick={() => onSelectUser(user.acc_user)}
-                className={`w-full rounded-2xl border px-4 py-4 text-left transition-all ${
+                className={`w-full border px-4 py-4 text-left transition-all ${
                   active
-                    ? 'border-orange-300 bg-orange-50 shadow-[0_12px_30px_rgba(251,146,60,0.12)]'
+                    ? 'border-orange-300 bg-[linear-gradient(135deg,#fff7ed_0%,#ffffff_100%)] shadow-[0_18px_36px_rgba(251,146,60,0.14)]'
                     : 'border-stone-200 bg-white hover:border-orange-200 hover:bg-orange-50/40'
                 }`}
+                style={{ clipPath: 'polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%)' }}
               >
                 <div className="flex items-start gap-3">
-                  <div className={`mt-0.5 rounded-xl p-2 ${active ? 'bg-orange-500 text-white' : 'bg-orange-100 text-orange-600'}`}>
+                  <div className={`mt-0.5 rounded-xl p-2 ${active ? 'bg-stone-950 text-orange-400' : 'bg-orange-100 text-orange-600'}`}>
                     <TbUser size={18} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -54,7 +69,7 @@ const PermissionUsersPanel = ({
                       {user.acc_fname} {user.acc_lname}
                     </div>
                     <div className="truncate text-xs text-stone-500">@{user.acc_user}</div>
-                    <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                    <div className="mt-3 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.18em]">
                       <span className="rounded-full bg-orange-50 px-2.5 py-1 text-orange-700">
                         {user.acc_duty || 'ไม่ระบุตำแหน่ง'}
                       </span>
