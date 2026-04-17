@@ -20,6 +20,7 @@ export interface GiftProduct {
     name: string;
     premiumStock: number;
     normalStock: number;
+    price?: number;
 }
 
 export interface SaleRecord {
