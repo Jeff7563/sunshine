@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { permissionColumns, emptyPermissionFlags } from '../constants';
 import { permissionsApi } from '../services/permissionsApi';
-import type { MenuTreeItem, PermissionAccount, PermissionFlags, PermissionMenu } from '../types';
+import type { AccountPermission, MenuTreeItem, PermissionAccount, PermissionFlags, PermissionMenu } from '../types';
 
 export const usePermissionManagement = () => {
   const [menus, setMenus] = useState<PermissionMenu[]>([]);
@@ -49,13 +49,13 @@ export const usePermissionManagement = () => {
       return;
     }
 
-    const loadUserPermissions = async () => {
+    const loadAccountPermissions = async () => {
       setError(null);
       setNotice(null);
 
       try {
-        const userPermissions = await permissionsApi.getAccPermissions(selectedAccUser);
-        const nextPermissions = userPermissions.reduce<Record<number, PermissionFlags>>((acc, item) => {
+        const accountPermissions = await permissionsApi.getAccountPermissions(selectedAccUser);
+        const nextPermissions = accountPermissions.reduce<Record<number, PermissionFlags>>((acc, item: AccountPermission) => {
           acc[item.menu_id] = {
             can_view: item.can_view,
             can_create: item.can_create,
@@ -74,7 +74,7 @@ export const usePermissionManagement = () => {
       }
     };
 
-    loadUserPermissions();
+    loadAccountPermissions();
   }, [selectedAccUser, reloadVersion]);
 
   const filteredAccounts = useMemo(() => {
@@ -135,7 +135,7 @@ export const usePermissionManagement = () => {
     setError(null);
 
     try {
-      await permissionsApi.saveUserPermissions({
+      await permissionsApi.saveAccountPermissions({
         acc_user: selectedAccUser,
         permissions: menus.map((menu) => ({
           menu_id: menu.id,

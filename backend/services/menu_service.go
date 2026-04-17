@@ -105,19 +105,19 @@ func (s *MenuService) DeleteMenu(id uint) error {
 }
 
 func (s *MenuService) GetMyMenus(accUser string) ([]accountentities.UserMenu, error) {
-	return s.menuRepo.ListVisibleUserMenus(accUser)
+	return s.menuRepo.ListVisibleAccountMenus(accUser)
 }
 
-func (s *MenuService) GetAccPermissions(accUser string) ([]accountentities.UserMenu, error) {
-	return s.menuRepo.ListUserPermissions(accUser)
+func (s *MenuService) GetAccountPermissions(accUser string) ([]accountentities.UserMenu, error) {
+	return s.menuRepo.ListAccountPermissions(accUser)
 }
 
-func (s *MenuService) ListAccUsersWithPermissions() ([]string, error) {
+func (s *MenuService) ListAccountsWithPermissions() ([]string, error) {
 	return s.menuRepo.ListUsersWithPermissions()
 }
 
 func (s *MenuService) HasAccess(accUser, menuCode, action string) (bool, error) {
-	permission, err := s.menuRepo.GetUserPermissionByMenuCode(accUser, strings.TrimSpace(menuCode))
+	permission, err := s.menuRepo.GetAccountPermissionByMenuCode(accUser, strings.TrimSpace(menuCode))
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return false, nil
@@ -146,7 +146,7 @@ func (s *MenuService) HasAccess(accUser, menuCode, action string) (bool, error) 
 }
 
 func (s *MenuService) CanManagePermissions(accUser string) (bool, error) {
-	permission, err := s.menuRepo.GetUserPermissionByMenuCode(accUser, permissionAdminMenuCode)
+	permission, err := s.menuRepo.GetAccountPermissionByMenuCode(accUser, permissionAdminMenuCode)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return false, nil
@@ -168,13 +168,13 @@ func (s *MenuService) SetAccPermissions(accUser string, permissions []AccPermiss
 		validMenuIDs[menu.ID] = struct{}{}
 	}
 
-	userMenus := make([]accountentities.UserMenu, 0, len(permissions))
+	accountPermissions := make([]accountentities.UserMenu, 0, len(permissions))
 	for _, permission := range permissions {
 		if _, exists := validMenuIDs[permission.MenuID]; !exists {
 			return gorm.ErrRecordNotFound
 		}
 
-		userMenus = append(userMenus, accountentities.UserMenu{
+		accountPermissions = append(accountPermissions, accountentities.UserMenu{
 			AccUser:    accUser,
 			MenuID:     permission.MenuID,
 			CanView:    permission.CanView,
@@ -188,7 +188,7 @@ func (s *MenuService) SetAccPermissions(accUser string, permissions []AccPermiss
 		})
 	}
 
-	return s.menuRepo.ReplaceUserPermissions(accUser, userMenus)
+	return s.menuRepo.ReplaceAccountPermissions(accUser, accountPermissions)
 }
 
 func (s *MenuService) EnsurePermissionAdminMenu() error {
@@ -218,7 +218,7 @@ func (s *MenuService) SeedDefaultData(accUser string) (int, error) {
 		})
 	}
 
-	if err := s.menuRepo.ReplaceUserPermissions(accUser, permissions); err != nil {
+	if err := s.menuRepo.ReplaceAccountPermissions(accUser, permissions); err != nil {
 		return 0, err
 	}
 

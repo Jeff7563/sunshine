@@ -181,23 +181,23 @@ func (h *Handler) CheckMyMenuAccess(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"has_access": hasAccess})
 }
 
-func (h *Handler) GetAllUsers(c *gin.Context) {
-	accUsers, err := h.menuService.ListAccUsersWithPermissions()
+func (h *Handler) GetAllAccounts(c *gin.Context) {
+	accounts, err := h.menuService.ListAccountsWithPermissions()
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, accUsers)
+	c.JSON(http.StatusOK, accounts)
 }
 
-func (h *Handler) GetUserPermissions(c *gin.Context) {
+func (h *Handler) GetAccountPermissions(c *gin.Context) {
 	accUser := c.Param("accUser")
-	userMenus, err := h.menuService.GetAccPermissions(accUser)
+	accountPermissions, err := h.menuService.GetAccountPermissions(accUser)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	type PermissionResponse struct {
+	type AccountPermissionResponse struct {
 		MenuID     uint   `json:"menu_id"`
 		MenuCode   string `json:"menu_code"`
 		MenuName   string `json:"menu_name"`
@@ -209,29 +209,29 @@ func (h *Handler) GetUserPermissions(c *gin.Context) {
 		CanPrint   bool   `json:"can_print"`
 		CanApprove bool   `json:"can_approve"`
 	}
-	var permissions []PermissionResponse
-	for _, userMenu := range userMenus {
-		if userMenu.Menu == nil {
+	var permissions []AccountPermissionResponse
+	for _, accountPermission := range accountPermissions {
+		if accountPermission.Menu == nil {
 			continue
 		}
 
-		permissions = append(permissions, PermissionResponse{
-			MenuID:     userMenu.MenuID,
-			MenuCode:   userMenu.Menu.Code,
-			MenuName:   userMenu.Menu.Name,
-			CanView:    userMenu.CanView,
-			CanCreate:  userMenu.CanCreate,
-			CanUpdate:  userMenu.CanUpdate,
-			CanDelete:  userMenu.CanDelete,
-			CanExport:  userMenu.CanExport,
-			CanPrint:   userMenu.CanPrint,
-			CanApprove: userMenu.CanApprove,
+		permissions = append(permissions, AccountPermissionResponse{
+			MenuID:     accountPermission.MenuID,
+			MenuCode:   accountPermission.Menu.Code,
+			MenuName:   accountPermission.Menu.Name,
+			CanView:    accountPermission.CanView,
+			CanCreate:  accountPermission.CanCreate,
+			CanUpdate:  accountPermission.CanUpdate,
+			CanDelete:  accountPermission.CanDelete,
+			CanExport:  accountPermission.CanExport,
+			CanPrint:   accountPermission.CanPrint,
+			CanApprove: accountPermission.CanApprove,
 		})
 	}
 	c.JSON(http.StatusOK, permissions)
 }
 
-type SetPermissionsRequest struct {
+type SetAccountPermissionsRequest struct {
 	AccUser     string `json:"acc_user"`
 	Username    string `json:"username,omitempty"`
 	Permissions []struct {
@@ -246,8 +246,8 @@ type SetPermissionsRequest struct {
 	} `json:"permissions" binding:"required"`
 }
 
-func (h *Handler) SetUserPermissions(c *gin.Context) {
-	var req SetPermissionsRequest
+func (h *Handler) SetAccountPermissions(c *gin.Context) {
+	var req SetAccountPermissionsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

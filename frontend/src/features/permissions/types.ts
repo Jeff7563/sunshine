@@ -33,13 +33,13 @@ export interface PermissionFlags {
   can_approve: boolean;
 }
 
-export interface UserPermission extends PermissionFlags {
+export interface AccountPermission extends PermissionFlags {
   menu_id: number;
   menu_code: string;
   menu_name: string;
 }
 
-export interface UserPermissionPayload {
+export interface AccountPermissionPayload {
   acc_user: string;
   permissions: Array<PermissionFlags & { menu_id: number }>;
 }
