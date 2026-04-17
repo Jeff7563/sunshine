@@ -44,8 +44,6 @@ pipeline {
                         
                         echo "ตรวจสอบไฟล์:"
                         ls -la docker/prometheus/
-                        file docker/prometheus/prometheus.yml
-                        file docker/prometheus/alerts.yml
                     '''
                     
                     dir('docker') {
