@@ -42,17 +42,30 @@ pipeline {
                         echo "ดึงไฟล์จาก Git ใหม่"
                         git checkout HEAD -- docker/prometheus/
                         
-                        echo "ตรวจสอบไฟล์:"
-                        ls -la docker/prometheus/
+                        echo "ตรวจสอบไฟล์ด้วย stat:"
+                        stat docker/prometheus/prometheus.yml || ls -l docker/prometheus/prometheus.yml
+                        stat docker/prometheus/alerts.yml || ls -l docker/prometheus/alerts.yml
                     '''
                     
                     dir('docker') {
                         // สร้างเครือข่าย
                         sh "docker network create sunshine 2>/dev/null || true"
                         
-                        // หยุดและลบ prometheus container
-                        sh "docker stop sunshine-prometheus 2>/dev/null || true"
-                        sh "docker rm -f sunshine-prometheus 2>/dev/null || true"
+                        // หยุดและลบ prometheus container + volumes
+                        echo "ทำความสะอาด prometheus container และ volumes"
+                        sh '''
+                            docker stop sunshine-prometheus 2>/dev/null || true
+                            docker rm -v -f sunshine-prometheus 2>/dev/null || true
+                            
+                            # ลบ dangling volumes ที่เกี่ยวข้อง
+                            docker volume ls -qf dangling=true | xargs -r docker volume rm 2>/dev/null || true
+                            
+                            # Prune volumes และ system ที่ไม่ได้ใช้
+                            docker volume prune -f 2>/dev/null || true
+                            docker system prune -f 2>/dev/null || true
+                            
+                            echo "Docker cleanup เสร็จสิ้น"
+                        '''
                         
                         // Deploy Infrastructure
                         sh "docker compose -f docker-compose.infra.yml up -d --pull missing --force-recreate prometheus"
