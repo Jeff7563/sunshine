@@ -1,6 +1,6 @@
-stages:
-  - build
-  - deploy
+# stages:
+  # - build
+  # - deploy
 
 variables:
   BACKEND_IMAGE: "$CI_REGISTRY_IMAGE/sunshine-backend:latest"
