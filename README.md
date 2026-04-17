@@ -1,181 +1,285 @@
-# Sunshine - ระบบจัดการมอเตอร์ไซค์
+# Sunshine
 
-Go (Gin) + Next.js + PostgreSQL/MySQL พร้อม CI/CD
+ระบบจัดการมอเตอร์ไซค์ แยกเป็น backend API, frontend web app, และ infrastructure สำหรับ database, monitoring, session store, และ event streaming
 
----
+## Stack
 
-## Services & Ports
+- Backend: Go, Gin, GORM
+- Frontend: React, Vite, Tailwind CSS
+- Primary database: PostgreSQL
+- Account/auth source: MySQL
+- Session store: Redis
+- Event streaming: Kafka-compatible Redpanda
+- Monitoring: Prometheus, Grafana
+- Deployment: Docker Compose + GitLab CI/CD
 
-| Service | URL | Login |
-|---------|-----|-------|
-| **Backend API** | http://10.10.10.68:3008 | - |
-| **Frontend** | http://10.10.10.68:3009 | - |
-| **Grafana** | http://10.10.10.68:3010 | admin / admin123 |
-| **Prometheus** | http://10.10.10.68:9090 | - |
-| **phpMyAdmin** | http://10.10.10.68:8080 | - |
-| **pgAdmin** | http://10.10.10.68:8081 | sun@sun.com / sun |
-| **PostgreSQL** | 10.10.10.68:55432 | sun / sun |
-| **MySQL** | 10.10.10.68:3306 | sun / sun |
+## Services And Ports
 
----
+| Service | Default URL / Port | Notes |
+|---------|---------------------|-------|
+| Backend API | http://10.10.10.68:3008 | REST API หลัก |
+| Frontend | http://10.10.10.68:3009 | React app |
+| Grafana | http://10.10.10.68:3010 | admin / admin123 |
+| Prometheus | http://10.10.10.68:9090 | metrics |
+| phpMyAdmin | http://10.10.10.68:8080 | MySQL UI |
+| pgAdmin | http://10.10.10.68:8081 | sun@sun.com / sun |
+| PostgreSQL | 10.10.10.68:55432 | database `sunshine` |
+| MySQL | 10.10.10.68:3306 | database `intranet` |
+| Redis | 10.10.10.68:6379 | JWT session / revoke store |
+| Kafka / Redpanda | 10.10.10.68:19092 | event streaming endpoint |
+| Redpanda Admin API | http://10.10.10.68:9644 | broker admin |
 
-## Database
+## Architecture
 
-**PostgreSQL** - `sunshine` (ข้อมูลหลัก)
-- Motorcycles, sales, stock, menus, insurance, premiums
-
-**MySQL** - `intranet` (Authentication)
-- Account management
-
-### เข้าใช้งาน Database
-
-#### PostgreSQL
-
-**1. ผ่าน pgAdmin (Web UI) - แนะนำ:**
-- URL: http://10.10.10.68:8081
-- Login:
-  - Email: `sun@sun.com`
-  - Password: `sun`
-- สร้าง Server Connection:
-  - Host: `sunshine-postgres` (ใน Docker network) หรือ `10.10.10.68` (จากภายนอก)
-  - Port: `5432` (ใน container) หรือ `55432` (จากภายนอก)
-  - Database: `sunshine`
-  - Username: `sun`
-  - Password: `sun`
-
-**2. ผ่าน Command Line:**
-```bash
-# เข้า psql shell
-docker exec -it sunshine-postgres psql -U sun -d sunshine
-
-# รัน query เดียว
-docker exec sunshine-postgres psql -U sun -d sunshine -c "SELECT * FROM menus;"
+```text
+Frontend (React/Vite)
+        |
+        v
+Backend API (Gin)
+        |
+        +--> PostgreSQL  (business data)
+        +--> MySQL       (account/auth source)
+        +--> Redis       (active/revoked JWT state)
+        +--> Prometheus  (metrics scrape)
+        +--> Kafka       (future event streaming)
 ```
 
-**3. เชื่อมต่อจาก Database Client (DBeaver, TablePlus, etc.):**
-- Host: `10.10.10.68`
-- Port: `55432`
+## Repository Layout
+
+```text
+sunshine/
+├── backend/         # Go API
+├── frontend/        # React + Vite app
+├── docker/          # Compose files and monitoring config
+├── postman/         # Postman collection
+└── .gitlab-ci.yml   # Build and deploy pipeline
+```
+
+## Authentication
+
+ระบบ auth ปัจจุบันทำงานแบบ JWT Bearer token
+
+- `POST /auth/login` ใช้ตรวจสอบบัญชีจาก MySQL account source
+- Backend ออก JWT หลัง login สำเร็จ
+- Protected routes ใช้ `Authorization: Bearer <token>`
+- Active session และ revoked token ไม่เก็บใน memory แล้ว แต่เก็บใน Redis
+- Login ใหม่ของ user เดิมจะ supersede session เก่า
+- Logout จะ revoke token ปัจจุบัน
+- Refresh token flow ยังเป็น access-token based flow เดิมของระบบ
+
+หมายเหตุ:
+
+- Redis เป็น dependency ของ backend ตอน startup
+- ถ้า Redis ใช้ไม่ได้ backend จะไม่เริ่มทำงาน
+
+## Main API Endpoints
+
+```text
+POST /auth/login
+POST /auth/refresh
+POST /auth/logout
+GET  /me
+GET  /auth/session
+
+GET  /menus/me
+GET  /motorcycles
+GET  /motorcycles/brands
+GET  /motorcycles/types
+GET  /motorcycles/grades
+GET  /motorcycles/colers
+GET  /motorcycles/models
+
+GET  /premiums
+GET  /sales
+GET  /stock/items
+
+GET  /health
+GET  /metrics
+```
+
+## Environment Variables
+
+### Backend
+
+ไฟล์หลักคือ [backend/.env](backend/.env)
+
+ตัวแปรสำคัญ:
+
+```env
+DATABASE_URL=postgres://sun:sun@localhost:5432/sunshine?sslmode=disable
+ACCOUNT_DATABASE_URL=sun:sun@tcp(localhost:3306)/intranet
+REDIS_URL=redis://localhost:6379/0
+JWT_SECRET=your-secret-key-min-32-characters-long!!
+PORT=3008
+```
+
+เวลา run ผ่าน Docker Compose สำหรับ backend service ระบบจะ override host จาก `localhost` ไปเป็น Docker service name อัตโนมัติ เช่น:
+
+- PostgreSQL -> `sunshine-postgres`
+- MySQL -> `sunshine-mysql`
+- Redis -> `sunshine-redis`
+
+### Frontend
+
+ไฟล์หลักคือ [frontend/.env](frontend/.env)
+
+```env
+VITE_BACKEND_URL=
+VITE_APP_TITLE=Sunshine - ระบบจัดการมอเตอร์ไซค์
+```
+
+ถ้า `VITE_BACKEND_URL` ว่าง Frontend จะ fallback ไปที่ host ปัจจุบันของ browser บน port `3008`
+
+ตัวอย่าง:
+
+- เปิดเว็บที่ `http://10.10.10.68:3009` -> frontend จะเรียก API ไปที่ `http://10.10.10.68:3008`
+- เปิดเว็บที่ `http://localhost:3009` -> frontend จะเรียก API ไปที่ `http://localhost:3008`
+
+## Running Locally
+
+### 1. Start Infrastructure
+
+จากโฟลเดอร์ [docker](docker)
+
+```bash
+docker compose -f docker-compose.infra.yml up -d
+```
+
+service ที่จะถูกเริ่ม:
+
+- MySQL
+- PostgreSQL
+- Redis
+- Kafka/Redpanda
+- Prometheus
+- Grafana
+- phpMyAdmin
+- pgAdmin
+
+### 2. Start Backend
+
+```bash
+docker compose -f docker/docker-compose.backend.yml up -d --build
+```
+
+หรือรันตรงจากเครื่องในโฟลเดอร์ [backend](backend)
+
+```bash
+go mod tidy
+go build ./...
+go run main.go
+```
+
+### 3. Start Frontend
+
+```bash
+docker compose -f docker/docker-compose.frontend.yml up -d --build
+```
+
+หรือรันตรงจากเครื่องในโฟลเดอร์ [frontend](frontend)
+
+```bash
+npm install
+npm run dev
+```
+
+## Docker Compose Files
+
+- [docker/docker-compose.infra.yml](docker/docker-compose.infra.yml): databases, Redis, Kafka, monitoring
+- [docker/docker-compose.backend.yml](docker/docker-compose.backend.yml): backend API only
+- [docker/docker-compose.frontend.yml](docker/docker-compose.frontend.yml): frontend only
+- [docker/docker-compose.yml](docker/docker-compose.yml): full stack in one file
+
+## Monitoring
+
+- `GET /metrics` เปิดให้ Prometheus scrape metrics จาก backend
+- Grafana provisioning ถูกเก็บไว้ใน [docker/grafana/provisioning](docker/grafana/provisioning)
+- Prometheus config ถูกเก็บไว้ใน [docker/prometheus/prometheus.yml](docker/prometheus/prometheus.yml)
+
+## Database Access
+
+### PostgreSQL
+
+- Container: `sunshine-postgres`
 - Database: `sunshine`
 - Username: `sun`
 - Password: `sun`
 
-#### MySQL
+ตัวอย่าง:
 
-**1. ผ่าน phpMyAdmin (Web UI) - แนะนำ:**
-- URL: http://10.10.10.68:8080
-- Server: `mysql`
-- Username: `sun`
-- Password: `sun`
-- Database: `intranet`
-
-**2. ผ่าน Command Line:**
 ```bash
-# เข้า MySQL shell
-docker exec -it sunshine-mysql mysql -u sun -psun intranet
-
-# รัน query เดียว
-docker exec sunshine-mysql mysql -u sun -psun intranet -e "SHOW TABLES;"
+docker exec -it sunshine-postgres psql -U sun -d sunshine
 ```
 
-**3. เชื่อมต่อจาก Database Client:**
-- Host: `10.10.10.68`
-- Port: `3306`
+### MySQL
+
+- Container: `sunshine-mysql`
 - Database: `intranet`
 - Username: `sun`
 - Password: `sun`
 
----
+ตัวอย่าง:
 
-## API Endpoints
-
-**Full Documentation**: [backend/API.md](backend/API.md)
-**Postman Collection**: [postman/Sunshine-API.postman_collection.json](postman/Sunshine-API.postman_collection.json)
-
-```
-POST /auth/login          # Login
-POST /auth/logout         # Logout
-GET  /me                  # User info
-GET  /motorcycles         # Motorcycles CRUD
-GET  /motorcycles/brands  # Brands, types, grades, colors, models
-GET  /premiums            # Premiums CRUD
-GET  /sales               # Sales CRUD
-GET  /stock/items         # Stock management
-GET  /menus/me            # เมนูของ user
-GET  /health              # Health check
-GET  /metrics             # Prometheus metrics
+```bash
+docker exec -it sunshine-mysql mysql -u sun -psun intranet
 ```
 
----
+## Kafka / Redpanda
 
-## Postman Setup
+ระบบมี Kafka-compatible broker ผ่าน Redpanda แล้ว แต่ตอนนี้ยังไม่ได้ผูกเข้ากับ business flow ของแอปโดยตรง
 
-### 1. Import Collection
-1. เปิด Postman
-2. คลิก **Import** → เลือกไฟล์ `postman/Sunshine-API.postman_collection.json`
-3. Collection จะถูก import พร้อม variables และ auth configuration
+สิ่งที่พร้อมใช้แล้ว:
 
-### 2. Variables
-Collection มี variables พร้อมใช้งาน:
-- `base_url` = `http://10.10.10.68:3008` (URL ของ Backend API)
-- `token` = จะถูกเซ็ตอัตโนมัติหลัง login สำเร็จ
-
-### 3. Authentication Flow
-1. เปิด request **Authentication → Login**
-2. แก้ไข body ตามต้องการ:
-   ```json
-   {
-     "AccUser": "X",
-     "AccPass": "X"
-   }
-   ```
-3. กด **Send** → Token จะถูกเซ็ตอัตโนมัติใน collection variables
-4. Request อื่นๆ จะใช้ token นี้ผ่าน Bearer Auth อัตโนมัติ
-
-### 4. ทดสอบ Endpoints
-- **GET /me** - ดูข้อมูล user ปัจจุบัน
-- **GET /menus/me** - ดูเมนูที่ user เข้าถึงได้
-- **GET /motorcycles** - ดูรายการมอเตอร์ไซค์
-- **POST /auth/logout** - ออกจากระบบ
-
----
-
-## Architecture
-
-```
-sunshine/
-├── backend/          # Go + Gin API
-│   ├── entities/     # Models
-│   ├── handlers/     # Controllers
-│   ├── repositories/ # Data access
-│   ├── services/     # Business logic (JWT)
-│   └── middleware/   # Auth, CORS, Metrics
-├── frontend/         # Next.js
-│   ├── app/          # Pages + API routes
-│   └── lib/          # Services, types, config
-└── docker/           # Docker Compose files
-```
-
-**Flow**: HTTP → Middleware → Handler → Repository → Database
-
----
+- Broker endpoint: `10.10.10.68:19092`
+- Internal broker name: `sunshine-kafka:9092`
+- เหมาะสำหรับเพิ่ม auth events, audit events, หรือ async jobs ในลำดับถัดไป
 
 ## CI/CD
 
-Push to `main` → Auto deploy via GitLab Pipeline:
+Pipeline อยู่ที่ [.gitlab-ci.yml](.gitlab-ci.yml)
 
+ลำดับการทำงานหลัก:
+
+1. build backend image
+2. build frontend image
+3. deploy infra
+4. wait for PostgreSQL, MySQL, Redis health
+5. start backend
+6. start frontend
+7. run health checks และ dump logs สำคัญ
+
+จุดที่ควรรู้:
+
+- deploy จะตรวจว่ามี [backend/.env](backend/.env) อยู่ใน deploy target ก่อน start backend
+- backend ต้องเห็น Redis พร้อมใช้งาน ไม่เช่นนั้น start ไม่ขึ้น
+
+## Postman
+
+Collection อยู่ที่ [postman/Sunshine-API.postman_collection.json](postman/Sunshine-API.postman_collection.json)
+
+ค่าที่ควรตั้ง:
+
+- `base_url = http://10.10.10.68:3008`
+- `token` จะถูกใช้หลัง login สำเร็จ
+
+ตัวอย่าง login body:
+
+```json
+{
+  "AccUser": "X",
+  "AccPass": "X"
+}
 ```
-build:backend   ──┐
-                   ├──► deploy (infra → backend → frontend)
-build:frontend  ──┘
-```
 
-Pipeline จะ build image → push registry → deploy to server (3008, 3009)
+## Operational Notes
 
----
+- ถ้า backend log ว่า database หรือ redis connect ไม่ได้ ให้เช็ก `.env` และ compose override พร้อมกัน
+- ถ้า frontend ขึ้น `ERR_CONNECTION_REFUSED` ให้เช็กว่า browser กำลังเรียก `:3008` ของ host เดียวกับหน้าเว็บหรือไม่
+- ถ้า login หลุดหลัง deploy/restart ให้เช็ก Redis container ก่อน เพราะ session state อยู่ที่ Redis แล้ว
 
-## Security (Production)
+## Security Notes
 
-- เปลี่ยน JWT_SECRET และ passwords
-- Enable HTTPS
-- จำกัด network exposure
-- Enable auth ใน Prometheus/Grafana
+- เปลี่ยน `JWT_SECRET` ใน production
+- เปลี่ยน default passwords ของ PostgreSQL, MySQL, Grafana, pgAdmin
+- เปิด HTTPS ถ้า expose service ออกภายนอก
+- จำกัด access ของ Redis, Kafka, Prometheus, Grafana ตาม network ที่ใช้งานจริง
