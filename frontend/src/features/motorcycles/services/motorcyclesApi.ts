@@ -7,6 +7,7 @@ import type {
   MotorcycleColer,
   MotorcycleFormData,
 } from '../types';
+import { clearStoredAuth, getStoredToken } from '../../../utils';
 
 // Get backend URL from environment variables
 const getBackendURL = (): string => {
@@ -25,7 +26,7 @@ const getBackendURL = (): string => {
 
 // Helper function to get headers
 const getHeaders = (): HeadersInit => {
-  const token = localStorage.getItem('token');
+  const token = getStoredToken();
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
   };
@@ -56,8 +57,7 @@ const apiRequest = async <T = any>(
 
     // Handle 401 Unauthorized
     if (response.status === 401) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('currentUser');
+      clearStoredAuth();
       window.location.href = '/login';
       throw new Error('Unauthorized');
     }

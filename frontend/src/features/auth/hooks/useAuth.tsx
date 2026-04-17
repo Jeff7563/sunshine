@@ -60,7 +60,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     loadUser();
-  }, [token, storedUser]);
+  }, [token]);
 
   const login = async (credentials: LoginCredentials) => {
     const result = await authAPI.login(credentials);

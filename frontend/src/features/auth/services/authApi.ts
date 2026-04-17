@@ -1,5 +1,6 @@
 
 import type { LoginCredentials, User } from '../types';
+import { getStoredToken } from '../../../utils';
 
 // Get backend URL from environment variables
 const getBackendURL = (): string => {
@@ -62,7 +63,7 @@ export const authAPI = {
    */
   logout: async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getStoredToken();
       const backendURL = getBackendURL();
       await fetch(`${backendURL}/auth/logout`, {
         method: 'POST',
@@ -86,7 +87,7 @@ export const authAPI = {
    */
   getCurrentUser: async (): Promise<User | null> => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getStoredToken();
       if (!token) return null;
 
       const backendURL = getBackendURL();
@@ -109,7 +110,7 @@ export const authAPI = {
    */
   refreshUser: async (): Promise<User | null> => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getStoredToken();
       if (!token) return null;
 
       const backendURL = getBackendURL();
