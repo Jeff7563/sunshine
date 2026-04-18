@@ -1,4 +1,4 @@
-# CI/CD ถูกปิดชั่วคราว - ลบบรรทัดนี้และ workflow ด้านล่างเพื่อเปิดใช้งาน
+# CI/CD ปิดใช้งาน - ใช้ Jenkins แทน
 workflow:
   rules:
     - when: never
