@@ -6,8 +6,8 @@ import {
 import { TbCurrencyBaht, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockCost } from '../hooks/useStockCost';
-import { useStockBranch } from '../../branch/hooks/useStockBranch';
-import { useStockReceive } from '../../receive/hooks/useStockReceive';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import type { StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar } from '../../components';
 import { formatDate } from '../../utils/formatDate';

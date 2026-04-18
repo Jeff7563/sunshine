@@ -7,8 +7,8 @@ import {
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockTransfer, mockAvailableVehicles } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../warehouse/hooks/useStockWarehouse';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import type { StockTransferFormData, TransferVehicleItem, TransferVehicleFormData } from '../types';
 import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar } from '../../components';
 import { formatDate } from '../../utils/formatDate';

@@ -5,7 +5,7 @@ import {
 import { TbBuildingWarehouse } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockWarehouse } from '../hooks/useStockWarehouse';
-import { useStockBranch } from '../../branch/hooks/useStockBranch';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { PageHeader, SearchBar } from '../../components';
 import type { WarehouseFormData } from '../types';
 

@@ -5,8 +5,8 @@ import {
 import { TbPackageImport, TbFileCheck, TbTruck, TbClockHour4 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../warehouse/hooks/useStockWarehouse';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { LookupModal, InquiryButton, PageHeader, SearchBar } from '../../components';
 import type { TransferVehicleItem } from '../types';
 

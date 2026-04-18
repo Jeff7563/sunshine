@@ -11,8 +11,8 @@ import {
 import { TbTruckDelivery, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockReceive } from '../hooks/useStockReceive';
-import { useStockBranch } from '../../branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../warehouse/hooks/useStockWarehouse';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
