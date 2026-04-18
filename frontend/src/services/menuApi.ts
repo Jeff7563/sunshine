@@ -90,9 +90,7 @@ export const menuApi = {
    * ดึงเมนูของผู้ใช้ปัจจุบัน (เฉพาะที่มีสิทธิ์ permissions.view = true)
    */
   getUserMenus: async (): Promise<UserMenu[]> => {
-    console.log('🌐 Calling API: GET /menus/me');
     const response = await apiRequest<UserMenu[]>('/menus/me');
-    console.log('📨 API Response:', response);
     return Array.isArray(response) ? response : [];
   },
 };
