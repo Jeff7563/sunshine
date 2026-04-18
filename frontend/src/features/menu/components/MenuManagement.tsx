@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
 import { TbPlus, TbPencil, TbTrash, TbList } from 'react-icons/tb';
 import { menuManagementApi } from '../services/menuManagementApi';
-import { ICON_OPTIONS } from '../constants';
+import { IconPicker } from './IconPicker';
 import { getIconComponent } from '../../../utils/iconMapper';
 import type { Menu, CreateMenuRequest } from '../types';
-import Swal from 'sweetalert2';
 
 const MenuManagement = () => {
   const [menus, setMenus] = useState<Menu[]>([]);
@@ -27,13 +26,10 @@ const MenuManagement = () => {
   const loadMenus = async () => {
     try {
       setLoading(true);
-      console.log('🔍 Loading menus...');
       const data = await menuManagementApi.getAllMenus();
-      console.log('📦 Menus received:', data);
       setMenus(data.sort((a, b) => a.order_num - b.order_num));
     } catch (error: any) {
-      console.error('❌ Error loading menus:', error);
-      Swal.fire('ข้อผิดพลาด', error.message || 'ไม่สามารถโหลดข้อมูลได้', 'error');
+      // Silent error
     } finally {
       setLoading(false);
     }
@@ -84,43 +80,31 @@ const MenuManagement = () => {
           ...formData,
           is_active: true,
         });
-        Swal.fire('สำเร็จ', 'แก้ไขเมนูเรียบร้อย', 'success');
       } else {
         // เพิ่มใหม่
         await menuManagementApi.createMenu(formData);
-        Swal.fire('สำเร็จ', 'เพิ่มเมนูเรียบร้อย', 'success');
       }
       setShowModal(false);
       loadMenus();
       // แจ้ง Sidebar ให้ reload เมนู
       window.dispatchEvent(new Event('menuUpdated'));
     } catch (error: any) {
-      Swal.fire('ข้อผิดพลาด', error.message || 'ไม่สามารถบันทึกได้', 'error');
+      // Silent error
     }
   };
 
   // ลบเมนู
   const handleDelete = async (menu: Menu) => {
-    const result = await Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: `ต้องการลบเมนู "${menu.name}" ใช่หรือไม่?`,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#f97316',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-    });
+    const confirmed = window.confirm(`ต้องการลบเมนู "${menu.name}" ใช่หรือไม่?`);
 
-    if (result.isConfirmed) {
+    if (confirmed) {
       try {
         await menuManagementApi.deleteMenu(menu.id);
-        Swal.fire('สำเร็จ', 'ลบเมนูเรียบร้อย', 'success');
         loadMenus();
         // แจ้ง Sidebar ให้ reload เมนู
         window.dispatchEvent(new Event('menuUpdated'));
       } catch (error: any) {
-        Swal.fire('ข้อผิดพลาด', error.message || 'ไม่สามารถลบได้', 'error');
+        // Silent error
       }
     }
   };
@@ -297,18 +281,10 @@ const MenuManagement = () => {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Icon <span className="text-red-500">*</span>
                     </label>
-                    <select
-                      required
+                    <IconPicker
                       value={formData.icon}
-                      onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    >
-                      {ICON_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.icon} {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(icon) => setFormData({ ...formData, icon })}
+                    />
                   </div>
 
                   {/* Parent */}
