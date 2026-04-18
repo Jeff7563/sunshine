@@ -10,6 +10,7 @@ import {
   TbMapPin,
   TbChevronDown,
   TbPackage,
+  TbReportAnalytics,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
@@ -62,8 +63,19 @@ const stockMenuItems: NavMenuItem[] = [
       { path: '/stock/transfer', label: 'บันทึกโอนย้ายสินค้าระหว่างคลัง' },
       { path: '/stock/transfer/history', label: 'บันทึกการโอนย้ายรถออกจากสาขา' },
       { path: '/stock/transfer/import', label: 'บันทึกรับสินค้าจากการโอนย้ายระหว่างสาขา' },
-      { path: '/stock/transfer/report-check', label: 'รายงานการโอนย้ายออกจากสาขา(เพื่อตรวจสอบ)' },
-      { path: '/stock/transfer/report-account', label: 'รายงานการโอนย้ายสินค้าออกจากสาขา(เพื่อบัญชี)' },
+    ],
+  },
+  {
+    id: 'report',
+    label: 'รายงาน',
+    icon: TbReportAnalytics,
+    children: [
+      { path: '/stock/report/transfer-check', label: 'รายงานการโอนย้ายออกจากสาขา(เพื่อตรวจสอบ)' },
+      { path: '/stock/report/transfer-account', label: 'รายงานการโอนย้ายสินค้าออกจากสาขา(เพื่อบัญชี)' },
+      { path: '/stock/report/receive-transfer', label: 'รายงานการรับสินค้าจากการโอนย้าย' },
+      { path: '/stock/report/transfer-chassis', label: 'รายงานการโอนย้ายตามเลขตัวถัง' },
+      { path: '/stock/report/transfer-warehouse', label: 'รายงานการโอนย้ายระหว่างคลัง' },
+      { path: '/stock/report/in-transit', label: 'รายงานสินค้าระหว่างทาง' },
     ],
   },
   {
