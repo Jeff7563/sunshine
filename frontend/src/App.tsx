@@ -1,12 +1,14 @@
 // Main App Component
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, ProtectedRoute } from './features/auth';
+import { AuthProvider } from './features/auth';
 import { MainLayout, AuthLayout } from './layouts';
 import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
+import { ProductsBasicInfoMockupPage, SalesBasicInfoMockupPage } from './features/mockups';
 import { GiftPartsStockPage } from './features/premiums';
 import { PermissionManagement } from './features/permissions';
+import { ParametersPage } from './features/setup-product';
 import {
   StockLayout,
   StockReceivePage, ReceiveHistoryPage,
@@ -72,9 +74,10 @@ function App() {
             </Route>
 
             {/* Placeholder routes for other features */}
-            <Route path="sales" element={<div className="p-6"><h1 className="text-2xl font-bold">Sales Management - Coming Soon</h1></div>} />
+            <Route path="sales" element={<SalesBasicInfoMockupPage />} />
+            <Route path="setup-product" element={<ParametersPage />} />
             <Route path="premiums" element={<GiftPartsStockPage />} />
-            <Route path="products" element={<div className="p-6"><h1 className="text-2xl font-bold">Product Management - Coming Soon</h1></div>} />
+            <Route path="products" element={<ProductsBasicInfoMockupPage />} />
           </Route>
 
           {/* 404 Route */}

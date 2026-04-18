@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { TbChecklist, TbLoader2 } from 'react-icons/tb';
+import { TbChecklist, TbGift, TbLoader2, TbSearch, TbX } from 'react-icons/tb';
 import { stockMenus } from './constants';
 import PendingAllocationSection from './sections/PendingAllocationSection';
 import SellGiftsSection from './sections/SellGiftsSection';
@@ -12,52 +12,82 @@ import {
 } from '../services/premiumsApi';
 import type { GiftProduct, PendingGiftRecord, SaleRecord, StockMenuKey } from './types';
 
-/** map backend record → local GiftProduct */
-const toGiftProduct = (r: PremiumRecord): GiftProduct => ({
-    id: r.premium_id,
-    code: `PM-${String(r.premium_id).padStart(5, '0')}`,
-    name: r.premium_name,
-    premiumStock: 0,
-    normalStock: 0,
-    price: r.price,
-});
+const productCodeById = (id: number) => `PM-${String(id).padStart(5, '0')}`;
+
+const findStockHint = (
+    overview: PremiumReportsOverview | null,
+    productCode: string,
+    productName: string,
+) => {
+    if (!overview) return 0;
+
+    const pendingMatch = overview.pending_out_of_stock.find(
+        (row) => row.item_code === productCode || row.item_name === productName,
+    );
+    if (pendingMatch) return Math.max(0, pendingMatch.current_stock);
+
+    const nonMovingMatch = overview.non_moving.find(
+        (row) => row.item_code === productCode || row.item_name === productName,
+    );
+    if (nonMovingMatch) return Math.max(0, nonMovingMatch.quantity);
+
+    return 0;
+};
+
+const toGiftProduct = (record: PremiumRecord, overview: PremiumReportsOverview | null): GiftProduct => {
+    const code = productCodeById(record.premium_id);
+    const baseStock = findStockHint(overview, code, record.premium_name);
+    return {
+        id: record.premium_id,
+        code,
+        name: record.premium_name,
+        premiumStock: baseStock,
+        normalStock: 0,
+        price: record.price,
+    };
+};
 
 const GiftPartsStockPage = () => {
     const [activeMenu, setActiveMenu] = useState<StockMenuKey>('sell-gifts');
+    const [popupMenu, setPopupMenu] = useState<StockMenuKey | null>(null);
     const [products, setProducts] = useState<GiftProduct[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [apiError, setApiError] = useState<string | null>(null);
     const [recentSales, setRecentSales] = useState<SaleRecord[]>([]);
     const [pendingRecords, setPendingRecords] = useState<PendingGiftRecord[]>([]);
     const [reportsOverview, setReportsOverview] = useState<PremiumReportsOverview | null>(null);
-    const openPendingCount = pendingRecords.filter((item) => item.status !== 'ส่งมอบแล้ว').length;
+    const [loading, setLoading] = useState(true);
+    const [apiError, setApiError] = useState<string | null>(null);
+    const [productSearchTerm, setProductSearchTerm] = useState('');
 
-    const fetchProducts = useCallback(async () => {
-        try {
-            setLoading(true);
-            setApiError(null);
-            const data = await premiumsAPI.getAll();
-            setProducts(data.map(toGiftProduct));
-        } catch (err: any) {
-            setApiError(err.message ?? 'โหลดข้อมูลไม่สำเร็จ');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    const fetchReportsOverview = useCallback(async () => {
+    const fetchReportsOverview = useCallback(async (): Promise<PremiumReportsOverview | null> => {
         try {
             const overview = await premiumsAPI.getReportsOverview();
             setReportsOverview(overview);
+            return overview;
         } catch {
-            // Keep local UI flow usable even when reports endpoint is temporarily unavailable.
             setReportsOverview(null);
+            return null;
         }
     }, []);
 
+    const fetchProducts = useCallback(async (overview: PremiumReportsOverview | null) => {
+        const list = await premiumsAPI.getAll();
+        setProducts(list.map((row) => toGiftProduct(row, overview)));
+    }, []);
+
     useEffect(() => {
-        fetchProducts();
-        fetchReportsOverview();
+        const run = async () => {
+            try {
+                setLoading(true);
+                setApiError(null);
+                const overview = await fetchReportsOverview();
+                await fetchProducts(overview);
+            } catch (err: any) {
+                setApiError(err?.message ?? 'โหลดข้อมูลหน้า Premiums ไม่สำเร็จ');
+            } finally {
+                setLoading(false);
+            }
+        };
+        void run();
     }, [fetchProducts, fetchReportsOverview]);
 
     const createRef = (prefix: string) => `${prefix}-${Date.now().toString().slice(-6)}`;
@@ -279,16 +309,73 @@ const GiftPartsStockPage = () => {
         return { ok: true, message: 'บันทึกแล้ว: ค้างในระบบและรอของเข้า' };
     };
 
-    const currentMenu = useMemo(
-        () => stockMenus.find((menu) => menu.key === activeMenu) ?? stockMenus[0]!,
-        [activeMenu]
+    const popupCurrentMenu = useMemo(
+        () => stockMenus.find((menu) => menu.key === popupMenu) ?? null,
+        [popupMenu]
     );
 
+    const openMenuPopup = (menuKey: StockMenuKey) => {
+        setActiveMenu(menuKey);
+        setPopupMenu(menuKey);
+    };
+
+    const closeMenuPopup = () => setPopupMenu(null);
+
+    useEffect(() => {
+        if (!popupMenu) return;
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setPopupMenu(null);
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [popupMenu]);
+
+    const productStatusSummary = useMemo(() => {
+        const total = products.length;
+        const outOfStock = products.filter((row) => row.premiumStock + row.normalStock <= 0).length;
+        const lowStock = products.filter((row) => {
+            const stock = row.premiumStock + row.normalStock;
+            return stock > 0 && stock <= 5;
+        }).length;
+        return { total, outOfStock, lowStock };
+    }, [products]);
+
+    const filteredProducts = useMemo(() => {
+        const keyword = productSearchTerm.trim().toLowerCase();
+        if (!keyword) return products;
+
+        return products.filter((item) =>
+            item.code.toLowerCase().includes(keyword)
+            || item.name.toLowerCase().includes(keyword)
+        );
+    }, [productSearchTerm, products]);
+
     return (
-        <div className="space-y-5 text-zinc-900">
+        <div className="space-y-6 text-zinc-900">
+            <header className="flex items-center gap-2 px-1">
+                <TbGift className="text-orange-500" size={22} />
+                <h2 className="text-2xl font-bold text-zinc-800">จัดการของแถม</h2>
+            </header>
+
+            {loading && (
+                <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-600 inline-flex items-center gap-2">
+                    <TbLoader2 className="animate-spin text-orange-500" size={16} /> กำลังโหลดข้อมูลสินค้าและรายงาน...
+                </div>
+            )}
+
+            {apiError && (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {apiError}
+                </div>
+            )}
+
             {/* menu tabs */}
-            <nav className="sticky top-0 z-20 bg-gray-100/90 backdrop-blur -mx-2 px-2 py-2">
-                <div className="grid grid-cols-2 xl:grid-cols-4 gap-2">
+            <nav className="rounded-2xl border border-zinc-200 bg-white p-1.5 overflow-x-auto">
+                <div className="flex min-w-max gap-1.5">
                     {stockMenus.map((menu) => {
                         const Icon = menu.icon;
                         const isActive = menu.key === activeMenu;
@@ -296,98 +383,172 @@ const GiftPartsStockPage = () => {
                             <button
                                 type="button"
                                 key={menu.key}
-                                onClick={() => setActiveMenu(menu.key)}
-                                className={`text-left rounded-xl px-3 py-2.5 transition-all ${isActive
-                                    ? 'bg-zinc-900 text-white shadow'
-                                    : 'bg-white border border-zinc-200 hover:border-zinc-300'
+                                onClick={() => openMenuPopup(menu.key)}
+                                className={`text-left rounded-xl px-4 py-3 transition-all border min-w-[220px] ${isActive
+                                    ? 'bg-orange-50 border-orange-200 text-orange-700 shadow-sm'
+                                    : 'bg-white border-transparent hover:border-zinc-200 text-zinc-700'
                                     }`}
                             >
                                 <div className="flex items-center gap-2">
-                                    <Icon size={16} className={isActive ? 'text-orange-400' : 'text-zinc-400'} />
-                                    <span className={`text-sm font-medium ${isActive ? 'text-white' : 'text-zinc-700'}`}>
+                                    <Icon size={16} className={isActive ? 'text-orange-500' : 'text-zinc-400'} />
+                                    <span className={`text-sm font-semibold ${isActive ? 'text-orange-700' : 'text-zinc-700'}`}>
                                         {menu.title}
                                     </span>
                                 </div>
-                                <div className="mt-1.5 flex flex-wrap gap-1">
-                                    {menu.tags.map((tag) => (
-                                        <span
-                                            key={tag}
-                                            className={`text-[10px] px-1.5 py-0.5 rounded-full ${isActive
-                                                ? 'bg-zinc-800 text-orange-300'
-                                                : 'bg-zinc-100 text-zinc-500'
-                                                }`}
-                                        >
-                                            {tag}
-                                        </span>
-                                    ))}
-                                </div>
+                                <p className={`mt-1 text-xs line-clamp-1 ${isActive ? 'text-orange-600' : 'text-zinc-400'}`}>
+                                    {menu.description}
+                                </p>
                             </button>
                         );
                     })}
                 </div>
             </nav>
 
-            {/* content */}
-            <section className="rounded-2xl border border-zinc-200 bg-white p-5">
-                <div className="flex items-center gap-2 mb-4 pb-3 border-b border-zinc-100">
-                    <TbChecklist className="text-orange-500" size={18} />
-                    <h3 className="text-base font-semibold text-zinc-800">{currentMenu.title}</h3>
-                    <span className="text-xs text-zinc-400 ml-1">{currentMenu.description}</span>
+            {!loading && (
+                <section className="rounded-2xl border border-zinc-200 bg-white p-5 md:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h3 className="text-base font-semibold text-zinc-900">สินค้าแสดงผล (ใช้งานจริงจาก API)</h3>
+                        <div className="text-xs text-zinc-500">
+                            ทั้งหมด {productStatusSummary.total} • ใกล้หมด {productStatusSummary.lowStock} • ไม่มีสต็อก {productStatusSummary.outOfStock}
+                        </div>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <div className="relative w-full md:w-[360px]">
+                            <TbSearch size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+                            <input
+                                type="text"
+                                value={productSearchTerm}
+                                onChange={(e) => setProductSearchTerm(e.target.value)}
+                                placeholder="ค้นหารหัสสินค้า / ชื่อสินค้า"
+                                className="w-full rounded-xl border border-zinc-300 pl-9 pr-3 py-2 text-sm"
+                            />
+                        </div>
+                        <span className="text-xs text-zinc-500">พบ {filteredProducts.length} รายการ</span>
+                    </div>
+                    <div className="mt-4 overflow-x-auto">
+                        <table className="min-w-full text-sm">
+                            <thead>
+                                <tr className="border-b border-zinc-200 text-left text-zinc-500">
+                                    <th className="py-2 pr-4">รหัสสินค้า</th>
+                                    <th className="py-2 pr-4">ชื่อสินค้า</th>
+                                    <th className="py-2 pr-4">ราคาต่อหน่วย</th>
+                                    <th className="py-2 pr-4">สต็อกของแถม</th>
+                                    <th className="py-2 pr-4">สต็อกปกติ</th>
+                                    <th className="py-2">สถานะ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredProducts.map((item) => {
+                                    const total = item.premiumStock + item.normalStock;
+                                    const status = total <= 0
+                                        ? 'ไม่มีสต็อก'
+                                        : total <= 5
+                                            ? 'สต็อกใกล้หมด'
+                                            : 'พร้อมขาย';
+                                    const statusClass = total <= 0
+                                        ? 'bg-red-100 text-red-700'
+                                        : total <= 5
+                                            ? 'bg-amber-100 text-amber-700'
+                                            : 'bg-emerald-100 text-emerald-700';
+                                    return (
+                                        <tr key={item.id} className="border-b border-zinc-100">
+                                            <td className="py-2.5 pr-4 font-mono text-zinc-800">{item.code}</td>
+                                            <td className="py-2.5 pr-4 text-zinc-900">{item.name}</td>
+                                            <td className="py-2.5 pr-4 text-zinc-700">฿{(item.price ?? 0).toLocaleString('th-TH')}</td>
+                                            <td className="py-2.5 pr-4 text-zinc-700">{item.premiumStock}</td>
+                                            <td className="py-2.5 pr-4 text-zinc-700">{item.normalStock}</td>
+                                            <td className="py-2.5">
+                                                <span className={`inline-flex rounded-full px-2.5 py-1 text-xs ${statusClass}`}>
+                                                    {status}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                                {filteredProducts.length === 0 && (
+                                    <tr>
+                                        <td colSpan={6} className="py-5 text-center text-sm text-zinc-500">
+                                            ไม่พบข้อมูลสินค้าที่ค้นหา
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            )}
+
+            {popupMenu && popupCurrentMenu && (
+                <div
+                    className="fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-[2px] px-3 py-6 md:px-6"
+                    onClick={closeMenuPopup}
+                    role="dialog"
+                    aria-modal="true"
+                >
+                    <div
+                        className="mx-auto h-full max-w-6xl rounded-2xl border border-zinc-200 bg-white shadow-2xl flex flex-col"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-zinc-100">
+                            <div className="flex items-center gap-2 min-w-0">
+                                <TbChecklist className="text-orange-500 shrink-0" size={18} />
+                                <div className="min-w-0">
+                                    <h3 className="text-base font-semibold text-zinc-800 truncate">{popupCurrentMenu.title}</h3>
+                                    <p className="text-xs text-zinc-400 truncate">{popupCurrentMenu.description}</p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={closeMenuPopup}
+                                className="inline-flex items-center justify-center rounded-lg border border-zinc-300 p-1.5 text-zinc-600 hover:text-zinc-900 hover:border-zinc-400"
+                                aria-label="ปิดหน้าต่าง"
+                            >
+                                <TbX size={16} />
+                            </button>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto p-5 md:p-6">
+                            {popupMenu === 'sell-gifts' && (
+                                <SellGiftsSection
+                                    products={products}
+                                    recentSales={recentSales}
+                                    onSubmitSale={handleSubmitSale}
+                                    onCreatePending={handleCreatePending}
+                                />
+                            )}
+                            {popupMenu === 'pending-allocation' && (
+                                <PendingAllocationSection
+                                    pendingRecords={pendingRecords}
+                                    products={products}
+                                    onCheckStock={handleCheckPendingStock}
+                                    onMarkAvailable={handleMarkPendingAvailable}
+                                    onMarkWaiting={handleMarkPendingWaiting}
+                                    onGoStockCheck={() => {
+                                        setActiveMenu('sell-gifts');
+                                        setPopupMenu('sell-gifts');
+                                    }}
+                                />
+                            )}
+                            {popupMenu === 'reports' && (
+                                <ReportsSection
+                                    pendingRecords={pendingRecords}
+                                    recentSales={recentSales}
+                                    reportsOverview={reportsOverview}
+                                />
+                            )}
+                            {popupMenu === 'non-moving' && (
+                                <NonMovingSection
+                                    pendingRecords={pendingRecords}
+                                    products={products}
+                                    onCheckStock={handleCheckPendingStock}
+                                    onCloseWithStock={handleMarkPendingAvailable}
+                                    onMarkWaiting={handleMarkPendingWaiting}
+                                />
+                            )}
+                        </div>
+                    </div>
                 </div>
-
-                {loading && (
-                    <div className="flex items-center justify-center py-12 text-zinc-400">
-                        <TbLoader2 size={24} className="animate-spin mr-2" /> กำลังโหลดข้อมูล...
-                    </div>
-                )}
-
-                {apiError && !loading && (
-                    <div className="rounded-lg bg-red-50 text-red-600 px-4 py-3 text-sm mb-4">
-                        {apiError}
-                        <button type="button" onClick={fetchProducts} className="ml-2 underline hover:no-underline">ลองใหม่</button>
-                    </div>
-                )}
-
-                {!loading && !apiError && (
-                    <>
-                        {activeMenu === 'sell-gifts' && (
-                            <SellGiftsSection
-                                products={products}
-                                recentSales={recentSales}
-                                pendingCount={openPendingCount}
-                                onSubmitSale={handleSubmitSale}
-                                onCreatePending={handleCreatePending}
-                            />
-                        )}
-                        {activeMenu === 'pending-allocation' && (
-                            <PendingAllocationSection
-                                pendingRecords={pendingRecords}
-                                products={products}
-                                onCheckStock={handleCheckPendingStock}
-                                onMarkAvailable={handleMarkPendingAvailable}
-                                onMarkWaiting={handleMarkPendingWaiting}
-                                onGoStockCheck={() => setActiveMenu('sell-gifts')}
-                            />
-                        )}
-                        {activeMenu === 'reports' && (
-                            <ReportsSection
-                                pendingRecords={pendingRecords}
-                                recentSales={recentSales}
-                                reportsOverview={reportsOverview}
-                            />
-                        )}
-                        {activeMenu === 'non-moving' && (
-                            <NonMovingSection
-                                pendingRecords={pendingRecords}
-                                products={products}
-                                onCheckStock={handleCheckPendingStock}
-                                onCloseWithStock={handleMarkPendingAvailable}
-                                onMarkWaiting={handleMarkPendingWaiting}
-                            />
-                        )}
-                    </>
-                )}
-            </section>
+            )}
         </div>
     );
 };

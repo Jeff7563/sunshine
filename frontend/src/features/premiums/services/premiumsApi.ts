@@ -57,6 +57,8 @@ export interface PremiumReportMovementRecord {
     stock_id: number;
     item_code: string;
     item_name: string;
+    contract_no: string;
+    customer_name: string;
     warehouse_name: string;
     branch_name: string;
     sell_amount: number;
@@ -68,6 +70,8 @@ export interface PremiumReportPendingOutOfStockRecord {
     stock_id: number;
     item_code: string;
     item_name: string;
+    contract_no: string;
+    customer_name: string;
     warehouse_name: string;
     branch_name: string;
     current_stock: number;

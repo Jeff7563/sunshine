@@ -1,9 +1,11 @@
 package repositories
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 	"sunshine/database"
+	accountsentities "sunshine/entities/accounts"
 	premiumsentities "sunshine/entities/premiums"
 	sellentities "sunshine/entities/sell"
 	stockentities "sunshine/entities/stock"
@@ -17,6 +19,8 @@ type PremiumMovementReportRow struct {
 	StockID       int     `json:"stock_id"`
 	ItemCode      string  `json:"item_code"`
 	ItemName      string  `json:"item_name"`
+	ContractNo    string  `json:"contract_no"`
+	CustomerName  string  `json:"customer_name"`
 	WarehouseName string  `json:"warehouse_name"`
 	BranchName    string  `json:"branch_name"`
 	SellAmount    int     `json:"sell_amount"`
@@ -28,6 +32,8 @@ type PremiumPendingOutOfStockRow struct {
 	StockID       int    `json:"stock_id"`
 	ItemCode      string `json:"item_code"`
 	ItemName      string `json:"item_name"`
+	ContractNo    string `json:"contract_no"`
+	CustomerName  string `json:"customer_name"`
 	WarehouseName string `json:"warehouse_name"`
 	BranchName    string `json:"branch_name"`
 	CurrentStock  int    `json:"current_stock"`
@@ -110,6 +116,16 @@ func parseSellTime(raw string, fallback time.Time) time.Time {
 	return time.Now()
 }
 
+func buildContractNo(saleID int, stockID int) string {
+	if saleID > 0 {
+		return fmt.Sprintf("CT-SL-%06d", saleID)
+	}
+	if stockID > 0 {
+		return fmt.Sprintf("CT-ST-%06d", stockID)
+	}
+	return "CT-UNKNOWN"
+}
+
 func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error) {
 	var stockItems []stockentities.StockItem
 	if err := database.PG.Preload("Warehouse").Preload("Warehouse.Branch").Find(&stockItems).Error; err != nil {
@@ -153,16 +169,45 @@ func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error
 	now := time.Now()
 	thirtyDaysAgo := now.AddDate(0, 0, -30)
 
+	accountNameByID := map[int]string{}
+	accIDSet := map[int]struct{}{}
+	for _, sale := range sales {
+		if sale.AccID > 0 {
+			accIDSet[sale.AccID] = struct{}{}
+		}
+	}
+	if len(accIDSet) > 0 {
+		accIDs := make([]int, 0, len(accIDSet))
+		for id := range accIDSet {
+			accIDs = append(accIDs, id)
+		}
+
+		var accounts []accountsentities.Account
+		if err := database.GetAccountDB().Where("AccID IN ?", accIDs).Find(&accounts).Error; err == nil {
+			for _, acc := range accounts {
+				name := strings.TrimSpace(strings.TrimSpace(acc.AccFname) + " " + strings.TrimSpace(acc.AccLname))
+				if name == "" {
+					name = strings.TrimSpace(acc.AccUser)
+				}
+				if name == "" {
+					name = "-"
+				}
+				accountNameByID[acc.AccID] = name
+			}
+		}
+	}
+
 	soldLast30d := map[int]int{}
 	soldTotal := map[int]int{}
 	lastMovementAt := map[int]time.Time{}
+	latestSaleByStockID := map[int]sellentities.Sell{}
 	movements := make([]PremiumMovementReportRow, 0, len(sales))
 
 	for _, sale := range sales {
 		soldAt := parseSellTime(sale.SellDateTime, sale.CreatedAt)
 		meta, ok := metaByStockID[sale.StockID]
 		if !ok {
-			meta = stockMeta{code: "-", name: "ไม่พบในสต็อก", warehouse: "-", branch: "-", quantity: 0}
+			meta = stockMeta{code: "-", name: "Unknown stock item", warehouse: "-", branch: "-", quantity: 0}
 		}
 
 		soldTotal[sale.StockID] += sale.SellAmount
@@ -171,6 +216,13 @@ func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error
 		}
 		if soldAt.After(lastMovementAt[sale.StockID]) {
 			lastMovementAt[sale.StockID] = soldAt
+			latestSaleByStockID[sale.StockID] = sale
+		}
+
+		contractNo := buildContractNo(sale.SellID, sale.StockID)
+		customerName := accountNameByID[sale.AccID]
+		if customerName == "" {
+			customerName = "-"
 		}
 
 		movements = append(movements, PremiumMovementReportRow{
@@ -178,6 +230,8 @@ func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error
 			StockID:       sale.StockID,
 			ItemCode:      meta.code,
 			ItemName:      meta.name,
+			ContractNo:    contractNo,
+			CustomerName:  customerName,
 			WarehouseName: meta.warehouse,
 			BranchName:    meta.branch,
 			SellAmount:    sale.SellAmount,
@@ -201,19 +255,28 @@ func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error
 		currentStock := meta.quantity
 
 		if recentSold > currentStock || (currentStock <= 0 && soldTotal[stockID] > 0) {
+			latestSale := latestSaleByStockID[stockID]
+			contractNo := buildContractNo(latestSale.SellID, stockID)
+			customerName := accountNameByID[latestSale.AccID]
+			if customerName == "" {
+				customerName = "-"
+			}
+
 			gap := recentSold - currentStock
 			if gap < 0 {
 				gap = 0
 			}
-			status := "เสี่ยงสต็อกไม่พอ"
+			status := "Low stock risk"
 			if currentStock <= 0 {
-				status = "ไม่มีสต็อก"
+				status = "Out of stock"
 			}
 
 			pendingRows = append(pendingRows, PremiumPendingOutOfStockRow{
 				StockID:       stockID,
 				ItemCode:      meta.code,
 				ItemName:      meta.name,
+				ContractNo:    contractNo,
+				CustomerName:  customerName,
 				WarehouseName: meta.warehouse,
 				BranchName:    meta.branch,
 				CurrentStock:  currentStock,
@@ -236,9 +299,9 @@ func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error
 			continue
 		}
 
-		status := "ควรเร่งระบาย"
+		status := "Needs clearance"
 		if days >= 90 {
-			status = "เสี่ยงค้างนาน"
+			status = "Long pending risk"
 		}
 
 		nonMovingRows = append(nonMovingRows, PremiumNonMovingRow{

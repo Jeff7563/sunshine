@@ -1,11 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
     TbAlertTriangle,
     TbCircleCheck,
     TbDiscount,
-    TbPackageExport,
-    TbTruckDelivery,
-    TbUserCheck,
+    TbEdit,
+    TbListDetails,
     TbX,
 } from 'react-icons/tb';
 import type { GiftProduct, SaleRecord } from '../types';
@@ -28,7 +27,6 @@ const MOCK_PROMOTIONS: Promotion[] = [
 interface SellGiftsSectionProps {
     products: GiftProduct[];
     recentSales: SaleRecord[];
-    pendingCount: number;
     onSubmitSale: (payload: { productId: number; qty: number; customer: string }) => { ok: boolean; message: string };
     onCreatePending: (payload: { productId: number; qty: number; customer: string }) => { ok: boolean; message: string };
 }
@@ -36,13 +34,13 @@ interface SellGiftsSectionProps {
 const SellGiftsSection = ({
     products,
     recentSales,
-    pendingCount,
     onSubmitSale,
     onCreatePending,
 }: SellGiftsSectionProps) => {
     const [productId, setProductId] = useState<number>(products[0]?.id ?? 0);
     const [qty, setQty] = useState<number>(1);
     const [customer, setCustomer] = useState<string>('');
+    const [note, setNote] = useState<string>('');
     const [message, setMessage] = useState<{ type: 'success' | 'warning'; text: string } | null>(null);
 
     /* promotion popup state */
@@ -53,15 +51,17 @@ const SellGiftsSection = ({
     const totalStock = (selectedProduct?.premiumStock ?? 0) + (selectedProduct?.normalStock ?? 0);
     const hasEnoughStock = totalStock >= qty;
 
-    const completedCount = useMemo(
-        () => recentSales.filter((r) => r.status === 'จ่ายแล้ว').length,
-        [recentSales],
-    );
-
     const togglePromo = (id: number) =>
         setSelectedPromos((prev) =>
             prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id],
         );
+
+    const handleReset = () => {
+        setQty(1);
+        setCustomer('');
+        setNote('');
+        setMessage(null);
+    };
 
     /* open popup before selling */
     const handleOpenPromo = () => {
@@ -78,6 +78,7 @@ const SellGiftsSection = ({
         if (result.ok) {
             setQty(1);
             setCustomer('');
+            setNote('');
         }
         setShowPromo(false);
     };
@@ -89,133 +90,164 @@ const SellGiftsSection = ({
         if (result.ok) {
             setQty(1);
             setCustomer('');
+            setNote('');
         }
     };
 
     return (
         <div className="space-y-4">
-            {/* stats row */}
-            <div className="grid grid-cols-3 gap-3">
-                {[
-                    { label: 'ขายวันนี้', value: recentSales.length, icon: TbPackageExport },
-                    { label: 'รอจ่าย', value: pendingCount, icon: TbTruckDelivery },
-                    { label: 'ปิดแล้ว', value: completedCount, icon: TbUserCheck },
-                ].map((s) => (
-                    <div key={s.label} className="flex items-center gap-3 rounded-xl bg-zinc-50 border border-zinc-200 px-4 py-3">
-                        <s.icon size={18} className="text-zinc-400" />
-                        <div>
-                            <p className="text-[11px] text-zinc-500">{s.label}</p>
-                            <p className="text-lg font-semibold text-zinc-800">{s.value}</p>
-                        </div>
-                    </div>
-                ))}
-            </div>
-
             {/* form */}
-            <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-3">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                    <div className="md:col-span-2">
-                        <label className="text-[11px] text-zinc-500">สินค้า</label>
-                        <select
-                            className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-300"
-                            value={productId}
-                            onChange={(e) => setProductId(parseInt(e.target.value, 10))}
-                        >
-                            {products.map((item) => (
-                                <option key={item.id} value={item.id}>
-                                    {item.code} — {item.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div>
-                        <label className="text-[11px] text-zinc-500">จำนวน</label>
-                        <input
-                            type="number"
-                            min={1}
-                            value={qty}
-                            onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
-                            className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-300"
-                        />
-                    </div>
-                    <div>
-                        <label className="text-[11px] text-zinc-500">ลูกค้า</label>
-                        <input
-                            type="text"
-                            value={customer}
-                            onChange={(e) => setCustomer(e.target.value)}
-                            placeholder="ชื่อลูกค้า"
-                            className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-300"
-                        />
-                    </div>
+            <div className="rounded-2xl border border-zinc-200 bg-white overflow-hidden">
+                <div className="px-5 py-4 border-b border-zinc-100 bg-zinc-50/70">
+                    <h4 className="text-base font-semibold text-zinc-800 flex items-center gap-2">
+                        <TbEdit className="text-orange-500" size={16} /> กรอกข้อมูลรายละเอียด
+                    </h4>
                 </div>
 
-                {/* stock info */}
-                {selectedProduct && (
-                    <div className="flex items-center gap-4 text-sm text-zinc-600">
-                        <span>ของแถม <strong className="text-zinc-800">{selectedProduct.premiumStock}</strong></span>
-                        <span className="text-zinc-300">|</span>
-                        <span>ปกติ <strong className="text-zinc-800">{selectedProduct.normalStock}</strong></span>
-                        <span className="text-zinc-300">|</span>
-                        <span>รวม <strong className="text-zinc-800">{totalStock}</strong></span>
-                        {!hasEnoughStock && (
-                            <span className="ml-auto text-xs text-red-500 flex items-center gap-1">
-                                <TbAlertTriangle size={14} /> สต๊อกไม่พอ
-                            </span>
-                        )}
+                <div className="p-5 md:p-6 space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label className="text-sm font-semibold text-zinc-700">รายการสินค้า <span className="text-red-500">*</span></label>
+                            <select
+                                className="mt-2 w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200"
+                                value={productId}
+                                onChange={(e) => setProductId(parseInt(e.target.value, 10))}
+                            >
+                                {products.map((item) => (
+                                    <option key={item.id} value={item.id}>
+                                        {item.code} — {item.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="text-sm font-semibold text-zinc-700">ลูกค้า</label>
+                            <input
+                                type="text"
+                                value={customer}
+                                onChange={(e) => setCustomer(e.target.value)}
+                                placeholder="ระบุชื่อลูกค้า"
+                                className="mt-2 w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200"
+                            />
+                        </div>
                     </div>
-                )}
 
-                {/* message */}
-                {message && (
-                    <div className={`rounded-lg px-3 py-2 text-sm flex items-center gap-2 ${message.type === 'success'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-red-50 text-red-600'
-                        }`}>
-                        {message.type === 'success' ? <TbCircleCheck size={14} /> : <TbAlertTriangle size={14} />}
-                        {message.text}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label className="text-sm font-semibold text-zinc-700">จำนวน <span className="text-red-500">*</span></label>
+                            <input
+                                type="number"
+                                min={1}
+                                value={qty}
+                                onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
+                                className="mt-2 w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200"
+                            />
+                        </div>
+                        <div className="md:col-span-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm text-zinc-600 flex flex-wrap items-center gap-3">
+                            <span>ของแถม <strong className="text-zinc-800">{selectedProduct?.premiumStock ?? 0}</strong></span>
+                            <span className="text-zinc-300">|</span>
+                            <span>ปกติ <strong className="text-zinc-800">{selectedProduct?.normalStock ?? 0}</strong></span>
+                            <span className="text-zinc-300">|</span>
+                            <span>รวม <strong className="text-zinc-800">{totalStock}</strong></span>
+                            {!hasEnoughStock && (
+                                <span className="ml-auto text-xs text-red-500 flex items-center gap-1">
+                                    <TbAlertTriangle size={14} /> สต๊อกไม่พอ
+                                </span>
+                            )}
+                        </div>
                     </div>
-                )}
 
-                {/* action buttons */}
-                <div className="flex gap-2 pt-1">
+                    {/* message */}
+                    {message && (
+                        <div className={`rounded-xl px-3 py-2.5 text-sm flex items-center gap-2 ${message.type === 'success'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-red-50 text-red-600 border border-red-200'
+                            }`}>
+                            {message.type === 'success' ? <TbCircleCheck size={14} /> : <TbAlertTriangle size={14} />}
+                            {message.text}
+                        </div>
+                    )}
+                </div>
+
+                <div className="px-5 py-4 border-t border-zinc-100 flex items-center justify-end gap-2">
                     <button
                         type="button"
-                        onClick={handleOpenPromo}
-                        disabled={!selectedProduct || !hasEnoughStock}
-                        className="rounded-lg bg-zinc-900 text-white px-4 py-2 text-sm hover:bg-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        onClick={handleReset}
+                        className="rounded-xl border border-zinc-200 text-zinc-600 px-4 py-2 text-sm hover:bg-zinc-50 transition-colors"
                     >
-                        ขาย
+                        ยกเลิก
                     </button>
                     <button
                         type="button"
                         onClick={handleCreatePending}
                         disabled={!selectedProduct || hasEnoughStock}
-                        className="rounded-lg border border-zinc-200 text-zinc-600 px-4 py-2 text-sm hover:bg-zinc-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        className="rounded-xl border border-zinc-200 text-zinc-600 px-4 py-2 text-sm hover:bg-zinc-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                     >
                         บันทึกค้าง
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleOpenPromo}
+                        disabled={!selectedProduct || !hasEnoughStock}
+                        className="rounded-xl bg-orange-500 text-white px-5 py-2 text-sm hover:bg-orange-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    >
+                        บันทึกข้อมูล
                     </button>
                 </div>
             </div>
 
             {/* recent sales */}
-            <div className="rounded-xl border border-zinc-200 bg-white p-4">
-                <h4 className="text-sm font-medium text-zinc-700 mb-3">รายการล่าสุด</h4>
-                {recentSales.length === 0 && <p className="text-sm text-zinc-400">ยังไม่มีรายการ</p>}
-                <div className="divide-y divide-zinc-100">
-                    {recentSales.map((row) => (
-                        <div key={row.id} className="py-2.5 flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-zinc-800">{row.item}</p>
-                                <p className="text-[11px] text-zinc-400">{row.code} · {row.qty} ชิ้น · {row.source}</p>
-                            </div>
-                            <span className={`text-[11px] px-2 py-0.5 rounded-full ${row.status === 'จ่ายแล้ว' ? 'bg-emerald-50 text-emerald-600' : 'bg-zinc-100 text-zinc-500'
-                                }`}>
-                                {row.status}
-                            </span>
-                        </div>
-                    ))}
+            <div className="rounded-2xl border border-zinc-200 bg-white overflow-hidden">
+                <div className="px-5 py-4 border-b border-zinc-100 bg-zinc-50/70 flex items-center justify-between">
+                    <h4 className="text-base font-semibold text-zinc-800 flex items-center gap-2">
+                        <TbListDetails className="text-orange-500" size={16} /> รายการข้อมูลบันทึกแล้ว
+                    </h4>
                 </div>
+
+                {recentSales.length === 0 ? (
+                    <div className="px-5 py-6 text-sm text-zinc-400">ยังไม่มีรายการ</div>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="min-w-full text-sm">
+                            <thead className="bg-zinc-50 text-zinc-500">
+                                <tr>
+                                    <th className="text-left px-5 py-3 font-semibold">รหัส</th>
+                                    <th className="text-left px-5 py-3 font-semibold">รายการ</th>
+                                    <th className="text-left px-5 py-3 font-semibold">จำนวน</th>
+                                    <th className="text-left px-5 py-3 font-semibold">แหล่งที่มา</th>
+                                    <th className="text-left px-5 py-3 font-semibold">สถานะ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {recentSales.map((row) => (
+                                    <tr key={row.id} className="border-t border-zinc-100">
+                                        <td className="px-5 py-3 text-zinc-700 font-medium">{row.code}</td>
+                                        <td className="px-5 py-3 text-zinc-900">{row.item}</td>
+                                        <td className="px-5 py-3 text-zinc-700">{row.qty}</td>
+                                        <td className="px-5 py-3 text-zinc-600">{row.source}</td>
+                                        <td className="px-5 py-3">
+                                            <span className={`text-[11px] px-2 py-0.5 rounded-full ${row.status === 'จ่ายแล้ว' ? 'bg-emerald-50 text-emerald-600' : 'bg-zinc-100 text-zinc-500'
+                                                }`}>
+                                                {row.status}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+
+                        <div>
+                            <label className="text-sm font-semibold text-zinc-700">หมายเหตุ / รายละเอียดเพิ่มเติม</label>
+                            <textarea
+                                value={note}
+                                onChange={(e) => setNote(e.target.value)}
+                                rows={3}
+                                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับรายการนี้"
+                                className="mt-2 w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200 resize-none"
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* ========== Promotion Popup ========== */}
@@ -249,8 +281,8 @@ const SellGiftsSection = ({
                                         key={promo.id}
                                         onClick={() => togglePromo(promo.id)}
                                         className={`w-full text-left rounded-lg border p-3 transition-colors ${checked
-                                                ? 'border-orange-300 bg-orange-50'
-                                                : 'border-zinc-200 bg-white hover:bg-zinc-50'
+                                            ? 'border-orange-300 bg-orange-50'
+                                            : 'border-zinc-200 bg-white hover:bg-zinc-50'
                                             }`}
                                     >
                                         <div className="flex items-start justify-between">
@@ -285,7 +317,7 @@ const SellGiftsSection = ({
                                 <button
                                     type="button"
                                     onClick={handleConfirmSale}
-                                    className="rounded-lg bg-zinc-900 text-white px-4 py-2 text-sm hover:bg-zinc-800 transition-colors"
+                                    className="rounded-lg bg-orange-500 text-white px-4 py-2 text-sm hover:bg-orange-600 transition-colors"
                                 >
                                     ยืนยันขาย
                                 </button>

@@ -8,6 +8,7 @@ import {
   TbPackage,
   TbCurrencyDollar,
   TbShoppingBag,
+  TbGift,
   TbTag,
   TbLogout,
   TbLayoutSidebarLeftCollapse,
@@ -20,6 +21,7 @@ const menuItems: { path: string; label: string; icon: IconType; color: string }[
   { path: '/motorcycles', label: 'Motorcycles', icon: TbMotorbike, color: 'text-green-400' },
   { path: '/stock', label: 'Stock', icon: TbPackage, color: 'text-yellow-400' },
   { path: '/sales', label: 'Sales', icon: TbCurrencyDollar, color: 'text-emerald-400' },
+  { path: '/premiums', label: 'Premiums', icon: TbGift, color: 'text-rose-400' },
   { path: '/setup-product', label: 'Setup สินค้า', icon: TbShoppingBag, color: 'text-pink-400' },
   { path: '/products', label: 'Products', icon: TbTag, color: 'text-purple-400' },
 ];
