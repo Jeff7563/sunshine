@@ -1,70 +1,19 @@
-import {
-  TbLayoutDashboard,
-  TbMotorbike,
-  TbPackage,
-  TbCurrencyDollar,
-  TbShoppingBag,
-  TbTag,
-  TbUsers,
-  TbSettings,
-  TbChartBar,
-  TbFileText,
-  TbCalendar,
-  TbMail,
-  TbBell,
-  TbShield,
-  TbBuilding,
-  TbClipboard,
-  TbCreditCard,
-  TbTruck,
-  TbHome,
-  TbStack,
-} from 'react-icons/tb';
+import * as TbIcons from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
 /**
- * Map ชื่อ icon (string) จาก backend เป็น React Icon Component
- */
-const iconMap: Record<string, IconType> = {
-  // Dashboard & Analytics
-  'TbLayoutDashboard': TbLayoutDashboard,
-  'TbChartBar': TbChartBar,
-  'TbHome': TbHome,
-  
-  // Products & Inventory
-  'TbMotorbike': TbMotorbike,
-  'TbPackage': TbPackage,
-  'TbShoppingBag': TbShoppingBag,
-  'TbTag': TbTag,
-  'TbTruck': TbTruck,
-  
-  // Finance
-  'TbCurrencyDollar': TbCurrencyDollar,
-  'TbCreditCard': TbCreditCard,
-  
-  // Users & Permissions
-  'TbUsers': TbUsers,
-  'TbShield': TbShield,
-  'TbStack': TbStack,
-  
-  // Settings & Others
-  'TbSettings': TbSettings,
-  'TbFileText': TbFileText,
-  'TbCalendar': TbCalendar,
-  'TbMail': TbMail,
-  'TbBell': TbBell,
-  'TbBuilding': TbBuilding,
-  'TbClipboard': TbClipboard,
-};
-
-/**
  * ฟังก์ชันแปลงชื่อ icon เป็น React Icon Component
- * @param iconName - ชื่อ icon จาก backend
- * @returns React Icon Component (ถ้าไม่พบจะใช้ TbTag เป็น default)
+ * รองรับ icon ทั้งหมดจาก Tabler Icons (1500+ icons)
+ * @param iconName - ชื่อ icon จาก backend (เช่น 'TbHome', 'TbUser')
+ * @returns React Icon Component (ถ้าไม่พบจะใช้ TbQuestionMark เป็น default)
  */
 export const getIconComponent = (iconName?: string): IconType => {
-  if (!iconName) return TbTag;
-  return iconMap[iconName] || TbTag;
+  if (!iconName) return TbIcons.TbQuestionMark;
+  
+  // เข้าถึง icon แบบ dynamic จาก TbIcons
+  const IconComponent = (TbIcons as any)[iconName];
+  
+  return IconComponent || TbIcons.TbQuestionMark;
 };
 
 /**
