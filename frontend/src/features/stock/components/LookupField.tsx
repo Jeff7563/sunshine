@@ -26,7 +26,7 @@ const LookupField = ({ label, value, placeholder, required, onClick }: LookupFie
       <button
         type="button"
         onClick={onClick}
-        className="px-3 py-2.5 rounded-r-xl border border-gray-200 bg-primary-500 text-white hover:bg-primary-600 transition-all flex items-center justify-center"
+        className="px-3 py-2.5 rounded-r-xl border border-gray-200 bg-accent-500 text-white hover:bg-accent-600 transition-all flex items-center justify-center"
       >
         <FaMagnifyingGlass className="w-3.5 h-3.5" />
       </button>

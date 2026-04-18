@@ -22,7 +22,7 @@ const StockInquiryPage = () => {
       case 'in_stock': return <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">ในสต๊อก</span>;
       case 'sold': return <span className="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-xs font-bold">ขายแล้ว</span>;
       case 'reserved': return <span className="px-3 py-1 bg-purple-100 text-purple-600 rounded-full text-xs font-bold">จอง</span>;
-      case 'transferred': return <span className="px-3 py-1 bg-primary-100 text-primary-600 rounded-full text-xs font-bold">โอนย้าย</span>;
+      case 'transferred': return <span className="px-3 py-1 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">โอนย้าย</span>;
       default: return null;
     }
   };
@@ -94,7 +94,7 @@ const StockInquiryPage = () => {
                 <tr><td colSpan={10} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 filteredItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-primary-50/30 transition-all">
+                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.item_code}</td>
                     <td className="px-6 py-4 text-gray-600 font-medium">{item.vehicle_name}</td>
                     <td className="px-6 py-4 text-gray-500 font-mono text-xs">{item.chassis_no}</td>

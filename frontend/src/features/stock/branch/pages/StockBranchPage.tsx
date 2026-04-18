@@ -77,7 +77,7 @@ const StockBranchPage = () => {
       <div className="flex items-center justify-between">
         <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาสาขา..." width="w-72" />
         <button onClick={() => { resetForm(); document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' }); }}
-          className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+          className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
           <FaPlus className="w-4 h-4" />เพิ่มสาขา
         </button>
       </div>
@@ -91,7 +91,7 @@ const StockBranchPage = () => {
       <section id="form-section" className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-50 bg-gray-50/50">
           <h3 className="font-bold flex items-center gap-2">
-            <FaPencil className="text-primary-500 w-4 h-4" />{editingId ? 'แก้ไขข้อมูลสาขา' : 'เพิ่มสาขาใหม่'}
+            <FaPencil className="text-accent-500 w-4 h-4" />{editingId ? 'แก้ไขข้อมูลสาขา' : 'เพิ่มสาขาใหม่'}
           </h3>
         </div>
         <div className="p-8">
@@ -99,29 +99,29 @@ const StockBranchPage = () => {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600">รหัสสาขา <span className="text-red-500">*</span></label>
               <input type="text" value={formData.branch_code} onChange={(e) => setFormData((p) => ({ ...p, branch_code: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all" placeholder="เช่น BR-001" />
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all" placeholder="เช่น BR-001" />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600">ชื่อสาขา <span className="text-red-500">*</span></label>
               <input type="text" value={formData.branch_name} onChange={(e) => setFormData((p) => ({ ...p, branch_name: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all" placeholder="ชื่อสาขา" />
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all" placeholder="ชื่อสาขา" />
             </div>
             <div className="space-y-2 flex items-end gap-3 pb-1">
               <label className="text-sm font-semibold text-gray-600 flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={formData.is_active} onChange={(e) => setFormData((p) => ({ ...p, is_active: e.target.checked }))}
-                  className="w-5 h-5 rounded border-gray-300 text-primary-500 focus:ring-primary-500 cursor-pointer" />
+                  className="w-5 h-5 rounded border-gray-300 text-accent-500 focus:ring-accent-500 cursor-pointer" />
                 เปิดใช้งาน
               </label>
             </div>
             <div className="space-y-2 lg:col-span-3">
               <label className="text-sm font-semibold text-gray-600">ที่อยู่</label>
               <textarea rows={2} value={formData.address} onChange={(e) => setFormData((p) => ({ ...p, address: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all resize-none" placeholder="ที่อยู่สาขา" />
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all resize-none" placeholder="ที่อยู่สาขา" />
             </div>
           </div>
           <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
             <button onClick={resetForm} className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all">ยกเลิก</button>
-            <button onClick={handleSubmit} disabled={submitting} className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+            <button onClick={handleSubmit} disabled={submitting} className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
               {submitting ? 'กำลังบันทึก...' : editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
             </button>
           </div>
@@ -130,7 +130,7 @@ const StockBranchPage = () => {
 
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-50">
-          <h3 className="font-bold flex items-center gap-2 text-gray-700"><FaListUl className="text-primary-500 w-4 h-4" />รายการสาขา</h3>
+          <h3 className="font-bold flex items-center gap-2 text-gray-700"><FaListUl className="text-accent-500 w-4 h-4" />รายการสาขา</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
@@ -150,7 +150,7 @@ const StockBranchPage = () => {
                 <tr><td colSpan={5} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 filteredItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-primary-50/30 transition-all group">
+                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.branch_code}</td>
                     <td className="px-6 py-4 text-gray-600 font-medium">{item.branch_name}</td>
                     <td className="px-6 py-4 text-gray-500 text-xs max-w-xs truncate">{item.address}</td>

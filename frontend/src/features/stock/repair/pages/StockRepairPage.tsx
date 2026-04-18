@@ -119,13 +119,13 @@ const StockRepairPage = () => {
     switch (status) {
       case 'completed': return <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">เสร็จแล้ว</span>;
       case 'in_progress': return <span className="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-xs font-bold">กำลังดำเนินการ</span>;
-      case 'pending': return <span className="px-3 py-1 bg-primary-100 text-primary-600 rounded-full text-xs font-bold">รอดำเนินการ</span>;
+      case 'pending': return <span className="px-3 py-1 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">รอดำเนินการ</span>;
       default: return null;
     }
   };
 
   const fmt = (n: number) => n.toLocaleString('th-TH', { minimumFractionDigits: 2 });
-  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all';
+  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all';
   const labelClass = 'text-sm font-semibold text-gray-600';
 
   return (
@@ -159,7 +159,7 @@ const StockRepairPage = () => {
             onSelect={(row) => handleEdit(row)}
           />
           <button onClick={handleNewRepair}
-            className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
             <FaPlus className="w-4 h-4" />เพิ่มรายการซ่อม
           </button>
         </div>
@@ -171,14 +171,14 @@ const StockRepairPage = () => {
           {/* Tab Header */}
           <div className="flex items-center border-b border-gray-100">
             <button onClick={() => setActiveTab('header')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'header' ? 'border-primary-400 text-primary-700 bg-primary-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'header' ? 'border-accent-400 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <TbTools className="w-4 h-4" />ข้อมูลการซ่อม
             </button>
             <button onClick={() => setActiveTab('lines')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'lines' ? 'border-primary-400 text-primary-700 bg-primary-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'lines' ? 'border-accent-400 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <TbFileDescription className="w-4 h-4" />รายการซ่อม
               {repairLines.length > 0 && (
-                <span className="bg-primary-400 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{repairLines.length}</span>
+                <span className="bg-accent-400 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{repairLines.length}</span>
               )}
             </button>
             <div className="flex-1" />
@@ -259,7 +259,7 @@ const StockRepairPage = () => {
                   <FaXmark className="w-3 h-3" />ยกเลิก
                 </button>
                 <button onClick={() => setActiveTab('lines')}
-                  className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all">
+                  className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all">
                   ถัดไป → เพิ่มรายการซ่อม
                 </button>
               </div>
@@ -315,7 +315,7 @@ const StockRepairPage = () => {
                       <tr><td colSpan={6} className="px-4 py-6 text-center text-gray-400">ยังไม่มีรายการ — กรุณาเพิ่มรายการซ่อม</td></tr>
                     ) : (
                       repairLines.map((l, idx) => (
-                        <tr key={idx} className="hover:bg-primary-50/30">
+                        <tr key={idx} className="hover:bg-accent-50/30">
                           <td className="px-4 py-3 text-gray-500">{idx + 1}</td>
                           <td className="px-4 py-3 text-gray-900">{l.description}</td>
                           <td className="px-4 py-3 text-right text-gray-600">{l.quantity}</td>
@@ -337,12 +337,12 @@ const StockRepairPage = () => {
               {/* Cost Summary */}
               {repairLines.length > 0 && (
                 <div className="flex justify-end">
-                  <div className="bg-primary-50 border border-primary-200 rounded-xl p-4 w-64">
+                  <div className="bg-accent-50 border border-accent-200 rounded-xl p-4 w-64">
                     <div className="flex justify-between text-sm text-gray-600 mb-2">
                       <span>จำนวนรายการ</span><span className="font-bold">{repairLines.length}</span>
                     </div>
-                    <div className="flex justify-between text-base font-bold text-gray-900 border-t border-primary-200 pt-2">
-                      <span>ค่าซ่อมรวม</span><span className="text-primary-700">{fmt(totalCost)} ฿</span>
+                    <div className="flex justify-between text-base font-bold text-gray-900 border-t border-accent-200 pt-2">
+                      <span>ค่าซ่อมรวม</span><span className="text-accent-700">{fmt(totalCost)} ฿</span>
                     </div>
                     <p className="text-xs text-gray-400 mt-2">* ราคานี้จะไปรวมกับราคาทุนตอนรับเข้า</p>
                   </div>
@@ -365,7 +365,7 @@ const StockRepairPage = () => {
                     <FaPrint className="w-3 h-3" />พิมพ์ Form
                   </button>
                   <button onClick={handleSubmit}
-                    className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
+                    className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
                     <FaFloppyDisk className="w-3 h-3" />{editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
                   </button>
                 </div>
@@ -379,7 +379,7 @@ const StockRepairPage = () => {
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-50">
           <h3 className="font-bold flex items-center gap-2 text-gray-700">
-            <FaListUl className="text-primary-500 w-4 h-4" />รายการบันทึกต้นทุนค่าซ่อมรถ
+            <FaListUl className="text-accent-500 w-4 h-4" />รายการบันทึกต้นทุนค่าซ่อมรถ
           </h3>
         </div>
         <div className="overflow-x-auto">
@@ -403,7 +403,7 @@ const StockRepairPage = () => {
                 <tr><td colSpan={10} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 filteredItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-primary-50/30 transition-all group">
+                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.repair_code}</td>
                     <td className="px-6 py-4 font-mono text-xs text-gray-600">{item.chassis_no}</td>
                     <td className="px-6 py-4 text-gray-600">{item.brand} {item.model}</td>

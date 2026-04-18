@@ -69,7 +69,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey
       {/* Modal */}
       <div className="relative bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl mx-4 overflow-hidden animate-in fade-in zoom-in">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-primary-50 to-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-accent-50 to-white">
           <h3 className="text-lg font-bold text-gray-800">{title}</h3>
           <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all">
             <FaXmark className="w-4 h-4" />
@@ -83,7 +83,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey
             <select
               value={searchColumn}
               onChange={(e) => setSearchColumn(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-gray-200 text-sm bg-white cursor-pointer focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none min-w-[140px]"
+              className="px-3 py-2 rounded-lg border border-gray-200 text-sm bg-white cursor-pointer focus:ring-2 focus:ring-accent-200 focus:border-accent-400 outline-none min-w-[140px]"
             >
               {columns.map((col) => (
                 <option key={col.key} value={col.key}>{col.label}</option>
@@ -96,7 +96,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey
                 value={searchText}
                 onChange={(e) => { setSearchText(e.target.value); setSelectedIdx(null); }}
                 placeholder="พิมพ์คำค้นหา..."
-                className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none transition-all"
+                className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-accent-200 focus:border-accent-400 outline-none transition-all"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && filtered.length === 1) {
                     onSelect(filtered[0]!);
@@ -136,7 +136,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey
                     onDoubleClick={() => handleRowDoubleClick(idx)}
                     className={`cursor-pointer transition-all ${
                       selectedIdx === idx
-                        ? 'bg-primary-50 text-primary-700'
+                        ? 'bg-accent-50 text-accent-700'
                         : 'hover:bg-gray-50'
                     }`}
                   >
@@ -167,7 +167,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey
             <button
               onClick={handleConfirm}
               disabled={selectedIdx === null}
-              className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-6 py-2 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-6 py-2 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
               ตกลง
             </button>

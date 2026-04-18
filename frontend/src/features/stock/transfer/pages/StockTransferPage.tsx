@@ -151,13 +151,13 @@ const StockTransferPage = () => {
   const statusBadge = (status: string) => {
     switch (status) {
       case 'completed': return <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">โอนแล้ว</span>;
-      case 'pending': return <span className="px-3 py-1 bg-primary-100 text-primary-600 rounded-full text-xs font-bold">รอโอน</span>;
+      case 'pending': return <span className="px-3 py-1 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">รอโอน</span>;
       case 'cancelled': return <span className="px-3 py-1 bg-red-100 text-red-500 rounded-full text-xs font-bold">ยกเลิก</span>;
       default: return null;
     }
   };
 
-  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all';
+  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all';
   const labelClass = 'text-sm font-semibold text-gray-600';
 
   return (
@@ -183,7 +183,7 @@ const StockTransferPage = () => {
             onSelect={(row) => handleEdit(row)}
           />
           <button onClick={handleNewTransfer}
-            className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
             <FaPlus className="w-4 h-4" />สร้างรายการโอนย้าย
           </button>
         </div>
@@ -195,14 +195,14 @@ const StockTransferPage = () => {
           {/* Tab Header */}
           <div className="flex items-center border-b border-gray-100">
             <button onClick={() => setActiveTab('header')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'header' ? 'border-primary-400 text-primary-700 bg-primary-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'header' ? 'border-accent-400 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <TbArrowsTransferDown className="w-4 h-4" />ข้อมูลการโอนย้าย
             </button>
             <button onClick={() => setActiveTab('vehicles')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'vehicles' ? 'border-primary-400 text-primary-700 bg-primary-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'vehicles' ? 'border-accent-400 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <TbFileDescription className="w-4 h-4" />เลือกรถที่จะโอน
               {selectedVehicles.length > 0 && (
-                <span className="bg-primary-400 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{selectedVehicles.length}</span>
+                <span className="bg-accent-400 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{selectedVehicles.length}</span>
               )}
             </button>
             <div className="flex-1" />
@@ -265,7 +265,7 @@ const StockTransferPage = () => {
                   <FaXmark className="w-3 h-3" />ยกเลิก
                 </button>
                 <button onClick={() => setActiveTab('vehicles')}
-                  className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all">
+                  className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all">
                   ถัดไป → เลือกรถที่จะโอน
                 </button>
               </div>
@@ -318,7 +318,7 @@ const StockTransferPage = () => {
                 {/* CENTER: Transfer Buttons */}
                 <div className="flex lg:flex-col items-center justify-center gap-2 py-4">
                   <button onClick={moveToTarget} disabled={selectedSourceIds.size === 0}
-                    className="w-10 h-10 rounded-xl bg-gradient-to-r from-primary-400 to-primary-500 text-white flex items-center justify-center shadow-sm hover:opacity-90 disabled:opacity-30 transition-all">
+                    className="w-10 h-10 rounded-xl bg-gradient-to-r from-accent-400 to-accent-500 text-white flex items-center justify-center shadow-sm hover:opacity-90 disabled:opacity-30 transition-all">
                     <FaChevronRight className="w-4 h-4" />
                   </button>
                   <button onClick={moveToSource} disabled={selectedTargetIds.size === 0}
@@ -382,7 +382,7 @@ const StockTransferPage = () => {
                     <FaPrint className="w-3 h-3" />พิมพ์ใบโอนย้าย
                   </button>
                   <button onClick={handleSubmit}
-                    className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
+                    className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
                     <FaFloppyDisk className="w-3 h-3" />{editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
                   </button>
                 </div>
@@ -396,7 +396,7 @@ const StockTransferPage = () => {
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-50 flex items-center justify-between">
           <h3 className="font-bold flex items-center gap-2 text-gray-700">
-            <FaListUl className="text-primary-500 w-4 h-4" />รายการโอนย้ายสินค้า
+            <FaListUl className="text-accent-500 w-4 h-4" />รายการโอนย้ายสินค้า
           </h3>
         </div>
         <div className="overflow-x-auto">
@@ -418,7 +418,7 @@ const StockTransferPage = () => {
                 <tr><td colSpan={8} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 filteredItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-primary-50/30 transition-all group">
+                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.transfer_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.transfer_date)}</td>
                     <td className="px-6 py-4 text-gray-600">

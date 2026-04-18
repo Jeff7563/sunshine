@@ -30,7 +30,7 @@ const TransferReportCheckPage = () => {
 
   const totalVehicles = filteredItems.reduce((s, i) => s + i.vehicles.length, 0);
 
-  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all';
+  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all';
 
   return (
     <div className="space-y-6">
@@ -48,7 +48,7 @@ const TransferReportCheckPage = () => {
       {/* Filter Section */}
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-6">
         <h3 className="font-bold text-gray-700 flex items-center gap-2">
-          <TbFileDescription className="w-4 h-4 text-primary-500" />เงื่อนไขการออกรายงาน
+          <TbFileDescription className="w-4 h-4 text-accent-500" />เงื่อนไขการออกรายงาน
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="space-y-2">
@@ -77,7 +77,7 @@ const TransferReportCheckPage = () => {
           </div>
           <div className="flex items-end justify-end">
             <button onClick={() => window.print()}
-              className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
+              className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
               <FaPrint className="w-3 h-3" />ดูรายงาน / พิมพ์
             </button>
           </div>
@@ -112,7 +112,7 @@ const TransferReportCheckPage = () => {
               ) : (
                 filteredItems.flatMap((item) =>
                   item.vehicles.map((v, idx) => (
-                    <tr key={`${item.id}-${v.id}`} className="hover:bg-primary-50/30 transition-all">
+                    <tr key={`${item.id}-${v.id}`} className="hover:bg-accent-50/30 transition-all">
                       <td className="px-4 py-3 font-medium text-gray-900">{idx === 0 ? item.transfer_code : ''}</td>
                       <td className="px-4 py-3 text-gray-600">{idx === 0 ? formatDate(item.transfer_date) : ''}</td>
                       <td className="px-4 py-3 text-gray-600">{idx === 0 ? item.from_branch_name : ''}</td>
@@ -126,7 +126,7 @@ const TransferReportCheckPage = () => {
                         {idx === 0 && (
                           item.status === 'completed'
                             ? <span className="px-2 py-0.5 bg-green-100 text-green-600 rounded-full text-xs font-bold">โอนแล้ว</span>
-                            : <span className="px-2 py-0.5 bg-primary-100 text-primary-600 rounded-full text-xs font-bold">รอโอน</span>
+                            : <span className="px-2 py-0.5 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">รอโอน</span>
                         )}
                       </td>
                     </tr>

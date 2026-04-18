@@ -21,7 +21,7 @@ const ReceiveHistoryPage = () => {
   const statusBadge = (status: string) => {
     switch (status) {
       case 'received': return <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">รับแล้ว</span>;
-      case 'pending': return <span className="px-3 py-1 bg-primary-100 text-primary-600 rounded-full text-xs font-bold">รอรับ</span>;
+      case 'pending': return <span className="px-3 py-1 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">รอรับ</span>;
       case 'cancelled': return <span className="px-3 py-1 bg-red-100 text-red-500 rounded-full text-xs font-bold">ยกเลิก</span>;
       default: return <span className="px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs font-bold">{status}</span>;
     }
@@ -58,9 +58,9 @@ const ReceiveHistoryPage = () => {
           <p className="text-2xl font-bold text-green-600 mt-1">{items.filter((i) => i.status === 'received').length}</p>
         </button>
         <button onClick={() => setStatusFilter('pending')}
-          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'pending' ? 'border-primary-400 ring-2 ring-primary-100' : 'border-gray-100 hover:border-gray-200'}`}>
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'pending' ? 'border-accent-400 ring-2 ring-accent-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <p className="text-sm text-gray-500">รอรับ</p>
-          <p className="text-2xl font-bold text-primary-600 mt-1">{items.filter((i) => i.status === 'pending').length}</p>
+          <p className="text-2xl font-bold text-accent-600 mt-1">{items.filter((i) => i.status === 'pending').length}</p>
         </button>
       </div>
 
@@ -90,7 +90,7 @@ const ReceiveHistoryPage = () => {
                 <tr><td colSpan={8} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 filteredItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-primary-50/30 transition-all">
+                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.receive_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
                     <td className="px-6 py-4 text-gray-600">{item.branch_name}</td>

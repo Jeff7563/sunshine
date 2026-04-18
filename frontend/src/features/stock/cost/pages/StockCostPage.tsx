@@ -148,13 +148,13 @@ const StockCostPage = () => {
   const statusBadge = (status: string) => {
     switch (status) {
       case 'recorded': return <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">บันทึกแล้ว</span>;
-      case 'pending': return <span className="px-3 py-1 bg-primary-100 text-primary-600 rounded-full text-xs font-bold">รอบันทึก</span>;
+      case 'pending': return <span className="px-3 py-1 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">รอบันทึก</span>;
       case 'cancelled': return <span className="px-3 py-1 bg-red-100 text-red-500 rounded-full text-xs font-bold">ยกเลิก</span>;
       default: return null;
     }
   };
 
-  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all';
+  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all';
   const labelClass = 'text-sm font-semibold text-gray-600';
 
   return (
@@ -188,7 +188,7 @@ const StockCostPage = () => {
             onSelect={(row) => handleEdit(row)}
           />
           <button onClick={handleNewCost}
-            className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
             <FaPlus className="w-4 h-4" />บันทึกต้นทุนใหม่
           </button>
         </div>
@@ -200,14 +200,14 @@ const StockCostPage = () => {
           {/* Tab Header */}
           <div className="flex items-center border-b border-gray-100">
             <button onClick={() => setActiveTab('cost')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'cost' ? 'border-primary-400 text-primary-700 bg-primary-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'cost' ? 'border-accent-400 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <TbCurrencyBaht className="w-4 h-4" />ข้อมูลต้นทุน
             </button>
             <button onClick={() => setActiveTab('vehicles')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'vehicles' ? 'border-primary-400 text-primary-700 bg-primary-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'vehicles' ? 'border-accent-400 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <TbFileDescription className="w-4 h-4" />รายการรถ + ราคาต้นทุน
               {vehicleList.length > 0 && (
-                <span className="bg-primary-400 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{vehicleList.length}</span>
+                <span className="bg-accent-400 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{vehicleList.length}</span>
               )}
             </button>
             <div className="flex-1" />
@@ -324,7 +324,7 @@ const StockCostPage = () => {
                   <FaXmark className="w-3 h-3" />ยกเลิก
                 </button>
                 <button onClick={() => setActiveTab('vehicles')}
-                  className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all">
+                  className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all">
                   ถัดไป → รายการรถ + ราคาต้นทุน
                 </button>
               </div>
@@ -361,7 +361,7 @@ const StockCostPage = () => {
                       </thead>
                       <tbody className="divide-y divide-gray-100 text-sm">
                         {vehicleList.map((v, idx) => (
-                          <tr key={v.id} className="hover:bg-primary-50/30 transition-all">
+                          <tr key={v.id} className="hover:bg-accent-50/30 transition-all">
                             <td className="px-4 py-3 text-gray-400 text-xs">{idx + 1}</td>
                             <td className="px-4 py-3 text-gray-600">{v.brand}</td>
                             <td className="px-4 py-3 text-gray-600">{v.model}</td>
@@ -372,7 +372,7 @@ const StockCostPage = () => {
                             <td className="px-4 py-3 text-center text-gray-600">{v.quantity}</td>
                             <td className="px-4 py-3 text-right">
                               <input type="number" value={v.cost_price || ''} onChange={(e) => handleVehicleCostChange(v.id, Number(e.target.value))}
-                                className="w-32 px-3 py-1.5 text-right rounded-lg border border-gray-200 focus:border-primary-400 focus:ring-2 focus:ring-primary-500/10 outline-none text-sm" placeholder="0.00" />
+                                className="w-32 px-3 py-1.5 text-right rounded-lg border border-gray-200 focus:border-accent-400 focus:ring-2 focus:ring-accent-500/10 outline-none text-sm" placeholder="0.00" />
                             </td>
                             <td className="px-4 py-3 text-right text-gray-600">{v.sell_price_vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                           </tr>
@@ -394,7 +394,7 @@ const StockCostPage = () => {
                       </div>
                       <div className="flex justify-between text-base font-bold border-t pt-3">
                         <span className="text-gray-700">รวมมูลค่าสุทธิ</span>
-                        <span className="text-primary-600">{netTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                        <span className="text-accent-600">{netTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                       </div>
                     </div>
                   </div>
@@ -417,7 +417,7 @@ const StockCostPage = () => {
                     <FaPrint className="w-3 h-3" />พิมพ์ใบบันทึกราคาทุน
                   </button>
                   <button onClick={handleSubmit}
-                    className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
+                    className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
                     <FaFloppyDisk className="w-3 h-3" />{editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
                   </button>
                 </div>
@@ -431,7 +431,7 @@ const StockCostPage = () => {
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-50 flex items-center justify-between">
           <h3 className="font-bold flex items-center gap-2 text-gray-700">
-            <FaListUl className="text-primary-500 w-4 h-4" />รายการเอกสารต้นทุน
+            <FaListUl className="text-accent-500 w-4 h-4" />รายการเอกสารต้นทุน
           </h3>
         </div>
         <div className="overflow-x-auto">
@@ -455,7 +455,7 @@ const StockCostPage = () => {
                 <tr><td colSpan={10} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 filteredItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-primary-50/30 transition-all group">
+                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.cost_code}</td>
                     <td className="px-6 py-4 text-gray-500 text-xs">{item.receive_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.cost_date)}</td>

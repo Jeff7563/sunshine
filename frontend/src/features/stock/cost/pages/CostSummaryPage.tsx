@@ -54,7 +54,7 @@ const CostSummaryPage = () => {
     );
   }, [filteredItems]);
 
-  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all';
+  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all';
 
   return (
     <div className="space-y-6">
@@ -73,7 +73,7 @@ const CostSummaryPage = () => {
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-50 bg-gray-50/50">
           <h3 className="font-bold flex items-center gap-2 text-gray-700">
-            <FaMagnifyingGlass className="text-primary-500 w-4 h-4" />เงื่อนไขการค้นหา
+            <FaMagnifyingGlass className="text-accent-500 w-4 h-4" />เงื่อนไขการค้นหา
           </h3>
         </div>
         <div className="p-8">
@@ -138,7 +138,7 @@ const CostSummaryPage = () => {
             <button onClick={() => setFilter({ ...defaultFilter })}
               className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all">ล้างเงื่อนไข</button>
             <button onClick={() => setShowReport(true)}
-              className="bg-gradient-to-r from-primary-400 to-primary-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
+              className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
               <FaMagnifyingGlass className="w-3 h-3" />ดูรายงาน
             </button>
           </div>
@@ -182,9 +182,9 @@ const CostSummaryPage = () => {
               <p className="text-xs text-gray-500">ภาษีมูลค่าเพิ่ม</p>
               <p className="text-xl font-bold text-blue-600 mt-1">{totals.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</p>
             </div>
-            <div className="bg-primary-50 rounded-xl p-4 border border-primary-100">
-              <p className="text-xs text-primary-600">รวมมูลค่าสุทธิ</p>
-              <p className="text-xl font-bold text-primary-700 mt-1">{totals.net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</p>
+            <div className="bg-accent-50 rounded-xl p-4 border border-accent-100">
+              <p className="text-xs text-accent-600">รวมมูลค่าสุทธิ</p>
+              <p className="text-xl font-bold text-accent-700 mt-1">{totals.net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</p>
             </div>
           </div>
 
@@ -210,7 +210,7 @@ const CostSummaryPage = () => {
                   <tr><td colSpan={10} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>
                 ) : (
                   filteredItems.map((item, idx) => (
-                    <tr key={item.id} className="hover:bg-primary-50/30 transition-all">
+                    <tr key={item.id} className="hover:bg-accent-50/30 transition-all">
                       <td className="px-6 py-4 text-gray-400 text-xs">{idx + 1}</td>
                       <td className="px-6 py-4 text-gray-600">{formatDate(item.tax_invoice_date) || '-'}</td>
                       <td className="px-6 py-4 text-gray-900 font-medium">{item.tax_invoice_no || '-'}</td>
@@ -236,14 +236,14 @@ const CostSummaryPage = () => {
                 )}
               </tbody>
               {filteredItems.length > 0 && (
-                <tfoot className="bg-primary-50 text-sm font-bold">
+                <tfoot className="bg-accent-50 text-sm font-bold">
                   <tr>
                     <td colSpan={5} className="px-6 py-4 text-right text-gray-700">รวมทั้งหมด</td>
                     <td className="px-6 py-4 text-center text-gray-700">{totals.count} คัน</td>
                     <td className="px-6 py-4 text-right text-gray-700">{totals.goods.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                     <td className="px-6 py-4 text-center text-gray-700" />
                     <td className="px-6 py-4 text-right text-gray-700">{totals.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
-                    <td className="px-6 py-4 text-right text-primary-700">{totals.net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                    <td className="px-6 py-4 text-right text-accent-700">{totals.net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                   </tr>
                 </tfoot>
               )}

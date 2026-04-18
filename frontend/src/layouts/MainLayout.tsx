@@ -18,7 +18,7 @@ import type { IconType } from 'react-icons';
 const menuItems: { path: string; label: string; icon: IconType; color: string }[] = [
   { path: '/dashboard', label: 'Dashboard', icon: TbLayoutDashboard, color: 'text-blue-400' },
   { path: '/motorcycles', label: 'Motorcycles', icon: TbMotorbike, color: 'text-green-400' },
-  { path: '/stock', label: 'Stock', icon: TbPackage, color: 'text-primary-400' },
+  { path: '/stock', label: 'Stock', icon: TbPackage, color: 'text-accent-400' },
   { path: '/sales', label: 'Sales', icon: TbCurrencyDollar, color: 'text-emerald-400' },
   { path: '/premiums', label: 'สต็อกของแถม+อะไหล่', icon: TbStar, color: 'text-orange-400' },
   { path: '/products', label: 'Products', icon: TbShoppingBag, color: 'text-pink-400' },
@@ -104,7 +104,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
                     </span>
                     {/* Active indicator */}
                     {isActive && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-primary-500 rounded-r-full" />
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-accent-500 rounded-r-full" />
                     )}
                     {/* Tooltip when collapsed */}
                     {collapsed && (
@@ -123,7 +123,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         <div className="border-t border-slate-700/50 p-3">
           {user && (
             <div className="flex items-center p-2 rounded-lg mb-2 justify-center">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0" title={`${user.first_name} ${user.last_name}`}>
+              <div className="w-8 h-8 bg-gradient-to-br from-accent-400 to-accent-600 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0" title={`${user.first_name} ${user.last_name}`}>
                 {user.first_name?.charAt(0) || 'U'}
               </div>
               <div className={`min-w-0 overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'

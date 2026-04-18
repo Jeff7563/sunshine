@@ -127,8 +127,8 @@ const StockLayout = () => {
       <nav className="bg-white rounded-2xl shadow-sm border border-gray-100">
         <div className="flex items-center">
           {/* Brand */}
-          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-primary-50 to-primary-50 rounded-l-2xl">
-            <TbPackage className="w-5 h-5 text-primary-500" />
+          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-accent-50 to-accent-50 rounded-l-2xl">
+            <TbPackage className="w-5 h-5 text-accent-500" />
             <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">จัดการสต๊อก</h3>
           </div>
 
@@ -151,15 +151,15 @@ const StockLayout = () => {
                     <div
                       className={`flex items-center gap-1.5 px-3 py-3 cursor-pointer transition-all duration-200 text-sm font-medium whitespace-nowrap group
                         ${active
-                          ? 'text-primary-700'
+                          ? 'text-accent-700'
                           : 'text-gray-500 hover:text-gray-900'
                         }`}
                     >
-                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-accent-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
                       <span>{item.label}</span>
-                      <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-primary-500' : 'text-gray-300'}`} />
+                      <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-accent-500' : 'text-gray-300'}`} />
                       {active && (
-                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-accent-400 rounded-full" />
                       )}
                     </div>
                   ) : (
@@ -167,14 +167,14 @@ const StockLayout = () => {
                       to={item.path!}
                       className={`flex items-center gap-1.5 px-3 py-3 transition-all duration-200 text-sm font-medium whitespace-nowrap group relative
                         ${active
-                          ? 'text-primary-700'
+                          ? 'text-accent-700'
                           : 'text-gray-500 hover:text-gray-900'
                         }`}
                     >
-                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-accent-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
                       <span>{item.label}</span>
                       {active && (
-                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-accent-400 rounded-full" />
                       )}
                     </Link>
                   )}
@@ -201,11 +201,11 @@ const StockLayout = () => {
                                 onClick={() => setHoveredMenu(null)}
                                 className={`flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-150
                                   ${isActive
-                                    ? 'bg-primary-50 text-primary-700 font-semibold'
+                                    ? 'bg-accent-50 text-accent-700 font-semibold'
                                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                                   }`}
                               >
-                                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : 'bg-gray-300'}`} />
+                                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />
                                 {child.label}
                               </Link>
                             );

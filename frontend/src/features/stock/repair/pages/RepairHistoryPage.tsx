@@ -32,7 +32,7 @@ const RepairHistoryPage = () => {
     switch (status) {
       case 'completed': return <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">เสร็จแล้ว</span>;
       case 'in_progress': return <span className="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-xs font-bold">กำลังดำเนินการ</span>;
-      case 'pending': return <span className="px-3 py-1 bg-primary-100 text-primary-600 rounded-full text-xs font-bold">รอดำเนินการ</span>;
+      case 'pending': return <span className="px-3 py-1 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">รอดำเนินการ</span>;
       default: return null;
     }
   };
@@ -50,7 +50,7 @@ const RepairHistoryPage = () => {
         ]}
       />
 
-      {/* Summary Cards (clickable for status filter) */}}
+      {/* Summary Cards (clickable for status filter) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <button onClick={() => setStatusFilter('all')}
           className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'all' ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-100 hover:border-gray-200'}`}>
@@ -73,10 +73,10 @@ const RepairHistoryPage = () => {
           </div>
         </button>
         <button onClick={() => setStatusFilter('pending')}
-          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'pending' ? 'border-primary-400 ring-2 ring-primary-100' : 'border-gray-100 hover:border-gray-200'}`}>
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'pending' ? 'border-accent-400 ring-2 ring-accent-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center"><TbClockHour4 className="w-5 h-5 text-primary-600" /></div>
-            <div><p className="text-xs text-gray-400">รอดำเนินการ</p><p className="text-xl font-bold text-primary-600">{summary.pending}</p></div>
+            <div className="w-10 h-10 rounded-xl bg-accent-50 flex items-center justify-center"><TbClockHour4 className="w-5 h-5 text-accent-600" /></div>
+            <div><p className="text-xs text-gray-400">รอดำเนินการ</p><p className="text-xl font-bold text-accent-600">{summary.pending}</p></div>
           </div>
         </button>
       </div>
@@ -90,7 +90,7 @@ const RepairHistoryPage = () => {
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-50">
           <h3 className="font-bold flex items-center gap-2 text-gray-700">
-            <FaListUl className="text-primary-500 w-4 h-4" />ประวัติการซ่อม/แต่ง
+            <FaListUl className="text-accent-500 w-4 h-4" />ประวัติการซ่อม/แต่ง
           </h3>
         </div>
         <div className="overflow-x-auto">
@@ -112,7 +112,7 @@ const RepairHistoryPage = () => {
                 <tr><td colSpan={8} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 filteredItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-primary-50/30 transition-all">
+                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.repair_code}</td>
                     <td className="px-6 py-4 font-mono text-xs text-gray-600">{item.chassis_no}</td>
                     <td className="px-6 py-4 text-gray-600">{item.brand} {item.model}</td>
