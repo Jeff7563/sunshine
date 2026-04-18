@@ -82,7 +82,10 @@ const MenuManagement = () => {
         });
       } else {
         // เพิ่มใหม่
-        await menuManagementApi.createMenu(formData);
+        await menuManagementApi.createMenu({
+          ...formData,
+          is_active: true,
+        });
       }
       setShowModal(false);
       loadMenus();

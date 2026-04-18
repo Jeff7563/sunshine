@@ -20,6 +20,7 @@ export interface CreateMenuRequest {
   parent_id: number | null;
   order_num: number;
   description?: string;
+  is_active?: boolean;
 }
 
 export interface UpdateMenuRequest extends CreateMenuRequest {
