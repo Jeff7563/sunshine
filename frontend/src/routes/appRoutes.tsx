@@ -91,7 +91,7 @@ const AppRoutes = () => {
             } 
           />
           
-          {/* Menu Management - ไม่มี Protection เพื่อให้สร้างเมนูได้ */}
+          {/* Menu Management */}
           <Route 
             path="menu-management" 
             element={<MenuManagement />} 
@@ -99,7 +99,12 @@ const AppRoutes = () => {
         </Route>
 
         {/* Catch all */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={
+          <div className="p-6">
+            <h1 className="text-2xl font-bold text-red-500">404 - Page Not Found</h1>
+            <p>Path: {window.location.pathname}</p>
+          </div>
+        } />
       </Routes>
     </AuthProvider>
   );
