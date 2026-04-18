@@ -13,9 +13,13 @@ const ProtectedRoute = ({ children, requiredPermission: _requiredPermission }: P
   // const { isAuthenticated, hasPermission, loading } = useAuth();
   // const location = useLocation();
 
-  // if (loading) {
-  //   return null;
-  // }
+  // TODO: ข้ามล็อกอินชั่วคราว (ลบบล็อกนี้เมื่อเสร็จ dev)
+  return <>{children}</>;
+
+  /* eslint-disable no-unreachable */
+  if (loading) {
+    return null;
+  }
 
   // if (!isAuthenticated) {
   //   return (
@@ -27,15 +31,17 @@ const ProtectedRoute = ({ children, requiredPermission: _requiredPermission }: P
   //   );
   // }
 
-  // if (requiredPermission && !hasPermission(requiredPermission)) {
-  //   return (
-  //     <Navigate
-  //       to="/dashboard"
-  //       state={{ from: location.pathname }}
-  //       replace
-  //     />
-  //   );
-  // }
+  // Check permission if required
+  if (requiredPermission && !hasPermission(requiredPermission)) {
+    return (
+      <Navigate
+        to="/dashboard"
+        state={{ from: location.pathname }}
+        replace
+      />
+    );
+  }
+  /* eslint-enable no-unreachable */
 
   return <>{children}</>;
 };

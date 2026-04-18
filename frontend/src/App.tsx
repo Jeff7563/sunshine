@@ -5,6 +5,8 @@ import { MainLayout, AuthLayout } from './layouts';
 import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
+import { GiftPartsStockPage } from './features/premiums';
+import { PermissionManagement } from './features/permissions';
 import {
   StockLayout,
   StockReceivePage, ReceiveHistoryPage,
@@ -16,8 +18,6 @@ import {
   StockBranchPage,
   StockWarehousePage,
 } from './features/stock';
-import { GiftPartsStockPage } from './features/premiums';
-import { PermissionManagement } from './features/permissions';
 
 function App() {
   return (
@@ -35,13 +35,17 @@ function App() {
           />
 
           {/* Protected Routes with MainLayout */}
-          <Route
+          {/* <Route
             path="/"
             element={
               <ProtectedRoute>
                 <MainLayout />
               </ProtectedRoute>
             }
+          > */}
+          <Route
+            path="/"
+            element={<MainLayout />}
           >
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
