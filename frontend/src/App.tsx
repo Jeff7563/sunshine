@@ -10,6 +10,8 @@ import { GiftPartsStockPage } from './features/premiums';
 import { PermissionManagement } from './features/permissions';
 import { ParametersPage } from './features/setup-product';
 import { MenuManagement } from './features/menu';
+import { Administration } from './features/administration';
+import { AccountManagement } from './features/accounts';
 import {
   StockLayout,
   StockReceivePage,
@@ -50,6 +52,8 @@ function App() {
             <Route path="motorcycles" element={<MotorcycleList />} />
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
+            <Route path="administration" element={<Administration />} />
+            <Route path="accounts" element={<AccountManagement />} />
             <Route path="setup-product" element={<ParametersPage />} />
 
             {/* Stock Management */}
