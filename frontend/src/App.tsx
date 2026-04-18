@@ -6,7 +6,7 @@ import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
 import { ProductsBasicInfoMockupPage, SalesBasicInfoMockupPage } from './features/mockups';
-import { GiftPartsStockPage } from './features/premiums';
+import { GiftPartsStockPage, GiftSparePartsPromotionPage } from './features/premiums';
 import { PermissionManagement } from './features/permissions';
 import ParametersPage from './features/parameters/pages/ParametersPage';
 import ProductSetup from './features/parameters/setup-product/product-type/pages/ProductSetup';
@@ -115,6 +115,7 @@ function App() {
             {/* Mockup routes */}
             <Route path="sales" element={<SalesBasicInfoMockupPage />} />
             <Route path="premiums" element={<GiftPartsStockPage />} />
+            <Route path="premiums/promotions" element={<GiftSparePartsPromotionPage />} />
             <Route path="products" element={<ProductsBasicInfoMockupPage />} />
           </Route>
 
