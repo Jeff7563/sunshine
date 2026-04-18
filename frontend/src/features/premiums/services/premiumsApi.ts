@@ -52,6 +52,57 @@ export interface PremiumFormData {
     price: number;
 }
 
+export interface PremiumReportMovementRecord {
+    sale_id: number;
+    stock_id: number;
+    item_code: string;
+    item_name: string;
+    contract_no: string;
+    customer_name: string;
+    warehouse_name: string;
+    branch_name: string;
+    sell_amount: number;
+    sell_price: number;
+    sell_date_time: string;
+}
+
+export interface PremiumReportPendingOutOfStockRecord {
+    stock_id: number;
+    item_code: string;
+    item_name: string;
+    contract_no: string;
+    customer_name: string;
+    warehouse_name: string;
+    branch_name: string;
+    current_stock: number;
+    sold_last_30d: number;
+    stock_gap: number;
+    status: string;
+}
+
+export interface PremiumReportNonMovingRecord {
+    stock_id: number;
+    item_code: string;
+    item_name: string;
+    warehouse_name: string;
+    branch_name: string;
+    quantity: number;
+    last_movement_at: string;
+    days_without_motion: number;
+    status: string;
+}
+
+export interface PremiumReportsOverview {
+    summary: {
+        movement_count: number;
+        pending_out_of_stock_count: number;
+        non_moving_count: number;
+    };
+    movement_history: PremiumReportMovementRecord[];
+    pending_out_of_stock: PremiumReportPendingOutOfStockRecord[];
+    non_moving: PremiumReportNonMovingRecord[];
+}
+
 export const premiumsAPI = {
     getAll: async (): Promise<PremiumRecord[]> => {
         return apiRequest<PremiumRecord[]>('/premiums');
@@ -77,5 +128,9 @@ export const premiumsAPI = {
 
     delete: async (id: number): Promise<void> => {
         await apiRequest(`/premiums/${id}`, { method: 'DELETE' });
+    },
+
+    getReportsOverview: async (): Promise<PremiumReportsOverview> => {
+        return apiRequest<PremiumReportsOverview>('/premiums/reports/overview');
     },
 };

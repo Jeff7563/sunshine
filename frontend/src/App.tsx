@@ -5,10 +5,28 @@ import { MainLayout, AuthLayout } from './layouts';
 import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
+import { ProductsBasicInfoMockupPage, SalesBasicInfoMockupPage } from './features/mockups';
 import { GiftPartsStockPage } from './features/premiums';
 import { PermissionManagement } from './features/permissions';
-import { ParametersPage } from './features/setup-product/product-type';
+import { ParametersPage } from './features/setup-product';
 import { MenuManagement } from './features/menu';
+import {
+  StockLayout,
+  StockReceivePage,
+  ReceiveHistoryPage,
+  StockCostPage,
+  CostSummaryPage,
+  StockRepairPage,
+  RepairHistoryPage,
+  StockTransferPage,
+  TransferHistoryPage,
+  TransferImportPage,
+  TransferReportCheckPage,
+  TransferReportAccountPage,
+  StockInquiryPage,
+  StockBranchPage,
+  StockWarehousePage,
+} from './features/stock';
 
 function App() {
   return (
@@ -25,10 +43,8 @@ function App() {
             }
           />
 
-          <Route
-            path="/"
-            element={<MainLayout />}
-          >
+          {/* Protected Routes with MainLayout */}
+          <Route path="/" element={<MainLayout />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="motorcycles" element={<MotorcycleList />} />
@@ -36,11 +52,29 @@ function App() {
             <Route path="menu-management" element={<MenuManagement />} />
             <Route path="setup-product" element={<ParametersPage />} />
 
-            {/* Placeholder routes for other features */}
-            <Route path="stock" element={<div className="p-6"><h1 className="text-2xl font-bold">Stock Management - Coming Soon</h1></div>} />
-            <Route path="sales" element={<div className="p-6"><h1 className="text-2xl font-bold">Sales Management - Coming Soon</h1></div>} />
+            {/* Stock Management */}
+            <Route path="stock" element={<StockLayout />}>
+              <Route index element={<Navigate to="/stock/receive" replace />} />
+              <Route path="receive" element={<StockReceivePage />} />
+              <Route path="receive/history" element={<ReceiveHistoryPage />} />
+              <Route path="cost" element={<StockCostPage />} />
+              <Route path="cost/summary" element={<CostSummaryPage />} />
+              <Route path="repair" element={<StockRepairPage />} />
+              <Route path="repair/history" element={<RepairHistoryPage />} />
+              <Route path="transfer" element={<StockTransferPage />} />
+              <Route path="transfer/history" element={<TransferHistoryPage />} />
+              <Route path="transfer/import" element={<TransferImportPage />} />
+              <Route path="transfer/report-check" element={<TransferReportCheckPage />} />
+              <Route path="transfer/report-account" element={<TransferReportAccountPage />} />
+              <Route path="inquiry" element={<StockInquiryPage />} />
+              <Route path="warehouse" element={<StockWarehousePage />} />
+              <Route path="branch" element={<StockBranchPage />} />
+            </Route>
+
+            {/* Mockup routes */}
+            <Route path="sales" element={<SalesBasicInfoMockupPage />} />
             <Route path="premiums" element={<GiftPartsStockPage />} />
-            <Route path="products" element={<div className="p-6"><h1 className="text-2xl font-bold">Product Management - Coming Soon</h1></div>} />
+            <Route path="products" element={<ProductsBasicInfoMockupPage />} />
           </Route>
 
           {/* 404 Route */}

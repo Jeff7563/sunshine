@@ -1,4 +1,5 @@
 package premiums
+
 // premiums handler จัดการการร้องขอที่เกี่ยวข้องกับ premiums เช่น การดึงข้อมูล premiums ทั้งหมด การดึงข้อมูล premium ตาม ID การสร้าง premium ใหม่ การอัปเดต premium และการลบ premium โดยใช้ PremiumRepository ในการเข้าถึงข้อมูลจากฐานข้อมูล และส่งผลลัพธ์กลับเป็น JSON ผ่าน Gin framework
 import (
 	"net/http"
@@ -71,4 +72,13 @@ func (h *Handler) DeletePremium(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Premium deleted successfully"})
+}
+
+func (h *Handler) GetReportsOverview(c *gin.Context) {
+	overview, err := h.repo.GetReportsOverview()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, overview)
 }
