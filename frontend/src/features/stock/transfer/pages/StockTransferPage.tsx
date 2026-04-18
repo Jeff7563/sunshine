@@ -163,7 +163,7 @@ const StockTransferPage = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <PageHeader icon={TbArrowsTransferDown} title="บันทึกโอนย้ายสินค้าระหว่างคลัง" breadcrumbs={[{ label: 'จัดการสต๊อก' }, { label: 'โอนย้ายรถ' }, { label: 'โอนย้ายสินค้าระหว่างคลัง', active: true }]} />
+      <PageHeader icon={TbArrowsTransferDown} title="บันทึกโอนย้ายสินค้าระหว่างคลัง" breadcrumbs={[{ label: 'รับสินค้าเข้าสต็อก' }, { label: 'การโอนย้ายสต็อก' }, { label: 'บันทึกโอนย้ายสินค้าระหว่างคลัง', active: true }]} />
 
       {/* Search + Add */}
       <div className="flex items-center justify-between">

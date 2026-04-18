@@ -135,8 +135,8 @@ const StockRepairPage = () => {
         icon={TbTools}
         title="บันทึกต้นทุนค่าซ่อมรถ"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
-          { label: 'ซ่อม / แต่ง' },
+          { label: 'รับสินค้าเข้าสต็อก' },
+          { label: 'บันทึกต้นทุนค่าซ่อมรถ' },
           { label: 'บันทึกต้นทุนค่าซ่อมรถ', active: true },
         ]}
       />

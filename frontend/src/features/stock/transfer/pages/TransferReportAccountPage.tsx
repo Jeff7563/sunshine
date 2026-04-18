@@ -57,11 +57,11 @@ const TransferReportAccountPage = () => {
       {/* Header */}
       <PageHeader
         icon={TbArrowsTransferDown}
-        title="รายงานการโอนย้ายออกจากสาขา (เพื่อบัญชี)"
+        title="รายงานการโอนย้ายสินค้าออกจากสาขา(เพื่อบัญชี)"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
-          { label: 'โอนย้ายรถ' },
-          { label: 'รายงานโอนย้ายออก (บัญชี)', active: true },
+          { label: 'รับสินค้าเข้าสต็อก' },
+          { label: 'การโอนย้ายสต็อก' },
+          { label: 'รายงานการโอนย้ายสินค้าออกจากสาขา(เพื่อบัญชี)', active: true },
         ]}
       />
 

@@ -69,7 +69,7 @@ const StockBranchPage = () => {
         icon={TbBuildingStore}
         title="จัดการสาขา"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
+          { label: 'รับสินค้าเข้าสต็อก' },
           { label: 'จัดการสาขา', active: true },
         ]}
       />

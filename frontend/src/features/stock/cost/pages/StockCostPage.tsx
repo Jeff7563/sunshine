@@ -164,8 +164,8 @@ const StockCostPage = () => {
         icon={TbCurrencyBaht}
         title="บันทึกต้นทุนสินค้ารับ"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
-          { label: 'ต้นทุนรถ' },
+          { label: 'รับสินค้าเข้าสต็อก' },
+          { label: 'บันทึกต้นทุนสินค้ารับ' },
           { label: 'บันทึกต้นทุนสินค้ารับ', active: true },
         ]}
       />

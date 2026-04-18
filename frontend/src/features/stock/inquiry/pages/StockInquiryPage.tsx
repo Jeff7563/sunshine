@@ -19,7 +19,7 @@ const StockInquiryPage = () => {
 
   const statusBadge = (status: string) => {
     switch (status) {
-      case 'in_stock': return <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">ในสต๊อก</span>;
+      case 'in_stock': return <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">ในสต็อก</span>;
       case 'sold': return <span className="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-xs font-bold">ขายแล้ว</span>;
       case 'reserved': return <span className="px-3 py-1 bg-purple-100 text-purple-600 rounded-full text-xs font-bold">จอง</span>;
       case 'transferred': return <span className="px-3 py-1 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">โอนย้าย</span>;
@@ -35,10 +35,10 @@ const StockInquiryPage = () => {
     <div className="space-y-6">
       <PageHeader
         icon={TbSearch}
-        title="สอบถามสต๊อก"
+        title="สอบถามสต็อก"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
-          { label: 'สอบถามสต๊อก', active: true },
+          { label: 'รับสินค้าเข้าสต็อก' },
+          { label: 'สอบถามสต็อก', active: true },
         ]}
       />
 
@@ -51,7 +51,7 @@ const StockInquiryPage = () => {
         </button>
         <button onClick={() => setStatusFilter('in_stock')}
           className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'in_stock' ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-100 hover:border-gray-200'}`}>
-          <p className="text-sm text-gray-500">ในสต๊อก</p>
+          <p className="text-sm text-gray-500">ในสต็อก</p>
           <p className="text-2xl font-bold text-green-600 mt-1">{inStockCount}</p>
         </button>
         <button onClick={() => setStatusFilter('sold')}

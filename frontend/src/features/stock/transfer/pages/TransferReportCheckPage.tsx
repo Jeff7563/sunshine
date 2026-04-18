@@ -37,11 +37,11 @@ const TransferReportCheckPage = () => {
       {/* Header */}
       <PageHeader
         icon={TbArrowsTransferDown}
-        title="รายงานการโอนย้ายออกจากสาขา (เพื่อตรวจสอบ)"
+        title="รายงานการโอนย้ายออกจากสาขา(เพื่อตรวจสอบ)"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
-          { label: 'โอนย้ายรถ' },
-          { label: 'รายงานโอนย้ายออก (ตรวจสอบ)', active: true },
+          { label: 'รับสินค้าเข้าสต็อก' },
+          { label: 'การโอนย้ายสต็อก' },
+          { label: 'รายงานการโอนย้ายออกจากสาขา(เพื่อตรวจสอบ)', active: true },
         ]}
       />
 

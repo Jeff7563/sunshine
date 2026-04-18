@@ -29,16 +29,16 @@ interface NavMenuItem {
 const stockMenuItems: NavMenuItem[] = [
   {
     id: 'receive',
-    label: 'รับรถเข้า',
+    label: 'รับรถเข้าสต็อก',
     icon: TbTruckDelivery,
     children: [
-      { path: '/stock/receive', label: 'รับรถเข้าสต๊อก' },
+      { path: '/stock/receive', label: 'รับรถเข้าสต็อก' },
       { path: '/stock/receive/history', label: 'ประวัติการรับรถ' },
     ],
   },
   {
     id: 'cost',
-    label: 'ต้นทุนรถ',
+    label: 'บันทึกต้นทุนสินค้ารับ',
     icon: TbCurrencyBaht,
     children: [
       { path: '/stock/cost', label: 'บันทึกต้นทุนสินค้ารับ' },
@@ -47,28 +47,28 @@ const stockMenuItems: NavMenuItem[] = [
   },
   {
     id: 'repair',
-    label: 'ซ่อม / แต่ง',
+    label: 'บันทึกต้นทุนค่าซ่อมรถ',
     icon: TbTools,
     children: [
       { path: '/stock/repair', label: 'บันทึกต้นทุนค่าซ่อมรถ' },
-      { path: '/stock/repair/history', label: 'ประวัติซ่อม/แต่ง' },
+      { path: '/stock/repair/history', label: 'สอบถามรายการซ่อมแต่ละคัน' },
     ],
   },
   {
     id: 'transfer',
-    label: 'โอนย้ายรถ',
+    label: 'การโอนย้ายสต็อก',
     icon: TbArrowsTransferDown,
     children: [
-      { path: '/stock/transfer', label: 'โอนย้ายสต๊อก' },
-      { path: '/stock/transfer/history', label: 'ประวัติโอนย้าย' },
-      { path: '/stock/transfer/import', label: 'รับสินค้าจากโอนย้าย' },
-      { path: '/stock/transfer/report-check', label: 'รายงานโอนย้าย (ตรวจสอบ)' },
-      { path: '/stock/transfer/report-account', label: 'รายงานโอนย้าย (บัญชี)' },
+      { path: '/stock/transfer', label: 'บันทึกโอนย้ายสินค้าระหว่างคลัง' },
+      { path: '/stock/transfer/history', label: 'บันทึกการโอนย้ายรถออกจากสาขา' },
+      { path: '/stock/transfer/import', label: 'บันทึกรับสินค้าจากการโอนย้ายระหว่างสาขา' },
+      { path: '/stock/transfer/report-check', label: 'รายงานการโอนย้ายออกจากสาขา(เพื่อตรวจสอบ)' },
+      { path: '/stock/transfer/report-account', label: 'รายงานการโอนย้ายสินค้าออกจากสาขา(เพื่อบัญชี)' },
     ],
   },
   {
     id: 'inquiry',
-    label: 'สอบถามสต๊อก',
+    label: 'สอบถามสต็อก',
     icon: TbSearch,
     path: '/stock/inquiry',
   },
@@ -129,7 +129,7 @@ const StockLayout = () => {
           {/* Brand */}
           <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-accent-50 to-accent-50 rounded-l-2xl">
             <TbPackage className="w-5 h-5 text-accent-500" />
-            <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">จัดการสต๊อก</h3>
+            <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">รับสินค้าเข้าสต็อก</h3>
           </div>
 
           {/* Menu Items */}

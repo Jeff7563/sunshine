@@ -42,11 +42,11 @@ const RepairHistoryPage = () => {
       {/* Header */}
       <PageHeader
         icon={TbTools}
-        title="ประวัติซ่อม/แต่ง"
+        title="สอบถามรายการซ่อมแต่ละคัน"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
-          { label: 'ซ่อม / แต่ง' },
-          { label: 'ประวัติซ่อม/แต่ง', active: true },
+          { label: 'รับสินค้าเข้าสต็อก' },
+          { label: 'บันทึกต้นทุนค่าซ่อมรถ' },
+          { label: 'สอบถามรายการซ่อมแต่ละคัน', active: true },
         ]}
       />
 

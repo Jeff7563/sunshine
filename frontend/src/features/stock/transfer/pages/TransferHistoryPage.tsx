@@ -43,11 +43,11 @@ const TransferHistoryPage = () => {
       {/* Header */}
       <PageHeader
         icon={TbArrowsTransferDown}
-        title="ประวัติโอนย้ายสินค้า"
+        title="บันทึกการโอนย้ายรถออกจากสาขา"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
-          { label: 'โอนย้ายรถ' },
-          { label: 'ประวัติโอนย้าย', active: true },
+          { label: 'รับสินค้าเข้าสต็อก' },
+          { label: 'การโอนย้ายสต็อก' },
+          { label: 'บันทึกการโอนย้ายรถออกจากสาขา', active: true },
         ]}
       />
 

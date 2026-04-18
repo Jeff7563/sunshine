@@ -63,8 +63,8 @@ const CostSummaryPage = () => {
         icon={TbReportMoney}
         title="รายงานภาษีซื้อ"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
-          { label: 'ต้นทุนรถ' },
+          { label: 'รับสินค้าเข้าสต็อก' },
+          { label: 'บันทึกต้นทุนสินค้ารับ' },
           { label: 'รายงานภาษีซื้อ', active: true },
         ]}
       />

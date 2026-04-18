@@ -178,11 +178,11 @@ const StockReceivePage = () => {
     <div className="space-y-6">
       <PageHeader
         icon={TbTruckDelivery}
-        title="รับรถเข้าสต๊อก"
+        title="รับรถเข้าสต็อก"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
-          { label: 'รับรถเข้า' },
-          { label: 'รับรถเข้าสต๊อก', active: true },
+          { label: 'รับสินค้าเข้าสต็อก' },
+          { label: 'รับรถเข้าสต็อก' },
+          { label: 'รับรถเข้าสต็อก', active: true },
         ]}
       />
 
@@ -191,7 +191,7 @@ const StockReceivePage = () => {
         <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่รับ, เจ้าหนี้, เลขที่ใบส่ง..." />
         <div className="flex items-center gap-3">
           <InquiryButton
-            title="สอบถามใบรับรถเข้าสต๊อก"
+            title="สอบถามใบรับรถเข้าสต็อก"
             columns={[
               { key: 'receive_code', label: 'เลขที่รับ' },
               { key: 'receive_date', label: 'วันที่รับ' },

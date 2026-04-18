@@ -71,7 +71,7 @@ const StockWarehousePage = () => {
         icon={TbBuildingWarehouse}
         title="จัดการคลังสินค้า"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
+          { label: 'รับสินค้าเข้าสต็อก' },
           { label: 'จัดการคลังสินค้า', active: true },
         ]}
       />

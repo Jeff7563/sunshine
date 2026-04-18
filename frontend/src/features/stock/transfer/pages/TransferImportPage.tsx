@@ -103,11 +103,11 @@ const TransferImportPage = () => {
       {/* Header */}
       <PageHeader
         icon={TbPackageImport}
-        title="บันทึกการรับสินค้าจากการโอนย้ายระหว่างสาขา"
+        title="บันทึกรับสินค้าจากการโอนย้ายระหว่างสาขา"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
-          { label: 'โอนย้ายรถ' },
-          { label: 'รับสินค้าจากการโอนย้าย', active: true },
+          { label: 'รับสินค้าเข้าสต็อก' },
+          { label: 'การโอนย้ายสต็อก' },
+          { label: 'บันทึกรับสินค้าจากการโอนย้ายระหว่างสาขา', active: true },
         ]}
       />
 

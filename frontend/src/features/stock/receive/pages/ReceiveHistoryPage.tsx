@@ -35,8 +35,8 @@ const ReceiveHistoryPage = () => {
         icon={TbTruckDelivery}
         title="ประวัติการรับรถ"
         breadcrumbs={[
-          { label: 'จัดการสต๊อก' },
-          { label: 'รับรถเข้า' },
+          { label: 'รับสินค้าเข้าสต็อก' },
+          { label: 'รับรถเข้าสต็อก' },
           { label: 'ประวัติการรับรถ', active: true },
         ]}
       />
