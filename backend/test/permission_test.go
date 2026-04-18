@@ -5,7 +5,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"sunshine/entities/accounts"
 	"sunshine/middleware"
 	"sunshine/repositories"
 	"sunshine/services"

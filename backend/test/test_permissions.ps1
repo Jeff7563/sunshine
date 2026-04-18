@@ -9,10 +9,20 @@ $Token = ""  # ใส่ token ที่นี่หรือจะ login อั
 
 # ถ้าไม่มี token ให้ login ก่อน
 if ([string]::IsNullOrEmpty($Token)) {
-    Write-Host "กรุณาใส่ username: " -ForegroundColor Yellow -NoNewline
-    $Username = Read-Host
-    $Password = Read-Host "กรุณาใส่ password: " -AsSecureString
+    # ใช้ credentials เริ่มต้น
+    $DefaultUsername = "67165"
+    $DefaultPassword = "19061"
+    
+    Write-Host "ใช้ username: $DefaultUsername (Enter เพื่อใช้ค่าเริ่มต้น หรือพิมพ์ username ใหม่): " -ForegroundColor Yellow -NoNewline
+    $InputUsername = Read-Host
+    $Username = if ([string]::IsNullOrEmpty($InputUsername)) { $DefaultUsername } else { $InputUsername }
+    
+    Write-Host "กรุณาใส่ password (Enter เพื่อใช้ค่าเริ่มต้น): " -ForegroundColor Yellow -NoNewline
+    $Password = Read-Host -AsSecureString
     $PasswordText = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($Password))
+    if ([string]::IsNullOrEmpty($PasswordText)) {
+        $PasswordText = $DefaultPassword
+    }
     
     Write-Host "`nกำลัง login..." -ForegroundColor Yellow
     

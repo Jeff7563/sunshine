@@ -1,8 +1,9 @@
 package motorcycles
 
 import (
-	"github.com/gin-gonic/gin"
 	"sunshine/middleware"
+
+	"github.com/gin-gonic/gin"
 )
 
 // RegionsRoutes ลงทะเบียนเส้นทางทั้งหมดของมอเตอร์ไซค์

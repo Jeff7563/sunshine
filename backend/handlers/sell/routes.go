@@ -1,8 +1,9 @@
 package sell
 
 import (
-	"github.com/gin-gonic/gin"
 	"sunshine/middleware"
+
+	"github.com/gin-gonic/gin"
 )
 
 func RegionsRoutes(protected *gin.RouterGroup) {

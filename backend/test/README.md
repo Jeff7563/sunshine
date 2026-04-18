@@ -3,12 +3,27 @@
 ## คำอธิบาย
 โฟลเดอร์นี้ใช้สำหรับทดสอบระบบ Permission ของ API ทั้งหมด
 
+## Test Credentials
+สำหรับการทดสอบ สามารถใช้ credentials เริ่มต้น:
+- **Username:** `67165`
+- **Password:** `19061`
+
+Test scripts จะใช้ credentials เหล่านี้เป็นค่าเริ่มต้น (กด Enter เพื่อใช้ค่าเริ่มต้น หรือพิมพ์ credentials อื่น)
+
 ## การทดสอบ
 
 ### 1. ทดสอบด้วย curl
 ```bash
-# ตั้งค่า token
-TOKEN="your_jwt_token_here"
+# ตั้งค่า credentials สำหรับทดสอบ
+TEST_USERNAME="67165"
+TEST_PASSWORD="19061"
+
+# Login และรับ token
+LOGIN_RESPONSE=$(curl -s -X POST http://10.10.11.187:3008/auth/login \
+  -H "Content-Type: application/json" \
+  -d "{\"username\":\"$TEST_USERNAME\",\"password\":\"$TEST_PASSWORD\"}")
+
+TOKEN=$(echo $LOGIN_RESPONSE | grep -o '"access_token":"[^"]*' | cut -d'"' -f4)
 
 # ทดสอบ GET (ต้องมี view permission)
 curl -H "Authorization: Bearer $TOKEN" http://10.10.11.187:3008/motorcycles

@@ -14,6 +14,7 @@ import (
 // Parameters:
 //   - menuCode: รหัสเมนูที่ต้องการตรวจสอบ (เช่น "motorcycles", "sales")
 //   - action: การกระทำที่ต้องการ (view, create, update, delete, export, print, approve)
+//
 // Returns:
 //   - 401 Unauthorized: ไม่ได้ login หรือ token ไม่ถูกต้อง
 //   - 403 Forbidden: login แล้วแต่ไม่มีสิทธิ์ทำ action นี้

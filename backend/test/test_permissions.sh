@@ -17,10 +17,21 @@ TOKEN=""  # ใส่ token ที่นี่
 
 # ถ้าไม่มี token ให้ login ก่อน
 if [ -z "$TOKEN" ]; then
-    echo -e "${YELLOW}กรุณาใส่ username:${NC}"
-    read USERNAME
+    # ใช้ credentials เริ่มต้น หรือให้ผู้ใช้ใส่เอง
+    USERNAME="67165"
+    PASSWORD="19061"
+    
+    echo -e "${YELLOW}ใช้ username: $USERNAME (Enter เพื่อใช้ค่าเริ่มต้น หรือพิมพ์ username ใหม่):${NC}"
+    read INPUT_USERNAME
+    if [ ! -z "$INPUT_USERNAME" ]; then
+        USERNAME=$INPUT_USERNAME
+    fi
+    
     echo -e "${YELLOW}กรุณาใส่ password:${NC}"
-    read -s PASSWORD
+    read -s INPUT_PASSWORD
+    if [ ! -z "$INPUT_PASSWORD" ]; then
+        PASSWORD=$INPUT_PASSWORD
+    fi
     
     echo -e "\n${YELLOW}กำลัง login...${NC}"
     LOGIN_RESPONSE=$(curl -s -X POST "$BASE_URL/auth/login" \
