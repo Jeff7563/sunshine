@@ -1,0 +1,19 @@
+package entities
+
+import base "sunshine/entities/base"
+
+// Insurance แทนข้อมูลประกันในระบบ (ตาราง insurance ในฐานข้อมูล)
+type Insurances struct {
+	InsuranceID   int    `gorm:"column:InsuranceID;primaryKey" json:"insurance_id"` // รหัสประกัน
+	AccID         int    `gorm:"column:AccID" json:"acc_id"`                        // รหัสบัญชีผู้ใช้ที่มีประกัน
+	InsuranceType string `gorm:"column:InsuranceType" json:"insurance_type"`        // ประเภทของประกัน
+	Provider      string `gorm:"column:Provider" json:"provider"`                   // ผู้ให้บริการประกัน
+	StartDate     string `gorm:"column:StartDate" json:"start_date"`                // วันที่เริ่มต้นประกัน
+	EndDate       string `gorm:"column:EndDate" json:"end_date"`                    // วันที่สิ้นสุดประกัน
+	base.AuditModel
+}
+
+// TableName กำหนดชื่อตาราง
+func (Insurances) TableName() string {
+	return "isr_insurances"
+}
