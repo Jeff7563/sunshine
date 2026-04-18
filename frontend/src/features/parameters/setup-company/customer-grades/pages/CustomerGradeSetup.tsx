@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { TbEdit, TbTrash, TbPlus, TbX } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 
 import FormInput from '../../../setup-product/shared/components/FormInput';
 import FormSection from '../../../setup-product/shared/components/FormSection';
+import SearchFilter from '../../../shared/components/SearchFilter';
+import { filterItems } from '../../../shared/utils/filterUtils';
 import type { CustomerGrade, CustomerGradeFormData } from '../type';
 
 const initialData: CustomerGrade[] = [
@@ -25,6 +27,18 @@ const CustomerGradeSetup = () => {
   const [items, setItems] = useState<CustomerGrade[]>(initialData);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CustomerGradeFormData>(defaultFormData);
+  const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredItems = useMemo(
+    () =>
+      filterItems({
+        items,
+        searchTerm,
+        searchFields: ['grade', 'details', 'remarks'],
+      }),
+    [items, searchTerm]
+  );
 
   const handleSubmit = () => {
     if (!formData.grade || !formData.details) {
@@ -47,12 +61,20 @@ const CustomerGradeSetup = () => {
       setItems((prev) => [...prev, newItem]);
     }
 
+    Swal.fire({
+      icon: 'success',
+      title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+      text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+      confirmButtonColor: '#f97316',
+    });
+
     resetForm();
   };
 
   const handleEdit = (item: CustomerGrade) => {
     setEditingId(item.id);
     setFormData({ ...item });
+    setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -82,11 +104,25 @@ const CustomerGradeSetup = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
+    setShowForm(false);
   };
 
   return (
     <div className="space-y-6">
+      {!showForm && !editingId && (
+        <div className="flex justify-end">
+          <button
+            onClick={() => setShowForm(true)}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            <TbPlus className="w-4 h-4" />
+            เพิ่มข้อมูล
+          </button>
+        </div>
+      )}
+
       {/* Form Section */}
+      {(showForm || editingId !== null) && (
       <FormSection
         id="form-section"
         title={editingId ? 'แก้ไขเกรดลูกค้า' : 'เพิ่มเกรดลูกค้าใหม่'}
@@ -173,9 +209,21 @@ const CustomerGradeSetup = () => {
           )}
         </div>
       </FormSection>
+      )}
 
       {/* Data Table Section */}
-      <FormSection title="รายการเกรดลูกค้า">
+      <FormSection
+        title="รายการเกรดลูกค้า"
+        rightContent={
+          <div className="w-80">
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหาเกรด, รายละเอียด, หมายเหตุ..."
+            />
+          </div>
+        }
+      >
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -198,7 +246,14 @@ const CustomerGradeSetup = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {items.map((item) => (
+              {filteredItems.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-6 py-8 text-center text-gray-400">
+                    {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+                  </td>
+                </tr>
+              ) : (
+                filteredItems.map((item) => (
                 <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
                   <td className="px-4 py-4 text-sm font-bold text-gray-900">{item.grade}</td>
                   <td className="px-4 py-4 text-sm text-gray-700">{item.details}</td>
@@ -233,7 +288,8 @@ const CustomerGradeSetup = () => {
                     </div>
                   </td>
                 </tr>
-              ))}
+              ))
+            )}
             </tbody>
           </table>
         </div>

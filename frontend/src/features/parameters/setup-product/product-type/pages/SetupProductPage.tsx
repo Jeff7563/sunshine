@@ -16,7 +16,7 @@ interface TabConfig {
 }
 
 const SetupProductPage = () => {
-  const [activeTab, setActiveTab] = useState('product-type');
+  const [activeTab] = useState('product-type');
 
   const tabConfigs: TabConfig[] = [
     { id: 'product-type', label: 'ประเภทสินค้า', icon: FaBox },

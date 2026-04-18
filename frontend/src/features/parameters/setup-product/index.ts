@@ -11,7 +11,7 @@ export { SizeSetup } from './product-size';
 export { PriceSetup } from './product-price';
 
 // Export shared components
-export { default as TabNavigation } from './shared/components/TabNavigation';
+export { default as TabNavigation } from '../layout/TabNavigation';
 export { default as FormInput } from './shared/components/FormInput';
 export { default as FormSection } from './shared/components/FormSection';
 export { default as SearchableDropdown } from './shared/components/SearchableDropdown';

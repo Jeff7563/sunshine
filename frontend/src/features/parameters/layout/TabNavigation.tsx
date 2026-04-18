@@ -24,7 +24,7 @@ interface NavMenuItem {
 const parametersMenuItems: NavMenuItem[] = [
   {
     id: 'product-setup',
-    label: 'ตั้งค่าสินค้า',
+    label: 'Setup สินค้า',
     icon: TbBox,
     children: [
       { path: '/parameters/setup-product/product-type', label: 'ประเภทสินค้า' },
@@ -38,7 +38,7 @@ const parametersMenuItems: NavMenuItem[] = [
   },
   {
     id: 'company-setup',
-    label: 'ตั้งค่าบริษัท',
+    label: 'Setup บริษัท',
     icon: TbBuildingFactory2,
     children: [
       { path: '/parameters/setup-company/insurance-companies', label: 'บริษัทประกันภัย' },
