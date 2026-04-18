@@ -9,9 +9,7 @@ import { useStockCost } from '../hooks/useStockCost';
 import { useStockBranch } from '../../branch/hooks/useStockBranch';
 import { useStockReceive } from '../../receive/hooks/useStockReceive';
 import type { StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
-import LookupModal from '../../components/LookupModal';
-import LookupField from '../../components/LookupField';
-import InquiryButton from '../../components/InquiryButton';
+import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 
 const emptyCostForm: StockCostFormData = {
@@ -162,24 +160,19 @@ const StockCostPage = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <TbCurrencyBaht className="w-6 h-6 text-primary-500" />
-        <div>
-          <h2 className="text-xl font-bold text-gray-800">บันทึกต้นทุนสินค้ารับ</h2>
-          <nav className="flex text-xs text-gray-400 gap-2 mt-1">
-            <span>จัดการสต๊อก</span><span>/</span><span>ต้นทุนรถ</span><span>/</span>
-            <span className="text-primary-500 font-semibold">บันทึกต้นทุนสินค้ารับ</span>
-          </nav>
-        </div>
-      </div>
+      <PageHeader
+        icon={TbCurrencyBaht}
+        title="บันทึกต้นทุนสินค้ารับ"
+        breadcrumbs={[
+          { label: 'จัดการสต๊อก' },
+          { label: 'ต้นทุนรถ' },
+          { label: 'บันทึกต้นทุนสินค้ารับ', active: true },
+        ]}
+      />
 
       {/* Search + Add */}
       <div className="flex items-center justify-between">
-        <div className="relative">
-          <input type="text" placeholder="ค้นหาเลขที่เอกสาร, ใบรับ, เจ้าหนี้..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
-          <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-        </div>
+        <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่เอกสาร, ใบรับ, เจ้าหนี้..." />
         <div className="flex items-center gap-3">
           <InquiryButton
             title="สอบถามเอกสารต้นทุนสินค้ารับ"

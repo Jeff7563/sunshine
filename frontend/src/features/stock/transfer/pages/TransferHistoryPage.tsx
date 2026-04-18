@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
-import { FaMagnifyingGlass, FaListUl } from 'react-icons/fa6';
+import { FaListUl } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileCheck, TbTruck, TbClockHour4 } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
+import { PageHeader, SearchBar } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 
 const TransferHistoryPage = () => {
@@ -40,18 +41,17 @@ const TransferHistoryPage = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <TbArrowsTransferDown className="w-6 h-6 text-primary-500" />
-        <div>
-          <h2 className="text-xl font-bold text-gray-800">ประวัติโอนย้ายสินค้า</h2>
-          <nav className="flex text-xs text-gray-400 gap-2 mt-1">
-            <span>จัดการสต๊อก</span><span>/</span><span>โอนย้ายรถ</span><span>/</span>
-            <span className="text-primary-500 font-semibold">ประวัติโอนย้าย</span>
-          </nav>
-        </div>
-      </div>
+      <PageHeader
+        icon={TbArrowsTransferDown}
+        title="ประวัติโอนย้ายสินค้า"
+        breadcrumbs={[
+          { label: 'จัดการสต๊อก' },
+          { label: 'โอนย้ายรถ' },
+          { label: 'ประวัติโอนย้าย', active: true },
+        ]}
+      />
 
-      {/* Summary Cards (clickable for status filter) */}
+      {/* Summary Cards (clickable for status filter) */}}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <button onClick={() => setStatusFilter('all')}
           className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'all' ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-100 hover:border-gray-200'}`}>
@@ -84,11 +84,7 @@ const TransferHistoryPage = () => {
 
       {/* Search */}
       <div className="flex items-center gap-4">
-        <div className="relative">
-          <input type="text" placeholder="ค้นหาเลขที่โอน, คลัง, เลขตัวถัง..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
-          <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-        </div>
+        <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่โอน, คลัง, เลขตัวถัง..." />
       </div>
 
       {/* Data Table */}

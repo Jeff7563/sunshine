@@ -3,8 +3,7 @@ import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../branch/hooks/useStockBranch';
-import LookupModal from '../../components/LookupModal';
-import LookupField from '../../components/LookupField';
+import { LookupModal, LookupField, PageHeader } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 
 const TransferReportCheckPage = () => {
@@ -36,16 +35,15 @@ const TransferReportCheckPage = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <TbArrowsTransferDown className="w-6 h-6 text-primary-500" />
-        <div>
-          <h2 className="text-xl font-bold text-gray-800">รายงานการโอนย้ายออกจากสาขา (เพื่อตรวจสอบ)</h2>
-          <nav className="flex text-xs text-gray-400 gap-2 mt-1">
-            <span>จัดการสต๊อก</span><span>/</span><span>โอนย้ายรถ</span><span>/</span>
-            <span className="text-primary-500 font-semibold">รายงานโอนย้ายออก (ตรวจสอบ)</span>
-          </nav>
-        </div>
-      </div>
+      <PageHeader
+        icon={TbArrowsTransferDown}
+        title="รายงานการโอนย้ายออกจากสาขา (เพื่อตรวจสอบ)"
+        breadcrumbs={[
+          { label: 'จัดการสต๊อก' },
+          { label: 'โอนย้ายรถ' },
+          { label: 'รายงานโอนย้ายออก (ตรวจสอบ)', active: true },
+        ]}
+      />
 
       {/* Filter Section */}
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-6">

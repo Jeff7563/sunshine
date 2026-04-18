@@ -6,3 +6,6 @@ export { StockTransferPage, TransferHistoryPage, TransferImportPage, TransferRep
 export { StockInquiryPage } from './inquiry';
 export { StockBranchPage } from './branch';
 export { StockWarehousePage } from './warehouse';
+
+// Shared types re-exported for cross-module use
+export type { BranchItem, BranchFormData, WarehouseItem, WarehouseFormData } from './types';

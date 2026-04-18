@@ -4,7 +4,6 @@ import {
   FaTrash,
   FaPencil,
   FaPrint,
-  FaMagnifyingGlass,
   FaListUl,
   FaFloppyDisk,
   FaXmark,
@@ -14,9 +13,7 @@ import Swal from 'sweetalert2';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { useStockBranch } from '../../branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../warehouse/hooks/useStockWarehouse';
-import LookupModal from '../../components/LookupModal';
-import LookupField from '../../components/LookupField';
-import InquiryButton from '../../components/InquiryButton';
+import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 
@@ -179,25 +176,19 @@ const StockReceivePage = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <TbTruckDelivery className="w-6 h-6 text-primary-500" />
-        <div>
-          <h2 className="text-xl font-bold text-gray-800">รับรถเข้าสต๊อก</h2>
-          <nav className="flex text-xs text-gray-400 gap-2 mt-1">
-            <span>จัดการสต๊อก</span><span>/</span><span>รับรถเข้า</span><span>/</span>
-            <span className="text-primary-500 font-semibold">รับรถเข้าสต๊อก</span>
-          </nav>
-        </div>
-      </div>
+      <PageHeader
+        icon={TbTruckDelivery}
+        title="รับรถเข้าสต๊อก"
+        breadcrumbs={[
+          { label: 'จัดการสต๊อก' },
+          { label: 'รับรถเข้า' },
+          { label: 'รับรถเข้าสต๊อก', active: true },
+        ]}
+      />
 
       {/* Search + Add */}
       <div className="flex items-center justify-between">
-        <div className="relative">
-          <input type="text" placeholder="ค้นหาเลขที่รับ, เจ้าหนี้, เลขที่ใบส่ง..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 pr-4 py-2 bg-gray-100 border-transparent focus:bg-white focus:ring-2 focus:ring-primary-200 focus:border-primary-400 rounded-full text-sm w-80 transition-all outline-none border" />
-          <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-        </div>
+        <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่รับ, เจ้าหนี้, เลขที่ใบส่ง..." />
         <div className="flex items-center gap-3">
           <InquiryButton
             title="สอบถามใบรับรถเข้าสต๊อก"

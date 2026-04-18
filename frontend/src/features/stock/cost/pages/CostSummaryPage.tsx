@@ -4,8 +4,7 @@ import { TbReportMoney } from 'react-icons/tb';
 import { useStockCost } from '../hooks/useStockCost';
 import { useStockBranch } from '../../branch/hooks/useStockBranch';
 import type { PurchaseTaxReportFilter } from '../types';
-import LookupModal from '../../components/LookupModal';
-import LookupField from '../../components/LookupField';
+import { LookupModal, LookupField, PageHeader } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 
 const defaultFilter: PurchaseTaxReportFilter = {
@@ -60,16 +59,15 @@ const CostSummaryPage = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <TbReportMoney className="w-6 h-6 text-primary-500" />
-        <div>
-          <h2 className="text-xl font-bold text-gray-800">รายงานภาษีซื้อ</h2>
-          <nav className="flex text-xs text-gray-400 gap-2 mt-1">
-            <span>จัดการสต๊อก</span><span>/</span><span>ต้นทุนรถ</span><span>/</span>
-            <span className="text-primary-500 font-semibold">รายงานภาษีซื้อ</span>
-          </nav>
-        </div>
-      </div>
+      <PageHeader
+        icon={TbReportMoney}
+        title="รายงานภาษีซื้อ"
+        breadcrumbs={[
+          { label: 'จัดการสต๊อก' },
+          { label: 'ต้นทุนรถ' },
+          { label: 'รายงานภาษีซื้อ', active: true },
+        ]}
+      />
 
       {/* Filter Section */}
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
