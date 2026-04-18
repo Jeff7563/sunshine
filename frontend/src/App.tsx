@@ -9,13 +9,20 @@ import { ProductsBasicInfoMockupPage, SalesBasicInfoMockupPage } from './feature
 import { GiftPartsStockPage } from './features/premiums';
 import { PermissionManagement } from './features/permissions';
 import { ParametersPage } from './features/setup-product';
+import { MenuManagement } from './features/menu';
 import {
   StockLayout,
-  StockReceivePage, ReceiveHistoryPage,
-  StockCostPage, CostSummaryPage,
-  StockRepairPage, RepairHistoryPage,
-  StockTransferPage, TransferHistoryPage,
-  TransferImportPage, TransferReportCheckPage, TransferReportAccountPage,
+  StockReceivePage,
+  ReceiveHistoryPage,
+  StockCostPage,
+  CostSummaryPage,
+  StockRepairPage,
+  RepairHistoryPage,
+  StockTransferPage,
+  TransferHistoryPage,
+  TransferImportPage,
+  TransferReportCheckPage,
+  TransferReportAccountPage,
   StockInquiryPage,
   StockBranchPage,
   StockWarehousePage,
@@ -37,22 +44,13 @@ function App() {
           />
 
           {/* Protected Routes with MainLayout */}
-          {/* <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <MainLayout />
-              </ProtectedRoute>
-            }
-          > */}
-          <Route
-            path="/"
-            element={<MainLayout />}
-          >
+          <Route path="/" element={<MainLayout />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="motorcycles" element={<MotorcycleList />} />
             <Route path="permissions" element={<PermissionManagement />} />
+            <Route path="menu-management" element={<MenuManagement />} />
+            <Route path="setup-product" element={<ParametersPage />} />
 
             {/* Stock Management */}
             <Route path="stock" element={<StockLayout />}>
@@ -73,9 +71,8 @@ function App() {
               <Route path="branch" element={<StockBranchPage />} />
             </Route>
 
-            {/* Placeholder routes for other features */}
+            {/* Mockup routes */}
             <Route path="sales" element={<SalesBasicInfoMockupPage />} />
-            <Route path="setup-product" element={<ParametersPage />} />
             <Route path="premiums" element={<GiftPartsStockPage />} />
             <Route path="products" element={<ProductsBasicInfoMockupPage />} />
           </Route>

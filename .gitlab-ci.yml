@@ -1,3 +1,8 @@
+# CI/CD ถูกปิดชั่วคราว - ลบบรรทัดนี้และ workflow ด้านล่างเพื่อเปิดใช้งาน
+workflow:
+  rules:
+    - when: never
+
 # stages:
   # - build
   # - deploy

@@ -1,33 +1,18 @@
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
+import { useMenu } from '../../hooks/useMenu';
+import { getIconComponent, getMenuColor } from '../../utils/iconMapper';
 import { useEffect } from 'react';
 import {
-  TbLayoutDashboard,
-  TbMotorbike,
-  TbPackage,
-  TbCurrencyDollar,
-  TbShoppingBag,
-  TbGift,
-  TbTag,
   TbLogout,
   TbLayoutSidebarLeftCollapse,
   TbX,
 } from 'react-icons/tb';
-import type { IconType } from 'react-icons';
-
-const menuItems: { path: string; label: string; icon: IconType; color: string }[] = [
-  { path: '/dashboard', label: 'Dashboard', icon: TbLayoutDashboard, color: 'text-blue-400' },
-  { path: '/motorcycles', label: 'Motorcycles', icon: TbMotorbike, color: 'text-green-400' },
-  { path: '/stock', label: 'Stock', icon: TbPackage, color: 'text-yellow-400' },
-  { path: '/sales', label: 'Sales', icon: TbCurrencyDollar, color: 'text-emerald-400' },
-  { path: '/premiums', label: 'Premiums', icon: TbGift, color: 'text-rose-400' },
-  { path: '/setup-product', label: 'Setup สินค้า', icon: TbShoppingBag, color: 'text-pink-400' },
-  { path: '/products', label: 'Products', icon: TbTag, color: 'text-purple-400' },
-];
 
 const Sidebar = () => {
   const { user, logout } = useAuth();
+  const { menus, loading: menusLoading } = useMenu();
   const location = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useLocalStorage('sidebar-collapsed', false);
@@ -99,44 +84,56 @@ const Sidebar = () => {
 
         {/* Navigation */}
         <nav className="flex-1 py-4 overflow-y-auto overflow-x-hidden custom-scrollbar">
-          <ul className="space-y-1 px-2">
-            {menuItems.map((item) => {
-              const isActive = location.pathname === item.path;
-              const Icon = item.icon;
-              return (
-                <li key={item.path}>
-                  <Link
-                    to={item.path}
-                    onClick={handleMenuClick}
-                    title={collapsed ? item.label : undefined}
-                    className={`flex items-center rounded-lg px-3 py-2.5 transition-all duration-200 group relative
-                      ${isActive
-                        ? 'bg-gray-700/80 text-white'
-                        : 'hover:bg-gray-800 text-gray-400 hover:text-white'
-                      }`}
-                  >
-                    <span className={`flex-shrink-0 ${isActive ? item.color : 'text-gray-400 group-hover:' + item.color}`}>
-                      <Icon size={20} />
-                    </span>
-                    <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
-                      }`}>
-                      {item.label}
-                    </span>
-                    {/* Active indicator */}
-                    {isActive && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-blue-500 rounded-r-full" />
-                    )}
-                    {/* Tooltip when collapsed (desktop only) */}
-                    {collapsed && (
-                      <span className="hidden lg:block absolute left-full ml-3 px-2 py-1 bg-gray-800 text-white text-xs rounded-md whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none shadow-lg">
-                        {item.label}
+          {menusLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
+            </div>
+          ) : menus.length === 0 ? (
+            <div className="px-4 py-8 text-center text-gray-400 text-sm">
+              ไม่พบเมนู
+            </div>
+          ) : (
+            <ul className="space-y-1 px-2">
+              {menus.map((menu) => {
+                const isActive = location.pathname === menu.path;
+                const Icon = getIconComponent(menu.icon);
+                const color = getMenuColor(menu.code);
+
+                return (
+                  <li key={menu.id}>
+                    <Link
+                      to={menu.path}
+                      onClick={handleMenuClick}
+                      title={collapsed ? menu.name : undefined}
+                      className={`flex items-center rounded-lg px-3 py-2.5 transition-all duration-200 group relative
+                        ${isActive
+                          ? 'bg-gray-700/80 text-white'
+                          : 'hover:bg-gray-800 text-gray-400 hover:text-white'
+                        }`}
+                    >
+                      <span className={`flex-shrink-0 ${isActive ? color : 'text-gray-400 group-hover:' + color}`}>
+                        <Icon size={20} />
                       </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                      <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
+                        }`}>
+                        {menu.name}
+                      </span>
+                      {/* Active indicator */}
+                      {isActive && (
+                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-blue-500 rounded-r-full" />
+                      )}
+                      {/* Tooltip when collapsed (desktop only) */}
+                      {collapsed && (
+                        <span className="hidden lg:block absolute left-full ml-3 px-2 py-1 bg-gray-800 text-white text-xs rounded-md whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none shadow-lg">
+                          {menu.name}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </nav>
 
         {/* User & Logout */}

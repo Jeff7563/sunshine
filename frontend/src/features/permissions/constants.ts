@@ -1,5 +1,9 @@
 import type { PermissionFlags } from './types';
 
+/**
+ * รายการคอลัมน์สิทธิ์ทั้งหมดที่ใช้ในระบบ
+ * ประกอบด้วย key (ชื่อใน database), label (ชื่อแสดงแบบเต็ม), short (ชื่อแสดงแบบย่อ)
+ */
 export const permissionColumns: Array<{
   key: keyof PermissionFlags;
   label: string;
@@ -14,6 +18,10 @@ export const permissionColumns: Array<{
   { key: 'can_approve', label: 'อนุมัติ', short: 'อนุมัติ' },
 ];
 
+/**
+ * ฟังก์ชันสร้างค่าเริ่มต้นสำหรับ PermissionFlags (ทุกสิทธิ์เป็น false)
+ * ใช้เมื่อต้องการ reset หรือสร้างสิทธิ์ใหม่
+ */
 export const emptyPermissionFlags = (): PermissionFlags => ({
   can_view: false,
   can_create: false,
