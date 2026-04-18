@@ -82,7 +82,7 @@ const MenuManagement = () => {
         // แก้ไข
         await menuManagementApi.updateMenu(editingMenu.id, {
           ...formData,
-          is_active: editingMenu.is_active,
+          is_active: true,
         });
         Swal.fire('สำเร็จ', 'แก้ไขเมนูเรียบร้อย', 'success');
       } else {
@@ -92,6 +92,8 @@ const MenuManagement = () => {
       }
       setShowModal(false);
       loadMenus();
+      // แจ้ง Sidebar ให้ reload เมนู
+      window.dispatchEvent(new Event('menuUpdated'));
     } catch (error: any) {
       Swal.fire('ข้อผิดพลาด', error.message || 'ไม่สามารถบันทึกได้', 'error');
     }
@@ -115,6 +117,8 @@ const MenuManagement = () => {
         await menuManagementApi.deleteMenu(menu.id);
         Swal.fire('สำเร็จ', 'ลบเมนูเรียบร้อย', 'success');
         loadMenus();
+        // แจ้ง Sidebar ให้ reload เมนู
+        window.dispatchEvent(new Event('menuUpdated'));
       } catch (error: any) {
         Swal.fire('ข้อผิดพลาด', error.message || 'ไม่สามารถลบได้', 'error');
       }
