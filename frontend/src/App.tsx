@@ -1,19 +1,28 @@
 // Main App Component
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, ProtectedRoute } from './features/auth';
+import { AuthProvider } from './features/auth';
 import { MainLayout, AuthLayout } from './layouts';
 import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
+import { ProductsBasicInfoMockupPage, SalesBasicInfoMockupPage } from './features/mockups';
 import { GiftPartsStockPage } from './features/premiums';
 import { PermissionManagement } from './features/permissions';
+import { ParametersPage } from './features/setup-product';
+import { MenuManagement } from './features/menu';
 import {
   StockLayout,
-  StockReceivePage, ReceiveHistoryPage,
-  StockCostPage, CostSummaryPage,
-  StockRepairPage, RepairHistoryPage,
-  StockTransferPage, TransferHistoryPage,
-  TransferImportPage, TransferReportCheckPage, TransferReportAccountPage,
+  StockReceivePage,
+  ReceiveHistoryPage,
+  StockCostPage,
+  CostSummaryPage,
+  StockRepairPage,
+  RepairHistoryPage,
+  StockTransferPage,
+  TransferHistoryPage,
+  TransferImportPage,
+  TransferReportCheckPage,
+  TransferReportAccountPage,
   StockInquiryPage,
   StockBranchPage,
   StockWarehousePage,
@@ -37,22 +46,13 @@ function App() {
           />
 
           {/* Protected Routes with MainLayout */}
-          {/* <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <MainLayout />
-              </ProtectedRoute>
-            }
-          > */}
-          <Route
-            path="/"
-            element={<MainLayout />}
-          >
+          <Route path="/" element={<MainLayout />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="motorcycles" element={<MotorcycleList />} />
             <Route path="permissions" element={<PermissionManagement />} />
+            <Route path="menu-management" element={<MenuManagement />} />
+            <Route path="setup-product" element={<ParametersPage />} />
 
             {/* Stock Management */}
             <Route path="stock" element={<StockLayout />}>
@@ -77,10 +77,10 @@ function App() {
               <Route path="branch" element={<StockBranchPage />} />
             </Route>
 
-            {/* Placeholder routes for other features */}
-            <Route path="sales" element={<div className="p-6"><h1 className="text-2xl font-bold">Sales Management - Coming Soon</h1></div>} />
+            {/* Mockup routes */}
+            <Route path="sales" element={<SalesBasicInfoMockupPage />} />
             <Route path="premiums" element={<GiftPartsStockPage />} />
-            <Route path="products" element={<div className="p-6"><h1 className="text-2xl font-bold">Product Management - Coming Soon</h1></div>} />
+            <Route path="products" element={<ProductsBasicInfoMockupPage />} />
           </Route>
 
           {/* 404 Route */}

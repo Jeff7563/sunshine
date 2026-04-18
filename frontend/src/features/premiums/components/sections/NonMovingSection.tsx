@@ -178,8 +178,8 @@ const NonMovingSection = ({
                         type="button"
                         onClick={() => setUrgencyFilter(item.key as UrgencyFilter)}
                         className={`rounded-full border px-3 py-1 text-xs ${urgencyFilter === item.key
-                                ? 'border-zinc-900 bg-zinc-900 text-white'
-                                : 'border-zinc-300 text-zinc-700'
+                            ? 'border-zinc-900 bg-zinc-900 text-white'
+                            : 'border-zinc-300 text-zinc-700'
                             }`}
                     >
                         {item.label}
@@ -290,7 +290,7 @@ const NonMovingSection = ({
                                         setMessage({ type: result.ok ? 'success' : 'warning', text: result.message });
                                     }}
                                     disabled={!hasEnoughStock}
-                                    className="rounded-xl bg-black text-white px-3 py-2 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                                    className="rounded-xl bg-orange-500 text-white px-3 py-2 text-xs hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                     สต๊อกพอ: ตัดสต๊อก + ส่งมอบ + ปิดงาน
                                 </button>

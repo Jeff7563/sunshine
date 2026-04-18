@@ -32,7 +32,7 @@ const ProtectedRoute = ({ children, requiredPermission: _requiredPermission }: P
   // }
 
   // Check permission if required
-  if (requiredPermission && !hasPermission(requiredPermission)) {
+  if (requiredPermission && !hasPermission(requiredPermission!)) {
     return (
       <Navigate
         to="/dashboard"
