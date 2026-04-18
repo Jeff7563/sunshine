@@ -8,6 +8,7 @@ export const useMenu = () => {
   const [menus, setMenus] = useState<UserMenu[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadTrigger, setReloadTrigger] = useState(0);
 
   useEffect(() => {
     const loadMenus = async () => {
@@ -35,6 +36,16 @@ export const useMenu = () => {
     };
 
     loadMenus();
+  }, [reloadTrigger]);
+
+  useEffect(() => {
+    // ฟังเหตุการณ์ menuUpdated เพื่อ reload เมนู
+    const handleMenuUpdate = () => {
+      setReloadTrigger(prev => prev + 1);
+    };
+
+    window.addEventListener('menuUpdated', handleMenuUpdate);
+    return () => window.removeEventListener('menuUpdated', handleMenuUpdate);
   }, []);
 
   return {

@@ -5,6 +5,7 @@ import Login from '../features/auth/components/Login';
 import { AuthLayout } from '../layouts';
 import { ParametersPage } from '../features/setup-product/product-type';
 import { PermissionManagement } from '../features/permissions';
+import { MenuManagement } from '../features/menu';
 
 const AppRoutes = () => {
   return (
@@ -89,10 +90,21 @@ const AppRoutes = () => {
               </ProtectedMenuRoute>
             } 
           />
+          
+          {/* Menu Management */}
+          <Route 
+            path="menu-management" 
+            element={<MenuManagement />} 
+          />
         </Route>
 
         {/* Catch all */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={
+          <div className="p-6">
+            <h1 className="text-2xl font-bold text-red-500">404 - Page Not Found</h1>
+            <p>Path: {window.location.pathname}</p>
+          </div>
+        } />
       </Routes>
     </AuthProvider>
   );

@@ -98,6 +98,7 @@ const Sidebar = () => {
                 const isActive = location.pathname === menu.path;
                 const Icon = getIconComponent(menu.icon);
                 const color = getMenuColor(menu.code);
+                
                 return (
                   <li key={menu.id}>
                     <Link
