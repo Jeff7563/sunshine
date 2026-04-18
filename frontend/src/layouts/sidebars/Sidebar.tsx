@@ -14,13 +14,14 @@ import {
   TbX,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
+import { CiSettings } from 'react-icons/ci';
 
 const menuItems: { path: string; label: string; icon: IconType; color: string }[] = [
   { path: '/dashboard', label: 'Dashboard', icon: TbLayoutDashboard, color: 'text-blue-400' },
   { path: '/motorcycles', label: 'Motorcycles', icon: TbMotorbike, color: 'text-green-400' },
   { path: '/stock', label: 'Stock', icon: TbPackage, color: 'text-yellow-400' },
   { path: '/sales', label: 'Sales', icon: TbCurrencyDollar, color: 'text-emerald-400' },
-  { path: '/setup-product', label: 'Setup สินค้า', icon: TbShoppingBag, color: 'text-pink-400' },
+  { path: '/setup-product', label: 'Parameters', icon: CiSettings, color: 'text-pink-400' },
   { path: '/products', label: 'Products', icon: TbTag, color: 'text-purple-400' },
 ];
 
