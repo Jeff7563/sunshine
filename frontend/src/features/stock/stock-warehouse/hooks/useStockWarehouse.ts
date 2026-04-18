@@ -29,27 +29,9 @@ export const useStockWarehouse = () => {
   const fetchItems = useCallback(async () => {
     setLoading(true);
     setError(null);
-    try {
-      const data = await warehouseApi.getAll();
-      const mapped: WarehouseItem[] = (Array.isArray(data) ? data : []).map(
-        (item: WarehouseApiResponse) => ({
-          id: item.warehouse_id,
-          warehouse_id: item.warehouse_id,
-          warehouse_code: item.warehouse_code ?? '',
-          warehouse_name: item.warehouse_name ?? '',
-          branch_id: item.branch_id,
-          branch_name: item.branch?.branch_name ?? '',
-          location: item.location ?? '',
-          is_active: item.is_active ?? true,
-        })
-      );
-      setItems(mapped);
-    } catch (err) {
-      console.warn('Warehouse API unavailable, using mock data:', err);
-      setItems(mockWarehouses);
-    } finally {
-      setLoading(false);
-    }
+    // TODO: เปิดใช้ API จริงเมื่อ backend พร้อม
+    setItems(mockWarehouses);
+    setLoading(false);
   }, []);
 
   useEffect(() => {

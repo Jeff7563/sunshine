@@ -24,25 +24,9 @@ export const useStockBranch = () => {
   const fetchItems = useCallback(async () => {
     setLoading(true);
     setError(null);
-    try {
-      const data = await branchApi.getAll();
-      const mapped: BranchItem[] = (Array.isArray(data) ? data : []).map(
-        (item: BranchApiResponse) => ({
-          id: item.branch_id,
-          branch_id: item.branch_id,
-          branch_code: item.branch_code ?? '',
-          branch_name: item.branch_name ?? '',
-          address: item.address ?? '',
-          is_active: item.is_active ?? true,
-        })
-      );
-      setItems(mapped);
-    } catch (err) {
-      console.warn('Branch API unavailable, using mock data:', err);
-      setItems(mockBranches);
-    } finally {
-      setLoading(false);
-    }
+    // TODO: เปิดใช้ API จริงเมื่อ backend พร้อม
+    setItems(mockBranches);
+    setLoading(false);
   }, []);
 
   useEffect(() => {

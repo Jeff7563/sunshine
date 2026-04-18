@@ -84,18 +84,18 @@ const stockMenuItems: NavMenuItem[] = [
     icon: TbSearch,
     path: '/stock/inquiry',
   },
-  {
-    id: 'warehouse',
-    label: 'คลังสินค้า',
-    icon: TbBuildingWarehouse,
-    path: '/stock/warehouse',
-  },
-  {
-    id: 'branch',
-    label: 'สาขา',
-    icon: TbMapPin,
-    path: '/stock/branch',
-  },
+  // {
+  //   id: 'warehouse',
+  //   label: 'คลังสินค้า',
+  //   icon: TbBuildingWarehouse,
+  //   path: '/stock/warehouse',
+  // },
+  // {
+  //   id: 'branch',
+  //   label: 'สาขา',
+  //   icon: TbMapPin,
+  //   path: '/stock/branch',
+  // },
 ];
 
 const StockLayout = () => {

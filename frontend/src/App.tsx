@@ -73,8 +73,8 @@ function App() {
               <Route path="report/transfer-warehouse" element={<ReportTransferWarehousePage />} />
               <Route path="report/in-transit" element={<ReportInTransitPage />} />
               <Route path="inquiry" element={<StockInquiryPage />} />
-              <Route path="warehouse" element={<StockWarehousePage />} />
-              <Route path="branch" element={<StockBranchPage />} />
+              {/* <Route path="warehouse" element={<StockWarehousePage />} /> */}
+              {/* <Route path="branch" element={<StockBranchPage />} /> */}
             </Route>
 
             {/* Mockup routes */}
