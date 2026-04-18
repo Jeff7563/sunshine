@@ -7,6 +7,7 @@ import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
 import { GiftPartsStockPage } from './features/premiums';
 import { PermissionManagement } from './features/permissions';
+import SetupProductPage from './features/parameters/setup-product/product-type/pages/SetupProductPage';
 import {
   StockLayout,
   StockReceivePage, ReceiveHistoryPage,
@@ -50,6 +51,7 @@ function App() {
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="motorcycles" element={<MotorcycleList />} />
+            <Route path="setup-product" element={<SetupProductPage />} />
             <Route path="permissions" element={<PermissionManagement />} />
 
             {/* Stock Management */}

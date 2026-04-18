@@ -3,7 +3,7 @@ import { MainLayout } from '../layouts';
 import { AuthProvider } from '../features/auth';
 import Login from '../features/auth/components/Login';
 import { AuthLayout } from '../layouts';
-import { ParametersPage } from '../features/setup-product/product-type';
+import SetupProductPage from '@/features/parameters/setup-product/product-type/pages/SetupProductPage';
 
 const AppRoutes = () => {
   return (
@@ -27,7 +27,7 @@ const AppRoutes = () => {
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<div className="p-6"><h1 className="text-2xl font-bold">Dashboard - Coming Soon</h1></div>} />
           <Route path="motorcycles" element={<div className="p-6"><h1 className="text-2xl font-bold">Motorcycles - Coming Soon</h1></div>} />
-          <Route path="setup-product" element={<ParametersPage />} />
+          <Route path="setup-product" element={<SetupProductPage />} />
           <Route path="sales" element={<div className="p-6"><h1 className="text-2xl font-bold">Sales Management - Coming Soon</h1></div>} />
           <Route path="products" element={<div className="p-6"><h1 className="text-2xl font-bold">Product Management - Coming Soon</h1></div>} />
           <Route path="stock" element={<div className="p-6"><h1 className="text-2xl font-bold">Stock Management - Coming Soon</h1></div>} />
