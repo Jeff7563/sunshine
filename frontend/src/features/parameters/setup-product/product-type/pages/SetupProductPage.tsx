@@ -7,7 +7,7 @@ import  StyleSetup  from '../../product-style/pages/StyleSetup';
 import ColorSetup from '../../product-color/pages/ColorSetup';
 import SizeSetup from '../../product-size/pages/SizeSetup';
 import PriceSetup from '../../product-price/pages/PriceSetup';
-import TabNavigation from '../../shared/components/TabNavigation';
+import TabNavigation from '@/features/parameters/layout/TabNavigation';
 
 interface TabConfig {
   id: string;
@@ -61,7 +61,9 @@ const SetupProductPage = () => {
       </div>
 
       {/* Tab Navigation */}
-      <TabNavigation activeTab={activeTab} onTabChange={setActiveTab} />
+      <div>
+        <TabNavigation />
+      </div>
 
       {/* Content */}
       <div className="transition-all duration-300">

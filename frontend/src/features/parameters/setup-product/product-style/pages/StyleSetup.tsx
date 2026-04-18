@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FaTrash, FaPencil, FaFileExport, FaPrint, FaChevronLeft, FaChevronRight, FaListUl } from 'react-icons/fa6';
+import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
 import SearchableDropdown from '../../shared/components/SearchableDropdown';
@@ -123,9 +124,26 @@ const StyleSetup = () => {
   };
 
   const handleDelete = (id: number) => {
-    if (window.confirm('คุณแน่ใจหรือไม่ที่จะลบแบบสินค้านี้?')) {
-      setItems((prev) => prev.filter((item) => item.id !== id));
-    }
+    Swal.fire({
+      title: 'ยืนยันการลบ',
+      text: 'คุณแน่ใจหรือไม่ที่จะลบแบบสินค้านี้?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'ลบ',
+      cancelButtonText: 'ยกเลิก',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        setItems((prev) => prev.filter((item) => item.id !== id));
+        Swal.fire({
+          icon: 'success',
+          title: 'ลบสำเร็จ',
+          text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
+          confirmButtonColor: '#f97316',
+        });
+      }
+    });
   };
 
   const resetForm = () => {

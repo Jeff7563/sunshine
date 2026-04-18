@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FaTrash, FaPencil, FaFileExport, FaPrint, FaChevronLeft, FaChevronRight, FaListUl } from 'react-icons/fa6';
+import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
 import type { SizeItem, SizeFormData } from '../type';
@@ -81,9 +82,26 @@ const SizeSetup = () => {
   };
 
   const handleDelete = (id: number) => {
-    if (window.confirm('คุณแน่ใจหรือไม่ที่จะลบขนาดนี้?')) {
-      setItems((prev) => prev.filter((item) => item.id !== id));
-    }
+    Swal.fire({
+      title: 'ยืนยันการลบ',
+      text: 'คุณแน่ใจหรือไม่ที่จะลบขนาดนี้?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'ลบ',
+      cancelButtonText: 'ยกเลิก',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        setItems((prev) => prev.filter((item) => item.id !== id));
+        Swal.fire({
+          icon: 'success',
+          title: 'ลบสำเร็จ',
+          text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
+          confirmButtonColor: '#f97316',
+        });
+      }
+    });
   };
 
   const resetForm = () => {
@@ -100,7 +118,7 @@ const SizeSetup = () => {
         title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
         icon={FaPencil}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Size */}
           <FormInput
             label="ขนาด (ซีซี)"
@@ -121,16 +139,16 @@ const SizeSetup = () => {
           />
         </div>
 
-        <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
+        <div className="mt-6 flex items-center justify-end gap-3 border-t pt-5">
           <button
             onClick={resetForm}
-            className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all"
+            className="px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all"
           >
             ยกเลิก
           </button>
           <button
             onClick={handleSubmit}
-            className="bg-orangeUKH text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
+            className="bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 transition-all"
           >
             {editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
           </button>

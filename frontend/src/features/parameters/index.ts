@@ -1,3 +1,4 @@
+export { default as ParametersPage } from './pages/ParametersPage';
 export { default as SetupProductPage } from './setup-product/product-type/pages/SetupProductPage';
 export { default as ProductSetup } from './setup-product/product-type/pages/ProductSetup';
 
@@ -10,3 +11,8 @@ export * from './setup-product/product-style';
 export * from './setup-product/product-type';
 
 export * from './setup-company/creditor-profiles';
+export * from './setup-company/customer-grades';
+export * from './setup-company/customer-groups';
+export * from './setup-company/finance-companies';
+export * from './setup-company/insurance-companies';
+export * from './setup-company/name-prefixes';

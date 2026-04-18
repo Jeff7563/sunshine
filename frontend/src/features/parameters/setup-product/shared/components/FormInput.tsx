@@ -29,9 +29,9 @@ const FormInput = ({
   };
 
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-semibold text-gray-600">
-        {label} {required && <span className="text-red-500">*</span>}
+    <div className="space-y-1.5">
+      <label className="block text-sm font-medium text-gray-700 leading-tight">
+        {label} {required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
       {type === 'textarea' ? (
         <textarea
@@ -39,7 +39,7 @@ const FormInput = ({
           value={value as string}
           onChange={handleChange}
           disabled={disabled}
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orangeUKH focus:ring-4 focus:ring-orangeUKH/10 outline-none transition-all resize-none disabled:bg-gray-100 disabled:text-gray-500"
+          className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm"
           placeholder={placeholder}
         />
       ) : (
@@ -48,7 +48,7 @@ const FormInput = ({
           value={value}
           onChange={handleChange}
           disabled={disabled}
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orangeUKH focus:ring-4 focus:ring-orangeUKH/10 outline-none transition-all disabled:bg-gray-100 disabled:text-gray-500"
+          className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm"
           placeholder={placeholder}
         />
       )}

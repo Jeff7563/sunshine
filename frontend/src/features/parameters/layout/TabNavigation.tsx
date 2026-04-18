@@ -1,0 +1,217 @@
+import { useState, useRef, useEffect } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import {
+  TbBox,
+  TbBuildingFactory2,
+  TbPackage,
+  TbChevronDown,
+} from 'react-icons/tb';
+import type { IconType } from 'react-icons';
+
+interface SubMenuItem {
+  path: string;
+  label: string;
+}
+
+interface NavMenuItem {
+  id: string;
+  label: string;
+  icon: IconType;
+  children?: SubMenuItem[];
+  path?: string;
+}
+
+const parametersMenuItems: NavMenuItem[] = [
+  {
+    id: 'product-setup',
+    label: 'ตั้งค่าสินค้า',
+    icon: TbBox,
+    children: [
+      { path: '/parameters/setup-product/product-type', label: 'ประเภทสินค้า' },
+      { path: '/parameters/setup-product/brand', label: 'ยี่ห้อสินค้า' },
+      { path: '/parameters/setup-product/model', label: 'รุ่นสินค้า' },
+      { path: '/parameters/setup-product/style', label: 'แบบสินค้า' },
+      { path: '/parameters/setup-product/color', label: 'สี' },
+      { path: '/parameters/setup-product/size', label: 'ขนาด' },
+      { path: '/parameters/setup-product/price', label: 'ราคามาตรฐาน' },
+    ],
+  },
+  {
+    id: 'company-setup',
+    label: 'ตั้งค่าบริษัท',
+    icon: TbBuildingFactory2,
+    children: [
+      { path: '/parameters/setup-company/insurance-companies', label: 'บริษัทประกันภัย' },
+      { path: '/parameters/setup-company/finance-companies', label: 'บริษัทไฟแนนซ์' },
+      { path: '/parameters/setup-company/creditor-profiles', label: 'ประวัติเจ้าหนี้' },
+      { path: '/parameters/setup-company/name-prefixes', label: 'คำนำหน้าชื่อ' },
+      { path: '/parameters/setup-company/customer-groups', label: 'กลุ่มลูกค้า' },
+      { path: '/parameters/setup-company/customer-grades', label: 'เกรดลูกค้า' },
+    ],
+  },
+];
+
+const TabNavigation = () => {
+  const location = useLocation();
+  const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
+  const menuRefs = useRef<Record<string, HTMLLIElement | null>>({});
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const isMenuActive = (item: NavMenuItem) => {
+    if (item.path) return location.pathname === item.path;
+    return item.children?.some((child) => location.pathname.startsWith(child.path)) ?? false;
+  };
+
+  const handleMenuEnter = (id: string) => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setHoveredMenu(id);
+  };
+
+  const handleMenuLeave = () => {
+    timeoutRef.current = setTimeout(() => setHoveredMenu(null), 150);
+  };
+
+  const handleDropdownEnter = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+  };
+
+  const handleDropdownLeave = () => {
+    timeoutRef.current = setTimeout(() => setHoveredMenu(null), 150);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  return (
+    <div className="space-y-6">
+      {/* Parameters Top Navigation Bar */}
+      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100">
+        <div className="flex items-center">
+          {/* Brand */}
+          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-primary-50 to-primary-50 rounded-l-2xl">
+            <TbPackage className="w-5 h-5 text-primary-500" />
+            <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">จัดการพารามิเตอร์</h3>
+          </div>
+
+          {/* Menu Items */}
+          <ul className="flex items-center flex-1 px-2">
+            {parametersMenuItems.map((item) => {
+              const Icon = item.icon;
+              const active = isMenuActive(item);
+              const hasChildren = item.children && item.children.length > 0;
+
+              return (
+                <li
+                  key={item.id}
+                  ref={(el) => {
+                    menuRefs.current[item.id] = el;
+                  }}
+                  onMouseEnter={() => (hasChildren ? handleMenuEnter(item.id) : undefined)}
+                  onMouseLeave={hasChildren ? handleMenuLeave : undefined}
+                  className="relative"
+                >
+                  {hasChildren ? (
+                    <div
+                      className={`flex items-center gap-1.5 px-3 py-3 cursor-pointer transition-all duration-200 text-sm font-medium whitespace-nowrap group
+                        ${active
+                          ? 'text-primary-700'
+                          : 'text-gray-500 hover:text-gray-900'
+                        }`}
+                    >
+                      <Icon
+                        className={`w-[18px] h-[18px] flex-shrink-0 ${
+                          active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'
+                        }`}
+                      />
+                      <span>{item.label}</span>
+                      <TbChevronDown
+                        className={`w-3.5 h-3.5 transition-transform ${
+                          hoveredMenu === item.id ? 'rotate-180 text-primary-500' : 'text-gray-300'
+                        }`}
+                      />
+                      {active && (
+                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                      )}
+                    </div>
+                  ) : (
+                    <Link
+                      to={item.path!}
+                      className={`flex items-center gap-1.5 px-3 py-3 transition-all duration-200 text-sm font-medium whitespace-nowrap group relative
+                        ${active
+                          ? 'text-primary-700'
+                          : 'text-gray-500 hover:text-gray-900'
+                        }`}
+                    >
+                      <Icon
+                        className={`w-[18px] h-[18px] flex-shrink-0 ${
+                          active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'
+                        }`}
+                      />
+                      <span>{item.label}</span>
+                      {active && (
+                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                      )}
+                    </Link>
+                  )}
+
+                  {/* Dropdown */}
+                  {hasChildren && hoveredMenu === item.id && (
+                    <div
+                      ref={dropdownRef}
+                      onMouseEnter={handleDropdownEnter}
+                      onMouseLeave={handleDropdownLeave}
+                      className="absolute top-full left-0 z-50 pt-1"
+                    >
+                      <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 min-w-[200px] overflow-hidden">
+                        <div className="px-4 py-2 border-b border-gray-50">
+                          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                            {item.label}
+                          </p>
+                        </div>
+                        <div className="py-1">
+                          {item.children!.map((child) => {
+                            const isActive = location.pathname === child.path;
+                            return (
+                              <Link
+                                key={child.path}
+                                to={child.path}
+                                onClick={() => setHoveredMenu(null)}
+                                className={`flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-150
+                                  ${isActive
+                                    ? 'bg-primary-50 text-primary-700 font-semibold'
+                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                                  }`}
+                              >
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full ${
+                                    isActive ? 'bg-primary-400' : 'bg-gray-300'
+                                  }`}
+                                />
+                                {child.label}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </nav>
+
+      {/* Main Content Area */}
+      <div className="min-w-0">
+        <Outlet />
+      </div>
+    </div>
+  );
+};
+
+export default TabNavigation;
