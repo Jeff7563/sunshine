@@ -48,6 +48,3 @@ export const POPULAR_ICON_OPTIONS: IconOption[] = [
   { value: 'TbCreditCard', label: 'Credit Card', Icon: TbIcons.TbCreditCard },
   { value: 'TbList', label: 'List', Icon: TbIcons.TbList },
 ];
-
-// Default: ใช้ icon ยอดนิยม
-export const ICON_OPTIONS = POPULAR_ICON_OPTIONS;
