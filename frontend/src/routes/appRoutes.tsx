@@ -5,6 +5,7 @@ import Login from '../features/auth/components/Login';
 import { AuthLayout } from '../layouts';
 import { ParametersPage } from '../features/setup-product/product-type';
 import { PermissionManagement } from '../features/permissions';
+import { MenuManagement } from '../features/menu';
 
 const AppRoutes = () => {
   return (
@@ -88,6 +89,12 @@ const AppRoutes = () => {
                 <PermissionManagement />
               </ProtectedMenuRoute>
             } 
+          />
+          
+          {/* Menu Management - ไม่มี Protection เพื่อให้สร้างเมนูได้ */}
+          <Route 
+            path="menu-management" 
+            element={<MenuManagement />} 
           />
         </Route>
 

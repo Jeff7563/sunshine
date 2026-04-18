@@ -133,12 +133,17 @@ export const usePermissionManagement = () => {
       .sort((left, right) => left.order_num - right.order_num);
 
     // สร้าง Tree โดยเพิ่ม children ให้แต่ละ parent
-    return parents.map((parent) => ({
-      ...parent,
-      children: menus
+    return parents.map((parent) => {
+      const children = menus
         .filter((menu) => menu.parent_id === parent.id)
-        .sort((left, right) => left.order_num - right.order_num),
-    }));
+        .sort((left, right) => left.order_num - right.order_num);
+
+      // ถ้าไม่มี children ให้ใส่ตัวเองเป็น child (เพื่อให้แสดงใน table)
+      return {
+        ...parent,
+        children: children.length > 0 ? children : [parent],
+      };
+    });
   }, [menus]);
 
   // ข้อมูลผู้ใช้ที่เลือก (Object เต็ม)
