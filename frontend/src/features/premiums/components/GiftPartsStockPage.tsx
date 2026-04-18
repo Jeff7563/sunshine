@@ -5,7 +5,11 @@ import PendingAllocationSection from './sections/PendingAllocationSection';
 import SellGiftsSection from './sections/SellGiftsSection';
 import ReportsSection from './sections/ReportsSection';
 import NonMovingSection from './sections/NonMovingSection';
-import { premiumsAPI, type PremiumRecord } from '../services/premiumsApi';
+import {
+    premiumsAPI,
+    type PremiumRecord,
+    type PremiumReportsOverview,
+} from '../services/premiumsApi';
 import type { GiftProduct, PendingGiftRecord, SaleRecord, StockMenuKey } from './types';
 
 /** map backend record → local GiftProduct */
@@ -25,6 +29,7 @@ const GiftPartsStockPage = () => {
     const [apiError, setApiError] = useState<string | null>(null);
     const [recentSales, setRecentSales] = useState<SaleRecord[]>([]);
     const [pendingRecords, setPendingRecords] = useState<PendingGiftRecord[]>([]);
+    const [reportsOverview, setReportsOverview] = useState<PremiumReportsOverview | null>(null);
     const openPendingCount = pendingRecords.filter((item) => item.status !== 'ส่งมอบแล้ว').length;
 
     const fetchProducts = useCallback(async () => {
@@ -40,9 +45,20 @@ const GiftPartsStockPage = () => {
         }
     }, []);
 
+    const fetchReportsOverview = useCallback(async () => {
+        try {
+            const overview = await premiumsAPI.getReportsOverview();
+            setReportsOverview(overview);
+        } catch {
+            // Keep local UI flow usable even when reports endpoint is temporarily unavailable.
+            setReportsOverview(null);
+        }
+    }, []);
+
     useEffect(() => {
         fetchProducts();
-    }, [fetchProducts]);
+        fetchReportsOverview();
+    }, [fetchProducts, fetchReportsOverview]);
 
     const createRef = (prefix: string) => `${prefix}-${Date.now().toString().slice(-6)}`;
     const nowIso = () => new Date().toISOString();
@@ -90,6 +106,7 @@ const GiftPartsStockPage = () => {
 
         if (createdSale) {
             setRecentSales((prev) => [createdSale as SaleRecord, ...prev].slice(0, 8));
+            void fetchReportsOverview();
         }
 
         return outcome;
@@ -130,6 +147,7 @@ const GiftPartsStockPage = () => {
         setPendingRecords((prev) => [pending, ...prev]);
         setRecentSales((prev) => [pendingSaleRecord, ...prev].slice(0, 8));
         setActiveMenu('pending-allocation');
+        void fetchReportsOverview();
 
         return { ok: true, message: 'บันทึกของแถมค้างแล้ว และย้ายไปหน้าสร้างรายการรอดำเนินการ' };
     };
@@ -184,6 +202,8 @@ const GiftPartsStockPage = () => {
                     : row
             )
         );
+
+        void fetchReportsOverview();
 
         return {
             ok: true,
@@ -353,6 +373,7 @@ const GiftPartsStockPage = () => {
                             <ReportsSection
                                 pendingRecords={pendingRecords}
                                 recentSales={recentSales}
+                                reportsOverview={reportsOverview}
                             />
                         )}
                         {activeMenu === 'non-moving' && (

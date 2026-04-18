@@ -9,19 +9,22 @@ import {
     TbSearch,
     TbRotate,
     TbTrendingUp,
+    TbDownload,
 } from 'react-icons/tb';
 import type { PendingGiftRecord, SaleRecord } from '../types';
+import type { PremiumReportsOverview } from '../../services/premiumsApi';
 
 type ReportCategoryKey = 'pending-gifts' | 'non-moving-stock' | 'movement-history';
 
 interface ReportsSectionProps {
     pendingRecords: PendingGiftRecord[];
     recentSales: SaleRecord[];
+    reportsOverview?: PremiumReportsOverview | null;
 }
 
 const PAGE_SIZE = 5;
 
-const nonMovingRows = [
+const fallbackNonMovingRows = [
     { code: 'SP-00143', name: 'ไฟท้าย LED', qty: 18, days: 74, status: 'ควรเร่งระบาย' },
     { code: 'SP-00301', name: 'ชิลด์หน้ารถ', qty: 9, days: 93, status: 'เสี่ยงค้างนาน' },
     { code: 'GF-00047', name: 'ชุดทำความสะอาดรถ', qty: 26, days: 68, status: 'ควรเร่งระบาย' },
@@ -37,7 +40,7 @@ const categoryLabels: Record<ReportCategoryKey, string> = {
     'movement-history': '3. ประวัติการเคลื่อนไหว',
 };
 
-const ReportsSection = ({ pendingRecords, recentSales }: ReportsSectionProps) => {
+const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: ReportsSectionProps) => {
     const [activeCategory, setActiveCategory] = useState<ReportCategoryKey>('pending-gifts');
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [searchTerm, setSearchTerm] = useState<string>('');
@@ -45,8 +48,8 @@ const ReportsSection = ({ pendingRecords, recentSales }: ReportsSectionProps) =>
     const [movementDateTo, setMovementDateTo] = useState<string>('');
 
     const pendingGiftRows = useMemo(
-        () =>
-            pendingRecords
+        () => {
+            const localRows = pendingRecords
                 .filter((item) => item.status !== 'ส่งมอบแล้ว')
                 .map((item) => ({
                     id: item.id,
@@ -58,13 +61,45 @@ const ReportsSection = ({ pendingRecords, recentSales }: ReportsSectionProps) =>
                     status: item.status,
                     alertReason: item.alertReason,
                     expectedStockDate: item.expectedStockDate,
-                })),
-        [pendingRecords]
+                }));
+
+            const apiRows = (reportsOverview?.pending_out_of_stock ?? []).map((item) => ({
+                id: `api-pending-${item.stock_id}`,
+                ref: `STK-${String(item.stock_id).padStart(5, '0')}`,
+                code: item.item_code || '-',
+                customer: `${item.branch_name || '-'} / ${item.warehouse_name || '-'}`,
+                qty: item.stock_gap > 0 ? item.stock_gap : item.sold_last_30d,
+                due: 'ติดตามสต็อก',
+                status: item.status,
+                alertReason: item.current_stock <= 0
+                    ? 'มีค้างของแถม แต่ไม่มีในสต็อก'
+                    : 'ยอดขายล่าสุดสูงกว่าสต็อกคงเหลือ',
+                expectedStockDate: undefined,
+            }));
+
+            return [...apiRows, ...localRows];
+        },
+        [pendingRecords, reportsOverview?.pending_out_of_stock]
     );
 
     const movementHistoryRows = useMemo(
-        () =>
-            recentSales.map((item, index) => ({
+        () => {
+            const apiRows = (reportsOverview?.movement_history ?? []).map((item, index) => ({
+                id: `api-move-${item.sale_id}`,
+                code: item.item_code || `STK-${item.stock_id}`,
+                item: item.item_name,
+                qty: item.sell_amount,
+                status: 'จ่ายแล้ว',
+                source: `${item.branch_name || '-'} / ${item.warehouse_name || '-'}`,
+                createdAt: item.sell_date_time,
+                order: index + 1,
+            }));
+
+            if (apiRows.length > 0) {
+                return apiRows;
+            }
+
+            return recentSales.map((item, index) => ({
                 id: item.id,
                 code: item.code,
                 item: item.item,
@@ -73,8 +108,23 @@ const ReportsSection = ({ pendingRecords, recentSales }: ReportsSectionProps) =>
                 source: item.source,
                 createdAt: item.createdAt,
                 order: index + 1,
-            })),
-        [recentSales]
+            }));
+        },
+        [recentSales, reportsOverview?.movement_history]
+    );
+
+    const nonMovingRows = useMemo(
+        () => {
+            const apiRows = (reportsOverview?.non_moving ?? []).map((item) => ({
+                code: item.item_code || `STK-${item.stock_id}`,
+                name: item.item_name,
+                qty: item.quantity,
+                days: item.days_without_motion,
+                status: item.status,
+            }));
+            return apiRows.length > 0 ? apiRows : fallbackNonMovingRows;
+        },
+        [reportsOverview?.non_moving]
     );
 
     const activeRows = useMemo(() => {
@@ -160,21 +210,95 @@ const ReportsSection = ({ pendingRecords, recentSales }: ReportsSectionProps) =>
                 ? 'ค้นหา รหัสสินค้า / ชื่อสินค้า / สถานะ'
                 : 'ค้นหา รหัส / รายการ / แหล่งที่มา / สถานะ';
 
+    const summary = reportsOverview?.summary;
+
+    const exportCurrentReport = () => {
+        if (filteredRows.length === 0) return;
+
+        let header: string[] = [];
+        let body: string[][] = [];
+        let reportName = '';
+
+        if (activeCategory === 'pending-gifts') {
+            reportName = 'pending-gifts';
+            header = ['Ref', 'Code', 'Customer', 'Qty', 'Due', 'Status', 'AlertReason', 'ExpectedStockDate'];
+            body = filteredRows.map((row) => {
+                const item = row as (typeof pendingGiftRows)[number];
+                return [
+                    item.ref,
+                    item.code,
+                    item.customer,
+                    String(item.qty),
+                    item.due,
+                    item.status,
+                    item.alertReason ?? '',
+                    item.expectedStockDate ?? '',
+                ];
+            });
+        }
+
+        if (activeCategory === 'non-moving-stock') {
+            reportName = 'non-moving-stock';
+            header = ['Code', 'ItemName', 'Quantity', 'DaysWithoutMotion', 'Status'];
+            body = filteredRows.map((row) => {
+                const item = row as (typeof nonMovingRows)[number];
+                return [
+                    item.code,
+                    item.name,
+                    String(item.qty),
+                    String(item.days),
+                    item.status,
+                ];
+            });
+        }
+
+        if (activeCategory === 'movement-history') {
+            reportName = 'movement-history';
+            header = ['Order', 'Code', 'ItemName', 'Qty', 'Status', 'Source', 'CreatedAt'];
+            body = filteredRows.map((row) => {
+                const item = row as (typeof movementHistoryRows)[number];
+                return [
+                    String(item.order),
+                    item.code,
+                    item.item,
+                    String(item.qty),
+                    item.status,
+                    item.source,
+                    item.createdAt,
+                ];
+            });
+        }
+
+        const csv = [header, ...body]
+            .map((line) => line.map((field) => `"${String(field).replace(/"/g, '""')}"`).join(','))
+            .join('\n');
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${reportName}-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    };
+
     return (
         <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-2xl border border-orange-300 bg-gradient-to-br from-orange-50 to-white p-5">
-                    <p className="text-xs uppercase tracking-wide text-orange-700">ยอดจ่ายเดือนนี้</p>
-                    <p className="text-3xl font-bold text-zinc-900 mt-2">฿84,500</p>
+                    <p className="text-xs uppercase tracking-wide text-orange-700">รายการเคลื่อนไหวล่าสุด</p>
+                    <p className="text-3xl font-bold text-zinc-900 mt-2">{summary?.movement_count ?? movementHistoryRows.length}</p>
                     <p className="text-xs text-zinc-600 mt-2 flex items-center gap-1">
-                        <TbTrendingUp size={14} /> เพิ่มขึ้น 12.4% จากเดือนก่อน
+                        <TbTrendingUp size={14} /> รวมข้อมูลการจ่าย/ขายของแถมที่บันทึกในระบบ
                     </p>
                 </div>
                 <div className="rounded-2xl border border-zinc-800 bg-black p-5 text-white">
-                    <p className="text-xs uppercase tracking-wide text-orange-300">มูลค่าสต็อกคงเหลือ</p>
-                    <p className="text-3xl font-bold mt-2">฿312,900</p>
+                    <p className="text-xs uppercase tracking-wide text-orange-300">รายการค้างที่เสี่ยงสต็อกไม่พอ</p>
+                    <p className="text-3xl font-bold mt-2">{summary?.pending_out_of_stock_count ?? pendingGiftRows.length}</p>
                     <p className="text-xs text-zinc-300 mt-2 flex items-center gap-1">
-                        <TbPackages size={14} /> ครอบคลุมการขายประมาณ 42 วัน
+                        <TbPackages size={14} /> ใช้ติดตามกรณีค้างของแถมและของไม่พอจ่าย
                     </p>
                 </div>
             </div>
@@ -205,9 +329,19 @@ const ReportsSection = ({ pendingRecords, recentSales }: ReportsSectionProps) =>
             <div className="rounded-2xl border border-zinc-200 bg-white p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <h5 className="text-sm font-semibold text-zinc-900">{categoryLabels[activeCategory]}</h5>
-                    <span className="text-xs text-zinc-500">
-                        ทั้งหมด {filteredRows.length} รายการ • หน้า {safePage}/{pageCount}
-                    </span>
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-zinc-500">
+                            ทั้งหมด {filteredRows.length} รายการ • หน้า {safePage}/{pageCount}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={exportCurrentReport}
+                            disabled={filteredRows.length === 0}
+                            className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs text-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                            <TbDownload size={13} /> Export CSV
+                        </button>
+                    </div>
                 </div>
 
                 <div className="mt-4 grid grid-cols-1 lg:grid-cols-5 gap-3">
