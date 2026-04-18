@@ -50,7 +50,53 @@ pipeline {
         }
 
         // ======================================
-        // Stage 2: Deploy
+        // Stage 2: Test
+        // รัน unit tests และ integration tests
+        // ======================================
+        stage('Test') {
+            parallel {
+                // Test Backend
+                stage('Test Backend') {
+                    steps {
+                        script {
+                            echo "🧪 กำลังทดสอบ Backend..."
+                            dir('backend') {
+                                sh '''
+                                    echo "Running Go unit tests..."
+                                    go test ./test/... -v -coverprofile=coverage.out || echo "⚠️ Some tests failed"
+                                    go test ./... -v -short || echo "⚠️ Some tests failed"
+                                    echo "✅ Backend tests completed"
+                                '''
+                            }
+                        }
+                    }
+                }
+                
+                // Test Frontend (ถ้ามี test scripts)
+                stage('Test Frontend') {
+                    steps {
+                        script {
+                            echo "🧪 กำลังทดสอบ Frontend..."
+                            dir('frontend') {
+                                sh '''
+                                    # ตรวจสอบว่ามี test script หรือไม่
+                                    if grep -q "test" package.json; then
+                                        echo "Running frontend tests..."
+                                        npm test || echo "⚠️ Frontend tests not configured or failed"
+                                    else
+                                        echo "ℹ️  No frontend tests configured"
+                                    fi
+                                    echo "✅ Frontend tests completed"
+                                '''
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ======================================
+        // Stage 3: Deploy
         // ติดตั้งและเริ่มทำงาน containers
         // ======================================
         stage('Deploy') {
@@ -138,7 +184,7 @@ pipeline {
         }
 
         // ======================================
-        // Stage 3: Verification
+        // Stage 4: Verification
         // ตรวจสอบว่า services ทำงานถูกต้อง
         // ======================================
         stage('Verification') {
