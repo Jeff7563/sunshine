@@ -2,6 +2,7 @@ package menu
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -32,6 +33,7 @@ type Response struct {
 	MenuLevel     int             `json:"menu_level"`
 	ShowInSidebar bool            `json:"show_in_sidebar"`
 	IsActive      bool            `json:"is_active"`
+	Description   string          `json:"description"`
 	Permissions   map[string]bool `json:"permissions,omitempty"`
 }
 
@@ -70,7 +72,13 @@ func (h *Handler) GetAllMenus(c *gin.Context) {
 			MenuLevel:     item.MenuLevel,
 			ShowInSidebar: item.ShowInSidebar,
 			IsActive:      item.IsActive,
+			Description:   item.Description,
 		})
+	}
+	fmt.Printf("📋 GetAllMenus: Sending %d menus\n", len(menuResponses))
+	for i, m := range menuResponses {
+		fmt.Printf("  [%d] ID=%d, Code=%s, Name=%s, Level=%d, Sidebar=%t, Active=%t\n",
+			i+1, m.ID, m.Code, m.Name, m.MenuLevel, m.ShowInSidebar, m.IsActive)
 	}
 	c.JSON(http.StatusOK, menuResponses)
 }
@@ -155,6 +163,7 @@ func (h *Handler) GetMyMenus(c *gin.Context) {
 			MenuLevel:     userMenu.Menu.MenuLevel,
 			ShowInSidebar: userMenu.Menu.ShowInSidebar,
 			IsActive:      userMenu.Menu.IsActive,
+			Description:   userMenu.Menu.Description,
 			Permissions: map[string]bool{
 				"view":    userMenu.CanView,
 				"create":  userMenu.CanCreate,
@@ -165,6 +174,11 @@ func (h *Handler) GetMyMenus(c *gin.Context) {
 				"approve": userMenu.CanApprove,
 			},
 		})
+	}
+	fmt.Printf("📋 GetMyMenus: User=%s, Sending %d menus\n", accUser, len(menuResponses))
+	for i, m := range menuResponses {
+		fmt.Printf("  [%d] ID=%d, Code=%s, Name=%s, Level=%d, Sidebar=%t, Active=%t, HasView=%t\n",
+			i+1, m.ID, m.Code, m.Name, m.MenuLevel, m.ShowInSidebar, m.IsActive, m.Permissions["view"])
 	}
 	c.JSON(http.StatusOK, menuResponses)
 }
