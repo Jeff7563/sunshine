@@ -22,18 +22,9 @@
     "noUncheckedSideEffectImports": true,
     "noUncheckedIndexedAccess": true,
 
-    /* Path mapping */
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./src/*"]
-    },
-
     /* Allow CSS imports */
     "allowJs": true,
-    "checkJs": false,
-
-    /* Ignore deprecation warnings */
-    "ignoreDeprecations": "6.0"
+    "checkJs": false
   },
   "include": ["src"]
 }
