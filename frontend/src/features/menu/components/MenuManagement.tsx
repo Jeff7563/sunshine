@@ -19,6 +19,8 @@ const MenuManagement = () => {
     icon: 'TbLayoutDashboard',
     parent_id: null,
     order_num: 1,
+    menu_level: 1,
+    show_in_sidebar: true,
     description: '',
   });
 
@@ -27,6 +29,16 @@ const MenuManagement = () => {
     try {
       setLoading(true);
       const data = await menuManagementApi.getAllMenus();
+      console.log('📋 All Menus from API:', data);
+      console.table(data.map(m => ({
+        id: m.id,
+        name: m.name,
+        code: m.code,
+        menu_level: m.menu_level,
+        show_in_sidebar: m.show_in_sidebar,
+        is_active: m.is_active,
+        parent_id: m.parent_id,
+      })));
       setMenus(data.sort((a, b) => a.order_num - b.order_num));
     } catch (error: any) {
       // Silent error
@@ -49,6 +61,8 @@ const MenuManagement = () => {
       icon: 'TbLayoutDashboard',
       parent_id: null,
       order_num: menus.length + 1,
+      menu_level: 1,
+      show_in_sidebar: true,
       description: '',
     });
     setShowModal(true);
@@ -64,6 +78,8 @@ const MenuManagement = () => {
       icon: menu.icon,
       parent_id: menu.parent_id,
       order_num: menu.order_num,
+      menu_level: menu.menu_level,
+      show_in_sidebar: menu.show_in_sidebar,
       description: menu.description || '',
     });
     setShowModal(true);
@@ -149,10 +165,11 @@ const MenuManagement = () => {
                 <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">ลำดับ</th>
                 <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">รหัส</th>
                 <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">ชื่อเมนู</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Path</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Icon</th>
+                <th className="px-4 py-3 text-center text-sm font-semibold text-gray-700">Icon</th>
+                <th className="px-4 py-3 text-center text-sm font-semibold text-gray-700">ระดับ</th>
+                <th className="px-4 py-3 text-center text-sm font-semibold text-gray-700">Sidebar</th>
                 <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">เมนูแม่</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">สถานะ</th>
+                <th className="px-4 py-3 text-center text-sm font-semibold text-gray-700">สถานะ</th>
                 <th className="px-4 py-3 text-center text-sm font-semibold text-gray-700">จัดการ</th>
               </tr>
             </thead>
@@ -164,27 +181,45 @@ const MenuManagement = () => {
                     <td className="px-4 py-3 text-sm text-gray-700">{menu.order_num}</td>
                     <td className="px-4 py-3 text-sm font-mono text-gray-600">{menu.code}</td>
                     <td className="px-4 py-3 text-sm font-medium text-gray-800">{menu.name}</td>
-                    <td className="px-4 py-3 text-sm font-mono text-gray-600">{menu.path}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <IconComponent size={20} className="text-orange-500" />
-                        <span className="text-xs text-gray-500">{menu.icon}</span>
-                      </div>
+                    <td className="px-4 py-3 text-center">
+                      <IconComponent size={22} className="text-orange-500 inline-block" />
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <span
+                        className={`inline-flex px-2 py-1 text-xs font-medium ${
+                          menu.menu_level === 1
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'bg-purple-100 text-purple-700'
+                        }`}
+                      >
+                        {menu.menu_level === 1 ? 'หลัก' : 'ย่อย'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <span
+                        className={`inline-flex px-2 py-1 text-xs font-medium ${
+                          menu.show_in_sidebar
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-gray-100 text-gray-600'
+                        }`}
+                      >
+                        {menu.show_in_sidebar ? '✓' : '✕'}
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600">
                       {menu.parent_id
                         ? menus.find((m) => m.id === menu.parent_id)?.name || '-'
                         : '-'}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 text-center">
                       <span
                         className={`inline-flex px-2 py-1 text-xs font-medium ${
                           menu.is_active
                             ? 'bg-green-100 text-green-700'
-                            : 'bg-gray-100 text-gray-700'
+                            : 'bg-red-100 text-red-700'
                         }`}
                       >
-                        {menu.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                        {menu.is_active ? '✓' : '✕'}
                       </span>
                     </td>
                     <td className="px-4 py-3">
@@ -297,12 +332,14 @@ const MenuManagement = () => {
                     </label>
                     <select
                       value={formData.parent_id || ''}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const parentId = e.target.value ? Number(e.target.value) : null;
                         setFormData({
                           ...formData,
-                          parent_id: e.target.value ? Number(e.target.value) : null,
-                        })
-                      }
+                          parent_id: parentId,
+                          menu_level: parentId ? 2 : 1,
+                        });
+                      }}
                       className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
                     >
                       <option value="">-- ไม่มี (เมนูหลัก) --</option>
@@ -312,6 +349,29 @@ const MenuManagement = () => {
                         </option>
                       ))}
                     </select>
+                  </div>
+
+                  {/* Menu Level */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      ระดับเมนู <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={formData.menu_level || 1}
+                      onChange={(e) =>
+                        setFormData({ ...formData, menu_level: Number(e.target.value) })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      disabled={formData.parent_id !== null}
+                    >
+                      <option value={1}>หลัก (Level 1)</option>
+                      <option value={2}>ย่อย (Level 2)</option>
+                    </select>
+                    {formData.parent_id && (
+                      <p className="text-xs text-gray-500 mt-1">
+                        * ถูกตั้งค่าเป็น "ย่อย" อัตโนมัติเมื่อเลือกเมนูแม่
+                      </p>
+                    )}
                   </div>
 
                   {/* Order */}
@@ -329,6 +389,22 @@ const MenuManagement = () => {
                       }
                       className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
+                  </div>
+
+                  {/* Show in Sidebar */}
+                  <div className="flex items-center gap-2 pt-7">
+                    <input
+                      type="checkbox"
+                      id="show_in_sidebar"
+                      checked={formData.show_in_sidebar || false}
+                      onChange={(e) =>
+                        setFormData({ ...formData, show_in_sidebar: e.target.checked })
+                      }
+                      className="w-4 h-4 text-orange-500 border-gray-300 focus:ring-orange-500"
+                    />
+                    <label htmlFor="show_in_sidebar" className="text-sm font-medium text-gray-700">
+                      แสดงใน Sidebar
+                    </label>
                   </div>
                 </div>
 
