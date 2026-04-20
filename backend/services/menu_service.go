@@ -40,14 +40,14 @@ type defaultMenuDefinition struct {
 }
 
 var permissionAdminMenuDefinitions = []defaultMenuDefinition{
-	{Name: "Administration", Code: "administration", Path: "#", Icon: "Settings", OrderNum: 3},
+	{Name: "Administration", Code: "administration", Path: "/administration", Icon: "Settings", OrderNum: 3},
 	{Name: "Permissions", Code: permissionAdminMenuCode, Path: "/permissions", Icon: "Lock", ParentCode: "administration", OrderNum: 2},
 }
 
 var defaultSystemMenuDefinitions = []defaultMenuDefinition{
 	{Name: "Dashboard", Code: "dashboard", Path: "/", Icon: "Home", OrderNum: 1},
 	{Name: "Business", Code: "business", Path: "#", Icon: "Briefcase", OrderNum: 2},
-	{Name: "Administration", Code: "administration", Path: "#", Icon: "Settings", OrderNum: 3},
+	{Name: "Administration", Code: "administration", Path: "/administration", Icon: "Settings", OrderNum: 3},
 	{Name: "Motorcycles", Code: "motorcycles", Path: "/motorcycles", Icon: "Bike", ParentCode: "business", OrderNum: 1},
 	{Name: "Stock", Code: "stock", Path: "/stock", Icon: "Boxes", ParentCode: "business", OrderNum: 2},
 	{Name: "Products", Code: "products", Path: "/products", Icon: "Package", ParentCode: "business", OrderNum: 3},
