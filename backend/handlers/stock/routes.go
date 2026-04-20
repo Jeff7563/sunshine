@@ -1,26 +1,30 @@
 package stock
 
-import "github.com/gin-gonic/gin"
+import (
+	"sunshine/middleware"
+
+	"github.com/gin-gonic/gin"
+)
 
 func RegionsRoutes(protected *gin.RouterGroup) {
 	handler := NewHandler()
 	routes := protected.Group("/stock")
 
-	routes.GET("/branches", handler.GetAllBranches)
-	routes.GET("/branches/:id", handler.GetBranchByID)
-	routes.POST("/branches", handler.CreateBranch)
-	routes.PUT("/branches/:id", handler.UpdateBranch)
-	routes.DELETE("/branches/:id", handler.DeleteBranch)
+	routes.GET("/branches", middleware.RequirePermission("stock", "view"), handler.GetAllBranches)
+	routes.GET("/branches/:id", middleware.RequirePermission("stock", "view"), handler.GetBranchByID)
+	routes.POST("/branches", middleware.RequirePermission("stock", "create"), handler.CreateBranch)
+	routes.PUT("/branches/:id", middleware.RequirePermission("stock", "update"), handler.UpdateBranch)
+	routes.DELETE("/branches/:id", middleware.RequirePermission("stock", "delete"), handler.DeleteBranch)
 
-	routes.GET("/warehouses", handler.GetAllWarehouses)
-	routes.GET("/warehouses/:id", handler.GetWarehouseByID)
-	routes.POST("/warehouses", handler.CreateWarehouse)
-	routes.PUT("/warehouses/:id", handler.UpdateWarehouse)
-	routes.DELETE("/warehouses/:id", handler.DeleteWarehouse)
+	routes.GET("/warehouses", middleware.RequirePermission("stock", "view"), handler.GetAllWarehouses)
+	routes.GET("/warehouses/:id", middleware.RequirePermission("stock", "view"), handler.GetWarehouseByID)
+	routes.POST("/warehouses", middleware.RequirePermission("stock", "create"), handler.CreateWarehouse)
+	routes.PUT("/warehouses/:id", middleware.RequirePermission("stock", "update"), handler.UpdateWarehouse)
+	routes.DELETE("/warehouses/:id", middleware.RequirePermission("stock", "delete"), handler.DeleteWarehouse)
 
-	routes.GET("/items", handler.GetAllStockItems)
-	routes.GET("/items/:id", handler.GetStockItemByID)
-	routes.POST("/items", handler.CreateStockItem)
-	routes.PUT("/items/:id", handler.UpdateStockItem)
-	routes.DELETE("/items/:id", handler.DeleteStockItem)
+	routes.GET("/items", middleware.RequirePermission("stock", "view"), handler.GetAllStockItems)
+	routes.GET("/items/:id", middleware.RequirePermission("stock", "view"), handler.GetStockItemByID)
+	routes.POST("/items", middleware.RequirePermission("stock", "create"), handler.CreateStockItem)
+	routes.PUT("/items/:id", middleware.RequirePermission("stock", "update"), handler.UpdateStockItem)
+	routes.DELETE("/items/:id", middleware.RequirePermission("stock", "delete"), handler.DeleteStockItem)
 }

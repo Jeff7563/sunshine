@@ -6,6 +6,8 @@ import { AuthLayout } from '../layouts';
 import { ParametersPage } from '../features/parameters/setup-product/product-type';
 import { PermissionManagement } from '../features/permissions';
 import { MenuManagement } from '../features/menu';
+import { Administration } from '../features/administration';
+import { AccountManagement } from '../features/accounts';
 
 const AppRoutes = () => {
   return (
@@ -95,6 +97,18 @@ const AppRoutes = () => {
           <Route 
             path="menu-management" 
             element={<MenuManagement />} 
+          />
+          
+          {/* Administration */}
+          <Route 
+            path="administration" 
+            element={<Administration />} 
+          />
+          
+          {/* Account Management */}
+          <Route 
+            path="accounts" 
+            element={<AccountManagement />} 
           />
         </Route>
 

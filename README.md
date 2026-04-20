@@ -107,6 +107,7 @@ PUT  /motorcycles/models/:id
 DELETE /motorcycles/models/:id
 
 GET  /premiums
+GET  /premiums/reports/overview
 GET  /premiums/:id
 POST /premiums
 PUT  /premiums/:id
@@ -218,6 +219,34 @@ backend รวม route ทั้งหมดไว้ที่ [backend/routes/
 หมายเหตุ:
 
 - Redis เป็น dependency ของ backend ตอน startup
+
+## Premium Reports Deploy And Verify
+
+ใช้กรณีที่เพิ่ม endpoint ใหม่แล้ว remote server ยังตอบ 404
+
+1. Deploy backend/frontend ใหม่บนเครื่องเซิร์ฟเวอร์
+
+```bash
+chmod +x scripts/deploy-premiums-reports.sh
+./scripts/deploy-premiums-reports.sh
+```
+
+2. Verify endpoint ที่เครื่องเซิร์ฟเวอร์หรือเครื่อง client
+
+```bash
+chmod +x scripts/verify-premiums-reports.sh
+./scripts/verify-premiums-reports.sh http://10.10.10.68:3008
+```
+
+3. Verify แบบ PowerShell (Windows)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\verify-premiums-reports.ps1 -TargetUrl "http://10.10.10.68:3008"
+```
+
+ผลลัพธ์ที่ถือว่า endpoint เปิดใช้งานแล้ว:
+
+- `premium_reports_status=200` หรือ `premium_reports_status=401`
 - ถ้า Redis ใช้ไม่ได้ backend จะไม่เริ่มทำงาน
 
 ## Main API Endpoints

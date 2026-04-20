@@ -1,9 +1,13 @@
 package account
 
-import "github.com/gin-gonic/gin"
+import (
+	"sunshine/middleware"
+
+	"github.com/gin-gonic/gin"
+)
 
 func RegionsRoutes(protected *gin.RouterGroup, handler *Handler) {
-	protected.GET("/accounts", handler.GetAllAccounts)
-	protected.GET("/accounts/:id", handler.GetAccountByID)
-	protected.PUT("/accounts/:id/profile", handler.UpdateProfile)
+	protected.GET("/accounts", middleware.RequirePermission("accounts", "view"), handler.GetAllAccounts)
+	protected.GET("/accounts/:id", middleware.RequirePermission("accounts", "view"), handler.GetAccountByID)
+	protected.PUT("/accounts/:id/profile", middleware.RequirePermission("accounts", "update"), handler.UpdateProfile)
 }

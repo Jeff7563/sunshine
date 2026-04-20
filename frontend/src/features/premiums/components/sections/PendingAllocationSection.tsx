@@ -67,7 +67,7 @@ const PendingAllocationSection = ({
                                 <div className="flex items-center gap-2">
                                     <span
                                         className={`text-xs px-2.5 py-1 rounded-full ${job.priority === 'สูง'
-                                            ? 'bg-black text-orange-300'
+                                            ? 'bg-orange-100 text-orange-700'
                                             : job.priority === 'กลาง'
                                                 ? 'bg-orange-100 text-orange-700'
                                                 : 'bg-zinc-100 text-zinc-700'
@@ -119,7 +119,7 @@ const PendingAllocationSection = ({
                                         setMessage({ type: result.ok ? 'success' : 'warning', text: result.message });
                                     }}
                                     disabled={!hasEnoughStock}
-                                    className="rounded-xl bg-black text-white px-3 py-2 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                                    className="rounded-xl bg-orange-500 text-white px-3 py-2 text-xs hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                     มีสต๊อก: ตัดสต๊อก + ปิดค้าง + ส่งมอบ
                                 </button>

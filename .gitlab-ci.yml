@@ -1,3 +1,8 @@
+# CI/CD ปิดใช้งาน - ใช้ Jenkins แทน
+workflow:
+  rules:
+    - when: never
+
 # stages:
   # - build
   # - deploy
