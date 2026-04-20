@@ -22,6 +22,8 @@ import CreditorProfileSetup from './features/parameters/setup-company/creditor-p
 import NamePrefixSetup from './features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
 import CustomerGroupSetup from './features/parameters/setup-company/customer-groups/pages/CustomerGroupSetup';
 import CustomerGradeSetup from './features/parameters/setup-company/customer-grades/pages/CustomerGradeSetup';
+import BranchSetup from './features/parameters/setup-branch/pages/BranchSetup';
+import WarehouseSetup from './features/parameters/setup-warehouse/pages/WarehouseSetup';
 import { MenuManagement } from './features/menu';
 import { Administration } from './features/administration';
 import { AccountManagement } from './features/accounts';
@@ -39,8 +41,6 @@ import {
   TransferReportCheckPage,
   TransferReportAccountPage,
   StockInquiryPage,
-  StockBranchPage,
-  StockWarehousePage,
 } from './features/stock';
 
 function App() {
@@ -77,6 +77,8 @@ function App() {
               <Route path="setup-company/name-prefixes" element={<NamePrefixSetup />} />
               <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
               <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
+              <Route path="setup-branch" element={<BranchSetup />} />
+              <Route path="setup-warehouse" element={<WarehouseSetup />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
@@ -100,8 +102,6 @@ function App() {
               <Route path="transfer/report-check" element={<TransferReportCheckPage />} />
               <Route path="transfer/report-account" element={<TransferReportAccountPage />} />
               <Route path="inquiry" element={<StockInquiryPage />} />
-              <Route path="warehouse" element={<StockWarehousePage />} />
-              <Route path="branch" element={<StockBranchPage />} />
             </Route>
 
             {/* Mockup routes */}

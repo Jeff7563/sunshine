@@ -3,8 +3,10 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   TbBox,
   TbBuildingFactory2,
+  TbBuildingWarehouse,
   TbPackage,
   TbChevronDown,
+  TbMapPin,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
@@ -48,6 +50,18 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: '/parameters/setup-company/customer-groups', label: 'กลุ่มลูกค้า' },
       { path: '/parameters/setup-company/customer-grades', label: 'เกรดลูกค้า' },
     ],
+  },
+  {
+    id: 'branch-setup',
+    label: 'สาขา',
+    icon: TbMapPin,
+    path: '/parameters/setup-branch',
+  },
+  {
+    id: 'warehouse-setup',
+    label: 'คลังสินค้า',
+    icon: TbBuildingWarehouse,
+    path: '/parameters/setup-warehouse',
   },
 ];
 
@@ -123,15 +137,13 @@ const TabNavigation = () => {
                         }`}
                     >
                       <Icon
-                        className={`w-[18px] h-[18px] flex-shrink-0 ${
-                          active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'
-                        }`}
+                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'
+                          }`}
                       />
                       <span>{item.label}</span>
                       <TbChevronDown
-                        className={`w-3.5 h-3.5 transition-transform ${
-                          hoveredMenu === item.id ? 'rotate-180 text-primary-500' : 'text-gray-300'
-                        }`}
+                        className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-primary-500' : 'text-gray-300'
+                          }`}
                       />
                       {active && (
                         <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
@@ -147,9 +159,8 @@ const TabNavigation = () => {
                         }`}
                     >
                       <Icon
-                        className={`w-[18px] h-[18px] flex-shrink-0 ${
-                          active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'
-                        }`}
+                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'
+                          }`}
                       />
                       <span>{item.label}</span>
                       {active && (
@@ -187,9 +198,8 @@ const TabNavigation = () => {
                                   }`}
                               >
                                 <span
-                                  className={`w-1.5 h-1.5 rounded-full ${
-                                    isActive ? 'bg-primary-400' : 'bg-gray-300'
-                                  }`}
+                                  className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : 'bg-gray-300'
+                                    }`}
                                 />
                                 {child.label}
                               </Link>

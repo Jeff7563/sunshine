@@ -6,7 +6,7 @@ import {
 import { TbCurrencyBaht, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockCost } from '../hooks/useStockCost';
-import { useStockBranch } from '../../branch/hooks/useStockBranch';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
 import { useStockReceive } from '../../receive/hooks/useStockReceive';
 import type { StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
@@ -20,7 +20,7 @@ const emptyCostForm: StockCostFormData = {
 
 const StockCostPage = () => {
   const { items, addItem, updateItem, deleteItem } = useStockCost();
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const { items: receiveItems } = useStockReceive();
 
   // === UI State ===

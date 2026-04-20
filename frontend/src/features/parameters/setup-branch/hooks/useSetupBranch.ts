@@ -10,7 +10,7 @@ interface BranchApiResponse {
   is_active: boolean;
 }
 
-export const useStockBranch = () => {
+export const useSetupBranch = () => {
   const [items, setItems] = useState<BranchItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

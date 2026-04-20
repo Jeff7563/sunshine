@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { FaMagnifyingGlass, FaPrint, FaFileExport } from 'react-icons/fa6';
 import { TbReportMoney } from 'react-icons/tb';
 import { useStockCost } from '../hooks/useStockCost';
-import { useStockBranch } from '../../branch/hooks/useStockBranch';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
 import type { PurchaseTaxReportFilter } from '../types';
 
 const defaultFilter: PurchaseTaxReportFilter = {
@@ -14,7 +14,7 @@ const defaultFilter: PurchaseTaxReportFilter = {
 
 const CostSummaryPage = () => {
   const { items } = useStockCost();
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const [filter, setFilter] = useState<PurchaseTaxReportFilter>({ ...defaultFilter });
   const [showReport, setShowReport] = useState(false);
 

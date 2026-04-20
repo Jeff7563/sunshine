@@ -5,8 +5,8 @@ import {
 import { TbPackageImport, TbFileCheck, TbTruck, TbClockHour4 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-warehouse/hooks/useSetupWarehouse';
 import type { TransferVehicleItem } from '../types';
 
 interface ImportRecord {
@@ -24,8 +24,8 @@ interface ImportRecord {
 
 const TransferImportPage = () => {
   const { items: transferItems } = useStockTransfer();
-  useStockBranch();
-  useStockWarehouse();
+  useSetupBranch();
+  useSetupWarehouse();
 
   const [importRecords, setImportRecords] = useState<ImportRecord[]>([
     {

@@ -12,8 +12,8 @@ import {
 import { TbTruckDelivery, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockReceive } from '../hooks/useStockReceive';
-import { useStockBranch } from '../../branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-warehouse/hooks/useSetupWarehouse';
 import LookupModal from '../../components/LookupModal';
 import LookupField from '../../components/LookupField';
 import { formatDate } from '../../utils/formatDate';
@@ -39,8 +39,8 @@ const emptyVehicleForm: ReceiveVehicleFormData = {
 
 const StockReceivePage = () => {
   const { items, addItem, updateItem, deleteItem } = useStockReceive();
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');

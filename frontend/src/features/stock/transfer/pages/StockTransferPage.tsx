@@ -7,8 +7,8 @@ import {
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockTransfer, mockAvailableVehicles } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-warehouse/hooks/useSetupWarehouse';
 import type { StockTransferFormData, TransferVehicleItem, TransferVehicleFormData } from '../types';
 
 const emptyTransferForm: StockTransferFormData = {
@@ -20,8 +20,8 @@ const emptyTransferForm: StockTransferFormData = {
 
 const StockTransferPage = () => {
   const { items, addItem, updateItem, deleteItem } = useStockTransfer();
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');

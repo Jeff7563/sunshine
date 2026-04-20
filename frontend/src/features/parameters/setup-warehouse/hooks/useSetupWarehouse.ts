@@ -15,7 +15,7 @@ interface WarehouseApiResponse {
   is_active: boolean;
 }
 
-export const useStockWarehouse = () => {
+export const useSetupWarehouse = () => {
   const [items, setItems] = useState<WarehouseItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
