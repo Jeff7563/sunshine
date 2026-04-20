@@ -22,14 +22,16 @@ func NewHandler() *Handler {
 }
 
 type Response struct {
-	ID          uint            `json:"id"`
-	Name        string          `json:"name"`
-	Code        string          `json:"code"`
-	Path        string          `json:"path"`
-	Icon        string          `json:"icon"`
-	OrderNum    int             `json:"order_num"`
-	ParentID    *uint           `json:"parent_id"`
-	Permissions map[string]bool `json:"permissions,omitempty"`
+	ID            uint            `json:"id"`
+	Name          string          `json:"name"`
+	Code          string          `json:"code"`
+	Path          string          `json:"path"`
+	Icon          string          `json:"icon"`
+	OrderNum      int             `json:"order_num"`
+	ParentID      *uint           `json:"parent_id"`
+	MenuLevel     int             `json:"menu_level"`
+	ShowInSidebar bool            `json:"show_in_sidebar"`
+	Permissions   map[string]bool `json:"permissions,omitempty"`
 }
 
 func currentAccUser(c *gin.Context) (string, bool) {
@@ -57,13 +59,15 @@ func (h *Handler) GetAllMenus(c *gin.Context) {
 	var menuResponses []Response
 	for _, item := range menus {
 		menuResponses = append(menuResponses, Response{
-			ID:       item.ID,
-			Name:     item.Name,
-			Code:     item.Code,
-			Path:     item.Path,
-			Icon:     item.Icon,
-			OrderNum: item.OrderNum,
-			ParentID: item.ParentID,
+			ID:            item.ID,
+			Name:          item.Name,
+			Code:          item.Code,
+			Path:          item.Path,
+			Icon:          item.Icon,
+			OrderNum:      item.OrderNum,
+			ParentID:      item.ParentID,
+			MenuLevel:     item.MenuLevel,
+			ShowInSidebar: item.ShowInSidebar,
 		})
 	}
 	c.JSON(http.StatusOK, menuResponses)
@@ -139,13 +143,15 @@ func (h *Handler) GetMyMenus(c *gin.Context) {
 		}
 
 		menuResponses = append(menuResponses, Response{
-			ID:       userMenu.Menu.ID,
-			Name:     userMenu.Menu.Name,
-			Code:     userMenu.Menu.Code,
-			Path:     userMenu.Menu.Path,
-			Icon:     userMenu.Menu.Icon,
-			OrderNum: userMenu.Menu.OrderNum,
-			ParentID: userMenu.Menu.ParentID,
+			ID:            userMenu.Menu.ID,
+			Name:          userMenu.Menu.Name,
+			Code:          userMenu.Menu.Code,
+			Path:          userMenu.Menu.Path,
+			Icon:          userMenu.Menu.Icon,
+			OrderNum:      userMenu.Menu.OrderNum,
+			ParentID:      userMenu.Menu.ParentID,
+			MenuLevel:     userMenu.Menu.MenuLevel,
+			ShowInSidebar: userMenu.Menu.ShowInSidebar,
 			Permissions: map[string]bool{
 				"view":    userMenu.CanView,
 				"create":  userMenu.CanCreate,

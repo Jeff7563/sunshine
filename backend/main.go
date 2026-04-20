@@ -23,7 +23,7 @@ import (
 // updateMenuLevels อัปเดตค่า menu_level สำหรับเมนูที่มีอยู่แล้ว
 func updateMenuLevels() {
 	db := database.GetDB()
-	
+
 	// Update menu_level = 1 สำหรับเมนูหลัก (parent_id is null)
 	result := db.Exec("UPDATE mn_menus SET menu_level = 1 WHERE parent_id IS NULL AND menu_level != 1")
 	if result.Error != nil {
@@ -31,7 +31,7 @@ func updateMenuLevels() {
 	} else if result.RowsAffected > 0 {
 		log.Printf("Updated menu_level = 1 for %d top-level menus", result.RowsAffected)
 	}
-	
+
 	// Update menu_level = 2 สำหรับเมนูย่อย (parent_id is not null)
 	result = db.Exec("UPDATE mn_menus SET menu_level = 2 WHERE parent_id IS NOT NULL AND menu_level != 2")
 	if result.Error != nil {
