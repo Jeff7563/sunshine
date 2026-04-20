@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
     TbArrowLeft,
     TbArrowRight,
@@ -10,6 +10,7 @@ import {
     TbRotate,
     TbTrendingUp,
 } from 'react-icons/tb';
+import { usePagination } from '../../../../shared';
 import type { PendingGiftRecord, SaleRecord } from '../types';
 
 type ReportCategoryKey = 'pending-gifts' | 'non-moving-stock' | 'movement-history';
@@ -39,7 +40,6 @@ const categoryLabels: Record<ReportCategoryKey, string> = {
 
 const ReportsSection = ({ pendingRecords, recentSales }: ReportsSectionProps) => {
     const [activeCategory, setActiveCategory] = useState<ReportCategoryKey>('pending-gifts');
-    const [currentPage, setCurrentPage] = useState<number>(1);
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [movementDateFrom, setMovementDateFrom] = useState<string>('');
     const [movementDateTo, setMovementDateTo] = useState<string>('');
@@ -137,22 +137,18 @@ const ReportsSection = ({ pendingRecords, recentSales }: ReportsSectionProps) =>
         });
     }, [activeCategory, activeRows, movementDateFrom, movementDateTo, movementHistoryRows, pendingGiftRows, searchTerm]);
 
-    const pageCount = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
-    const safePage = Math.min(currentPage, pageCount);
-    const start = (safePage - 1) * PAGE_SIZE;
-    const pagedRows = filteredRows.slice(start, start + PAGE_SIZE);
+    const { currentPage, totalPages: pageCount, pagedItems: pagedRows, setCurrentPage, goNext, goPrev, pageNumbers } = usePagination({
+        items: filteredRows,
+        pageSize: PAGE_SIZE,
+        resetDeps: [activeCategory, searchTerm, movementDateFrom, movementDateTo],
+    });
 
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [activeCategory, searchTerm, movementDateFrom, movementDateTo]);
+    const safePage = currentPage;
 
     const changeCategory = (category: ReportCategoryKey) => {
         setActiveCategory(category);
     };
 
-    const goPrev = () => setCurrentPage((prev) => Math.max(1, prev - 1));
-    const goNext = () => setCurrentPage((prev) => Math.min(pageCount, prev + 1));
-    const pageNumbers = Array.from({ length: pageCount }, (_, idx) => idx + 1);
     const searchPlaceholder =
         activeCategory === 'pending-gifts'
             ? 'ค้นหา ref / รหัส / ลูกค้า / สถานะ'

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import {  FaPencil, FaChevronLeft, FaChevronRight, FaListUl, FaPlus } from 'react-icons/fa6';
+import {  FaPencil, FaListUl, FaPlus } from 'react-icons/fa6';
 import { TbEdit, TbTrash } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
@@ -8,6 +8,7 @@ import SearchableDropdown from '../../shared/components/SearchableDropdown';
 import { MOCK_BRANDS } from '../../shared/mockData';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { Pagination, usePagination } from '../../../../../shared';
 import type { ModelItem, ModelFormData } from '../type';
 
 // Mock data - 5 model items
@@ -64,6 +65,12 @@ const ModelSetup = () => {
       }),
     [items, searchTerm]
   );
+
+  const pagination = usePagination({
+    items: filteredItems,
+    pageSize: 10,
+    resetDeps: [searchTerm],
+  });
 
   // Form state
   const [formData, setFormData] = useState<ModelFormData>({
@@ -269,7 +276,7 @@ const ModelSetup = () => {
                   </td>
                 </tr>
               ) : (
-                filteredItems.map((item) => (
+                pagination.pagedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-orangeUKH/20/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.modelCode}</td>
                     <td className="px-6 py-4 text-gray-600 font-medium">{item.modelName}</td>
@@ -303,22 +310,17 @@ const ModelSetup = () => {
         </div>
 
         {/* Pagination */}
-        <div className="p-6 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-          <p>
-            แสดง 1 ถึง {filteredItems.length} จากทั้งหมด {filteredItems.length} รายการ
-          </p>
-          <div className="flex gap-2">
-            <button className="w-8 h-8 rounded border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50 cursor-not-allowed text-gray-300">
-              <FaChevronLeft className="w-3 h-3" />
-            </button>
-            <button className="w-8 h-8 rounded bg-orangeUKH text-white flex items-center justify-center font-bold">
-              1
-            </button>
-            <button className="w-8 h-8 rounded border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50">
-              <FaChevronRight className="w-3 h-3" />
-            </button>
-          </div>
-        </div>
+        <Pagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          startItem={pagination.startItem}
+          endItem={pagination.endItem}
+          pageNumbers={pagination.pageNumbers}
+          onPageChange={pagination.setCurrentPage}
+          onPrev={pagination.goPrev}
+          onNext={pagination.goNext}
+        />
       </section>
     </div>
   );
