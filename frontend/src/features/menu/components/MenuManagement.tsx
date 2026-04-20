@@ -215,13 +215,13 @@ const MenuManagement = () => {
             return (
               <div key={parentMenu.id} className="bg-white border border-gray-200">
                 {/* Parent Menu Header */}
-                <div className="bg-gradient-to-r from-orange-50 to-white border-b border-gray-200">
+                <div className="bg-gradient-to-r from-gray-50 to-white border-b border-gray-200">
                   <div className="flex items-center justify-between p-4">
                     <div className="flex items-center gap-4 flex-1">
                       {/* Toggle Button */}
                       <button
                         onClick={() => toggleSection(parentMenu.id)}
-                        className="p-1 hover:bg-orange-100 transition-colors"
+                        className="p-1 hover:bg-gray-100 transition-colors"
                       >
                         {isExpanded ? (
                           <TbChevronDown size={20} className="text-gray-600" />
@@ -232,8 +232,8 @@ const MenuManagement = () => {
 
                       {/* Icon & Name */}
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-orange-500 bg-opacity-10">
-                          <ParentIcon size={24} className="text-orange-600" />
+                        <div className="p-2 bg-gray-100">
+                          <ParentIcon size={24} className="text-gray-700" />
                         </div>
                         <div>
                           <h3 className="text-lg font-bold text-gray-800">{parentMenu.name}</h3>
