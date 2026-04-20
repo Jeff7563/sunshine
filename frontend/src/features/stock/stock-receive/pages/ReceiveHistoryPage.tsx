@@ -56,7 +56,7 @@ const ReceiveHistoryPage = () => {
         </button>
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
           <p className="text-sm text-gray-500">รถทั้งหมด</p>
-          <p className="text-2xl font-bold text-blue-600 mt-1">{items.reduce((s, i) => s + i.vehicles.length, 0)} คัน</p>
+          <p className="text-2xl font-bold text-blue-600 mt-1">{totalVehicles} คัน</p>
         </div>
         <button onClick={() => setStatusFilter('received')}
           className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'received' ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-100 hover:border-gray-200'}`}>
