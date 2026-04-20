@@ -42,6 +42,7 @@ import {
   TransferReportAccountPage,
   StockInquiryPage,
 } from './features/stock';
+import { InquiryPage } from './features/inquiry';
 
 function App() {
   return (
@@ -103,6 +104,26 @@ function App() {
               <Route path="transfer/report-account" element={<TransferReportAccountPage />} />
               <Route path="inquiry" element={<StockInquiryPage />} />
             </Route>
+
+            {/* Stock Management */}
+            <Route path="stock" element={<StockLayout />}>
+              <Route index element={<Navigate to="/stock/receive" replace />} />
+              <Route path="receive" element={<StockReceivePage />} />
+              <Route path="receive/history" element={<ReceiveHistoryPage />} />
+              <Route path="cost" element={<StockCostPage />} />
+              <Route path="cost/summary" element={<CostSummaryPage />} />
+              <Route path="repair" element={<StockRepairPage />} />
+              <Route path="repair/history" element={<RepairHistoryPage />} />
+              <Route path="transfer" element={<StockTransferPage />} />
+              <Route path="transfer/history" element={<TransferHistoryPage />} />
+              <Route path="transfer/import" element={<TransferImportPage />} />
+              <Route path="transfer/report-check" element={<TransferReportCheckPage />} />
+              <Route path="transfer/report-account" element={<TransferReportAccountPage />} />
+              <Route path="inquiry" element={<StockInquiryPage />} />
+            </Route>
+
+            {/* Inquiry */}
+            <Route path="inquiry" element={<InquiryPage />} />
 
             {/* Mockup routes */}
             <Route path="sales" element={<SalesBasicInfoMockupPage />} />
