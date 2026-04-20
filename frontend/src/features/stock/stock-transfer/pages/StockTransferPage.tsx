@@ -10,8 +10,9 @@ import { useStockTransfer, mockAvailableVehicles } from '../hooks/useStockTransf
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import type { StockTransferFormData, TransferVehicleItem, TransferVehicleFormData } from '../types';
-import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar } from '../../components';
+import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar, Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
+import { usePagination } from '../../hooks/usePagination';
 
 const emptyTransferForm: StockTransferFormData = {
   transfer_code: '', transfer_date: new Date().toISOString().split('T')[0] ?? '',
@@ -45,9 +46,15 @@ const StockTransferPage = () => {
   const filteredItems = items.filter(
     (item) =>
       item.transfer_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.transfer_date.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.from_warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.to_warehouse_name.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const {
+    currentPage, pageSize, paginatedItems, totalItems,
+    setCurrentPage, setPageSize,
+  } = usePagination(filteredItems);
 
   const activeBranches = branches.filter((b) => b.is_active);
   const fromWarehouses = warehouses.filter((w) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
@@ -417,7 +424,7 @@ const StockTransferPage = () => {
               {filteredItems.length === 0 ? (
                 <tr><td colSpan={8} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
-                filteredItems.map((item) => (
+                paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.transfer_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.transfer_date)}</td>
@@ -450,6 +457,13 @@ const StockTransferPage = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </section>
 
       {/* Lookup Modals */}

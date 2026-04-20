@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { TbSearch } from 'react-icons/tb';
 import { useStockInquiry } from '../hooks/useStockInquiry';
-import { PageHeader, SearchBar } from '../../components';
+import { PageHeader, SearchBar, Pagination } from '../../components';
+import { usePagination } from '../../hooks/usePagination';
 
 const StockInquiryPage = () => {
   const { items } = useStockInquiry();
@@ -16,6 +17,11 @@ const StockInquiryPage = () => {
     const matchStatus = statusFilter === 'all' || item.status === statusFilter;
     return matchSearch && matchStatus;
   });
+
+  const {
+    currentPage, pageSize, paginatedItems, totalItems,
+    setCurrentPage, setPageSize,
+  } = usePagination(filteredItems);
 
   const statusBadge = (status: string) => {
     switch (status) {
@@ -93,7 +99,7 @@ const StockInquiryPage = () => {
               {filteredItems.length === 0 ? (
                 <tr><td colSpan={10} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
-                filteredItems.map((item) => (
+                paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-accent-50/30 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.item_code}</td>
                     <td className="px-6 py-4 text-gray-600 font-medium">{item.vehicle_name}</td>
@@ -111,6 +117,13 @@ const StockInquiryPage = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </section>
     </div>
   );

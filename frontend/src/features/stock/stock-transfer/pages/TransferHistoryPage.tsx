@@ -2,8 +2,9 @@ import { useState, useMemo } from 'react';
 import { FaListUl } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileCheck, TbTruck, TbClockHour4 } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { PageHeader, SearchBar } from '../../components';
+import { PageHeader, SearchBar, Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
+import { usePagination } from '../../hooks/usePagination';
 
 const TransferHistoryPage = () => {
   const { items } = useStockTransfer();
@@ -15,10 +16,16 @@ const TransferHistoryPage = () => {
     .filter(
       (item) =>
         item.transfer_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.transfer_date.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.from_warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.to_warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.vehicles.some((v) => v.chassis_no.toLowerCase().includes(searchTerm.toLowerCase()))
     );
+
+  const {
+    currentPage, pageSize, paginatedItems, totalItems,
+    setCurrentPage, setPageSize,
+  } = usePagination(filteredItems);
 
   // Summary cards
   const summary = useMemo(() => {
@@ -111,7 +118,7 @@ const TransferHistoryPage = () => {
               {filteredItems.length === 0 ? (
                 <tr><td colSpan={7} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
-                filteredItems.map((item) => (
+                paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-accent-50/30 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.transfer_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.transfer_date)}</td>
@@ -138,6 +145,13 @@ const TransferHistoryPage = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </section>
     </div>
   );

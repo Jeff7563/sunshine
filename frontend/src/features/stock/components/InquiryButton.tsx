@@ -8,9 +8,11 @@ interface InquiryButtonProps {
   columns: LookupColumn[];
   data: any[];
   onSelect: (row: any) => void;
+  /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา */
+  lazy?: boolean;
 }
 
-const InquiryButton = ({ title, columns, data, onSelect }: InquiryButtonProps) => {
+const InquiryButton = ({ title, columns, data, onSelect, lazy = true }: InquiryButtonProps) => {
   const [open, setOpen] = useState(false);
 
   return (
@@ -28,6 +30,7 @@ const InquiryButton = ({ title, columns, data, onSelect }: InquiryButtonProps) =
         title={title}
         columns={columns}
         data={data}
+        lazy={lazy}
         onSelect={(row) => {
           onSelect(row);
           setOpen(false);

@@ -7,8 +7,9 @@ import { TbTools, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockRepair } from '../hooks/useStockRepair';
 import type { StockRepairFormData, RepairLineFormData } from '../types';
-import { InquiryButton, PageHeader, SearchBar } from '../../components';
+import { InquiryButton, PageHeader, SearchBar, Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
+import { usePagination } from '../../hooks/usePagination';
 
 const emptyForm: StockRepairFormData = {
   repair_code: '', chassis_no: '', engine_no: '', brand: '', model: '', color: '',
@@ -36,6 +37,11 @@ const StockRepairPage = () => {
       item.chassis_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.brand.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const {
+    currentPage, pageSize, paginatedItems, totalItems,
+    setCurrentPage, setPageSize,
+  } = usePagination(filteredItems);
 
   const totalCost = repairLines.reduce((s, l) => s + l.quantity * l.unit_price, 0);
 
@@ -402,7 +408,7 @@ const StockRepairPage = () => {
               {filteredItems.length === 0 ? (
                 <tr><td colSpan={10} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
-                filteredItems.map((item) => (
+                paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.repair_code}</td>
                     <td className="px-6 py-4 font-mono text-xs text-gray-600">{item.chassis_no}</td>
@@ -427,6 +433,13 @@ const StockRepairPage = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </section>
     </div>
   );

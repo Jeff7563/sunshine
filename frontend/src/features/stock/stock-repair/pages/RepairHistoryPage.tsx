@@ -2,8 +2,9 @@ import { useState, useMemo } from 'react';
 import { FaListUl } from 'react-icons/fa6';
 import { TbTools, TbFileCheck, TbCurrencyBaht, TbClockHour4 } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
-import { PageHeader, SearchBar } from '../../components';
+import { PageHeader, SearchBar, Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
+import { usePagination } from '../../hooks/usePagination';
 
 const RepairHistoryPage = () => {
   const { items } = useStockRepair();
@@ -18,6 +19,11 @@ const RepairHistoryPage = () => {
         item.chassis_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.brand.toLowerCase().includes(searchTerm.toLowerCase())
     );
+
+  const {
+    currentPage, pageSize, paginatedItems, totalItems,
+    setCurrentPage, setPageSize,
+  } = usePagination(filteredItems);
 
   const summary = useMemo(() => ({
     total: items.length,
@@ -111,7 +117,7 @@ const RepairHistoryPage = () => {
               {filteredItems.length === 0 ? (
                 <tr><td colSpan={8} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
-                filteredItems.map((item) => (
+                paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-accent-50/30 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.repair_code}</td>
                     <td className="px-6 py-4 font-mono text-xs text-gray-600">{item.chassis_no}</td>
@@ -129,6 +135,13 @@ const RepairHistoryPage = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </section>
     </div>
   );

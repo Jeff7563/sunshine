@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { TbTruckDelivery } from 'react-icons/tb';
 import { useStockReceive } from '../hooks/useStockReceive';
-import { PageHeader, SearchBar } from '../../components';
+import { PageHeader, SearchBar, Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
+import { usePagination } from '../../hooks/usePagination';
 
 const ReceiveHistoryPage = () => {
   const { items } = useStockReceive();
@@ -17,6 +18,11 @@ const ReceiveHistoryPage = () => {
     const matchStatus = statusFilter === 'all' || item.status === statusFilter;
     return matchSearch && matchStatus;
   });
+
+  const {
+    currentPage, pageSize, paginatedItems, totalItems,
+    setCurrentPage, setPageSize,
+  } = usePagination(filteredItems);
 
   const statusBadge = (status: string) => {
     switch (status) {
@@ -89,7 +95,7 @@ const ReceiveHistoryPage = () => {
               {filteredItems.length === 0 ? (
                 <tr><td colSpan={8} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
-                filteredItems.map((item) => (
+                paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-accent-50/30 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.receive_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
@@ -114,11 +120,13 @@ const ReceiveHistoryPage = () => {
             </tbody>
           </table>
         </div>
-        {filteredItems.length > 0 && (
-          <div className="p-4 bg-gray-50 border-t border-gray-100 text-xs text-gray-500">
-            แสดง {filteredItems.length} รายการ | รวม {totalVehicles} คัน
-          </div>
-        )}
+        <Pagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </section>
     </div>
   );

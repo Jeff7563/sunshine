@@ -7,8 +7,9 @@ import Swal from 'sweetalert2';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, InquiryButton, PageHeader, SearchBar } from '../../components';
+import { LookupModal, InquiryButton, PageHeader, SearchBar, Pagination } from '../../components';
 import type { TransferVehicleItem } from '../types';
+import { usePagination } from '../../hooks/usePagination';
 
 interface ImportRecord {
   id: number;
@@ -63,6 +64,11 @@ const TransferImportPage = () => {
         r.import_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
         r.transfer_code.toLowerCase().includes(searchTerm.toLowerCase())
     );
+
+  const {
+    currentPage, pageSize, paginatedItems, totalItems,
+    setCurrentPage, setPageSize,
+  } = usePagination(filteredRecords);
 
   const summary = useMemo(() => ({
     total: importRecords.length,
@@ -280,7 +286,7 @@ const TransferImportPage = () => {
               {filteredRecords.length === 0 ? (
                 <tr><td colSpan={7} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
-                filteredRecords.map((r) => (
+                paginatedItems.map((r) => (
                   <tr key={r.id} className="hover:bg-accent-50/30 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{r.import_code}</td>
                     <td className="px-6 py-4 text-gray-600">{r.import_date}</td>
@@ -305,6 +311,13 @@ const TransferImportPage = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </section>
 
       {/* Transfer Lookup Modal */}
