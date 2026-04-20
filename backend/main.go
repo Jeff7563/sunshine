@@ -12,7 +12,6 @@ import (
 	sellentities "sunshine/entities/sell"
 	stockentities "sunshine/entities/stock"
 	"sunshine/middleware"
-	"sunshine/repositories"
 	"sunshine/routes"
 	"sunshine/services"
 	"time"
@@ -68,11 +67,6 @@ func main() {
 	}
 
 	log.Println("PostgreSQL tables migrated successfully (Menus + Permissions + Business)")
-
-	menuService := services.NewMenuService(repositories.NewMenuRepository())
-	if err := menuService.EnsurePermissionAdminMenu(); err != nil {
-		log.Fatalf("Failed to ensure permissions menu exists: %v", err)
-	}
 
 	// เชื่อมต่อฐานข้อมูลบัญชีผู้ใช้เพิ่มเติม (MySQL เดิมสำหรับ auth/login)
 	if cfg.AccountDatabaseURL != "" {

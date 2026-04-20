@@ -29,35 +29,6 @@ type AccPermissionInput struct {
 
 var ErrInvalidPermissionAction = errors.New("invalid permission action")
 
-type defaultMenuDefinition struct {
-	Name        string
-	Code        string
-	Path        string
-	Icon        string
-	Description string
-	ParentCode  string
-	OrderNum    int
-}
-
-var permissionAdminMenuDefinitions = []defaultMenuDefinition{
-	{Name: "Administration", Code: "administration", Path: "/administration", Icon: "Settings", OrderNum: 3},
-	{Name: "Permissions", Code: permissionAdminMenuCode, Path: "/permissions", Icon: "Lock", ParentCode: "administration", OrderNum: 2},
-}
-
-var defaultSystemMenuDefinitions = []defaultMenuDefinition{
-	{Name: "Dashboard", Code: "dashboard", Path: "/", Icon: "Home", OrderNum: 1},
-	{Name: "Business", Code: "business", Path: "#", Icon: "Briefcase", OrderNum: 2},
-	{Name: "Administration", Code: "administration", Path: "/administration", Icon: "Settings", OrderNum: 3},
-	{Name: "Motorcycles", Code: "motorcycles", Path: "/motorcycles", Icon: "Bike", ParentCode: "business", OrderNum: 1},
-	{Name: "Stock", Code: "stock", Path: "/stock", Icon: "Boxes", ParentCode: "business", OrderNum: 2},
-	{Name: "Products", Code: "products", Path: "/products", Icon: "Package", ParentCode: "business", OrderNum: 3},
-	{Name: "Sales", Code: "sales", Path: "/sales", Icon: "ShoppingCart", ParentCode: "business", OrderNum: 4},
-	{Name: "Insurance", Code: "insurance", Path: "/insurance", Icon: "Shield", ParentCode: "business", OrderNum: 5},
-	{Name: "Accounts", Code: "accounts", Path: "/accounts", Icon: "Users", ParentCode: "administration", OrderNum: 1},
-	{Name: "Permissions", Code: permissionAdminMenuCode, Path: "/permissions", Icon: "Lock", ParentCode: "administration", OrderNum: 2},
-	{Name: "Settings", Code: "settings", Path: "/settings", Icon: "Settings", ParentCode: "administration", OrderNum: 3},
-}
-
 func NewMenuService(menuRepo *repositories.MenuRepository) *MenuService {
 	return &MenuService{menuRepo: menuRepo}
 }
@@ -191,17 +162,25 @@ func (s *MenuService) SetAccPermissions(accUser string, permissions []AccPermiss
 	return s.menuRepo.ReplaceAccountPermissions(accUser, accountPermissions)
 }
 
-func (s *MenuService) EnsurePermissionAdminMenu() error {
-	_, err := s.ensureDefinitions(permissionAdminMenuDefinitions)
-	return err
-}
-
 func (s *MenuService) SeedDefaultData(accUser string) (int, error) {
-	menus, err := s.ensureDefinitions(defaultSystemMenuDefinitions)
+	// ดึง menus ทั้งหมดจาก database แทนการ seed จาก code
+	menus, err := s.menuRepo.ListActiveMenus()
 	if err != nil {
 		return 0, err
 	}
 
+	// เช็คว่า user นี้มี permissions อยู่แล้วหรือยัง
+	existingPerms, err := s.menuRepo.ListAccountPermissions(accUser)
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		return 0, err
+	}
+
+	// ถ้ามี permissions อยู่แล้ว ไม่ต้อง seed ใหม่
+	if len(existingPerms) > 0 {
+		return len(existingPerms), nil
+	}
+
+	// ถ้ายังไม่มี permissions เลย ให้เพิ่มสิทธิ์ทุกเมนูให้ user (admin)
 	permissions := make([]accountentities.UserMenu, 0, len(menus))
 	for _, menu := range menus {
 		permissions = append(permissions, accountentities.UserMenu{
@@ -223,45 +202,6 @@ func (s *MenuService) SeedDefaultData(accUser string) (int, error) {
 	}
 
 	return len(menus), nil
-}
-
-func (s *MenuService) ensureDefinitions(definitions []defaultMenuDefinition) ([]accountentities.Menu, error) {
-	resolvedParentIDs := make(map[string]uint, len(definitions))
-	menus := make([]accountentities.Menu, 0, len(definitions))
-
-	for _, definition := range definitions {
-		menu := accountentities.Menu{
-			Name:        definition.Name,
-			Code:        definition.Code,
-			Path:        definition.Path,
-			Icon:        definition.Icon,
-			Description: definition.Description,
-			OrderNum:    definition.OrderNum,
-			IsActive:    true,
-		}
-
-		if definition.ParentCode != "" {
-			if parentID, ok := resolvedParentIDs[definition.ParentCode]; ok {
-				menu.ParentID = &parentID
-			} else {
-				parentMenu, err := s.menuRepo.FindMenuByCode(definition.ParentCode)
-				if err != nil {
-					return nil, err
-				}
-				menu.ParentID = &parentMenu.ID
-			}
-		}
-
-		storedMenu, err := s.menuRepo.UpsertMenuByCode(&menu)
-		if err != nil {
-			return nil, err
-		}
-
-		resolvedParentIDs[storedMenu.Code] = storedMenu.ID
-		menus = append(menus, *storedMenu)
-	}
-
-	return menus, nil
 }
 
 func normalizePermissionAction(action string) string {
