@@ -238,7 +238,7 @@ const MenuManagement = () => {
                         <div>
                           <h3 className="text-lg font-bold text-gray-800">{parentMenu.name}</h3>
                           <p className="text-xs text-gray-500">
-                            {parentMenu.code} • ลำดับ {parentMenu.order_num} • {subMenus.length} เมนูย่อย
+                            {parentMenu.code} | ลำดับ {parentMenu.order_num} | {subMenus.length} เมนูย่อย
                           </p>
                         </div>
                       </div>
@@ -311,7 +311,7 @@ const MenuManagement = () => {
                                   {subMenu.name}
                                 </h4>
                                 <p className="text-xs text-gray-500">
-                                  {subMenu.code} • {subMenu.path}
+                                  {subMenu.code} | {subMenu.path}
                                 </p>
                               </div>
                             </div>
@@ -328,11 +328,11 @@ const MenuManagement = () => {
                               )}
                               {subMenu.is_active ? (
                                 <span className="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
-                                  ✓
+                                  Active
                                 </span>
                               ) : (
                                 <span className="inline-flex px-2 py-1 text-xs font-medium bg-red-100 text-red-700">
-                                  ✕
+                                  Inactive
                                 </span>
                               )}
                             </div>
