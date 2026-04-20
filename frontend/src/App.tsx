@@ -22,17 +22,6 @@ import CreditorProfileSetup from './features/parameters/setup-company/creditor-p
 import NamePrefixSetup from './features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
 import CustomerGroupSetup from './features/parameters/setup-company/customer-groups/pages/CustomerGroupSetup';
 import CustomerGradeSetup from './features/parameters/setup-company/customer-grades/pages/CustomerGradeSetup';
-import {
-  StockLayout,
-  StockReceivePage, ReceiveHistoryPage,
-  StockCostPage, CostSummaryPage,
-  StockRepairPage, RepairHistoryPage,
-  StockTransferPage, TransferHistoryPage,
-  TransferImportPage, TransferReportCheckPage, TransferReportAccountPage,
-  StockInquiryPage,
-  StockBranchPage,
-  StockWarehousePage,
-} from './features/stock';
 import { MenuManagement } from './features/menu';
 import { Administration } from './features/administration';
 import { AccountManagement } from './features/accounts';
