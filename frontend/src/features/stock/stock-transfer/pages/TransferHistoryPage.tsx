@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { FaListUl } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileCheck, TbTruck, TbClockHour4 } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { PageHeader, SearchBar, Pagination } from '../../components';
+import { InquiryButton, PageHeader, SearchBar, Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import { usePagination } from '../../hooks/usePagination';
 
@@ -92,6 +92,17 @@ const TransferHistoryPage = () => {
       {/* Search */}
       <div className="flex items-center gap-4">
         <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่โอน, คลัง, เลขตัวถัง..." />
+        <InquiryButton
+          title="สอบถามรายการโอนย้ายออกจากสาขา"
+          columns={[
+            { key: 'transfer_code', label: 'เลขที่โอน' },
+            { key: 'transfer_date', label: 'วันที่โอน' },
+            { key: 'from_branch_name', label: 'โอนจากสาขา' },
+            { key: 'to_branch_name', label: 'ไปยังสาขา' },
+          ]}
+          data={items}
+          onSelect={() => {}}
+        />
       </div>
 
       {/* Data Table */}

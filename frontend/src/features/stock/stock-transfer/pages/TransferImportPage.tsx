@@ -155,8 +155,8 @@ const TransferImportPage = () => {
           <InquiryButton
             title="สอบถามรายการรับสินค้าจากโอนย้าย"
             columns={[
-              { key: 'import_code', label: 'เลขที่รับ' },
-              { key: 'transfer_code', label: 'เลขที่โอน' },
+              { key: 'import_code', label: 'เลขที่ใบโอนย้าย' },
+              { key: 'transfer_code', label: 'เลขที่โอนอ้างอิง' },
               { key: 'import_date', label: 'วันที่รับ' },
               { key: 'from_branch_name', label: 'จากสาขา' },
               { key: 'to_branch_name', label: 'ไปสาขา' },

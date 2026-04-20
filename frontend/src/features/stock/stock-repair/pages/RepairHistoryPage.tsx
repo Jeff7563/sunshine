@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { FaListUl } from 'react-icons/fa6';
 import { TbTools, TbFileCheck, TbCurrencyBaht, TbClockHour4 } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
-import { PageHeader, SearchBar, Pagination } from '../../components';
+import { InquiryButton, PageHeader, SearchBar, Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import { usePagination } from '../../hooks/usePagination';
 
@@ -90,6 +90,21 @@ const RepairHistoryPage = () => {
       {/* Search */}
       <div className="flex items-center gap-4">
         <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหารหัสซ่อม, เลขตัวถัง, ยี่ห้อ..." />
+        <InquiryButton
+          title="สอบถามรายการซ่อมแต่ละคัน"
+          columns={[
+            { key: 'chassis_no', label: 'เลขตัวถัง' },
+            { key: 'engine_no', label: 'เลขเครื่อง' },
+            { key: 'brand', label: 'ยี่ห้อ' },
+            { key: 'model', label: 'รุ่นรถ' },
+            { key: 'color', label: 'สี' },
+            { key: 'mechanic_code', label: 'รหัสช่าง' },
+            { key: 'repair_code', label: 'รหัสซ่อม' },
+            { key: 'status', label: 'สถานะ' },
+          ]}
+          data={items}
+          onSelect={() => {}}
+        />
       </div>
 
       {/* Data Table */}
