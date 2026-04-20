@@ -2,25 +2,6 @@ import { useState, useCallback, useEffect } from 'react';
 import type { WarehouseItem, WarehouseFormData } from '../types';
 import { warehouseApi } from '../services/warehouseApi';
 
-interface WarehouseApiResponse {
-  warehouse_id: number;
-  warehouse_code: string;
-  warehouse_name: string;
-  branch_id: number;
-  branch?: {
-    branch_id: number;
-    branch_name: string;
-  };
-  location: string;
-  is_active: boolean;
-}
-
-const mockWarehouses: WarehouseItem[] = [
-  { id: 1, warehouse_id: 1, warehouse_code: 'SNC01', warehouse_name: 'คลังกลางสำนักงานใหญ่', branch_id: 1, branch_name: 'สาขา 1 (สำนักงานใหญ่)', location: 'อาคาร A ชั้น 1', is_active: true },
-  { id: 2, warehouse_id: 2, warehouse_code: 'SNC02', warehouse_name: 'คลังสาขา 2', branch_id: 2, branch_name: 'สาขา 2', location: 'อาคาร B ชั้น 1', is_active: true },
-  { id: 3, warehouse_id: 3, warehouse_code: 'SNC03', warehouse_name: 'คลังสาขา 3', branch_id: 3, branch_name: 'สาขา 3', location: 'อาคาร C ชั้น 1', is_active: true },
-];
-
 export const useStockWarehouse = () => {
   const [items, setItems] = useState<WarehouseItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -29,9 +10,14 @@ export const useStockWarehouse = () => {
   const fetchItems = useCallback(async () => {
     setLoading(true);
     setError(null);
-    // TODO: เปิดใช้ API จริงเมื่อ backend พร้อม
-    setItems(mockWarehouses);
-    setLoading(false);
+    try {
+      const data = await warehouseApi.getAll();
+      setItems(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลได้');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {

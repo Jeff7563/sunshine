@@ -199,13 +199,12 @@ const StockReceivePage = () => {
           <InquiryButton
             title="สอบถามใบรับรถเข้าสต็อก"
             columns={[
-              { key: 'receive_code', label: 'เลขที่ใบรับสินค้า' },
-              { key: 'receive_date', label: 'วันที่รับสินค้า' },
-              { key: 'creditor_code', label: 'รหัสผู้จำหน่าย' },
-              { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
-              { key: 'delivery_no', label: 'เลขที่ใบส่งสินค้า' },
-              { key: 'delivery_date', label: 'วันที่ใบส่ง' },
-              { key: 'status', label: 'สถานะ' },
+              { key: 'receive_code', label: 'เลขที่แจ้งย้าย' },
+              { key: 'receipt_number', label: 'เลขที่ใบรับ' },
+              { key: 'creditor_code', label: 'รหัสเจ้าหนี้' },
+              { key: 'delivery_note', label: 'ใบส่งสินค้า' },
+              { key: 'tax_invoice_no', label: 'ใบกำกับภาษี' },
+              { key: 'chassis_no', label: 'เลขตัวถัง' },
             ]}
             data={items}
             onSelect={(row) => handleEdit(row)}

@@ -29,20 +29,7 @@ const TransferImportPage = () => {
   useStockBranch();
   useStockWarehouse();
 
-  const [importRecords, setImportRecords] = useState<ImportRecord[]>([
-    {
-      id: 1, import_code: '01MC-260400001', import_date: '2026-04-11',
-      transfer_code: '01TS-260400001',
-      from_branch_name: 'สาขา 1 (สำนักงานใหญ่)', from_warehouse_name: 'SNC01 คลังกลางสำนักงานใหญ่',
-      to_branch_name: 'สาขา 2', to_warehouse_name: 'SNC02 คลังสาขา 2',
-      vehicles: [
-        { id: 501, chassis_no: 'TYNO000007', engine_no: 'JA10E-1100007', brand: 'HONDA', model: 'NS110D', color: 'R-W', cc: 110, type: 'Automatic' },
-        { id: 502, chassis_no: 'TYNO000008', engine_no: 'JA10E-1100008', brand: 'HONDA', model: 'NS110D', color: 'R-W', cc: 110, type: 'Automatic' },
-        { id: 503, chassis_no: 'TYNO000009', engine_no: 'JA10E-1100009', brand: 'HONDA', model: 'NS110D', color: 'R-W', cc: 110, type: 'Automatic' },
-      ],
-      status: 'imported',
-    },
-  ]);
+  const [importRecords, setImportRecords] = useState<ImportRecord[]>([]);
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedTransferId, setSelectedTransferId] = useState<number | null>(null);

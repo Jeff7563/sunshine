@@ -177,12 +177,13 @@ const StockCostPage = () => {
           <InquiryButton
             title="สอบถามเอกสารต้นทุนสินค้ารับ"
             columns={[
-              { key: 'cost_code', label: 'เลขที่เอกสาร' },
-              { key: 'receive_code', label: 'เลขที่ใบรับ' },
-              { key: 'cost_date', label: 'วันที่เอกสาร' },
-              { key: 'creditor_name', label: 'ชื่อเจ้าหนี้' },
-              { key: 'tax_invoice_no', label: 'เลขใบกำกับภาษี' },
-              { key: 'status', label: 'สถานะ' },
+              { key: 'receive_code', label: 'เลขที่ใบรับสินค้า' },
+              { key: 'receive_date', label: 'วันที่รับสินค้า' },
+              { key: 'creditor_code', label: 'รหัสผู้จำหน่าย' },
+              { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
+              { key: 'chassis_no', label: 'เลขที่ตัวถัง' },
+              { key: 'delivery_no', label: 'เลขที่ใบส่งสินค้า' },
+              { key: 'tax_invoice_no', label: 'เลขที่ใบกำกับภาษี' },
             ]}
             data={items}
             onSelect={(row) => handleEdit(row)}

@@ -6,7 +6,7 @@ import {
 } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { useStockTransfer, mockAvailableVehicles } from '../hooks/useStockTransfer';
+import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import type { StockTransferFormData, TransferVehicleItem, TransferVehicleFormData } from '../types';
@@ -60,9 +60,10 @@ const StockTransferPage = () => {
   const fromWarehouses = warehouses.filter((w) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
   const toWarehouses = warehouses.filter((w) => w.is_active && (formData.to_branch_id === 0 || w.branch_id === formData.to_branch_id));
 
-  // Available vehicles = mock vehicles minus already selected
+  // Available vehicles = stock vehicles minus already selected
+  // TODO: ดึงข้อมูลรถจาก API stock inquiry ตามคลังต้นทาง
   const selectedChassisSet = new Set(selectedVehicles.map((v) => v.chassis_no));
-  const availableVehicles = mockAvailableVehicles.filter((v) => !selectedChassisSet.has(v.chassis_no));
+  const availableVehicles: TransferVehicleItem[] = [];
 
   // === Handlers ===
   const handleNewTransfer = () => {
