@@ -82,6 +82,11 @@ const NonMovingSection = ({
                 job.ref,
                 job.code,
                 job.item,
+                job.invoiceNo || '',
+                job.chassisNo || '',
+                job.vehicleColor || '',
+                job.vehicleBrand || '',
+                job.giftLabel || '',
                 job.customer || 'ไม่ระบุลูกค้า',
                 String(job.qty),
                 job.status,
@@ -92,7 +97,7 @@ const NonMovingSection = ({
             ];
         });
 
-        const header = ['Ref', 'Code', 'Item', 'Customer', 'Qty', 'Status', 'Urgency', 'TotalStock', 'AlertReason', 'ExpectedStockDate'];
+        const header = ['Ref', 'Code', 'Item', 'InvoiceNo', 'ChassisNo', 'VehicleColor', 'VehicleBrand', 'GiftLabel', 'Customer', 'Qty', 'Status', 'Urgency', 'TotalStock', 'AlertReason', 'ExpectedStockDate'];
         const csvContent = [header, ...rows]
             .map((line) => line.map((field) => `"${String(field).replace(/"/g, '""')}"`).join(','))
             .join('\n');
@@ -233,6 +238,9 @@ const NonMovingSection = ({
                                     </p>
                                     <p className="text-xs text-zinc-500 mt-1">
                                         {job.code} • {job.item} • {job.qty} ชิ้น • สถานะ: {job.status}
+                                    </p>
+                                    <p className="text-[11px] text-zinc-500 mt-1">
+                                        ใบกำกับ: {job.invoiceNo || '-'} • เลขถัง: {job.chassisNo || '-'} • สี/ยี่ห้อ: {job.vehicleColor || '-'} / {job.vehicleBrand || '-'} • ของแถม: {job.giftLabel || '-'}
                                     </p>
                                 </div>
                                 <span className="inline-flex items-center rounded-full bg-zinc-100 text-zinc-700 px-2.5 py-1 text-xs">

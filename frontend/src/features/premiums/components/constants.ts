@@ -22,6 +22,13 @@ export const stockMenus: StockMenu[] = [
         icon: TbArchive,
     },
     {
+        key: 'transfer-receive',
+        title: 'โอนย้าย / รับโอน',
+        description: 'ทำใบโอนสินค้า, ติดตามสถานะระหว่างทาง และบันทึกรับโอนเข้าคลังปลายทาง',
+        tags: ['โอนย้าย', 'รับโอน', 'ระหว่างทาง'],
+        icon: TbArchive,
+    },
+    {
         key: 'reports',
         title: 'รายงานภาพรวม',
         description: 'สรุปการเคลื่อนไหว, ของแถมค้าง, สินค้าไม่เคลื่อนไหว และข้อมูลสัญญา/พอร์ต',
@@ -40,3 +47,29 @@ export const stockMenus: StockMenu[] = [
 export const fallbackMenu: StockMenu = stockMenus[0]!;
 
 export const sectionClassName = 'rounded-3xl border border-zinc-900 bg-white p-6 shadow-sm';
+
+export const hMeterGiftFeatures: string[] = [
+    'บันทึกรับสินค้า / รับตามใบกำกับ / import Excel',
+    'บันทึกที่จัด',
+    'ล็อกคลังได้',
+    'โอนย้าย / รับโอน',
+    'โอนย้ายระหว่างสาขาได้',
+    'สอบถามสินค้าระหว่างทาง / Export',
+    'สต็อกคงเหลือ',
+    'ปรับปรุงสต็อกคงเหลือ / เพิ่ม - ลดได้',
+    'บันทึกขายสินค้า / ตัดขายหน้าร้าน',
+    'บันทึกคืนสินค้า / ขาย + แถม',
+    'บันทึกเปลี่ยนของแถม',
+    'บันทึกคืนของผู้จำหน่าย / กรณีของมีปัญหา',
+];
+
+export const hMeterGiftReports: string[] = [
+    'รายงานรับเข้า',
+    'รายงานสินค้าคงเหลือ',
+    'รายงานการเคลื่อนไหว',
+    'รายงานการโอนย้าย',
+    'รายงานยกเลิก',
+    'รายงานบันทึกคืน / เปลี่ยน',
+    'รายงานการปรับปรุง',
+    'รายงานไม่เคลื่อนไหว',
+];

@@ -63,6 +63,9 @@ const PendingAllocationSection = ({
                                     <p className="text-xs text-zinc-500 mt-1">
                                         {job.code} • {job.item} • {job.qty} ชิ้น • กำหนดจัดของ: {job.due}
                                     </p>
+                                    <p className="text-[11px] text-zinc-500 mt-1">
+                                        ใบกำกับ: {job.invoiceNo || '-'} • เลขถัง: {job.chassisNo || '-'} • สี/ยี่ห้อ: {job.vehicleColor || '-'} / {job.vehicleBrand || '-'} • ของแถม: {job.giftLabel || '-'}
+                                    </p>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <span
@@ -155,7 +158,7 @@ const PendingAllocationSection = ({
                                 key={item.id}
                                 className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800"
                             >
-                                {item.ref} • {item.item} {item.qty} ชิ้น • ส่งมอบแล้ว
+                                {item.ref} • {item.item} {item.qty} ชิ้น • ใบกำกับ {item.invoiceNo || '-'} • เลขถัง {item.chassisNo || '-'} • ส่งมอบแล้ว
                             </div>
                         ))}
                     </div>

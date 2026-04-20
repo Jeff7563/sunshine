@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { TbCirclePlus, TbCopyPlus, TbDiscount2, TbGift, TbTrash } from 'react-icons/tb';
+import { TbCirclePlus, TbCopyPlus, TbDiscount, TbGift, TbTrash } from 'react-icons/tb';
 
 type PromotionLine = {
     id: string;
@@ -261,7 +261,7 @@ const GiftSparePartsPromotionPage = () => {
                                     placeholder="จำนวนของแถม"
                                 />
                                 <div className="relative">
-                                    <TbDiscount2 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={16} />
+                                    <TbDiscount className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={16} />
                                     <input
                                         type="number"
                                         min={0}
