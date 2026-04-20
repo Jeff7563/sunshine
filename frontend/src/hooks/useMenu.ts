@@ -18,9 +18,9 @@ export const useMenu = () => {
       try {
         const userMenus = await menuApi.getUserMenus();
         
-        // กรองเฉพาะเมนูหลัก (menu_level = 1) ที่มีสิทธิ์ permissions.view = true
+        // กรองเฉพาะเมนูหลัก (menu_level = 1) ที่มีสิทธิ์ permissions.view = true และ is_active = true
         const accessibleMenus = userMenus.filter(
-          (menu) => menu.permissions?.view === true && menu.menu_level === 1
+          (menu) => menu.permissions?.view === true && menu.menu_level === 1 && menu.is_active === true
         );
         
         // เรียงตาม order_num

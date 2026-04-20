@@ -31,6 +31,7 @@ type Response struct {
 	ParentID      *uint           `json:"parent_id"`
 	MenuLevel     int             `json:"menu_level"`
 	ShowInSidebar bool            `json:"show_in_sidebar"`
+	IsActive      bool            `json:"is_active"`
 	Permissions   map[string]bool `json:"permissions,omitempty"`
 }
 
@@ -68,6 +69,7 @@ func (h *Handler) GetAllMenus(c *gin.Context) {
 			ParentID:      item.ParentID,
 			MenuLevel:     item.MenuLevel,
 			ShowInSidebar: item.ShowInSidebar,
+			IsActive:      item.IsActive,
 		})
 	}
 	c.JSON(http.StatusOK, menuResponses)
@@ -152,6 +154,7 @@ func (h *Handler) GetMyMenus(c *gin.Context) {
 			ParentID:      userMenu.Menu.ParentID,
 			MenuLevel:     userMenu.Menu.MenuLevel,
 			ShowInSidebar: userMenu.Menu.ShowInSidebar,
+			IsActive:      userMenu.Menu.IsActive,
 			Permissions: map[string]bool{
 				"view":    userMenu.CanView,
 				"create":  userMenu.CanCreate,
