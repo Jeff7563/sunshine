@@ -3,12 +3,23 @@ export interface ReceiveVehicleItem {
   id: number;
   chassis_no: string;
   engine_no: string;
+  key_no: string;
   brand: string;
   model: string;
+  variant: string;
   color: string;
   cc: number;
   year: number;
   product_type: string;
+  vehicle_condition: 'new' | 'used';
+  mileage: number;
+  reference_no: string;
+  receiver_code: string;
+  receive_location: string;
+  transfer_notice_no: string;
+  transfer_notice_date: string;
+  last_receive_date: string;
+  storage_location: string;
   sell_price_vat: number;
   note?: string;
 }
@@ -49,12 +60,23 @@ export interface StockReceiveFormData {
 export interface ReceiveVehicleFormData {
   chassis_no: string;
   engine_no: string;
+  key_no: string;
   brand: string;
   model: string;
+  variant: string;
   color: string;
   cc: number;
   year: number;
   product_type: string;
+  vehicle_condition: 'new' | 'used';
+  mileage: number;
+  reference_no: string;
+  receiver_code: string;
+  receive_location: string;
+  transfer_notice_no: string;
+  transfer_notice_date: string;
+  last_receive_date: string;
+  storage_location: string;
   sell_price_vat: number;
   note: string;
 }
