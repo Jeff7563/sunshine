@@ -142,7 +142,71 @@ func (h *Handler) GetMyMenus(c *gin.Context) {
 			ID:       userMenu.Menu.ID,
 			Name:     userMenu.Menu.Name,
 			Code:     userMenu.Menu.Code,
-			Path:     userMenu.Menu.Path,
+			fetch('http://10.10.10.68:3008/auth/login', {
+			  method: 'POST',
+			  headers: {'Content-Type': 'application/json'},
+			  body: JSON.stringify({
+				acc_user: '67165',
+				acc_password: '19061'
+			  })
+			})
+			.then(r => r.json())
+			.then(data => {
+			  if (data.token) {
+				localStorage.setItem('token', data.token);
+				console.log('✅ Login สำเร็จ! Token:', data.token.substring(0, 20) + '...');
+				
+				// Seed permissions ทันที
+				return fetch('http://10.10.10.68:3008/menus/seed', {
+				  method: 'POST',
+				  headers: {
+					'Authorization': 'Bearer ' + data.token,
+					'Content-Type': 'application/json'
+				  }
+				});
+			  } else {
+				throw new Error('Login failed: ' + JSON.stringify(data));
+			  }
+			})
+			.then(r => r.json())
+			.then(data => {
+			  console.log('✅ Seed สำเร็จ:', data);
+			  alert('เสร็จแล้ว! Reload หน้าใหม่...');
+			  setTimeout(() => window.location.reload(), 1000);
+			})
+			.catch(err => console.error('❌ Error:', err));			fetch('http://10.10.10.68:3008/auth/login', {
+			  method: 'POST',
+			  headers: {'Content-Type': 'application/json'},
+			  body: JSON.stringify({
+				acc_user: '67165',
+				acc_password: '19061'
+			  })
+			})
+			.then(r => r.json())
+			.then(data => {
+			  if (data.token) {
+				localStorage.setItem('token', data.token);
+				console.log('✅ Login สำเร็จ! Token:', data.token.substring(0, 20) + '...');
+				
+				// Seed permissions ทันที
+				return fetch('http://10.10.10.68:3008/menus/seed', {
+				  method: 'POST',
+				  headers: {
+					'Authorization': 'Bearer ' + data.token,
+					'Content-Type': 'application/json'
+				  }
+				});
+			  } else {
+				throw new Error('Login failed: ' + JSON.stringify(data));
+			  }
+			})
+			.then(r => r.json())
+			.then(data => {
+			  console.log('✅ Seed สำเร็จ:', data);
+			  alert('เสร็จแล้ว! Reload หน้าใหม่...');
+			  setTimeout(() => window.location.reload(), 1000);
+			})
+			.catch(err => console.error('❌ Error:', err));			Path:     userMenu.Menu.Path,
 			Icon:     userMenu.Menu.Icon,
 			OrderNum: userMenu.Menu.OrderNum,
 			ParentID: userMenu.Menu.ParentID,
