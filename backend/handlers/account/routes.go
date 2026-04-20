@@ -7,7 +7,7 @@ import (
 )
 
 func RegionsRoutes(protected *gin.RouterGroup, handler *Handler) {
-	protected.GET("/accounts", middleware.RequirePermission("accounts", "view"), handler.GetAllAccounts)
-	protected.GET("/accounts/:id", middleware.RequirePermission("accounts", "view"), handler.GetAccountByID)
-	protected.PUT("/accounts/:id/profile", middleware.RequirePermission("accounts", "update"), handler.UpdateProfile)
+	protected.GET("/accounts", middleware.RequirePermission("permissions", "view"), handler.GetAllAccounts)
+	protected.GET("/accounts/:id", middleware.RequirePermission("permissions", "view"), handler.GetAccountByID)
+	protected.PUT("/accounts/:id/profile", middleware.RequirePermission("permissions", "update"), handler.UpdateProfile)
 }
