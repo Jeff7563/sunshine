@@ -11,6 +11,8 @@ export interface UserMenu {
   icon: string;
   order_num: number;
   parent_id: number | null;
+  menu_level: number;
+  show_in_sidebar: boolean;
   permissions: {
     view: boolean;
     create: boolean;

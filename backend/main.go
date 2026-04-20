@@ -20,6 +20,27 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
+// updateMenuLevels อัปเดตค่า menu_level สำหรับเมนูที่มีอยู่แล้ว
+func updateMenuLevels() {
+	db := database.GetDB()
+	
+	// Update menu_level = 1 สำหรับเมนูหลัก (parent_id is null)
+	result := db.Exec("UPDATE mn_menus SET menu_level = 1 WHERE parent_id IS NULL AND menu_level != 1")
+	if result.Error != nil {
+		log.Printf("Warning: Failed to update menu_level for top-level menus: %v", result.Error)
+	} else if result.RowsAffected > 0 {
+		log.Printf("Updated menu_level = 1 for %d top-level menus", result.RowsAffected)
+	}
+	
+	// Update menu_level = 2 สำหรับเมนูย่อย (parent_id is not null)
+	result = db.Exec("UPDATE mn_menus SET menu_level = 2 WHERE parent_id IS NOT NULL AND menu_level != 2")
+	if result.Error != nil {
+		log.Printf("Warning: Failed to update menu_level for sub-menus: %v", result.Error)
+	} else if result.RowsAffected > 0 {
+		log.Printf("Updated menu_level = 2 for %d sub-menus", result.RowsAffected)
+	}
+}
+
 // ฟังก์ชันหลักของแอปพลิเคชัน - จุดเริ่มต้นของเซิร์ฟเวอร์ backend
 // Port: 3008
 // v1.0
@@ -67,6 +88,9 @@ func main() {
 	}
 
 	log.Println("PostgreSQL tables migrated successfully (Menus + Permissions + Business)")
+
+	// Update menu_level สำหรับ records เก่าที่ยังไม่มีค่า
+	updateMenuLevels()
 
 	// เชื่อมต่อฐานข้อมูลบัญชีผู้ใช้เพิ่มเติม (MySQL เดิมสำหรับ auth/login)
 	if cfg.AccountDatabaseURL != "" {
