@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
 import { LookupModal, LookupField, PageHeader } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 
 const TransferReportCheckPage = () => {
   const { items } = useStockTransfer();
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
 
   const [filters, setFilters] = useState({
     from_branch_id: 0, to_branch_id: 0,

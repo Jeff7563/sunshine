@@ -7,8 +7,8 @@ import {
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-warehouse/hooks/useSetupWarehouse';
 import type { StockTransferFormData, TransferVehicleItem, TransferVehicleFormData } from '../types';
 import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar, Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
@@ -23,8 +23,8 @@ const emptyTransferForm: StockTransferFormData = {
 
 const StockTransferPage = () => {
   const { items, addItem, updateItem, deleteItem } = useStockTransfer();
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -62,7 +62,6 @@ const StockTransferPage = () => {
 
   // Available vehicles = stock vehicles minus already selected
   // TODO: ดึงข้อมูลรถจาก API stock inquiry ตามคลังต้นทาง
-  const selectedChassisSet = new Set(selectedVehicles.map((v) => v.chassis_no));
   const availableVehicles: TransferVehicleItem[] = [];
 
   // === Handlers ===

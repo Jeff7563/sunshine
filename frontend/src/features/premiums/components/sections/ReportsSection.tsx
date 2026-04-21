@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
     TbArrowLeft,
     TbArrowRight,
@@ -11,6 +11,7 @@ import {
     TbTrendingUp,
     TbDownload,
 } from 'react-icons/tb';
+import { usePagination } from '../../../../shared';
 import type { PendingGiftRecord, SaleRecord } from '../types';
 import type { PremiumReportsOverview } from '../../services/premiumsApi';
 
@@ -43,7 +44,6 @@ const categoryLabels: Record<ReportCategoryKey, string> = {
 
 const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: ReportsSectionProps) => {
     const [activeCategory, setActiveCategory] = useState<ReportCategoryKey>('pending-gifts');
-    const [currentPage, setCurrentPage] = useState<number>(1);
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [movementDateFrom, setMovementDateFrom] = useState<string>('');
     const [movementDateTo, setMovementDateTo] = useState<string>('');
@@ -315,9 +315,6 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
         setActiveCategory(category);
     };
 
-    const goPrev = () => setCurrentPage((prev) => Math.max(1, prev - 1));
-    const goNext = () => setCurrentPage((prev) => Math.min(pageCount, prev + 1));
-    const pageNumbers = Array.from({ length: pageCount }, (_, idx) => idx + 1);
     const searchPlaceholder =
         activeCategory === 'pending-gifts'
             ? 'ค้นหา ref / รหัส / ลูกค้า / สถานะ'

@@ -11,9 +11,11 @@ import {
 import { TbTruckDelivery, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockReceive } from '../hooks/useStockReceive';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar, Pagination } from '../../components';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-warehouse/hooks/useSetupWarehouse';
+import LookupModal from '../../components/LookupModal';
+import LookupField from '../../components/LookupField';
+import { InquiryButton, PageHeader, Pagination, SearchBar } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 import { usePagination } from '../../hooks/usePagination';
@@ -38,8 +40,8 @@ const emptyVehicleForm: ReceiveVehicleFormData = {
 
 const StockReceivePage = () => {
   const { items, addItem, updateItem, deleteItem } = useStockReceive();
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -207,7 +209,7 @@ const StockReceivePage = () => {
               { key: 'chassis_no', label: 'เลขตัวถัง' },
             ]}
             data={items}
-            onSelect={(row) => handleEdit(row)}
+            onSelect={(row: typeof items[number]) => handleEdit(row)}
           />
           <button onClick={handleNewReceive}
             className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">

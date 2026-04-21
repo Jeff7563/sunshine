@@ -7,6 +7,19 @@ export default {
   theme: {
     extend: {
       colors: {
+         primary: {
+          50: '#fff8f1',
+          100: '#ffedd5',
+          200: '#ffd6a5',
+          300: '#ffb86c',
+          400: '#ff9100',
+          500: '#ff6200',
+          600: '#e55800',
+          700: '#bf4a00',
+          800: '#993b00',
+          900: '#7a2f00',
+          950: '#4a1c00',
+        },
         accent: {
           50: '#fff7ed',
           100: '#ffedd5',
