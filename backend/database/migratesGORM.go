@@ -59,20 +59,20 @@ func AutoMigrateInsurance() error {
 // AutoMigrateStock migrate stock management tables
 func AutoMigrateStock() error {
 	log.Println("  กำลังสร้างตาราง Stock...")
-	
+
 	// สร้างทีละ table เพื่อควบคุมลำดับและ dependencies
 	if err := DB.AutoMigrate(&stockentities.Branch{}); err != nil {
 		return err
 	}
-	
+
 	if err := DB.AutoMigrate(&stockentities.Warehouse{}); err != nil {
 		return err
 	}
-	
+
 	if err := DB.AutoMigrate(&stockentities.StockItem{}); err != nil {
 		return err
 	}
-	
+
 	log.Println("  ✓ สร้างตาราง Stock สำเร็จ")
 	return nil
 }
