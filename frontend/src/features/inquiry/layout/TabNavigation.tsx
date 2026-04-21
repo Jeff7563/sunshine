@@ -19,13 +19,13 @@ interface NavMenuItem {
 const inquiryMenuItems: NavMenuItem[] = [
   {
     id: 'inquiry-by-conditions',
-    label: 'สอบถามตามเงื่อนไข',
+    label: 'ตามยี่ห้อ รุ่น แบบ สี',
     icon: TbSearch,
     path: '/inquiry',
   },
   {
     id: 'inquiry-by-receiving-date',
-    label: 'สอบถามตามวันรับสินค้า',
+    label: 'ตามวันที่รับสินค้า',
     icon: TbCalendarEvent,
     path: '/inquiry/by-receiving-date',
   },
@@ -37,13 +37,13 @@ const inquiryMenuItems: NavMenuItem[] = [
   },
   {
     id: 'inquiry-vehicle-stock',
-    label: 'สอบถามสต็อกสินค้า',
+    label: 'สอบถามสต็อกตามเลขตัวถัง, เลขทะเบียน',
     icon: TbCar,
     path: '/inquiry/vehicle-stock',
   },
   {
     id: 'inquiry-sellable-stock',
-    label: 'สอบถามรถที่ขายได้',
+    label: 'รถที่มีอยู่ในสต็อกที่สามารถขายได้',
     icon: TbShoppingCart,
     path: '/inquiry/sellable-stock',
   },
