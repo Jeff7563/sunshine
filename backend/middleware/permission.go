@@ -1,11 +1,12 @@
 package middleware
 
 import (
+	"log"
 	"net/http"
 	"sunshine/entities"
 	"sunshine/repositories"
 	"sunshine/services"
-
+	
 	"github.com/gin-gonic/gin"
 )
 
@@ -26,6 +27,7 @@ func RequirePermission(menuCode, action string) gin.HandlerFunc {
 		// ดึงข้อมูลผู้ใช้จาก context (ถูกตั้งค่าโดย AuthMiddleware)
 		accUser, exists := c.Get("AccUser")
 		if !exists {
+			log.Printf("[DEBUG] Permission: AccUser not found in context for %s %s", menuCode, action)
 			c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "unauthorized"})
 			c.Abort()
 			return

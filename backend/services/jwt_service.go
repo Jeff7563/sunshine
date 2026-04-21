@@ -209,7 +209,7 @@ func (s *JWTService) replaceActiveSession(userID int, tokenID string, expiresAt 
 	if oldTokenID != "" && oldTokenID != tokenID {
 		oldTTL, ttlErr := s.redisClient.TTL(ctx, sessionKey(oldTokenID)).Result()
 		if ttlErr != nil && !errors.Is(ttlErr, redis.Nil) {
-			log.Printf("[DEBUG] Redis: Error getting TTL for old token %s: %v", oldTokenID, ttlErr)
+			log.Printf("[DEBUG] Redis: Error getting TTL for token %s: %v", oldTokenID, ttlErr)
 			return ttlErr
 		}
 		if oldTTL > 0 {

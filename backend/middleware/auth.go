@@ -17,7 +17,7 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 		// ดึง Authorization header จาก request
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
-			log.Printf("[DEBUG] Auth: Missing Authorization header from %s", c.ClientIP())
+			log.Printf("[DEBUG] Auth: Missing Authorization header")
 			c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "authorization header required"})
 			c.Abort()
 			return
@@ -26,7 +26,7 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 		// แยก token ออกจาก "Bearer " prefix
 		tokenString := strings.TrimPrefix(authHeader, "Bearer ")
 		if tokenString == authHeader {
-			log.Printf("[DEBUG] Auth: Invalid Authorization format from %s", c.ClientIP())
+			log.Printf("[DEBUG] Auth: Invalid Authorization format")
 			c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid authorization format"})
 			c.Abort()
 			return
@@ -35,13 +35,13 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 		// ตรวจสอบความถูกต้องของ token
 		claims, err := jwtService.ValidateToken(tokenString)
 		if err != nil {
-			log.Printf("[DEBUG] Auth: Token validation failed for %s: %v", c.ClientIP(), err)
+			log.Printf("[DEBUG] Auth: Token validation failed: %v", err)
 			c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid or expired token"})
 			c.Abort()
 			return
 		}
 
-		log.Printf("[DEBUG] Auth: User %d (%s) authenticated successfully from %s", claims.UserID, claims.Username, c.ClientIP())
+		log.Printf("[DEBUG] Auth: User %d (%s) authenticated successfully", claims.UserID, claims.Username)
 
 		// เซ็ตข้อมูลผู้ใช้ลงใน context เพื่อให้ handlers อื่นใช้งานได้
 		c.Set("user_id", claims.UserID)

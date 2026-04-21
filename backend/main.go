@@ -19,7 +19,6 @@ func main() {
 	cfg := config.Load()
 
 	// เชื่อมต่อกับฐานข้อมูล
-	log.Printf("[DEBUG] Main: Connecting to database: %s", cfg.DatabaseURL)
 	if err := database.Connect(cfg.DatabaseURL); err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
@@ -33,7 +32,6 @@ func main() {
 
 	// เชื่อมต่อฐานข้อมูลบัญชีผู้ใช้เพิ่มเติม (MySQL เดิมสำหรับ auth/login)
 	if cfg.AccountDatabaseURL != "" {
-		log.Printf("[DEBUG] Main: Connecting to account database: %s", cfg.AccountDatabaseURL)
 		if err := database.ConnectAccount(cfg.AccountDatabaseURL); err != nil {
 			log.Fatalf("Failed to connect to account database: %v", err)
 		}
@@ -43,7 +41,6 @@ func main() {
 	}
 
 	// ตั้งค่า JWT service สำหรับการจัดการการยืนยันตัวตน session และ token
-	log.Printf("[DEBUG] Main: Initializing JWT service with Redis: %s", cfg.RedisURL)
 	jwtService, err := services.NewJWTService(cfg.JWTSecret, cfg.RedisURL)
 	if err != nil {
 		log.Fatalf("Failed to initialize JWT service: %v", err)
