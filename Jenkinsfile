@@ -109,7 +109,7 @@ pipeline {
                     
                     // Sync โค้ดจาก Workspace ไปยัง Deployment Directory (ไม่เอา .git และ .env)
                     echo "📦 กำลัง Sync โค้ดไปที่ ${DEPLOY_DIR}..."
-                    sh "rsync -avz --exclude='.git' --exclude='.env' . ${DEPLOY_DIR}/"
+                    sh "rsync -avz --exclude='.git' --exclude='.env' --exclude='*@tmp' . ${DEPLOY_DIR}/"
                     
                     // เปลี่ยนไปรันงานในโฟลเดอร์เป้าหมาย
                     dir("${DEPLOY_DIR}/docker") {
