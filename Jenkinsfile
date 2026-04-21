@@ -107,9 +107,9 @@ pipeline {
                     // สร้างโฟลเดอร์ปลายทางถ้ายังไม่มี
                     sh "mkdir -p ${DEPLOY_DIR}"
                     
-                    // Sync โค้ดจาก Workspace ไปยัง Deployment Directory (ไม่เอา .git)
+                    // Sync โค้ดจาก Workspace ไปยัง Deployment Directory (ไม่เอา .git และ .env)
                     echo "📦 กำลัง Sync โค้ดไปที่ ${DEPLOY_DIR}..."
-                    sh "rsync -avz --delete --exclude='.git' . ${DEPLOY_DIR}/"
+                    sh "rsync -avz --exclude='.git' --exclude='.env' . ${DEPLOY_DIR}/"
                     
                     // เปลี่ยนไปรันงานในโฟลเดอร์เป้าหมาย
                     dir("${DEPLOY_DIR}/docker") {
