@@ -2,6 +2,9 @@ import type { Dispatch, SetStateAction } from 'react';
 import { FaPlus, FaMagnifyingGlass } from 'react-icons/fa6';
 import type { ReceiveVehicleFormData } from '../types';
 
+const currentYear = new Date().getFullYear();
+const yearOptions = Array.from({ length: currentYear - 1970 + 6 }, (_, i) => 1970 + i).reverse();
+
 type Props = {
   vehicleForm: ReceiveVehicleFormData;
   setVehicleForm: Dispatch<SetStateAction<ReceiveVehicleFormData>>;
@@ -116,17 +119,11 @@ const VehicleFormSections = ({
           </div>
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-500">ปีที่ผลิต</label>
-            <input
-              type="date"
-              value={`${vehicleForm.year}-01-01`}
-              onChange={(e) => {
-                const selectedYear = Number((e.target.value || '').split('-')[0]);
-                if (!Number.isNaN(selectedYear)) {
-                  setVehicleForm((p) => ({ ...p, year: selectedYear }));
-                }
-              }}
-              className={inputClass}
-            />
+            <select value={vehicleForm.year || ''} onChange={(e) => setVehicleForm((p) => ({ ...p, year: Number(e.target.value) }))}
+              className={`${inputClass} bg-white cursor-pointer`}>
+              <option value="">-- เลือกปี --</option>
+              {yearOptions.map((year) => <option key={year} value={year}>{year}</option>)}
+            </select>
           </div>
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-500">ประเภทสินค้า</label>
