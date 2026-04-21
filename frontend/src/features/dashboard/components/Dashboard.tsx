@@ -1,23 +1,27 @@
 // Dashboard Component
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { motorcyclesAPI } from '../../motorcycles/services/motorcyclesApi';
 import { useState, useEffect } from 'react';
 import { formatNumber } from '../../../utils';
-import { FaMotorcycle, FaReceipt, FaBox, FaClock, FaCircleCheck, FaUser, FaChartBar } from 'react-icons/fa6';
+import { FaMotorcycle, FaReceipt, FaBox, FaClock, FaCircleCheck, FaUser, FaChartBar, FaGift } from 'react-icons/fa6';
 
 interface DashboardStats {
   totalMotorcycles: number;
   totalSales: number;
   totalStock: number;
+  totalPremiums: number;
   pendingOrders: number;
 }
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats>({
     totalMotorcycles: 0,
     totalSales: 0,
     totalStock: 0,
+    totalPremiums: 0,
     pendingOrders: 0,
   });
   const [loading, setLoading] = useState(true);
@@ -31,9 +35,10 @@ const Dashboard = () => {
       const motorcycles = await motorcyclesAPI.getAll();
       setStats({
         totalMotorcycles: motorcycles.length,
-        totalSales: 0, // This would come from sales API
-        totalStock: motorcycles.filter(m => m.cc > 100).length, // Example logic
-        pendingOrders: 0, // This would come from orders API
+        totalSales: 0, 
+        totalStock: motorcycles.filter(m => m.cc > 100).length, 
+        totalPremiums: 52, // Mock value for now
+        pendingOrders: 0, 
       });
     } catch (error) {
       console.error('Failed to fetch dashboard stats:', error);
@@ -42,8 +47,11 @@ const Dashboard = () => {
     }
   };
 
-  const StatCard = ({ title, value, icon: Icon, color }: { title: string; value: number; icon: any; color: string }) => (
-    <div className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+  const StatCard = ({ title, value, icon: Icon, color, onClick }: { title: string; value: number; icon: any; color: string; onClick?: () => void }) => (
+    <div 
+      className={`bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow ${onClick ? 'cursor-pointer' : ''}`}
+      onClick={onClick}
+    >
       <div className="flex items-center justify-between">
         <div>
           <p className="text-gray-500 text-sm">{title}</p>
@@ -75,7 +83,7 @@ const Dashboard = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
         <StatCard
           title="Total Motorcycles"
           value={stats.totalMotorcycles}
@@ -93,6 +101,13 @@ const Dashboard = () => {
           value={stats.totalStock}
           icon={FaBox}
           color="bg-blue-100"
+        />
+        <StatCard
+          title="ของแถมคงเหลือ"
+          value={stats.totalPremiums}
+          icon={FaGift}
+          color="bg-primary-100"
+          onClick={() => navigate('/premiums')}
         />
         <StatCard
           title="Pending Orders"
@@ -129,20 +144,39 @@ const Dashboard = () => {
       {/* Quick Actions */}
       <div className="mt-6 bg-white rounded-lg shadow p-6">
         <h2 className="text-xl font-bold text-gray-800 mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <button className="flex items-center justify-center gap-2 p-4 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <button 
+            onClick={() => navigate('/motorcycles')}
+            className="flex items-center justify-center gap-2 p-4 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors"
+          >
             <FaMotorcycle className="text-lg" />
             <span className="font-medium">Add Motorcycle</span>
           </button>
-          <button className="flex items-center justify-center gap-2 p-4 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors">
+          <button 
+            onClick={() => navigate('/sales')}
+            className="flex items-center justify-center gap-2 p-4 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors"
+          >
             <FaReceipt className="text-lg" />
             <span className="font-medium">New Sale</span>
           </button>
-          <button className="flex items-center justify-center gap-2 p-4 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
+          <button 
+            onClick={() => navigate('/stock')}
+            className="flex items-center justify-center gap-2 p-4 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
+          >
             <FaBox className="text-lg" />
             <span className="font-medium">Check Stock</span>
           </button>
-          <button className="flex items-center justify-center gap-2 p-4 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors">
+          <button 
+            onClick={() => navigate('/premiums')}
+            className="flex items-center justify-center gap-2 p-4 bg-primary-50 text-primary-700 rounded-lg hover:bg-primary-100 transition-colors"
+          >
+            <FaGift className="text-lg" />
+            <span className="font-medium">จัดการของแถม</span>
+          </button>
+          <button 
+            onClick={() => navigate('/dashboard')} // Placeholder for actual reports path if different
+            className="flex items-center justify-center gap-2 p-4 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors"
+          >
             <FaChartBar className="text-lg" />
             <span className="font-medium">Reports</span>
           </button>

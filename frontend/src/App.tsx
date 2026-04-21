@@ -5,8 +5,27 @@ import { MainLayout, AuthLayout } from './layouts';
 import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
-import { ProductsBasicInfoMockupPage, SalesBasicInfoMockupPage } from './features/mockups';
-import { GiftPartsStockPage, GiftSparePartsPromotionPage } from './features/premiums';
+import { ProductsBasicInfoMockupPage } from './features/mockups';
+import ProductSalesPage from './features/premiums/components/sales/ProductSalesPage';
+import SalesPromotionPage from './features/premiums/components/sales/SalesPromotionPage';
+import GiftSpareStockPage from './features/premiums/components/gift-spare/GiftSpareStock';
+import PremiumsLayout from './features/premiums/components/PremiumsLayout';
+import PremiumsReceivePage from './features/premiums/components/gift-spare/PremiumsReceivePage';
+import WarehouseTransferPage from './features/premiums/components/WarehouseTransferPage';
+import InTransitItemsPage from './features/premiums/components/InTransitItemsPage';
+import {
+  ReceiveReportPage,
+  StockBalanceReportPage,
+  MovementReportPage,
+  TransferReportPage,
+  GiveawaySalesReportPage,
+  ReturnExchangeReportPage,
+  AdjustmentReportPage,
+  NonMovingReportPage,
+  GiveawayTradeReportPage,
+  PromotionPerformanceReportPage
+} from './features/premiums/components/reports/PremiumReports';
+import PremiumReportsOverview from './features/premiums/components/reports/PremiumReportsOverview';
 import { PermissionManagement } from './features/permissions';
 import ParametersPage from './features/parameters/pages/ParametersPage';
 import ProductSetup from './features/parameters/setup-product/product-type/pages/ProductSetup';
@@ -113,9 +132,28 @@ function App() {
             </Route>
 
             {/* Mockup routes */}
-            <Route path="sales" element={<SalesBasicInfoMockupPage />} />
-            <Route path="premiums" element={<GiftPartsStockPage />} />
-            <Route path="premiums/promotions" element={<GiftSparePartsPromotionPage />} />
+            <Route path="sales" element={<ProductSalesPage />} />
+            {/* Premiums Section */}
+            <Route path="premiums" element={<PremiumsLayout />}>
+              <Route index element={<GiftSpareStockPage />} />
+              <Route path="receive" element={<PremiumsReceivePage />} />
+              <Route path="transfer" element={<WarehouseTransferPage />} />
+              <Route path="in-transit" element={<InTransitItemsPage />} />
+              <Route path="promotions" element={<SalesPromotionPage />} />
+              <Route path="reports">
+                <Route index element={<PremiumReportsOverview />} />
+                <Route path="receive" element={<ReceiveReportPage />} />
+                <Route path="stock-balance" element={<StockBalanceReportPage />} />
+                <Route path="movement" element={<MovementReportPage />} />
+                <Route path="transfer" element={<TransferReportPage />} />
+                <Route path="giveaway-trade" element={<GiveawayTradeReportPage />} />
+                <Route path="giveaway-sales" element={<GiveawaySalesReportPage />} />
+                <Route path="return-exchange" element={<ReturnExchangeReportPage />} />
+                <Route path="adjustment" element={<AdjustmentReportPage />} />
+                <Route path="non-moving" element={<NonMovingReportPage />} />
+                <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
+              </Route>
+            </Route>
             <Route path="products" element={<ProductsBasicInfoMockupPage />} />
           </Route>
 
