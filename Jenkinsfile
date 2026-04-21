@@ -16,6 +16,9 @@ pipeline {
         
         // พอร์ตของ PostgreSQL
         POSTGRES_HOST_PORT = "5432"
+        
+        // Redis password สำหรับการเชื่อมต่อ
+        REDIS_PASSWORD = "sunRedis2026!Secure"
     }
 
     stages {
@@ -117,14 +120,14 @@ pipeline {
                         sh "docker network create sunshine 2>/dev/null || true"
                         
                         echo "🏗️ เริ่มทำงาน Infrastructure (PostgreSQL, MySQL, Redis)..."
-                        sh "docker compose -f docker-compose.infra.yml up -d"
+                        sh "export REDIS_PASSWORD='${REDIS_PASSWORD}' && docker compose -f docker-compose.infra.yml up -d"
                         
                         echo "⏳ รอฐานข้อมูลพร้อมใช้งาน..."
                         sh '''
                             for i in {1..30}; do
                                 docker exec sunshine-postgres pg_isready -U sun >/dev/null 2>&1 && \
                                 docker exec sunshine-mysql mysqladmin ping -h localhost -u sun -psun >/dev/null 2>&1 && \
-                                docker exec sunshine-redis redis-cli ping >/dev/null 2>&1 && \
+                                docker exec sunshine-redis redis-cli --no-auth-warning -a "sunRedis2026!Secure" ping >/dev/null 2>&1 && \
                                 echo "✅ ฐานข้อมูลพร้อมแล้ว" && break
                                 echo "⏳ รอฐานข้อมูล... ($i/30)"
                                 sleep 2
@@ -153,7 +156,7 @@ pipeline {
                         sh "docker compose -f docker-compose.frontend.yml down 2>/dev/null || true"
                         
                         echo "🚀 เริ่มทำงาน Backend container"
-                        sh "docker compose -f docker-compose.backend.yml up -d --force-recreate"
+                        sh "export REDIS_PASSWORD='${REDIS_PASSWORD}' && docker compose -f docker-compose.backend.yml up -d --force-recreate"
                         
                         echo "🚀 เริ่มทำงาน Frontend container"
                         sh "docker compose -f docker-compose.frontend.yml up -d --force-recreate frontend"
@@ -175,12 +178,18 @@ pipeline {
                     
                     // ตรวจสอบ Backend health
                     echo "🔍 ตรวจสอบ Backend health endpoint"
+                    
+                    // แสดง Backend logs เพื่อดู startup status
+                    echo "📋 Backend startup logs:"
+                    sh "docker logs sunshine-backend --tail=20 2>&1 || true"
+                    
                     def backendStatus = sh(script: "curl -sf http://localhost:3008/health", returnStatus: true)
                     if (backendStatus == 0) {
                         echo "✅ Backend พร้อมใช้งาน"
                     } else {
-                        echo "❌ Backend มีปัญหา! กำลังดึง logs..."
-                        sh "docker logs sunshine-backend --tail=50"
+                        echo "❌ Backend มีปัญหา! กำลังดึง logs เพิ่มเติม..."
+                        sh "docker logs sunshine-backend --tail=100 2>&1 || true"
+                        sh "docker inspect sunshine-backend 2>&1 || true"
                         error "Backend verification failed"
                     }
                     
