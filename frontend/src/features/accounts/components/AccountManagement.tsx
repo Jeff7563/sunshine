@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { TbPlus, TbPencil, TbTrash, TbUsers, TbToggleLeft, TbToggleRight } from "react-icons/tb";
 import { accountsApi } from "../services/accountsApi";
 import { ACCOUNT_STATUS, ACCOUNT_STATUS_LABELS, ACCOUNT_STATUS_COLORS } from "../constants";

@@ -30,7 +30,7 @@ const MenuManagement = () => {
     try {
       setLoading(true);
       const data = await menuManagementApi.getAllMenus();
-      console.log('📋 All Menus from API:', data);
+      console.log(' All Menus from API:', data);
       console.table(data.map(m => ({
         id: m.id,
         name: m.name,
