@@ -25,6 +25,11 @@ func main() {
 
 	log.Println("Database connected successfully")
 
+	// รัน AutoMigrate สำหรับ schema management
+	if err := database.AutoMigrate(); err != nil {
+		log.Fatalf("Failed to run AutoMigrate: %v", err)
+	}
+
 	// เชื่อมต่อฐานข้อมูลบัญชีผู้ใช้เพิ่มเติม (MySQL เดิมสำหรับ auth/login)
 	if cfg.AccountDatabaseURL != "" {
 		if err := database.ConnectAccount(cfg.AccountDatabaseURL); err != nil {

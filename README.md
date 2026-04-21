@@ -1,6 +1,6 @@
 # Sunshine
 
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.0.1-blue.svg)](CHANGELOG.md)
 [![Go](https://img.shields.io/badge/Go-1.21+-00ADD8.svg)](https://golang.org)
 [![React](https://img.shields.io/badge/React-18.3+-61DAFB.svg)](https://reactjs.org)
 
@@ -50,7 +50,7 @@ Backend API (Gin)
 - **User Permissions**: เก็บใน PostgreSQL table `mn_user_menus`
 - **Menu Hierarchy**: รองรับเมนูหลัก (menu_level=1) และเมนูย่อย (menu_level=2)
 - **Dynamic Sidebar**: แสดงเมนูตาม `show_in_sidebar`, `is_active`, และสิทธิ์ของ user
-- **No AutoMigrate**: ไม่มี GORM AutoMigrate, จัดการ schema ด้วย SQL migrations
+- **Auto Schema Management**: ใช้ GORM AutoMigrate จัดการ schema อัตโนมัติ
 
 **Menu Table Schema:**
 ```sql
@@ -67,6 +67,20 @@ mn_menus (
 ```text
 sunshine/
  backend/         # Go API
+    database/
+       database.go      # Database connections
+       migrateGORM.go   # GORM AutoMigrate functions
+    entities/           # GORM models
+    handlers/           # HTTP handlers
+    middleware/         # Middlewares
+    repositories/       # Data access layer
+    routes/             # Route definitions
+    services/           # Business logic
+    test/               # Tests
+       permission_test.go    # Permission tests
+    tools/              # Developer tools
+       check-entities.go     # Check entities tool
+       checklib/             # Helper libraries
  frontend/        # React + Vite app
     src/
         features/
@@ -308,7 +322,8 @@ backend รวม route ทั้งหมดไว้ที่ [backend/routes/
 
 1. **Database Schema Migration**
 ```sql
--- Add new columns to mn_menus
+-- Schema will be auto-migrated by GORM on backend startup
+-- But you can manually run these if needed:
 ALTER TABLE mn_menus ADD COLUMN IF NOT EXISTS menu_level INTEGER DEFAULT 1;
 ALTER TABLE mn_menus ADD COLUMN IF NOT EXISTS show_in_sidebar BOOLEAN DEFAULT true;
 ALTER TABLE mn_menus ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT true;
@@ -321,8 +336,8 @@ UPDATE mn_menus SET show_in_sidebar = true, is_active = true WHERE show_in_sideb
 ```
 
 2. **No AutoMigrate**
-   - Backend ไม่มี GORM AutoMigrate อีกต่อไป
-   - Schema changes ต้องจัดการด้วย SQL migrations
+   - Backend ใช้ GORM AutoMigrate สำหรับจัดการ schema อัตโนมัติ
+   - Schema จะถูกอัพเดทเมื่อ backend เริ่มทำงาน
 
 3. **Menu System Changes**
    - ไม่มี hardcoded menu definitions
@@ -334,8 +349,6 @@ UPDATE mn_menus SET show_in_sidebar = true, is_active = true WHERE show_in_sideb
 
 ### What's Removed
 
--  `EnsurePermissionAdminMenu()` function
--  GORM AutoMigrate from main.go
 -  Hardcoded menu seed data
 
 ### What's New
@@ -346,6 +359,7 @@ UPDATE mn_menus SET show_in_sidebar = true, is_active = true WHERE show_in_sideb
 -  Parameters module with company/branch/warehouse setup
 -  Shared components library
 -  Improved Menu Management UI
+-  GORM AutoMigrate for schema management
 
 For detailed changes, see [CHANGELOG.md](CHANGELOG.md)
 
@@ -552,6 +566,30 @@ curl -H "Authorization: Bearer <token>" http://10.10.10.68:3008/menus/me
 - Check Redis is running (required dependency)
 - Check PostgreSQL connection
 - Check MySQL connection (for account/auth)
+
+---
+
+## Development Tools
+
+### Check Entities
+
+เครื่องมือตรวจสอบ entities และสถานะตารางในฐานข้อมูล
+
+```bash
+# รันจากโฟลเดอร์ tools
+cd backend/tools
+go run check-entities.go
+```
+
+**จะแสดง:**
+- รายการ entities ทั้งหมด (17 entities)
+- ชื่อตารางในฐานข้อมูล  
+- สถานะว่าตารางไหนสร้างแล้ว ตารางไหนยังไม่มี
+
+**ใช้เมื่อ:**
+- เพิ่ม entity ใหม่ต้องการตรวจสอบว่าเพิ่มใน migration แล้วหรือยัง
+- ต้องการดูว่ามีตารางอะไรบ้างในระบบ
+- Debug ปัญหา migration
 
 ---
 

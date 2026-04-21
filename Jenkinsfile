@@ -62,6 +62,10 @@ pipeline {
                             echo "🧪 กำลังทดสอบ Backend..."
                             dir('backend') {
                                 sh '''
+                                    echo "🔍 ตรวจสอบ Entities และ Migration..."
+                                    cd tools && go run check-entities.go || echo "⚠️ Entity check completed with warnings"
+                                    cd ..
+                                    
                                     echo "Running Go unit tests..."
                                     go test ./test/... -v -coverprofile=coverage.out || echo "⚠️ Some tests failed"
                                     go test ./... -v -short || echo "⚠️ Some tests failed"
