@@ -192,7 +192,7 @@ pipeline {
                     sh "docker ps -a | grep sunshine"
                     
                     // ตรวจสอบว่า Backend container running หรือไม่
-                    def containerStatus = sh(script: "docker inspect -f '{{.State.Status}}' sunshine-backend", returnStatus: true, returnStdout: true).trim()
+                    def containerStatus = sh(script: "docker inspect -f '{{.State.Status}}' sunshine-backend 2>/dev/null || echo 'not found'", returnStdout: true).trim()
                     echo "📦 Backend container status: ${containerStatus}"
                     
                     // ตรวจสอบ network connectivity
