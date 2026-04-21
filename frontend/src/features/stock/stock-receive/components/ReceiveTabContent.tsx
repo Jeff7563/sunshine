@@ -13,6 +13,11 @@ type WarehouseOption = {
   warehouse_name: string;
 };
 
+type CreditorOption = {
+  creditor_code: string;
+  creditor_name: string;
+};
+
 type ReceiveFormErrors = {
   branch_id?: string;
   receive_date?: string;
@@ -24,6 +29,7 @@ type Props = {
   setFormData: Dispatch<SetStateAction<StockReceiveFormData>>;
   activeBranches: BranchOption[];
   activeWarehouses: WarehouseOption[];
+  creditorOptions: CreditorOption[];
   inputClass: string;
   labelClass: string;
   onOpenBranchModal: () => void;
@@ -40,6 +46,7 @@ const ReceiveTabContent = ({
   setFormData,
   activeBranches,
   activeWarehouses,
+  creditorOptions,
   inputClass,
   labelClass,
   onOpenBranchModal,
@@ -50,6 +57,11 @@ const ReceiveTabContent = ({
   onOpenCreditorModal,
   onClearError,
 }: Props) => {
+  const normalizedCreditorCode = formData.creditor_code.trim().toLowerCase();
+  const hasCreditorMatch = !normalizedCreditorCode || creditorOptions.some(
+    (c) => c.creditor_code.toLowerCase() === normalizedCreditorCode
+  );
+
   return (
     <div className="p-8">
       <div className="bg-accent-50/40 rounded-xl p-6 border border-accent-100">
@@ -98,7 +110,17 @@ const ReceiveTabContent = ({
               <input
                 type="text"
                 value={formData.creditor_code}
-                onChange={(e) => setFormData((p) => ({ ...p, creditor_code: e.target.value }))}
+                onChange={(e) => {
+                  const inputCode = e.target.value;
+                  const matched = creditorOptions.find(
+                    (c) => c.creditor_code.toLowerCase() === inputCode.trim().toLowerCase()
+                  );
+                  setFormData((p) => ({
+                    ...p,
+                    creditor_code: inputCode,
+                    creditor_name: matched?.creditor_name ?? p.creditor_name,
+                  }));
+                }}
                 className={`${inputClass} rounded-r-none border-r-0`}
                 placeholder="เช่น HONDA"
               />
@@ -110,6 +132,9 @@ const ReceiveTabContent = ({
                 <FaMagnifyingGlass className="w-3 h-3" />
               </button>
             </div>
+            {!hasCreditorMatch && (
+              <p className="text-xs text-amber-600">ไม่พบรหัสเจ้าหนี้ในรายการค้นหา ระบบจะไม่เติมชื่อบริษัทให้อัตโนมัติ</p>
+            )}
           </div>
           <div className="space-y-2">
             <label className={labelClass}>ชื่อบริษัทเจ้าหนี้</label>
@@ -152,14 +177,16 @@ const ReceiveTabContent = ({
               className={inputClass}
             />
           </div>
-          <LookupField
-            label="คลังกลางที่เก็บรถ"
-            value={activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name ?? ''}
-            placeholder={formData.branch_id === 0 ? 'เลือกสาขาก่อนเลือกคลัง...' : 'คลิกเพื่อเลือกคลัง...'}
-            disabled={formData.branch_id === 0}
-            onClick={onOpenWarehouseModal}
-          />
-          {formData.branch_id === 0 && <p className="-mt-4 text-xs text-amber-600">กรุณาเลือกสาขาที่รับสินค้าก่อน แล้วจึงเลือกคลังเก็บรถ</p>}
+          <div className="space-y-2">
+            <LookupField
+              label="คลังกลางที่เก็บรถ"
+              value={activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name ?? ''}
+              placeholder={formData.branch_id === 0 ? 'เลือกสาขาก่อนเลือกคลัง...' : 'คลิกเพื่อเลือกคลัง...'}
+              disabled={formData.branch_id === 0}
+              onClick={onOpenWarehouseModal}
+            />
+            {formData.branch_id === 0 && <p className="text-xs text-amber-600">กรุณาเลือกสาขาที่รับสินค้าก่อน แล้วจึงเลือกคลังเก็บรถ</p>}
+          </div>
           <div className="space-y-2 lg:col-span-3">
             <label className={labelClass}>หมายเหตุ</label>
             <textarea

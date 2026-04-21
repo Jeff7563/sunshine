@@ -316,6 +316,7 @@ const StockReceivePage = () => {
               setFormData={setFormData}
               activeBranches={activeBranches}
               activeWarehouses={activeWarehouses}
+              creditorOptions={creditorOptions}
               inputClass={inputClass}
               labelClass={labelClass}
               onOpenBranchModal={() => setBranchModalOpen(true)}
