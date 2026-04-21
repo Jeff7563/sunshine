@@ -107,26 +107,6 @@ pipeline {
                         echo "สร้าง Docker network: sunshine"
                         sh "docker network create sunshine 2>/dev/null || true"
                         
-                        // ทำความสะอาด Prometheus container เก่า
-                        echo "ทำความสะอาด Prometheus container และ volumes เก่า"
-                        sh '''
-                            docker stop sunshine-prometheus 2>/dev/null || true
-                            docker rm -v -f sunshine-prometheus 2>/dev/null || true
-                            docker volume ls -qf dangling=true | xargs -r docker volume rm 2>/dev/null || true
-                            docker volume prune -f 2>/dev/null || true
-                            echo "✅ Docker cleanup เสร็จสิ้น"
-                        '''
-                        
-                        // Deploy Prometheus (ใช้ docker cp แทน bind mount)
-                        echo "สร้าง Prometheus container และ copy config files"
-                        sh '''
-                            docker compose -f docker-compose.infra.yml create --pull missing --force-recreate prometheus
-                            docker cp prometheus/prometheus.yml sunshine-prometheus:/etc/prometheus/prometheus.yml
-                            docker cp prometheus/alerts.yml sunshine-prometheus:/etc/prometheus/alerts.yml
-                            docker start sunshine-prometheus
-                            echo "✅ Prometheus started successfully"
-                        '''
-                        
                         echo "เริ่ม deploy branch=${env.BRANCH_NAME} commit=${env.GIT_COMMIT}"
                         
                         // รอฐานข้อมูลพร้อมใช้งาน

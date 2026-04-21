@@ -4,7 +4,7 @@
 [![Go](https://img.shields.io/badge/Go-1.21+-00ADD8.svg)](https://golang.org)
 [![React](https://img.shields.io/badge/React-18.3+-61DAFB.svg)](https://reactjs.org)
 
-ระบบจัดการมอเตอร์ไซค์ แยกเป็น backend API, frontend web app, และ infrastructure สำหรับ database, monitoring, session store, และ event streaming
+ระบบจัดการมอเตอร์ไซค์ แยกเป็น backend API, frontend web app, และ infrastructure สำหรับ database และ session store
 
 > ** Version 2.0**: Menu system refactored to 100% database-driven architecture. See [CHANGELOG.md](CHANGELOG.md) for migration guide.
 
@@ -15,8 +15,6 @@
 - Primary database: PostgreSQL
 - Account/auth source: MySQL
 - Session store: Redis
-- Event streaming: Kafka-compatible Redpanda
-- Monitoring: Prometheus, Grafana
 - Deployment: Docker Compose + GitLab CI/CD
 
 ## Services And Ports
@@ -25,15 +23,11 @@
 |---------|---------------------|-------|
 | Backend API | http://10.10.10.68:3008 | REST API หลัก |
 | Frontend | http://10.10.10.68:3009 | React app |
-| Grafana | http://10.10.10.68:3010 | admin / admin123 |
-| Prometheus | http://10.10.10.68:9090 | metrics |
 | phpMyAdmin | http://10.10.10.68:8080 | MySQL UI |
 | pgAdmin | http://10.10.10.68:8081 | sun@sun.com / sun |
 | PostgreSQL | 10.10.10.68:55432 | database `sunshine` |
 | MySQL | 10.10.10.68:3306 | database `intranet` |
 | Redis | 10.10.10.68:6379 | JWT session / revoke store |
-| Kafka / Redpanda | 10.10.10.68:19092 | event streaming endpoint |
-| Redpanda Admin API | http://10.10.10.68:9644 | broker admin |
 
 ## Architecture
 
@@ -46,8 +40,6 @@ Backend API (Gin)
         +--> PostgreSQL  (business data + menu definitions)
         +--> MySQL       (account/auth source)
         +--> Redis       (active/revoked JWT state)
-        +--> Prometheus  (metrics scrape)
-        +--> Kafka       (future event streaming)
 ```
 
 ### Menu System Architecture (v2.0)
@@ -231,7 +223,6 @@ route กลุ่มนี้นอกจากต้อง login แล้ว 
 ### 4. System Routes
 
 - `GET /health` ใช้เช็กสถานะ service
-- `GET /metrics` ใช้ให้ Prometheus scrape metrics
 
 ### 5. Router Composition
 
@@ -409,7 +400,6 @@ GET  /sales
 GET  /stock/items
 
 GET  /health
-GET  /metrics
 ```
 
 ## Environment Variables
@@ -465,9 +455,6 @@ service ที่จะถูกเริ่ม:
 - MySQL
 - PostgreSQL
 - Redis
-- Kafka/Redpanda
-- Prometheus
-- Grafana
 - phpMyAdmin
 - pgAdmin
 
@@ -500,7 +487,7 @@ npm run dev
 
 ## Docker Compose Files
 
-- [docker/docker-compose.infra.yml](docker/docker-compose.infra.yml): databases, Redis, Kafka, monitoring
+- [docker/docker-compose.infra.yml](docker/docker-compose.infra.yml): databases and Redis
 - [docker/docker-compose.backend.yml](docker/docker-compose.backend.yml): backend API only
 - [docker/docker-compose.frontend.yml](docker/docker-compose.frontend.yml): frontend only
 - [docker/docker-compose.yml](docker/docker-compose.yml): full stack in one file
@@ -516,7 +503,6 @@ npm run dev
 | PostgreSQL | sun | sun |
 | MySQL | sun | sun |
 | pgAdmin | sun@sun.com | sun |
-| Grafana | admin | admin123 |
 | Test User | 67165 | 19061 |
 
 ### Database Tables
@@ -580,12 +566,6 @@ curl -H "Authorization: Bearer <token>" http://10.10.10.68:3008/menus/me
 
 Proprietary - Sunshine Project
 
-## Monitoring
-
-- `GET /metrics` เปิดให้ Prometheus scrape metrics จาก backend
-- Grafana provisioning ถูกเก็บไว้ใน [docker/grafana/provisioning](docker/grafana/provisioning)
-- Prometheus config ถูกเก็บไว้ใน [docker/prometheus/prometheus.yml](docker/prometheus/prometheus.yml)
-
 ## Database Access
 
 ### PostgreSQL
@@ -613,16 +593,6 @@ docker exec -it sunshine-postgres psql -U sun -d sunshine
 ```bash
 docker exec -it sunshine-mysql mysql -u sun -psun intranet
 ```
-
-## Kafka / Redpanda
-
-ระบบมี Kafka-compatible broker ผ่าน Redpanda แล้ว แต่ตอนนี้ยังไม่ได้ผูกเข้ากับ business flow ของแอปโดยตรง
-
-สิ่งที่พร้อมใช้แล้ว:
-
-- Broker endpoint: `10.10.10.68:19092`
-- Internal broker name: `sunshine-kafka:9092`
-- เหมาะสำหรับเพิ่ม auth events, audit events, หรือ async jobs ในลำดับถัดไป
 
 ## CI/CD
 
@@ -670,6 +640,6 @@ Collection อยู่ที่ [postman/Sunshine-API.postman_collection.json](
 ## Security Notes
 
 - เปลี่ยน `JWT_SECRET` ใน production
-- เปลี่ยน default passwords ของ PostgreSQL, MySQL, Grafana, pgAdmin
+- เปลี่ยน default passwords ของ PostgreSQL, MySQL, pgAdmin
 - เปิด HTTPS ถ้า expose service ออกภายนอก
-- จำกัด access ของ Redis, Kafka, Prometheus, Grafana ตาม network ที่ใช้งานจริง
+- จำกัด access ของ Redis ตาม network ที่ใช้งานจริง

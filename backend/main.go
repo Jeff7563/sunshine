@@ -7,10 +7,8 @@ import (
 	"sunshine/middleware"
 	"sunshine/routes"
 	"sunshine/services"
-	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 // ฟังก์ชันหลักของแอปพลิเคชัน - จุดเริ่มต้นของเซิร์ฟเวอร์ backend
@@ -49,33 +47,10 @@ func main() {
 	// เพิ่ม CORS middleware สำหรับให้ frontend เรียก API ได้
 	r.Use(middleware.CORSMiddleware())
 
-	// เพิ่ม Prometheus middleware สำหรับเก็บค่าตัวชี้วัด
-	r.Use(middleware.PrometheusMiddleware())
-
-	// endpoint สำหรับดูค่าตัวชี้วัดของ Prometheus
-	r.GET("/metrics", gin.WrapH(promhttp.Handler()))
-
 	// endpoint สำหรับตรวจสอบสถานะเซิร์ฟเวอร์
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
-
-	// งานเบื้องหลัง: อัปเดตค่าตัวชี้วัดฐานข้อมูลทุก 30 วินาที
-	go func() {
-		ticker := time.NewTicker(30 * time.Second)
-		defer ticker.Stop()
-		for range ticker.C {
-			db := database.GetDB()
-			if sqlDB, err := db.DB(); err == nil {
-				stats := sqlDB.Stats()
-				middleware.UpdateDatabaseMetrics(
-					stats.OpenConnections,
-					stats.InUse,
-					stats.Idle,
-				)
-			}
-		}
-	}()
 
 	routes.Regions(r, jwtService)
 
