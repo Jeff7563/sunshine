@@ -39,6 +39,12 @@ const emptyVehicleForm: ReceiveVehicleFormData = {
   sell_price_vat: 0, note: '',
 };
 
+type ReceiveFormErrors = {
+  branch_id?: string;
+  receive_date?: string;
+  receive_code?: string;
+};
+
 const StockReceivePage = () => {
   const { items, addItem, updateItem, deleteItem } = useStockReceive();
   const { items: branches } = useStockBranch();
@@ -51,6 +57,7 @@ const StockReceivePage = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [branchModalOpen, setBranchModalOpen] = useState(false);
   const [warehouseModalOpen, setWarehouseModalOpen] = useState(false);
+  const [creditorModalOpen, setCreditorModalOpen] = useState(false);
   const [brandModalOpen, setBrandModalOpen] = useState(false);
   const [modelModalOpen, setModelModalOpen] = useState(false);
   const [colorModalOpen, setColorModalOpen] = useState(false);
@@ -62,6 +69,7 @@ const StockReceivePage = () => {
   const [vehicleList, setVehicleList] = useState<ReceiveVehicleItem[]>([]);
   const [vehicleForm, setVehicleForm] = useState<ReceiveVehicleFormData>({ ...emptyVehicleForm });
   const [editingVehicleId, setEditingVehicleId] = useState<number | null>(null);
+  const [receiveErrors, setReceiveErrors] = useState<ReceiveFormErrors>({});
 
   // === Derived ===
   const filteredItems = items.filter(
@@ -78,6 +86,25 @@ const StockReceivePage = () => {
 
   const activeBranches = branches.filter((b) => b.is_active);
   const activeWarehouses = warehouses.filter((w) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
+  const creditorOptions = Array.from(
+    new Map(
+      items
+        .filter((i) => i.creditor_code || i.creditor_name)
+        .map((i) => [
+          `${i.creditor_code}-${i.creditor_name}`,
+          { creditor_code: i.creditor_code, creditor_name: i.creditor_name },
+        ])
+    ).values()
+  );
+
+  const validateReceiveForm = () => {
+    const errors: ReceiveFormErrors = {};
+    if (!formData.branch_id) errors.branch_id = 'กรุณาเลือกสาขาที่รับสินค้า';
+    if (!formData.receive_date) errors.receive_date = 'กรุณาระบุวันรับ';
+    if (!formData.receive_code.trim()) errors.receive_code = 'กรุณาระบุเลขรับ';
+    setReceiveErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   // === Handlers ===
   const handleNewReceive = () => {
@@ -88,9 +115,24 @@ const StockReceivePage = () => {
   };
 
   const handleSubmit = () => {
-    if (!formData.receive_code || !formData.receive_date || !formData.branch_id) return;
+    if (!validateReceiveForm()) {
+      setActiveTab('receive');
+      void Swal.fire({
+        icon: 'warning',
+        title: 'ข้อมูลยังไม่ครบ',
+        text: 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบก่อนบันทึก',
+        confirmButtonColor: '#ff6200',
+      });
+      return;
+    }
     if (vehicleList.length === 0) {
       setActiveTab('vehicles');
+      void Swal.fire({
+        icon: 'warning',
+        title: 'ยังไม่มีรายการเลขถัง',
+        text: 'กรุณาเพิ่มรายการเลขถังอย่างน้อย 1 รายการ',
+        confirmButtonColor: '#ff6200',
+      });
       return;
     }
 
@@ -99,7 +141,7 @@ const StockReceivePage = () => {
     }));
 
     if (editingId) {
-      updateItem(editingId, formData, vehicleFormDataList);
+      updateItem(editingId, formData,  vehicleFormDataList);
     } else {
       addItem(formData, vehicleFormDataList);
     }
@@ -117,6 +159,7 @@ const StockReceivePage = () => {
       status: item.status, note: item.note ?? '',
     });
     setVehicleList([...item.vehicles]);
+    setReceiveErrors({});
     setIsFormOpen(true);
     setActiveTab('receive');
     setTimeout(() => document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' }), 100);
@@ -143,6 +186,20 @@ const StockReceivePage = () => {
     setVehicleForm({ ...emptyVehicleForm });
     setEditingId(null);
     setEditingVehicleId(null);
+    setReceiveErrors({});
+  };
+
+  const handleNextFromReceive = () => {
+    if (!validateReceiveForm()) {
+      void Swal.fire({
+        icon: 'warning',
+        title: 'ข้อมูลยังไม่ครบ',
+        text: 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบก่อน',
+        confirmButtonColor: '#ff6200',
+      });
+      return;
+    }
+    setActiveTab('vehicles');
   };
 
   // === Vehicle Sub-form Handlers ===
@@ -262,9 +319,12 @@ const StockReceivePage = () => {
               inputClass={inputClass}
               labelClass={labelClass}
               onOpenBranchModal={() => setBranchModalOpen(true)}
+              onOpenCreditorModal={() => setCreditorModalOpen(true)}
               onOpenWarehouseModal={() => setWarehouseModalOpen(true)}
               onCancel={() => { resetForm(); setIsFormOpen(false); }}
-              onNext={() => setActiveTab('vehicles')}
+              onNext={handleNextFromReceive}
+              errors={receiveErrors}
+              onClearError={(field) => setReceiveErrors((prev) => ({ ...prev, [field]: undefined }))}
             />
           )}
 
@@ -389,6 +449,21 @@ const StockReceivePage = () => {
         data={activeWarehouses.map((w) => ({ ...w, id: w.id }))}
         onSelect={(row) => setFormData((p) => ({ ...p, warehouse_id: Number(row.id) }))}
         onClose={() => setWarehouseModalOpen(false)}
+      />
+      <LookupModal
+        open={creditorModalOpen}
+        title="เลือกเจ้าหนี้"
+        columns={[
+          { key: 'creditor_code', label: 'รหัสเจ้าหนี้', width: '140px' },
+          { key: 'creditor_name', label: 'ชื่อบริษัทเจ้าหนี้' },
+        ]}
+        data={creditorOptions}
+        onSelect={(row) => setFormData((p) => ({
+          ...p,
+          creditor_code: String(row.creditor_code ?? ''),
+          creditor_name: String(row.creditor_name ?? ''),
+        }))}
+        onClose={() => setCreditorModalOpen(false)}
       />
 
       {/* Lookup Modals for Vehicle fields */}

@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { FaXmark } from 'react-icons/fa6';
+import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 import type { StockReceiveFormData } from '../types';
 import { LookupField } from '../../components';
 
@@ -13,6 +13,12 @@ type WarehouseOption = {
   warehouse_name: string;
 };
 
+type ReceiveFormErrors = {
+  branch_id?: string;
+  receive_date?: string;
+  receive_code?: string;
+};
+
 type Props = {
   formData: StockReceiveFormData;
   setFormData: Dispatch<SetStateAction<StockReceiveFormData>>;
@@ -24,6 +30,9 @@ type Props = {
   onOpenWarehouseModal: () => void;
   onCancel: () => void;
   onNext: () => void;
+  errors: ReceiveFormErrors;
+  onOpenCreditorModal: () => void;
+  onClearError: (field: keyof ReceiveFormErrors) => void;
 };
 
 const ReceiveTabContent = ({
@@ -37,6 +46,9 @@ const ReceiveTabContent = ({
   onOpenWarehouseModal,
   onCancel,
   onNext,
+  errors,
+  onOpenCreditorModal,
+  onClearError,
 }: Props) => {
   return (
     <div className="p-8">
@@ -47,36 +59,57 @@ const ReceiveTabContent = ({
             required
             value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''}
             placeholder="คลิกเพื่อเลือกสาขา..."
-            onClick={onOpenBranchModal}
+            onClick={() => {
+              onOpenBranchModal();
+              onClearError('branch_id');
+            }}
           />
+          {errors.branch_id && <p className="-mt-4 text-xs text-red-500">{errors.branch_id}</p>}
           <div className="space-y-2">
             <label className={labelClass}>วันรับ <span className="text-red-500">*</span></label>
             <input
               type="date"
               value={formData.receive_date}
-              onChange={(e) => setFormData((p) => ({ ...p, receive_date: e.target.value }))}
+              onChange={(e) => {
+                setFormData((p) => ({ ...p, receive_date: e.target.value }));
+                onClearError('receive_date');
+              }}
               className={inputClass}
             />
+            {errors.receive_date && <p className="text-xs text-red-500">{errors.receive_date}</p>}
           </div>
           <div className="space-y-2">
             <label className={labelClass}>เลขรับ <span className="text-red-500">*</span></label>
             <input
               type="text"
               value={formData.receive_code}
-              onChange={(e) => setFormData((p) => ({ ...p, receive_code: e.target.value }))}
+              onChange={(e) => {
+                setFormData((p) => ({ ...p, receive_code: e.target.value }));
+                onClearError('receive_code');
+              }}
               className={inputClass}
               placeholder="เช่น DIRC-260400001"
             />
+            {errors.receive_code && <p className="text-xs text-red-500">{errors.receive_code}</p>}
           </div>
           <div className="space-y-2">
             <label className={labelClass}>รหัสเจ้าหนี้</label>
-            <input
-              type="text"
-              value={formData.creditor_code}
-              onChange={(e) => setFormData((p) => ({ ...p, creditor_code: e.target.value }))}
-              className={inputClass}
-              placeholder="เช่น HONDA"
-            />
+            <div className="flex">
+              <input
+                type="text"
+                value={formData.creditor_code}
+                onChange={(e) => setFormData((p) => ({ ...p, creditor_code: e.target.value }))}
+                className={`${inputClass} rounded-r-none border-r-0`}
+                placeholder="เช่น HONDA"
+              />
+              <button
+                type="button"
+                onClick={onOpenCreditorModal}
+                className="px-3 py-2.5 rounded-r-xl border border-gray-200 bg-accent-500 text-white hover:bg-accent-600 transition-all flex items-center justify-center"
+              >
+                <FaMagnifyingGlass className="w-3 h-3" />
+              </button>
+            </div>
           </div>
           <div className="space-y-2">
             <label className={labelClass}>ชื่อบริษัทเจ้าหนี้</label>
@@ -122,9 +155,11 @@ const ReceiveTabContent = ({
           <LookupField
             label="คลังกลางที่เก็บรถ"
             value={activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name ?? ''}
-            placeholder="คลิกเพื่อเลือกคลัง..."
+            placeholder={formData.branch_id === 0 ? 'เลือกสาขาก่อนเลือกคลัง...' : 'คลิกเพื่อเลือกคลัง...'}
+            disabled={formData.branch_id === 0}
             onClick={onOpenWarehouseModal}
           />
+          {formData.branch_id === 0 && <p className="-mt-4 text-xs text-amber-600">กรุณาเลือกสาขาที่รับสินค้าก่อน แล้วจึงเลือกคลังเก็บรถ</p>}
           <div className="space-y-2 lg:col-span-3">
             <label className={labelClass}>หมายเหตุ</label>
             <textarea
