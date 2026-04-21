@@ -8,7 +8,22 @@ import { MotorcycleList } from './features/motorcycles';
 import { ProductsBasicInfoMockupPage, SalesBasicInfoMockupPage } from './features/mockups';
 import { GiftPartsStockPage } from './features/premiums';
 import { PermissionManagement } from './features/permissions';
-import { ParametersPage } from './features/setup-product';
+import ParametersPage from './features/parameters/pages/ParametersPage';
+import ProductSetup from './features/parameters/setup-product/product-type/pages/ProductSetup';
+import BrandSetup from './features/parameters/setup-product/product-brand/pages/BrandSetup';
+import ModelSetup from './features/parameters/setup-product/product-model/pages/ModelSetup';
+import StyleSetup from './features/parameters/setup-product/product-style/pages/StyleSetup';
+import ColorSetup from './features/parameters/setup-product/product-color/pages/ColorSetup';
+import SizeSetup from './features/parameters/setup-product/product-size/pages/SizeSetup';
+import PriceSetup from './features/parameters/setup-product/product-price/pages/PriceSetup';
+import InsuranceSetup from './features/parameters/setup-company/insurance-companies/pages/InsuranceSetup';
+import FinanceSetup from './features/parameters/setup-company/finance-companies/pages/FinanceSetup';
+import CreditorProfileSetup from './features/parameters/setup-company/creditor-profiles/pages/CreditorProfileSetup';
+import NamePrefixSetup from './features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
+import CustomerGroupSetup from './features/parameters/setup-company/customer-groups/pages/CustomerGroupSetup';
+import CustomerGradeSetup from './features/parameters/setup-company/customer-grades/pages/CustomerGradeSetup';
+import BranchSetup from './features/parameters/setup-branch/pages/BranchSetup';
+import WarehouseSetup from './features/parameters/setup-warehouse/pages/WarehouseSetup';
 import { MenuManagement } from './features/menu';
 import { Administration } from './features/administration';
 import { AccountManagement } from './features/accounts';
@@ -26,11 +41,9 @@ import {
   TransferReportCheckPage,
   TransferReportAccountPage,
   StockInquiryPage,
-  StockBranchPage,
-  StockWarehousePage,
-  ReportReceiveTransferPage, ReportTransferByChassisPage,
-  ReportTransferWarehousePage, ReportInTransitPage,
+ 
 } from './features/stock';
+import { ReportInTransitPage, ReportReceiveTransferPage, ReportTransferByChassisPage, ReportTransferWarehousePage } from './features/stock/stock-report';
 
 function App() {
   return (
@@ -52,6 +65,24 @@ function App() {
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="motorcycles" element={<MotorcycleList />} />
+            <Route path="parameters" element={<ParametersPage />}>
+              <Route path="setup-product/product-type" element={<ProductSetup categoryLabel="ประเภทสินค้า" />} />
+              <Route path="setup-product/brand" element={<BrandSetup />} />
+              <Route path="setup-product/model" element={<ModelSetup />} />
+              <Route path="setup-product/style" element={<StyleSetup />} />
+              <Route path="setup-product/color" element={<ColorSetup />} />
+              <Route path="setup-product/size" element={<SizeSetup />} />
+              <Route path="setup-product/price" element={<PriceSetup />} />
+              <Route path="setup-company/insurance-companies" element={<InsuranceSetup />} />
+              <Route path="setup-company/finance-companies" element={<FinanceSetup />} />
+              <Route path="setup-company/creditor-profiles" element={<CreditorProfileSetup />} />
+              <Route path="setup-company/name-prefixes" element={<NamePrefixSetup />} />
+              <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
+              <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
+              <Route path="setup-branch" element={<BranchSetup />} />
+              <Route path="setup-warehouse" element={<WarehouseSetup />} />
+              <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
+            </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
             <Route path="administration" element={<Administration />} />

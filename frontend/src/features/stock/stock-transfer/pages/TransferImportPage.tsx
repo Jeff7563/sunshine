@@ -5,11 +5,11 @@ import {
 import { TbPackageImport, TbFileCheck, TbTruck, TbClockHour4 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, InquiryButton, PageHeader, SearchBar, Pagination } from '../../components';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-warehouse/hooks/useSetupWarehouse';
 import type { TransferVehicleItem } from '../types';
 import { usePagination } from '../../hooks/usePagination';
+import { LookupModal, InquiryButton, PageHeader, SearchBar, Pagination } from '../../components';
 
 interface ImportRecord {
   id: number;
@@ -26,8 +26,8 @@ interface ImportRecord {
 
 const TransferImportPage = () => {
   const { items: transferItems } = useStockTransfer();
-  useStockBranch();
-  useStockWarehouse();
+  useSetupBranch();
+  useSetupWarehouse();
 
   const [importRecords, setImportRecords] = useState<ImportRecord[]>([]);
 
@@ -319,7 +319,7 @@ const TransferImportPage = () => {
         ]}
         data={pendingTransfers.map((t) => ({ ...t, vehicle_count: `${t.vehicles.length} คัน` }))}
         onClose={() => setTransferLookupOpen(false)}
-        onSelect={(row) => { setSelectedTransferId(Number(row.id)); setTransferLookupOpen(false); }}
+        onSelect={(row: { id: number | string }) => { setSelectedTransferId(Number(row.id)); setTransferLookupOpen(false); }}
       />
     </div>
   );

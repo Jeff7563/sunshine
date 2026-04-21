@@ -3,7 +3,7 @@ import { MainLayout } from '../layouts';
 import { AuthProvider, ProtectedMenuRoute } from '../features/auth';
 import Login from '../features/auth/components/Login';
 import { AuthLayout } from '../layouts';
-import { ParametersPage } from '../features/setup-product/product-type';
+import { ParametersPage } from '../features/parameters/setup-product/product-type';
 import { PermissionManagement } from '../features/permissions';
 import { MenuManagement } from '../features/menu';
 import { Administration } from '../features/administration';
