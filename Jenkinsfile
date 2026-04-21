@@ -102,20 +102,30 @@ pipeline {
         stage('Deploy') {
             steps {
                 script {
-                    dir('docker') {
+                    echo "🚀 กำลังเตรียมการ Deploy ไปที่ ${DEPLOY_DIR}..."
+                    
+                    // สร้างโฟลเดอร์ปลายทางถ้ายังไม่มี
+                    sh "mkdir -p ${DEPLOY_DIR}"
+                    
+                    // Sync โค้ดจาก Workspace ไปยัง Deployment Directory (ไม่เอา .git)
+                    echo "📦 กำลัง Sync โค้ดไปที่ ${DEPLOY_DIR}..."
+                    sh "rsync -avz --delete --exclude='.git' . ${DEPLOY_DIR}/"
+                    
+                    // เปลี่ยนไปรันงานในโฟลเดอร์เป้าหมาย
+                    dir("${DEPLOY_DIR}/docker") {
                         // สร้าง Docker network
-                        echo "สร้าง Docker network: sunshine"
+                        echo "🌐 สร้าง Docker network: sunshine"
                         sh "docker network create sunshine 2>/dev/null || true"
                         
                         echo "เริ่ม deploy branch=${env.BRANCH_NAME} commit=${env.GIT_COMMIT}"
                         
                         // รอฐานข้อมูลพร้อมใช้งาน
-                        echo "รอฐานข้อมูลพร้อมใช้งาน (PostgreSQL, MySQL, Redis)..."
+                        echo "⏳ รอฐานข้อมูลพร้อมใช้งาน (PostgreSQL, MySQL, Redis)..."
                         sh '''
                             for i in {1..30}; do
-                                docker exec sunshine-postgres pg_isready -U sun >/dev/null 2>&1 && \\
-                                docker exec sunshine-mysql mysqladmin ping -h localhost -u sun -psun >/dev/null 2>&1 && \\
-                                docker exec sunshine-redis redis-cli ping >/dev/null 2>&1 && \\
+                                docker exec sunshine-postgres pg_isready -U sun >/dev/null 2>&1 && \
+                                docker exec sunshine-mysql mysqladmin ping -h localhost -u sun -psun >/dev/null 2>&1 && \
+                                docker exec sunshine-redis redis-cli ping >/dev/null 2>&1 && \
                                 echo "✅ ฐานข้อมูลพร้อมแล้ว" && break
                                 echo "⏳ รอฐานข้อมูล... ($i/30)"
                                 sleep 2
@@ -123,18 +133,15 @@ pipeline {
                         '''
                         
                         // เชื่อมต่อ containers เข้ากับ network sunshine
-                        echo "เชื่อมต่อ containers เข้ากับเครือข่าย sunshine"
+                        echo "🔗 เชื่อมต่อ containers เข้ากับเครือข่าย sunshine"
                         sh "docker network connect sunshine sunshine-postgres 2>/dev/null || true"
                         sh "docker network connect sunshine sunshine-mysql 2>/dev/null || true"
                         sh "docker network connect sunshine sunshine-redis 2>/dev/null || true"
                         
                         // ลบ containers เก่า (backend + frontend)
-                        echo "ลบ containers เก่า (backend + frontend)"
+                        echo "🧹 ลบ containers เก่า (backend + frontend)"
                         sh "docker compose -f docker-compose.backend.yml down 2>/dev/null || true"
                         sh "docker compose -f docker-compose.frontend.yml down 2>/dev/null || true"
-                        
-                        // ใช้ environment variables จาก docker-compose
-                        echo "ใช้ environment variables จาก docker-compose.backend.yml"
                         
                         // สร้าง network อีกครั้ง (เผื่อถูกลบจาก down)
                         sh "docker network create sunshine 2>/dev/null || true"
@@ -157,7 +164,7 @@ pipeline {
                         
                         // แสดงรายการ containers ที่กำลังทำงาน
                         echo "📋 พอร์ตที่เปิดใช้งาน"
-                        sh "docker ps --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}' | grep sunshine || true"
+                        sh "docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}' | grep sunshine || true"
                     }
                 }
             }
