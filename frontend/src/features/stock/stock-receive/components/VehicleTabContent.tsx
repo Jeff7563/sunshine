@@ -11,7 +11,6 @@ type Props = {
   editingVehicleId: number | null;
   editingId: number | null;
   inputClass: string;
-  yearOptions: number[];
   productTypes: string[];
   onOpenBrandModal: () => void;
   onOpenModelModal: () => void;
@@ -34,7 +33,6 @@ const VehicleTabContent = ({
   editingVehicleId,
   editingId,
   inputClass,
-  yearOptions,
   productTypes,
   onOpenBrandModal,
   onOpenModelModal,
@@ -56,7 +54,6 @@ const VehicleTabContent = ({
         setVehicleForm={setVehicleForm}
         editingVehicleId={editingVehicleId}
         inputClass={inputClass}
-        yearOptions={yearOptions}
         productTypes={productTypes}
         onOpenBrandModal={onOpenBrandModal}
         onOpenModelModal={onOpenModelModal}

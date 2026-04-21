@@ -14,12 +14,12 @@ import { LookupModal, InquiryButton, PageHeader, SearchBar, Pagination } from '.
 import { formatDate } from '../../utils/formatDate';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 import { usePagination } from '../../hooks/usePagination';
+import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
 
 // ========== Constants ==========
 const currentYear = new Date().getFullYear();
-const yearOptions = Array.from({ length: 5 }, (_, i) => currentYear - i);
 const productTypes = ['รถใหม่', 'รถเก่า', 'รถมือสอง'];
 
 const emptyReceiveForm: StockReceiveFormData = {
@@ -49,6 +49,7 @@ const StockReceivePage = () => {
   const { items, addItem, updateItem, deleteItem } = useStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
+  const { brands, models, colors } = useMotorcycleCategories();
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -86,6 +87,12 @@ const StockReceivePage = () => {
 
   const activeBranches = branches.filter((b) => b.is_active);
   const activeWarehouses = warehouses.filter((w) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
+  const modelLookupData = models.map((m: any) => ({
+    model_id: m.model_id,
+    model_code: `M-${m.model_id}`,
+    model_name: m.model_name,
+    brand_name: brands.find((b: any) => b.brand_id === m.brand_id)?.brand_name ?? '',
+  }));
   const creditorOptions = Array.from(
     new Map(
       items
@@ -338,7 +345,6 @@ const StockReceivePage = () => {
               editingVehicleId={editingVehicleId}
               editingId={editingId}
               inputClass={inputClass}
-              yearOptions={yearOptions}
               productTypes={productTypes}
               onOpenBrandModal={() => setBrandModalOpen(true)}
               onOpenModelModal={() => setModelModalOpen(true)}
@@ -475,7 +481,11 @@ const StockReceivePage = () => {
           { key: 'brand_code', label: 'รหัสยี่ห้อ', width: '120px' },
           { key: 'brand_name', label: 'ชื่อยี่ห้อ' },
         ]}
-        data={[]}
+        data={brands.map((b: any) => ({
+          brand_id: b.brand_id,
+          brand_code: `B-${b.brand_id}`,
+          brand_name: b.brand_name,
+        }))}
         onSelect={(row) => { setVehicleForm((p) => ({ ...p, brand: String(row.brand_name ?? row.brand_code ?? '') })); setBrandModalOpen(false); }}
         onClose={() => setBrandModalOpen(false)}
       />
@@ -487,7 +497,7 @@ const StockReceivePage = () => {
           { key: 'model_name', label: 'ชื่อรุ่น' },
           { key: 'brand_name', label: 'ยี่ห้อ' },
         ]}
-        data={[]}
+        data={vehicleForm.brand ? modelLookupData.filter((m) => m.brand_name === vehicleForm.brand) : modelLookupData}
         onSelect={(row) => { setVehicleForm((p) => ({ ...p, model: String(row.model_name ?? row.model_code ?? '') })); setModelModalOpen(false); }}
         onClose={() => setModelModalOpen(false)}
       />
@@ -498,7 +508,11 @@ const StockReceivePage = () => {
           { key: 'color_code', label: 'รหัสสี', width: '120px' },
           { key: 'color_name', label: 'ชื่อสี' },
         ]}
-        data={[]}
+        data={colors.map((c: any) => ({
+          color_id: c.coler_id,
+          color_code: `C-${c.coler_id}`,
+          color_name: c.coler_name,
+        }))}
         onSelect={(row) => { setVehicleForm((p) => ({ ...p, color: String(row.color_name ?? row.color_code ?? '') })); setColorModalOpen(false); }}
         onClose={() => setColorModalOpen(false)}
       />
@@ -520,8 +534,8 @@ const StockReceivePage = () => {
           { key: 'warehouse_code', label: 'รหัสคลัง', width: '120px' },
           { key: 'warehouse_name', label: 'ชื่อคลัง' },
         ]}
-        data={[]}
-        onSelect={(row) => { setVehicleForm((p) => ({ ...p, storage_location: String(row.location_code ?? '') })); setStorageModalOpen(false); }}
+        data={activeWarehouses.map((w) => ({ ...w, id: w.id }))}
+        onSelect={(row) => { setVehicleForm((p) => ({ ...p, storage_location: String(row.warehouse_code ?? row.warehouse_name ?? '') })); setStorageModalOpen(false); }}
         onClose={() => setStorageModalOpen(false)}
       />
     </div>

@@ -7,7 +7,6 @@ type Props = {
   setVehicleForm: Dispatch<SetStateAction<ReceiveVehicleFormData>>;
   editingVehicleId: number | null;
   inputClass: string;
-  yearOptions: number[];
   productTypes: string[];
   onOpenBrandModal: () => void;
   onOpenModelModal: () => void;
@@ -23,7 +22,6 @@ const VehicleFormSections = ({
   setVehicleForm,
   editingVehicleId,
   inputClass,
-  yearOptions,
   productTypes,
   onOpenBrandModal,
   onOpenModelModal,
@@ -118,10 +116,17 @@ const VehicleFormSections = ({
           </div>
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-500">ปีที่ผลิต</label>
-            <select value={vehicleForm.year} onChange={(e) => setVehicleForm((p) => ({ ...p, year: Number(e.target.value) }))}
-              className={`${inputClass} bg-white cursor-pointer`}>
-              {yearOptions.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
+            <input
+              type="date"
+              value={`${vehicleForm.year}-01-01`}
+              onChange={(e) => {
+                const selectedYear = Number((e.target.value || '').split('-')[0]);
+                if (!Number.isNaN(selectedYear)) {
+                  setVehicleForm((p) => ({ ...p, year: selectedYear }));
+                }
+              }}
+              className={inputClass}
+            />
           </div>
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-500">ประเภทสินค้า</label>
