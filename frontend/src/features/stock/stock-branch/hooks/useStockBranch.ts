@@ -2,8 +2,35 @@ import { useState, useCallback, useEffect } from 'react';
 import type { BranchItem, BranchFormData } from '../types';
 import { branchApi } from '../services/branchApi';
 
+const MOCK_BRANCHES: BranchItem[] = [
+  {
+    id: 1,
+    branch_id: 1,
+    branch_code: 'BR-001',
+    branch_name: 'สาขาเมืองเชียงใหม่',
+    address: '123 ถนนเชียงใหม่ เมืองเชียงใหม่',
+    is_active: true,
+  },
+  {
+    id: 2,
+    branch_id: 2,
+    branch_code: 'BR-002',
+    branch_name: 'สาขาเมืองกรุงเทพฯ',
+    address: '456 ถนนพระราม 4 เขตปทุมวัน',
+    is_active: true,
+  },
+  {
+    id: 3,
+    branch_id: 3,
+    branch_code: 'BR-003',
+    branch_name: 'สาขาเมืองขอนแก่น',
+    address: '789 ถนนข้าวสาร เมืองขอนแก่น',
+    is_active: true,
+  },
+];
+
 export const useStockBranch = () => {
-  const [items, setItems] = useState<BranchItem[]>([]);
+  const [items, setItems] = useState<BranchItem[]>(MOCK_BRANCHES);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -56,6 +56,7 @@ const StockReceivePage = () => {
   const [activeTab, setActiveTab] = useState<'receive' | 'vehicles'>('receive');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [branchModalOpen, setBranchModalOpen] = useState(false);
   const [warehouseModalOpen, setWarehouseModalOpen] = useState(false);
   const [creditorModalOpen, setCreditorModalOpen] = useState(false);
@@ -79,6 +80,13 @@ const StockReceivePage = () => {
       item.creditor_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.delivery_no.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const inquiryRows = items.map((item) => ({
+    ...item,
+    transfer_no: item.delivery_no,
+    receive_date_display: formatDate(item.receive_date),
+    chassis_no: item.vehicles.map((v) => v.chassis_no).filter(Boolean).join(', '),
+  }));
 
   const {
     currentPage, pageSize, paginatedItems, totalItems,
@@ -277,15 +285,19 @@ const StockReceivePage = () => {
           <InquiryButton
             title="สอบถามใบรับรถเข้าสต็อก"
             columns={[
-              { key: 'receive_code', label: 'เลขที่แจ้งย้าย' },
-              { key: 'receipt_number', label: 'เลขที่ใบรับ' },
+              { key: 'receive_code', label: 'เลขที่ใบรับ' },
+              { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
+              { key: 'receive_date_display', label: 'วันที่รับ' },
               { key: 'creditor_code', label: 'รหัสเจ้าหนี้' },
-              { key: 'delivery_note', label: 'ใบส่งสินค้า' },
-              { key: 'tax_invoice_no', label: 'ใบกำกับภาษี' },
+              { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
+              { key: 'delivery_no', label: 'เลขที่ใบส่งสินค้า' },
               { key: 'chassis_no', label: 'เลขตัวถัง' },
             ]}
-            data={items}
-            onSelect={(row) => handleEdit(row)}
+            data={inquiryRows}
+            onSelect={(row) => {
+              setSelectedReceiveId(row.id);
+              handleEdit(row);
+            }}
           />
           <button onClick={handleNewReceive}
             className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
@@ -393,7 +405,9 @@ const StockReceivePage = () => {
                 <tr><td colSpan={9} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 paginatedItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
+                  <tr key={item.id} className={`${
+                    selectedReceiveId === item.id ? 'bg-yellow-100 border-l-4 border-yellow-500' : 'hover:bg-accent-50/30'
+                  } transition-all group`}>
                     <td className="px-6 py-4 font-medium text-gray-900">{item.receive_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
                     <td className="px-6 py-4 text-gray-600">{item.branch_name}</td>
