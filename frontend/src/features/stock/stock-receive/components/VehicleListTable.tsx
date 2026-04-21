@@ -45,8 +45,8 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                 <td className="px-3 py-3 text-center text-gray-600">{v.cc}</td>
                 <td className="px-3 py-3 text-center text-gray-600">{v.year}</td>
                 <td className="px-3 py-3 text-gray-600">{v.vehicle_condition === 'new' ? 'ใหม่' : 'เก่า'}</td>
-                <td className="px-3 py-3 text-right text-gray-600">{v.mileage > 0 ? v.mileage.toLocaleString() : '-'}</td>
-                <td className="px-3 py-3 text-right text-gray-600">{v.sell_price_vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                <td className="px-3 py-3 text-right text-gray-600">{(v.mileage ?? 0) > 0 ? (v.mileage ?? 0).toLocaleString() : '-'}</td>
+                <td className="px-3 py-3 text-right text-gray-600">{((v.sell_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all">
                     <button onClick={() => onEditVehicle(v)} className="w-7 h-7 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-100"><FaPencil className="w-2.5 h-2.5" /></button>
