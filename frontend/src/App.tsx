@@ -44,7 +44,8 @@ import {
  
 } from './features/stock';
 import { ReportInTransitPage, ReportReceiveTransferPage, ReportTransferByChassisPage, ReportTransferWarehousePage } from './features/stock/stock-report';
-import { InquiryPage } from './features/inquiry';
+import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from './features/inquiry';
+import TabNavigation from './features/inquiry/layout/TabNavigation';
 
 function App() {
   return (
@@ -154,7 +155,14 @@ function App() {
             </Route>
 
             {/* Inquiry */}
-            <Route path="inquiry" element={<InquiryPage />} />
+            <Route path="inquiry" element={<TabNavigation />}>
+              <Route index element={<InquiryByConditionsPage />} />
+              <Route path="by-receiving-date" element={<InquiryByReceivingDatePage />} />
+              <Route path="stock-on-date" element={<StockOnDatePage />} />
+              <Route path="vehicle-stock" element={<VehicleStockQueryPage />} />
+              <Route path="sellable-stock" element={<InquirySellableStockPage />} />
+              <Route path="in-transit" element={<InquiryInTransitPage />} />
+            </Route>
 
             {/* Mockup routes */}
             <Route path="sales" element={<SalesBasicInfoMockupPage />} />

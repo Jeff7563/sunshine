@@ -15,16 +15,6 @@ export interface MotorcycleModel {
   note?: string;
 }
 
-export interface MotorcycleStyle {
-  id: number;
-  brand: string;
-  model: string;
-  styleName: string;
-  details: string;
-  note?: string;
-  limit?: number;
-}
-
 export interface MotorcycleColor {
   coler_id?: number;
   id?: number;
@@ -91,14 +81,3 @@ export interface InquiryResultItem {
   isTransferring?: boolean;
 }
 
-export interface StyleItem {
-  id: number;
-  brand: string;
-  model: string;
-  styleName: string;
-  details: string;
-  note?: string;
-  limit?: number;
-  logoImage?: File;
-  logoPreviewUrl?: string;
-}

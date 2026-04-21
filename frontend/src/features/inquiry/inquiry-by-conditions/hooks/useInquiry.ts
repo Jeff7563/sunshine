@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import type { InquirySearchParams, InquiryResultItem } from '../types';
+import { useState } from 'react';
+import type { InquirySearchParams, InquiryResultItem } from '../../types';
 import { inquiryApi } from '../services/inquiryApi';
 
 export const useInquiry = () => {
@@ -7,11 +7,13 @@ export const useInquiry = () => {
   const [results, setResults] = useState<InquiryResultItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hasSearched, setHasSearched] = useState(false);
 
   const handleSearch = async (params?: InquirySearchParams) => {
     const finalParams = { ...searchParams, ...params };
     setLoading(true);
     setError(null);
+    setHasSearched(true);
 
     try {
       const data = await inquiryApi.search(finalParams);
@@ -29,6 +31,7 @@ export const useInquiry = () => {
     setSearchParams({});
     setResults([]);
     setError(null);
+    setHasSearched(false);
   };
 
   return {
@@ -38,7 +41,6 @@ export const useInquiry = () => {
     error,
     handleSearch,
     resetForm,
+    hasSearched,
   };
 };
-
-export default useInquiry;

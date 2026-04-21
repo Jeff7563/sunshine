@@ -1,13 +1,85 @@
 import type {
-  InquirySearchParams,
-  InquiryResultItem,
+  StockOnDateSearchParams,
+  StockOnDateResultItem,
 } from '../types';
 
-export const inquiryApi = {
-  search: async (_params: InquirySearchParams): Promise<InquiryResultItem[]> => {
+export const stockOnDateApi = {
+  search: async (params: StockOnDateSearchParams): Promise<StockOnDateResultItem[]> => {
     await new Promise(resolve => setTimeout(resolve, 500));
 
-    return mockSearchResults;
+    let filtered = [...mockSearchResults];
+
+    if (params.asOfDate) {
+      // Filter by as of date - show vehicles that were in stock on or before this date
+      filtered = filtered.filter(item => {
+        if (!item.receivingDate) return false;
+        return item.receivingDate <= params.asOfDate!;
+      });
+    }
+
+    if (params.brandId) {
+      const brand = mockBrands.find(b => b.id === params.brandId || b.brand_id === params.brandId);
+      if (brand) {
+        filtered = filtered.filter(item => item.brand === brand.brand_name);
+      }
+    }
+
+    if (params.modelId) {
+      const model = mockModels.find(m => m.id === params.modelId || m.model_id === params.modelId);
+      if (model) {
+        filtered = filtered.filter(item => item.model === model.model_name);
+      }
+    }
+
+    if (params.styleId) {
+      const style = mockStyles.find(s => s.id === params.styleId);
+      if (style) {
+        filtered = filtered.filter(item => item.style === style.styleName);
+      }
+    }
+
+    if (params.colorId) {
+      const color = mockColors.find(c => c.id === params.colorId || c.coler_id === params.colorId);
+      if (color) {
+        filtered = filtered.filter(item => item.color === color.coler_name);
+      }
+    }
+
+    if (params.branchId) {
+      const branch = mockBranches.find(b => b.id === params.branchId);
+      if (branch) {
+        filtered = filtered.filter(item => item.countLocation === branch.branch_name);
+      }
+    }
+
+    if (params.warehouseId) {
+      const warehouse = mockWarehouses.find(w => w.id === params.warehouseId);
+      if (warehouse) {
+        filtered = filtered.filter(item => item.warehouse === warehouse.warehouse_name);
+      }
+    }
+
+    if (params.status) {
+      filtered = filtered.filter(item => item.status === params.status);
+    }
+
+    if (params.includeTransferring) {
+      filtered = filtered.filter(item => item.isTransferring === true);
+    }
+
+    if (params.includeReserved) {
+      filtered = filtered.filter(item => item.reservationNo && item.reservationNo !== '');
+    }
+
+    if (params.remainingStockTotal !== undefined) {
+      filtered = filtered.slice(0, params.remainingStockTotal);
+    }
+
+    if (params.preOrderStockTotal !== undefined) {
+      filtered = filtered.slice(0, params.preOrderStockTotal);
+    }
+
+    return filtered;
   },
 
   getBrands: async () => {
@@ -40,8 +112,6 @@ export const inquiryApi = {
     return mockWarehouses;
   },
 };
-
-export default inquiryApi;
 
 const mockBrands = [
   { id: 1, brand_id: 1, brand_name: 'Honda' },
@@ -87,24 +157,6 @@ const mockStyles = [
     note: 'สินค้าใหม่',
     limit: 8,
   },
-  {
-    id: 4,
-    brand: 'Suzuki',
-    model: 'GSX-R150',
-    styleName: 'Blue Edition',
-    details: 'แบบสปอร์ตสีฟ้า',
-    note: '',
-    limit: 12,
-  },
-  {
-    id: 5,
-    brand: 'Ducati',
-    model: 'Monster',
-    styleName: 'Red Devil',
-    details: 'แบบเน็กเก็ดสีแดง',
-    note: '',
-    limit: 6,
-  },
 ];
 
 const mockColors = [
@@ -113,28 +165,21 @@ const mockColors = [
   { id: 3, coler_id: 3, coler_name: 'แดง' },
   { id: 4, coler_id: 4, coler_name: 'ฟ้า' },
   { id: 5, coler_id: 5, coler_name: 'เขียว' },
-  { id: 6, coler_id: 6, coler_name: 'เหลือง' },
-  { id: 7, coler_id: 7, coler_name: 'เทา' },
-  { id: 8, coler_id: 8, coler_name: 'น้ำตาล' },
-  { id: 9, coler_id: 9, coler_name: 'เงิน' },
-  { id: 10, coler_id: 10, coler_name: 'ทอง' },
 ];
 
 const mockBranches = [
   { id: 1, branch_code: 'B001', branch_name: 'สาขาหลัก', address: '123 ถนนพระราม 5 เขตพระรามใต', is_active: true },
   { id: 2, branch_code: 'B002', branch_name: 'สาขาสยาม', address: '456 ถนนสุขุมวิทยาย แกตแลงแบก แขวงลาดพระเข', is_active: true },
   { id: 3, branch_code: 'B003', branch_name: 'สาขาชลบ', address: '789 ถนนพหมฤดุธีบดี แกตวัดชี แขวงบางละมง', is_active: true },
-  { id: 4, branch_code: 'B004', branch_name: 'สาขาภาคใต', address: '101 ถนนขอนแกนจำนง แขวงปากเกรียว จ.เชียงใหม่', is_active: true },
 ];
 
 const mockWarehouses = [
   { id: 1, warehouse_code: 'WH001', warehouse_name: 'คลังหลัก', branch_id: 1, location: 'ชั้น 1 อาคาร', is_active: true },
   { id: 2, warehouse_code: 'WH002', warehouse_name: 'คลังสำรอง', branch_id: 1, location: 'ชั้น 2 อาคาร', is_active: true },
   { id: 3, warehouse_code: 'WH003', warehouse_name: 'คลังปรับภายน', branch_id: 2, location: 'ชั้น 1 อาคาร', is_active: true },
-  { id: 4, warehouse_code: 'WH004', warehouse_name: 'คลังชลบ', branch_id: 3, location: 'ชั้น 1 อาคาร', is_active: true },
 ];
 
-const mockSearchResults: InquiryResultItem[] = [
+const mockSearchResults: StockOnDateResultItem[] = [
   {
     model: 'CB150R',
     style: 'Sport Black',
@@ -155,9 +200,9 @@ const mockSearchResults: InquiryResultItem[] = [
     saleDate: '2026-04-18',
     saleType: 'เงินสด',
     contractNo: 'CTR-2026-0418-001',
-    stockDays: 15,
     note: 'สภาพดี ลูกค้าชื่นเสริฐ',
     reservationNo: 'RSV-001',
+    reservationDate: '2026-04-10',
     warehouse: 'คลังหลัก',
     isTransferring: false,
   },
@@ -181,9 +226,9 @@ const mockSearchResults: InquiryResultItem[] = [
     saleDate: '2026-04-13',
     saleType: 'ผ่อนดอก',
     contractNo: 'CTR-2026-0413-002',
-    stockDays: 20,
     note: '',
     reservationNo: '',
+    reservationDate: '',
     warehouse: 'คลังสำรอง',
     isTransferring: false,
   },
@@ -207,9 +252,9 @@ const mockSearchResults: InquiryResultItem[] = [
     saleDate: '',
     saleType: '',
     contractNo: '',
-    stockDays: 5,
     note: 'สินค้าใหม่',
     reservationNo: '',
+    reservationDate: '',
     warehouse: 'คลังหลัก',
     isTransferring: true,
   },
@@ -233,9 +278,9 @@ const mockSearchResults: InquiryResultItem[] = [
     saleDate: '2026-04-19',
     saleType: 'เงินสด',
     contractNo: 'CTR-2026-0419-003',
-    stockDays: 10,
     note: '',
     reservationNo: 'RSV-004',
+    reservationDate: '2026-04-15',
     warehouse: 'คลังสำรอง',
     isTransferring: false,
   },
