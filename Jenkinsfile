@@ -96,34 +96,25 @@ pipeline {
         }
 
         // ======================================
-        // Stage 3: Deploy
-        // ติดตั้งและเริ่มทำงาน containers
+        // Stage 3: Deploy Infrastructure
+        // เตรียมเครื่องและเริ่มทำงานฐานข้อมูล
         // ======================================
-        stage('Deploy') {
+        stage('Deploy Infrastructure') {
             steps {
                 script {
-                    echo "🚀 กำลังเตรียมการ Deploy ไปที่ ${DEPLOY_DIR}..."
-                    
-                    // สร้างโฟลเดอร์ปลายทางถ้ายังไม่มี
+                    echo "🚀 กำลังเตรียมการ Deploy Infra ไปที่ ${DEPLOY_DIR}..."
                     sh "mkdir -p ${DEPLOY_DIR}"
                     
-                    // Sync โค้ดจาก Workspace ไปยัง Deployment Directory (ไม่เอา .git และ .env)
                     echo "📦 กำลัง Sync โค้ดไปที่ ${DEPLOY_DIR}..."
                     sh "rsync -avz --exclude='.git' --exclude='.env' --exclude='*@tmp' . ${DEPLOY_DIR}/"
                     
-                    // เปลี่ยนไปรันงานในโฟลเดอร์เป้าหมาย
                     dir("${DEPLOY_DIR}/docker") {
-                        // สร้าง Docker network
                         echo "🌐 สร้าง Docker network: sunshine"
                         sh "docker network create sunshine 2>/dev/null || true"
                         
-                        echo "เริ่ม deploy branch=${env.BRANCH_NAME} commit=${env.GIT_COMMIT}"
-                        
-                        // เริ่มทำงาน Infrastructure (DBs, Redis)
                         echo "🏗️ เริ่มทำงาน Infrastructure (PostgreSQL, MySQL, Redis)..."
                         sh "docker compose -f docker-compose.infra.yml up -d"
                         
-                        // รอฐานข้อมูลพร้อมใช้งาน
                         echo "⏳ รอฐานข้อมูลพร้อมใช้งาน..."
                         sh '''
                             for i in {1..30}; do
@@ -136,39 +127,32 @@ pipeline {
                             done
                         '''
                         
-                        // เชื่อมต่อ containers เข้ากับ network sunshine
                         echo "🔗 เชื่อมต่อ containers เข้ากับเครือข่าย sunshine"
                         sh "docker network connect sunshine sunshine-postgres 2>/dev/null || true"
                         sh "docker network connect sunshine sunshine-mysql 2>/dev/null || true"
                         sh "docker network connect sunshine sunshine-redis 2>/dev/null || true"
-                        
-                        // ลบ containers เก่า (backend + frontend)
-                        echo "🧹 ลบ containers เก่า (backend + frontend)"
+                    }
+                }
+            }
+        }
+
+        // ======================================
+        // Stage 4: Deploy Application
+        // เริ่มทำงาน Backend และ Frontend
+        // ======================================
+        stage('Deploy Application') {
+            steps {
+                script {
+                    dir("${DEPLOY_DIR}/docker") {
+                        echo "🧹 ลบ app containers เก่า"
                         sh "docker compose -f docker-compose.backend.yml down 2>/dev/null || true"
                         sh "docker compose -f docker-compose.frontend.yml down 2>/dev/null || true"
                         
-                        // สร้าง network อีกครั้ง (เผื่อถูกลบจาก down)
-                        sh "docker network create sunshine 2>/dev/null || true"
-                        
-                        // เริ่มทำงาน Backend container
                         echo "🚀 เริ่มทำงาน Backend container"
                         sh "docker compose -f docker-compose.backend.yml up -d --force-recreate"
                         
-                        // เริ่มทำงาน Frontend container
                         echo "🚀 เริ่มทำงาน Frontend container"
                         sh "docker compose -f docker-compose.frontend.yml up -d --force-recreate frontend"
-                        
-                        // แสดงข้อมูล Backend
-                        echo "📊 สรุปข้อมูล Backend"
-                        sh "docker exec sunshine-backend /bin/sh -c 'echo PORT=\$(printenv PORT)' || echo 'ไม่สามารถอ่าน PORT ได้'"
-                        
-                        // แสดงข้อมูล Frontend
-                        echo "📊 สรุปข้อมูล Frontend"
-                        sh "docker exec sunshine-frontend /bin/sh -c 'printenv VITE_BACKEND_URL || true' | sed 's/^/VITE_BACKEND_URL=/' || true"
-                        
-                        // แสดงรายการ containers ที่กำลังทำงาน
-                        echo "📋 พอร์ตที่เปิดใช้งาน"
-                        sh "docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}' | grep sunshine || true"
                     }
                 }
             }
