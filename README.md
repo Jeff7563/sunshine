@@ -6,7 +6,7 @@
 
 ระบบจัดการมอเตอร์ไซค์ แยกเป็น backend API, frontend web app, และ infrastructure สำหรับ database, monitoring, session store, และ event streaming
 
-> **📢 Version 2.0**: Menu system refactored to 100% database-driven architecture. See [CHANGELOG.md](CHANGELOG.md) for migration guide.
+> ** Version 2.0**: Menu system refactored to 100% database-driven architecture. See [CHANGELOG.md](CHANGELOG.md) for migration guide.
 
 ## Stack
 
@@ -74,26 +74,26 @@ mn_menus (
 
 ```text
 sunshine/
-├── backend/         # Go API
-├── frontend/        # React + Vite app
-│   └── src/
-│       ├── features/
-│       │   ├── auth/           # Authentication
-│       │   ├── menu/           # Menu Management
-│       │   ├── permissions/    # User Permissions
-│       │   ├── parameters/     # Parameters Module (NEW in v2.0)
-│       │   │   ├── setup-company/
-│       │   │   ├── setup-branch/
-│       │   │   ├── setup-warehouse/
-│       │   │   └── setup-product/
-│       │   ├── stock/          # Stock Management
-│       │   ├── motorcycles/    # Motorcycle CRUD
-│       │   └── premiums/       # Premium Management
-│       └── shared/             # Shared components (NEW in v2.0)
-├── docker/          # Compose files and monitoring config
-├── postman/         # Postman collection
-├── CHANGELOG.md     # Version history (NEW)
-└── .gitlab-ci.yml   # Build and deploy pipeline
+ backend/         # Go API
+ frontend/        # React + Vite app
+    src/
+        features/
+           auth/           # Authentication
+           menu/           # Menu Management
+           permissions/    # User Permissions
+           parameters/     # Parameters Module (NEW in v2.0)
+              setup-company/
+              setup-branch/
+              setup-warehouse/
+              setup-product/
+           stock/          # Stock Management
+           motorcycles/    # Motorcycle CRUD
+           premiums/       # Premium Management
+        shared/             # Shared components (NEW in v2.0)
+ docker/          # Compose files and monitoring config
+ postman/         # Postman collection
+ CHANGELOG.md     # Version history (NEW)
+ .gitlab-ci.yml   # Build and deploy pipeline
 ```
 
 ## Main API Endpoints
@@ -313,7 +313,7 @@ backend รวม route ทั้งหมดไว้ที่ [backend/routes/
 
 ### Breaking Changes
 
-⚠️ **Important**: Version 2.0 มีการเปลี่ยนแปลง breaking changes ที่ต้องทำ migration
+ **Important**: Version 2.0 มีการเปลี่ยนแปลง breaking changes ที่ต้องทำ migration
 
 1. **Database Schema Migration**
 ```sql
@@ -343,18 +343,18 @@ UPDATE mn_menus SET show_in_sidebar = true, is_active = true WHERE show_in_sideb
 
 ### What's Removed
 
-- ❌ `EnsurePermissionAdminMenu()` function
-- ❌ GORM AutoMigrate from main.go
-- ❌ Hardcoded menu seed data
+-  `EnsurePermissionAdminMenu()` function
+-  GORM AutoMigrate from main.go
+-  Hardcoded menu seed data
 
 ### What's New
 
-- ✅ 100% database-driven menu system
-- ✅ Menu hierarchy with levels
-- ✅ Sidebar visibility control
-- ✅ Parameters module with company/branch/warehouse setup
-- ✅ Shared components library
-- ✅ Improved Menu Management UI
+-  100% database-driven menu system
+-  Menu hierarchy with levels
+-  Sidebar visibility control
+-  Parameters module with company/branch/warehouse setup
+-  Shared components library
+-  Improved Menu Management UI
 
 For detailed changes, see [CHANGELOG.md](CHANGELOG.md)
 

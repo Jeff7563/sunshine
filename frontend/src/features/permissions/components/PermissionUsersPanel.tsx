@@ -43,7 +43,7 @@ const PermissionUsersPanel = ({
 
       <div className="mb-4 flex items-center justify-between text-sm text-gray-600">
         <span>ทั้งหมด {accounts.length} คน</span>
-        {selectedAccUser && <span className="text-orange-500">● กำลังแก้ไข</span>}
+        {selectedAccUser && <span className="text-orange-500"> กำลังแก้ไข</span>}
       </div>
 
       <div className="max-h-[calc(100vh-400px)] overflow-auto border border-gray-200">

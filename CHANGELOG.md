@@ -15,15 +15,15 @@
 #### Backend Changes
 
 **Removed:**
-- ❌ ลบ GORM `AutoMigrate` ออกจาก `main.go` (-66 lines)
-- ❌ ลบ `EnsurePermissionAdminMenu()` function
-- ❌ ลบ hardcoded menu definitions ทั้งหมดจาก `MenuService`
+-  ลบ GORM `AutoMigrate` ออกจาก `main.go` (-66 lines)
+-  ลบ `EnsurePermissionAdminMenu()` function
+-  ลบ hardcoded menu definitions ทั้งหมดจาก `MenuService`
 
 **Updated:**
-- ✅ `backend/entities/accounts/menu.go`: เพิ่ม menu_level, show_in_sidebar, is_active
-- ✅ `backend/handlers/menu/handler.go`: อัพเดท Response struct ให้รวมฟิลด์ใหม่
-- ✅ `backend/handlers/account/routes.go`: เปลี่ยนจาก "accounts" เป็น "permissions" menu
-- ✅ `backend/services/menu_service.go`: ลบ hardcoded definitions, ดึงข้อมูลจาก database เท่านั้น
+-  `backend/entities/accounts/menu.go`: เพิ่ม menu_level, show_in_sidebar, is_active
+-  `backend/handlers/menu/handler.go`: อัพเดท Response struct ให้รวมฟิลด์ใหม่
+-  `backend/handlers/account/routes.go`: เปลี่ยนจาก "accounts" เป็น "permissions" menu
+-  `backend/services/menu_service.go`: ลบ hardcoded definitions, ดึงข้อมูลจาก database เท่านั้น
 
 **Database Schema:**
 ```sql
@@ -37,58 +37,58 @@ ALTER TABLE mn_menus ADD COLUMN description TEXT;
 #### Frontend Changes
 
 **Menu Management UI:**
-- 🎨 Redesign เป็น Grouped Accordion Layout
-- 🎨 เปลี่ยนสี theme จาก orange-light เป็น gray (bg-gray-50, bg-gray-100, text-gray-700)
-- 🎨 ลบ emojis ออก ใช้ pipe separators (|) แทน
-- 🎨 เปลี่ยน status badges เป็น text: "Active" / "Inactive"
+-  Redesign เป็น Grouped Accordion Layout
+-  เปลี่ยนสี theme จาก orange-light เป็น gray (bg-gray-50, bg-gray-100, text-gray-700)
+-  ลบ emojis ออก ใช้ pipe separators (|) แทน
+-  เปลี่ยน status badges เป็น text: "Active" / "Inactive"
 
 **Menu Filtering:**
-- ✅ `frontend/src/hooks/useMenu.ts`: เพิ่มเงื่อนไข `show_in_sidebar === true`
-- ✅ กรองเมนูตามเงื่อนไข:
+-  `frontend/src/hooks/useMenu.ts`: เพิ่มเงื่อนไข `show_in_sidebar === true`
+-  กรองเมนูตามเงื่อนไข:
   - `permissions.view === true`
   - `menu_level === 1`
   - `is_active === true`
   - `show_in_sidebar === true`
 
 **New Features - Parameters Module:**
-- 📁 เพิ่ม `frontend/src/features/parameters/` structure
-- ✅ Setup Company features:
+-  เพิ่ม `frontend/src/features/parameters/` structure
+-  Setup Company features:
   - Creditor Profiles
   - Customer Grades
   - Customer Groups
   - Finance Companies
   - Insurance Companies
   - Name Prefixes
-- ✅ Setup Branch (ย้ายจาก stock)
-- ✅ Setup Warehouse (ย้ายจาก stock)
-- ✅ Setup Product (ย้ายจาก features root)
+-  Setup Branch (ย้ายจาก stock)
+-  Setup Warehouse (ย้ายจาก stock)
+-  Setup Product (ย้ายจาก features root)
 
 **Stock Module Restructure:**
-- 📁 ย้ายจาก `stock-cost` → `stock/cost`
-- 📁 ย้ายจาก `stock-receive` → `stock/receive`
-- 📁 ย้ายจาก `stock-transfer` → `stock/transfer`
-- 📁 ย้ายจาก `stock-repair` → `stock/repair`
-- 📁 ย้ายจาก `stock-inquiry` → `stock/inquiry`
+-  ย้ายจาก `stock-cost` → `stock/cost`
+-  ย้ายจาก `stock-receive` → `stock/receive`
+-  ย้ายจาก `stock-transfer` → `stock/transfer`
+-  ย้ายจาก `stock-repair` → `stock/repair`
+-  ย้ายจาก `stock-inquiry` → `stock/inquiry`
 
 **Shared Components:**
-- ✅ เพิ่ม `Pagination` component (frontend/src/shared/components/)
-- ✅ เพิ่ม `usePagination` hook (frontend/src/shared/hooks/)
-- ✅ เพิ่ม `SearchFilter` component (parameters/shared/)
+-  เพิ่ม `Pagination` component (frontend/src/shared/components/)
+-  เพิ่ม `usePagination` hook (frontend/src/shared/hooks/)
+-  เพิ่ม `SearchFilter` component (parameters/shared/)
 
-### 📊 Statistics
+###  Statistics
 
 **Backend:**
-- 📝 Modified: 5 files
-- ➖ Removed: ~150 lines (AutoMigrate + hardcoded definitions)
-- ➕ Added: ~50 lines (new fields, logging)
+-  Modified: 5 files
+-  Removed: ~150 lines (AutoMigrate + hardcoded definitions)
+-  Added: ~50 lines (new fields, logging)
 
 **Frontend:**
-- 📝 Modified: 85 files
-- ➕ Added: 4,519 lines
-- ➖ Removed: 402 lines
-- 📁 New folders: parameters/, shared/
+-  Modified: 85 files
+-  Added: 4,519 lines
+-  Removed: 402 lines
+-  New folders: parameters/, shared/
 
-### 🔧 Migration Guide
+###  Migration Guide
 
 #### For Existing Installations
 
@@ -125,7 +125,7 @@ npm run build
 docker-compose up -d --build
 ```
 
-### ⚠️ Breaking Changes
+###  Breaking Changes
 
 1. **Menu System:**
    - ไม่มี hardcoded menu definitions แล้ว
@@ -139,19 +139,19 @@ docker-compose up -d --build
 3. **Routes:**
    - Account permissions routes เปลี่ยนจาก menu code `"accounts"` เป็น `"permissions"`
 
-### 🐛 Bug Fixes
+###  Bug Fixes
 
-- ✅ แก้ไขปัญหา menu ที่มี `show_in_sidebar = false` ยังขึ้น sidebar
-- ✅ แก้ไขปัญหา path = "#" ที่เกิดจาก hardcoded definitions
-- ✅ แก้ไข 403 Forbidden ใน accounts routes
+-  แก้ไขปัญหา menu ที่มี `show_in_sidebar = false` ยังขึ้น sidebar
+-  แก้ไขปัญหา path = "#" ที่เกิดจาก hardcoded definitions
+-  แก้ไข 403 Forbidden ใน accounts routes
 
-### 📝 Notes
+###  Notes
 
 - Branch `main` และ `backend-dev` ถูก sync แล้ว
 - Branch `pompam` ถูก merge เข้า main (รวม parameters features)
 - การเปลี่ยนแปลงนี้เป็น major version (v2.0.0) เนื่องจากมี breaking changes
 
-### 🔗 Related Commits
+###  Related Commits
 
 - `9fdfefd` - fix: update menu filtering logic to include show_in_sidebar condition
 - `e5feb4a` - fix: change account routes to use permissions menu instead of accounts

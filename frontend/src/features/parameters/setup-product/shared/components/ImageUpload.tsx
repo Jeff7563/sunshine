@@ -164,7 +164,7 @@ const ImageUpload = ({
 
       {error && (
         <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
-          <span className="text-red-500">⚠</span>
+          <span className="text-red-500"></span>
           {error}
         </p>
       )}
