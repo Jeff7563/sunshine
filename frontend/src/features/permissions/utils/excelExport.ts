@@ -44,9 +44,9 @@ export const exportPermissionsToExcel = (
           'กลุ่มเมนู': '', // เว้นว่าง (เพราะเป็นเมนูย่อย)
           'รหัสเมนู': menu.code,
           'ชื่อเมนู': menu.name,
-          // แสดง ✓ ถ้ามีสิทธิ์ เว้นว่างถ้าไม่มี
+          // แสดง  ถ้ามีสิทธิ์ เว้นว่างถ้าไม่มี
           ...permissionColumns.reduce((acc, col) => {
-            acc[col.label] = perms[col.key] ? '✓' : '';
+            acc[col.label] = perms[col.key] ? '' : '';
             return acc;
           }, {} as Record<string, string>),
         };

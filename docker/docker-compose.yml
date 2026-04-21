@@ -78,49 +78,21 @@ services:
   redis:
     image: redis:7-alpine
     container_name: sunshine-redis
-    command: ["redis-server", "--appendonly", "yes"]
+    command: 
+      - redis-server
+      - --appendonly yes
+      - --requirepass ${REDIS_PASSWORD:-sunRedis2026!Secure}
+      - --maxmemory 256mb
+      - --maxmemory-policy allkeys-lru
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${REDIS_PASSWORD:-sunRedis2026!Secure}", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
-    networks:
-      - sunshine
-
-  kafka:
-    image: docker.redpanda.com/redpandadata/redpanda:v24.2.10
-    container_name: sunshine-kafka
-    command:
-      - redpanda
-      - start
-      - --overprovisioned
-      - --smp
-      - "1"
-      - --memory
-      - "512M"
-      - --reserve-memory
-      - "0M"
-      - --node-id
-      - "0"
-      - --check=false
-      - --kafka-addr
-      - PLAINTEXT://0.0.0.0:9092,OUTSIDE://0.0.0.0:19092
-      - --advertise-kafka-addr
-      - PLAINTEXT://sunshine-kafka:9092,OUTSIDE://localhost:19092
-    ports:
-      - "19092:19092"
-      - "9644:9644"
-    volumes:
-      - kafka_data:/var/lib/redpanda/data
-    healthcheck:
-      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy: true'"]
-      interval: 15s
-      timeout: 10s
-      retries: 10
     networks:
       - sunshine
 
@@ -133,7 +105,9 @@ services:
     environment:
       DATABASE_URL: postgres://sun:sun@postgres:5432/sunshine?sslmode=disable
       ACCOUNT_DATABASE_URL: sun:sun@tcp(mysql:3306)/intranet
-      JWT_SECRET: your-secret-key-min-32-characters-long!!
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-sunRedis2026!Secure}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-sunRedis2026!Secure}@redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-a/FqXy9o8aepUoLOCxOFS/lXYlWCpvWfieao9lZjDm0=}
       PORT: 3008
     ports:
       - "3008:3008"
@@ -165,47 +139,6 @@ services:
     networks:
       - sunshine
 
-  prometheus:
-    image: prom/prometheus:latest
-    container_name: sunshine-prometheus
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
-      - '--web.console.templates=/usr/share/prometheus/consoles'
-      - '--web.enable-lifecycle'
-    ports:
-      - "9090:9090"
-    volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml
-      - prometheus_data:/prometheus
-    depends_on:
-      - backend
-    restart: unless-stopped
-    networks:
-      - sunshine
-
-  grafana:
-    image: grafana/grafana:latest
-    container_name: sunshine-grafana
-    environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin123
-      - GF_USERS_ALLOW_SIGN_UP=false
-      - GF_SERVER_ROOT_URL=http://localhost:3001
-      - GF_INSTALL_PLUGINS=redis-datasource
-    ports:
-      - "3001:3000"
-    volumes:
-      - ./grafana/provisioning:/etc/grafana/provisioning
-      - grafana_data:/var/lib/grafana
-    depends_on:
-      - prometheus
-    restart: unless-stopped
-    networks:
-      - sunshine
-
 networks:
   sunshine:
     driver: bridge
@@ -215,11 +148,5 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME:-docker}_mysql_data
   postgres_data:
     name: sunshine_postgres_data
-  prometheus_data:
-    name: ${COMPOSE_PROJECT_NAME:-docker}_prometheus_data
-  grafana_data:
-    name: ${COMPOSE_PROJECT_NAME:-docker}_grafana_data
   redis_data:
     name: ${COMPOSE_PROJECT_NAME:-docker}_redis_data
-  kafka_data:
-    name: ${COMPOSE_PROJECT_NAME:-docker}_kafka_data
