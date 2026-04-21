@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"strings"
 	"sunshine/config"
 	"sunshine/database"
 	"sunshine/middleware"
@@ -10,6 +11,20 @@ import (
 
 	"github.com/gin-gonic/gin"
 )
+
+// maskRedisPassword ซ่อน password ใน Redis URL สำหรับ logging
+func maskRedisPassword(url string) string {
+	if strings.Contains(url, "@") {
+		parts := strings.Split(url, "@")
+		if len(parts) == 2 {
+			prefix := strings.Split(parts[0], ":")
+			if len(prefix) >= 3 {
+				return prefix[0] + "://:****@" + parts[1]
+			}
+		}
+	}
+	return url
+}
 
 // ฟังก์ชันหลักของแอปพลิเคชัน - จุดเริ่มต้นของเซิร์ฟเวอร์ backend
 // Port: 3008
@@ -41,10 +56,12 @@ func main() {
 	}
 
 	// ตั้งค่า JWT service สำหรับการจัดการการยืนยันตัวตน session และ token
+	log.Printf("Connecting to Redis at: %s", maskRedisPassword(cfg.RedisURL))
 	jwtService, err := services.NewJWTService(cfg.JWTSecret, cfg.RedisURL)
 	if err != nil {
-		log.Fatalf("Failed to initialize JWT service: %v", err)
+		log.Fatalf("Failed to initialize JWT service (Redis connection failed): %v", err)
 	}
+	log.Println("JWT service initialized with Redis successfully")
 
 	// ตั้งค่า Gin router สำหรับจัดการคำขอ HTTP
 	r := gin.Default()
