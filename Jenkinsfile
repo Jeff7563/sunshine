@@ -15,7 +15,7 @@ pipeline {
         DEPLOY_DIR = "/home/ukhbox/sunshine"
         
         // พอร์ตของ PostgreSQL
-        POSTGRES_HOST_PORT = "55432"
+        POSTGRES_HOST_PORT = "5432"
     }
 
     stages {
@@ -119,8 +119,12 @@ pipeline {
                         
                         echo "เริ่ม deploy branch=${env.BRANCH_NAME} commit=${env.GIT_COMMIT}"
                         
+                        // เริ่มทำงาน Infrastructure (DBs, Redis)
+                        echo "🏗️ เริ่มทำงาน Infrastructure (PostgreSQL, MySQL, Redis)..."
+                        sh "docker compose -f docker-compose.infra.yml up -d"
+                        
                         // รอฐานข้อมูลพร้อมใช้งาน
-                        echo "⏳ รอฐานข้อมูลพร้อมใช้งาน (PostgreSQL, MySQL, Redis)..."
+                        echo "⏳ รอฐานข้อมูลพร้อมใช้งาน..."
                         sh '''
                             for i in {1..30}; do
                                 docker exec sunshine-postgres pg_isready -U sun >/dev/null 2>&1 && \
@@ -183,19 +187,25 @@ pipeline {
                     
                     // ตรวจสอบ Backend health
                     echo "🔍 ตรวจสอบ Backend health endpoint"
-                    sh "curl -sf http://localhost:3008/health && echo '✅ Backend พร้อมใช้งาน' || echo '❌ Backend มีปัญหา'"
+                    def backendStatus = sh(script: "curl -sf http://localhost:3008/health", returnStatus: true)
+                    if (backendStatus == 0) {
+                        echo "✅ Backend พร้อมใช้งาน"
+                    } else {
+                        echo "❌ Backend มีปัญหา! กำลังดึง logs..."
+                        sh "docker logs sunshine-backend --tail=50"
+                        error "Backend verification failed"
+                    }
                     
                     // ตรวจสอบ Frontend
                     echo "🔍 ตรวจสอบ Frontend"
-                    sh "curl -sf http://localhost:3009 -o /dev/null && echo '✅ Frontend พร้อมใช้งาน' || echo '❌ Frontend มีปัญหา'"
-                    
-                    // แสดง logs ล่าสุดของ Backend
-                    echo "📄 Backend logs (20 บรรทัดล่าสุด)"
-                    sh "docker logs sunshine-backend --tail=20"
-                    
-                    // แสดง logs ล่าสุดของ Frontend
-                    echo "📄 Frontend logs (20 บรรทัดล่าสุด)"
-                    sh "docker logs sunshine-frontend --tail=20"
+                    def frontendStatus = sh(script: "curl -sf http://localhost:3009 -o /dev/null", returnStatus: true)
+                    if (frontendStatus == 0) {
+                        echo "✅ Frontend พร้อมใช้งาน"
+                    } else {
+                        echo "❌ Frontend มีปัญหา! กำลังดึง logs..."
+                        sh "docker logs sunshine-frontend --tail=50"
+                        error "Frontend verification failed"
+                    }
                 }
             }
         }
