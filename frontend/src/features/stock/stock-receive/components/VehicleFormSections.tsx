@@ -203,23 +203,25 @@ const VehicleFormSections = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-        <div className="space-y-1 lg:col-span-3">
-          <label className="text-xs font-semibold text-gray-500">หมายเหตุ</label>
-          <input type="text" value={vehicleForm.note} onChange={(e) => setVehicleForm((p) => ({ ...p, note: e.target.value }))}
-            className={inputClass} placeholder="หมายเหตุ" />
-        </div>
-        <div className="flex items-end justify-end gap-2">
-          <button onClick={onAddVehicle}
-            className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:opacity-90 transition-all flex items-center gap-2">
-            <FaPlus className="w-3 h-3" />{editingVehicleId ? 'อัพเดท' : 'เพิ่มรายการ'}
-          </button>
-          {editingVehicleId && (
-            <button onClick={onCancelEditVehicle}
-              className="px-4 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-200 transition-all">
-              ยกเลิกแก้ไข
+      <div className="bg-white rounded-xl p-5 border border-gray-100">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <div className="space-y-1 lg:col-span-3">
+            <label className="text-xs font-semibold text-gray-500">หมายเหตุ</label>
+            <input type="text" value={vehicleForm.note} onChange={(e) => setVehicleForm((p) => ({ ...p, note: e.target.value }))}
+              className={inputClass} placeholder="หมายเหตุ" />
+          </div>
+          <div className="flex items-end justify-end gap-2">
+            <button onClick={onAddVehicle}
+              className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:opacity-90 transition-all flex items-center gap-2">
+              <FaPlus className="w-3 h-3" />{editingVehicleId ? 'อัพเดท' : 'เพิ่มรายการ'}
             </button>
-          )}
+            {editingVehicleId && (
+              <button onClick={onCancelEditVehicle}
+                className="px-4 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-200 transition-all">
+                ยกเลิกแก้ไข
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
