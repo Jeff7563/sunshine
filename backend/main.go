@@ -4,15 +4,7 @@ import (
 	"log"
 	"sunshine/config"
 	"sunshine/database"
-	accountentities "sunshine/entities/accounts"
-	insuranceentities "sunshine/entities/insurance"
-	motorcyclesentities "sunshine/entities/motorcycles"
-	premiumsentities "sunshine/entities/premiums"
-	productentities "sunshine/entities/product"
-	sellentities "sunshine/entities/sell"
-	stockentities "sunshine/entities/stock"
 	"sunshine/middleware"
-	"sunshine/repositories"
 	"sunshine/routes"
 	"sunshine/services"
 	"time"
@@ -33,46 +25,7 @@ func main() {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
 
-	// สร้างตารางบน PostgreSQL ด้วย GORM AutoMigrate
-	if err := database.GetDB().AutoMigrate(
-		// ตารางเมนูและสิทธิ์ (2 ตาราง)
-		&accountentities.Menu{},
-		&accountentities.UserMenu{},
-		// ตารางข้อมูลธุรกิจ
-		&insuranceentities.InsuranceCompanys{},
-		&insuranceentities.InsuranceTypes{},
-		&insuranceentities.Insurances{},
-		&motorcyclesentities.MotorcyclesBrand{},
-		&motorcyclesentities.MotorcyclesColer{},
-		&motorcyclesentities.MotorcyclesModel{},
-		&motorcyclesentities.MotorcyclesTypes{},
-		&motorcyclesentities.MotorcyclesGrade{},
-		&motorcyclesentities.Motorcycles{},
-		&premiumsentities.Premiums{},
-		&productentities.ProductsType{},
-		&sellentities.Sell{},
-	); err != nil {
-		log.Fatalf("Failed to migrate PostgreSQL tables: %v", err)
-	}
-
-	if err := database.GetDB().AutoMigrate(&stockentities.Branch{}); err != nil {
-		log.Fatalf("Failed to migrate stock branches table: %v", err)
-	}
-
-	if err := database.GetDB().AutoMigrate(&stockentities.Warehouse{}); err != nil {
-		log.Fatalf("Failed to migrate stock warehouses table: %v", err)
-	}
-
-	if err := database.GetDB().AutoMigrate(&stockentities.StockItem{}); err != nil {
-		log.Fatalf("Failed to migrate stock items table: %v", err)
-	}
-
-	log.Println("PostgreSQL tables migrated successfully (Menus + Permissions + Business)")
-
-	menuService := services.NewMenuService(repositories.NewMenuRepository())
-	if err := menuService.EnsurePermissionAdminMenu(); err != nil {
-		log.Fatalf("Failed to ensure permissions menu exists: %v", err)
-	}
+	log.Println("Database connected successfully")
 
 	// เชื่อมต่อฐานข้อมูลบัญชีผู้ใช้เพิ่มเติม (MySQL เดิมสำหรับ auth/login)
 	if cfg.AccountDatabaseURL != "" {

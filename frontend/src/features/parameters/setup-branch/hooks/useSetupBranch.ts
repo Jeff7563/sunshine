@@ -2,14 +2,6 @@ import { useState, useCallback, useEffect } from 'react';
 import type { BranchItem, BranchFormData } from '../types';
 import { branchApi } from '../services/branchApi';
 
-interface BranchApiResponse {
-  branch_id: number;
-  branch_code: string;
-  branch_name: string;
-  address: string;
-  is_active: boolean;
-}
-
 export const useSetupBranch = () => {
   const [items, setItems] = useState<BranchItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -20,19 +12,9 @@ export const useSetupBranch = () => {
     setError(null);
     try {
       const data = await branchApi.getAll();
-      const mapped: BranchItem[] = (Array.isArray(data) ? data : []).map(
-        (item: BranchApiResponse) => ({
-          id: item.branch_id,
-          branch_id: item.branch_id,
-          branch_code: item.branch_code ?? '',
-          branch_name: item.branch_name ?? '',
-          address: item.address ?? '',
-          is_active: item.is_active ?? true,
-        })
-      );
-      setItems(mapped);
+      setItems(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลสาขาได้');
+      setError(err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลได้');
     } finally {
       setLoading(false);
     }

@@ -2,19 +2,6 @@ import { useState, useCallback, useEffect } from 'react';
 import type { WarehouseItem, WarehouseFormData } from '../types';
 import { warehouseApi } from '../services/warehouseApi';
 
-interface WarehouseApiResponse {
-  warehouse_id: number;
-  warehouse_code: string;
-  warehouse_name: string;
-  branch_id: number;
-  branch?: {
-    branch_id: number;
-    branch_name: string;
-  };
-  location: string;
-  is_active: boolean;
-}
-
 export const useSetupWarehouse = () => {
   const [items, setItems] = useState<WarehouseItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -25,21 +12,9 @@ export const useSetupWarehouse = () => {
     setError(null);
     try {
       const data = await warehouseApi.getAll();
-      const mapped: WarehouseItem[] = (Array.isArray(data) ? data : []).map(
-        (item: WarehouseApiResponse) => ({
-          id: item.warehouse_id,
-          warehouse_id: item.warehouse_id,
-          warehouse_code: item.warehouse_code ?? '',
-          warehouse_name: item.warehouse_name ?? '',
-          branch_id: item.branch_id,
-          branch_name: item.branch?.branch_name ?? '',
-          location: item.location ?? '',
-          is_active: item.is_active ?? true,
-        })
-      );
-      setItems(mapped);
+      setItems(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลคลังได้');
+      setError(err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลได้');
     } finally {
       setLoading(false);
     }

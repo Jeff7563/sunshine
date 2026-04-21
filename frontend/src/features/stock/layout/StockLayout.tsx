@@ -10,6 +10,7 @@ import {
   TbMapPin,
   TbChevronDown,
   TbPackage,
+  TbReportAnalytics,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
@@ -29,16 +30,16 @@ interface NavMenuItem {
 const stockMenuItems: NavMenuItem[] = [
   {
     id: 'receive',
-    label: 'รับรถเข้า',
+    label: 'รับรถเข้าสต็อก',
     icon: TbTruckDelivery,
     children: [
-      { path: '/stock/receive', label: 'รับรถเข้าสต๊อก' },
+      { path: '/stock/receive', label: 'รับรถเข้าสต็อก' },
       { path: '/stock/receive/history', label: 'ประวัติการรับรถ' },
     ],
   },
   {
     id: 'cost',
-    label: 'ต้นทุนรถ',
+    label: 'บันทึกต้นทุนสินค้ารับ',
     icon: TbCurrencyBaht,
     children: [
       { path: '/stock/cost', label: 'บันทึกต้นทุนสินค้ารับ' },
@@ -47,43 +48,54 @@ const stockMenuItems: NavMenuItem[] = [
   },
   {
     id: 'repair',
-    label: 'ซ่อม / แต่ง',
+    label: 'บันทึกต้นทุนค่าซ่อมรถ',
     icon: TbTools,
     children: [
       { path: '/stock/repair', label: 'บันทึกต้นทุนค่าซ่อมรถ' },
-      { path: '/stock/repair/history', label: 'ประวัติซ่อม/แต่ง' },
+      { path: '/stock/repair/history', label: 'สอบถามรายการซ่อมแต่ละคัน' },
     ],
   },
   {
     id: 'transfer',
-    label: 'โอนย้ายรถ',
+    label: 'การโอนย้ายสต็อก',
     icon: TbArrowsTransferDown,
     children: [
-      { path: '/stock/transfer', label: 'โอนย้ายสต๊อก' },
-      { path: '/stock/transfer/history', label: 'ประวัติโอนย้าย' },
-      { path: '/stock/transfer/import', label: 'รับสินค้าจากโอนย้าย' },
-      { path: '/stock/transfer/report-check', label: 'รายงานโอนย้าย (ตรวจสอบ)' },
-      { path: '/stock/transfer/report-account', label: 'รายงานโอนย้าย (บัญชี)' },
+      { path: '/stock/transfer', label: 'บันทึกโอนย้ายสินค้าระหว่างคลัง' },
+      { path: '/stock/transfer/history', label: 'บันทึกการโอนย้ายรถออกจากสาขา' },
+      { path: '/stock/transfer/import', label: 'บันทึกรับสินค้าจากการโอนย้ายระหว่างสาขา' },
+    ],
+  },
+  {
+    id: 'report',
+    label: 'รายงาน',
+    icon: TbReportAnalytics,
+    children: [
+      { path: '/stock/report/transfer-check', label: 'รายงานการโอนย้ายออกจากสาขา(เพื่อตรวจสอบ)' },
+      { path: '/stock/report/transfer-account', label: 'รายงานการโอนย้ายสินค้าออกจากสาขา(เพื่อบัญชี)' },
+      { path: '/stock/report/receive-transfer', label: 'รายงานการรับสินค้าจากการโอนย้าย' },
+      { path: '/stock/report/transfer-chassis', label: 'รายงานการโอนย้ายตามเลขตัวถัง' },
+      { path: '/stock/report/transfer-warehouse', label: 'รายงานการโอนย้ายระหว่างคลัง' },
+      { path: '/stock/report/in-transit', label: 'รายงานสินค้าระหว่างทาง' },
     ],
   },
   {
     id: 'inquiry',
-    label: 'สอบถามสต๊อก',
+    label: 'สอบถามสต็อก',
     icon: TbSearch,
     path: '/stock/inquiry',
   },
-  {
-    id: 'warehouse',
-    label: 'คลังสินค้า',
-    icon: TbBuildingWarehouse,
-    path: '/stock/warehouse',
-  },
-  {
-    id: 'branch',
-    label: 'สาขา',
-    icon: TbMapPin,
-    path: '/stock/branch',
-  },
+  // {
+  //   id: 'warehouse',
+  //   label: 'คลังสินค้า',
+  //   icon: TbBuildingWarehouse,
+  //   path: '/stock/warehouse',
+  // },
+  // {
+  //   id: 'branch',
+  //   label: 'สาขา',
+  //   icon: TbMapPin,
+  //   path: '/stock/branch',
+  // },
 ];
 
 const StockLayout = () => {
@@ -127,9 +139,9 @@ const StockLayout = () => {
       <nav className="bg-white rounded-2xl shadow-sm border border-gray-100">
         <div className="flex items-center">
           {/* Brand */}
-          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-primary-50 to-primary-50 rounded-l-2xl">
-            <TbPackage className="w-5 h-5 text-primary-500" />
-            <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">จัดการสต๊อก</h3>
+          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-accent-50 to-accent-50 rounded-l-2xl">
+            <TbPackage className="w-5 h-5 text-accent-500" />
+            <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">รับสินค้าเข้าสต็อก</h3>
           </div>
 
           {/* Menu Items */}
@@ -151,15 +163,15 @@ const StockLayout = () => {
                     <div
                       className={`flex items-center gap-1.5 px-3 py-3 cursor-pointer transition-all duration-200 text-sm font-medium whitespace-nowrap group
                         ${active
-                          ? 'text-primary-700'
+                          ? 'text-accent-700'
                           : 'text-gray-500 hover:text-gray-900'
                         }`}
                     >
-                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-accent-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
                       <span>{item.label}</span>
-                      <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-primary-500' : 'text-gray-300'}`} />
+                      <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-accent-500' : 'text-gray-300'}`} />
                       {active && (
-                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-accent-400 rounded-full" />
                       )}
                     </div>
                   ) : (
@@ -167,14 +179,14 @@ const StockLayout = () => {
                       to={item.path!}
                       className={`flex items-center gap-1.5 px-3 py-3 transition-all duration-200 text-sm font-medium whitespace-nowrap group relative
                         ${active
-                          ? 'text-primary-700'
+                          ? 'text-accent-700'
                           : 'text-gray-500 hover:text-gray-900'
                         }`}
                     >
-                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-accent-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
                       <span>{item.label}</span>
                       {active && (
-                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-accent-400 rounded-full" />
                       )}
                     </Link>
                   )}
@@ -201,11 +213,11 @@ const StockLayout = () => {
                                 onClick={() => setHoveredMenu(null)}
                                 className={`flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-150
                                   ${isActive
-                                    ? 'bg-primary-50 text-primary-700 font-semibold'
+                                    ? 'bg-accent-50 text-accent-700 font-semibold'
                                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                                   }`}
                               >
-                                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : 'bg-gray-300'}`} />
+                                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />
                                 {child.label}
                               </Link>
                             );

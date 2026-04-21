@@ -41,7 +41,9 @@ import {
   TransferReportCheckPage,
   TransferReportAccountPage,
   StockInquiryPage,
+ 
 } from './features/stock';
+import { ReportInTransitPage, ReportReceiveTransferPage, ReportTransferByChassisPage, ReportTransferWarehousePage } from './features/stock/stock-report';
 import { InquiryPage } from './features/inquiry';
 
 function App() {
@@ -100,9 +102,38 @@ function App() {
               <Route path="transfer" element={<StockTransferPage />} />
               <Route path="transfer/history" element={<TransferHistoryPage />} />
               <Route path="transfer/import" element={<TransferImportPage />} />
-              <Route path="transfer/report-check" element={<TransferReportCheckPage />} />
-              <Route path="transfer/report-account" element={<TransferReportAccountPage />} />
+              <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
+              <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
+              <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />
+              <Route path="report/transfer-chassis" element={<ReportTransferByChassisPage />} />
+              <Route path="report/transfer-warehouse" element={<ReportTransferWarehousePage />} />
+              <Route path="report/in-transit" element={<ReportInTransitPage />} />
               <Route path="inquiry" element={<StockInquiryPage />} />
+              {/* <Route path="warehouse" element={<StockWarehousePage />} /> */}
+              {/* <Route path="branch" element={<StockBranchPage />} /> */}
+            </Route>
+
+            {/* Stock Management */}
+            <Route path="stock" element={<StockLayout />}>
+              <Route index element={<Navigate to="/stock/receive" replace />} />
+              <Route path="receive" element={<StockReceivePage />} />
+              <Route path="receive/history" element={<ReceiveHistoryPage />} />
+              <Route path="cost" element={<StockCostPage />} />
+              <Route path="cost/summary" element={<CostSummaryPage />} />
+              <Route path="repair" element={<StockRepairPage />} />
+              <Route path="repair/history" element={<RepairHistoryPage />} />
+              <Route path="transfer" element={<StockTransferPage />} />
+              <Route path="transfer/history" element={<TransferHistoryPage />} />
+              <Route path="transfer/import" element={<TransferImportPage />} />
+              <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
+              <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
+              <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />
+              <Route path="report/transfer-chassis" element={<ReportTransferByChassisPage />} />
+              <Route path="report/transfer-warehouse" element={<ReportTransferWarehousePage />} />
+              <Route path="report/in-transit" element={<ReportInTransitPage />} />
+              <Route path="inquiry" element={<StockInquiryPage />} />
+              {/* <Route path="warehouse" element={<StockWarehousePage />} /> */}
+              {/* <Route path="branch" element={<StockBranchPage />} /> */}
             </Route>
 
             {/* Stock Management */}

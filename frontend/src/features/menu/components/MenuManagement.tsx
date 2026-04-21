@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TbPlus, TbPencil, TbTrash, TbList } from 'react-icons/tb';
+import { TbPlus, TbPencil, TbTrash, TbList, TbChevronDown, TbChevronRight } from 'react-icons/tb';
 import { menuManagementApi } from '../services/menuManagementApi';
 import { IconPicker } from './IconPicker';
 import { getIconComponent } from '../../../utils/iconMapper';
@@ -10,6 +10,7 @@ const MenuManagement = () => {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingMenu, setEditingMenu] = useState<Menu | null>(null);
+  const [expandedSections, setExpandedSections] = useState<Set<number>>(new Set());
 
   // Form state
   const [formData, setFormData] = useState<CreateMenuRequest>({
@@ -19,6 +20,8 @@ const MenuManagement = () => {
     icon: 'TbLayoutDashboard',
     parent_id: null,
     order_num: 1,
+    menu_level: 1,
+    show_in_sidebar: true,
     description: '',
   });
 
@@ -27,6 +30,16 @@ const MenuManagement = () => {
     try {
       setLoading(true);
       const data = await menuManagementApi.getAllMenus();
+      console.log('📋 All Menus from API:', data);
+      console.table(data.map(m => ({
+        id: m.id,
+        name: m.name,
+        code: m.code,
+        menu_level: m.menu_level,
+        show_in_sidebar: m.show_in_sidebar,
+        is_active: m.is_active,
+        parent_id: m.parent_id,
+      })));
       setMenus(data.sort((a, b) => a.order_num - b.order_num));
     } catch (error: any) {
       // Silent error
@@ -39,6 +52,14 @@ const MenuManagement = () => {
     loadMenus();
   }, []);
 
+  // Auto-expand all sections on first load
+  useEffect(() => {
+    if (menus.length > 0) {
+      const mainMenuIds = menus.filter((m) => m.parent_id === null).map((m) => m.id);
+      setExpandedSections(new Set(mainMenuIds));
+    }
+  }, [menus.length]);
+
   // เปิด Modal สำหรับเพิ่มเมนูใหม่
   const handleAdd = () => {
     setEditingMenu(null);
@@ -49,6 +70,8 @@ const MenuManagement = () => {
       icon: 'TbLayoutDashboard',
       parent_id: null,
       order_num: menus.length + 1,
+      menu_level: 1,
+      show_in_sidebar: true,
       description: '',
     });
     setShowModal(true);
@@ -64,6 +87,8 @@ const MenuManagement = () => {
       icon: menu.icon,
       parent_id: menu.parent_id,
       order_num: menu.order_num,
+      menu_level: menu.menu_level,
+      show_in_sidebar: menu.show_in_sidebar,
       description: menu.description || '',
     });
     setShowModal(true);
@@ -114,6 +139,41 @@ const MenuManagement = () => {
 
   const parentMenus = menus.filter((m) => m.parent_id === null);
 
+  // Toggle expand/collapse section
+  const toggleSection = (menuId: number) => {
+    setExpandedSections((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(menuId)) {
+        newSet.delete(menuId);
+      } else {
+        newSet.add(menuId);
+      }
+      return newSet;
+    });
+  };
+
+  // Get sub menus
+  const getSubMenus = (parentId: number) => {
+    return menus.filter((m) => m.parent_id === parentId).sort((a, b) => a.order_num - b.order_num);
+  };
+
+  // เพิ่มเมนูย่อยภายใต้เมนูหลัก
+  const handleAddSubMenu = (parentMenu: Menu) => {
+    setEditingMenu(null);
+    setFormData({
+      code: '',
+      name: '',
+      path: '',
+      icon: 'TbLayoutDashboard',
+      parent_id: parentMenu.id,
+      order_num: menus.length + 1,
+      menu_level: 2,
+      show_in_sidebar: true,
+      description: '',
+    });
+    setShowModal(true);
+  };
+
   return (
     <div className="p-6">
       {/* Header */}
@@ -136,86 +196,180 @@ const MenuManagement = () => {
         </button>
       </div>
 
-      {/* Table */}
+      {/* Grouped Menu List */}
       {loading ? (
         <div className="flex items-center justify-center py-12">
           <div className="h-12 w-12 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
         </div>
+      ) : menus.length === 0 ? (
+        <div className="bg-white border border-gray-200 py-12 text-center text-gray-500">
+          ไม่มีข้อมูลเมนู
+        </div>
       ) : (
-        <div className="bg-white border border-gray-200">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">ลำดับ</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">รหัส</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">ชื่อเมนู</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Path</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Icon</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">เมนูแม่</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">สถานะ</th>
-                <th className="px-4 py-3 text-center text-sm font-semibold text-gray-700">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {menus.map((menu) => {
-                const IconComponent = getIconComponent(menu.icon);
-                return (
-                  <tr key={menu.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm text-gray-700">{menu.order_num}</td>
-                    <td className="px-4 py-3 text-sm font-mono text-gray-600">{menu.code}</td>
-                    <td className="px-4 py-3 text-sm font-medium text-gray-800">{menu.name}</td>
-                    <td className="px-4 py-3 text-sm font-mono text-gray-600">{menu.path}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <IconComponent size={20} className="text-orange-500" />
-                        <span className="text-xs text-gray-500">{menu.icon}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {menu.parent_id
-                        ? menus.find((m) => m.id === menu.parent_id)?.name || '-'
-                        : '-'}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex px-2 py-1 text-xs font-medium ${
-                          menu.is_active
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-gray-100 text-gray-700'
-                        }`}
-                      >
-                        {menu.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          onClick={() => handleEdit(menu)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 transition-colors"
-                          title="แก้ไข"
-                        >
-                          <TbPencil size={18} />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(menu)}
-                          className="p-2 text-red-600 hover:bg-red-50 transition-colors"
-                          title="ลบ"
-                        >
-                          <TbTrash size={18} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="space-y-4">
+          {parentMenus.map((parentMenu) => {
+            const ParentIcon = getIconComponent(parentMenu.icon);
+            const subMenus = getSubMenus(parentMenu.id);
+            const isExpanded = expandedSections.has(parentMenu.id);
 
-          {menus.length === 0 && (
-            <div className="py-12 text-center text-gray-500">
-              ไม่มีข้อมูลเมนู
-            </div>
-          )}
+            return (
+              <div key={parentMenu.id} className="bg-white border border-gray-200">
+                {/* Parent Menu Header */}
+                <div className="bg-gradient-to-r from-gray-50 to-white border-b border-gray-200">
+                  <div className="flex items-center justify-between p-4">
+                    <div className="flex items-center gap-4 flex-1">
+                      {/* Toggle Button */}
+                      <button
+                        onClick={() => toggleSection(parentMenu.id)}
+                        className="p-1 hover:bg-gray-100 transition-colors"
+                      >
+                        {isExpanded ? (
+                          <TbChevronDown size={20} className="text-gray-600" />
+                        ) : (
+                          <TbChevronRight size={20} className="text-gray-600" />
+                        )}
+                      </button>
+
+                      {/* Icon & Name */}
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-gray-100">
+                          <ParentIcon size={24} className="text-gray-700" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-bold text-gray-800">{parentMenu.name}</h3>
+                          <p className="text-xs text-gray-500">
+                            {parentMenu.code} | ลำดับ {parentMenu.order_num} | {subMenus.length} เมนูย่อย
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Badges */}
+                      <div className="flex items-center gap-2 ml-auto">
+                        <span className="inline-flex px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700">
+                          หลัก
+                        </span>
+                        {parentMenu.show_in_sidebar && (
+                          <span className="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
+                            Sidebar
+                          </span>
+                        )}
+                        {parentMenu.is_active && (
+                          <span className="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex items-center gap-2 ml-4">
+                      <button
+                        onClick={() => handleAddSubMenu(parentMenu)}
+                        className="flex items-center gap-1 px-3 py-1.5 text-xs bg-orange-500 text-white hover:bg-orange-600 transition-colors"
+                        title="เพิ่มเมนูย่อย"
+                      >
+                        <TbPlus size={16} />
+                        เมนูย่อย
+                      </button>
+                      <button
+                        onClick={() => handleEdit(parentMenu)}
+                        className="p-2 text-blue-600 hover:bg-blue-50 transition-colors"
+                        title="แก้ไข"
+                      >
+                        <TbPencil size={18} />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(parentMenu)}
+                        className="p-2 text-red-600 hover:bg-red-50 transition-colors"
+                        title="ลบ"
+                      >
+                        <TbTrash size={18} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sub Menus */}
+                {isExpanded && subMenus.length > 0 && (
+                  <div className="divide-y divide-gray-100">
+                    {subMenus.map((subMenu, idx) => {
+                      const SubIcon = getIconComponent(subMenu.icon);
+                      return (
+                        <div
+                          key={subMenu.id}
+                          className="flex items-center justify-between p-4 pl-16 hover:bg-gray-50 transition-colors"
+                        >
+                          <div className="flex items-center gap-4 flex-1">
+                            {/* Sub Menu Info */}
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 text-center text-xs text-gray-400">
+                                {idx + 1}
+                              </div>
+                              <SubIcon size={20} className="text-orange-500" />
+                              <div>
+                                <h4 className="text-sm font-semibold text-gray-800">
+                                  {subMenu.name}
+                                </h4>
+                                <p className="text-xs text-gray-500">
+                                  {subMenu.code} | {subMenu.path}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Sub Menu Badges */}
+                            <div className="flex items-center gap-2 ml-auto">
+                              <span className="inline-flex px-2 py-1 text-xs font-medium bg-purple-100 text-purple-700">
+                                ย่อย
+                              </span>
+                              {subMenu.show_in_sidebar && (
+                                <span className="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
+                                  Sidebar
+                                </span>
+                              )}
+                              {subMenu.is_active ? (
+                                <span className="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
+                                  Active
+                                </span>
+                              ) : (
+                                <span className="inline-flex px-2 py-1 text-xs font-medium bg-red-100 text-red-700">
+                                  Inactive
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Sub Menu Actions */}
+                          <div className="flex items-center gap-2 ml-4">
+                            <button
+                              onClick={() => handleEdit(subMenu)}
+                              className="p-2 text-blue-600 hover:bg-blue-50 transition-colors"
+                              title="แก้ไข"
+                            >
+                              <TbPencil size={16} />
+                            </button>
+                            <button
+                              onClick={() => handleDelete(subMenu)}
+                              className="p-2 text-red-600 hover:bg-red-50 transition-colors"
+                              title="ลบ"
+                            >
+                              <TbTrash size={16} />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* No Sub Menus */}
+                {isExpanded && subMenus.length === 0 && (
+                  <div className="p-6 text-center text-gray-400 text-sm">
+                    ไม่มีเมนูย่อย
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -297,12 +451,14 @@ const MenuManagement = () => {
                     </label>
                     <select
                       value={formData.parent_id || ''}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const parentId = e.target.value ? Number(e.target.value) : null;
                         setFormData({
                           ...formData,
-                          parent_id: e.target.value ? Number(e.target.value) : null,
-                        })
-                      }
+                          parent_id: parentId,
+                          menu_level: parentId ? 2 : 1,
+                        });
+                      }}
                       className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
                     >
                       <option value="">-- ไม่มี (เมนูหลัก) --</option>
@@ -312,6 +468,29 @@ const MenuManagement = () => {
                         </option>
                       ))}
                     </select>
+                  </div>
+
+                  {/* Menu Level */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      ระดับเมนู <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={formData.menu_level || 1}
+                      onChange={(e) =>
+                        setFormData({ ...formData, menu_level: Number(e.target.value) })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      disabled={formData.parent_id !== null}
+                    >
+                      <option value={1}>หลัก (Level 1)</option>
+                      <option value={2}>ย่อย (Level 2)</option>
+                    </select>
+                    {formData.parent_id && (
+                      <p className="text-xs text-gray-500 mt-1">
+                        * ถูกตั้งค่าเป็น "ย่อย" อัตโนมัติเมื่อเลือกเมนูแม่
+                      </p>
+                    )}
                   </div>
 
                   {/* Order */}
@@ -329,6 +508,22 @@ const MenuManagement = () => {
                       }
                       className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
+                  </div>
+
+                  {/* Show in Sidebar */}
+                  <div className="flex items-center gap-2 pt-7">
+                    <input
+                      type="checkbox"
+                      id="show_in_sidebar"
+                      checked={formData.show_in_sidebar || false}
+                      onChange={(e) =>
+                        setFormData({ ...formData, show_in_sidebar: e.target.checked })
+                      }
+                      className="w-4 h-4 text-orange-500 border-gray-300 focus:ring-orange-500"
+                    />
+                    <label htmlFor="show_in_sidebar" className="text-sm font-medium text-gray-700">
+                      แสดงใน Sidebar
+                    </label>
                   </div>
                 </div>
 
