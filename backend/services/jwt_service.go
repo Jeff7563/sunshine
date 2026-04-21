@@ -101,13 +101,9 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 	}
 
 	now := time.Now()
-	// ถ้า rememberMe = true ให้โทเค็นอายุ 30 วัน ถ้าไม่ใช้ให้มีอายุ 24 ชั่วโมง
-	var expiresAt time.Time
-	if rememberMe {
-		expiresAt = now.Add(30 * 24 * time.Hour) // 30 วัน
-	} else {
-		expiresAt = now.Add(24 * time.Hour) // 24 ชั่วโมง
-	}
+	// Access token: 15 นาที (security best practice)
+	// Refresh token จะมีอายุยาวกว่า
+	expiresAt := now.Add(15 * time.Minute)
 
 	// สร้าง claims ของ JWT พร้อมข้อมูลผู้ใช้ทั้งหมด
 	claims := Claims{
@@ -348,7 +344,8 @@ func (s *JWTService) RevokeToken(tokenString string) error {
 	return s.revokeByClaims(claims)
 }
 
-// RefreshToken สร้าง token ใหม่ที่มีอายุยาวขึ้นจาก token เก่า
+// RefreshToken สร้าง access token ใหม่จาก refresh token หรือ access token เก่า
+// Note: ปัจจุบันยังใช้ access token refresh กัน แต่ควรแยก refresh token ในอนาคต
 func (s *JWTService) RefreshToken(oldToken string) (string, error) {
 	// ตรวจสอบ token เก่า
 	claims, err := s.ValidateToken(oldToken)
@@ -361,7 +358,7 @@ func (s *JWTService) RefreshToken(oldToken string) (string, error) {
 		return "", err
 	}
 
-	// สร้าง token ใหม่ด้วยข้อมูลผู้ใช้เดิมจาก claims
+	// สร้าง access token ใหม่ (15 นาที)
 	return s.GenerateToken(
 		claims.UserID,
 		claims.Username,
@@ -394,6 +391,6 @@ func (s *JWTService) RefreshToken(oldToken string) (string, error) {
 		claims.Signature,
 		claims.BankID,
 		claims.BankName,
-		false, // ไม่ได้ remember me ตอน refresh
+		false, // rememberMe ไม่ใช้แล้วเพราะ access token สั้นอยู่แล้ว
 	)
 }

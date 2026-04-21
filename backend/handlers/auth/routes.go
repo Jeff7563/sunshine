@@ -1,11 +1,20 @@
 package auth
 
-import "github.com/gin-gonic/gin"
+import (
+	"sunshine/middleware"
+	"time"
+
+	"github.com/gin-gonic/gin"
+)
 
 func RegionsPublicRoutes(r *gin.Engine, handler *Handler) {
 	auth := r.Group("/auth")
-	auth.POST("/login", handler.Login)
-	auth.POST("/refresh", handler.Refresh)
+
+	// Rate limiting: 10 requests per minute for login/refresh
+	rateLimiter := middleware.RateLimitMiddleware(10, time.Minute)
+
+	auth.POST("/login", rateLimiter, handler.Login)
+	auth.POST("/refresh", rateLimiter, handler.Refresh)
 }
 
 func RegionsProtectedRoutes(protected *gin.RouterGroup, handler *Handler) {
