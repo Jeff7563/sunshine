@@ -24,7 +24,6 @@ type AccPermissionInput struct {
 	CanDelete  bool
 	CanExport  bool
 	CanPrint   bool
-	CanApprove bool
 }
 
 var ErrInvalidPermissionAction = errors.New("invalid permission action")
@@ -109,8 +108,6 @@ func (s *MenuService) HasAccess(accUser, menuCode, action string) (bool, error) 
 		return permission.CanExport, nil
 	case "print":
 		return permission.CanPrint, nil
-	case "approve":
-		return permission.CanApprove, nil
 	default:
 		return false, ErrInvalidPermissionAction
 	}
@@ -154,7 +151,6 @@ func (s *MenuService) SetAccPermissions(accUser string, permissions []AccPermiss
 			CanDelete:  permission.CanDelete,
 			CanExport:  permission.CanExport,
 			CanPrint:   permission.CanPrint,
-			CanApprove: permission.CanApprove,
 			IsActive:   true,
 		})
 	}
@@ -192,7 +188,6 @@ func (s *MenuService) SeedDefaultData(accUser string) (int, error) {
 			CanDelete:  true,
 			CanExport:  true,
 			CanPrint:   true,
-			CanApprove: true,
 			IsActive:   true,
 		})
 	}
