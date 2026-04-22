@@ -1,5 +1,56 @@
 # Changelog - Sunshine Project
 
+## [v2.0.1] - 2026-04-21
+
+###  Changes
+
+#### Re-enable AutoMigrate
+- **GORM AutoMigrate**: เพิ่ม AutoMigrate กลับเข้ามาเพื่อจัดการ schema อัตโนมัติ
+- **Organized Structure**: แยก migration logic ออกมาเป็นไฟล์ `migrateGORM.go` แยกจาก `database.go`
+- **Modular Functions**: แยกเป็น 5 ฟังก์ชันย่อยตาม module เพื่อความชัดเจน
+- **Thai Logs**: ข้อความ log ทั้งหมดเป็นภาษาไทยเพื่อความเข้าใจง่าย
+- **Developer Tools**: เพิ่ม `tools/` folder พร้อมเครื่องมือตรวจสอบ entities
+- **Simpler Deployment**: ไม่ต้องรัน SQL migrations manually อีกต่อไป
+- **CI/CD Integration**: รัน entity check ใน Jenkins pipeline ก่อน tests
+
+**File Structure:**
+```
+backend/
+  database/
+    database.go      # Database connections และ management
+    migrateGORM.go   # GORM AutoMigrate functions (5 modules)
+  test/
+    permission_test.go    # Permission tests
+    README.md             # Test documentation
+  tools/
+    check-entities.go     # Check entities executable
+    README.md             # Developer tools documentation
+    checklib/
+      check_entities.go   # Entity checker helper functions
+```
+
+**Migration Functions:**
+- `AutoMigrateMenuSystem()` - Menu + Permissions (2 tables)
+- `AutoMigrateMotorcycles()` - Motorcycles + Master Data (6 tables)
+- `AutoMigrateInsurance()` - Insurance tables (3 tables)
+- `AutoMigrateStock()` - Stock management (3 tables)
+- `AutoMigrateOtherModules()` - Premium, Product, Sell (3 tables)
+- `AutoMigrate()` - เรียกทั้งหมด
+
+**What Changed:**
+- ✅ สร้างไฟล์ใหม่ `database/migrateGORM.go`
+- ✅ แยก GORM AutoMigrate logic ออกจาก `database.go`
+- ✅ เรียกใช้ AutoMigrate ใน `main.go` หลัง database connect
+- ✅ Migrate entities ทั้งหมด 17 tables แบ่งเป็น 5 กลุ่ม
+
+**Migration Strategy:**
+- Schema จะถูกสร้าง/อัพเดทอัตโนมัติเมื่อ backend เริ่มทำงาน
+- แสดง log แต่ละ module เพื่อง่ายต่อการ debug
+- ปลอดภัยสำหรับ development และ testing
+- Production ควรทบทวน schema changes ก่อน deploy
+
+---
+
 ## [v2.0.0] - 2026-04-21
 
 ###  Major Changes

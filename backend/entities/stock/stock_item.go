@@ -6,7 +6,7 @@ import base "sunshine/entities/base"
 type StockItem struct {
 	StockID     int        `gorm:"column:StockID;primaryKey" json:"stock_id"`
 	WarehouseID int        `gorm:"column:WarehouseID;not null;index" json:"warehouse_id"`
-	Warehouse   *Warehouse `gorm:"foreignKey:WarehouseID;references:WarehouseID" json:"warehouse,omitempty"`
+	Warehouse   *Warehouse `gorm:"foreignKey:WarehouseID" json:"warehouse,omitempty"`
 	ItemCode    string     `gorm:"column:ItemCode;size:100;index" json:"item_code"`
 	ItemName    string     `gorm:"column:ItemName;size:255;not null" json:"item_name"`
 	Quantity    int        `gorm:"column:Quantity;default:0" json:"quantity"`

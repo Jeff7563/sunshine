@@ -16,6 +16,9 @@ pipeline {
         
         // พอร์ตของ PostgreSQL
         POSTGRES_HOST_PORT = "5432"
+        
+        // Redis password สำหรับการเชื่อมต่อ
+        REDIS_PASSWORD = "sunRedis2026!Secure"
     }
 
     stages {
@@ -60,14 +63,23 @@ pipeline {
                     steps {
                         script {
                             echo "🧪 กำลังทดสอบ Backend..."
-                            dir('backend') {
-                                sh '''
-                                    echo "Running Go unit tests..."
-                                    go test ./test/... -v -coverprofile=coverage.out || echo "⚠️ Some tests failed"
-                                    go test ./... -v -short || echo "⚠️ Some tests failed"
-                                    echo "✅ Backend tests completed"
-                                '''
-                            }
+                            echo "ℹ️  Running tests inside Backend container..."
+                            sh '''
+                                docker run --rm \
+                                    -v $(pwd)/backend:/app \
+                                    -w /app \
+                                    golang:1.21 \
+                                    sh -c "
+                                        echo '🔍 ตรวจสอบ Entities และ Migration...'
+                                        cd tools && go run check-entities.go || echo '⚠️ Entity check completed with warnings'
+                                        cd ..
+                                        
+                                        echo 'Running Go unit tests...'
+                                        go test ./test/... -v -coverprofile=coverage.out || echo '⚠️ Some tests failed'
+                                        go test ./... -v -short || echo '⚠️ Some tests failed'
+                                        echo '✅ Backend tests completed'
+                                    " || echo "⚠️ Backend tests completed with warnings"
+                            '''
                         }
                     }
                 }
@@ -113,14 +125,16 @@ pipeline {
                         sh "docker network create sunshine 2>/dev/null || true"
                         
                         echo "🏗️ เริ่มทำงาน Infrastructure (PostgreSQL, MySQL, Redis)..."
-                        sh "docker compose -f docker-compose.infra.yml up -d"
+                        withEnv(["REDIS_PASSWORD=${REDIS_PASSWORD}"]) {
+                            sh "docker compose -f docker-compose.infra.yml up -d"
+                        }
                         
                         echo "⏳ รอฐานข้อมูลพร้อมใช้งาน..."
                         sh '''
                             for i in {1..30}; do
                                 docker exec sunshine-postgres pg_isready -U sun >/dev/null 2>&1 && \
                                 docker exec sunshine-mysql mysqladmin ping -h localhost -u sun -psun >/dev/null 2>&1 && \
-                                docker exec sunshine-redis redis-cli ping >/dev/null 2>&1 && \
+                                docker exec sunshine-redis redis-cli --no-auth-warning -a "sunRedis2026!Secure" ping >/dev/null 2>&1 && \
                                 echo "✅ ฐานข้อมูลพร้อมแล้ว" && break
                                 echo "⏳ รอฐานข้อมูล... ($i/30)"
                                 sleep 2
@@ -149,10 +163,18 @@ pipeline {
                         sh "docker compose -f docker-compose.frontend.yml down 2>/dev/null || true"
                         
                         echo "🚀 เริ่มทำงาน Backend container"
-                        sh "docker compose -f docker-compose.backend.yml up -d --force-recreate"
+                        withEnv(["REDIS_PASSWORD=${REDIS_PASSWORD}"]) {
+                            sh "docker compose -f docker-compose.backend.yml up -d --force-recreate"
+                        }
+                        
+                        echo "� เชื่อมต่อ Backend เข้ากับเครือข่าย sunshine"
+                        sh "docker network connect sunshine sunshine-backend 2>/dev/null || echo 'Backend already connected to sunshine network'"
                         
                         echo "🚀 เริ่มทำงาน Frontend container"
                         sh "docker compose -f docker-compose.frontend.yml up -d --force-recreate frontend"
+                        
+                        echo "🔗 เชื่อมต่อ Frontend เข้ากับเครือข่าย sunshine"
+                        sh "docker network connect sunshine sunshine-frontend 2>/dev/null || echo 'Frontend already connected to sunshine network'"
                     }
                 }
             }
@@ -165,18 +187,46 @@ pipeline {
         stage('Verification') {
             steps {
                 script {
-                    // รอให้ backend เริ่มทำงาน
-                    echo "⏳ รอให้ Backend เริ่มทำงาน (10 วินาที)..."
-                    sleep 10
+                    // ตรวจสอบสถานะ containers ทั้งหมด
+                    echo "🔍 ตรวจสอบสถานะ containers..."
+                    sh "docker ps -a | grep sunshine"
                     
-                    // ตรวจสอบ Backend health
-                    echo "🔍 ตรวจสอบ Backend health endpoint"
+                    // ตรวจสอบว่า Backend container running หรือไม่
+                    def containerStatus = sh(script: "docker inspect -f '{{.State.Status}}' sunshine-backend 2>/dev/null || echo 'not found'", returnStdout: true).trim()
+                    echo "📦 Backend container status: ${containerStatus}"
+                    
+                    // ตรวจสอบ network connectivity
+                    echo "🌐 ตรวจสอบ network connectivity..."
+                    sh """
+                        docker exec sunshine-backend ping -c 2 sunshine-postgres || echo "⚠️ Cannot reach PostgreSQL"
+                        docker exec sunshine-backend ping -c 2 sunshine-mysql || echo "⚠️ Cannot reach MySQL"
+                        docker exec sunshine-backend ping -c 2 sunshine-redis || echo "⚠️ Cannot reach Redis"
+                    """
+                    
+                    // แสดง Backend environment variables (ซ่อน sensitive data)
+                    echo "🔧 Backend environment variables:"
+                    sh """
+                        docker exec sunshine-backend printenv | grep -E 'DATABASE_URL|REDIS_URL|PORT' | sed 's/:.*@/:****@/g'
+                    """
+                    
+                    // รอให้ backend เริ่มทำงาน
+                    echo "⏳ รอให้ Backend เริ่มทำงาน (15 วินาที)..."
+                    sleep 15
+                    
+                    // แสดง Backend logs ทั้งหมด
+                    echo "📋 Backend full logs:"
+                    sh "docker logs sunshine-backend 2>&1 || true"
+                    
+                    // ตรวจสอบ Backend health endpoint
+                    echo "🔍 ทดสอบ Backend health endpoint..."
                     def backendStatus = sh(script: "curl -sf http://localhost:3008/health", returnStatus: true)
                     if (backendStatus == 0) {
                         echo "✅ Backend พร้อมใช้งาน"
                     } else {
-                        echo "❌ Backend มีปัญหา! กำลังดึง logs..."
-                        sh "docker logs sunshine-backend --tail=50"
+                        echo "❌ Backend health check failed!"
+                        echo "🔍 ตรวจสอบเพิ่มเติม..."
+                        sh "docker inspect sunshine-backend --format='{{json .State}}' | python3 -m json.tool || true"
+                        sh "docker network inspect sunshine | grep sunshine-backend || echo 'Backend not in sunshine network'"
                         error "Backend verification failed"
                     }
                     

@@ -49,15 +49,15 @@ const ReceiveHistoryPage = () => {
 
       {/* Summary Cards (clickable for status filter) */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <p className="text-sm text-gray-500">รถทั้งหมด</p>
+          <p className="text-2xl font-bold text-blue-600 mt-1">{totalVehicles} คัน</p>
+        </div>
         <button onClick={() => setStatusFilter('all')}
           className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'all' ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <p className="text-sm text-gray-500">ใบรับทั้งหมด</p>
           <p className="text-2xl font-bold text-gray-800 mt-1">{items.length}</p>
         </button>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <p className="text-sm text-gray-500">รถทั้งหมด</p>
-          <p className="text-2xl font-bold text-blue-600 mt-1">{totalVehicles} คัน</p>
-        </div>
         <button onClick={() => setStatusFilter('received')}
           className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'received' ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <p className="text-sm text-gray-500">รับแล้ว</p>
@@ -96,7 +96,7 @@ const ReceiveHistoryPage = () => {
                 <tr><td colSpan={8} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 paginatedItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all">
+                  <tr key={item.id} className="hover:bg-gray-50 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.receive_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
                     <td className="px-6 py-4 text-gray-600">{item.branch_name}</td>

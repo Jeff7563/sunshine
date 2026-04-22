@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"log"
 	"strconv"
 	"time"
 
@@ -149,10 +150,14 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	tokenString, err := token.SignedString([]byte(s.SecretKey))
 	if err != nil {
+		log.Printf("[DEBUG] JWT: Failed to sign token for user %d: %v", userID, err)
 		return "", err
 	}
 
+	log.Printf("[DEBUG] JWT: Generated token ID %s for user %d (expires at %v)", tokenID, userID, expiresAt)
+
 	if err := s.replaceActiveSession(userID, tokenID, expiresAt); err != nil {
+		log.Printf("[DEBUG] JWT: Failed to replace active session in Redis for user %d: %v", userID, err)
 		return "", err
 	}
 
@@ -204,15 +209,22 @@ func (s *JWTService) replaceActiveSession(userID int, tokenID string, expiresAt 
 	if oldTokenID != "" && oldTokenID != tokenID {
 		oldTTL, ttlErr := s.redisClient.TTL(ctx, sessionKey(oldTokenID)).Result()
 		if ttlErr != nil && !errors.Is(ttlErr, redis.Nil) {
+			log.Printf("[DEBUG] Redis: Error getting TTL for token %s: %v", oldTokenID, ttlErr)
 			return ttlErr
 		}
 		if oldTTL > 0 {
+			log.Printf("[DEBUG] JWT: Revoking old session %s for user %d (remaining TTL: %v)", oldTokenID, userID, oldTTL)
 			pipe.Set(ctx, revokedTokenKey(oldTokenID), "1", oldTTL)
 		}
 		pipe.Del(ctx, sessionKey(oldTokenID))
 	}
 
 	_, err = pipe.Exec(ctx)
+	if err != nil {
+		log.Printf("[DEBUG] Redis: Failed to execute session replacement pipeline: %v", err)
+	} else {
+		log.Printf("[DEBUG] JWT: Successfully updated session in Redis for user %d (Active: %s)", userID, tokenID)
+	}
 	return err
 }
 
@@ -298,37 +310,45 @@ func (s *JWTService) ValidateToken(tokenString string) (*Claims, error) {
 	token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) {
 		// ตรวจสอบวิธีการเซ็น (signing method)
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+			log.Printf("[DEBUG] JWT: Unexpected signing method: %v", token.Header["alg"])
 			return nil, errors.New("invalid signing method")
 		}
 		return []byte(s.SecretKey), nil
 	})
 
 	if err != nil {
+		log.Printf("[DEBUG] JWT: Token parse error: %v", err)
 		return nil, err
 	}
 
 	if !token.Valid {
+		log.Printf("[DEBUG] JWT: Token is physically invalid")
 		return nil, errors.New("invalid token")
 	}
 
 	// ตรวจสอบว่า token ถูกยกเลิกหรือไม่
 	revoked, err := s.isRevoked(claims.ID)
 	if err != nil {
+		log.Printf("[DEBUG] Redis: Failed to check revocation status for token %s: %v", claims.ID, err)
 		return nil, err
 	}
 	if revoked {
+		log.Printf("[DEBUG] JWT: Token %s (User %d) has been revoked", claims.ID, claims.UserID)
 		return nil, errors.New("token revoked")
 	}
 
 	// ตรวจสอบว่ายังเป็น active session หรือถูกแทนที่โดย token ใหม่
 	active, err := s.isActiveSession(claims.UserID, claims.ID)
 	if err != nil {
+		log.Printf("[DEBUG] Redis: Failed to check active session for user %d: %v", claims.UserID, err)
 		return nil, err
 	}
 	if !active {
+		log.Printf("[DEBUG] JWT: Token %s (User %d) is no longer the active session (superseded)", claims.ID, claims.UserID)
 		return nil, errors.New("token superseded")
 	}
 
+	log.Printf("[DEBUG] JWT: Token %s validated successfully for user %d", claims.ID, claims.UserID)
 	return claims, nil
 }
 
