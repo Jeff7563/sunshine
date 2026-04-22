@@ -25,6 +25,7 @@ const StockRepairPage = () => {
   const [activeTab, setActiveTab] = useState<'header' | 'lines'>('header');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedRepairId, setSelectedRepairId] = useState<number | null>(null);
 
   const [formData, setFormData] = useState<StockRepairFormData>({ ...emptyForm });
   const [repairLines, setRepairLines] = useState<RepairLineFormData[]>([]);
@@ -162,6 +163,8 @@ const StockRepairPage = () => {
               { key: 'quantity', label: 'จำนวน' },
             ]}
             data={items}
+            selectedRowId={selectedRepairId}
+            selectOnRowClick
             onSelect={(row) => handleEdit(row)}
           />
           <button onClick={handleNewRepair}
@@ -297,7 +300,7 @@ const StockRepairPage = () => {
                 </div>
                 <div className="flex justify-end">
                   <button onClick={handleAddLine}
-                    className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-600 transition-all flex items-center gap-2">
+                    className="bg-accent-400 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-accent-500 transition-all flex items-center gap-2">
                     <FaPlus className="w-3 h-3" />{editingLineIdx !== null ? 'อัพเดทรายการ' : 'เพิ่มรายการ'}
                   </button>
                 </div>
@@ -329,7 +332,7 @@ const StockRepairPage = () => {
                           <td className="px-4 py-3 text-right font-medium text-gray-900">{fmt(l.quantity * l.unit_price)}</td>
                           <td className="px-4 py-3 text-right">
                             <div className="flex justify-end gap-1">
-                              <button onClick={() => handleEditLine(idx)} className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center"><FaPencil className="w-2.5 h-2.5" /></button>
+                              <button onClick={() => handleEditLine(idx)} className="w-7 h-7 rounded-lg bg-accent-50 text-accent-600 hover:bg-accent-100 flex items-center justify-center"><FaPencil className="w-2.5 h-2.5" /></button>
                               <button onClick={() => handleDeleteLine(idx)} className="w-7 h-7 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center"><FaTrash className="w-2.5 h-2.5" /></button>
                             </div>
                           </td>
@@ -409,7 +412,7 @@ const StockRepairPage = () => {
                 <tr><td colSpan={10} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 paginatedItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
+                  <tr key={item.id} onClick={() => setSelectedRepairId(item.id)} className={`${selectedRepairId === item.id ? 'bg-accent-50/60' : 'hover:bg-accent-50/30'} transition-all group cursor-pointer`}>
                     <td className="px-6 py-4 font-medium text-gray-900">{item.repair_code}</td>
                     <td className="px-6 py-4 font-mono text-xs text-gray-600">{item.chassis_no}</td>
                     <td className="px-6 py-4 text-gray-600">{item.brand} {item.model}</td>
@@ -423,7 +426,7 @@ const StockRepairPage = () => {
                     <td className="px-6 py-4 text-center">{statusBadge(item.status)}</td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                        <button onClick={() => handleEdit(item)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-100"><FaPencil className="w-3 h-3" /></button>
+                        <button onClick={() => handleEdit(item)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-accent-50 text-accent-600 hover:bg-accent-100"><FaPencil className="w-3 h-3" /></button>
                         <button onClick={() => handleDelete(item.id)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100"><FaTrash className="w-3 h-3" /></button>
                       </div>
                     </td>

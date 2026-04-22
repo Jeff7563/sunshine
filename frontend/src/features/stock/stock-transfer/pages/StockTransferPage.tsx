@@ -31,6 +31,7 @@ const StockTransferPage = () => {
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedTransferId, setSelectedTransferId] = useState<number | null>(null);
   const [fromBranchModalOpen, setFromBranchModalOpen] = useState(false);
   const [fromWarehouseModalOpen, setFromWarehouseModalOpen] = useState(false);
   const [toBranchModalOpen, setToBranchModalOpen] = useState(false);
@@ -188,6 +189,8 @@ const StockTransferPage = () => {
               { key: 'status', label: 'สถานะ' },
             ]}
             data={items}
+            selectedRowId={selectedTransferId}
+            selectOnRowClick
             onSelect={(row) => handleEdit(row)}
           />
           <button onClick={handleNewTransfer}
@@ -287,8 +290,8 @@ const StockTransferPage = () => {
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-4 items-start">
                 {/* LEFT: Available Vehicles */}
                 <div className="border border-gray-200 rounded-xl overflow-hidden">
-                  <div className="bg-blue-50 px-4 py-3 border-b border-blue-100">
-                    <h4 className="text-sm font-bold text-blue-700">รายการรถในคลังต้นทาง ({availableVehicles.length} คัน)</h4>
+                  <div className="bg-accent-50 px-4 py-3 border-b border-accent-100">
+                    <h4 className="text-sm font-bold text-accent-700">รายการรถในคลังต้นทาง ({availableVehicles.length} คัน)</h4>
                   </div>
                   <div className="max-h-80 overflow-y-auto">
                     <table className="w-full text-left text-xs">
@@ -307,7 +310,7 @@ const StockTransferPage = () => {
                           <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-400">ไม่มีรถในคลังต้นทาง</td></tr>
                         ) : (
                           availableVehicles.map((v) => (
-                            <tr key={v.id} className={`hover:bg-blue-50/50 cursor-pointer transition-all ${selectedSourceIds.has(v.id) ? 'bg-blue-50' : ''}`}
+                            <tr key={v.id} className={`hover:bg-accent-50/30 cursor-pointer transition-all ${selectedSourceIds.has(v.id) ? 'bg-accent-50' : ''}`}
                               onClick={() => toggleSourceSelect(v.id)}>
                               <td className="px-3 py-2"><input type="checkbox" checked={selectedSourceIds.has(v.id)} onChange={() => toggleSourceSelect(v.id)} className="rounded" /></td>
                               <td className="px-3 py-2 font-mono font-medium text-gray-900">{v.chassis_no}</td>
@@ -426,7 +429,7 @@ const StockTransferPage = () => {
                 <tr><td colSpan={8} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 paginatedItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
+                  <tr key={item.id} onClick={() => setSelectedTransferId(item.id)} className={`${selectedTransferId === item.id ? 'bg-accent-50/60' : 'hover:bg-accent-50/30'} transition-all group cursor-pointer`}>
                     <td className="px-6 py-4 font-medium text-gray-900">{item.transfer_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.transfer_date)}</td>
                     <td className="px-6 py-4 text-gray-600">
@@ -443,12 +446,12 @@ const StockTransferPage = () => {
                     </td>
                     <td className="px-6 py-4 text-gray-600">{item.approver}</td>
                     <td className="px-6 py-4 text-center">
-                      <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-bold">{item.vehicles.length} คัน</span>
+                      <span className="bg-accent-50 text-accent-700 px-2 py-0.5 rounded-full text-xs font-bold">{item.vehicles.length} คัน</span>
                     </td>
                     <td className="px-6 py-4 text-center">{statusBadge(item.status)}</td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                        <button onClick={() => handleEdit(item)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-100"><FaPencil className="w-3 h-3" /></button>
+                        <button onClick={() => handleEdit(item)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-accent-50 text-accent-600 hover:bg-accent-100"><FaPencil className="w-3 h-3" /></button>
                         <button onClick={() => handleDelete(item.id)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100"><FaTrash className="w-3 h-3" /></button>
                       </div>
                     </td>
