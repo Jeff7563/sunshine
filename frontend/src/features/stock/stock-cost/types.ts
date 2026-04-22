@@ -5,6 +5,8 @@ export interface CostVehicleItem {
   engine_no: string;
   brand: string;
   model: string;
+  variant: string;
+  product_type: string;
   color: string;
   cc: number;
   quantity: number;
@@ -22,6 +24,7 @@ export interface StockCostItem {
   branch_name: string;
   creditor_code: string;
   creditor_name: string;
+  receiver_code: string;            // พนักงานรับสินค้า
   payment_type: 'cash' | 'credit';  // ประเภทการชำระ
   credit_days: number;              // จำนวนวันเครดิต
   tax_invoice_no: string;           // เลขที่ใบกำกับภาษี
@@ -44,6 +47,7 @@ export interface StockCostFormData {
   branch_id: number;
   creditor_code: string;
   creditor_name: string;
+  receiver_code: string;   // พนักงานรับสินค้า
   payment_type: 'cash' | 'credit';
   credit_days: number;
   tax_invoice_no: string;
@@ -59,6 +63,8 @@ export interface CostVehicleFormData {
   engine_no: string;
   brand: string;
   model: string;
+  variant: string;
+  product_type: string;
   color: string;
   cc: number;
   quantity: number;

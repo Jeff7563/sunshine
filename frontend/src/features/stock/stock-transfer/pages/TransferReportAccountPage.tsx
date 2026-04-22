@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { LookupModal, LookupField, PageHeader } from '../../components';
+import { formatDate } from '../../utils/formatDate';
 
 // Mock cost data for accounting report
 const vehicleCosts: Record<string, { cost_price: number; sell_price: number; vat: number }> = {
@@ -15,7 +17,7 @@ const vehicleCosts: Record<string, { cost_price: number; sell_price: number; vat
 
 const TransferReportAccountPage = () => {
   const { items } = useStockTransfer();
-  const { items: branches } = useSetupBranch();
+  const { items: branches } = useStockBranch();
 
   const [filters, setFilters] = useState({
     from_branch_id: 0, to_branch_id: 0,
