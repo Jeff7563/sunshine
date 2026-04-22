@@ -10,6 +10,10 @@ import (
 	productentities "sunshine/entities/product"
 	sellentities "sunshine/entities/sell"
 	stockentities "sunshine/entities/stock"
+	Branches "sunshine/entities/branches"
+	Departments "sunshine/entities/departments"
+	Companys "sunshine/entities/companys"
+	
 )
 
 // AutoMigrateMenuSystem migrate menu และ permissions tables
