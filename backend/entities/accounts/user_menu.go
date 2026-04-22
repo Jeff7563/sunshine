@@ -11,14 +11,13 @@ type UserMenu struct {
 	MenuID  uint   `gorm:"not null;index:idx_user_menu" json:"menu_id"`
 	Menu    *Menu  `gorm:"foreignKey:MenuID" json:"menu,omitempty"`
 
-	// สิทธิ์ 7 ประเภท
+	// สิทธิ์ 6 ประเภท
 	CanView    bool `gorm:"default:false" json:"can_view"`
 	CanCreate  bool `gorm:"default:false" json:"can_create"`
 	CanUpdate  bool `gorm:"default:false" json:"can_update"`
 	CanDelete  bool `gorm:"default:false" json:"can_delete"`
 	CanExport  bool `gorm:"default:false" json:"can_export"`
 	CanPrint   bool `gorm:"default:false" json:"can_print"`
-	CanApprove bool `gorm:"default:false" json:"can_approve"`
 
 	IsActive bool `gorm:"default:true" json:"is_active"`
 

@@ -171,8 +171,7 @@ func (h *Handler) GetMyMenus(c *gin.Context) {
 				"delete":  userMenu.CanDelete,
 				"export":  userMenu.CanExport,
 				"print":   userMenu.CanPrint,
-				"approve": userMenu.CanApprove,
-			},
+				},
 		})
 	}
 	fmt.Printf(" GetMyMenus: User=%s, Sending %d menus\n", accUser, len(menuResponses))
@@ -246,7 +245,6 @@ func (h *Handler) GetAccountPermissions(c *gin.Context) {
 		CanDelete  bool   `json:"can_delete"`
 		CanExport  bool   `json:"can_export"`
 		CanPrint   bool   `json:"can_print"`
-		CanApprove bool   `json:"can_approve"`
 	}
 	var permissions []AccountPermissionResponse
 	for _, accountPermission := range accountPermissions {
@@ -264,7 +262,6 @@ func (h *Handler) GetAccountPermissions(c *gin.Context) {
 			CanDelete:  accountPermission.CanDelete,
 			CanExport:  accountPermission.CanExport,
 			CanPrint:   accountPermission.CanPrint,
-			CanApprove: accountPermission.CanApprove,
 		})
 	}
 	c.JSON(http.StatusOK, permissions)
@@ -281,7 +278,6 @@ type SetAccountPermissionsRequest struct {
 		CanDelete  bool `json:"can_delete"`
 		CanExport  bool `json:"can_export"`
 		CanPrint   bool `json:"can_print"`
-		CanApprove bool `json:"can_approve"`
 	} `json:"permissions" binding:"required"`
 }
 
@@ -309,7 +305,6 @@ func (h *Handler) SetAccountPermissions(c *gin.Context) {
 			CanDelete:  perm.CanDelete,
 			CanExport:  perm.CanExport,
 			CanPrint:   perm.CanPrint,
-			CanApprove: perm.CanApprove,
 		})
 	}
 	if err := h.menuService.SetAccPermissions(accUser, inputs); err != nil {
