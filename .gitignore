@@ -37,6 +37,8 @@ Thumbs.db
 tmp/
 temp/
 *.tmp
+*@tmp/
+docker@tmp/
 
 # Logs
 *.log

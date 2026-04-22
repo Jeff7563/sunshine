@@ -34,7 +34,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
             <tr><td colSpan={13} className="px-4 py-8 text-center text-gray-400">ยังไม่มีรายการเลขถัง — กรุณาเพิ่มรายการด้านบน</td></tr>
           ) : (
             vehicleList.map((v, idx) => (
-              <tr key={v.id} className={`hover:bg-accent-50/30 transition-all group ${editingVehicleId === v.id ? 'bg-accent-50' : ''}`}>
+              <tr key={v.id} className={`hover:bg-gray-50 transition-all group ${editingVehicleId === v.id ? 'bg-blue-50/50' : ''}`}>
                 <td className="px-3 py-3 text-gray-400 text-xs">{idx + 1}</td>
                 <td className="px-3 py-3 font-mono text-xs text-gray-900 font-medium">{v.chassis_no}</td>
                 <td className="px-3 py-3 font-mono text-xs text-gray-600">{v.engine_no}</td>

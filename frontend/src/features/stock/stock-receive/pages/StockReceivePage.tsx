@@ -312,11 +312,11 @@ const StockReceivePage = () => {
           {/* Tab Header */}
           <div className="flex items-center border-b border-gray-100">
             <button onClick={() => setActiveTab('receive')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'receive' ? 'border-accent-400 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'receive' ? 'border-accent-400 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <TbTruckDelivery className="w-4 h-4" />เลขที่รับรถ
             </button>
             <button onClick={() => setActiveTab('vehicles')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'vehicles' ? 'border-accent-400 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'vehicles' ? 'border-accent-400 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <TbFileDescription className="w-4 h-4" />รายการเลขถัง
               {vehicleList.length > 0 && (
                 <span className="bg-accent-400 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{vehicleList.length}</span>
@@ -405,9 +405,7 @@ const StockReceivePage = () => {
                 <tr><td colSpan={9} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 paginatedItems.map((item) => (
-                  <tr key={item.id} className={`${
-                    selectedReceiveId === item.id ? 'bg-yellow-100 border-l-4 border-yellow-500' : 'hover:bg-accent-50/30'
-                  } transition-all group`}>
+                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.receive_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
                     <td className="px-6 py-4 text-gray-600">{item.branch_name}</td>

@@ -35,7 +35,7 @@ const VehicleFormSections = ({
   onCancelEditVehicle,
 }: Props) => {
   return (
-    <div className="bg-accent-50/40 rounded-xl p-6 border border-accent-100">
+    <div className="bg-gray-50/30 rounded-xl p-6 border border-gray-100">
       <h4 className="text-sm font-bold text-gray-700 mb-4 flex items-center gap-2">
         <FaPlus className="w-3 h-3 text-accent-500" />
         {editingVehicleId ? 'แก้ไขรายการ' : 'เพิ่มรายการเลขถัง'}

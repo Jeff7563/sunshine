@@ -8,6 +8,8 @@ export interface Menu {
   icon: string;
   parent_id: number | null;
   order_num: number;
+  menu_level: number;
+  show_in_sidebar: boolean;
   is_active: boolean;
   description?: string;
 }
@@ -19,6 +21,8 @@ export interface CreateMenuRequest {
   icon: string;
   parent_id: number | null;
   order_num: number;
+  menu_level?: number;
+  show_in_sidebar?: boolean;
   description?: string;
   is_active?: boolean;
 }

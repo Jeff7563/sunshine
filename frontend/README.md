@@ -2,7 +2,7 @@
 
 React frontend for Sunshine Motorcycle Management System using Vite, React Router, and Tailwind CSS.
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### Local Development
 
@@ -33,42 +33,42 @@ docker build -t sunshine-frontend .
 docker run -p 3009:3000 sunshine-frontend
 ```
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 src/
-├── components/        # Common UI components (Button, Modal, Loading)
-├── hooks/            # Custom hooks (useLocalStorage, useDebounce)
-├── services/         # Main API configuration (Axios instance, base URL)
-├── types/            # Global types (User, CommonResponse, etc.)
-├── utils/            # Helper functions (formatDate, validation)
-│
-├── features/         # Feature-based modules
-│   ├── auth/        # Authentication module
-│   │   ├── components/  # Login, ProtectedRoute
-│   │   ├── hooks/      # useAuth
-│   │   ├── services/   # authApi
-│   │   └── types.ts    # Auth types
-│   │
-│   ├── motorcycles/ # Motorcycles management
-│   │   ├── components/  # MotorcycleList
-│   │   ├── hooks/      # useMotorcycles
-│   │   ├── services/   # motorcyclesApi
-│   │   └── types.ts    # Motorcycle types
-│   │
-│   ├── dashboard/   # Dashboard module
-│   │   └── components/
-│   │
-│   ├── layout/      # Layout module
-│   │   └── components/  # Main layout
-│   │
-│   └── [other features]...
-│
-├── App.tsx          # Main routing
-└── main.tsx         # Entry point
+ components/        # Common UI components (Button, Modal, Loading)
+ hooks/            # Custom hooks (useLocalStorage, useDebounce)
+ services/         # Main API configuration (Axios instance, base URL)
+ types/            # Global types (User, CommonResponse, etc.)
+ utils/            # Helper functions (formatDate, validation)
+
+ features/         # Feature-based modules
+    auth/        # Authentication module
+       components/  # Login, ProtectedRoute
+       hooks/      # useAuth
+       services/   # authApi
+       types.ts    # Auth types
+   
+    motorcycles/ # Motorcycles management
+       components/  # MotorcycleList
+       hooks/      # useMotorcycles
+       services/   # motorcyclesApi
+       types.ts    # Motorcycle types
+   
+    dashboard/   # Dashboard module
+       components/
+   
+    layout/      # Layout module
+       components/  # Main layout
+   
+    [other features]...
+
+ App.tsx          # Main routing
+ main.tsx         # Entry point
 ```
 
-## 🛠️ Technologies
+##  Technologies
 
 - **React 18** - UI library
 - **Vite** - Build tool and dev server
@@ -77,7 +77,7 @@ src/
 - **Axios** - HTTP client
 - **TypeScript** - Type safety
 
-## 🔧 Configuration
+##  Configuration
 
 ### Environment Variables
 
@@ -92,7 +92,7 @@ VITE_APP_TITLE=Sunshine - ระบบจัดการมอเตอร์ไ
 
 If `VITE_BACKEND_URL` is empty, the frontend falls back to the current browser host on port `3008`. For local development, the Vite `/api` proxy also falls back to `http://localhost:3008`.
 
-## 📦 Available Scripts
+##  Available Scripts
 
 - `npm run dev` - Start development server (http://localhost:3009)
 - `npm run build` - Build for production

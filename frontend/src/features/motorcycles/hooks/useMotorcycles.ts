@@ -17,7 +17,7 @@ export const useMotorcycles = (params?: MotorcycleSearchParams) => {
     setError(null);
 
     try {
-      const data = await motorcyclesAPI.getAll(params);
+      const data = await motorcyclesAPI.getAll();
       setMotorcycles(data);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch motorcycles');

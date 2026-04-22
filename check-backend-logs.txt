@@ -1,0 +1,16 @@
+# คำสั่งสำหรับ debug Backend container ที่ crash
+
+# 1. ดู logs ของ Backend container (รันบน server)
+docker logs sunshine-backend --tail=200
+
+# 2. ดูรายละเอียด container state
+docker inspect sunshine-backend --format='{{json .State}}' | python3 -m json.tool
+
+# 3. ตรวจสอบ environment variables ที่ถูก inject เข้า container
+docker inspect sunshine-backend --format='{{range .Config.Env}}{{println .}}{{end}}' | grep -E 'DATABASE|REDIS|JWT|PORT'
+
+# 4. ทดสอบเชื่อมต่อ Redis จาก host
+docker exec sunshine-redis redis-cli -a "sunRedis2026!Secure" ping
+
+# 5. ตรวจสอบว่า Backend container อยู่ใน network sunshine หรือไม่
+docker network inspect sunshine | grep -A 10 sunshine-backend

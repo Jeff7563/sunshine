@@ -1,6 +1,12 @@
 # Sunshine
 
-ระบบจัดการมอเตอร์ไซค์ แยกเป็น backend API, frontend web app, และ infrastructure สำหรับ database, monitoring, session store, และ event streaming
+[![Version](https://img.shields.io/badge/version-2.0.1-blue.svg)](CHANGELOG.md)
+[![Go](https://img.shields.io/badge/Go-1.21+-00ADD8.svg)](https://golang.org)
+[![React](https://img.shields.io/badge/React-18.3+-61DAFB.svg)](https://reactjs.org)
+
+ระบบจัดการมอเตอร์ไซค์ แยกเป็น backend API, frontend web app, และ infrastructure สำหรับ database และ session store
+
+> ** Version 2.0**: Menu system refactored to 100% database-driven architecture. See [CHANGELOG.md](CHANGELOG.md) for migration guide.
 
 ## Stack
 
@@ -9,8 +15,6 @@
 - Primary database: PostgreSQL
 - Account/auth source: MySQL
 - Session store: Redis
-- Event streaming: Kafka-compatible Redpanda
-- Monitoring: Prometheus, Grafana
 - Deployment: Docker Compose + GitLab CI/CD
 
 ## Services And Ports
@@ -19,15 +23,11 @@
 |---------|---------------------|-------|
 | Backend API | http://10.10.10.68:3008 | REST API หลัก |
 | Frontend | http://10.10.10.68:3009 | React app |
-| Grafana | http://10.10.10.68:3010 | admin / admin123 |
-| Prometheus | http://10.10.10.68:9090 | metrics |
 | phpMyAdmin | http://10.10.10.68:8080 | MySQL UI |
 | pgAdmin | http://10.10.10.68:8081 | sun@sun.com / sun |
 | PostgreSQL | 10.10.10.68:55432 | database `sunshine` |
 | MySQL | 10.10.10.68:3306 | database `intranet` |
 | Redis | 10.10.10.68:6379 | JWT session / revoke store |
-| Kafka / Redpanda | 10.10.10.68:19092 | event streaming endpoint |
-| Redpanda Admin API | http://10.10.10.68:9644 | broker admin |
 
 ## Architecture
 
@@ -37,22 +37,69 @@ Frontend (React/Vite)
         v
 Backend API (Gin)
         |
-        +--> PostgreSQL  (business data)
+        +--> PostgreSQL  (business data + menu definitions)
         +--> MySQL       (account/auth source)
         +--> Redis       (active/revoked JWT state)
-        +--> Prometheus  (metrics scrape)
-        +--> Kafka       (future event streaming)
+```
+
+### Menu System Architecture (v2.0)
+
+ระบบเมนูเปลี่ยนจาก hardcoded definitions เป็น **100% database-driven**:
+
+- **Menu Definitions**: เก็บใน PostgreSQL table `mn_menus`
+- **User Permissions**: เก็บใน PostgreSQL table `mn_user_menus`
+- **Menu Hierarchy**: รองรับเมนูหลัก (menu_level=1) และเมนูย่อย (menu_level=2)
+- **Dynamic Sidebar**: แสดงเมนูตาม `show_in_sidebar`, `is_active`, และสิทธิ์ของ user
+- **Auto Schema Management**: ใช้ GORM AutoMigrate จัดการ schema อัตโนมัติ
+
+**Menu Table Schema:**
+```sql
+mn_menus (
+  id, code, name, path, icon,
+  parent_id, order_num, menu_level,
+  show_in_sidebar, is_active, description,
+  created_at, updated_at, deleted_at
+)
 ```
 
 ## Repository Layout
 
 ```text
 sunshine/
-├── backend/         # Go API
-├── frontend/        # React + Vite app
-├── docker/          # Compose files and monitoring config
-├── postman/         # Postman collection
-└── .gitlab-ci.yml   # Build and deploy pipeline
+ backend/         # Go API
+    database/
+       database.go      # Database connections
+       migrateGORM.go   # GORM AutoMigrate functions
+    entities/           # GORM models
+    handlers/           # HTTP handlers
+    middleware/         # Middlewares
+    repositories/       # Data access layer
+    routes/             # Route definitions
+    services/           # Business logic
+    test/               # Tests
+       permission_test.go    # Permission tests
+    tools/              # Developer tools
+       check-entities.go     # Check entities tool
+       checklib/             # Helper libraries
+ frontend/        # React + Vite app
+    src/
+        features/
+           auth/           # Authentication
+           menu/           # Menu Management
+           permissions/    # User Permissions
+           parameters/     # Parameters Module (NEW in v2.0)
+              setup-company/
+              setup-branch/
+              setup-warehouse/
+              setup-product/
+           stock/          # Stock Management
+           motorcycles/    # Motorcycle CRUD
+           premiums/       # Premium Management
+        shared/             # Shared components (NEW in v2.0)
+ docker/          # Compose files and monitoring config
+ postman/         # Postman collection
+ CHANGELOG.md     # Version history (NEW)
+ .gitlab-ci.yml   # Build and deploy pipeline
 ```
 
 ## Main API Endpoints
@@ -173,21 +220,23 @@ route กลุ่มนี้ต้องส่ง `Authorization: Bearer <toke
 
 ### 3. Permission Admin Routes
 
-route กลุ่มนี้นอกจากต้อง login แล้ว ยังต้องผ่าน middleware `RequireMenuPermissionAdmin()` ด้วย
+route กลุ่มนี้นอกจากต้อง login แล้ว ยังต้องมีสิทธิ์ในเมนู **"permissions"** (เปลี่ยนจาก "accounts" ใน v1.0)
 
 - menu management: `GET /permissions/menus`, `POST /permissions/menus`, `PUT /permissions/menus/:id`, `DELETE /permissions/menus/:id`
 - account permissions: `GET /permissions/accounts`, `GET /permissions/accounts/:accUser`, `POST /permissions/accounts/permissions`
 
 จุดสำคัญ:
 
-- ระบบสิทธิ์ของโปรเจกต์นี้เป็น ACL ตามเมนู ไม่ใช่ RBAC เต็มรูปแบบ
-- สิทธิ์ถูกเก็บใน `mn_menus` และ `mn_user_menus`
+- ระบบสิทธิ์ของโปรเจกต์นี้เป็น **ACL ตามเมนู** ไม่ใช่ RBAC เต็มรูปแบบ
+- เมนูทั้งหมดเก็บใน `mn_menus` (database-driven, ไม่มี hardcoded definitions)
+- สิทธิ์ user เก็บใน `mn_user_menus`
 - action หลักที่ใช้คือ `can_view`, `can_create`, `can_update`, `can_delete`, `can_export`, `can_print`, `can_approve`
+- **Menu Hierarchy**: menu_level=1 (หลัก), menu_level=2 (ย่อย)
+- **Sidebar Control**: show_in_sidebar=true/false, is_active=true/false
 
 ### 4. System Routes
 
 - `GET /health` ใช้เช็กสถานะ service
-- `GET /metrics` ใช้ให้ Prometheus scrape metrics
 
 ### 5. Router Composition
 
@@ -219,6 +268,100 @@ backend รวม route ทั้งหมดไว้ที่ [backend/routes/
 หมายเหตุ:
 
 - Redis เป็น dependency ของ backend ตอน startup
+
+## Frontend Features
+
+### Core Modules
+
+1. **Authentication & Authorization**
+   - Login/Logout
+   - JWT Bearer token management
+   - Protected routes with permission checks
+   - Menu-based access control
+
+2. **Menu Management** (v2.0 - Redesigned)
+   - Database-driven menu definitions
+   - Grouped accordion layout
+   - Menu hierarchy support (main/sub-menus)
+   - Show/hide sidebar control
+   - Active/inactive status management
+
+3. **Permissions Management**
+   - User permission assignment
+   - 7 action types: view, create, update, delete, export, print, approve
+   - Per-menu permission control
+
+4. **Parameters Module** (NEW in v2.0)
+   - **Setup Company**: Creditors, Customers, Finance, Insurance, Name Prefixes
+   - **Setup Branch**: Branch management (moved from stock)
+   - **Setup Warehouse**: Warehouse management (moved from stock)
+   - **Setup Product**: Brand, Color, Model, Price, Size, Style, Type
+
+5. **Stock Management**
+   - Cost tracking
+   - Receive/Transfer operations
+   - Repair management
+   - Inquiry and reporting
+
+6. **Business Modules**
+   - Motorcycles CRUD
+   - Premium management
+   - Sales management
+
+### Shared Components (v2.0)
+
+- `Pagination`: Reusable pagination component
+- `SearchFilter`: Common search/filter UI
+- `usePagination`: Pagination logic hook
+
+## Version Migration (v1.0 → v2.0)
+
+### Breaking Changes
+
+ **Important**: Version 2.0 มีการเปลี่ยนแปลง breaking changes ที่ต้องทำ migration
+
+1. **Database Schema Migration**
+```sql
+-- Schema will be auto-migrated by GORM on backend startup
+-- But you can manually run these if needed:
+ALTER TABLE mn_menus ADD COLUMN IF NOT EXISTS menu_level INTEGER DEFAULT 1;
+ALTER TABLE mn_menus ADD COLUMN IF NOT EXISTS show_in_sidebar BOOLEAN DEFAULT true;
+ALTER TABLE mn_menus ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT true;
+ALTER TABLE mn_menus ADD COLUMN IF NOT EXISTS description TEXT;
+
+-- Update existing menus
+UPDATE mn_menus SET menu_level = 1 WHERE parent_id IS NULL;
+UPDATE mn_menus SET menu_level = 2 WHERE parent_id IS NOT NULL;
+UPDATE mn_menus SET show_in_sidebar = true, is_active = true WHERE show_in_sidebar IS NULL;
+```
+
+2. **No AutoMigrate**
+   - Backend ใช้ GORM AutoMigrate สำหรับจัดการ schema อัตโนมัติ
+   - Schema จะถูกอัพเดทเมื่อ backend เริ่มทำงาน
+
+3. **Menu System Changes**
+   - ไม่มี hardcoded menu definitions
+   - จัดการเมนูผ่าน Menu Management UI หรือ SQL เท่านั้น
+   - Main menu ต้องตั้ง `menu_level=1` และ `show_in_sidebar=true` เพื่อแสดงใน sidebar
+
+4. **Routes Changes**
+   - Permission admin routes เปลี่ยนจาก menu code `"accounts"` เป็น `"permissions"`
+
+### What's Removed
+
+-  Hardcoded menu seed data
+
+### What's New
+
+-  100% database-driven menu system
+-  Menu hierarchy with levels
+-  Sidebar visibility control
+-  Parameters module with company/branch/warehouse setup
+-  Shared components library
+-  Improved Menu Management UI
+-  GORM AutoMigrate for schema management
+
+For detailed changes, see [CHANGELOG.md](CHANGELOG.md)
 
 ## Premium Reports Deploy And Verify
 
@@ -271,7 +414,6 @@ GET  /sales
 GET  /stock/items
 
 GET  /health
-GET  /metrics
 ```
 
 ## Environment Variables
@@ -327,9 +469,6 @@ service ที่จะถูกเริ่ม:
 - MySQL
 - PostgreSQL
 - Redis
-- Kafka/Redpanda
-- Prometheus
-- Grafana
 - phpMyAdmin
 - pgAdmin
 
@@ -362,16 +501,108 @@ npm run dev
 
 ## Docker Compose Files
 
-- [docker/docker-compose.infra.yml](docker/docker-compose.infra.yml): databases, Redis, Kafka, monitoring
+- [docker/docker-compose.infra.yml](docker/docker-compose.infra.yml): databases and Redis
 - [docker/docker-compose.backend.yml](docker/docker-compose.backend.yml): backend API only
 - [docker/docker-compose.frontend.yml](docker/docker-compose.frontend.yml): frontend only
 - [docker/docker-compose.yml](docker/docker-compose.yml): full stack in one file
 
-## Monitoring
+---
 
-- `GET /metrics` เปิดให้ Prometheus scrape metrics จาก backend
-- Grafana provisioning ถูกเก็บไว้ใน [docker/grafana/provisioning](docker/grafana/provisioning)
-- Prometheus config ถูกเก็บไว้ใน [docker/prometheus/prometheus.yml](docker/prometheus/prometheus.yml)
+## Quick Reference
+
+### Default Credentials
+
+| Service | Username | Password |
+|---------|----------|----------|
+| PostgreSQL | sun | sun |
+| MySQL | sun | sun |
+| pgAdmin | sun@sun.com | sun |
+| Test User | 67165 | 19061 |
+
+### Database Tables
+
+**Menu System (PostgreSQL):**
+- `mn_menus`: Menu definitions with hierarchy
+- `mn_user_menus`: User permissions per menu
+
+**Menu Fields:**
+- `menu_level`: 1=main menu, 2=sub-menu
+- `show_in_sidebar`: true/false
+- `is_active`: true/false
+- `parent_id`: NULL for main menus, menu ID for sub-menus
+
+### Common Tasks
+
+**Add new menu (SQL):**
+```sql
+INSERT INTO mn_menus (code, name, path, icon, menu_level, show_in_sidebar, is_active, order_num)
+VALUES ('my-menu', 'My Menu', '/my-menu', 'TbLayoutDashboard', 1, true, true, 10);
+```
+
+**Grant user permissions:**
+```sql
+INSERT INTO mn_user_menus (acc_user, menu_id, can_view, can_create, can_update, can_delete)
+SELECT '67165', id, true, true, true, true FROM mn_menus WHERE code = 'my-menu';
+```
+
+**Check user menus:**
+```bash
+curl -H "Authorization: Bearer <token>" http://10.10.10.68:3008/menus/me
+```
+
+### Troubleshooting
+
+**Menu not showing in sidebar:**
+1. Check `show_in_sidebar = true`
+2. Check `is_active = true`
+3. Check `menu_level = 1` (only main menus show in sidebar)
+4. Check user has `can_view = true` permission
+
+**403 Forbidden on routes:**
+- Check user has required menu permission in `mn_user_menus`
+- Permission admin routes require "permissions" menu access
+
+**Backend won't start:**
+- Check Redis is running (required dependency)
+- Check PostgreSQL connection
+- Check MySQL connection (for account/auth)
+
+---
+
+## Development Tools
+
+### Check Entities
+
+เครื่องมือตรวจสอบ entities และสถานะตารางในฐานข้อมูล
+
+```bash
+# รันจากโฟลเดอร์ tools
+cd backend/tools
+go run check-entities.go
+```
+
+**จะแสดง:**
+- รายการ entities ทั้งหมด (17 entities)
+- ชื่อตารางในฐานข้อมูล  
+- สถานะว่าตารางไหนสร้างแล้ว ตารางไหนยังไม่มี
+
+**ใช้เมื่อ:**
+- เพิ่ม entity ใหม่ต้องการตรวจสอบว่าเพิ่มใน migration แล้วหรือยัง
+- ต้องการดูว่ามีตารางอะไรบ้างในระบบ
+- Debug ปัญหา migration
+
+---
+
+## Documentation
+
+- [CHANGELOG.md](CHANGELOG.md) - Version history and migration guide
+- [backend/README.md](backend/README.md) - Backend specific documentation
+- [frontend/README.md](frontend/README.md) - Frontend specific documentation
+- [postman/](postman/) - API collection for testing
+
+## License
+
+Proprietary - Sunshine Project
 
 ## Database Access
 
@@ -400,16 +631,6 @@ docker exec -it sunshine-postgres psql -U sun -d sunshine
 ```bash
 docker exec -it sunshine-mysql mysql -u sun -psun intranet
 ```
-
-## Kafka / Redpanda
-
-ระบบมี Kafka-compatible broker ผ่าน Redpanda แล้ว แต่ตอนนี้ยังไม่ได้ผูกเข้ากับ business flow ของแอปโดยตรง
-
-สิ่งที่พร้อมใช้แล้ว:
-
-- Broker endpoint: `10.10.10.68:19092`
-- Internal broker name: `sunshine-kafka:9092`
-- เหมาะสำหรับเพิ่ม auth events, audit events, หรือ async jobs ในลำดับถัดไป
 
 ## CI/CD
 
@@ -457,6 +678,6 @@ Collection อยู่ที่ [postman/Sunshine-API.postman_collection.json](
 ## Security Notes
 
 - เปลี่ยน `JWT_SECRET` ใน production
-- เปลี่ยน default passwords ของ PostgreSQL, MySQL, Grafana, pgAdmin
+- เปลี่ยน default passwords ของ PostgreSQL, MySQL, pgAdmin
 - เปิด HTTPS ถ้า expose service ออกภายนอก
-- จำกัด access ของ Redis, Kafka, Prometheus, Grafana ตาม network ที่ใช้งานจริง
+- จำกัด access ของ Redis ตาม network ที่ใช้งานจริง

@@ -2,24 +2,29 @@ package main
 
 import (
 	"log"
+	"strings"
 	"sunshine/config"
 	"sunshine/database"
-	accountentities "sunshine/entities/accounts"
-	insuranceentities "sunshine/entities/insurance"
-	motorcyclesentities "sunshine/entities/motorcycles"
-	premiumsentities "sunshine/entities/premiums"
-	productentities "sunshine/entities/product"
-	sellentities "sunshine/entities/sell"
-	stockentities "sunshine/entities/stock"
 	"sunshine/middleware"
-	"sunshine/repositories"
 	"sunshine/routes"
 	"sunshine/services"
-	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
+
+// maskRedisPassword ซ่อน password ใน Redis URL สำหรับ logging
+func maskRedisPassword(url string) string {
+	if strings.Contains(url, "@") {
+		parts := strings.Split(url, "@")
+		if len(parts) == 2 {
+			prefix := strings.Split(parts[0], ":")
+			if len(prefix) >= 3 {
+				return prefix[0] + "://:****@" + parts[1]
+			}
+		}
+	}
+	return url
+}
 
 // ฟังก์ชันหลักของแอปพลิเคชัน - จุดเริ่มต้นของเซิร์ฟเวอร์ backend
 // Port: 3008
@@ -33,45 +38,11 @@ func main() {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
 
-	// สร้างตารางบน PostgreSQL ด้วย GORM AutoMigrate
-	if err := database.GetDB().AutoMigrate(
-		// ตารางเมนูและสิทธิ์ (2 ตาราง)
-		&accountentities.Menu{},
-		&accountentities.UserMenu{},
-		// ตารางข้อมูลธุรกิจ
-		&insuranceentities.InsuranceCompanys{},
-		&insuranceentities.InsuranceTypes{},
-		&insuranceentities.Insurances{},
-		&motorcyclesentities.MotorcyclesBrand{},
-		&motorcyclesentities.MotorcyclesColer{},
-		&motorcyclesentities.MotorcyclesModel{},
-		&motorcyclesentities.MotorcyclesTypes{},
-		&motorcyclesentities.MotorcyclesGrade{},
-		&motorcyclesentities.Motorcycles{},
-		&premiumsentities.Premiums{},
-		&productentities.ProductsType{},
-		&sellentities.Sell{},
-	); err != nil {
-		log.Fatalf("Failed to migrate PostgreSQL tables: %v", err)
-	}
+	log.Println("Database connected successfully")
 
-	if err := database.GetDB().AutoMigrate(&stockentities.Branch{}); err != nil {
-		log.Fatalf("Failed to migrate stock branches table: %v", err)
-	}
-
-	if err := database.GetDB().AutoMigrate(&stockentities.Warehouse{}); err != nil {
-		log.Fatalf("Failed to migrate stock warehouses table: %v", err)
-	}
-
-	if err := database.GetDB().AutoMigrate(&stockentities.StockItem{}); err != nil {
-		log.Fatalf("Failed to migrate stock items table: %v", err)
-	}
-
-	log.Println("PostgreSQL tables migrated successfully (Menus + Permissions + Business)")
-
-	menuService := services.NewMenuService(repositories.NewMenuRepository())
-	if err := menuService.EnsurePermissionAdminMenu(); err != nil {
-		log.Fatalf("Failed to ensure permissions menu exists: %v", err)
+	// รัน AutoMigrate สำหรับ schema management
+	if err := database.AutoMigrate(); err != nil {
+		log.Fatalf("Failed to run AutoMigrate: %v", err)
 	}
 
 	// เชื่อมต่อฐานข้อมูลบัญชีผู้ใช้เพิ่มเติม (MySQL เดิมสำหรับ auth/login)
@@ -85,10 +56,12 @@ func main() {
 	}
 
 	// ตั้งค่า JWT service สำหรับการจัดการการยืนยันตัวตน session และ token
+	log.Printf("Connecting to Redis at: %s", maskRedisPassword(cfg.RedisURL))
 	jwtService, err := services.NewJWTService(cfg.JWTSecret, cfg.RedisURL)
 	if err != nil {
-		log.Fatalf("Failed to initialize JWT service: %v", err)
+		log.Fatalf("Failed to initialize JWT service (Redis connection failed): %v", err)
 	}
+	log.Println("JWT service initialized with Redis successfully")
 
 	// ตั้งค่า Gin router สำหรับจัดการคำขอ HTTP
 	r := gin.Default()
@@ -96,33 +69,10 @@ func main() {
 	// เพิ่ม CORS middleware สำหรับให้ frontend เรียก API ได้
 	r.Use(middleware.CORSMiddleware())
 
-	// เพิ่ม Prometheus middleware สำหรับเก็บค่าตัวชี้วัด
-	r.Use(middleware.PrometheusMiddleware())
-
-	// endpoint สำหรับดูค่าตัวชี้วัดของ Prometheus
-	r.GET("/metrics", gin.WrapH(promhttp.Handler()))
-
 	// endpoint สำหรับตรวจสอบสถานะเซิร์ฟเวอร์
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
-
-	// งานเบื้องหลัง: อัปเดตค่าตัวชี้วัดฐานข้อมูลทุก 30 วินาที
-	go func() {
-		ticker := time.NewTicker(30 * time.Second)
-		defer ticker.Stop()
-		for range ticker.C {
-			db := database.GetDB()
-			if sqlDB, err := db.DB(); err == nil {
-				stats := sqlDB.Stats()
-				middleware.UpdateDatabaseMetrics(
-					stats.OpenConnections,
-					stats.InUse,
-					stats.Idle,
-				)
-			}
-		}
-	}()
 
 	routes.Regions(r, jwtService)
 

@@ -64,7 +64,7 @@ const ReceiveTabContent = ({
 
   return (
     <div className="p-8 space-y-6">
-      <div className="bg-accent-50/40 rounded-xl p-6 border border-accent-100">
+      <div className="bg-gray-50/30 rounded-xl p-6 border border-gray-100">
         <h4 className="text-sm font-bold text-gray-700 mb-6 flex items-center gap-2">ใบรับรถเข้าสต็อก</h4>
 
         {/* เลขที่รับรถ */}

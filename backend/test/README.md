@@ -60,13 +60,13 @@ go test ./test/permission_test.go -v
 
 ## สิทธิ์ที่ต้องทดสอบ
 
-- ✅ view - อ่านข้อมูล (GET)
-- ✅ create - สร้างข้อมูล (POST)
-- ✅ update - แก้ไขข้อมูล (PUT)
-- ✅ delete - ลบข้อมูล (DELETE)
-- ⏸️ export - ส่งออกข้อมูล (ยังไม่มี endpoint)
-- ⏸️ print - พิมพ์รายงาน (ยังไม่มี endpoint)
-- ⏸️ approve - อนุมัติ (ยังไม่มี endpoint)
+-  view - อ่านข้อมูล (GET)
+-  create - สร้างข้อมูล (POST)
+-  update - แก้ไขข้อมูล (PUT)
+-  delete - ลบข้อมูล (DELETE)
+- ⏸ export - ส่งออกข้อมูล (ยังไม่มี endpoint)
+- ⏸ print - พิมพ์รายงาน (ยังไม่มี endpoint)
+- ⏸ approve - อนุมัติ (ยังไม่มี endpoint)
 
 ## Endpoints ที่มี Permission Protection
 
