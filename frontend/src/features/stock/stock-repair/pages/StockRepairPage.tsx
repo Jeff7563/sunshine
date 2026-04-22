@@ -152,14 +152,14 @@ const StockRepairPage = () => {
         <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหารหัสซ่อม, เลขตัวถัง, ยี่ห้อ..." />
         <div className="flex items-center gap-3">
           <InquiryButton
-            title="สอบถามรายการซ่อม/แต่ง"
+            title="สอบถามรายการต้นทุนค่าซ่อมรถ"
             columns={[
-              { key: 'repair_code', label: 'รหัสซ่อม' },
-              { key: 'chassis_no', label: 'เลขตัวถัง' },
-              { key: 'brand', label: 'ยี่ห้อ' },
-              { key: 'model', label: 'รุ่น' },
+              { key: 'job_number', label: 'เลขที่Job' },
+              { key: 'job_date', label: 'วันที่Job' },
+              { key: 'branch_code', label: 'รหัสสาขา' },
+              { key: 'chassis_no', label: 'หมายเลขตัวถัง' },
               { key: 'mechanic_code', label: 'รหัสช่าง' },
-              { key: 'status', label: 'สถานะ' },
+              { key: 'quantity', label: 'จำนวน' },
             ]}
             data={items}
             onSelect={(row) => handleEdit(row)}

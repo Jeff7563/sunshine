@@ -3,39 +3,6 @@ import type { StockTransferItem, StockTransferFormData, TransferVehicleFormData,
 
 let nextVehicleId = 1;
 
-export const mockAvailableVehicles: TransferVehicleItem[] = [
-  {
-    id: 101,
-    chassis_no: 'CH-240001',
-    engine_no: 'EN-240001',
-    brand: 'Honda',
-    model: 'Wave 125i',
-    color: 'Black',
-    cc: 125,
-    type: 'Automatic',
-  },
-  {
-    id: 102,
-    chassis_no: 'CH-240002',
-    engine_no: 'EN-240002',
-    brand: 'Yamaha',
-    model: 'Fazzio',
-    color: 'White',
-    cc: 125,
-    type: 'Automatic',
-  },
-  {
-    id: 103,
-    chassis_no: 'CH-240003',
-    engine_no: 'EN-240003',
-    brand: 'Suzuki',
-    model: 'Smash Fi',
-    color: 'Blue',
-    cc: 113,
-    type: 'Manual',
-  },
-];
-
 export const useStockTransfer = () => {
   const [items, setItems] = useState<StockTransferItem[]>([]);
   const [loading] = useState(false);

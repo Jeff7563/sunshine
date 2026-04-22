@@ -406,7 +406,7 @@ const StockReceivePage = () => {
               ) : (
                 paginatedItems.map((item) => (
                   <tr key={item.id} className={`${
-                    selectedReceiveId === item.id ? 'bg-yellow-100 border-l-4 border-yellow-500' : 'hover:bg-accent-50/30'
+                    selectedReceiveId === item.id ? 'bg-blue-50 border-l-4 border-blue-500' : 'hover:bg-gray-50'
                   } transition-all group`}>
                     <td className="px-6 py-4 font-medium text-gray-900">{item.receive_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>

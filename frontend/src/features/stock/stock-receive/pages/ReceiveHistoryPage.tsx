@@ -96,7 +96,7 @@ const ReceiveHistoryPage = () => {
                 <tr><td colSpan={8} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 paginatedItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all">
+                  <tr key={item.id} className="hover:bg-gray-50 transition-all">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.receive_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
                     <td className="px-6 py-4 text-gray-600">{item.branch_name}</td>
