@@ -35,17 +35,17 @@ const VehicleFormSections = ({
   onCancelEditVehicle,
 }: Props) => {
   return (
-    <div className="bg-gray-50/30 rounded-xl p-6 border border-gray-100">
-      <h4 className="text-sm font-bold text-gray-700 mb-4 flex items-center gap-2">
+    <div className="space-y-5">
+      <h4 className="text-sm font-bold text-gray-700 flex items-center gap-2">
         <FaPlus className="w-3 h-3 text-accent-500" />
         {editingVehicleId ? 'แก้ไขรายการ' : 'เพิ่มรายการเลขถัง'}
       </h4>
 
-      <div className="bg-white rounded-xl p-5 border border-gray-100 mb-6">
-        <div className="flex items-center gap-2 mb-3 border-l-4 border-accent-400 pl-3">
-          <span className="text-sm font-bold text-accent-600">ข้อมูลตัวถัง</span>
+      <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+        <div className="border-l-4 border-accent-400 bg-accent-50/40 px-5 py-3">
+          <h5 className="text-sm font-bold text-gray-700">ข้อมูลตัวถัง</h5>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-500">เลขตัวถัง <span className="text-red-500">*</span></label>
             <input type="text" value={vehicleForm.chassis_no} onChange={(e) => setVehicleForm((p) => ({ ...p, chassis_no: e.target.value }))}
@@ -69,11 +69,11 @@ const VehicleFormSections = ({
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-5 border border-gray-100 mb-6">
-        <div className="flex items-center gap-2 mb-3 border-l-4 border-blue-400 pl-3">
-          <span className="text-sm font-bold text-blue-600">รายละเอียดรถ</span>
+      <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+        <div className="border-l-4 border-blue-400 bg-blue-50/40 px-5 py-3">
+          <h5 className="text-sm font-bold text-gray-700">รายละเอียดรถ</h5>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-500">ยี่ห้อ</label>
             <div className="flex">
@@ -143,11 +143,11 @@ const VehicleFormSections = ({
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-5 border border-gray-100 mb-6">
-        <div className="flex items-center gap-2 mb-3 border-l-4 border-emerald-400 pl-3">
-          <span className="text-sm font-bold text-emerald-600">การรับ-จัดเก็บ</span>
+      <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+        <div className="border-l-4 border-emerald-400 bg-emerald-50/40 px-5 py-3">
+          <h5 className="text-sm font-bold text-gray-700">การรับ-จัดเก็บ</h5>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-500">รหัสผู้รับรถ</label>
             <div className="flex">
@@ -203,8 +203,11 @@ const VehicleFormSections = ({
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-5 border border-gray-100">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+        <div className="border-l-4 border-gray-400 bg-gray-50/40 px-5 py-3">
+          <h5 className="text-sm font-bold text-gray-700">หมายเหตุและการบันทึก</h5>
+        </div>
+        <div className="grid grid-cols-1 gap-4 p-5 lg:grid-cols-4">
           <div className="space-y-1 lg:col-span-3">
             <label className="text-xs font-semibold text-gray-500">หมายเหตุ</label>
             <input type="text" value={vehicleForm.note} onChange={(e) => setVehicleForm((p) => ({ ...p, note: e.target.value }))}

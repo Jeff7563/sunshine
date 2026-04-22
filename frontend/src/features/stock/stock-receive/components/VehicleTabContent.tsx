@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { FaPrint, FaFloppyDisk, FaXmark } from 'react-icons/fa6';
+import { TbFileDescription } from 'react-icons/tb';
 import type { ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 import VehicleFormSections from './VehicleFormSections';
 import VehicleListTable from './VehicleListTable';
@@ -48,7 +49,19 @@ const VehicleTabContent = ({
   onSubmit,
 }: Props) => {
   return (
-    <div className="p-8 space-y-6">
+    <div className="space-y-5 bg-gray-50/60 p-6">
+      <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-white px-5 py-4 shadow-sm">
+        <div>
+          <h4 className="flex items-center gap-2 text-sm font-bold text-gray-800">
+            <TbFileDescription className="h-4 w-4 text-accent-500" />รายการเลขถัง
+          </h4>
+          <p className="mt-1 text-xs text-gray-400">บันทึกข้อมูลตัวรถ, การรับเข้า และตรวจสอบรายการที่เพิ่มแล้วในแท็บเดียว</p>
+        </div>
+        <div className="text-xs text-gray-400">
+          {vehicleList.length > 0 ? `${vehicleList.length} รายการ` : 'ยังไม่มีรายการ'}
+        </div>
+      </div>
+
       <VehicleFormSections
         vehicleForm={vehicleForm}
         setVehicleForm={setVehicleForm}

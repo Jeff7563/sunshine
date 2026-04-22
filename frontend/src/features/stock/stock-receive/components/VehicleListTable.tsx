@@ -10,8 +10,12 @@ type Props = {
 
 const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDeleteVehicle }: Props) => {
   return (
-    <div className="overflow-x-auto border border-gray-100 rounded-xl">
-      <table className="w-full text-left">
+    <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+      <div className="border-l-4 border-accent-400 bg-accent-50/40 px-5 py-3">
+        <h5 className="text-sm font-bold text-gray-700">รายการเลขถังที่บันทึกแล้ว</h5>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left">
         <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
           <tr>
             <th className="px-3 py-3 font-bold w-8">#</th>
@@ -34,7 +38,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
             <tr><td colSpan={13} className="px-4 py-8 text-center text-gray-400">ยังไม่มีรายการเลขถัง — กรุณาเพิ่มรายการด้านบน</td></tr>
           ) : (
             vehicleList.map((v, idx) => (
-              <tr key={v.id} className={`hover:bg-gray-50 transition-all group ${editingVehicleId === v.id ? 'bg-blue-50/50' : ''}`}>
+              <tr key={v.id} className={`hover:bg-accent-50/30 transition-all group ${editingVehicleId === v.id ? 'bg-accent-50/60' : ''}`}>
                 <td className="px-3 py-3 text-gray-400 text-xs">{idx + 1}</td>
                 <td className="px-3 py-3 font-mono text-xs text-gray-900 font-medium">{v.chassis_no}</td>
                 <td className="px-3 py-3 font-mono text-xs text-gray-600">{v.engine_no}</td>
@@ -49,7 +53,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                 <td className="px-3 py-3 text-right text-gray-600">{((v.sell_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all">
-                    <button onClick={() => onEditVehicle(v)} className="w-7 h-7 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-100"><FaPencil className="w-2.5 h-2.5" /></button>
+                    <button onClick={() => onEditVehicle(v)} className="w-7 h-7 rounded-lg flex items-center justify-center bg-accent-50 text-accent-600 hover:bg-accent-100"><FaPencil className="w-2.5 h-2.5" /></button>
                     <button onClick={() => onDeleteVehicle(v.id)} className="w-7 h-7 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100"><FaTrash className="w-2.5 h-2.5" /></button>
                   </div>
                 </td>
@@ -57,18 +61,19 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
             ))
           )}
         </tbody>
-        {vehicleList.length > 0 && (
-          <tfoot className="bg-gray-50 text-sm font-bold">
-            <tr>
-              <td colSpan={11} className="px-4 py-3 text-right text-gray-600">รวมทั้งหมด {vehicleList.length} คัน</td>
-              <td className="px-4 py-3 text-right text-gray-900">
-                {vehicleList.reduce((sum, v) => sum + v.sell_price_vat, 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-              </td>
-              <td />
-            </tr>
-          </tfoot>
-        )}
-      </table>
+          {vehicleList.length > 0 && (
+            <tfoot className="bg-gray-50 text-sm font-bold">
+              <tr>
+                <td colSpan={11} className="px-4 py-3 text-right text-gray-600">รวมทั้งหมด {vehicleList.length} คัน</td>
+                <td className="px-4 py-3 text-right text-gray-900">
+                  {vehicleList.reduce((sum, v) => sum + v.sell_price_vat, 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                </td>
+                <td />
+              </tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
     </div>
   );
 };

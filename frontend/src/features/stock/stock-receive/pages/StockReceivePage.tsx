@@ -56,7 +56,6 @@ const StockReceivePage = () => {
   const [activeTab, setActiveTab] = useState<'receive' | 'vehicles'>('receive');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [branchModalOpen, setBranchModalOpen] = useState(false);
   const [warehouseModalOpen, setWarehouseModalOpen] = useState(false);
   const [creditorModalOpen, setCreditorModalOpen] = useState(false);
@@ -295,7 +294,6 @@ const StockReceivePage = () => {
             ]}
             data={inquiryRows}
             onSelect={(row) => {
-              setSelectedReceiveId(row.id);
               handleEdit(row);
             }}
           />
@@ -312,14 +310,14 @@ const StockReceivePage = () => {
           {/* Tab Header */}
           <div className="flex items-center border-b border-gray-100">
             <button onClick={() => setActiveTab('receive')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'receive' ? 'border-accent-400 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'receive' ? 'border-accent-400 bg-accent-50/50 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <TbTruckDelivery className="w-4 h-4" />เลขที่รับรถ
             </button>
             <button onClick={() => setActiveTab('vehicles')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'vehicles' ? 'border-accent-400 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'vehicles' ? 'border-accent-400 bg-accent-50/50 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
               <TbFileDescription className="w-4 h-4" />รายการเลขถัง
               {vehicleList.length > 0 && (
-                <span className="bg-accent-400 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{vehicleList.length}</span>
+                <span className="bg-accent-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{vehicleList.length}</span>
               )}
             </button>
             <div className="flex-1" />
