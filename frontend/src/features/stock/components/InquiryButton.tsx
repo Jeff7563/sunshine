@@ -10,9 +10,11 @@ interface InquiryButtonProps {
   onSelect: (row: any) => void;
   /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา */
   lazy?: boolean;
+  selectedRowId?: number | string | null;
+  selectOnRowClick?: boolean;
 }
 
-const InquiryButton = ({ title, columns, data, onSelect, lazy = true }: InquiryButtonProps) => {
+const InquiryButton = ({ title, columns, data, onSelect, lazy = true, selectedRowId = null, selectOnRowClick = false }: InquiryButtonProps) => {
   const [open, setOpen] = useState(false);
 
   return (
@@ -31,6 +33,8 @@ const InquiryButton = ({ title, columns, data, onSelect, lazy = true }: InquiryB
         columns={columns}
         data={data}
         lazy={lazy}
+        selectedRowId={selectedRowId}
+        selectOnRowClick={selectOnRowClick}
         onSelect={(row) => {
           onSelect(row);
           setOpen(false);

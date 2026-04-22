@@ -55,6 +55,7 @@ const StockReceivePage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'receive' | 'vehicles'>('receive');
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [branchModalOpen, setBranchModalOpen] = useState(false);
   const [warehouseModalOpen, setWarehouseModalOpen] = useState(false);
@@ -164,6 +165,7 @@ const StockReceivePage = () => {
   };
 
   const handleEdit = (item: typeof items[0]) => {
+    setSelectedReceiveId(item.id);
     setEditingId(item.id);
     setFormData({
       receive_code: item.receive_code, receive_date: item.receive_date,
@@ -293,6 +295,8 @@ const StockReceivePage = () => {
               { key: 'chassis_no', label: 'เลขตัวถัง' },
             ]}
             data={inquiryRows}
+            selectedRowId={selectedReceiveId}
+            selectOnRowClick
             onSelect={(row) => {
               handleEdit(row);
             }}
@@ -403,7 +407,11 @@ const StockReceivePage = () => {
                 <tr><td colSpan={9} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
                 paginatedItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
+                  <tr
+                    key={item.id}
+                    onClick={() => setSelectedReceiveId(item.id)}
+                    className={`group transition-all cursor-pointer ${selectedReceiveId === item.id ? 'bg-accent-50/60' : 'hover:bg-accent-50/30'}`}
+                  >
                     <td className="px-6 py-4 font-medium text-gray-900">{item.receive_code}</td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
                     <td className="px-6 py-4 text-gray-600">{item.branch_name}</td>
@@ -423,8 +431,8 @@ const StockReceivePage = () => {
                     <td className="px-6 py-4 text-center">{statusBadge(item.status)}</td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                        <button onClick={() => handleEdit(item)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-100"><FaPencil className="w-3 h-3" /></button>
-                        <button onClick={() => handleDelete(item.id)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100"><FaTrash className="w-3 h-3" /></button>
+                        <button onClick={(event) => { event.stopPropagation(); handleEdit(item); }} className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-100"><FaPencil className="w-3 h-3" /></button>
+                        <button onClick={(event) => { event.stopPropagation(); handleDelete(item.id); }} className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100"><FaTrash className="w-3 h-3" /></button>
                       </div>
                     </td>
                   </tr>

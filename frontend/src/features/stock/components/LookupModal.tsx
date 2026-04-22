@@ -20,11 +20,26 @@ export interface LookupModalProps {
   displayKey?: string;
   /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */
   lazy?: boolean;
+  /** row id ที่ต้องการ highlight เมื่อเปิด modal */
+  selectedRowId?: number | string | null;
+  /** เลือกจากการคลิกแถวครั้งเดียวแล้วปิด modal ทันที */
+  selectOnRowClick?: boolean;
 }
 
 const PAGE_SIZE = 20;
 
-const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey, lazy = false }: LookupModalProps) => {
+const LookupModal = ({
+  open,
+  title,
+  columns,
+  data,
+  onSelect,
+  onClose,
+  displayKey,
+  lazy = false,
+  selectedRowId = null,
+  selectOnRowClick = false,
+}: LookupModalProps) => {
   const [searchColumn, setSearchColumn] = useState(columns[0]?.key ?? '');
   const [searchText, setSearchText] = useState('');
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
@@ -36,7 +51,6 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey
   useEffect(() => {
     if (open) {
       setSearchText('');
-      setSelectedIdx(null);
       setSearchColumn(columns[0]?.key ?? '');
       setHasSearched(false);
       setCurrentPage(1);
@@ -63,6 +77,17 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey
     return filtered.slice(start, start + PAGE_SIZE);
   }, [filtered, safePage]);
 
+  useEffect(() => {
+    if (!open) return;
+    if (selectedRowId === null || selectedRowId === undefined) {
+      setSelectedIdx(null);
+      return;
+    }
+
+    const nextIdx = paginatedData.findIndex((row) => String(row.id ?? '') === String(selectedRowId));
+    setSelectedIdx(nextIdx >= 0 ? nextIdx : null);
+  }, [open, paginatedData, selectedRowId]);
+
   const handleSearch = () => {
     setHasSearched(true);
     setSelectedIdx(null);
@@ -79,6 +104,15 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey
   const handleRowDoubleClick = (idx: number) => {
     const row = paginatedData[idx];
     if (row) {
+      onSelect(row);
+      onClose();
+    }
+  };
+
+  const handleRowClick = (idx: number) => {
+    const row = paginatedData[idx];
+    setSelectedIdx(idx);
+    if (selectOnRowClick && row) {
       onSelect(row);
       onClose();
     }
@@ -173,7 +207,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey
                 paginatedData.map((row, idx) => (
                   <tr
                     key={idx}
-                    onClick={() => setSelectedIdx(idx)}
+                    onClick={() => handleRowClick(idx)}
                     onDoubleClick={() => handleRowDoubleClick(idx)}
                     className={`cursor-pointer transition-all ${
                       selectedIdx === idx
@@ -197,7 +231,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey
         <div className="flex flex-col gap-3 border-t border-gray-100 bg-gray-50/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <p className="text-xs text-gray-400">
-              {totalItems} รายการ {selectedIdx !== null ? `(เลือกแถวที่ ${(safePage - 1) * PAGE_SIZE + selectedIdx + 1})` : '— ดับเบิลคลิกเพื่อเลือก'}
+              {totalItems} รายการ {selectedIdx !== null ? `(เลือกแถวที่ ${(safePage - 1) * PAGE_SIZE + selectedIdx + 1})` : selectOnRowClick ? '— คลิกเพื่อเลือก' : '— ดับเบิลคลิกเพื่อเลือก'}
             </p>
             {totalPages > 1 && (
               <div className="flex items-center gap-1">
