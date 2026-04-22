@@ -1,6 +1,8 @@
 package branches
 
 import (
+	"time"
+
 	"sunshine/entities/companys"
 
 	"gorm.io/gorm"
@@ -20,7 +22,9 @@ type Branches struct {
 	Phone_Number        string            `gorm:"size:20" json:"phone_number"`
 	Email               string            `gorm:"size:255" json:"email"`
 	IsActive            bool              `gorm:"not null" json:"is_active"`
-	gorm.Model
+	CreatedAt           time.Time         `json:"created_at"`
+	UpdatedAt           time.Time         `json:"updated_at"`
+	DeletedAt           gorm.DeletedAt    `gorm:"index" json:"deleted_at,omitempty"`
 }
 
 // TableName กำหนดชื่อตาราง
