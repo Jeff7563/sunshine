@@ -596,7 +596,11 @@ go run check-entities.go
 ## Documentation
 
 - [CHANGELOG.md](CHANGELOG.md) - Version history and migration guide
-- [backend/README.md](backend/README.md) - Backend specific documentation
+- [backend/README.md](backend/README.md) - Backend quick start guide
+- [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md) - **Backend architecture deep dive**
+- [backend/API-ENDPOINTS.md](backend/API-ENDPOINTS.md) - **API endpoints reference**
+- [backend/SECURITY-REDIS-JWT.md](backend/SECURITY-REDIS-JWT.md) - JWT & Redis authentication
+- [backend/shared/REQUEST_EXAMPLES.md](backend/shared/REQUEST_EXAMPLES.md) - Request/Response examples
 - [frontend/README.md](frontend/README.md) - Frontend specific documentation
 - [postman/](postman/) - API collection for testing
 
