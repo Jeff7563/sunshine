@@ -1,11 +1,12 @@
 package account
 
 import (
-	"sunshine/shared"
+	"errors"
 	"net/http"
 	"strconv"
 	accountentities "sunshine/entities/accounts"
 	accountrepo "sunshine/repositories/account"
+	"sunshine/shared"
 
 	"github.com/gin-gonic/gin"
 )
@@ -30,7 +31,11 @@ func (h *RoleHandler) GetAllRoles(c *gin.Context) {
 
 // GetRoleByID ดึงข้อมูลบทบาทเดียวตาม ID ที่ระบุใน URL
 func (h *RoleHandler) GetRoleByID(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	role, err := h.repo.FindByID(uint(id))
 	if err != nil {
 		shared.RespondNotFound(c, "role not found")
@@ -55,7 +60,11 @@ func (h *RoleHandler) CreateRole(c *gin.Context) {
 
 // UpdateRole แก้ไขข้อมูลบทบาทเดิมตาม ID ที่ระบุ
 func (h *RoleHandler) UpdateRole(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	var updates accountentities.Role
 	if err := c.ShouldBindJSON(&updates); err != nil {
 		shared.RespondBadRequest(c, err)
@@ -83,11 +92,14 @@ func (h *RoleHandler) UpdateRole(c *gin.Context) {
 
 // DeleteRole ลบบทบาท (Soft Delete) ตาม ID
 func (h *RoleHandler) DeleteRole(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	if err := h.repo.Delete(uint(id)); err != nil {
 		shared.RespondError(c, http.StatusInternalServerError, "failed to delete role")
 		return
 	}
 	shared.RespondSuccess(c, "role deleted")
 }
-
