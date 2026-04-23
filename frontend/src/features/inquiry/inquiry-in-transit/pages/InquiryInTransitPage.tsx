@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { FaMagnifyingGlass, FaRotateLeft } from 'react-icons/fa6';
 import { useInquiryInTransit } from '../hooks/useInquiryInTransit';
 import { inquiryInTransitApi } from '../services/inquiryInTransitApi';
-import type { LookupColumn } from '../../../stock/components/LookupModal';
+import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 
 const InquiryInTransitPage = () => {

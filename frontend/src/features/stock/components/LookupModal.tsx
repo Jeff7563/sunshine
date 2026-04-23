@@ -24,7 +24,7 @@ export interface LookupModalProps {
 
 const PAGE_SIZE = 20;
 
-const LookupModal = ({ open, title, columns, data, onSelect, onClose, displayKey, lazy = false }: LookupModalProps) => {
+const LookupModal = ({ open, title, columns, data, onSelect, onClose,  lazy = false }: LookupModalProps) => {
   const [searchColumn, setSearchColumn] = useState(columns[0]?.key ?? '');
   const [searchText, setSearchText] = useState('');
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { FaMagnifyingGlass, FaRotateLeft } from 'react-icons/fa6';
 import { useInquiry } from '../hooks/useInquiry';
 import { inquiryApi } from '../services/inquiryApi';
-import type { LookupColumn } from '../../../stock/components/LookupModal';
+import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 
 const InquiryByConditionsPage = () => {
