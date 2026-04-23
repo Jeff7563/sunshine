@@ -11,7 +11,7 @@ type RepairJob struct {
 	JobID         int                        `gorm:"column:job_id;primaryKey;autoIncrement" json:"job_id"` // PK -> st_repair_jobs.job_id
 	JobNo         string                     `gorm:"column:job_no;size:100;uniqueIndex" json:"job_no"`
 	RecordDate    time.Time                  `gorm:"column:record_date" json:"record_date"`
-	BranchID      uint                       `gorm:"column:branch_id;not null;foreignKey:BranchID;references:BranchID" json:"branch_id"` // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
+	BranchID      uint                       `gorm:"column:branch_id;not null" json:"branch_id"` // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
 	Branch        *branchesentities.Branches `gorm:"foreignKey:BranchID;references:BranchID" json:"branch,omitempty"`
 	StaffID       int                        `gorm:"column:staff_id" json:"staff_id"`       // FK -> ac_accounts.AccID
 	MechanicID    int                        `gorm:"column:mechanic_id" json:"mechanic_id"` // FK -> ac_accounts.AccID

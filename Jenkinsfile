@@ -181,7 +181,7 @@ pipeline {
         }
 
         // ======================================
-        // Stage 4: Verification
+        // Stage 5: Verification
         // ตรวจสอบว่า services ทำงานถูกต้อง
         // ======================================
         stage('Verification') {
