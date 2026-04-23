@@ -12,7 +12,7 @@ import (
 // RequirePermission ตรวจสอบสิทธิ์การเข้าถึงเมนูและการดำเนินการ
 // ใช้ร่วมกับ middleware.AuthMiddleware เพื่อตรวจสอบว่าผู้ใช้มีสิทธิ์ทำ action บน menu ที่กำหนดหรือไม่
 // Parameters:
-//   - menuCode: รหัสเมนูที่ต้องการตรวจสอบ (เช่น "motorcycles", "sales")
+//   - menuCode: รหัสเมนูที่ต้องการตรวจสอบ (เช่น "products", "sales")
 //   - action: การกระทำที่ต้องการ (view, create, update, delete, export, print, approve)
 //
 // Returns:

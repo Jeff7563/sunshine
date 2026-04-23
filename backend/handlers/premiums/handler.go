@@ -2,6 +2,7 @@ package premiums
 
 // premiums handler จัดการการร้องขอที่เกี่ยวข้องกับ premiums เช่น การดึงข้อมูล premiums ทั้งหมด การดึงข้อมูล premium ตาม ID การสร้าง premium ใหม่ การอัปเดต premium และการลบ premium โดยใช้ PremiumRepository ในการเข้าถึงข้อมูลจากฐานข้อมูล และส่งผลลัพธ์กลับเป็น JSON ผ่าน Gin framework
 import (
+	"errors"
 	"strconv"
 	premiumsentities "sunshine/entities/premiums"
 	premiumrepo "sunshine/repositories/premium"
@@ -28,7 +29,11 @@ func (h *Handler) GetAllPremiums(c *gin.Context) {
 }
 
 func (h *Handler) GetPremiumByID(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	item, err := h.repo.GetPremiumByID(id)
 	if err != nil {
 		shared.RespondNotFound(c, "Premium not found")
@@ -51,7 +56,11 @@ func (h *Handler) CreatePremium(c *gin.Context) {
 }
 
 func (h *Handler) UpdatePremium(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	var item premiumsentities.Premiums
 	if err := c.ShouldBindJSON(&item); err != nil {
 		shared.RespondBadRequest(c, err)
@@ -66,7 +75,11 @@ func (h *Handler) UpdatePremium(c *gin.Context) {
 }
 
 func (h *Handler) DeletePremium(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	if err := h.repo.DeletePremium(id); err != nil {
 		shared.RespondInternalError(c, err)
 		return
