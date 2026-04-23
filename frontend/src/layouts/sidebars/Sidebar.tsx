@@ -11,7 +11,7 @@ import {
 } from 'react-icons/tb';
 
 const Sidebar = () => {
-  const { user, logout } = useAuth();
+  const { account, logout } = useAuth();
   const { menus, loading: menusLoading } = useMenu();
   const location = useLocation();
   const navigate = useNavigate();
@@ -138,17 +138,17 @@ const Sidebar = () => {
 
         {/* User & Logout */}
         <div className="border-t border-gray-700/50 p-3">
-          {user && (
+          {account && (
             <div className="flex items-center p-2 rounded-lg mb-2 justify-center">
-              <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0" title={`${user.first_name} ${user.last_name}`}>
-                {user.first_name?.charAt(0) || 'U'}
+              <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0" title={`${account.first_name} ${account.last_name}`}>
+                {account.first_name?.charAt(0) || 'U'}
               </div>
               <div className={`min-w-0 overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
                 }`}>
                 <div className="text-sm font-medium text-white truncate">
-                  {user.first_name} {user.last_name}
+                  {account.first_name} {account.last_name}
                 </div>
-                <div className="text-xs text-gray-500 truncate">{user.duty || 'User'}</div>
+                <div className="text-xs text-gray-500 truncate">{account.duty || 'User'}</div>
               </div>
             </div>
           )}

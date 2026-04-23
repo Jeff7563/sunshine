@@ -1,18 +1,20 @@
 // Auth Feature Hook
 import { useState, useEffect, useContext, createContext } from 'react';
-import type { LoginCredentials, User, Menu } from '../types';
+import type { LoginCredentials, Account } from '../types';
+import type { UserMenu } from '../../../services/menuApi';
 import { authAPI } from '../services/authApi';
 import { useLocalStorage } from '../../../hooks';
 
 interface AuthContextType {
-  user: User | null;
+  account: Account | null;
   token: string | null;
+  menus: UserMenu[];
   isAuthenticated: boolean;
   loading: boolean;
   login: (credentials: LoginCredentials) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
-  hasPermission: (menuPath: string) => boolean;
+  hasPermission: (menuPath: string, action?: string) => boolean;
   isAdmin: () => boolean;
 }
 
@@ -20,55 +22,64 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [token, setToken] = useLocalStorage<string | null>('token', null);
-  const [storedUser, setStoredUser] = useLocalStorage<User | null>('currentUser', null);
-  const [user, setUser] = useState<User | null>(storedUser);
+  const [storedAccount, setStoredAccount] = useLocalStorage<Account | null>('currentAccount', null);
+  const [storedMenus, setStoredMenus] = useLocalStorage<UserMenu[]>('userMenus', []);
+  const [account, setAccount] = useState<Account | null>(storedAccount);
+  const [menus, setMenus] = useState<UserMenu[]>(storedMenus);
   const [loading, setLoading] = useState(true);
 
   // Load user on mount
   useEffect(() => {
-    const loadUser = async () => {
+    const loadAccount = async () => {
       setLoading(true);
 
       if (!token) {
-        setUser(null);
-        setStoredUser(null);
+        setAccount(null);
+        setStoredAccount(null);
         setLoading(false);
         return;
       }
 
-      if (storedUser) {
-        setUser(storedUser);
+      if (storedAccount) {
+        setAccount(storedAccount);
       }
 
       if (token) {
         try {
-          const currentUser = await authAPI.getCurrentUser();
-          if (currentUser) {
-            setUser(currentUser);
-            setStoredUser(currentUser);
+          const result = await authAPI.getCurrentUser();
+          if (result) {
+            setAccount(result.account);
+            setStoredAccount(result.account);
+            setMenus(result.menus || []);
+            setStoredMenus(result.menus || []);
           } else {
             setToken(null);
-            setStoredUser(null);
+            setStoredAccount(null);
+            setMenus([]);
+            setStoredMenus([]);
           }
         } catch (error) {
-          console.error('Load user error:', error);
+          console.error('Load account error:', error);
           setToken(null);
-          setStoredUser(null);
+          setStoredAccount(null);
         }
       }
       setLoading(false);
     };
 
-    loadUser();
+    loadAccount();
   }, [token]);
 
   const login = async (credentials: LoginCredentials) => {
     const result = await authAPI.login(credentials);
 
     if (result.success && result.data) {
-      setToken(result.data.token);
-      setUser(result.data.account);
-      setStoredUser(result.data.account);
+      const { token, account, menus } = result.data;
+      setToken(token);
+      setAccount(account);
+      setStoredAccount(account);
+      setMenus(menus || []);
+      setStoredMenus(menus || []);
       return { success: true };
     }
 
@@ -78,34 +89,42 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = async () => {
     await authAPI.logout();
     setToken(null);
-    setUser(null);
-    setStoredUser(null);
+    setAccount(null);
+    setStoredAccount(null);
+    setMenus([]);
+    setStoredMenus([]);
   };
 
   const refreshUser = async () => {
-    const refreshedUser = await authAPI.refreshUser();
-    if (refreshedUser) {
-      setUser(refreshedUser);
-      setStoredUser(refreshedUser);
+    const result = await authAPI.refreshUser();
+    if (result) {
+      setAccount(result.account);
+      setStoredAccount(result.account);
+      setMenus(result.menus || []);
+      setStoredMenus(result.menus || []);
     }
   };
 
-  const hasPermission = (menuPath: string): boolean => {
-    if (!user || !user.menus) {
+  const hasPermission = (menuPath: string, action: string = 'view'): boolean => {
+    if (!menus || menus.length === 0) {
       return false;
     }
 
-    return user.menus.some((menu: Menu) => menu.menu_path === menuPath);
+    const targetMenu = menus.find((m) => m.path === menuPath);
+    if (!targetMenu) return false;
+
+    return !!(targetMenu.permissions as any)[action];
   };
 
   const isAdmin = (): boolean => {
-    return user?.duty === 'admin';
+    return account?.duty === 'admin';
   };
 
   const value: AuthContextType = {
-    user,
+    account,
     token,
-    isAuthenticated: !!token && !!user,
+    menus,
+    isAuthenticated: !!token && !!account,
     loading,
     login,
     logout,

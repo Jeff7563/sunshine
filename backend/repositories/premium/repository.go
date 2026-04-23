@@ -1,4 +1,4 @@
-package repositories
+package premiumrepo
 
 import (
 	"fmt"
@@ -13,59 +13,6 @@ import (
 )
 
 type PremiumRepository struct{}
-
-type PremiumMovementReportRow struct {
-	SaleID        int     `json:"sale_id"`
-	StockID       int     `json:"stock_id"`
-	ItemCode      string  `json:"item_code"`
-	ItemName      string  `json:"item_name"`
-	ContractNo    string  `json:"contract_no"`
-	CustomerName  string  `json:"customer_name"`
-	WarehouseName string  `json:"warehouse_name"`
-	BranchName    string  `json:"branch_name"`
-	SellAmount    int     `json:"sell_amount"`
-	SellPrice     float64 `json:"sell_price"`
-	SellDateTime  string  `json:"sell_date_time"`
-}
-
-type PremiumPendingOutOfStockRow struct {
-	StockID       int    `json:"stock_id"`
-	ItemCode      string `json:"item_code"`
-	ItemName      string `json:"item_name"`
-	ContractNo    string `json:"contract_no"`
-	CustomerName  string `json:"customer_name"`
-	WarehouseName string `json:"warehouse_name"`
-	BranchName    string `json:"branch_name"`
-	CurrentStock  int    `json:"current_stock"`
-	SoldLast30d   int    `json:"sold_last_30d"`
-	StockGap      int    `json:"stock_gap"`
-	Status        string `json:"status"`
-}
-
-type PremiumNonMovingRow struct {
-	StockID           int    `json:"stock_id"`
-	ItemCode          string `json:"item_code"`
-	ItemName          string `json:"item_name"`
-	WarehouseName     string `json:"warehouse_name"`
-	BranchName        string `json:"branch_name"`
-	Quantity          int    `json:"quantity"`
-	LastMovementAt    string `json:"last_movement_at"`
-	DaysWithoutMotion int    `json:"days_without_motion"`
-	Status            string `json:"status"`
-}
-
-type PremiumReportSummary struct {
-	MovementCount          int `json:"movement_count"`
-	PendingOutOfStockCount int `json:"pending_out_of_stock_count"`
-	NonMovingCount         int `json:"non_moving_count"`
-}
-
-type PremiumReportsOverview struct {
-	Summary           PremiumReportSummary          `json:"summary"`
-	MovementHistory   []PremiumMovementReportRow    `json:"movement_history"`
-	PendingOutOfStock []PremiumPendingOutOfStockRow `json:"pending_out_of_stock"`
-	NonMoving         []PremiumNonMovingRow         `json:"non_moving"`
-}
 
 func NewPremiumRepository() *PremiumRepository {
 	return &PremiumRepository{}
@@ -126,7 +73,7 @@ func buildContractNo(saleID int, stockID int) string {
 	return "CT-UNKNOWN"
 }
 
-func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error) {
+func (r *PremiumRepository) GetReportsOverview() (*premiumsentities.PremiumReportsOverview, error) {
 	var stockItems []stockentities.StockItem
 	if err := database.PG.Preload("Warehouse").Preload("Warehouse.Branch").Find(&stockItems).Error; err != nil {
 		return nil, err
@@ -201,7 +148,7 @@ func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error
 	soldTotal := map[int]int{}
 	lastMovementAt := map[int]time.Time{}
 	latestSaleByStockID := map[int]sellentities.Sell{}
-	movements := make([]PremiumMovementReportRow, 0, len(sales))
+	movements := make([]premiumsentities.PremiumMovementReportRow, 0, len(sales))
 
 	for _, sale := range sales {
 		soldAt := parseSellTime(sale.SellDateTime, sale.CreatedAt)
@@ -225,7 +172,7 @@ func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error
 			customerName = "-"
 		}
 
-		movements = append(movements, PremiumMovementReportRow{
+		movements = append(movements, premiumsentities.PremiumMovementReportRow{
 			SaleID:        sale.SellID,
 			StockID:       sale.StockID,
 			ItemCode:      meta.code,
@@ -247,8 +194,8 @@ func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error
 		movements = movements[:100]
 	}
 
-	pendingRows := make([]PremiumPendingOutOfStockRow, 0)
-	nonMovingRows := make([]PremiumNonMovingRow, 0)
+	pendingRows := make([]premiumsentities.PremiumPendingOutOfStockRow, 0)
+	nonMovingRows := make([]premiumsentities.PremiumNonMovingRow, 0)
 
 	for stockID, meta := range metaByStockID {
 		recentSold := soldLast30d[stockID]
@@ -271,7 +218,7 @@ func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error
 				status = "Out of stock"
 			}
 
-			pendingRows = append(pendingRows, PremiumPendingOutOfStockRow{
+			pendingRows = append(pendingRows, premiumsentities.PremiumPendingOutOfStockRow{
 				StockID:       stockID,
 				ItemCode:      meta.code,
 				ItemName:      meta.name,
@@ -304,7 +251,7 @@ func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error
 			status = "Long pending risk"
 		}
 
-		nonMovingRows = append(nonMovingRows, PremiumNonMovingRow{
+		nonMovingRows = append(nonMovingRows, premiumsentities.PremiumNonMovingRow{
 			StockID:           stockID,
 			ItemCode:          meta.code,
 			ItemName:          meta.name,
@@ -331,8 +278,8 @@ func (r *PremiumRepository) GetReportsOverview() (*PremiumReportsOverview, error
 		nonMovingRows = nonMovingRows[:100]
 	}
 
-	result := &PremiumReportsOverview{
-		Summary: PremiumReportSummary{
+	result := &premiumsentities.PremiumReportsOverview{
+		Summary: premiumsentities.PremiumReportSummary{
 			MovementCount:          len(movements),
 			PendingOutOfStockCount: len(pendingRows),
 			NonMovingCount:         len(nonMovingRows),

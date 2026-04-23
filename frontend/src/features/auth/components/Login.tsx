@@ -133,7 +133,7 @@ const Login = () => {
 
           {/* Version Footer */}
           <div className="text-right px-6 py-2 text-xs text-orange-400/70">
-            Version: 20260416
+            Version: 20260423
           </div>
         </div>
       </div>

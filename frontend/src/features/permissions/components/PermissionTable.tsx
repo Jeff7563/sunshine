@@ -51,10 +51,9 @@ const PermissionTable = ({
                   can_view: false,
                   can_create: false,
                   can_update: false,
-                  can_delete: false,
+                  can_cancel: false,
                   can_export: false,
                   can_print: false,
-                  can_approve: false,
                 };
                 const allEnabled = permissionColumns.every((column) => current[column.key]);
 

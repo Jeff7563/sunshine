@@ -2,23 +2,22 @@ package middleware
 
 import (
 	"log"
-	"net/http"
 	"strings"
-	"sunshine/entities"
-	"sunshine/services"
+	authservice "sunshine/services/auth"
+	"sunshine/shared"
 
 	"github.com/gin-gonic/gin"
 )
 
 // AuthMiddleware ตรวจสอบ JWT token และเซ็ตข้อมูลผู้ใช้ลงใน context
 // ใช้สำหรับป้องกัน routes ที่ต้องการการ authentication
-func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
+func AuthMiddleware(jwtService *authservice.JWTService) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// ดึง Authorization header จาก request
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
 			log.Printf("[DEBUG] Auth: Missing Authorization header")
-			c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "authorization header required"})
+			shared.RespondUnauthorized(c, "authorization header required")
 			c.Abort()
 			return
 		}
@@ -27,7 +26,7 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 		tokenString := strings.TrimPrefix(authHeader, "Bearer ")
 		if tokenString == authHeader {
 			log.Printf("[DEBUG] Auth: Invalid Authorization format")
-			c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid authorization format"})
+			shared.RespondUnauthorized(c, "invalid authorization format")
 			c.Abort()
 			return
 		}
@@ -36,7 +35,7 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 		claims, err := jwtService.ValidateToken(tokenString)
 		if err != nil {
 			log.Printf("[DEBUG] Auth: Token validation failed: %v", err)
-			c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid or expired token"})
+			shared.RespondUnauthorized(c, "invalid or expired token")
 			c.Abort()
 			return
 		}

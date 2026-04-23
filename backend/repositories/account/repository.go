@@ -1,4 +1,4 @@
-package repositories
+package accountrepo
 
 import (
 	"errors"
@@ -97,6 +97,18 @@ func (r *AccountRepository) GetAccountByID(id int) (*accountentities.Account, er
 // UpdateAccountProfile อัปเดตข้อมูลส่วนตัวที่แก้ไขได้ของ account
 func (r *AccountRepository) UpdateAccountProfile(id int, updates map[string]interface{}) error {
 	result := accountQuery().Where("AccID = ?", id).Updates(updates)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return errors.New("account not found")
+	}
+	return nil
+}
+
+// UpdateAccountRole อัปเดต role_id ของ account (ใช้สำหรับเปลี่ยนบทบาทพนักงาน)
+func (r *AccountRepository) UpdateAccountRole(id int, roleID uint) error {
+	result := accountQuery().Where("AccID = ?", id).Update("role_id", roleID)
 	if result.Error != nil {
 		return result.Error
 	}

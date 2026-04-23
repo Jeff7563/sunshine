@@ -95,10 +95,9 @@ export const usePermissionManagement = () => {
             can_view: item.can_view,
             can_create: item.can_create,
             can_update: item.can_update,
-            can_delete: item.can_delete,
+            can_cancel: (item as any).can_cancel || (item as any).can_delete, // Fallback สำหรับช่วงเปลี่ยนถ่าย
             can_export: item.can_export,
             can_print: item.can_print,
-            can_approve: item.can_approve,
           };
           return acc;
         }, {});
@@ -235,10 +234,9 @@ export const usePermissionManagement = () => {
           can_view: true,
           can_create: true,
           can_update: true,
-          can_delete: true,
+          can_cancel: true,
           can_export: true,
           can_print: true,
-          can_approve: true,
         };
       }
     });
@@ -273,10 +271,9 @@ export const usePermissionManagement = () => {
           can_view: item.can_view,
           can_create: item.can_create,
           can_update: item.can_update,
-          can_delete: item.can_delete,
+          can_cancel: item.can_cancel,
           can_export: item.can_export,
           can_print: item.can_print,
-          can_approve: item.can_approve,
         };
         return acc;
       }, {});

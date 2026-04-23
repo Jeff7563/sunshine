@@ -42,6 +42,9 @@ type Account struct {
 	// Role System
 	RoleID *uint `gorm:"column:RoleID" json:"role_id"` // รหัสบทบาท
 	Role   *Role `gorm:"foreignKey:RoleID" json:"role,omitempty"`
+
+	// Security
+	UpdatePassDate *time.Time `gorm:"column:UpdatePassDate" json:"update_pass_date"` // วันที่มีการเปลี่ยนรหัสล่าสุด
 }
 
 // TableName กำหนดชื่อตาราง

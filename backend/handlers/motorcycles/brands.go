@@ -1,7 +1,7 @@
 package motorcycles
 
 import (
-	"net/http"
+	"sunshine/shared"
 	"strconv"
 	motorcyclesentities "sunshine/entities/motorcycles"
 
@@ -14,24 +14,24 @@ import (
 func (h *Handler) GetMotorcyclesBrands(c *gin.Context) {
 	brands, err := h.repo.GetMotorcyclesBrands()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, brands)
+	shared.RespondOK(c, brands)
 }
 
 // CreateBrand สร้างยี่ห้อมอเตอร์ไซค์ใหม่
 func (h *Handler) CreateBrand(c *gin.Context) {
 	var brand motorcyclesentities.MotorcyclesBrand
 	if err := c.ShouldBindJSON(&brand); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		shared.RespondBadRequest(c, err)
 		return
 	}
 	if err := h.repo.CreateBrand(&brand); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusCreated, brand)
+	shared.RespondCreated(c, brand)
 }
 
 // UpdateBrand แก้ไขข้อมูลยี่ห้อมอเตอร์ไซค์
@@ -39,23 +39,25 @@ func (h *Handler) UpdateBrand(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	var brand motorcyclesentities.MotorcyclesBrand
 	if err := c.ShouldBindJSON(&brand); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		shared.RespondBadRequest(c, err)
 		return
 	}
 	brand.BrandID = id
 	if err := h.repo.UpdateBrand(&brand); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, brand)
+	shared.RespondOK(c, brand)
 }
 
 // DeleteBrand ลบยี่ห้อมอเตอร์ไซค์
 func (h *Handler) DeleteBrand(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	if err := h.repo.DeleteBrand(id); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "Brand deleted successfully"})
+	shared.RespondSuccess(c, "Brand deleted successfully")
 }
+
+

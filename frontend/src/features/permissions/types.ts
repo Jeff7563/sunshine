@@ -42,10 +42,9 @@ export interface PermissionFlags {
   can_view: boolean; // ดูข้อมูล
   can_create: boolean; // เพิ่มข้อมูล
   can_update: boolean; // แก้ไขข้อมูล
-  can_delete: boolean; // ลบข้อมูล
+  can_cancel: boolean; // ยกเลิกข้อมูล (เปลี่ยนจากลบ)
   can_export: boolean; // ส่งออกข้อมูล (Excel, PDF, ฯลฯ)
   can_print: boolean; // พิมพ์ข้อมูล
-  can_approve: boolean; // อนุมัติข้อมูล
 }
 
 /**

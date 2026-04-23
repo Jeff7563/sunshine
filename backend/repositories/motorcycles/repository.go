@@ -1,4 +1,4 @@
-package repositories
+package motorcyclesrepo
 
 import (
 	"sunshine/database"

@@ -1,11 +1,11 @@
-package services
+package menuservice
 
 import (
 	"errors"
 	"strings"
 
 	accountentities "sunshine/entities/accounts"
-	"sunshine/repositories"
+	menurepo "sunshine/repositories/menu"
 
 	"gorm.io/gorm"
 )
@@ -13,22 +13,22 @@ import (
 const permissionAdminMenuCode = "permissions"
 
 type MenuService struct {
-	menuRepo *repositories.MenuRepository
+	menuRepo *menurepo.MenuRepository
 }
 
 type AccPermissionInput struct {
-	MenuID     uint
-	CanView    bool
-	CanCreate  bool
-	CanUpdate  bool
-	CanDelete  bool
-	CanExport  bool
-	CanPrint   bool
+	MenuID    uint
+	CanView   bool
+	CanCreate bool
+	CanUpdate bool
+	CanCancel bool
+	CanExport bool
+	CanPrint  bool
 }
 
 var ErrInvalidPermissionAction = errors.New("invalid permission action")
 
-func NewMenuService(menuRepo *repositories.MenuRepository) *MenuService {
+func NewMenuService(menuRepo *menurepo.MenuRepository) *MenuService {
 	return &MenuService{menuRepo: menuRepo}
 }
 
@@ -102,8 +102,8 @@ func (s *MenuService) HasAccess(accUser, menuCode, action string) (bool, error) 
 		return permission.CanCreate, nil
 	case "update":
 		return permission.CanUpdate, nil
-	case "delete":
-		return permission.CanDelete, nil
+	case "cancel":
+		return permission.CanCancel, nil
 	case "export":
 		return permission.CanExport, nil
 	case "print":
@@ -143,15 +143,15 @@ func (s *MenuService) SetAccPermissions(accUser string, permissions []AccPermiss
 		}
 
 		accountPermissions = append(accountPermissions, accountentities.UserMenu{
-			AccUser:    accUser,
-			MenuID:     permission.MenuID,
-			CanView:    permission.CanView,
-			CanCreate:  permission.CanCreate,
-			CanUpdate:  permission.CanUpdate,
-			CanDelete:  permission.CanDelete,
-			CanExport:  permission.CanExport,
-			CanPrint:   permission.CanPrint,
-			IsActive:   true,
+			AccUser:   accUser,
+			MenuID:    permission.MenuID,
+			CanView:   permission.CanView,
+			CanCreate: permission.CanCreate,
+			CanUpdate: permission.CanUpdate,
+			CanCancel: permission.CanCancel,
+			CanExport: permission.CanExport,
+			CanPrint:  permission.CanPrint,
+			IsActive:  true,
 		})
 	}
 
@@ -180,15 +180,15 @@ func (s *MenuService) SeedDefaultData(accUser string) (int, error) {
 	permissions := make([]accountentities.UserMenu, 0, len(menus))
 	for _, menu := range menus {
 		permissions = append(permissions, accountentities.UserMenu{
-			AccUser:    accUser,
-			MenuID:     menu.ID,
-			CanView:    true,
-			CanCreate:  true,
-			CanUpdate:  true,
-			CanDelete:  true,
-			CanExport:  true,
-			CanPrint:   true,
-			IsActive:   true,
+			AccUser:   accUser,
+			MenuID:    menu.ID,
+			CanView:   true,
+			CanCreate: true,
+			CanUpdate: true,
+			CanCancel: true,
+			CanExport: true,
+			CanPrint:  true,
+			IsActive:  true,
 		})
 	}
 

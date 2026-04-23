@@ -1,74 +1,76 @@
 package product
 
 import (
-	"net/http"
 	"strconv"
+	"sunshine/shared"
 	productentities "sunshine/entities/product"
-	"sunshine/repositories"
+	productrepo "sunshine/repositories/product"
 
 	"github.com/gin-gonic/gin"
 )
 
 type Handler struct {
-	repo *repositories.ProductRepository
+	repo *productrepo.ProductRepository
 }
 
 func NewHandler() *Handler {
-	return &Handler{repo: repositories.NewProductRepository()}
+	return &Handler{repo: productrepo.NewProductRepository()}
 }
 
 func (h *Handler) GetAllTypes(c *gin.Context) {
 	items, err := h.repo.GetAllTypes()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, items)
+	shared.RespondOK(c, items)
 }
 
 func (h *Handler) GetTypeByID(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	item, err := h.repo.GetTypeByID(id)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Product type not found"})
+		shared.RespondNotFound(c, "Product type not found")
 		return
 	}
-	c.JSON(http.StatusOK, item)
+	shared.RespondOK(c, item)
 }
 
 func (h *Handler) CreateType(c *gin.Context) {
 	var item productentities.ProductsType
 	if err := c.ShouldBindJSON(&item); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		shared.RespondBadRequest(c, err)
 		return
 	}
 	if err := h.repo.CreateType(&item); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusCreated, item)
+	shared.RespondCreated(c, item)
 }
 
 func (h *Handler) UpdateType(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	var item productentities.ProductsType
 	if err := c.ShouldBindJSON(&item); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		shared.RespondBadRequest(c, err)
 		return
 	}
 	item.TypeID = id
 	if err := h.repo.UpdateType(&item); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, item)
+	shared.RespondOK(c, item)
 }
 
 func (h *Handler) DeleteType(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	if err := h.repo.DeleteType(id); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "Product type deleted successfully"})
+	shared.RespondSuccess(c, "Product type deleted successfully")
 }
+
+
