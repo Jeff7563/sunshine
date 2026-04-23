@@ -18,10 +18,6 @@ func accountQuery() *gorm.DB {
 		return nil
 	}
 
-	if db.Dialector.Name() == "mysql" {
-		return db.Table("account")
-	}
-
 	return db.Model(&accountentities.Account{})
 }
 
@@ -44,7 +40,7 @@ func (r *AuthRepository) CheckPassword(password, storedPassword string) bool {
 // FindByUsername ค้นหา account จาก username (AccUser)
 func (r *AuthRepository) FindByUsername(username string) (*accountentities.Account, error) {
 	var account accountentities.Account
-	result := accountQuery().Where("AccUser = ?", username).First(&account)
+	result := accountQuery().Preload("Role").Where("AccUser = ?", username).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}
@@ -57,7 +53,7 @@ func (r *AuthRepository) FindByUsername(username string) (*accountentities.Accou
 // FindByID ค้นหา account จาก ID (AccID)
 func (r *AuthRepository) FindByID(id int) (*accountentities.Account, error) {
 	var account accountentities.Account
-	result := accountQuery().Where("AccID = ?", id).First(&account)
+	result := accountQuery().Preload("Role").Where("AccID = ?", id).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}
@@ -78,7 +74,7 @@ func NewAccountRepository() *AccountRepository {
 // GetAllAccounts ดึงข้อมูล account ทั้งหมดจากตาราง account
 func (r *AccountRepository) GetAllAccounts() ([]accountentities.Account, error) {
 	var accounts []accountentities.Account
-	result := accountQuery().Find(&accounts)
+	result := accountQuery().Preload("Role").Find(&accounts)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -88,7 +84,7 @@ func (r *AccountRepository) GetAllAccounts() ([]accountentities.Account, error) 
 // GetAccountByID ดึงข้อมูล account ที่ระบุด้วย ID
 func (r *AccountRepository) GetAccountByID(id int) (*accountentities.Account, error) {
 	var account accountentities.Account
-	result := accountQuery().Where("AccID = ?", id).First(&account)
+	result := accountQuery().Preload("Role").Where("AccID = ?", id).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}

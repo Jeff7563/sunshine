@@ -27,6 +27,8 @@ func AutoMigrate() error {
 		// Menu System
 		&accountentities.Menu{},
 		&accountentities.UserMenu{},
+		&accountentities.Role{},
+		&accountentities.Account{},
 
 		// Motorcycles
 		&motorcyclesentities.Motorcycles{},

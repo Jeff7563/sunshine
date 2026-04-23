@@ -53,6 +53,7 @@ type Claims struct {
 	Signature   string    `json:"signature"`     // ลายเซ็น
 	BankID      string    `json:"bank_id"`       // รหัสธนาคาร
 	BankName    string    `json:"bank_name"`     // ชื่อบัญชีธนาคาร
+	Role        string    `json:"role"`          // ชื่อบทบาท
 	jwt.RegisteredClaims
 }
 
@@ -94,7 +95,7 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 	groupComID, branchID, positionID, depID, ukhID int, idCard, sex string, preName int,
 	nickName, line, facebook, picShowName, picPath, address, addressNow string,
 	accStart, accEnd time.Time, onOff, offStatus string, pdpa int, signature, bankID, bankName string,
-	rememberMe bool) (string, error) {
+	role string, rememberMe bool) (string, error) {
 	// สร้างรหัสโทเค็นใหม่
 	tokenID, err := newTokenID()
 	if err != nil {
@@ -139,6 +140,7 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 		Signature:   signature,
 		BankID:      bankID,
 		BankName:    bankName,
+		Role:        role,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ID:        tokenID,
 			ExpiresAt: jwt.NewNumericDate(expiresAt),
@@ -411,6 +413,7 @@ func (s *JWTService) RefreshToken(oldToken string) (string, error) {
 		claims.Signature,
 		claims.BankID,
 		claims.BankName,
+		claims.Role,
 		false, // rememberMe ไม่ใช้แล้วเพราะ access token สั้นอยู่แล้ว
 	)
 }

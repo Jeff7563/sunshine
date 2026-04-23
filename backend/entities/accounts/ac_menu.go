@@ -7,8 +7,8 @@ import (
 // UserMenu - กำหนดสิทธิ์เมนูให้ผู้ใช้โดยตรง (แบบง่าย ไม่มี role)
 type UserMenu struct {
 	ID      uint   `gorm:"primaryKey" json:"id"`
-	AccUser string `gorm:"type:varchar(100);not null;index:idx_user_menu" json:"acc_user"` // username
-	MenuID  uint   `gorm:"not null;index:idx_user_menu" json:"menu_id"`
+	AccUser string `gorm:"type:varchar(100);not null;index:idx_ac_mn_menus_sub" json:"acc_user"` // username
+	MenuID  uint   `gorm:"not null;index:idx_ac_mn_menus_sub" json:"menu_id"`
 	Menu    *Menu  `gorm:"foreignKey:MenuID" json:"menu,omitempty"`
 
 	// สิทธิ์ 6 ประเภท
@@ -25,5 +25,5 @@ type UserMenu struct {
 }
 
 func (UserMenu) TableName() string {
-	return "mn_user_menus"
+	return "ac_mn_menus_sub"
 }

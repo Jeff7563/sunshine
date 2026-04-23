@@ -42,6 +42,7 @@ type AccountResponse struct {
 	Signature   string    `json:"signature"`     // ลายเซ็น
 	BankID      string    `json:"bank_id"`       // รหัสธนาคาร
 	BankName    string    `json:"bank_name"`     // ชื่อบัญชีธนาคาร
+	Role        string    `json:"role"`          // ชื่อบทบาท
 }
 
 // AuthResponse ใช้สำหรับส่งผลลัพธ์การ authentication

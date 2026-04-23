@@ -72,6 +72,7 @@ func (h *Handler) Login(c *gin.Context) {
 		account.SignatureAcc,
 		account.BankIDAcc,
 		account.BankNameAcc,
+		getRoleName(account),
 		req.RememberMe,
 	)
 	if err != nil {
@@ -128,6 +129,7 @@ func (h *Handler) Session(c *gin.Context) {
 			Duty:      asString(duty),
 			Tel:       asString(tel),
 			Email:     asString(email),
+			Role:      asString(c.GetString("role")),
 		},
 	}
 
@@ -238,5 +240,13 @@ func accountResponse(account *accountentities.Account) entities.AccountResponse 
 		Signature:   account.SignatureAcc,
 		BankID:      account.BankIDAcc,
 		BankName:    account.BankNameAcc,
+		Role:        getRoleName(account),
 	}
+}
+
+func getRoleName(account *accountentities.Account) string {
+	if account.Role != nil {
+		return account.Role.Name
+	}
+	return ""
 }

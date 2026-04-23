@@ -53,6 +53,7 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 		c.Set("duty", claims.Duty)
 		c.Set("tel", claims.Tel)
 		c.Set("email", claims.Email)
+		c.Set("role", claims.Role)
 		if claims.IssuedAt != nil {
 			c.Set("issued_at", claims.IssuedAt.Time)
 		}
