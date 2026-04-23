@@ -5,8 +5,33 @@ import { inquirySellableStockApi } from '../services/inquirySellableStockApi';
 import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 
+const formatDateInputValue = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const parseDateInputValue = (value: string): Date | undefined => {
+  const parts = value.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((part) => Number.isNaN(part))) {
+    return undefined;
+  }
+
+  const year = parts[0];
+  const month = parts[1];
+  const day = parts[2];
+  if (year === undefined || month === undefined || day === undefined) {
+    return undefined;
+  }
+
+  return new Date(year, month - 1, day);
+};
+
 const InquirySellableStockPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquirySellableStock();
+
+  const defaultSelectedDate = new Date();
 
   const [brands, setBrands] = useState<Record<string, unknown>[]>([]);
   const [models, setModels] = useState<Record<string, unknown>[]>([]);
@@ -15,7 +40,7 @@ const InquirySellableStockPage = () => {
   const [branches, setBranches] = useState<Record<string, unknown>[]>([]);
   const [warehouses, setWarehouses] = useState<Record<string, unknown>[]>([]);
 
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(defaultSelectedDate);
   const [brandCode, setBrandCode] = useState('');
   const [brandId, setBrandId] = useState<number | undefined>();
   const [modelCode, setModelCode] = useState('');
@@ -114,7 +139,7 @@ const InquirySellableStockPage = () => {
   };
 
   const handleReset = () => {
-    setSelectedDate(undefined);
+    setSelectedDate(new Date());
     setBrandCode('');
     setBrandId(undefined);
     setModelCode('');
@@ -181,8 +206,8 @@ const InquirySellableStockPage = () => {
             </label>
             <input
               type="date"
-              value={selectedDate ? selectedDate.toISOString().split('T')[0] : ''}
-              onChange={(e) => setSelectedDate(e.target.value ? new Date(e.target.value) : undefined)}
+              value={selectedDate ? formatDateInputValue(selectedDate) : ''}
+              onChange={(e) => setSelectedDate(e.target.value ? parseDateInputValue(e.target.value) : undefined)}
               className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none transition-all"
             />
           </div>
