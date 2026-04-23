@@ -4,6 +4,7 @@ REST API สำหรับระบบจัดการมอเตอร์�
 
 ## Documentation
 
+- **[../SYSTEM-OVERVIEW.md](../SYSTEM-OVERVIEW.md)** - High-level system overview and design decisions
 - **[ARCHITECTURE.md](ARCHITECTURE.md)** - สถาปัตยกรรมและการทำงานของ backend แบบละเอียด
 - **[API-ENDPOINTS.md](API-ENDPOINTS.md)** - เอกสารอธิบาย API endpoints ทุกเส้นอย่างละเอียด
 - **[SECURITY-REDIS-JWT.md](SECURITY-REDIS-JWT.md)** - ระบบ JWT authentication และ Redis session
