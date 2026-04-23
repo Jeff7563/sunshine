@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   FaPlus,
   FaTrash,
@@ -15,6 +15,7 @@ import { formatDate } from '../../utils/formatDate';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 import { usePagination } from '../../hooks/usePagination';
 import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
+import { useAuth } from '../../../auth/hooks/useAuth';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
 
@@ -27,7 +28,10 @@ const emptyReceiveForm: StockReceiveFormData = {
   branch_id: 0, creditor_code: '', creditor_name: '',
   delivery_no: '', delivery_date: '', warehouse_id: 0,
   invoice_no: '', invoice_date: '', invoice_issuer_name: '',
-  status: 'pending', note: '',
+  condition: 'รถใหม่',
+  status: 'pending', remark: '',
+  created_by: 'ผู้ดูแลระบบ', // Mock current user
+  created_date: new Date().toISOString().split('T')[0],
 };
 
 const emptyVehicleForm: ReceiveVehicleFormData = {
@@ -36,8 +40,8 @@ const emptyVehicleForm: ReceiveVehicleFormData = {
   vehicle_condition: 'new', mileage: 0, reference_no: '',
   receiver_code: '', receive_location: '',
   transfer_notice_no: '', transfer_notice_date: '',
-  last_receive_date: '', storage_location: '',
-  sell_price_vat: 0, inbound_grade: '', outbound_grade: '', note: '',
+  sell_price_vat: 0, inbound_grade: '', outbound_grade: '', source_from: 'พร้อมขาย', remark: '',
+  aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString().split('T')[0],
 };
 
 type ReceiveFormErrors = {
@@ -51,6 +55,10 @@ const StockReceivePage = () => {
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
+  const { user } = useAuth();
+  const userName = user 
+    ? `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username || user.AccUser || 'ไม่ระบุ'
+    : 'ไม่ระบุ';
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -68,11 +76,19 @@ const StockReceivePage = () => {
   const [storageModalOpen, setStorageModalOpen] = useState(false);
 
   // === Form State ===
-  const [formData, setFormData] = useState<StockReceiveFormData>({ ...emptyReceiveForm });
+  const [formData, setFormData] = useState<StockReceiveFormData>(() => ({ ...emptyReceiveForm, created_by: userName }));
   const [vehicleList, setVehicleList] = useState<ReceiveVehicleItem[]>([]);
-  const [vehicleForm, setVehicleForm] = useState<ReceiveVehicleFormData>({ ...emptyVehicleForm });
+  const [vehicleForm, setVehicleForm] = useState<ReceiveVehicleFormData>(() => ({ ...emptyVehicleForm, created_by: userName }));
   const [editingVehicleId, setEditingVehicleId] = useState<number | null>(null);
   const [receiveErrors, setReceiveErrors] = useState<ReceiveFormErrors>({});
+
+  // Sync user info if loaded asynchronously
+  useEffect(() => {
+    if (userName !== 'ไม่ระบุ' && !editingId) {
+      setFormData(p => (['ไม่ระบุ', 'ผู้ดูแลระบบ'].includes(p.created_by ?? '') ? { ...p, created_by: userName } : p));
+      setVehicleForm(p => (['ไม่ระบุ', 'ผู้ดูแลระบบ'].includes(p.created_by ?? '') ? { ...p, created_by: userName } : p));
+    }
+  }, [userName, editingId]);
 
   // === Derived ===
   const filteredItems = items.filter(
@@ -152,8 +168,8 @@ const StockReceivePage = () => {
       return;
     }
 
-    const vehicleFormDataList: ReceiveVehicleFormData[] = vehicleList.map(({ chassis_no, engine_no, key_no, brand, model, variant, color, cc, year, product_type, vehicle_condition, mileage, reference_no, receiver_code, receive_location, transfer_notice_no, transfer_notice_date, last_receive_date, storage_location, sell_price_vat, note }) => ({
-      chassis_no, engine_no, key_no, brand, model, variant, color, cc, year, product_type, vehicle_condition, mileage, reference_no, receiver_code, receive_location, transfer_notice_no, transfer_notice_date, last_receive_date, storage_location, sell_price_vat, note: note ?? '',
+    const vehicleFormDataList: ReceiveVehicleFormData[] = vehicleList.map(({ chassis_no, engine_no, key_no, brand, model, variant, color, cc, year, product_type, vehicle_condition, mileage, reference_no, receiver_code, receive_location, transfer_notice_no, transfer_notice_date, last_receive_date, tax_expire_date, storage_location, sell_price_vat, inbound_grade, outbound_grade, source_from, remark, aging_days, created_by, created_date }) => ({
+      chassis_no, engine_no, key_no, brand, model, variant, color, cc, year, product_type, vehicle_condition, mileage, reference_no, receiver_code, receive_location, transfer_notice_no, transfer_notice_date, last_receive_date, tax_expire_date: tax_expire_date ?? '', storage_location, sell_price_vat, inbound_grade: inbound_grade ?? '', outbound_grade: outbound_grade ?? '', source_from: source_from ?? '', remark: remark ?? '', aging_days: aging_days ?? 0, created_by: created_by ?? formData.created_by, created_date: created_date ?? formData.created_date,
     }));
 
     if (editingId) {
@@ -173,7 +189,12 @@ const StockReceivePage = () => {
       branch_id: item.branch_id, creditor_code: item.creditor_code,
       creditor_name: item.creditor_name, delivery_no: item.delivery_no,
       delivery_date: item.delivery_date, warehouse_id: item.warehouse_id,
-      status: item.status, note: item.note ?? '',
+      invoice_no: item.invoice_no ?? '', invoice_date: item.invoice_date ?? '',
+      invoice_issuer_name: item.invoice_issuer_name ?? '',
+      condition: item.condition,
+      status: item.status, remark: item.remark ?? '',
+      created_by: item.created_by ?? 'ไม่ระบุ',
+      created_date: item.created_date ?? item.receive_date,
     });
     setVehicleList([...item.vehicles]);
     setReceiveErrors({});
@@ -198,9 +219,9 @@ const StockReceivePage = () => {
   };
 
   const resetForm = () => {
-    setFormData({ ...emptyReceiveForm });
+    setFormData({ ...emptyReceiveForm, created_by: userName });
     setVehicleList([]);
-    setVehicleForm({ ...emptyVehicleForm });
+    setVehicleForm({ ...emptyVehicleForm, created_by: userName });
     setEditingId(null);
     setEditingVehicleId(null);
     setReceiveErrors({});
@@ -228,7 +249,7 @@ const StockReceivePage = () => {
     } else {
       setVehicleList((prev) => [...prev, { ...vehicleForm, id: Date.now() }]);
     }
-    setVehicleForm({ ...emptyVehicleForm });
+    setVehicleForm({ ...emptyVehicleForm, created_by: userName });
   };
 
   const handleEditVehicle = (vehicle: ReceiveVehicleItem) => {
@@ -242,8 +263,13 @@ const StockReceivePage = () => {
       mileage: vehicle.mileage, reference_no: vehicle.reference_no,
       receiver_code: vehicle.receiver_code, receive_location: vehicle.receive_location,
       transfer_notice_no: vehicle.transfer_notice_no, transfer_notice_date: vehicle.transfer_notice_date,
-      last_receive_date: vehicle.last_receive_date, storage_location: vehicle.storage_location,
-      sell_price_vat: vehicle.sell_price_vat, note: vehicle.note ?? '',
+      last_receive_date: vehicle.last_receive_date, tax_expire_date: vehicle.tax_expire_date ?? '',
+      storage_location: vehicle.storage_location,
+      sell_price_vat: vehicle.sell_price_vat, inbound_grade: vehicle.inbound_grade ?? '',
+      outbound_grade: vehicle.outbound_grade ?? '', source_from: vehicle.source_from ?? '', remark: vehicle.remark ?? '',
+      aging_days: vehicle.aging_days ?? 0,
+      created_by: vehicle.created_by ?? 'ไม่ระบุ',
+      created_date: vehicle.created_date ?? '',
     });
   };
 
@@ -252,6 +278,54 @@ const StockReceivePage = () => {
     if (editingVehicleId === id) {
       setEditingVehicleId(null);
       setVehicleForm({ ...emptyVehicleForm });
+    }
+  };
+
+  const handleImportExcel = (importedItems: any[]) => {
+    if (importedItems.length === 0) return;
+    
+    setVehicleList((prev) => [...prev, ...importedItems]);
+    
+    void Swal.fire({
+      icon: 'success',
+      title: 'นำเข้าข้อมูลสำเร็จ',
+      text: `นำเข้าข้อมูลรถจำนวน ${importedItems.length} รายการเรียบร้อยแล้ว`,
+      timer: 1500,
+      showConfirmButton: false,
+    });
+
+    // Automatically switch to vehicles tab to see results
+    setActiveTab('vehicles');
+  };
+
+  const handleExportExcel = async () => {
+    if (vehicleList.length === 0) {
+      void Swal.fire({
+        icon: 'info',
+        title: 'ไม่มีข้อมูล',
+        text: 'กรุณาเพิ่มรายการชุดข้อมูลก่อนทำการส่งออก',
+      });
+      return;
+    }
+
+    try {
+      const dataToExport = vehicleList.map((v) => ({
+        ...v,
+        receive_code: formData.receive_code,
+        receive_date: formData.receive_date,
+        branch_name: activeBranches.find((b) => b.id === formData.branch_id)?.branch_name || '',
+        condition: formData.condition || 'รถใหม่',
+      }));
+
+      const { exportToExcel } = await import('../../utils/excelUtils');
+      exportToExcel(dataToExport, `stock_receive_${formData.receive_code || 'new'}.xlsx`);
+    } catch (error) {
+      console.error('Export failed', error);
+      void Swal.fire({
+        icon: 'error',
+        title: 'เกิดข้อผิดพลาด',
+        text: 'ไม่สามารถส่งออกข้อมูลได้',
+      });
     }
   };
 
@@ -348,6 +422,7 @@ const StockReceivePage = () => {
               onNext={handleNextFromReceive}
               errors={receiveErrors}
               onClearError={(field) => setReceiveErrors((prev) => ({ ...prev, [field]: undefined }))}
+              onImportExcel={handleImportExcel}
             />
           )}
 
@@ -371,11 +446,12 @@ const StockReceivePage = () => {
               onDeleteVehicle={handleDeleteVehicle}
               onCancelEditVehicle={() => {
                 setEditingVehicleId(null);
-                setVehicleForm({ ...emptyVehicleForm });
+                setVehicleForm({ ...emptyVehicleForm, created_by: userName });
               }}
               onBackToReceive={() => setActiveTab('receive')}
               onCancelForm={() => { resetForm(); setIsFormOpen(false); }}
               onSubmit={handleSubmit}
+              onExport={handleExportExcel}
             />
           )}
         </section>
@@ -543,7 +619,12 @@ const StockReceivePage = () => {
           { key: 'receiver_code', label: 'รหัสผู้รับ', width: '120px' },
           { key: 'receiver_name', label: 'ชื่อผู้รับ' },
         ]}
-        data={[]}
+        data={[
+          { receiver_code: 'EMP-101', receiver_name: 'สมชาย รักการงาน' },
+          { receiver_code: 'EMP-102', receiver_name: 'วิภา ตรากตรำ' },
+          { receiver_code: 'EMP-202', receiver_name: 'มาณพ ขยันขันแข็ง' },
+          { receiver_code: 'EMP-103', receiver_name: 'จิราพร ขยันดี' },
+        ]}
         onSelect={(row) => { setVehicleForm((p) => ({ ...p, receiver_code: String(row.receiver_code ?? '') })); setReceiverModalOpen(false); }}
         onClose={() => setReceiverModalOpen(false)}
       />

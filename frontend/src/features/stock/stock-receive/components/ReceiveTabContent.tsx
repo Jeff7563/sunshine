@@ -39,6 +39,7 @@ type Props = {
   errors: ReceiveFormErrors;
   onOpenCreditorModal: () => void;
   onClearError: (field: keyof ReceiveFormErrors) => void;
+  onImportExcel: (items: any[]) => void;
 };
 
 const ReceiveTabContent = ({
@@ -56,7 +57,28 @@ const ReceiveTabContent = ({
   errors,
   onOpenCreditorModal,
   onClearError,
+  onImportExcel,
 }: Props) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    try {
+      const { importFromExcel } = await import('../../utils/excelUtils');
+      const items = await importFromExcel(file);
+      onImportExcel(items);
+      // Reset input
+      e.target.value = '';
+    } catch (error) {
+      console.error('Import failed', error);
+      alert('ไม่สามารถนำเข้าข้อมูลได้ กรุณาตรวจสอบไฟล์ Excel อีกครั้ง');
+    }
+  };
+
+  const triggerImport = () => {
+    document.getElementById('excel-import-input')?.click();
+  };
+
   const normalizedCreditorCode = formData.creditor_code.trim().toLowerCase();
   const hasCreditorMatch = !normalizedCreditorCode || creditorOptions.some(
     (c) => c.creditor_code.toLowerCase() === normalizedCreditorCode
@@ -64,10 +86,24 @@ const ReceiveTabContent = ({
 
   return (
     <div className="space-y-5 bg-gray-50/60 p-6">
-      {/* Import Button */}
+      {/* Hidden File Input for Import */}
+      <input 
+        id="excel-import-input" 
+        type="file" 
+        accept=".xlsx, .xls, .csv" 
+        className="hidden" 
+        onChange={handleFileChange} 
+      />
+
+      {/* Action Buttons */}
       <div className="flex items-center justify-end gap-3">
-        <button type="button" onClick={() => console.log('TODO: Import Excel/CSV')} className="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all flex items-center gap-2">
-          📥 Import Excel/CSV
+        <button 
+          type="button" 
+          onClick={triggerImport} 
+          className="px-4 py-2 rounded-xl text-sm font-bold bg-green-600 text-white shadow-md hover:bg-green-700 transition-all flex items-center gap-2"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+          Import Excel/CSV
         </button>
       </div>
 
@@ -75,7 +111,7 @@ const ReceiveTabContent = ({
         <div className="border-l-4 border-accent-400 bg-accent-50/40 px-5 py-3">
           <h4 className="text-sm font-bold text-gray-700">เลขที่รับรถ</h4>
         </div>
-        <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2">
             <LookupField
               label="สาขาที่รับสินค้า"
@@ -116,6 +152,18 @@ const ReceiveTabContent = ({
             />
             {errors.receive_code && <p className="text-xs text-red-500">{errors.receive_code}</p>}
           </div>
+          <div className="space-y-2">
+            <label className={labelClass}>ประเภทสินค้า</label>
+            <select
+              value={formData.condition}
+              onChange={(e) => setFormData((p) => ({ ...p, condition: e.target.value }))}
+              className={`${inputClass} bg-white`}
+            >
+              <option value="รถใหม่">รถใหม่</option>
+              <option value="รถมือสอง">รถมือสอง</option>
+              <option value="รถเก่า">รถเก่า</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -123,7 +171,7 @@ const ReceiveTabContent = ({
         <div className="border-l-4 border-blue-400 bg-blue-50/40 px-5 py-3">
           <h4 className="text-sm font-bold text-gray-700">เจ้าหนี้</h4>
         </div>
-        <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2">
           <div className="space-y-2">
             <label className={labelClass}>รหัสเจ้าหนี้</label>
             <div className="flex">
@@ -165,18 +213,6 @@ const ReceiveTabContent = ({
               className={inputClass}
               placeholder="เช่น บริษัท เอ.พี.ฮอนด้า จำกัด"
             />
-          </div>
-          <div className="space-y-2">
-            <label className={labelClass}>สถานะ</label>
-            <select
-              value={formData.status}
-              onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value as StockReceiveFormData['status'] }))}
-              className={`${inputClass} bg-white cursor-pointer`}
-            >
-              <option value="pending">รอรับ</option>
-              <option value="received">รับแล้ว</option>
-              <option value="cancelled">ยกเลิก</option>
-            </select>
           </div>
         </div>
       </div>
@@ -259,27 +295,33 @@ const ReceiveTabContent = ({
       <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
         <label className={labelClass}>หมายเหตุ</label>
         <textarea
-          rows={2}
-          value={formData.note}
-          onChange={(e) => setFormData((p) => ({ ...p, note: e.target.value }))}
+          rows={4}
+          value={formData.remark}
+          onChange={(e) => setFormData((p) => ({ ...p, remark: e.target.value }))}
           className={`${inputClass} resize-none`}
           placeholder="ระบุรายละเอียดเพิ่มเติม..."
         />
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-2">
-        <button
-          onClick={onCancel}
-          className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all flex items-center gap-2"
-        >
-          <FaXmark className="w-3 h-3" />ยกเลิก
-        </button>
-        <button
-          onClick={onNext}
-          className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
-        >
-          ถัดไป → รายการเลขถัง
-        </button>
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-2">
+        <div className="flex gap-4 text-xs font-medium text-gray-500 bg-gray-50/80 px-4 py-2.5 rounded-xl border border-gray-100">
+          <div><span className="text-gray-400">ผู้บันทึก:</span> {formData.created_by || '-'}</div>
+          <div><span className="text-gray-400">วันที่บันทึก:</span> {formData.created_date || '-'}</div>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onCancel}
+            className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all flex items-center gap-2"
+          >
+            <FaXmark className="w-3 h-3" />ยกเลิก
+          </button>
+          <button
+            onClick={onNext}
+            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
+          >
+            ถัดไป → รายการเลขถัง
+          </button>
+        </div>
       </div>
     </div>
   );

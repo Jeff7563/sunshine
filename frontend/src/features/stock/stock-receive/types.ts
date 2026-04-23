@@ -24,13 +24,17 @@ export interface ReceiveVehicleItem {
   transfer_notice_no: string;
   transfer_notice_date: string;
   last_receive_date: string;
+  tax_expire_date?: string;
   storage_location: string;
   sell_price_vat: number;
   stock_status?: StockStatus;
   aging_days?: number;
   inbound_grade?: string | null;
   outbound_grade?: string | null;
-  note?: string;
+  source_from?: string;
+  remark?: string;
+  created_by?: string;
+  created_date?: string;
 }
 
 // === ใบรับรถเข้าสต็อก (Tab เลขที่รับรถ) ===
@@ -49,8 +53,11 @@ export interface StockReceiveItem {
   invoice_no?: string;
   invoice_date?: string;
   invoice_issuer_name?: string;
+  condition: string;
   status: 'pending' | 'received' | 'cancelled';
-  note?: string;
+  remark?: string;
+  created_by?: string;
+  created_date?: string;
   vehicles: ReceiveVehicleItem[];
 }
 
@@ -67,8 +74,11 @@ export interface StockReceiveFormData {
   invoice_no: string;
   invoice_date: string;
   invoice_issuer_name: string;
+  condition: string;
   status: 'pending' | 'received' | 'cancelled';
-  note: string;
+  remark: string;
+  created_by?: string;
+  created_date?: string;
 }
 
 // === ฟอร์ม Tab รายการเลขถัง ===
@@ -94,9 +104,14 @@ export interface ReceiveVehicleFormData {
   transfer_notice_no: string;
   transfer_notice_date: string;
   last_receive_date: string;
+  tax_expire_date: string;
   storage_location: string;
   sell_price_vat: number;
   inbound_grade: string;
   outbound_grade: string;
-  note: string;
+  source_from: string;
+  remark: string;
+  aging_days?: number;
+  created_by?: string;
+  created_date?: string;
 }
