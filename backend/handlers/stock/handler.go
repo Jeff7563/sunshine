@@ -1,6 +1,7 @@
 package stock
 
 import (
+	"errors"
 	"strconv"
 	stockentities "sunshine/entities/stock"
 	stockrepo "sunshine/repositories/stock"
@@ -27,7 +28,11 @@ func (h *Handler) GetAllBranches(c *gin.Context) {
 }
 
 func (h *Handler) GetBranchByID(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	item, err := h.repo.GetBranchByID(id)
 	if err != nil {
 		shared.RespondNotFound(c, "Branch not found")
@@ -50,7 +55,11 @@ func (h *Handler) CreateBranch(c *gin.Context) {
 }
 
 func (h *Handler) UpdateBranch(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	var item stockentities.Branch
 	if err := c.ShouldBindJSON(&item); err != nil {
 		shared.RespondBadRequest(c, err)
@@ -65,7 +74,11 @@ func (h *Handler) UpdateBranch(c *gin.Context) {
 }
 
 func (h *Handler) DeleteBranch(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	if err := h.repo.DeleteBranch(id); err != nil {
 		shared.RespondInternalError(c, err)
 		return
@@ -83,7 +96,11 @@ func (h *Handler) GetAllWarehouses(c *gin.Context) {
 }
 
 func (h *Handler) GetWarehouseByID(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	item, err := h.repo.GetWarehouseByID(id)
 	if err != nil {
 		shared.RespondNotFound(c, "Warehouse not found")
@@ -106,7 +123,11 @@ func (h *Handler) CreateWarehouse(c *gin.Context) {
 }
 
 func (h *Handler) UpdateWarehouse(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	var item stockentities.Warehouse
 	if err := c.ShouldBindJSON(&item); err != nil {
 		shared.RespondBadRequest(c, err)
@@ -121,7 +142,11 @@ func (h *Handler) UpdateWarehouse(c *gin.Context) {
 }
 
 func (h *Handler) DeleteWarehouse(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	if err := h.repo.DeleteWarehouse(id); err != nil {
 		shared.RespondInternalError(c, err)
 		return
@@ -139,7 +164,11 @@ func (h *Handler) GetAllStockItems(c *gin.Context) {
 }
 
 func (h *Handler) GetStockItemByID(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	item, err := h.repo.GetStockItemByID(id)
 	if err != nil {
 		shared.RespondNotFound(c, "Stock item not found")
@@ -162,7 +191,11 @@ func (h *Handler) CreateStockItem(c *gin.Context) {
 }
 
 func (h *Handler) UpdateStockItem(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	var item stockentities.StockItem
 	if err := c.ShouldBindJSON(&item); err != nil {
 		shared.RespondBadRequest(c, err)
@@ -177,7 +210,11 @@ func (h *Handler) UpdateStockItem(c *gin.Context) {
 }
 
 func (h *Handler) DeleteStockItem(c *gin.Context) {
-	id, _ := strconv.Atoi(c.Param("id"))
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondBadRequest(c, errors.New("invalid id format"))
+		return
+	}
 	if err := h.repo.DeleteStockItem(id); err != nil {
 		shared.RespondInternalError(c, err)
 		return

@@ -1,20 +1,20 @@
-package entities
+package stock
 
-import base "sunshine/entities/base"
+import (
+	base "sunshine/entities/base"
+	branchesentities "sunshine/entities/branches"
+)
 
-// Warehouse แทนข้อมูลคลังสินค้าในระบบ
+// Warehouse คลังสินค้า (PK: warehousepart_id, FK: branch_id)
 type Warehouse struct {
-	WarehouseID   int     `gorm:"column:WarehouseID;primaryKey" json:"warehouse_id"`
-	BranchID      int     `gorm:"column:BranchID;not null;index" json:"branch_id"`
-	Branch        *Branch `gorm:"constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"branch,omitempty"`
-	WarehouseCode string  `gorm:"column:WarehouseCode;size:100;uniqueIndex;not null" json:"warehouse_code"`
-	WarehouseName string  `gorm:"column:WarehouseName;size:255;not null" json:"warehouse_name"`
-	Location      string  `gorm:"column:Location;size:255" json:"location"`
-	IsActive      bool    `gorm:"column:IsActive;default:true" json:"is_active"`
+	WarehouseID   int                        `gorm:"column:warehousepart_id;primaryKey;autoIncrement" json:"warehouse_id"` // PK
+	WarehouseName string                     `gorm:"column:warehousepart_name;size:255;not null" json:"warehouse_name" binding:"required,min=2,max=255"`
+	BranchID      int                        `gorm:"column:branch_id" json:"branch_id" binding:"required"` // FK -> br_branches.BranchID
+	Branch        *branchesentities.Branches `gorm:"foreignKey:BranchID" json:"branch,omitempty"`
+	IsActive      bool                       `gorm:"column:is_active;default:true" json:"is_active"`
 	base.AuditModel
 }
 
-// TableName กำหนดชื่อตารางคลังสินค้า
 func (Warehouse) TableName() string {
-	return "st_warehouses"
+	return "st_warehouse"
 }
