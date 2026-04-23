@@ -11,7 +11,7 @@ export interface PriceItem {
   retailPrice: number;
   promotion?: string;
   note?: string;
-  carImage?: File;
+  isActive?: boolean;
   carPreviewUrl?: string;
 }
 
@@ -27,6 +27,5 @@ export interface PriceFormData {
   retailPrice: number;
   promotion: string;
   note: string;
-  carImage?: File;
-  carPreviewUrl?: string;
+  isActive: boolean;
 }

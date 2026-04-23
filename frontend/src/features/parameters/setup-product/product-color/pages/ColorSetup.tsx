@@ -4,11 +4,11 @@ import { TbEdit, TbTrash } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import ImageUpload from '../../shared/components/ImageUpload';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import type { ColorItem, ColorFormData } from '../type';
+import IsActive from '../../shared/components/isActive';
 
 // Mock data - 5 color items
 const initialData: ColorItem[] = [
@@ -16,26 +16,31 @@ const initialData: ColorItem[] = [
     id: 1,
     colorName: 'สีแดง',
     note: 'สีแดงเข้มดูโดดเด่น',
+    isActive: true,
   },
   {
     id: 2,
     colorName: 'สีดำ',
     note: 'สีดำคลาสสิก',
+    isActive: true,
   },
   {
     id: 3,
     colorName: 'สีขาว',
     note: 'สีขาวสะอาดตา',
+    isActive: true,
   },
   {
     id: 4,
     colorName: 'สีฟ้า',
     note: 'สีฟ้าสดใส',
+    isActive: false,
   },
   {
     id: 5,
     colorName: 'สีเขียว',
     note: 'สีเขียวสบายตา',
+    isActive: true,
   },
 ];
 
@@ -65,6 +70,7 @@ const ColorSetup = () => {
   const [formData, setFormData] = useState<ColorFormData>({
     colorName: '',
     note: '',
+    isActive: true,
   });
 
   const handleSubmit = () => {
@@ -78,8 +84,7 @@ const ColorSetup = () => {
                 ...item,
                 colorName: formData.colorName,
                 note: formData.note,
-                colorImage: formData.colorImage,
-                colorPreviewUrl: formData.colorPreviewUrl,
+                isActive: formData.isActive,
               }
             : item
         )
@@ -90,8 +95,7 @@ const ColorSetup = () => {
         id: Math.max(...items.map((i) => i.id), 0) + 1,
         colorName: formData.colorName,
         note: formData.note,
-        colorImage: formData.colorImage,
-        colorPreviewUrl: formData.colorPreviewUrl,
+        isActive: formData.isActive,
       };
       setItems((prev) => [...prev, newItem]);
     }
@@ -111,8 +115,7 @@ const ColorSetup = () => {
     setFormData({
       colorName: item.colorName,
       note: item.note || '',
-      colorImage: item.colorImage,
-      colorPreviewUrl: item.colorPreviewUrl,
+      isActive: item.isActive !== false,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -142,7 +145,7 @@ const ColorSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData({ colorName: '', note: '' });
+    setFormData({ colorName: '', note: '', isActive: true });
     setEditingId(null);
     setShowForm(false);
   };
@@ -180,20 +183,6 @@ const ColorSetup = () => {
             required
           />
 
-          {/* Color Image */}
-          <div className="md:col-span-2">
-            <ImageUpload
-              label="รูปภาพสี"
-              value={formData.colorImage}
-              previewUrl={formData.colorPreviewUrl}
-              onChange={(file, previewUrl) =>
-                setFormData((prev) => ({ ...prev, colorImage: file, colorPreviewUrl: previewUrl }))
-              }
-              accept="image/*"
-              maxSizeMB={5}
-            />
-          </div>
-
           {/* Note */}
           <div className="lg:col-span-3">
             <FormInput
@@ -206,6 +195,11 @@ const ColorSetup = () => {
             />
           </div>
         </div>
+
+       {/* Status Toggle */}
+          <div className='mt-4'>
+            <IsActive />
+          </div>  
 
         <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
           <button
@@ -247,18 +241,19 @@ const ColorSetup = () => {
                 <th className="px-6 py-4 font-bold">ชื่อสี</th>
                 <th className="px-6 py-4 font-bold">รูปภาพ</th>
                 <th className="px-6 py-4 font-bold">หมายเหตุ</th>
+                <th className="px-6 py-4 font-bold text-center">สถานะ</th>
                 <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">จัดการ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
               ) : (
-                pagination.pagedItems.map((item) => (
+                pagination.pagedItems.map((item: ColorItem) => (
                   <tr key={item.id} className="hover:bg-orangeUKH/20/30 transition-all group">
                     <td className="px-6 py-4 text-gray-600 font-medium">{item.colorName}</td>
                     <td className="px-6 py-4">
@@ -274,6 +269,13 @@ const ColorSetup = () => {
                     </td>
                     <td className="px-6 py-4 text-gray-600 max-w-xs truncate">
                       {item.note || '-'}
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        item.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                      }`}>
+                        {item.isActive !== false ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                      </span>
                     </td>
                     <td className="px-4 py-4 text-center">
                       <div className="flex items-center justify-center gap-2">

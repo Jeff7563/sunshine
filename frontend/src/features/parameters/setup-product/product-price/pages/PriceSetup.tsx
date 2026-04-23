@@ -5,12 +5,12 @@ import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
 import SearchableDropdown from '../../shared/components/SearchableDropdown';
-import ImageUpload from '../../shared/components/ImageUpload';
 import { MOCK_BRANDS, MOCK_MODELS, MOCK_STYLES, MOCK_COLORS, MOCK_SIZES } from '../../shared/mockData';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import type { PriceItem, PriceFormData } from '../type';
+import IsActive from '../../shared/components/isActive';
 
 // Mock data - 5 price items
 const initialData: PriceItem[] = [
@@ -27,6 +27,7 @@ const initialData: PriceItem[] = [
     retailPrice: 65000,
     promotion: 'ขายดี',
     note: 'ยอดนิยม',
+    isActive: true,
   },
   {
     id: 2,
@@ -41,6 +42,7 @@ const initialData: PriceItem[] = [
     retailPrice: 75000,
     promotion: '',
     note: '',
+    isActive: true,
   },
   {
     id: 3,
@@ -55,6 +57,7 @@ const initialData: PriceItem[] = [
     retailPrice: 150000,
     promotion: '',
     note: '',
+    isActive: true,
   },
   {
     id: 4,
@@ -69,6 +72,7 @@ const initialData: PriceItem[] = [
     retailPrice: 55000,
     promotion: 'ลดราคา',
     note: 'รุ่นเก่า',
+    isActive: false,
   },
   {
     id: 5,
@@ -83,6 +87,7 @@ const initialData: PriceItem[] = [
     retailPrice: 80000,
     promotion: '',
     note: '',
+    isActive: true,
   },
 ];
 
@@ -121,6 +126,7 @@ const PriceSetup = () => {
     retailPrice: 0,
     promotion: '',
     note: '',
+    isActive: true,
   });
 
   const handleSubmit = () => {
@@ -159,8 +165,7 @@ const PriceSetup = () => {
               retailPrice: formData.retailPrice,
               promotion: formData.promotion,
               note: formData.note,
-              carImage: formData.carImage,
-              carPreviewUrl: formData.carPreviewUrl,
+              isActive: formData.isActive,
             }
             : item
         )
@@ -180,8 +185,7 @@ const PriceSetup = () => {
         retailPrice: formData.retailPrice,
         promotion: formData.promotion,
         note: formData.note,
-        carImage: formData.carImage,
-        carPreviewUrl: formData.carPreviewUrl,
+        isActive: formData.isActive,
       };
       setItems((prev) => [...prev, newItem]);
     }
@@ -210,8 +214,7 @@ const PriceSetup = () => {
       retailPrice: item.retailPrice,
       promotion: item.promotion || '',
       note: item.note || '',
-      carImage: item.carImage,
-      carPreviewUrl: item.carPreviewUrl,
+      isActive: item.isActive !== false,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -253,6 +256,7 @@ const PriceSetup = () => {
       retailPrice: 0,
       promotion: '',
       note: '',
+      isActive: true,
     });
     setEditingId(null);
     setShowForm(false);
@@ -409,17 +413,6 @@ const PriceSetup = () => {
           {/* Media & Notes */}
           <div className="bg-white p-4 rounded-lg shadow-sm">
             <h4 className="text-sm font-semibold mb-3">สื่อ / หมายเหตุ</h4>
-            <ImageUpload
-              label="รูปรถ"
-              value={formData.carImage}
-              previewUrl={formData.carPreviewUrl}
-              onChange={(file, previewUrl) =>
-                setFormData((prev) => ({ ...prev, carImage: file, carPreviewUrl: previewUrl }))
-              }
-              accept="image/*"
-              maxSizeMB={5}
-            />
-
             <div className="mt-3">
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
@@ -432,6 +425,12 @@ const PriceSetup = () => {
             </div>
           </div>
         </div>
+
+        {/* Status Toggle */}
+      
+          <div className='mt-4'>
+            <IsActive />
+          </div>
 
         <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
           <button
@@ -479,13 +478,14 @@ const PriceSetup = () => {
                 <th className="px-4 py-4 font-bold">ต้นทุน</th>
                 <th className="px-4 py-4 font-bold">ขายหน้าร้าน</th>
                 <th className="px-4 py-4 font-bold">รูป</th>
+                <th className="px-4 py-4 font-bold text-center">การใช้งาน</th>
                 <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">จัดการ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={12} className="px-6 py-8 text-center text-gray-400">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
@@ -514,7 +514,6 @@ const PriceSetup = () => {
                     <td className="px-4 py-4 text-gray-600 font-medium">
                       {formatPrice(item.retailPrice)}
                     </td>
-                    
                     <td className="px-4 py-4">
                       {item.carPreviewUrl ? (
                         <img
@@ -525,6 +524,13 @@ const PriceSetup = () => {
                       ) : (
                         <span className="text-gray-400 text-xs">ไม่มีรูป</span>
                       )}
+                    </td>
+                    <td className="px-4 py-4 text-center">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        item.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                      }`}>
+                        {item.isActive !== false ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                      </span>
                     </td>
                     <td className="px-4 py-4 text-center">
                       <div className="flex items-center justify-center gap-2">

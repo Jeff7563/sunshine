@@ -10,6 +10,7 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import type { ModelItem, ModelFormData } from '../type';
+import IsActive from '../../shared/components/isActive';
 
 // Mock data - 5 model items
 const initialData: ModelItem[] = [
@@ -19,6 +20,7 @@ const initialData: ModelItem[] = [
     modelName: 'CB150R',
     brand: 'Honda',
     note: 'รถจักรยานยนต์แนวสปอร์ต',
+    isActive: true,
   },
   {
     id: 2,
@@ -26,6 +28,7 @@ const initialData: ModelItem[] = [
     modelName: 'NMAX',
     brand: 'Yamaha',
     note: 'รถจักรยานยนต์สกู๊ตเตอร์',
+    isActive: true,
   },
   {
     id: 3,
@@ -33,6 +36,7 @@ const initialData: ModelItem[] = [
     modelName: 'Ninja 300',
     brand: 'Kawasaki',
     note: 'รถจักรยานยนต์แนวสปอร์ต',
+    isActive: true,
   },
   {
     id: 4,
@@ -40,6 +44,7 @@ const initialData: ModelItem[] = [
     modelName: 'GSX-R150',
     brand: 'Suzuki',
     note: 'รถจักรยานยนต์แนวสปอร์ต',
+    isActive: false,
   },
   {
     id: 5,
@@ -47,6 +52,7 @@ const initialData: ModelItem[] = [
     modelName: 'Monster',
     brand: 'Ducati',
     note: 'รถจักรยานยนต์แนวเน็กเก็ด',
+    isActive: true,
   },
 ];
 
@@ -78,6 +84,7 @@ const ModelSetup = () => {
     modelName: '',
     brand: '',
     note: '',
+    isActive: true,
   });
 
   const handleSubmit = () => {
@@ -93,6 +100,7 @@ const ModelSetup = () => {
               modelName: formData.modelName,
               brand: formData.brand,
               note: formData.note,
+              isActive: formData.isActive,
             }
             : item
         )
@@ -105,6 +113,7 @@ const ModelSetup = () => {
         modelName: formData.modelName,
         brand: formData.brand,
         note: formData.note,
+        isActive: formData.isActive,
       };
       setItems((prev) => [...prev, newItem]);
     }
@@ -126,6 +135,7 @@ const ModelSetup = () => {
       modelName: item.modelName,
       brand: item.brand,
       note: item.note || '',
+      isActive: item.isActive !== false,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -155,7 +165,7 @@ const ModelSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData({ modelCode: '', modelName: '', brand: '', note: '' });
+    setFormData({ modelCode: '', modelName: '', brand: '', note: '', isActive: true });
     setEditingId(null);
     setShowForm(false);
   };
@@ -224,6 +234,11 @@ const ModelSetup = () => {
           </div>
         </div>
 
+        {/* Status Toggle */}
+          <div className='mt-4'>
+            <IsActive />
+          </div>
+
         <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
           <button
             onClick={resetForm}
@@ -265,13 +280,14 @@ const ModelSetup = () => {
                 <th className="px-6 py-4 font-bold">ชื่อรุ่นสินค้า</th>
                 <th className="px-6 py-4 font-bold">ยี่ห้อ</th>
                 <th className="px-6 py-4 font-bold">หมายเหตุ</th>
+                <th className="px-6 py-4 font-bold text-center">สถานะ</th>
                 <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">จัดการ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={6} className="px-6 py-8 text-center text-gray-400">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
@@ -283,6 +299,13 @@ const ModelSetup = () => {
                     <td className="px-6 py-4 text-gray-600">{item.brand}</td>
                     <td className="px-6 py-4 text-gray-600 max-w-xs truncate">
                       {item.note || '-'}
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        item.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                      }`}>
+                        {item.isActive !== false ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                      </span>
                     </td>
                     <td className="px-4 py-4 text-center">
                       <div className="flex items-center justify-center gap-2">

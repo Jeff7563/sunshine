@@ -1,12 +1,6 @@
-import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { FaBox, FaCopyright, FaTag, FaLayerGroup, FaPalette, FaRulerCombined, FaDollarSign } from 'react-icons/fa6';
-import ProductSetup from './ProductSetup';
-import  BrandSetup  from '../../product-brand/pages/BrandSetup';
-import  ModelSetup  from '../../product-model/pages/ModelSetup';
-import  StyleSetup  from '../../product-style/pages/StyleSetup';
-import ColorSetup from '../../product-color/pages/ColorSetup';
-import SizeSetup from '../../product-size/pages/SizeSetup';
-import PriceSetup from '../../product-price/pages/PriceSetup';
+import { TbBuildingFactory2, TbMapPin, TbBuildingWarehouse } from 'react-icons/tb';
 import TabNavigation from '@/features/parameters/layout/TabNavigation';
 
 interface TabConfig {
@@ -15,60 +9,47 @@ interface TabConfig {
   icon: React.ComponentType<{ className?: string }>;
 }
 
+const allTabConfigs: TabConfig[] = [
+  { id: 'product-type', label: 'ประเภทสินค้า', icon: FaBox },
+  { id: 'brand', label: 'ยี่ห้อสินค้า', icon: FaCopyright },
+  { id: 'model', label: 'รุ่นสินค้า', icon: FaTag },
+  { id: 'style', label: 'แบบสินค้า', icon: FaLayerGroup },
+  { id: 'color', label: 'สี', icon: FaPalette },
+  { id: 'size', label: 'ขนาด', icon: FaRulerCombined },
+  { id: 'price', label: 'ราคามาตรฐาน', icon: FaDollarSign },
+  { id: 'insurance-companies', label: 'บริษัทประกันภัย', icon: TbBuildingFactory2 },
+  { id: 'finance-companies', label: 'บริษัทไฟแนนซ์', icon: TbBuildingFactory2 },
+  { id: 'creditor-profiles', label: 'ประวัติเจ้าหนี้', icon: TbBuildingFactory2 },
+  { id: 'name-prefixes', label: 'คำนำหน้าชื่อ', icon: TbBuildingFactory2 },
+  { id: 'customer-groups', label: 'กลุ่มลูกค้า', icon: TbBuildingFactory2 },
+  { id: 'customer-grades', label: 'เกรดลูกค้า', icon: TbBuildingFactory2 },
+  { id: 'setup-branch', label: 'สาขา', icon: TbMapPin },
+  { id: 'setup-warehouse', label: 'คลังสินค้า', icon: TbBuildingWarehouse },
+];
+
 const SetupProductPage = () => {
-  const [activeTab] = useState('product-type');
+  const location = useLocation();
+  const pathSegments = location.pathname.split('/');
+  const lastSegment = pathSegments[pathSegments.length - 1];
 
-  const tabConfigs: TabConfig[] = [
-    { id: 'product-type', label: 'ประเภทสินค้า', icon: FaBox },
-    { id: 'brand', label: 'ยี่ห้อสินค้า', icon: FaCopyright },
-    { id: 'model', label: 'รุ่นสินค้า', icon: FaTag },
-    { id: 'style', label: 'แบบสินค้า', icon: FaLayerGroup },
-    { id: 'color', label: 'สี', icon: FaPalette },
-    { id: 'size', label: 'ขนาด', icon: FaRulerCombined },
-    { id: 'price', label: 'ราคามาตรฐาน', icon: FaDollarSign },
-  ];
-
-  const activeItem = tabConfigs.find((item) => item.id === activeTab) || tabConfigs[0];
+  const activeItem = allTabConfigs.find((item) => item.id === lastSegment) || allTabConfigs[0];
   const IconComponent = activeItem?.icon || FaBox;
-
-  const renderActiveComponent = () => {
-    switch (activeTab) {
-      case 'product-type':
-        return <ProductSetup categoryLabel={activeItem?.label || 'ประเภทสินค้า'} />;
-      case 'brand':
-        return <BrandSetup />;
-      case 'model':
-        return <ModelSetup />;
-      case 'style':
-        return <StyleSetup />;
-      case 'color':
-        return <ColorSetup />;
-      case 'size':
-        return <SizeSetup />;
-      case 'price':
-        return <PriceSetup />;
-      default:
-        return <ProductSetup categoryLabel={activeItem?.label || 'ประเภทสินค้า'} />;
-    }
-  };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <IconComponent className="w-6 h-6 text-orangeUKH" />
-        <h2 className="text-xl font-bold text-gray-800">{activeItem?.label || 'ตั้งค่าพารามิเตอร์'}</h2>
+      {/* Page Header */}
+      <div className="flex items-center gap-3 pb-1 border-b border-gray-100">
+        <div className="p-2 bg-orange-50 rounded-xl">
+          <IconComponent className="w-5 h-5 text-orangeUKH" />
+        </div>
+        <div>
+          <h2 className="text-lg font-bold text-gray-800">{activeItem?.label || 'ตั้งค่าพารามิเตอร์'}</h2>
+          <p className="text-xs text-gray-400">จัดการข้อมูล{activeItem?.label || 'พารามิเตอร์'}</p>
+        </div>
       </div>
 
       {/* Tab Navigation */}
-      <div>
-        <TabNavigation />
-      </div>
-
-      {/* Content */}
-      <div className="transition-all duration-300">
-        {renderActiveComponent()}
-      </div>
+      <TabNavigation />
     </div>
   );
 };

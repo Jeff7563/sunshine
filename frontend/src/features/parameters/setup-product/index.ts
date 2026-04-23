@@ -15,7 +15,6 @@ export { default as TabNavigation } from '../layout/TabNavigation';
 export { default as FormInput } from './shared/components/FormInput';
 export { default as FormSection } from './shared/components/FormSection';
 export { default as SearchableDropdown } from './shared/components/SearchableDropdown';
-export { default as ImageUpload } from './shared/components/ImageUpload';
 
 // Export mock data
 export {
