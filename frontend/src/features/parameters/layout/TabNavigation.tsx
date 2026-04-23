@@ -38,6 +38,10 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: '/parameters/setup-product/color', label: 'สี' },
       { path: '/parameters/setup-product/size', label: 'ขนาด' },
       { path: '/parameters/setup-product/price', label: 'ราคามาตรฐาน' },
+      { path: '/parameters/setup-product/conditions', label: 'สภาพสินค้า' },
+      { path: '/parameters/setup-product/grades', label: 'เกรดสินค้า' },
+      { path: '/parameters/setup-product/status', label: 'สถานะสินค้า' },
+      
     ],
   },
   {

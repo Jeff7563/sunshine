@@ -36,6 +36,9 @@ import StyleSetup from './features/parameters/setup-product/product-style/pages/
 import ColorSetup from './features/parameters/setup-product/product-color/pages/ColorSetup';
 import SizeSetup from './features/parameters/setup-product/product-size/pages/SizeSetup';
 import PriceSetup from './features/parameters/setup-product/product-price/pages/PriceSetup';
+import ConditionsSetup from './features/parameters/setup-product/product-conditions/pages/ConditionsSetup';
+import GradesSetup from './features/parameters/setup-product/product-grades/pages/GradesSetup';
+import StatusSetup from './features/parameters/setup-product/product-status/pages/StatusSetup';
 import InsuranceSetup from './features/parameters/setup-company/insurance-companies/pages/InsuranceSetup';
 import FinanceSetup from './features/parameters/setup-company/finance-companies/pages/FinanceSetup';
 import CreditorProfileSetup from './features/parameters/setup-company/creditor-profiles/pages/CreditorProfileSetup';
@@ -97,6 +100,9 @@ function App() {
               <Route path="setup-product/color" element={<ColorSetup />} />
               <Route path="setup-product/size" element={<SizeSetup />} />
               <Route path="setup-product/price" element={<PriceSetup />} />
+              <Route path="setup-product/conditions" element={<ConditionsSetup />} />
+              <Route path="setup-product/grades" element={<GradesSetup />} />
+              <Route path="setup-product/status" element={<StatusSetup />} />
               <Route path="setup-company/insurance-companies" element={<InsuranceSetup />} />
               <Route path="setup-company/finance-companies" element={<FinanceSetup />} />
               <Route path="setup-company/creditor-profiles" element={<CreditorProfileSetup />} />
@@ -105,8 +111,8 @@ function App() {
               <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
               <Route path="setup-branch" element={<BranchSetup />} />
               <Route path="setup-warehouse" element={<WarehouseSetup />} />
-              <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
               <Route path="setup-number" element={<NumberSetup />} />
+              <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
