@@ -45,75 +45,83 @@ const VehicleFormSections = ({
           <h5 className="text-sm font-bold text-gray-700">รายละเอียดรถแบบรุ่น</h5>
           <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-lg bg-blue-100/50 text-blue-700">Specifications</span>
         </div>
-        <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">ยี่ห้อ <span className="text-red-500">*</span></label>
-            <div className="flex">
-              <input type="text" value={vehicleForm.brand} onChange={(e) => setVehicleForm((p) => ({ ...p, brand: e.target.value }))}
-                className={`${inputClass} rounded-r-none border-r-0`} placeholder="เช่น HONDA" />
-              <button type="button" onClick={onOpenBrandModal} className="px-3 bg-accent-500 text-white rounded-r-xl hover:bg-accent-600 transition-all"><FaMagnifyingGlass className="w-3" /></button>
+        <div className="p-5 space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">ยี่ห้อ <span className="text-red-500">*</span></label>
+              <div className="flex">
+                <input type="text" value={vehicleForm.brand} onChange={(e) => setVehicleForm((p) => ({ ...p, brand: e.target.value }))}
+                  className={`${inputClass} rounded-r-none border-r-0`} placeholder="เช่น HONDA" />
+                <button type="button" onClick={onOpenBrandModal} className="px-3 bg-accent-500 text-white rounded-r-xl hover:bg-accent-600 transition-all"><FaMagnifyingGlass className="w-3" /></button>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">รุ่น <span className="text-red-500">*</span></label>
+              <div className="flex">
+                <input type="text" value={vehicleForm.model} onChange={(e) => setVehicleForm((p) => ({ ...p, model: e.target.value }))}
+                  className={`${inputClass} rounded-r-none border-r-0`} placeholder="เช่น Wave 110i" />
+                <button type="button" onClick={onOpenModelModal} className="px-3 bg-accent-500 text-white rounded-r-xl hover:bg-accent-600 transition-all"><FaMagnifyingGlass className="w-3" /></button>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">รุ่นย่อย</label>
+              <input type="text" value={vehicleForm.sub_model} onChange={(e) => setVehicleForm((p) => ({ ...p, sub_model: e.target.value }))}
+                className={inputClass} placeholder="Sub-model" />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">สี <span className="text-red-500">*</span></label>
+              <div className="flex">
+                <input type="text" value={vehicleForm.color} onChange={(e) => setVehicleForm((p) => ({ ...p, color: e.target.value }))}
+                  className={`${inputClass} rounded-r-none border-r-0`} placeholder="สี" />
+                <button type="button" onClick={onOpenColorModal} className="px-3 bg-accent-500 text-white rounded-r-xl hover:bg-accent-600 transition-all"><FaMagnifyingGlass className="w-3" /></button>
+              </div>
             </div>
           </div>
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">รุ่น <span className="text-red-500">*</span></label>
-            <div className="flex">
-              <input type="text" value={vehicleForm.model} onChange={(e) => setVehicleForm((p) => ({ ...p, model: e.target.value }))}
-                className={`${inputClass} rounded-r-none border-r-0`} placeholder="เช่น Wave 110i" />
-              <button type="button" onClick={onOpenModelModal} className="px-3 bg-accent-500 text-white rounded-r-xl hover:bg-accent-600 transition-all"><FaMagnifyingGlass className="w-3" /></button>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">แบบ (TH)</label>
+              <input type="text" value={vehicleForm.type_code} onChange={(e) => setVehicleForm((p) => ({ ...p, type_code: e.target.value }))}
+                className={inputClass} placeholder="เช่น A.T." />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">ขนาด (cc)</label>
+              <input type="number" value={vehicleForm.cc || ''} onChange={(e) => setVehicleForm((p) => ({ ...p, cc: Number(e.target.value) }))}
+                className={inputClass} placeholder="110" />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">ปีที่ผลิต</label>
+              <select value={vehicleForm.year || ''} onChange={(e) => setVehicleForm((p) => ({ ...p, year: Number(e.target.value) }))}
+                className={`${inputClass} bg-white px-2`}>
+                <option value="">-- เลือกปี --</option>
+                {yearOptions.map((year) => <option key={year} value={year}>{year}</option>)}
+              </select>
             </div>
           </div>
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">รุ่นย่อย</label>
-            <input type="text" value={vehicleForm.sub_model} onChange={(e) => setVehicleForm((p) => ({ ...p, sub_model: e.target.value }))}
-              className={inputClass} placeholder="Sub-model" />
-          </div>
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">สี <span className="text-red-500">*</span></label>
-            <div className="flex">
-              <input type="text" value={vehicleForm.color} onChange={(e) => setVehicleForm((p) => ({ ...p, color: e.target.value }))}
-                className={`${inputClass} rounded-r-none border-r-0`} placeholder="สี" />
-              <button type="button" onClick={onOpenColorModal} className="px-3 bg-accent-500 text-white rounded-r-xl hover:bg-accent-600 transition-all"><FaMagnifyingGlass className="w-3" /></button>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-indigo-700 mb-1.5 block">เกรดรับเข้า</label>
+              <select value={vehicleForm.inbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, inbound_grade: e.target.value }))}
+                className={`${inputClass} bg-indigo-50/30 border-indigo-200`}>
+                <option value="">-- ไม่ระบุ --</option>
+                <option value="A+">A+</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+              </select>
             </div>
-          </div>
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">แบบ (TH)</label>
-            <input type="text" value={vehicleForm.type_code} onChange={(e) => setVehicleForm((p) => ({ ...p, type_code: e.target.value }))}
-              className={inputClass} placeholder="เช่น A.T." />
-          </div>
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">ขนาด (cc)</label>
-            <input type="number" value={vehicleForm.cc || ''} onChange={(e) => setVehicleForm((p) => ({ ...p, cc: Number(e.target.value) }))}
-              className={inputClass} placeholder="110" />
-          </div>
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">ปีที่ผลิต</label>
-            <select value={vehicleForm.year || ''} onChange={(e) => setVehicleForm((p) => ({ ...p, year: Number(e.target.value) }))}
-              className={`${inputClass} bg-white px-2`}>
-              <option value="">-- เลือกปี --</option>
-              {yearOptions.map((year) => <option key={year} value={year}>{year}</option>)}
-            </select>
-          </div>
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-indigo-700 mb-1.5 block">เกรดรับเข้า</label>
-            <select value={vehicleForm.inbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, inbound_grade: e.target.value }))}
-              className={`${inputClass} bg-indigo-50/30 border-indigo-200`}>
-              <option value="">-- ไม่ระบุ --</option>
-              <option value="A+">A+</option>
-              <option value="A">A</option>
-              <option value="B">B</option>
-              <option value="C">C</option>
-            </select>
-          </div>
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-rose-600 mb-1.5 block">เกรดส่งออก</label>
-            <select value={vehicleForm.outbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, outbound_grade: e.target.value }))}
-              className={`${inputClass} bg-rose-50/30 border-rose-200`}>
-              <option value="">-- ไม่ระบุ --</option>
-              <option value="A+">A+</option>
-              <option value="A">A</option>
-              <option value="B">B</option>
-              <option value="C">C</option>
-            </select>
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-rose-600 mb-1.5 block">เกรดส่งออก</label>
+              <select value={vehicleForm.outbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, outbound_grade: e.target.value }))}
+                className={`${inputClass} bg-rose-50/30 border-rose-200`}>
+                <option value="">-- ไม่ระบุ --</option>
+                <option value="A+">A+</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
@@ -124,31 +132,35 @@ const VehicleFormSections = ({
           <h5 className="text-sm font-bold text-gray-700">ข้อมูลอ้างอิงและจดทะเบียน</h5>
           <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-lg bg-accent-100/50 text-accent-700">Identification</span>
         </div>
-        <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1 lg:col-span-2">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">เลขตัวถัง <span className="text-red-500">*</span></label>
-            <input type="text" value={vehicleForm.chassis_no} onChange={(e) => setVehicleForm((p) => ({ ...p, chassis_no: e.target.value }))}
-              className={`${inputClass} font-mono`} placeholder="Chassis No." />
+        <div className="p-5 space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">เลขตัวถัง <span className="text-red-500">*</span></label>
+              <input type="text" value={vehicleForm.chassis_no} onChange={(e) => setVehicleForm((p) => ({ ...p, chassis_no: e.target.value }))}
+                className={`${inputClass} font-mono`} placeholder="Chassis No." />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">เลขเครื่อง <span className="text-red-500">*</span></label>
+              <input type="text" value={vehicleForm.engine_no} onChange={(e) => setVehicleForm((p) => ({ ...p, engine_no: e.target.value }))}
+                className={`${inputClass} font-mono`} placeholder="Engine No." />
+            </div>
           </div>
-          <div className="space-y-1 lg:col-span-2">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">เลขเครื่อง <span className="text-red-500">*</span></label>
-            <input type="text" value={vehicleForm.engine_no} onChange={(e) => setVehicleForm((p) => ({ ...p, engine_no: e.target.value }))}
-              className={`${inputClass} font-mono`} placeholder="Engine No." />
-          </div>
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">ทะเบียนรถ</label>
-            <input type="text" value={vehicleForm.license_plate} onChange={(e) => setVehicleForm((p) => ({ ...p, license_plate: e.target.value }))}
-              className={inputClass} placeholder="เช่น กทม 1234" />
-          </div>
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">สิ้นสุดภาษีประจำปี</label>
-            <input type="date" value={vehicleForm.tax_expire_date || ''} onChange={(e) => setVehicleForm((p) => ({ ...p, tax_expire_date: e.target.value }))}
-              className={inputClass} />
-          </div>
-          <div className="space-y-1">
-            <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">เลขไมล์ (กม.)</label>
-            <input type="number" value={vehicleForm.mileage || ''} onChange={(e) => setVehicleForm((p) => ({ ...p, mileage: Number(e.target.value) }))}
-              className={inputClass} placeholder="0" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">ทะเบียนรถ</label>
+              <input type="text" value={vehicleForm.license_plate} onChange={(e) => setVehicleForm((p) => ({ ...p, license_plate: e.target.value }))}
+                className={inputClass} placeholder="เช่น กทม 1234" />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">สิ้นสุดภาษีประจำปี</label>
+              <input type="date" value={vehicleForm.tax_expire_date || ''} onChange={(e) => setVehicleForm((p) => ({ ...p, tax_expire_date: e.target.value }))}
+                className={inputClass} />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[13px] font-bold text-gray-600 mb-1.5 block">เลขไมล์ (กม.)</label>
+              <input type="number" value={vehicleForm.mileage || ''} onChange={(e) => setVehicleForm((p) => ({ ...p, mileage: Number(e.target.value) }))}
+                className={inputClass} placeholder="0" />
+            </div>
           </div>
         </div>
       </div>

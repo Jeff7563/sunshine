@@ -1,18 +1,17 @@
 import { useState } from 'react';
-import {
-  FaPlus, FaTrash, FaPencil, FaPrint,
-  FaListUl, FaFloppyDisk, FaXmark,
-  FaChevronRight, FaChevronLeft,
-} from 'react-icons/fa6';
+import { FaPlus } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import type { StockTransferFormData, TransferVehicleItem, TransferVehicleFormData } from '../types';
-import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar, Pagination } from '../../components';
-import { formatDate } from '../../utils/formatDate';
+import { InquiryButton, PageHeader, SearchBar } from '../../components';
 import { usePagination } from '../../hooks/usePagination';
+import TransferMainTable from '../components/TransferMainTable';
+import TransferLookupModals from '../components/TransferLookupModals';
+import TransferFormHeader from '../components/TransferFormHeader';
+import TransferVehicleSelection from '../components/TransferVehicleSelection';
 
 const emptyTransferForm: StockTransferFormData = {
   transfer_code: '', transfer_date: new Date().toISOString().split('T')[0] ?? '',
@@ -61,9 +60,6 @@ const StockTransferPage = () => {
   const fromWarehouses = warehouses.filter((w) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
   const toWarehouses = warehouses.filter((w) => w.is_active && (formData.to_branch_id === 0 || w.branch_id === formData.to_branch_id));
 
-  // Available vehicles = stock vehicles minus already selected
-  // TODO: ดึงข้อมูลรถจาก API stock inquiry ตามคลังต้นทาง
-  const selectedChassisSet = new Set(selectedVehicles.map((v) => v.chassis_no));
   const availableVehicles: TransferVehicleItem[] = [];
 
   // === Handlers ===
@@ -222,265 +218,81 @@ const StockTransferPage = () => {
 
           {/* ===== Tab 1: Header ===== */}
           {activeTab === 'header' && (
-            <div className="p-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div className="space-y-2">
-                  <label className={labelClass}>เลขที่โอนย้าย <span className="text-red-500">*</span></label>
-                  <input type="text" value={formData.transfer_code} onChange={(e) => setFormData((p) => ({ ...p, transfer_code: e.target.value }))}
-                    className={inputClass} placeholder="เช่น 01TS-260400001" />
-                </div>
-                <div className="space-y-2">
-                  <label className={labelClass}>วันที่โอนย้าย <span className="text-red-500">*</span></label>
-                  <input type="date" value={formData.transfer_date} onChange={(e) => setFormData((p) => ({ ...p, transfer_date: e.target.value }))}
-                    className={inputClass} />
-                </div>
-                <div className="space-y-2">
-                  <label className={labelClass}>เลขที่ใบเรียกเก็บ</label>
-                  <div className="flex">
-                    <input type="text" value={formData.recall_no} onChange={(e) => setFormData((p) => ({ ...p, recall_no: e.target.value }))}
-                      className={`${inputClass} rounded-r-none border-r-0`} placeholder="เช่น RCL-260400001" />
-                    <button type="button" onClick={() => console.log('TODO: Fetch recall data for:', formData.recall_no)}
-                      className="px-4 py-2.5 rounded-r-xl border border-gray-200 bg-indigo-500 text-white text-xs font-bold hover:bg-indigo-600 transition-all whitespace-nowrap">
-                      ดึงข้อมูล
-                    </button>
-                  </div>
-                </div>
-                {/* From */}
-                <div className="space-y-2">
-                  <LookupField label="จากสาขา" required value={activeBranches.find((b) => b.id === formData.from_branch_id)?.branch_name ?? ''} placeholder="-- เลือกสาขาต้นทาง --" onClick={() => setFromBranchModalOpen(true)} />
-                </div>
-                <div className="space-y-2">
-                  <LookupField label="จากคลัง" required value={fromWarehouses.find((w) => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''} placeholder="-- เลือกคลังต้นทาง --" onClick={() => setFromWarehouseModalOpen(true)} />
-                </div>
-                {/* To */}
-                <div className="space-y-2">
-                  <LookupField label="ไปยังสาขา" required value={activeBranches.find((b) => b.id === formData.to_branch_id)?.branch_name ?? ''} placeholder="-- เลือกสาขาปลายทาง --" onClick={() => setToBranchModalOpen(true)} />
-                </div>
-                <div className="space-y-2">
-                  <LookupField label="ไปยังคลัง" required value={toWarehouses.find((w) => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} placeholder="-- เลือกคลังปลายทาง --" onClick={() => setToWarehouseModalOpen(true)} />
-                </div>
-                {/* Status is now auto-completed, no dropdown needed */}
-                <div className="space-y-2 lg:col-span-3">
-                  <label className={labelClass}>หมายเหตุ</label>
-                  <textarea rows={2} value={formData.note} onChange={(e) => setFormData((p) => ({ ...p, note: e.target.value }))}
-                    className={`${inputClass} resize-none`} placeholder="ระบุรายละเอียดเพิ่มเติม..." />
-                </div>
-              </div>
-              <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
-                <button onClick={() => { resetForm(); setIsFormOpen(false); }}
-                  className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all flex items-center gap-2">
-                  <FaXmark className="w-3 h-3" />ยกเลิก
-                </button>
-                <button onClick={() => setActiveTab('vehicles')}
-                  className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all">
-                  ถัดไป → เลือกรถที่จะโอน
-                </button>
-              </div>
-            </div>
+            <TransferFormHeader
+              formData={formData}
+              setFormData={setFormData}
+              activeBranches={activeBranches}
+              fromWarehouses={fromWarehouses}
+              toWarehouses={toWarehouses}
+              onOpenFromBranch={() => setFromBranchModalOpen(true)}
+              onOpenFromWarehouse={() => setFromWarehouseModalOpen(true)}
+              onOpenToBranch={() => setToBranchModalOpen(true)}
+              onOpenToWarehouse={() => setToWarehouseModalOpen(true)}
+              onCancel={() => { resetForm(); setIsFormOpen(false); }}
+              onNext={() => setActiveTab('vehicles')}
+              inputClass={inputClass}
+              labelClass={labelClass}
+            />
           )}
 
-          {/* ===== Tab 2: Vehicle Selection (Dual Panel) ===== */}
+          {/* ===== Tab 2: Vehicle Selection ===== */}
           {activeTab === 'vehicles' && (
-            <div className="p-8 space-y-6">
-              {/* Dual-panel layout */}
-              <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-4 items-start">
-                {/* LEFT: Available Vehicles */}
-                <div className="border border-gray-200 rounded-xl overflow-hidden">
-                  <div className="bg-accent-50 px-4 py-3 border-b border-accent-100">
-                    <h4 className="text-sm font-bold text-accent-700">รายการรถในคลังต้นทาง ({availableVehicles.length} คัน)</h4>
-                  </div>
-                  <div className="max-h-80 overflow-y-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-gray-50 text-gray-500 uppercase tracking-wider sticky top-0">
-                        <tr>
-                          <th className="px-3 py-2 w-8"><input type="checkbox" onChange={(e) => { if (e.target.checked) setSelectedSourceIds(new Set(availableVehicles.map((v) => v.id))); else setSelectedSourceIds(new Set()); }} className="rounded" /></th>
-                          <th className="px-3 py-2 font-bold">เลขตัวถัง</th>
-                          <th className="px-3 py-2 font-bold">ยี่ห้อ</th>
-                          <th className="px-3 py-2 font-bold">รุ่น</th>
-                          <th className="px-3 py-2 font-bold">แบบ</th>
-                          <th className="px-3 py-2 font-bold">สี</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {availableVehicles.length === 0 ? (
-                          <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-400">ไม่มีรถในคลังต้นทาง</td></tr>
-                        ) : (
-                          availableVehicles.map((v) => (
-                            <tr key={v.id} className={`hover:bg-accent-50/30 cursor-pointer transition-all ${selectedSourceIds.has(v.id) ? 'bg-accent-50' : ''}`}
-                              onClick={() => toggleSourceSelect(v.id)}>
-                              <td className="px-3 py-2"><input type="checkbox" checked={selectedSourceIds.has(v.id)} onChange={() => toggleSourceSelect(v.id)} className="rounded" /></td>
-                              <td className="px-3 py-2 font-mono font-medium text-gray-900">{v.chassis_no}</td>
-                              <td className="px-3 py-2 text-gray-600">{v.brand}</td>
-                              <td className="px-3 py-2 text-gray-600">{v.model}</td>
-                              <td className="px-3 py-2 text-gray-600">{v.type}</td>
-                              <td className="px-3 py-2 text-gray-600">{v.color}</td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* CENTER: Transfer Buttons */}
-                <div className="flex lg:flex-col items-center justify-center gap-2 py-4">
-                  <button onClick={moveToTarget} disabled={selectedSourceIds.size === 0}
-                    className="w-10 h-10 rounded-xl bg-gradient-to-r from-accent-400 to-accent-500 text-white flex items-center justify-center shadow-sm hover:opacity-90 disabled:opacity-30 transition-all">
-                    <FaChevronRight className="w-4 h-4" />
-                  </button>
-                  <button onClick={moveToSource} disabled={selectedTargetIds.size === 0}
-                    className="w-10 h-10 rounded-xl bg-gray-200 text-gray-600 flex items-center justify-center hover:bg-gray-300 disabled:opacity-30 transition-all">
-                    <FaChevronLeft className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* RIGHT: Selected Vehicles */}
-                <div className="border border-green-200 rounded-xl overflow-hidden">
-                  <div className="bg-green-50 px-4 py-3 border-b border-green-100">
-                    <h4 className="text-sm font-bold text-green-700">รายการที่เลือกโอน ({selectedVehicles.length} คัน)</h4>
-                  </div>
-                  <div className="max-h-80 overflow-y-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-gray-50 text-gray-500 uppercase tracking-wider sticky top-0">
-                        <tr>
-                          <th className="px-3 py-2 w-8"><input type="checkbox" onChange={(e) => { if (e.target.checked) setSelectedTargetIds(new Set(selectedVehicles.map((v) => v.id))); else setSelectedTargetIds(new Set()); }} className="rounded" /></th>
-                          <th className="px-3 py-2 font-bold">เลขตัวถัง</th>
-                          <th className="px-3 py-2 font-bold">ยี่ห้อ</th>
-                          <th className="px-3 py-2 font-bold">รุ่น</th>
-                          <th className="px-3 py-2 font-bold">แบบ</th>
-                          <th className="px-3 py-2 font-bold">สี</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {selectedVehicles.length === 0 ? (
-                          <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-400">ยังไม่มีรายการ — กรุณาเลือกรถจากด้านซ้าย</td></tr>
-                        ) : (
-                          selectedVehicles.map((v) => (
-                            <tr key={v.id} className={`hover:bg-green-50/50 cursor-pointer transition-all ${selectedTargetIds.has(v.id) ? 'bg-green-50' : ''}`}
-                              onClick={() => toggleTargetSelect(v.id)}>
-                              <td className="px-3 py-2"><input type="checkbox" checked={selectedTargetIds.has(v.id)} onChange={() => toggleTargetSelect(v.id)} className="rounded" /></td>
-                              <td className="px-3 py-2 font-mono font-medium text-gray-900">{v.chassis_no}</td>
-                              <td className="px-3 py-2 text-gray-600">{v.brand}</td>
-                              <td className="px-3 py-2 text-gray-600">{v.model}</td>
-                              <td className="px-3 py-2 text-gray-600">{v.type}</td>
-                              <td className="px-3 py-2 text-gray-600">{v.color}</td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center justify-between border-t pt-6">
-                <button onClick={() => setActiveTab('header')}
-                  className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all">
-                  ← กลับไปข้อมูลการโอนย้าย
-                </button>
-                <div className="flex gap-3">
-                  <button onClick={() => { resetForm(); setIsFormOpen(false); }}
-                    className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all flex items-center gap-2">
-                    <FaXmark className="w-3 h-3" />ยกเลิก
-                  </button>
-                  <button onClick={() => window.print()}
-                    className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all flex items-center gap-2">
-                    <FaPrint className="w-3 h-3" />พิมพ์ใบโอนย้าย
-                  </button>
-                  <button onClick={handleSubmit}
-                    className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
-                    <FaFloppyDisk className="w-3 h-3" />{editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
-                  </button>
-                </div>
-              </div>
-            </div>
+            <TransferVehicleSelection
+              availableVehicles={availableVehicles}
+              selectedVehicles={selectedVehicles}
+              selectedSourceIds={selectedSourceIds}
+              selectedTargetIds={selectedTargetIds}
+              onToggleSource={toggleSourceSelect}
+              onToggleTarget={toggleTargetSelect}
+              onSelectAllSource={(selected) => { if (selected) setSelectedSourceIds(new Set(availableVehicles.map((v) => v.id))); else setSelectedSourceIds(new Set()); }}
+              onSelectAllTarget={(selected) => { if (selected) setSelectedTargetIds(new Set(selectedVehicles.map((v) => v.id))); else setSelectedTargetIds(new Set()); }}
+              onMoveToTarget={moveToTarget}
+              onMoveToSource={moveToSource}
+              onBack={() => setActiveTab('header')}
+              onCancel={() => { resetForm(); setIsFormOpen(false); }}
+              onPrint={() => window.print()}
+              onSubmit={handleSubmit}
+              isEditing={!!editingId}
+            />
           )}
         </section>
       )}
 
-      {/* ========== Data Table ========== */}
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-50 flex items-center justify-between">
-          <h3 className="font-bold flex items-center gap-2 text-gray-700">
-            <FaListUl className="text-accent-500 w-4 h-4" />รายการโอนย้ายสินค้า
-          </h3>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
-              <tr>
-                <th className="px-6 py-4 font-bold">เลขที่โอน</th>
-                <th className="px-6 py-4 font-bold">วันที่</th>
-                <th className="px-6 py-4 font-bold">จากคลัง</th>
-                <th className="px-6 py-4 font-bold">ไปยังคลัง</th>
-                <th className="px-6 py-4 font-bold text-center">จำนวนคัน</th>
-                <th className="px-6 py-4 font-bold text-center">สถานะ</th>
-                <th className="px-6 py-4 font-bold text-right">เครื่องมือ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 text-sm">
-              {filteredItems.length === 0 ? (
-                <tr><td colSpan={8} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
-              ) : (
-                paginatedItems.map((item) => (
-                  <tr key={item.id} onClick={() => setSelectedTransferId(item.id)} className={`${selectedTransferId === item.id ? 'bg-accent-50/60' : 'hover:bg-accent-50/30'} transition-all group cursor-pointer`}>
-                    <td className="px-6 py-4 font-medium text-gray-900">{item.transfer_code}</td>
-                    <td className="px-6 py-4 text-gray-600">{formatDate(item.transfer_date)}</td>
-                    <td className="px-6 py-4 text-gray-600">
-                      <div>
-                        <p className="font-medium">{item.from_warehouse_name}</p>
-                        <p className="text-xs text-gray-400">{item.from_branch_name}</p>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-gray-600">
-                      <div>
-                        <p className="font-medium">{item.to_warehouse_name}</p>
-                        <p className="text-xs text-gray-400">{item.to_branch_name}</p>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="bg-accent-50 text-accent-700 px-2 py-0.5 rounded-full text-xs font-bold">{item.vehicles.length} คัน</span>
-                    </td>
-                    <td className="px-6 py-4 text-center">{statusBadge(item.status)}</td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                        <button onClick={() => handleEdit(item)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-accent-50 text-accent-600 hover:bg-accent-100"><FaPencil className="w-3 h-3" /></button>
-                        <button onClick={() => handleDelete(item.id)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100"><FaTrash className="w-3 h-3" /></button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-        <Pagination
-          currentPage={currentPage}
-          totalItems={totalItems}
-          pageSize={pageSize}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
-        />
-      </section>
+      <TransferMainTable
+        filteredItems={filteredItems}
+        paginatedItems={paginatedItems}
+        selectedTransferId={selectedTransferId}
+        setSelectedTransferId={setSelectedTransferId}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        statusBadge={statusBadge}
+        currentPage={currentPage}
+        totalItems={totalItems}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+        onPageSizeChange={setPageSize}
+      />
 
-      {/* Lookup Modals */}
-      <LookupModal open={fromBranchModalOpen} title="เลือกสาขาต้นทาง"
-        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
-        data={activeBranches as any[]} onClose={() => setFromBranchModalOpen(false)}
-        onSelect={(b) => { setFormData((p) => ({ ...p, from_branch_id: Number(b.id), from_warehouse_id: 0 })); setFromBranchModalOpen(false); }} />
-      <LookupModal open={fromWarehouseModalOpen} title="เลือกคลังต้นทาง"
-        columns={[{ key: 'warehouse_code', label: 'รหัสคลัง' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }, { key: 'branch_name', label: 'สาขา' }]}
-        data={fromWarehouses as any[]} onClose={() => setFromWarehouseModalOpen(false)}
-        onSelect={(w) => { setFormData((p) => ({ ...p, from_warehouse_id: Number(w.id) })); setFromWarehouseModalOpen(false); }} />
-      <LookupModal open={toBranchModalOpen} title="เลือกสาขาปลายทาง"
-        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
-        data={activeBranches as any[]} onClose={() => setToBranchModalOpen(false)}
-        onSelect={(b) => { setFormData((p) => ({ ...p, to_branch_id: Number(b.id), to_warehouse_id: 0 })); setToBranchModalOpen(false); }} />
-      <LookupModal open={toWarehouseModalOpen} title="เลือกคลังปลายทาง"
-        columns={[{ key: 'warehouse_code', label: 'รหัสคลัง' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }, { key: 'branch_name', label: 'สาขา' }]}
-        data={toWarehouses as any[]} onClose={() => setToWarehouseModalOpen(false)}
-        onSelect={(w) => { setFormData((p) => ({ ...p, to_warehouse_id: Number(w.id) })); setToWarehouseModalOpen(false); }} />
+      <TransferLookupModals
+        // From
+        fromBranchModalOpen={fromBranchModalOpen}
+        onCloseFromBranch={() => setFromBranchModalOpen(false)}
+        onSelectFromBranch={(b) => { setFormData((p) => ({ ...p, from_branch_id: Number(b.id), from_warehouse_id: 0 })); setFromBranchModalOpen(false); }}
+        fromWarehouseModalOpen={fromWarehouseModalOpen}
+        onCloseFromWarehouse={() => setFromWarehouseModalOpen(false)}
+        fromWarehouses={fromWarehouses}
+        onSelectFromWarehouse={(w) => { setFormData((p) => ({ ...p, from_warehouse_id: Number(w.id) })); setFromWarehouseModalOpen(false); }}
+        // To
+        toBranchModalOpen={toBranchModalOpen}
+        onCloseToBranch={() => setToBranchModalOpen(false)}
+        onSelectToBranch={(b) => { setFormData((p) => ({ ...p, to_branch_id: Number(b.id), to_warehouse_id: 0 })); setToBranchModalOpen(false); }}
+        toWarehouseModalOpen={toWarehouseModalOpen}
+        onCloseToWarehouse={() => setToWarehouseModalOpen(false)}
+        toWarehouses={toWarehouses}
+        onSelectToWarehouse={(w) => { setFormData((p) => ({ ...p, to_warehouse_id: Number(w.id) })); setToWarehouseModalOpen(false); }}
+        // Shared
+        activeBranches={activeBranches}
+      />
     </div>
   );
 };
