@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import {  FaPencil, FaListUl, FaPlus } from 'react-icons/fa6';
+import { FaPencil, FaListUl, FaPlus } from 'react-icons/fa6';
 import { TbEdit, TbTrash } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
@@ -153,6 +153,14 @@ const SizeSetup = () => {
   return (
     <div className="space-y-6">
 
+      <div>
+        <h2 className="text-2xl font-bold text-gray-700 flex items-center gap-2">
+          <FaPencil className="text-orangeUKH w-5 h-5" />
+          ขนาดสินค้า
+        </h2>
+        <p className="text-gray-500 mt-1">จัดการข้อมูลขนาดสินค้าที่ใช้ในระบบ</p>
+      </div>
+
       {!showForm && !editingId && (
         <div className="flex justify-end">
           <button
@@ -167,53 +175,53 @@ const SizeSetup = () => {
 
       {/* Form Section */}
       {(showForm || editingId !== null) && (
-      <FormSection
-        id="form-section"
-        title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
-        icon={FaPencil}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Size */}
-          <FormInput
-            label="ขนาด (ซีซี)"
-            placeholder="เช่น 110, 125, 150"
-            value={formData.size}
-            onChange={(value) => setFormData((prev) => ({ ...prev, size: value as string }))}
-            required
-          />
+        <FormSection
+          id="form-section"
+          title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
+          icon={FaPencil}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Size */}
+            <FormInput
+              label="ขนาด (ซีซี)"
+              placeholder="เช่น 110, 125, 150"
+              value={formData.size}
+              onChange={(value) => setFormData((prev) => ({ ...prev, size: value as string }))}
+              required
+            />
 
-          {/* Note */}
-          <FormInput
-            label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-            placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับขนาดนี้..."
-            value={formData.note}
-            onChange={(value) => setFormData((prev) => ({ ...prev, note: value as string }))}
-            type="textarea"
-            rows={2}
-          />
-        </div>
+            {/* Note */}
+            <FormInput
+              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+              placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับขนาดนี้..."
+              value={formData.note}
+              onChange={(value) => setFormData((prev) => ({ ...prev, note: value as string }))}
+              type="textarea"
+              rows={2}
+            />
+          </div>
 
-        
-        {/* Status Toggle */}
+
+          {/* Status Toggle */}
           <div className='mt-4'>
             <IsActive />
           </div>
 
-        <div className="mt-6 flex items-center justify-end gap-3 border-t pt-5">
-          <button
-            onClick={resetForm}
-            className="px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all"
-          >
-            ยกเลิก
-          </button>
-          <button
-            onClick={handleSubmit}
-            className="bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 transition-all"
-          >
-            {editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
-          </button>
-        </div>
-      </FormSection>
+          <div className="mt-6 flex items-center justify-end gap-3 border-t pt-5">
+            <button
+              onClick={resetForm}
+              className="px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all"
+            >
+              ยกเลิก
+            </button>
+            <button
+              onClick={handleSubmit}
+              className="bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 transition-all"
+            >
+              {editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
+            </button>
+          </div>
+        </FormSection>
       )}
 
       {/* Data Table Section */}
@@ -257,9 +265,8 @@ const SizeSetup = () => {
                       {item.note || '-'}
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        item.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
-                      }`}>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                        }`}>
                         {item.isActive !== false ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
                       </span>
                     </td>

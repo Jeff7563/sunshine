@@ -8,6 +8,7 @@ import SearchFilter from '../../shared/components/SearchFilter';
 import { filterItems } from '../../shared/utils/filterUtils';
 import { useSetupBranch } from '../hooks/useSetupBranch';
 import type { BranchFormData } from '../types';
+import IsActive from '../../setup-product/shared/components/isActive';
 
 const emptyForm: BranchFormData = {
   branch_code: '', branch_name: '', address: '', is_active: true,
@@ -141,16 +142,8 @@ const BranchSetup = () => {
             onChange={(value) => setFormData({ ...formData, branch_name: String(value) })}
             required
           />
-          <div className="space-y-1.5 flex items-end pb-1">
-            <label className="flex items-center space-x-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={formData.is_active}
-                onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                className="w-4 h-4 rounded border-gray-300 text-orangeUKH focus:ring-orangeUKH cursor-pointer"
-              />
-              <span className="text-sm text-gray-700">เปิดใช้งาน</span>
-            </label>
+          <div className='mt-4'>
+            <IsActive />
           </div>
           <div className="lg:col-span-3">
             <FormInput

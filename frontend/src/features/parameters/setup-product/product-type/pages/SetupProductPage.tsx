@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom';
 import { FaBox, FaCopyright, FaTag, FaLayerGroup, FaPalette, FaRulerCombined, FaDollarSign } from 'react-icons/fa6';
 import { TbBuildingFactory2, TbMapPin, TbBuildingWarehouse } from 'react-icons/tb';
-import TabNavigation from '@/features/parameters/layout/TabNavigation';
+import TabNavigation from '../../../layout/TabNavigation';
 
 interface TabConfig {
   id: string;

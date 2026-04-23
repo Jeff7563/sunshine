@@ -153,6 +153,13 @@ const ColorSetup = () => {
   return (
     <div className="space-y-6">
       
+      <div>
+        <h2 className="text-2xl font-bold text-gray-700 flex items-center gap-2">
+          <FaPencil className="text-orangeUKH w-5 h-5" />
+          สีสินค้า
+        </h2>
+        <p className="text-gray-500 mt-1">จัดการข้อมูลสีสินค้าที่ใช้ในระบบ</p>
+      </div>
 
       {!showForm && !editingId && (
         <div className="flex justify-end">

@@ -9,6 +9,7 @@ import Swal from 'sweetalert2';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
+import IsActive from '../../shared/components/isActive';
 
 export interface ProductSetupProps {
   categoryLabel: string;
@@ -138,6 +139,14 @@ const ProductSetup = ({ }: ProductSetupProps) => {
   return (
     <div className="space-y-6">
 
+      <div>
+        <h2 className="text-2xl font-bold text-gray-700 flex items-center gap-2">
+          <FaPencil className="text-orangeUKH w-5 h-5" />
+          ประเภทสินค้า
+        </h2>
+        <p className="text-gray-500 mt-1">จัดการข้อมูลประเภทสินค้าที่ใช้ในระบบ</p>
+      </div>
+
       {!showForm && !editingId && (
         <div className="flex justify-end">
           <button
@@ -208,26 +217,8 @@ const ProductSetup = ({ }: ProductSetupProps) => {
           </div>
 
           {/* Status Toggle */}
-          <div className="mt-5 flex items-center gap-3">
-            <span className="text-sm font-semibold text-gray-600">สถานะการใช้งาน</span>
-            <button
-              type="button"
-              onClick={() => setFormData((prev) => ({ ...prev, isActive: !prev.isActive }))}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-                formData.isActive ? 'bg-green-500' : 'bg-gray-300'
-              }`}
-            >
-              <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-                  formData.isActive ? 'translate-x-6' : 'translate-x-1'
-                }`}
-              />
-            </button>
-            <span className={`text-sm font-medium ${
-              formData.isActive ? 'text-green-600' : 'text-gray-400'
-            }`}>
-              {formData.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
-            </span>
+          <div className='mt-4'>
+            <IsActive />
           </div>
 
           <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
