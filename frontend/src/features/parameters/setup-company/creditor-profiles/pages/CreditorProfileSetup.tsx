@@ -16,10 +16,9 @@ const initialData: CreditorProfile[] = [
     creditorType: 'legal-entity',
     creditorCode: 'CRD001',
     creditorName: 'บริษัท ซัพพลายเออร์ ไทย จำกัด',
-    address1: '111 ถนนสุขุมวิท แขวงคลองตันเหนือ',
-    address2: 'เขตวัฒนา กรุงเทพมหานคร 10110',
+    address: 'เขตวัฒนา กรุงเทพมหานคร 10110',
     phone: '02-111-2222',
-    fax: '02-111-2223',
+    email: 'info@supplierthai.com',
     creditDays: 30,
     discount: 2.0,
     accountCode: 'ACCT-SUP-001',
@@ -33,10 +32,9 @@ const initialData: CreditorProfile[] = [
     creditorType: 'individual',
     creditorCode: 'CRD002',
     creditorName: 'สมชาย ใจดี',
-    address1: '222 หมู่ 1 ตำบลหนองประ',
-    address2: 'อำเภอเมือง จังหวัดนนทบุรี 11000',
+    address: '222 หมู่ 1 ตำบลหนองประ อำเภอเมือง จังหวัดนนทบุรี 11000',
     phone: '089-123-4567',
-    fax: '02-333-4444',
+    email: 'somchai@example.com',
     creditDays: 15,
     discount: 1.5,
     accountCode: 'ACCT-IND-002',
@@ -52,10 +50,9 @@ const defaultFormData: CreditorProfileFormData = {
   creditorType: 'individual',
   creditorCode: '',
   creditorName: '',
-  address1: '',
-  address2: '',
+  address: '',
   phone: '',
-  fax: '',
+  email: '',
   creditDays: 0,
   discount: 0,
   accountCode: '',
@@ -241,26 +238,18 @@ const CreditorProfileSetup = () => {
           {/* Address Section */}
           <div className="lg:col-span-2">
             <FormInput
-              label="ที่อยู่ 1"
-              placeholder="ระบุที่อยู่บรรทัดที่ 1"
-              value={formData.address1}
-              onChange={(value) => setFormData({ ...formData, address1: String(value) })}
-            />
-          </div>
-          <div className="lg:col-span-2 lg:col-start-1">
-            <FormInput
-              label="ที่อยู่ 2"
-              placeholder="ระบุที่อยู่บรรทัดที่ 2"
-              value={formData.address2}
-              onChange={(value) => setFormData({ ...formData, address2: String(value) })}
+              label="ที่อยู่"
+              placeholder="ระบุที่อยู่"
+              value={formData.address}
+              onChange={(value) => setFormData({ ...formData, address: String(value) })}
             />
           </div>
           <FormInput
-            label="เบอร์แฟกซ์"
-            placeholder="ระบุเบอร์แฟกซ์"
-            type="tel"
-            value={formData.fax}
-            onChange={(value) => setFormData({ ...formData, fax: String(value) })}
+            label="E-mail "
+            placeholder="example@example.com"
+            type="email"
+            value={formData.email}
+            onChange={(value) => setFormData({ ...formData, email: String(value) })}
           />
 
           {/* Credit & Financial Info */}

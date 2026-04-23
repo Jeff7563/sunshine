@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
-import LookupModal, { type LookupColumn } from '../../stock/components/LookupModal';
+import LookupModal, { type LookupColumn } from './LookupModal';
 
 interface LookupInputProps {
   label: string;

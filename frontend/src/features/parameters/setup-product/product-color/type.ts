@@ -1,14 +1,13 @@
 export interface ColorItem {
   id: number;
   colorName: string;
-  note?: string;
-  colorImage?: File;
   colorPreviewUrl?: string;
+  note?: string;
+  isActive?: boolean;
 }
 
 export interface ColorFormData {
   colorName: string;
   note: string;
-  colorImage?: File;
-  colorPreviewUrl?: string;
+  isActive: boolean;
 }

@@ -1,17 +1,19 @@
 import { useState, useMemo } from 'react';
-import {  FaPencil, FaListUl, FaPlus } from 'react-icons/fa6';
+import { FaPencil, FaListUl, FaPlus } from 'react-icons/fa6';
 import { TbEdit, TbTrash } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import SearchableDropdown from '../../shared/components/SearchableDropdown';
+import ModelLookup from '../../shared/components/ModelLookup';
 import { MOCK_BRANDS } from '../../shared/mockData';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import type { ModelItem, ModelFormData } from '../type';
+import IsActive from '../../shared/components/isActive';
 
-// Mock data - 5 model items
+const brandLookupData = MOCK_BRANDS.map((brand) => ({ value: brand }));
+
+// Mock data - 5 model items (main models only)
 const initialData: ModelItem[] = [
   {
     id: 1,
@@ -19,6 +21,7 @@ const initialData: ModelItem[] = [
     modelName: 'CB150R',
     brand: 'Honda',
     note: 'รถจักรยานยนต์แนวสปอร์ต',
+    isActive: true,
   },
   {
     id: 2,
@@ -26,6 +29,7 @@ const initialData: ModelItem[] = [
     modelName: 'NMAX',
     brand: 'Yamaha',
     note: 'รถจักรยานยนต์สกู๊ตเตอร์',
+    isActive: true,
   },
   {
     id: 3,
@@ -33,6 +37,7 @@ const initialData: ModelItem[] = [
     modelName: 'Ninja 300',
     brand: 'Kawasaki',
     note: 'รถจักรยานยนต์แนวสปอร์ต',
+    isActive: true,
   },
   {
     id: 4,
@@ -40,6 +45,7 @@ const initialData: ModelItem[] = [
     modelName: 'GSX-R150',
     brand: 'Suzuki',
     note: 'รถจักรยานยนต์แนวสปอร์ต',
+    isActive: false,
   },
   {
     id: 5,
@@ -47,6 +53,7 @@ const initialData: ModelItem[] = [
     modelName: 'Monster',
     brand: 'Ducati',
     note: 'รถจักรยานยนต์แนวเน็กเก็ด',
+    isActive: true,
   },
 ];
 
@@ -56,15 +63,19 @@ const ModelSetup = () => {
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ['modelCode', 'modelName', 'brand', 'note'],
-      }),
-    [items, searchTerm]
-  );
+  const filteredItems = useMemo(() => {
+    if (!searchTerm) return items;
+
+    const term = searchTerm.toLowerCase();
+    return items.filter((item) => {
+      return (
+        String(item.modelCode || '').toLowerCase().includes(term) ||
+        String(item.modelName || '').toLowerCase().includes(term) ||
+        String(item.brand || '').toLowerCase().includes(term) ||
+        String(item.note || '').toLowerCase().includes(term)
+      );
+    });
+  }, [items, searchTerm]);
 
   const pagination = usePagination({
     items: filteredItems,
@@ -78,6 +89,7 @@ const ModelSetup = () => {
     modelName: '',
     brand: '',
     note: '',
+    isActive: true,
   });
 
   const handleSubmit = () => {
@@ -93,6 +105,7 @@ const ModelSetup = () => {
               modelName: formData.modelName,
               brand: formData.brand,
               note: formData.note,
+              isActive: formData.isActive,
             }
             : item
         )
@@ -105,6 +118,7 @@ const ModelSetup = () => {
         modelName: formData.modelName,
         brand: formData.brand,
         note: formData.note,
+        isActive: formData.isActive,
       };
       setItems((prev) => [...prev, newItem]);
     }
@@ -126,6 +140,7 @@ const ModelSetup = () => {
       modelName: item.modelName,
       brand: item.brand,
       note: item.note || '',
+      isActive: item.isActive !== false,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -155,13 +170,21 @@ const ModelSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData({ modelCode: '', modelName: '', brand: '', note: '' });
+    setFormData({ modelCode: '', modelName: '', brand: '', note: '', isActive: true });
     setEditingId(null);
     setShowForm(false);
   };
 
   return (
     <div className="space-y-6">
+
+      <div>
+        <h2 className="text-2xl font-bold text-gray-700 flex items-center gap-2">
+          <FaPencil className="text-orangeUKH w-5 h-5" />
+          รุ่นสินค้าหลัก
+        </h2>
+        <p className="text-gray-500 mt-1">จัดการข้อมูลรุ่นสินค้าหลักที่ใช้ในระบบ</p>
+      </div>
 
       {!showForm && !editingId && (
         <div className="flex justify-end">
@@ -177,68 +200,77 @@ const ModelSetup = () => {
 
       {/* Form Section */}
       {(showForm || editingId !== null) && (
-      <FormSection
-        id="form-section"
-        title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
-        icon={FaPencil}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Model Code */}
-          <FormInput
-            label="รหัสรุ่นสินค้า"
-            placeholder="เช่น MDL-001"
-            value={formData.modelCode}
-            onChange={(value) => setFormData((prev) => ({ ...prev, modelCode: value as string }))}
-            required
-          />
-
-          {/* Model Name */}
-          <FormInput
-            label="ชื่อรุ่นสินค้า"
-            placeholder="เช่น CB150R"
-            value={formData.modelName}
-            onChange={(value) => setFormData((prev) => ({ ...prev, modelName: value as string }))}
-            required
-          />
-
-          {/* Brand Dropdown */}
-          <SearchableDropdown
-            label="ยี่ห้อสินค้า"
-            placeholder="เลือกยี่ห้อ..."
-            options={MOCK_BRANDS}
-            value={formData.brand}
-            onChange={(value) => setFormData((prev) => ({ ...prev, brand: value }))}
-            required
-          />
-
-          {/* Note */}
-          <div className="lg:col-span-3">
+        <FormSection
+          id="form-section"
+          title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
+          icon={FaPencil}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Model Code */}
             <FormInput
-              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-              placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับรุ่นสินค้านี้..."
-              value={formData.note}
-              onChange={(value) => setFormData((prev) => ({ ...prev, note: value as string }))}
-              type="textarea"
-              rows={2}
+              label="รหัสรุ่นสินค้าหลัก"
+              placeholder="เช่น MDL-001"
+              value={formData.modelCode}
+              onChange={(value) => setFormData((prev) => ({ ...prev, modelCode: value as string }))}
+              required
             />
-          </div>
-        </div>
 
-        <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
-          <button
-            onClick={resetForm}
-            className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all"
-          >
-            ยกเลิก
-          </button>
-          <button
-            onClick={handleSubmit}
-            className="bg-orangeUKH text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
-          >
-            {editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
-          </button>
-        </div>
-      </FormSection>
+            {/* Model Name */}
+            <FormInput
+              label="ชื่อรุ่นสินค้าหลัก"
+              placeholder="เช่น CB150R"
+              value={formData.modelName}
+              onChange={(value) => setFormData((prev) => ({ ...prev, modelName: value as string }))}
+              required
+            />
+
+            {/* Brand Lookup */}
+            <ModelLookup
+              label="ยี่ห้อสินค้า"
+              placeholder="เลือกยี่ห้อ..."
+              modalTitle="เลือกยี่ห้อสินค้า"
+              displayFormat={(item) => String(item?.value || '')}
+              data={brandLookupData}
+              columns={[{ key: 'value', label: 'ยี่ห้อ' }]}
+              value={brandLookupData.find((item) => item.value === formData.brand)}
+              onSelect={(item) => setFormData((prev) => ({ ...prev, brand: item.value }))}
+              onClear={() => setFormData((prev) => ({ ...prev, brand: '' }))}
+              required
+            />
+
+            {/* Note */}
+            <div className="lg:col-span-3">
+              <FormInput
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับรุ่นสินค้านี้..."
+                value={formData.note}
+                onChange={(value) => setFormData((prev) => ({ ...prev, note: value as string }))}
+                type="textarea"
+                rows={2}
+              />
+            </div>
+          </div>
+
+          {/* Status Toggle */}
+          <div className='mt-4'>
+            <IsActive />
+          </div>
+
+          <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
+            <button
+              onClick={resetForm}
+              className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all"
+            >
+              ยกเลิก
+            </button>
+            <button
+              onClick={handleSubmit}
+              className="bg-orangeUKH text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
+            >
+              {editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
+            </button>
+          </div>
+        </FormSection>
       )}
 
       {/* Data Table Section */}
@@ -265,13 +297,14 @@ const ModelSetup = () => {
                 <th className="px-6 py-4 font-bold">ชื่อรุ่นสินค้า</th>
                 <th className="px-6 py-4 font-bold">ยี่ห้อ</th>
                 <th className="px-6 py-4 font-bold">หมายเหตุ</th>
+                <th className="px-6 py-4 font-bold text-center">สถานะ</th>
                 <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">จัดการ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={6} className="px-6 py-8 text-center text-gray-400">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
@@ -283,6 +316,12 @@ const ModelSetup = () => {
                     <td className="px-6 py-4 text-gray-600">{item.brand}</td>
                     <td className="px-6 py-4 text-gray-600 max-w-xs truncate">
                       {item.note || '-'}
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                        }`}>
+                        {item.isActive !== false ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                      </span>
                     </td>
                     <td className="px-4 py-4 text-center">
                       <div className="flex items-center justify-center gap-2">

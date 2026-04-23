@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { FaMagnifyingGlass, FaRotateLeft } from 'react-icons/fa6';
 import { useStockOnDate } from '../hooks/useStockOnDate';
 import { stockOnDateApi } from '../services/stockOnDateApi';
-import type { LookupColumn } from '../../../stock/components/LookupModal';
+import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 
 const StockOnDatePage = () => {
