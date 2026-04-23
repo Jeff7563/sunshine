@@ -7,7 +7,7 @@ import (
 	"sunshine/database"
 	"sunshine/middleware"
 	"sunshine/routes"
-	"sunshine/services"
+	authservice "sunshine/services/auth"
 
 	"github.com/gin-gonic/gin"
 )
@@ -55,13 +55,19 @@ func main() {
 		log.Println("ACCOUNT_DATABASE_URL is empty, account/auth will fallback to the main database")
 	}
 
-	// ตั้งค่า JWT service สำหรับการจัดการการยืนยันตัวตน session และ token
+	// เชื่อมต่อ Redis ผ่าน Singleton Pattern เพื่อให้เซอร์วิสต่างๆ ใช้งานได้
 	log.Printf("Connecting to Redis at: %s", maskRedisPassword(cfg.RedisURL))
-	jwtService, err := services.NewJWTService(cfg.JWTSecret, cfg.RedisURL)
-	if err != nil {
-		log.Fatalf("Failed to initialize JWT service (Redis connection failed): %v", err)
+	if err := database.ConnectRedis(cfg.RedisURL); err != nil {
+		log.Fatalf("Failed to initialize Redis connection: %v", err)
 	}
-	log.Println("JWT service initialized with Redis successfully")
+	log.Println("Redis connected successfully")
+
+	// ตั้งค่า JWT service สำหรับการจัดการการยืนยันตัวตน session และ token
+	jwtService, err := authservice.NewJWTService(cfg.JWTSecret)
+	if err != nil {
+		log.Fatalf("Failed to initialize JWT service: %v", err)
+	}
+	log.Println("JWT service initialized successfully")
 
 	// ตั้งค่า Gin router สำหรับจัดการคำขอ HTTP
 	r := gin.Default()

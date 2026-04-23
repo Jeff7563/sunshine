@@ -38,6 +38,13 @@ type Account struct {
 	SignatureAcc   string    `gorm:"column:SignatureAcc" json:"signature_acc"`       // ลายเซ็น
 	BankIDAcc      string    `gorm:"column:BankIDAcc" json:"bank_id_acc"`            // รหัสธนาคาร
 	BankNameAcc    string    `gorm:"column:BankNameAcc" json:"bank_name_acc"`        // ชื่อบัญชีธนาคาร
+
+	// Role System
+	RoleID *uint `gorm:"column:RoleID" json:"role_id"` // รหัสบทบาท
+	Role   *Role `gorm:"foreignKey:RoleID" json:"role,omitempty"`
+
+	// Security
+	UpdatePassDate *time.Time `gorm:"column:UpdatePassDate" json:"update_pass_date"` // วันที่มีการเปลี่ยนรหัสล่าสุด
 }
 
 // TableName กำหนดชื่อตาราง

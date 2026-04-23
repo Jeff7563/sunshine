@@ -1,40 +1,30 @@
 package menu
 
 import (
+	"sunshine/shared"
 	"errors"
-	"fmt"
 	"net/http"
 	"strconv"
 
+	authdto "sunshine/dto/auth"
 	accountentities "sunshine/entities/accounts"
-	"sunshine/repositories"
-	"sunshine/services"
+	menurepo "sunshine/repositories/menu"
+	menuservice "sunshine/services/menu"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
 
 type Handler struct {
-	menuService *services.MenuService
+	menuService *menuservice.MenuService
 }
 
 func NewHandler() *Handler {
-	return &Handler{menuService: services.NewMenuService(repositories.NewMenuRepository())}
+	return &Handler{menuService: menuservice.NewMenuService(menurepo.NewMenuRepository())}
 }
 
-type Response struct {
-	ID            uint            `json:"id"`
-	Name          string          `json:"name"`
-	Code          string          `json:"code"`
-	Path          string          `json:"path"`
-	Icon          string          `json:"icon"`
-	OrderNum      int             `json:"order_num"`
-	ParentID      *uint           `json:"parent_id"`
-	MenuLevel     int             `json:"menu_level"`
-	ShowInSidebar bool            `json:"show_in_sidebar"`
-	IsActive      bool            `json:"is_active"`
-	Description   string          `json:"description"`
-	Permissions   map[string]bool `json:"permissions,omitempty"`
+func (h *Handler) GetService() *menuservice.MenuService {
+	return h.menuService
 }
 
 func currentAccUser(c *gin.Context) (string, bool) {
@@ -56,12 +46,12 @@ func currentAccUser(c *gin.Context) (string, bool) {
 func (h *Handler) GetAllMenus(c *gin.Context) {
 	menus, err := h.menuService.ListMenus()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	var menuResponses []Response
+	var menuResponses []authdto.MenuResponse
 	for _, item := range menus {
-		menuResponses = append(menuResponses, Response{
+		menuResponses = append(menuResponses, authdto.MenuResponse{
 			ID:            item.ID,
 			Name:          item.Name,
 			Code:          item.Code,
@@ -75,23 +65,18 @@ func (h *Handler) GetAllMenus(c *gin.Context) {
 			Description:   item.Description,
 		})
 	}
-	fmt.Printf(" GetAllMenus: Sending %d menus\n", len(menuResponses))
-	for i, m := range menuResponses {
-		fmt.Printf("  [%d] ID=%d, Code=%s, Name=%s, Level=%d, Sidebar=%t, Active=%t\n",
-			i+1, m.ID, m.Code, m.Name, m.MenuLevel, m.ShowInSidebar, m.IsActive)
-	}
-	c.JSON(http.StatusOK, menuResponses)
+	shared.RespondOK(c, menuResponses)
 }
 
 func (h *Handler) CreateMenu(c *gin.Context) {
 	var item accountentities.Menu
 	if err := c.ShouldBindJSON(&item); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		shared.RespondBadRequest(c, err)
 		return
 	}
 	created, err := h.menuService.CreateMenu(item)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
 	c.JSON(http.StatusCreated, created)
@@ -100,13 +85,13 @@ func (h *Handler) CreateMenu(c *gin.Context) {
 func (h *Handler) UpdateMenu(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid menu id"})
+		shared.RespondError(c, http.StatusBadRequest, "invalid menu id")
 		return
 	}
 
 	var item accountentities.Menu
 	if err := c.ShouldBindJSON(&item); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		shared.RespondBadRequest(c, err)
 		return
 	}
 	updated, err := h.menuService.UpdateMenu(uint(id), item)
@@ -115,7 +100,7 @@ func (h *Handler) UpdateMenu(c *gin.Context) {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			status = http.StatusNotFound
 		}
-		c.JSON(status, gin.H{"error": err.Error()})
+		shared.RespondError(c, status, err.Error())
 		return
 	}
 	c.JSON(http.StatusOK, updated)
@@ -124,35 +109,35 @@ func (h *Handler) UpdateMenu(c *gin.Context) {
 func (h *Handler) DeleteMenu(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid menu id"})
+		shared.RespondError(c, http.StatusBadRequest, "invalid menu id")
 		return
 	}
 	if err := h.menuService.DeleteMenu(uint(id)); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "Menu deleted successfully"})
+	shared.RespondSuccess(c, "Menu deleted successfully")
 }
 
 func (h *Handler) GetMyMenus(c *gin.Context) {
 	accUser, ok := currentAccUser(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		shared.RespondUnauthorized(c, "unauthorized")
 		return
 	}
 
 	userMenus, err := h.menuService.GetMyMenus(accUser)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	var menuResponses []Response
+	var menuResponses []authdto.MenuResponse
 	for _, userMenu := range userMenus {
 		if userMenu.Menu == nil {
 			continue
 		}
 
-		menuResponses = append(menuResponses, Response{
+		menuResponses = append(menuResponses, authdto.MenuResponse{
 			ID:            userMenu.Menu.ID,
 			Name:          userMenu.Menu.Name,
 			Code:          userMenu.Menu.Code,
@@ -165,28 +150,22 @@ func (h *Handler) GetMyMenus(c *gin.Context) {
 			IsActive:      userMenu.Menu.IsActive,
 			Description:   userMenu.Menu.Description,
 			Permissions: map[string]bool{
-				"view":    userMenu.CanView,
-				"create":  userMenu.CanCreate,
-				"update":  userMenu.CanUpdate,
-				"delete":  userMenu.CanDelete,
-				"export":  userMenu.CanExport,
-				"print":   userMenu.CanPrint,
-				"approve": userMenu.CanApprove,
+				"view":   userMenu.CanView,
+				"create": userMenu.CanCreate,
+				"update": userMenu.CanUpdate,
+				"cancel": userMenu.CanCancel,
+				"export": userMenu.CanExport,
+				"print":  userMenu.CanPrint,
 			},
 		})
 	}
-	fmt.Printf(" GetMyMenus: User=%s, Sending %d menus\n", accUser, len(menuResponses))
-	for i, m := range menuResponses {
-		fmt.Printf("  [%d] ID=%d, Code=%s, Name=%s, Level=%d, Sidebar=%t, Active=%t, HasView=%t\n",
-			i+1, m.ID, m.Code, m.Name, m.MenuLevel, m.ShowInSidebar, m.IsActive, m.Permissions["view"])
-	}
-	c.JSON(http.StatusOK, menuResponses)
+	shared.RespondOK(c, menuResponses)
 }
 
 func (h *Handler) CheckMyMenuAccess(c *gin.Context) {
 	accUser, ok := currentAccUser(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		shared.RespondUnauthorized(c, "unauthorized")
 		return
 	}
 
@@ -195,10 +174,10 @@ func (h *Handler) CheckMyMenuAccess(c *gin.Context) {
 	hasAccess, err := h.menuService.HasAccess(accUser, menuCode, action)
 	if err != nil {
 		status := http.StatusInternalServerError
-		if errors.Is(err, services.ErrInvalidPermissionAction) {
+		if errors.Is(err, menuservice.ErrInvalidPermissionAction) {
 			status = http.StatusBadRequest
 		}
-		c.JSON(status, gin.H{"error": err.Error()})
+		shared.RespondError(c, status, err.Error())
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"has_access": hasAccess})
@@ -207,13 +186,13 @@ func (h *Handler) CheckMyMenuAccess(c *gin.Context) {
 func (h *Handler) CheckPermissionAdminAccess(c *gin.Context) {
 	accUser, ok := currentAccUser(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		shared.RespondUnauthorized(c, "unauthorized")
 		return
 	}
 
 	hasAccess, err := h.menuService.CanManagePermissions(accUser)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to verify permission access"})
+		shared.RespondError(c, http.StatusInternalServerError, "failed to verify permission access")
 		return
 	}
 
@@ -223,7 +202,7 @@ func (h *Handler) CheckPermissionAdminAccess(c *gin.Context) {
 func (h *Handler) GetAllAccounts(c *gin.Context) {
 	accounts, err := h.menuService.ListAccountsWithPermissions()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, accounts)
@@ -233,62 +212,34 @@ func (h *Handler) GetAccountPermissions(c *gin.Context) {
 	accUser := c.Param("accUser")
 	accountPermissions, err := h.menuService.GetAccountPermissions(accUser)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	type AccountPermissionResponse struct {
-		MenuID     uint   `json:"menu_id"`
-		MenuCode   string `json:"menu_code"`
-		MenuName   string `json:"menu_name"`
-		CanView    bool   `json:"can_view"`
-		CanCreate  bool   `json:"can_create"`
-		CanUpdate  bool   `json:"can_update"`
-		CanDelete  bool   `json:"can_delete"`
-		CanExport  bool   `json:"can_export"`
-		CanPrint   bool   `json:"can_print"`
-		CanApprove bool   `json:"can_approve"`
-	}
-	var permissions []AccountPermissionResponse
+	var permissions []authdto.AccountPermissionResponse
 	for _, accountPermission := range accountPermissions {
 		if accountPermission.Menu == nil {
 			continue
 		}
 
-		permissions = append(permissions, AccountPermissionResponse{
-			MenuID:     accountPermission.MenuID,
-			MenuCode:   accountPermission.Menu.Code,
-			MenuName:   accountPermission.Menu.Name,
-			CanView:    accountPermission.CanView,
-			CanCreate:  accountPermission.CanCreate,
-			CanUpdate:  accountPermission.CanUpdate,
-			CanDelete:  accountPermission.CanDelete,
-			CanExport:  accountPermission.CanExport,
-			CanPrint:   accountPermission.CanPrint,
-			CanApprove: accountPermission.CanApprove,
+		permissions = append(permissions, authdto.AccountPermissionResponse{
+			MenuID:    accountPermission.MenuID,
+			MenuCode:  accountPermission.Menu.Code,
+			MenuName:  accountPermission.Menu.Name,
+			CanView:   accountPermission.CanView,
+			CanCreate: accountPermission.CanCreate,
+			CanUpdate: accountPermission.CanUpdate,
+			CanCancel: accountPermission.CanCancel,
+			CanExport: accountPermission.CanExport,
+			CanPrint:  accountPermission.CanPrint,
 		})
 	}
-	c.JSON(http.StatusOK, permissions)
-}
-
-type SetAccountPermissionsRequest struct {
-	AccUser     string `json:"acc_user"`
-	Username    string `json:"username,omitempty"`
-	Permissions []struct {
-		MenuID     uint `json:"menu_id" binding:"required"`
-		CanView    bool `json:"can_view"`
-		CanCreate  bool `json:"can_create"`
-		CanUpdate  bool `json:"can_update"`
-		CanDelete  bool `json:"can_delete"`
-		CanExport  bool `json:"can_export"`
-		CanPrint   bool `json:"can_print"`
-		CanApprove bool `json:"can_approve"`
-	} `json:"permissions" binding:"required"`
+	shared.RespondOK(c, permissions)
 }
 
 func (h *Handler) SetAccountPermissions(c *gin.Context) {
-	var req SetAccountPermissionsRequest
+	var req authdto.SetAccountPermissionsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		shared.RespondBadRequest(c, err)
 		return
 	}
 	accUser := req.AccUser
@@ -296,20 +247,19 @@ func (h *Handler) SetAccountPermissions(c *gin.Context) {
 		accUser = req.Username
 	}
 	if accUser == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "acc_user is required"})
+		shared.RespondError(c, http.StatusBadRequest, "acc_user is required")
 		return
 	}
-	inputs := make([]services.AccPermissionInput, 0, len(req.Permissions))
+	inputs := make([]menuservice.AccPermissionInput, 0, len(req.Permissions))
 	for _, perm := range req.Permissions {
-		inputs = append(inputs, services.AccPermissionInput{
-			MenuID:     perm.MenuID,
-			CanView:    perm.CanView,
-			CanCreate:  perm.CanCreate,
-			CanUpdate:  perm.CanUpdate,
-			CanDelete:  perm.CanDelete,
-			CanExport:  perm.CanExport,
-			CanPrint:   perm.CanPrint,
-			CanApprove: perm.CanApprove,
+		inputs = append(inputs, menuservice.AccPermissionInput{
+			MenuID:    perm.MenuID,
+			CanView:   perm.CanView,
+			CanCreate: perm.CanCreate,
+			CanUpdate: perm.CanUpdate,
+			CanCancel: perm.CanCancel,
+			CanExport: perm.CanExport,
+			CanPrint:  perm.CanPrint,
 		})
 	}
 	if err := h.menuService.SetAccPermissions(accUser, inputs); err != nil {
@@ -317,23 +267,25 @@ func (h *Handler) SetAccountPermissions(c *gin.Context) {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			status = http.StatusBadRequest
 		}
-		c.JSON(status, gin.H{"error": err.Error()})
+		shared.RespondError(c, status, err.Error())
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "Permissions updated successfully"})
+	shared.RespondSuccess(c, "Permissions updated successfully")
 }
 
 func (h *Handler) SeedDefaultData(c *gin.Context) {
 	accUser, ok := currentAccUser(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		shared.RespondUnauthorized(c, "unauthorized")
 		return
 	}
 	totalMenus, err := h.menuService.SeedDefaultData(accUser)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Default menus and permissions seeded successfully", "total_menus": totalMenus})
 }
+
+

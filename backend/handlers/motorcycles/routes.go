@@ -48,3 +48,4 @@ func RegionsRoutes(protected *gin.RouterGroup) {
 	routes.PUT("/models/:id", middleware.RequirePermission("motorcycles", "update"), handler.UpdateModel)
 	routes.DELETE("/models/:id", middleware.RequirePermission("motorcycles", "delete"), handler.DeleteModel)
 }
+

@@ -1,4 +1,4 @@
-package services
+package authservice
 
 import (
 	"context"
@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"time"
 
+	"sunshine/database"
+
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/redis/go-redis/v9"
 )
@@ -16,8 +18,7 @@ import (
 // JWTService จัดการการสร้าง ตรวจสอบ และยกเลิกโทเค็น JWT
 // รวมถึงระบบยกเลิกโทเค็นและการจำกัดให้ผู้ใช้มีได้เพียงหนึ่ง session
 type JWTService struct {
-	SecretKey   string
-	redisClient *redis.Client
+	SecretKey string
 }
 
 // Claims โครงสร้างข้อมูลที่เก็บในโทเค็น JWT
@@ -53,29 +54,15 @@ type Claims struct {
 	Signature   string    `json:"signature"`     // ลายเซ็น
 	BankID      string    `json:"bank_id"`       // รหัสธนาคาร
 	BankName    string    `json:"bank_name"`     // ชื่อบัญชีธนาคาร
+	Role        string    `json:"role"`          // ชื่อบทบาท
 	jwt.RegisteredClaims
 }
 
 const redisOperationTimeout = 5 * time.Second
 
-// NewJWTService สร้าง JWTService ใหม่พร้อม Redis สำหรับเก็บ session state
-func NewJWTService(secretKey, redisURL string) (*JWTService, error) {
-	options, err := redis.ParseURL(redisURL)
-	if err != nil {
-		return nil, err
-	}
-
-	client := redis.NewClient(options)
-	ctx, cancel := context.WithTimeout(context.Background(), redisOperationTimeout)
-	defer cancel()
-
-	if err := client.Ping(ctx).Err(); err != nil {
-		return nil, err
-	}
-
+func NewJWTService(secretKey string) (*JWTService, error) {
 	return &JWTService{
-		SecretKey:   secretKey,
-		redisClient: client,
+		SecretKey: secretKey,
 	}, nil
 }
 
@@ -94,7 +81,7 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 	groupComID, branchID, positionID, depID, ukhID int, idCard, sex string, preName int,
 	nickName, line, facebook, picShowName, picPath, address, addressNow string,
 	accStart, accEnd time.Time, onOff, offStatus string, pdpa int, signature, bankID, bankName string,
-	rememberMe bool) (string, error) {
+	role string, rememberMe bool) (string, error) {
 	// สร้างรหัสโทเค็นใหม่
 	tokenID, err := newTokenID()
 	if err != nil {
@@ -139,6 +126,7 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 		Signature:   signature,
 		BankID:      bankID,
 		BankName:    bankName,
+		Role:        role,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ID:        tokenID,
 			ExpiresAt: jwt.NewNumericDate(expiresAt),
@@ -193,12 +181,12 @@ func (s *JWTService) replaceActiveSession(userID int, tokenID string, expiresAt 
 	ctx, cancel := s.redisContext()
 	defer cancel()
 
-	oldTokenID, err := s.redisClient.Get(ctx, activeSessionKey(userID)).Result()
+	oldTokenID, err := database.RedisClient.Get(ctx, activeSessionKey(userID)).Result()
 	if err != nil && !errors.Is(err, redis.Nil) {
 		return err
 	}
 
-	pipe := s.redisClient.TxPipeline()
+	pipe := database.RedisClient.TxPipeline()
 	pipe.Set(ctx, activeSessionKey(userID), tokenID, ttl)
 	pipe.HSet(ctx, sessionKey(tokenID), map[string]interface{}{
 		"user_id": userID,
@@ -207,7 +195,7 @@ func (s *JWTService) replaceActiveSession(userID int, tokenID string, expiresAt 
 	pipe.Expire(ctx, sessionKey(tokenID), ttl)
 
 	if oldTokenID != "" && oldTokenID != tokenID {
-		oldTTL, ttlErr := s.redisClient.TTL(ctx, sessionKey(oldTokenID)).Result()
+		oldTTL, ttlErr := database.RedisClient.TTL(ctx, sessionKey(oldTokenID)).Result()
 		if ttlErr != nil && !errors.Is(ttlErr, redis.Nil) {
 			log.Printf("[DEBUG] Redis: Error getting TTL for token %s: %v", oldTokenID, ttlErr)
 			return ttlErr
@@ -236,7 +224,7 @@ func (s *JWTService) isRevoked(tokenID string) (bool, error) {
 	ctx, cancel := s.redisContext()
 	defer cancel()
 
-	count, err := s.redisClient.Exists(ctx, revokedTokenKey(tokenID)).Result()
+	count, err := database.RedisClient.Exists(ctx, revokedTokenKey(tokenID)).Result()
 	if err != nil {
 		return false, err
 	}
@@ -257,12 +245,12 @@ func (s *JWTService) revokeByClaims(claims *Claims) error {
 	ctx, cancel := s.redisContext()
 	defer cancel()
 
-	activeTokenID, err := s.redisClient.Get(ctx, activeSessionKey(claims.UserID)).Result()
+	activeTokenID, err := database.RedisClient.Get(ctx, activeSessionKey(claims.UserID)).Result()
 	if err != nil && !errors.Is(err, redis.Nil) {
 		return err
 	}
 
-	pipe := s.redisClient.TxPipeline()
+	pipe := database.RedisClient.TxPipeline()
 	pipe.Set(ctx, revokedTokenKey(claims.ID), "1", ttl)
 	pipe.Del(ctx, sessionKey(claims.ID))
 	if activeTokenID == claims.ID {
@@ -281,7 +269,7 @@ func (s *JWTService) isActiveSession(userID int, tokenID string) (bool, error) {
 	ctx, cancel := s.redisContext()
 	defer cancel()
 
-	activeTokenID, err := s.redisClient.Get(ctx, activeSessionKey(userID)).Result()
+	activeTokenID, err := database.RedisClient.Get(ctx, activeSessionKey(userID)).Result()
 	if errors.Is(err, redis.Nil) {
 		return false, nil
 	}
@@ -293,7 +281,7 @@ func (s *JWTService) isActiveSession(userID int, tokenID string) (bool, error) {
 		return false, nil
 	}
 
-	count, err := s.redisClient.Exists(ctx, sessionKey(tokenID)).Result()
+	count, err := database.RedisClient.Exists(ctx, sessionKey(tokenID)).Result()
 	if err != nil {
 		return false, err
 	}
@@ -411,6 +399,7 @@ func (s *JWTService) RefreshToken(oldToken string) (string, error) {
 		claims.Signature,
 		claims.BankID,
 		claims.BankName,
+		claims.Role,
 		false, // rememberMe ไม่ใช้แล้วเพราะ access token สั้นอยู่แล้ว
 	)
 }

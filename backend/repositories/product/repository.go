@@ -1,4 +1,4 @@
-package repositories
+package productrepo
 
 import (
 	"sunshine/database"

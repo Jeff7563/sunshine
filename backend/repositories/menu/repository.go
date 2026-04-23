@@ -1,4 +1,4 @@
-package repositories
+package menurepo
 
 import (
 	"sunshine/database"
@@ -82,10 +82,10 @@ func (r *MenuRepository) SoftDeleteMenu(id uint) error {
 func (r *MenuRepository) ListVisibleAccountMenus(accUser string) ([]accountentities.UserMenu, error) {
 	var accountMenus []accountentities.UserMenu
 	err := r.db.Preload("Menu").
-		Joins("JOIN mn_menus ON mn_menus.id = mn_user_menus.menu_id AND mn_menus.is_active = true").
-		Where("mn_user_menus.acc_user = ? AND mn_user_menus.is_active = ? AND mn_user_menus.can_view = ?", accUser, true, true).
-		Order("mn_menus.parent_id ASC NULLS FIRST").
-		Order("mn_menus.order_num ASC").
+		Joins("JOIN ac_menus_main ON ac_menus_main.id = ac_mn_menus_sub.menu_id AND ac_menus_main.is_active = true").
+		Where("ac_mn_menus_sub.acc_user = ? AND ac_mn_menus_sub.is_active = ? AND ac_mn_menus_sub.can_view = ?", accUser, true, true).
+		Order("ac_menus_main.parent_id ASC NULLS FIRST").
+		Order("ac_menus_main.order_num ASC").
 		Find(&accountMenus).Error
 	return accountMenus, err
 }
@@ -93,10 +93,10 @@ func (r *MenuRepository) ListVisibleAccountMenus(accUser string) ([]accountentit
 func (r *MenuRepository) ListAccountPermissions(accUser string) ([]accountentities.UserMenu, error) {
 	var accountPermissions []accountentities.UserMenu
 	err := r.db.Preload("Menu").
-		Joins("JOIN mn_menus ON mn_menus.id = mn_user_menus.menu_id AND mn_menus.is_active = true").
-		Where("mn_user_menus.acc_user = ? AND mn_user_menus.is_active = ?", accUser, true).
-		Order("mn_menus.parent_id ASC NULLS FIRST").
-		Order("mn_menus.order_num ASC").
+		Joins("JOIN ac_menus_main ON ac_menus_main.id = ac_mn_menus_sub.menu_id AND ac_menus_main.is_active = true").
+		Where("ac_mn_menus_sub.acc_user = ? AND ac_mn_menus_sub.is_active = ?", accUser, true).
+		Order("ac_menus_main.parent_id ASC NULLS FIRST").
+		Order("ac_menus_main.order_num ASC").
 		Find(&accountPermissions).Error
 	return accountPermissions, err
 }
@@ -104,8 +104,8 @@ func (r *MenuRepository) ListAccountPermissions(accUser string) ([]accountentiti
 func (r *MenuRepository) GetAccountPermissionByMenuCode(accUser string, menuCode string) (*accountentities.UserMenu, error) {
 	var accountPermission accountentities.UserMenu
 	err := r.db.
-		Joins("JOIN mn_menus ON mn_menus.id = mn_user_menus.menu_id AND mn_menus.is_active = true").
-		Where("mn_user_menus.acc_user = ? AND mn_user_menus.is_active = ? AND mn_menus.code = ?", accUser, true, menuCode).
+		Joins("JOIN ac_menus_main ON ac_menus_main.id = ac_mn_menus_sub.menu_id AND ac_menus_main.is_active = true").
+		Where("ac_mn_menus_sub.acc_user = ? AND ac_mn_menus_sub.is_active = ? AND ac_menus_main.code = ?", accUser, true, menuCode).
 		First(&accountPermission).Error
 	if err != nil {
 		return nil, err

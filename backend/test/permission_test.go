@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"sunshine/middleware"
-	"sunshine/repositories"
-	"sunshine/services"
+	menurepo "sunshine/repositories/menu"
+	menuservice "sunshine/services/menu"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -89,8 +89,8 @@ func TestMenuService_HasAccess(t *testing.T) {
 	// หรือใช้ mock repository
 	t.Skip("Skip: ต้องเตรียม test database หรือ mock repository")
 
-	menuRepo := repositories.NewMenuRepository()
-	menuService := services.NewMenuService(menuRepo)
+	menuRepo := menurepo.NewMenuRepository()
+	menuService := menuservice.NewMenuService(menuRepo)
 
 	// ทดสอบการเช็คสิทธิ์
 	hasAccess, err := menuService.HasAccess("test_user", "motorcycles", "view")
@@ -100,7 +100,7 @@ func TestMenuService_HasAccess(t *testing.T) {
 	// ทดสอบ action ที่ไม่ถูกต้อง
 	_, err = menuService.HasAccess("test_user", "motorcycles", "invalid_action")
 	assert.Error(t, err)
-	assert.Equal(t, services.ErrInvalidPermissionAction, err)
+	assert.Equal(t, menuservice.ErrInvalidPermissionAction, err)
 }
 
 // TestPermissionActions ทดสอบว่า action ทั้งหมดทำงานถูกต้อง
