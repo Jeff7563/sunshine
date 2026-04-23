@@ -9,9 +9,9 @@ import (
 // OrganizationEntities ตารางองค์กร/สาขา/แผนก
 func OrganizationEntities() []interface{} {
 	return []interface{}{
+		&branchesentities.Branches_types{},
 		&companysentities.Companys{},
 		&branchesentities.Branches{},
-		&branchesentities.Branches_types{},
 		&departmentsentities.Departments{},
 	}
 }

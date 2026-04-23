@@ -9,9 +9,9 @@ import (
 // OtherEntities โมดูลเสริมที่ไม่อยู่กลุ่ม stock/products หลัก
 func OtherEntities() []interface{} {
 	return []interface{}{
-		&insuranceentities.Insurances{},
 		&insuranceentities.InsuranceCompanys{},
 		&insuranceentities.InsuranceTypes{},
+		&insuranceentities.Insurances{},
 		&premiumsentities.Premiums{},
 		&sellentities.Sell{},
 	}

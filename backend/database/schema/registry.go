@@ -17,8 +17,8 @@ type NamedEntity struct {
 // Modules คืนกลุ่ม entity ทั้งหมดที่ใช้สร้าง schema
 func Modules() []Module {
 	return []Module{
-		{Name: "accounts", Entities: AccountEntities()},
 		{Name: "organization", Entities: OrganizationEntities()},
+		{Name: "accounts", Entities: AccountEntities()},
 		{Name: "products", Entities: ProductEntities()},
 		{Name: "stock", Entities: StockEntities()},
 		{Name: "spareparts", Entities: SparePartEntities()},
