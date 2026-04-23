@@ -11,6 +11,7 @@ import {
   TbChevronDown,
   TbPackage,
   TbReportAnalytics,
+  TbTruckReturn,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
@@ -35,6 +36,7 @@ const stockMenuItems: NavMenuItem[] = [
     children: [
       { path: '/stock/receive', label: 'รับรถเข้าสต็อก' },
       { path: '/stock/receive/history', label: 'ประวัติการรับรถ' },
+      { path: '/stock/receive/tax-invoice', label: 'เพิ่มใบกำกับภาษีย้อนหลัง' },
     ],
   },
   {
@@ -63,6 +65,15 @@ const stockMenuItems: NavMenuItem[] = [
       { path: '/stock/transfer', label: 'บันทึกโอนย้ายสินค้าระหว่างคลัง' },
       { path: '/stock/transfer/history', label: 'บันทึกการโอนย้ายรถออกจากสาขา' },
       { path: '/stock/transfer/import', label: 'บันทึกรับสินค้าจากการโอนย้ายระหว่างสาขา' },
+      { path: '/stock/transfer/approval', label: 'อนุมัติโอนย้าย' },
+    ],
+  },
+  {
+    id: 'recall',
+    label: 'เรียกรถ / คืนรถ',
+    icon: TbTruckReturn,
+    children: [
+      { path: '/stock/recall', label: 'เรียกเก็บรถเข้า สนญ.' },
     ],
   },
   {
@@ -76,6 +87,10 @@ const stockMenuItems: NavMenuItem[] = [
       { path: '/stock/report/transfer-chassis', label: 'รายงานการโอนย้ายตามเลขตัวถัง' },
       { path: '/stock/report/transfer-warehouse', label: 'รายงานการโอนย้ายระหว่างคลัง' },
       { path: '/stock/report/in-transit', label: 'รายงานสินค้าระหว่างทาง' },
+      { path: '/stock/report/receive-cost', label: 'รายงานการรับสินค้าเพื่อดูราคาทุน' },
+      { path: '/stock/report/inventory', label: 'รายงานสินค้าคงเหลือเพื่อเช็คสต๊อค' },
+      { path: '/stock/report/receive-summary', label: 'รายงานสรุปการรับสินค้า' },
+      { path: '/stock/report/cancel-log', label: 'รายงานการยกเลิกเกี่ยวกับสต๊อกรถ' },
     ],
   },
   {

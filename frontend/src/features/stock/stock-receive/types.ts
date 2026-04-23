@@ -1,13 +1,18 @@
+import type { StockStatus } from '../types';
+
 // === รายการเลขถัง (Tab รายการเลขถัง) ===
 export interface ReceiveVehicleItem {
   id: number;
   chassis_no: string;
   engine_no: string;
   key_no: string;
+  license_plate: string;
   brand: string;
   model: string;
+  sub_model: string;
   variant: string;
   color: string;
+  type_code: string;
   cc: number;
   year: number;
   product_type: string;
@@ -21,6 +26,10 @@ export interface ReceiveVehicleItem {
   last_receive_date: string;
   storage_location: string;
   sell_price_vat: number;
+  stock_status?: StockStatus;
+  aging_days?: number;
+  inbound_grade?: string | null;
+  outbound_grade?: string | null;
   note?: string;
 }
 
@@ -37,6 +46,9 @@ export interface StockReceiveItem {
   delivery_date: string;
   warehouse_id: number;
   warehouse_name: string;
+  invoice_no?: string;
+  invoice_date?: string;
+  invoice_issuer_name?: string;
   status: 'pending' | 'received' | 'cancelled';
   note?: string;
   vehicles: ReceiveVehicleItem[];
@@ -52,6 +64,9 @@ export interface StockReceiveFormData {
   delivery_no: string;
   delivery_date: string;
   warehouse_id: number;
+  invoice_no: string;
+  invoice_date: string;
+  invoice_issuer_name: string;
   status: 'pending' | 'received' | 'cancelled';
   note: string;
 }
@@ -61,10 +76,13 @@ export interface ReceiveVehicleFormData {
   chassis_no: string;
   engine_no: string;
   key_no: string;
+  license_plate: string;
   brand: string;
   model: string;
+  sub_model: string;
   variant: string;
   color: string;
+  type_code: string;
   cc: number;
   year: number;
   product_type: string;
@@ -78,5 +96,7 @@ export interface ReceiveVehicleFormData {
   last_receive_date: string;
   storage_location: string;
   sell_price_vat: number;
+  inbound_grade: string;
+  outbound_grade: string;
   note: string;
 }

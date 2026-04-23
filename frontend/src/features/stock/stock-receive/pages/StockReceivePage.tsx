@@ -26,17 +26,18 @@ const emptyReceiveForm: StockReceiveFormData = {
   receive_code: '', receive_date: new Date().toISOString().split('T')[0] ?? '',
   branch_id: 0, creditor_code: '', creditor_name: '',
   delivery_no: '', delivery_date: '', warehouse_id: 0,
+  invoice_no: '', invoice_date: '', invoice_issuer_name: '',
   status: 'pending', note: '',
 };
 
 const emptyVehicleForm: ReceiveVehicleFormData = {
-  chassis_no: '', engine_no: '', key_no: '', brand: '', model: '', variant: '', color: '',
-  cc: 0, year: currentYear, product_type: 'รถใหม่',
+  chassis_no: '', engine_no: '', key_no: '', license_plate: '', brand: '', model: '', sub_model: '', variant: '', color: '',
+  type_code: '', cc: 0, year: currentYear, product_type: 'รถใหม่',
   vehicle_condition: 'new', mileage: 0, reference_no: '',
   receiver_code: '', receive_location: '',
   transfer_notice_no: '', transfer_notice_date: '',
   last_receive_date: '', storage_location: '',
-  sell_price_vat: 0, note: '',
+  sell_price_vat: 0, inbound_grade: '', outbound_grade: '', note: '',
 };
 
 type ReceiveFormErrors = {
@@ -447,6 +448,7 @@ const StockReceivePage = () => {
           pageSize={pageSize}
           onPageChange={setCurrentPage}
           onPageSizeChange={setPageSize}
+          pageSizeOptions={[10, 20, 30]}
         />
       </section>
 

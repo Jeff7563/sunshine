@@ -18,7 +18,7 @@ const emptyTransferForm: StockTransferFormData = {
   transfer_code: '', transfer_date: new Date().toISOString().split('T')[0] ?? '',
   from_branch_id: 0, from_warehouse_id: 0,
   to_branch_id: 0, to_warehouse_id: 0,
-  approver: '', status: 'pending', note: '',
+  recall_no: '', status: 'completed', note: '',
 };
 
 const StockTransferPage = () => {
@@ -97,7 +97,7 @@ const StockTransferPage = () => {
       transfer_code: item.transfer_code, transfer_date: item.transfer_date,
       from_branch_id: item.from_branch_id, from_warehouse_id: item.from_warehouse_id,
       to_branch_id: item.to_branch_id, to_warehouse_id: item.to_warehouse_id,
-      approver: item.approver, status: item.status, note: item.note ?? '',
+      recall_no: item.recall_no ?? '', status: item.status, note: item.note ?? '',
     });
     setSelectedVehicles([...item.vehicles]);
     setIsFormOpen(true);
@@ -160,7 +160,6 @@ const StockTransferPage = () => {
   const statusBadge = (status: string) => {
     switch (status) {
       case 'completed': return <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">โอนแล้ว</span>;
-      case 'pending': return <span className="px-3 py-1 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">รอโอน</span>;
       case 'cancelled': return <span className="px-3 py-1 bg-red-100 text-red-500 rounded-full text-xs font-bold">ยกเลิก</span>;
       default: return null;
     }
@@ -185,7 +184,6 @@ const StockTransferPage = () => {
               { key: 'transfer_date', label: 'วันที่โอน' },
               { key: 'from_warehouse_name', label: 'จากคลัง' },
               { key: 'to_warehouse_name', label: 'ไปยังคลัง' },
-              { key: 'approver', label: 'ผู้อนุมัติ' },
               { key: 'status', label: 'สถานะ' },
             ]}
             data={items}
@@ -237,9 +235,15 @@ const StockTransferPage = () => {
                     className={inputClass} />
                 </div>
                 <div className="space-y-2">
-                  <label className={labelClass}>ผู้อนุมัติ</label>
-                  <input type="text" value={formData.approver} onChange={(e) => setFormData((p) => ({ ...p, approver: e.target.value }))}
-                    className={inputClass} placeholder="ชื่อผู้อนุมัติ" />
+                  <label className={labelClass}>เลขที่ใบเรียกเก็บ</label>
+                  <div className="flex">
+                    <input type="text" value={formData.recall_no} onChange={(e) => setFormData((p) => ({ ...p, recall_no: e.target.value }))}
+                      className={`${inputClass} rounded-r-none border-r-0`} placeholder="เช่น RCL-260400001" />
+                    <button type="button" onClick={() => console.log('TODO: Fetch recall data for:', formData.recall_no)}
+                      className="px-4 py-2.5 rounded-r-xl border border-gray-200 bg-indigo-500 text-white text-xs font-bold hover:bg-indigo-600 transition-all whitespace-nowrap">
+                      ดึงข้อมูล
+                    </button>
+                  </div>
                 </div>
                 {/* From */}
                 <div className="space-y-2">
@@ -255,15 +259,7 @@ const StockTransferPage = () => {
                 <div className="space-y-2">
                   <LookupField label="ไปยังคลัง" required value={toWarehouses.find((w) => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} placeholder="-- เลือกคลังปลายทาง --" onClick={() => setToWarehouseModalOpen(true)} />
                 </div>
-                <div className="space-y-2">
-                  <label className={labelClass}>สถานะ</label>
-                  <select value={formData.status} onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value as StockTransferFormData['status'] }))}
-                    className={`${inputClass} bg-white cursor-pointer`}>
-                    <option value="pending">รอโอน</option>
-                    <option value="completed">โอนแล้ว</option>
-                    <option value="cancelled">ยกเลิก</option>
-                  </select>
-                </div>
+                {/* Status is now auto-completed, no dropdown needed */}
                 <div className="space-y-2 lg:col-span-3">
                   <label className={labelClass}>หมายเหตุ</label>
                   <textarea rows={2} value={formData.note} onChange={(e) => setFormData((p) => ({ ...p, note: e.target.value }))}
@@ -418,7 +414,6 @@ const StockTransferPage = () => {
                 <th className="px-6 py-4 font-bold">วันที่</th>
                 <th className="px-6 py-4 font-bold">จากคลัง</th>
                 <th className="px-6 py-4 font-bold">ไปยังคลัง</th>
-                <th className="px-6 py-4 font-bold">ผู้อนุมัติ</th>
                 <th className="px-6 py-4 font-bold text-center">จำนวนคัน</th>
                 <th className="px-6 py-4 font-bold text-center">สถานะ</th>
                 <th className="px-6 py-4 font-bold text-right">เครื่องมือ</th>
@@ -444,7 +439,6 @@ const StockTransferPage = () => {
                         <p className="text-xs text-gray-400">{item.to_branch_name}</p>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-gray-600">{item.approver}</td>
                     <td className="px-6 py-4 text-center">
                       <span className="bg-accent-50 text-accent-700 px-2 py-0.5 rounded-full text-xs font-bold">{item.vehicles.length} คัน</span>
                     </td>

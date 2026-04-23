@@ -64,6 +64,13 @@ const ReceiveTabContent = ({
 
   return (
     <div className="space-y-5 bg-gray-50/60 p-6">
+      {/* Import Button */}
+      <div className="flex items-center justify-end gap-3">
+        <button type="button" onClick={() => console.log('TODO: Import Excel/CSV')} className="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all flex items-center gap-2">
+          📥 Import Excel/CSV
+        </button>
+      </div>
+
       <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
         <div className="border-l-4 border-accent-400 bg-accent-50/40 px-5 py-3">
           <h4 className="text-sm font-bold text-gray-700">เลขที่รับรถ</h4>
@@ -170,6 +177,44 @@ const ReceiveTabContent = ({
               <option value="received">รับแล้ว</option>
               <option value="cancelled">ยกเลิก</option>
             </select>
+          </div>
+        </div>
+      </div>
+
+      {/* ข้อมูลใบกำกับภาษี */}
+      <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+        <div className="border-l-4 border-purple-400 bg-purple-50/40 px-5 py-3">
+          <h4 className="text-sm font-bold text-gray-700">ข้อมูลใบกำกับภาษี <span className="text-xs font-normal text-gray-400">(ไม่บังคับ)</span></h4>
+        </div>
+        <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-3">
+          <div className="space-y-2">
+            <label className={labelClass}>เลขที่ใบกำกับภาษี</label>
+            <input
+              type="text"
+              value={formData.invoice_no}
+              onChange={(e) => setFormData((p) => ({ ...p, invoice_no: e.target.value }))}
+              className={inputClass}
+              placeholder="เลขที่ใบกำกับ"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className={labelClass}>วันที่ใบกำกับ</label>
+            <input
+              type="date"
+              value={formData.invoice_date}
+              onChange={(e) => setFormData((p) => ({ ...p, invoice_date: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+          <div className="space-y-2">
+            <label className={labelClass}>ชื่อผู้ออกใบกำกับ</label>
+            <input
+              type="text"
+              value={formData.invoice_issuer_name}
+              onChange={(e) => setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))}
+              className={inputClass}
+              placeholder="ชื่อบริษัทผู้ออกใบกำกับ"
+            />
           </div>
         </div>
       </div>
