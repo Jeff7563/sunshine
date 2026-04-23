@@ -4,13 +4,19 @@ import { TbEdit, TbTrash } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import SearchableDropdown from '../../shared/components/SearchableDropdown';
+import ModelLookup from '../../shared/components/ModelLookup';
 import { MOCK_BRANDS, MOCK_MODELS, MOCK_STYLES, MOCK_COLORS, MOCK_SIZES } from '../../shared/mockData';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import type { PriceItem, PriceFormData } from '../type';
 import IsActive from '../../shared/components/isActive';
+
+const brandLookupData = MOCK_BRANDS.map((value) => ({ value }));
+const modelLookupData = MOCK_MODELS.map((value) => ({ value }));
+const styleLookupData = MOCK_STYLES.map((value) => ({ value }));
+const colorLookupData = MOCK_COLORS.map((value) => ({ value }));
+const sizeLookupData = MOCK_SIZES.map((value) => ({ value }));
 
 // Mock data - 5 price items
 const initialData: PriceItem[] = [
@@ -25,7 +31,6 @@ const initialData: PriceItem[] = [
     size: '150',
     costPrice: 45000,
     retailPrice: 65000,
-    promotion: 'ขายดี',
     note: 'ยอดนิยม',
     isActive: true,
   },
@@ -40,7 +45,6 @@ const initialData: PriceItem[] = [
     size: '155',
     costPrice: 50000,
     retailPrice: 75000,
-    promotion: '',
     note: '',
     isActive: true,
   },
@@ -55,7 +59,6 @@ const initialData: PriceItem[] = [
     size: '300',
     costPrice: 120000,
     retailPrice: 150000,
-    promotion: '',
     note: '',
     isActive: true,
   },
@@ -70,7 +73,6 @@ const initialData: PriceItem[] = [
     size: '150',
     costPrice: 40000,
     retailPrice: 55000,
-    promotion: 'ลดราคา',
     note: 'รุ่นเก่า',
     isActive: false,
   },
@@ -85,7 +87,6 @@ const initialData: PriceItem[] = [
     size: '160',
     costPrice: 55000,
     retailPrice: 80000,
-    promotion: '',
     note: '',
     isActive: true,
   },
@@ -124,7 +125,6 @@ const PriceSetup = () => {
     size: '',
     costPrice: 0,
     retailPrice: 0,
-    promotion: '',
     note: '',
     isActive: true,
   });
@@ -163,7 +163,6 @@ const PriceSetup = () => {
               size: formData.size,
               costPrice: formData.costPrice,
               retailPrice: formData.retailPrice,
-              promotion: formData.promotion,
               note: formData.note,
               isActive: formData.isActive,
             }
@@ -183,7 +182,6 @@ const PriceSetup = () => {
         size: formData.size,
         costPrice: formData.costPrice,
         retailPrice: formData.retailPrice,
-        promotion: formData.promotion,
         note: formData.note,
         isActive: formData.isActive,
       };
@@ -212,7 +210,6 @@ const PriceSetup = () => {
       size: item.size,
       costPrice: item.costPrice,
       retailPrice: item.retailPrice,
-      promotion: item.promotion || '',
       note: item.note || '',
       isActive: item.isActive !== false,
     });
@@ -254,7 +251,6 @@ const PriceSetup = () => {
       size: '',
       costPrice: 0,
       retailPrice: 0,
-      promotion: '',
       note: '',
       isActive: true,
     });
@@ -326,30 +322,42 @@ const PriceSetup = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <SearchableDropdown
+              <ModelLookup
                 label="ยี่ห้อ"
                 placeholder="เลือกยี่ห้อ..."
-                options={MOCK_BRANDS}
-                value={formData.brand}
-                onChange={(value) => setFormData((prev) => ({ ...prev, brand: value }))}
+                modalTitle="เลือกยี่ห้อ"
+                displayFormat={(item) => String(item?.value || '')}
+                data={brandLookupData}
+                columns={[{ key: 'value', label: 'ยี่ห้อ' }]}
+                value={brandLookupData.find((item) => item.value === formData.brand)}
+                onSelect={(item) => setFormData((prev) => ({ ...prev, brand: item.value }))}
+                onClear={() => setFormData((prev) => ({ ...prev, brand: '' }))}
                 required
               />
 
-              <SearchableDropdown
+              <ModelLookup
                 label="รุ่น"
                 placeholder="เลือกรุ่น..."
-                options={MOCK_MODELS}
-                value={formData.model}
-                onChange={(value) => setFormData((prev) => ({ ...prev, model: value }))}
+                modalTitle="เลือกรุ่น"
+                displayFormat={(item) => String(item?.value || '')}
+                data={modelLookupData}
+                columns={[{ key: 'value', label: 'รุ่น' }]}
+                value={modelLookupData.find((item) => item.value === formData.model)}
+                onSelect={(item) => setFormData((prev) => ({ ...prev, model: item.value }))}
+                onClear={() => setFormData((prev) => ({ ...prev, model: '' }))}
                 required
               />
 
-              <SearchableDropdown
+              <ModelLookup
                 label="แบบ"
                 placeholder="เลือกแบบ..."
-                options={MOCK_STYLES}
-                value={formData.style}
-                onChange={(value) => setFormData((prev) => ({ ...prev, style: value }))}
+                modalTitle="เลือกแบบ"
+                displayFormat={(item) => String(item?.value || '')}
+                data={styleLookupData}
+                columns={[{ key: 'value', label: 'แบบ' }]}
+                value={styleLookupData.find((item) => item.value === formData.style)}
+                onSelect={(item) => setFormData((prev) => ({ ...prev, style: item.value }))}
+                onClear={() => setFormData((prev) => ({ ...prev, style: '' }))}
                 required
               />
             </div>
@@ -368,20 +376,28 @@ const PriceSetup = () => {
             />
 
             <div className="grid grid-cols-2 gap-3 mt-3">
-              <SearchableDropdown
+              <ModelLookup
                 label="สี"
                 placeholder="เลือกสี..."
-                options={MOCK_COLORS}
-                value={formData.color}
-                onChange={(value) => setFormData((prev) => ({ ...prev, color: value }))}
+                modalTitle="เลือกสี"
+                displayFormat={(item) => String(item?.value || '')}
+                data={colorLookupData}
+                columns={[{ key: 'value', label: 'สี' }]}
+                value={colorLookupData.find((item) => item.value === formData.color)}
+                onSelect={(item) => setFormData((prev) => ({ ...prev, color: item.value }))}
+                onClear={() => setFormData((prev) => ({ ...prev, color: '' }))}
                 required
               />
-              <SearchableDropdown
+              <ModelLookup
                 label="ขนาด (ซีซี)"
                 placeholder="เลือกขนาด..."
-                options={MOCK_SIZES}
-                value={formData.size}
-                onChange={(value) => setFormData((prev) => ({ ...prev, size: value }))}
+                modalTitle="เลือกขนาด (ซีซี)"
+                displayFormat={(item) => String(item?.value || '')}
+                data={sizeLookupData}
+                columns={[{ key: 'value', label: 'ขนาด (ซีซี)' }]}
+                value={sizeLookupData.find((item) => item.value === formData.size)}
+                onSelect={(item) => setFormData((prev) => ({ ...prev, size: item.value }))}
+                onClear={() => setFormData((prev) => ({ ...prev, size: '' }))}
                 required
               />
             </div>
@@ -408,14 +424,7 @@ const PriceSetup = () => {
                 required
               />
             </div>
-            <div className="mt-3">
-              <FormInput
-                label="ส่งเสริมการขาย"
-                placeholder="เช่น ขายดี, ลดราคา"
-                value={formData.promotion}
-                onChange={(value) => setFormData((prev) => ({ ...prev, promotion: value as string }))}
-              />
-            </div>
+            
           </div>
 
           {/* Media & Notes */}

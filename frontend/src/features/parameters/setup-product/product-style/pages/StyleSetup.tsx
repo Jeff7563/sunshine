@@ -4,8 +4,6 @@ import { TbEdit, TbTrash } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import SearchableDropdown from '../../shared/components/SearchableDropdown';
-import { MOCK_BRANDS, MOCK_MODELS } from '../../shared/mockData';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
@@ -211,23 +209,19 @@ const StyleSetup = () => {
           icon={FaPencil}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Brand Dropdown */}
-            <SearchableDropdown
+
+            <FormInput
               label="ชื่อยี่ห้อสินค้า"
-              placeholder="เลือกยี่ห้อ..."
-              options={MOCK_BRANDS}
+              placeholder="เช่น Honda"
               value={formData.brand}
-              onChange={(value) => setFormData((prev) => ({ ...prev, brand: value }))}
+              onChange={(value) => setFormData((prev) => ({ ...prev, brand: value as string }))}
               required
             />
-
-            {/* Model Dropdown */}
-            <SearchableDropdown
+            <FormInput
               label="ชื่อรุ่นสินค้า"
-              placeholder="เลือกรุ่น..."
-              options={MOCK_MODELS}
+              placeholder="เช่น CB150R"
               value={formData.model}
-              onChange={(value) => setFormData((prev) => ({ ...prev, model: value }))}
+              onChange={(value) => setFormData((prev) => ({ ...prev, model: value as string }))}
               required
             />
 

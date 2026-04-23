@@ -31,6 +31,7 @@ import ParametersPage from './features/parameters/pages/ParametersPage';
 import ProductSetup from './features/parameters/setup-product/product-type/pages/ProductSetup';
 import BrandSetup from './features/parameters/setup-product/product-brand/pages/BrandSetup';
 import ModelSetup from './features/parameters/setup-product/product-model/pages/ModelSetup';
+import SubModelSetup from './features/parameters/setup-product/product-model/pages/SubModelSetup';
 import StyleSetup from './features/parameters/setup-product/product-style/pages/StyleSetup';
 import ColorSetup from './features/parameters/setup-product/product-color/pages/ColorSetup';
 import SizeSetup from './features/parameters/setup-product/product-size/pages/SizeSetup';
@@ -60,11 +61,12 @@ import {
   TransferReportCheckPage,
   TransferReportAccountPage,
   StockInquiryPage,
- 
+
 } from './features/stock';
 import { ReportInTransitPage, ReportReceiveTransferPage, ReportTransferByChassisPage, ReportTransferWarehousePage } from './features/stock/stock-report';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from './features/inquiry';
 import TabNavigation from './features/inquiry/layout/TabNavigation';
+import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 
 function App() {
   return (
@@ -90,6 +92,7 @@ function App() {
               <Route path="setup-product/product-type" element={<ProductSetup categoryLabel="ประเภทสินค้า" />} />
               <Route path="setup-product/brand" element={<BrandSetup />} />
               <Route path="setup-product/model" element={<ModelSetup />} />
+              <Route path="setup-product/sub-model" element={<SubModelSetup />} />
               <Route path="setup-product/style" element={<StyleSetup />} />
               <Route path="setup-product/color" element={<ColorSetup />} />
               <Route path="setup-product/size" element={<SizeSetup />} />
@@ -103,6 +106,7 @@ function App() {
               <Route path="setup-branch" element={<BranchSetup />} />
               <Route path="setup-warehouse" element={<WarehouseSetup />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
+              <Route path="setup-number" element={<NumberSetup />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />

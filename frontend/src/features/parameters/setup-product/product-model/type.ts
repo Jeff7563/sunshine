@@ -5,6 +5,7 @@ export interface ModelItem {
   brand: string;
   note?: string;
   isActive?: boolean;
+  parentModel?: ModelItem | null;
 }
 
 export interface ModelFormData {
@@ -13,4 +14,5 @@ export interface ModelFormData {
   brand: string;
   note: string;
   isActive: boolean;
+  parentModel?: ModelItem | null;
 }

@@ -24,6 +24,7 @@ interface NavMenuItem {
 }
 
 const parametersMenuItems: NavMenuItem[] = [
+ 
   {
     id: 'product-setup',
     label: 'Setup สินค้า',
@@ -31,7 +32,8 @@ const parametersMenuItems: NavMenuItem[] = [
     children: [
       { path: '/parameters/setup-product/product-type', label: 'ประเภทสินค้า' },
       { path: '/parameters/setup-product/brand', label: 'ยี่ห้อสินค้า' },
-      { path: '/parameters/setup-product/model', label: 'รุ่นสินค้า' },
+      { path: '/parameters/setup-product/model', label: 'รุ่นสินค้าหลัก' },
+      { path: '/parameters/setup-product/sub-model', label: 'รุ่นสินค้าย่อย' },
       { path: '/parameters/setup-product/style', label: 'แบบสินค้า' },
       { path: '/parameters/setup-product/color', label: 'สี' },
       { path: '/parameters/setup-product/size', label: 'ขนาด' },
@@ -62,6 +64,12 @@ const parametersMenuItems: NavMenuItem[] = [
     label: 'คลังสินค้า',
     icon: TbBuildingWarehouse,
     path: '/parameters/setup-warehouse',
+  },
+   {
+    id: 'number-setup',
+    label: 'Setup เลขที่เอกสาร',
+    icon: TbPackage,
+    path: '/parameters/setup-number',
   },
 ];
 

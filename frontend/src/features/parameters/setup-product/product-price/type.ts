@@ -9,7 +9,6 @@ export interface PriceItem {
   size: string;
   costPrice: number;
   retailPrice: number;
-  promotion?: string;
   note?: string;
   isActive?: boolean;
   carPreviewUrl?: string;
@@ -25,7 +24,6 @@ export interface PriceFormData {
   size: string;
   costPrice: number;
   retailPrice: number;
-  promotion: string;
   note: string;
   isActive: boolean;
 }
