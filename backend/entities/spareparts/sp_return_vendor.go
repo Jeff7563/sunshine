@@ -8,7 +8,7 @@ import (
 // ReturnSP Header (คืนอะไหล่ให้ Supplier)
 type ReturnSP struct {
 	ReturnID       int       `gorm:"column:return_id;primaryKey;autoIncrement" json:"return_id"` // PK -> sp_return_vendor.return_id
-	BranchID       int       `gorm:"column:branch_id" json:"branch_id"`                          // FK -> branches.BranchID
+	BranchID       uint      `gorm:"column:branch_id;not null" json:"branch_id"`                 // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
 	ReturnNo       string    `gorm:"column:return_no;size:50;uniqueIndex" json:"return_no"`
 	ReturnDate     time.Time `gorm:"column:return_date" json:"return_date"`
 	PurchaseID     int       `gorm:"column:purchase_id" json:"purchase_id"` // FK -> sp_purchase.purchase_id
@@ -25,20 +25,4 @@ type ReturnSP struct {
 
 func (ReturnSP) TableName() string {
 	return "sp_return_vendor"
-}
-
-// ReturnSPItem Detail
-type ReturnSPItem struct {
-	ItemID     int     `gorm:"column:item_id;primaryKey;autoIncrement" json:"item_id"` // PK -> sp_return_vendor_items.item_id
-	ReturnID   int     `gorm:"column:return_id;index" json:"return_id"`                // FK -> sp_return_vendor.return_id
-	ProductID  string  `gorm:"column:product_id;size:100" json:"product_id"`           // FK -> pd_products.product_id
-	InvoiceNo  string  `gorm:"column:invoice_no;size:50" json:"invoice_no"`
-	QtyReturn  float64 `gorm:"column:qty_return;type:decimal(15,2)" json:"qty_return"`
-	UnitCost   float64 `gorm:"column:unit_cost;type:decimal(15,2)" json:"unit_cost"`
-	TotalPrice float64 `gorm:"column:total_price;type:decimal(15,2)" json:"total_price"`
-	base.AuditModel
-}
-
-func (ReturnSPItem) TableName() string {
-	return "sp_return_vendor_items"
 }

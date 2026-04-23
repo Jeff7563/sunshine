@@ -5,7 +5,6 @@ import stockentities "sunshine/entities/stock"
 // StockEntities ตารางคลัง, inbound, repair, transfer
 func StockEntities() []interface{} {
 	return []interface{}{
-		&stockentities.Branch{},
 		&stockentities.Warehouse{},
 		&stockentities.StockStatus{},
 		&stockentities.StockItem{},

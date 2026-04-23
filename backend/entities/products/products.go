@@ -6,10 +6,10 @@ import base "sunshine/entities/base"
 type Product struct {
 	ProductID        string        `gorm:"column:product_id;primaryKey;size:100" json:"product_id" binding:"required,max=100"` // PK: รหัสสินค้า
 	ProductNameTH    string        `gorm:"column:product_name_th;size:500;not null" json:"product_name_th" binding:"required,max=500"`
-	ProductGroup     int           `gorm:"column:product_group" json:"product_group" binding:"required"` // FK -> pd_product_groups.group_id
-	Group            *ProductGroup `gorm:"foreignKey:ProductGroup" json:"group,omitempty"`
-	BrandID          int           `gorm:"column:brand_id" json:"brand_id" binding:"required"` // FK -> pd_product_brands.brand_id
-	Brand            *ProductBrand `gorm:"foreignKey:BrandID" json:"brand,omitempty"`
+	ProductGroup     int           `gorm:"column:product_group;foreignKey:ProductGroup;references:GroupID" json:"product_group" binding:"required"` // FK -> pd_product_groups.group_id
+	Group            *ProductGroup `gorm:"foreignKey:ProductGroup;references:GroupID" json:"group,omitempty"`
+	BrandID          int           `gorm:"column:brand_id;foreignKey:BrandID;references:BrandID" json:"brand_id" binding:"required"` // FK -> pd_product_brands.brand_id
+	Brand            *ProductBrand `gorm:"foreignKey:BrandID;references:BrandID" json:"brand,omitempty"`
 	UnitTH           string        `gorm:"column:unit_th;size:100" json:"unit_th" binding:"max=100"`
 	CompatibleModels string        `gorm:"column:compatible_models;type:text" json:"compatible_models"`
 	SubstituteID     string        `gorm:"column:substitute_id;size:100" json:"substitute_id" binding:"max=100"`

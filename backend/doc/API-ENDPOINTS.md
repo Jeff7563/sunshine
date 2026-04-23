@@ -1,1777 +1,663 @@
-# API Endpoints Documentation
+# Sunshine API Documentation
 
-Complete reference for all API endpoints in Sunshine Backend.
+## Overview
 
-## Base URL
+Sunshine Backend API is a RESTful API built with Go Gin framework providing comprehensive management for:
+- **Products** (Categories, Brands, Groups, Models, Colors, Grades, Patterns, etc.)
+- **Stock Management** (Warehouse, Inbound, Transfer, Repair Jobs)
+- **Spare Parts** (Purchase, Returns, Transfers, Inventory)
+- **Sales** (Orders, Transactions)
+- **Premiums** (Insurance and Premium Management)
+- **Accounts & Authentication** (User Management, Roles, Permissions)
 
-```
-Development: http://localhost:3008
-Production:  http://10.10.10.68:3008
-```
+**Base URL:** `http://localhost:3008/`
+
+**Default Port:** 3008
+
+---
 
 ## Authentication
 
-All protected endpoints require JWT token in header:
+### JWT Token-Based Authentication
 
+All protected endpoints require a valid JWT token in the `Authorization` header.
+
+**Header Format:**
 ```
-Authorization: Bearer {token}
+Authorization: Bearer <jwt_token>
 ```
 
----
-
-## Table of Contents
-
-1. [System](#system)
-2. [Authentication](#authentication-1)
-3. [Account Management](#account-management)
-4. [Menu & Permissions](#menu--permissions)
-5. [Motorcycles](#motorcycles)
-6. [Motorcycles Master Data](#motorcycles-master-data)
-7. [Premiums](#premiums)
-8. [Products](#products)
-9. [Sales](#sales)
-10. [Stock Management](#stock-management)
-
----
-
-## System
-
-### Health Check
-
+### Login Endpoint
 ```http
-GET /health
+POST /auth/login
+Content-Type: application/json
+
+{
+  "username": "user@example.com",
+  "password": "password123"
+}
 ```
 
-**Description:** Check if backend is running
+**Response (Success):**
+```json
+{
+  "success": true,
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expires_in": 3600,
+    "user": {
+      "id": 1,
+      "username": "user@example.com",
+      "first_name": "John",
+      "last_name": "Doe"
+    }
+  }
+}
+```
 
-**Authentication:** Not required
+### Register Endpoint
+```http
+POST /auth/register
+Content-Type: application/json
+
+{
+  "username": "newuser@example.com",
+  "password": "securePassword123",
+  "first_name": "John",
+  "last_name": "Doe"
+}
+```
+
+---
+
+## Middleware Stack
+
+### 1. **CORS Middleware** (Applied to All Routes)
+- Allows cross-origin requests from frontend applications
+- Supports: GET, POST, PUT, DELETE, PATCH, OPTIONS
+
+### 2. **Authentication Middleware** (Protected Routes)
+- Validates JWT token
+- Extracts user information to context
+- Returns 401 Unauthorized if token is invalid or missing
+
+### 3. **Permission Middleware** (Role-Based Access)
+- Checks user permissions for specific menu codes and actions
+- Returns 403 Forbidden if user lacks required permissions
+- Actions: view, create, update, delete, export, print, approve
+
+### 4. **Rate Limiting Middleware** (Optional)
+- Limit: 10 requests per minute per IP
+- Returns 429 Too Many Requests if limit exceeded
+
+---
+
+## API Endpoints by Module
+
+### ✅ **PRODUCTS MODULE**
+
+#### Product Categories
+```http
+GET    /products/categories                    [view]
+GET    /products/categories/:id                [view]
+POST   /products/categories                    [create]
+PUT    /products/categories/:id                [update]
+DELETE /products/categories/:id                [delete]
+```
+
+**Example - Create Category:**
+```http
+POST /products/categories
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "category_name": "Electronics",
+  "remark": "Electronic products",
+  "is_active": true
+}
+```
 
 **Response:**
 ```json
 {
-  "status": "ok",
-  "timestamp": "2026-04-23T10:30:00Z"
+  "success": true,
+  "message": "Product category created successfully",
+  "data": {
+    "category_id": 1,
+    "category_name": "Electronics",
+    "remark": "Electronic products",
+    "is_active": true,
+    "created_at": "2026-04-23T10:00:00Z"
+  }
 }
 ```
 
 ---
 
-## Authentication
-
-### Login
-
+#### Product Brands
 ```http
-POST /auth/login
+GET    /products/brands                        [view]
+GET    /products/brands/:id                    [view]
+POST   /products/brands                        [create]
+PUT    /products/brands/:id                    [update]
+DELETE /products/brands/:id                    [delete]
 ```
 
-**Description:** Authenticate user and get JWT token
-
-**Authentication:** Not required
-
-**Request Body:**
-```json
-{
-  "AccUser": "67165",
-  "AccPass": "19061",
-  "rememberMe": false
-}
-```
-
-**Response (200 OK):**
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "account": {
-    "id": 1,
-    "username": "67165",
-    "first_name": "ทดสอบ",
-    "last_name": "ระบบ",
-    "status": "1",
-    "duty": "Developer",
-    "tel": "0801234567",
-    "email": "test@example.com",
-    "group_com_id": 1,
-    "branch_id": 1,
-    "position_id": 1,
-    "dep_id": 1,
-    "role": "admin"
-  },
-  "menus": [
-    {
-      "id": 1,
-      "code": "motorcycles",
-      "name": "จัดการมอเตอร์ไซค์",
-      "path": "/motorcycles",
-      "icon": "motorcycle",
-      "permissions": {
-        "can_view": true,
-        "can_create": true,
-        "can_update": true,
-        "can_delete": true,
-        "can_export": false,
-        "can_print": false,
-        "can_approve": false
-      }
-    }
-  ]
-}
-```
-
-**Response (401 Unauthorized):**
-```json
-{
-  "error": "invalid credentials"
-}
-```
-
-**Token Expiry:**
-- Default: 24 hours
-- Remember Me: 30 days
-
-**Redis Keys Created:**
-```
-jwt:session:{token} = "{username}"  (TTL: expiry time)
-```
-
----
-
-### Refresh Token
-
+**Example - Get All Brands:**
 ```http
-POST /auth/refresh
+GET /products/brands
+Authorization: Bearer <token>
 ```
 
-**Description:** Get new token before current expires
-
-**Authentication:** Required
-
-**Response (200 OK):**
+**Response:**
 ```json
 {
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "account": { /* same as login */ }
-}
-```
-
-**Process:**
-1. Validate old token
-2. Generate new token (same claims, new expiry)
-3. Delete old session from Redis
-4. Store new session in Redis
-
----
-
-### Logout
-
-```http
-POST /auth/logout
-```
-
-**Description:** Revoke current token
-
-**Authentication:** Required
-
-**Response (200 OK):**
-```json
-{
-  "message": "logged out"
-}
-```
-
-**Process:**
-1. Add token to blacklist: `jwt:revoked:{token} = 1`
-2. Delete session: `DEL jwt:session:{token}`
-3. Token cannot be used anymore
-
----
-
-### Get Current User
-
-```http
-GET /me
-```
-
-**Description:** Get current authenticated user info
-
-**Authentication:** Required
-
-**Response (200 OK):**
-```json
-{
-  "id": 1,
-  "username": "67165",
-  "first_name": "ทดสอบ",
-  "last_name": "ระบบ",
-  "status": "1",
-  "duty": "Developer",
-  "tel": "0801234567",
-  "email": "test@example.com",
-  "group_com_id": 1,
-  "branch_id": 1,
-  "position_id": 1,
-  "dep_id": 1,
-  "role": "admin"
-}
-```
-
----
-
-### Get Session Info
-
-```http
-GET /auth/session
-```
-
-**Description:** Get current session information
-
-**Authentication:** Required
-
-**Response (200 OK):**
-```json
-{
-  "user_id": 1,
-  "username": "67165",
-  "role": "admin",
-  "issued_at": "2026-04-23T10:00:00Z",
-  "expires_at": "2026-04-24T10:00:00Z",
-  "is_active": true
-}
-```
-
----
-
-## Account Management
-
-### List All Accounts
-
-```http
-GET /accounts
-```
-
-**Description:** Get all user accounts
-
-**Authentication:** Required
-
-**Query Parameters:**
-- `page` (optional): Page number, default: 1
-- `page_size` (optional): Items per page, default: 10
-- `query` (optional): Search term
-
-**Response (200 OK):**
-```json
-{
+  "success": true,
   "data": [
     {
-      "id": 1,
-      "username": "67165",
-      "first_name": "ทดสอบ",
-      "last_name": "ระบบ",
-      "status": "1",
-      "duty": "Developer",
-      "tel": "0801234567",
-      "email": "test@example.com",
-      "role": "admin"
-    }
-  ],
-  "pagination": {
-    "page": 1,
-    "page_size": 10,
-    "total_items": 50,
-    "total_pages": 5
-  }
-}
-```
-
----
-
-### Get Account by ID
-
-```http
-GET /accounts/:id
-```
-
-**Description:** Get single account details
-
-**Authentication:** Required
-
-**Path Parameters:**
-- `id`: Account ID
-
-**Response (200 OK):**
-```json
-{
-  "id": 1,
-  "username": "67165",
-  "first_name": "ทดสอบ",
-  "last_name": "ระบบ",
-  "status": "1",
-  "duty": "Developer",
-  "tel": "0801234567",
-  "email": "test@example.com",
-  "group_com_id": 1,
-  "branch_id": 1,
-  "position_id": 1,
-  "dep_id": 1,
-  "role": "admin"
-}
-```
-
-**Response (404 Not Found):**
-```json
-{
-  "error": "account not found"
-}
-```
-
----
-
-### Update Account Profile
-
-```http
-PUT /accounts/:id/profile
-```
-
-**Description:** Update account information
-
-**Authentication:** Required
-
-**Path Parameters:**
-- `id`: Account ID
-
-**Request Body:**
-```json
-{
-  "first_name": "ทดสอบใหม่",
-  "last_name": "ระบบใหม่",
-  "tel": "0809999999",
-  "email": "newemail@example.com"
-}
-```
-
-**Response (200 OK):**
-```json
-{
-  "message": "profile updated successfully",
-  "account": {
-    "id": 1,
-    "username": "67165",
-    "first_name": "ทดสอบใหม่",
-    "last_name": "ระบบใหม่",
-    "tel": "0809999999",
-    "email": "newemail@example.com"
-  }
-}
-```
-
----
-
-### Update Account Role
-
-```http
-PUT /accounts/:id/role
-```
-
-**Description:** Update account role (Admin only)
-
-**Authentication:** Required (Admin role)
-
-**Permission Required:** `admin` role
-
-**Path Parameters:**
-- `id`: Account ID
-
-**Request Body:**
-```json
-{
-  "role": "user"
-}
-```
-
-**Valid Roles:**
-- `admin`
-- `user`
-- `manager`
-
-**Response (200 OK):**
-```json
-{
-  "message": "role updated successfully",
-  "account": {
-    "id": 1,
-    "username": "67165",
-    "role": "user"
-  }
-}
-```
-
-**Response (403 Forbidden):**
-```json
-{
-  "error": "admin access required"
-}
-```
-
----
-
-## Menu & Permissions
-
-### Get User Menus
-
-```http
-GET /menus/me
-```
-
-**Description:** Get menus for current user with permissions
-
-**Authentication:** Required
-
-**Response (200 OK):**
-```json
-{
-  "menus": [
-    {
-      "id": 1,
-      "code": "motorcycles",
-      "name": "จัดการมอเตอร์ไซค์",
-      "path": "/motorcycles",
-      "icon": "motorcycle",
-      "parent_id": null,
-      "sequence": 1,
-      "is_active": true,
-      "permissions": {
-        "can_view": true,
-        "can_create": true,
-        "can_update": true,
-        "can_delete": false,
-        "can_export": false,
-        "can_print": false,
-        "can_approve": false
-      }
-    },
-    {
-      "id": 2,
-      "code": "premiums",
-      "name": "จัดการพรีเมี่ยม",
-      "path": "/premiums",
-      "icon": "gift",
-      "parent_id": null,
-      "sequence": 2,
-      "is_active": true,
-      "permissions": {
-        "can_view": true,
-        "can_create": false,
-        "can_update": false,
-        "can_delete": false,
-        "can_export": true,
-        "can_print": true,
-        "can_approve": false
-      }
-    }
-  ]
-}
-```
-
----
-
-### Check Menu Access
-
-```http
-GET /menus/check/:code
-```
-
-**Description:** Check if user can access specific menu
-
-**Authentication:** Required
-
-**Path Parameters:**
-- `code`: Menu code (e.g., "motorcycles", "premiums")
-
-**Query Parameters:**
-- `action` (optional): Action to check (view, create, update, delete, export, print, approve)
-
-**Response (200 OK) - Has Access:**
-```json
-{
-  "has_access": true,
-  "menu": {
-    "id": 1,
-    "code": "motorcycles",
-    "name": "จัดการมอเตอร์ไซค์"
-  },
-  "permissions": {
-    "can_view": true,
-    "can_create": true,
-    "can_update": true,
-    "can_delete": false
-  }
-}
-```
-
-**Response (403 Forbidden) - No Access:**
-```json
-{
-  "error": "access denied to menu: motorcycles"
-}
-```
-
----
-
-### Seed Default Menus
-
-```http
-POST /menus/seed
-```
-
-**Description:** Create default menus in database (Development only)
-
-**Authentication:** Required (Admin)
-
-**Response (200 OK):**
-```json
-{
-  "message": "menus seeded successfully",
-  "count": 8
-}
-```
-
-**Menus Created:**
-1. motorcycles - จัดการมอเตอร์ไซค์
-2. premiums - จัดการพรีเมี่ยม
-3. products - จัดการสินค้า
-4. sales - จัดการการขาย
-5. stock - จัดการสต็อก
-6. reports - รายงาน
-7. settings - ตั้งค่าระบบ
-8. users - จัดการผู้ใช้
-
----
-
-### List All Menus (Admin)
-
-```http
-GET /permissions/menus
-```
-
-**Description:** Get all menus for permission management
-
-**Authentication:** Required (Admin)
-
-**Response (200 OK):**
-```json
-{
-  "menus": [
-    {
-      "id": 1,
-      "code": "motorcycles",
-      "name": "จัดการมอเตอร์ไซค์",
-      "path": "/motorcycles",
-      "icon": "motorcycle",
-      "parent_id": null,
-      "sequence": 1,
-      "is_active": true,
-      "created_at": "2026-01-01T00:00:00Z"
-    }
-  ]
-}
-```
-
----
-
-### Create Menu (Admin)
-
-```http
-POST /permissions/menus
-```
-
-**Description:** Create new menu
-
-**Authentication:** Required (Admin)
-
-**Request Body:**
-```json
-{
-  "code": "inventory",
-  "name": "จัดการคลังสินค้า",
-  "path": "/inventory",
-  "icon": "warehouse",
-  "parent_id": null,
-  "sequence": 10,
-  "is_active": true
-}
-```
-
-**Response (201 Created):**
-```json
-{
-  "message": "menu created successfully",
-  "menu": {
-    "id": 9,
-    "code": "inventory",
-    "name": "จัดการคลังสินค้า",
-    "path": "/inventory",
-    "icon": "warehouse",
-    "sequence": 10,
-    "is_active": true
-  }
-}
-```
-
----
-
-### Update Menu (Admin)
-
-```http
-PUT /permissions/menus/:id
-```
-
-**Description:** Update existing menu
-
-**Authentication:** Required (Admin)
-
-**Path Parameters:**
-- `id`: Menu ID
-
-**Request Body:**
-```json
-{
-  "name": "จัดการคลังสินค้า (ใหม่)",
-  "path": "/inventory/new",
-  "sequence": 11,
-  "is_active": false
-}
-```
-
-**Response (200 OK):**
-```json
-{
-  "message": "menu updated successfully",
-  "menu": {
-    "id": 9,
-    "code": "inventory",
-    "name": "จัดการคลังสินค้า (ใหม่)",
-    "path": "/inventory/new",
-    "sequence": 11,
-    "is_active": false
-  }
-}
-```
-
----
-
-### Delete Menu (Admin)
-
-```http
-DELETE /permissions/menus/:id
-```
-
-**Description:** Delete menu
-
-**Authentication:** Required (Admin)
-
-**Path Parameters:**
-- `id`: Menu ID
-
-**Response (200 OK):**
-```json
-{
-  "message": "menu deleted successfully"
-}
-```
-
-**Note:** Deleting menu also deletes all user permissions for that menu
-
----
-
-### List Account Permissions (Admin)
-
-```http
-GET /permissions/accounts
-```
-
-**Description:** Get all accounts with their menu permissions
-
-**Authentication:** Required (Admin)
-
-**Query Parameters:**
-- `username` (optional): Filter by username
-
-**Response (200 OK):**
-```json
-{
-  "accounts": [
-    {
-      "username": "67165",
-      "first_name": "ทดสอบ",
-      "last_name": "ระบบ",
-      "menus": [
-        {
-          "menu_id": 1,
-          "menu_code": "motorcycles",
-          "menu_name": "จัดการมอเตอร์ไซค์",
-          "can_view": true,
-          "can_create": true,
-          "can_update": true,
-          "can_delete": false,
-          "can_export": false,
-          "can_print": false,
-          "can_approve": false
-        }
-      ]
-    }
-  ]
-}
-```
-
----
-
-### Set Account Permissions (Admin)
-
-```http
-POST /permissions/accounts/permissions
-```
-
-**Description:** Grant or revoke menu permissions for a user
-
-**Authentication:** Required (Admin)
-
-**Request Body:**
-```json
-{
-  "username": "67165",
-  "menu_id": 1,
-  "permissions": {
-    "can_view": true,
-    "can_create": true,
-    "can_update": true,
-    "can_delete": true,
-    "can_export": false,
-    "can_print": false,
-    "can_approve": false
-  }
-}
-```
-
-**Response (200 OK):**
-```json
-{
-  "message": "permissions updated successfully",
-  "account": "67165",
-  "menu_id": 1,
-  "permissions": {
-    "can_view": true,
-    "can_create": true,
-    "can_update": true,
-    "can_delete": true,
-    "can_export": false,
-    "can_print": false,
-    "can_approve": false
-  }
-}
-```
-
----
-
-## Motorcycles
-
-### List All Motorcycles
-
-```http
-GET /motorcycles
-```
-
-**Description:** Get all motorcycles with pagination
-
-**Authentication:** Required
-
-**Permission Required:** `motorcycles.view`
-
-**Query Parameters:**
-- `page` (optional): Page number, default: 1
-- `page_size` (optional): Items per page, default: 10
-- `query` (optional): Search by license plate or chassis number
-- `brand_id` (optional): Filter by brand
-- `model_id` (optional): Filter by model
-- `type_id` (optional): Filter by type
-
-**Response (200 OK):**
-```json
-{
-  "data": [
-    {
-      "id": 1,
-      "license_plate": "กข-1234",
-      "chassis_number": "ABC123456789",
-      "engine_number": "ENG123456",
-      "year": 2023,
-      "color": "แดง",
-      "price": 45000.00,
-      "status": "available",
-      "brand": {
-        "id": 1,
-        "name": "Honda"
+      "brand_id": 1,
+      "brand_name": "Sony",
+      "category_id": 5,
+      "category": {
+        "category_id": 5,
+        "category_name": "Electronics"
       },
-      "model": {
-        "id": 1,
-        "name": "Wave 125i"
-      },
-      "type": {
-        "id": 1,
-        "name": "รถจักรยานยนต์"
-      },
-      "created_at": "2026-01-15T10:00:00Z",
-      "updated_at": "2026-01-15T10:00:00Z"
-    }
-  ],
-  "pagination": {
-    "page": 1,
-    "page_size": 10,
-    "total_items": 150,
-    "total_pages": 15
-  }
-}
-```
-
----
-
-### Get Motorcycle by ID
-
-```http
-GET /motorcycles/:id
-```
-
-**Description:** Get single motorcycle details
-
-**Authentication:** Required
-
-**Permission Required:** `motorcycles.view`
-
-**Path Parameters:**
-- `id`: Motorcycle ID
-
-**Response (200 OK):**
-```json
-{
-  "id": 1,
-  "license_plate": "กข-1234",
-  "chassis_number": "ABC123456789",
-  "engine_number": "ENG123456",
-  "year": 2023,
-  "color": "แดง",
-  "price": 45000.00,
-  "status": "available",
-  "brand_id": 1,
-  "model_id": 1,
-  "type_id": 1,
-  "grade_id": 1,
-  "coler_id": 1,
-  "brand": {
-    "id": 1,
-    "name": "Honda",
-    "code": "HONDA"
-  },
-  "model": {
-    "id": 1,
-    "name": "Wave 125i",
-    "code": "WAVE125I"
-  },
-  "type": {
-    "id": 1,
-    "name": "รถจักรยานยนต์"
-  },
-  "grade": {
-    "id": 1,
-    "name": "มาตรฐาน"
-  },
-  "created_at": "2026-01-15T10:00:00Z",
-  "updated_at": "2026-01-15T10:00:00Z"
-}
-```
-
-**Response (404 Not Found):**
-```json
-{
-  "error": "motorcycle not found"
-}
-```
-
----
-
-### Create Motorcycle
-
-```http
-POST /motorcycles
-```
-
-**Description:** Create new motorcycle
-
-**Authentication:** Required
-
-**Permission Required:** `motorcycles.create`
-
-**Request Body:**
-```json
-{
-  "license_plate": "กข-5678",
-  "chassis_number": "XYZ987654321",
-  "engine_number": "ENG654321",
-  "year": 2024,
-  "color": "ดำ",
-  "price": 52000.00,
-  "status": "available",
-  "brand_id": 1,
-  "model_id": 2,
-  "type_id": 1,
-  "grade_id": 1,
-  "coler_id": 2
-}
-```
-
-**Validation:**
-- `license_plate`: Required, unique
-- `chassis_number`: Required, unique
-- `engine_number`: Required
-- `year`: Required, between 1900-2100
-- `price`: Required, > 0
-- `brand_id`: Required, must exist
-- `model_id`: Required, must exist
-- `type_id`: Required, must exist
-
-**Response (201 Created):**
-```json
-{
-  "message": "motorcycle created successfully",
-  "motorcycle": {
-    "id": 2,
-    "license_plate": "กข-5678",
-    "chassis_number": "XYZ987654321",
-    "price": 52000.00
-  }
-}
-```
-
-**Response (400 Bad Request):**
-```json
-{
-  "error": "license plate already exists"
-}
-```
-
----
-
-### Update Motorcycle
-
-```http
-PUT /motorcycles/:id
-```
-
-**Description:** Update existing motorcycle
-
-**Authentication:** Required
-
-**Permission Required:** `motorcycles.update`
-
-**Path Parameters:**
-- `id`: Motorcycle ID
-
-**Request Body:**
-```json
-{
-  "price": 48000.00,
-  "status": "sold",
-  "color": "ดำเงา"
-}
-```
-
-**Response (200 OK):**
-```json
-{
-  "message": "motorcycle updated successfully",
-  "motorcycle": {
-    "id": 1,
-    "license_plate": "กข-1234",
-    "price": 48000.00,
-    "status": "sold"
-  }
-}
-```
-
----
-
-### Delete Motorcycle
-
-```http
-DELETE /motorcycles/:id
-```
-
-**Description:** Delete motorcycle
-
-**Authentication:** Required
-
-**Permission Required:** `motorcycles.delete`
-
-**Path Parameters:**
-- `id`: Motorcycle ID
-
-**Response (200 OK):**
-```json
-{
-  "message": "motorcycle deleted successfully"
-}
-```
-
-**Response (404 Not Found):**
-```json
-{
-  "error": "motorcycle not found"
-}
-```
-
----
-
-## Motorcycles Master Data
-
-### Brands
-
-#### List All Brands
-
-```http
-GET /motorcycles/brands
-```
-
-**Authentication:** Required
-
-**Permission Required:** `motorcycles.view`
-
-**Response (200 OK):**
-```json
-{
-  "data": [
-    {
-      "id": 1,
-      "name": "Honda",
-      "code": "HONDA",
-      "is_active": true
-    },
-    {
-      "id": 2,
-      "name": "Yamaha",
-      "code": "YAMAHA",
       "is_active": true
     }
   ]
 }
 ```
 
-#### Create Brand
+---
 
+#### Product Groups
 ```http
-POST /motorcycles/brands
+GET    /products/groups                        [view]
+GET    /products/groups/:id                    [view]
+POST   /products/groups                        [create]
+PUT    /products/groups/:id                    [update]
+DELETE /products/groups/:id                    [delete]
 ```
 
-**Authentication:** Required
+---
 
-**Permission Required:** `motorcycles.create`
-
-**Request Body:**
-```json
-{
-  "name": "Kawasaki",
-  "code": "KAWASAKI",
-  "is_active": true
-}
+#### Product Models
+```http
+GET    /products/models                        [view]
+GET    /products/models/:id                    [view]
+POST   /products/models                        [create]
+PUT    /products/models/:id                    [update]
+DELETE /products/models/:id                    [delete]
 ```
 
-**Response (201 Created):**
+---
+
+#### Product Colors
+```http
+GET    /products/colors                        [view]
+GET    /products/colors/:id                    [view]
+POST   /products/colors                        [create]
+PUT    /products/colors/:id                    [update]
+DELETE /products/colors/:id                    [delete]
+```
+
+---
+
+### ✅ **ACCOUNTS MODULE**
+
+#### Get All Accounts
+```http
+GET /accounts                                   [view]
+Authorization: Bearer <token>
+```
+
+**Response:**
 ```json
 {
-  "message": "brand created successfully",
-  "brand": {
-    "id": 3,
-    "name": "Kawasaki",
-    "code": "KAWASAKI"
+  "success": true,
+  "data": {
+    "accounts": [
+      {
+        "acc_id": 1,
+        "username": "john.doe",
+        "email": "john@example.com",
+        "first_name": "John",
+        "last_name": "Doe",
+        "tel": "0812345678"
+      }
+    ],
+    "total": 1
   }
 }
 ```
 
-#### Update Brand
+---
 
+#### Get Account by ID
 ```http
-PUT /motorcycles/brands/:id
+GET /accounts/:id                               [view]
+Authorization: Bearer <token>
 ```
 
-**Authentication:** Required
+---
 
-**Permission Required:** `motorcycles.update`
+#### Update Profile
+```http
+PUT /accounts/:id/profile                       [update]
+Authorization: Bearer <token>
+Content-Type: application/json
 
-**Path Parameters:**
-- `id`: Brand ID
-
-**Request Body:**
-```json
 {
-  "name": "Kawasaki Heavy Industries",
-  "is_active": false
+  "tel": "0898765432",
+  "email": "newemail@example.com",
+  "line": "john.doe",
+  "facebook": "john.doe.123",
+  "nick_name": "Johnny",
+  "address": "123 Main St",
+  "address_now": "456 Side St"
 }
 ```
 
-**Response (200 OK):**
+**Response:**
 ```json
 {
-  "message": "brand updated successfully",
-  "brand": {
-    "id": 3,
-    "name": "Kawasaki Heavy Industries",
-    "is_active": false
-  }
-}
-```
-
-#### Delete Brand
-
-```http
-DELETE /motorcycles/brands/:id
-```
-
-**Authentication:** Required
-
-**Permission Required:** `motorcycles.delete`
-
-**Path Parameters:**
-- `id`: Brand ID
-
-**Response (200 OK):**
-```json
-{
-  "message": "brand deleted successfully"
+  "success": true,
+  "message": "profile updated successfully"
 }
 ```
 
 ---
 
-### Types
-
-Same pattern as Brands:
-- `GET /motorcycles/types` - List all types
-- `POST /motorcycles/types` - Create type
-- `PUT /motorcycles/types/:id` - Update type
-- `DELETE /motorcycles/types/:id` - Delete type
-
----
-
-### Models
-
-Same pattern as Brands:
-- `GET /motorcycles/models` - List all models
-- `POST /motorcycles/models` - Create model
-- `PUT /motorcycles/models/:id` - Update model
-- `DELETE /motorcycles/models/:id` - Delete model
-
-Additional fields:
-- `brand_id`: Link to brand
-
----
-
-### Grades
-
-Same pattern as Brands:
-- `GET /motorcycles/grades` - List all grades
-- `POST /motorcycles/grades` - Create grade
-- `PUT /motorcycles/grades/:id` - Update grade
-- `DELETE /motorcycles/grades/:id` - Delete grade
-
----
-
-### Colors (Colers)
-
-Same pattern as Brands:
-- `GET /motorcycles/colers` - List all colors
-- `POST /motorcycles/colers` - Create color
-- `PUT /motorcycles/colers/:id` - Update color
-- `DELETE /motorcycles/colers/:id` - Delete color
-
----
-
-## Premiums
-
-### List All Premiums
-
+#### Update User Role
 ```http
-GET /premiums
+PUT /accounts/:id/role                          [update]
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "role_id": 2
+}
 ```
 
-**Description:** Get all premium items
+---
 
-**Authentication:** Required
+### ✅ **STOCK MANAGEMENT MODULE**
 
-**Permission Required:** `premiums.view`
+#### Warehouse Management
+```http
+GET    /stock/warehouse                         [view]
+GET    /stock/warehouse/:id                     [view]
+POST   /stock/warehouse                         [create]
+PUT    /stock/warehouse/:id                     [update]
+DELETE /stock/warehouse/:id                     [delete]
+```
 
-**Query Parameters:**
-- `page`, `page_size`, `query`
+---
 
-**Response (200 OK):**
-```json
+#### Stock Inbound (รับเข้าสต็อก)
+```http
+GET    /stock/inbound                           [view]
+GET    /stock/inbound/:id                       [view]
+POST   /stock/inbound                           [create]
+PUT    /stock/inbound/:id                       [update]
+DELETE /stock/inbound/:id                       [delete]
+```
+
+**Example - Create Inbound:**
+```http
+POST /stock/inbound
+Authorization: Bearer <token>
+Content-Type: application/json
+
 {
-  "data": [
+  "receive_no": "RCV-2026-001",
+  "receive_date": "2026-04-23T10:00:00Z",
+  "branch_id": 1,
+  "supplier_id": 10,
+  "warehouse_id": 5,
+  "items": [
     {
-      "id": 1,
-      "name": "หมวก Honda",
-      "code": "HELM-001",
+      "product_id": "PROD-001",
       "quantity": 50,
-      "unit": "ชิ้น",
-      "price": 250.00,
-      "status": "available"
-    }
-  ],
-  "pagination": { /* ... */ }
-}
-```
-
-### Create Premium
-
-```http
-POST /premiums
-```
-
-**Authentication:** Required
-
-**Permission Required:** `premiums.create`
-
-**Request Body:**
-```json
-{
-  "name": "เสื้อ Yamaha",
-  "code": "SHIRT-001",
-  "quantity": 100,
-  "unit": "ตัว",
-  "price": 350.00
-}
-```
-
-### Update Premium
-
-```http
-PUT /premiums/:id
-```
-
-### Delete Premium
-
-```http
-DELETE /premiums/:id
-```
-
----
-
-## Products
-
-### List Product Types
-
-```http
-GET /products/types
-```
-
-**Authentication:** Required
-
-**Permission Required:** `products.view`
-
-**Response (200 OK):**
-```json
-{
-  "data": [
-    {
-      "id": 1,
-      "name": "อะไหล่แท้",
-      "code": "GENUINE",
-      "is_active": true
-    },
-    {
-      "id": 2,
-      "name": "อะไหล่เทียบ",
-      "code": "AFTERMARKET",
-      "is_active": true
+      "cost": 1500.00
     }
   ]
 }
 ```
 
-### Create Product Type
+---
 
+#### Stock Transfer Between Branches
 ```http
-POST /products/types
-```
-
-**Authentication:** Required
-
-**Permission Required:** `products.create`
-
-### Update Product Type
-
-```http
-PUT /products/types/:id
-```
-
-### Delete Product Type
-
-```http
-DELETE /products/types/:id
+GET    /stock/transfer/branch                   [view]
+GET    /stock/transfer/branch/:id               [view]
+POST   /stock/transfer/branch                   [create]
+PUT    /stock/transfer/branch/:id               [update]
+DELETE /stock/transfer/branch/:id               [delete]
 ```
 
 ---
 
-## Sales
-
-### List All Sales
-
+#### Stock Transfer Between Warehouses
 ```http
-GET /sales
-```
-
-**Description:** Get all sales records
-
-**Authentication:** Required
-
-**Permission Required:** `sales.view`
-
-**Query Parameters:**
-- `page`, `page_size`
-- `start_date` (optional): Filter by date range
-- `end_date` (optional): Filter by date range
-- `status` (optional): Filter by status
-
-**Response (200 OK):**
-```json
-{
-  "data": [
-    {
-      "id": 1,
-      "sale_date": "2026-04-23T00:00:00Z",
-      "customer_name": "นายทดสอบ ระบบ",
-      "customer_phone": "0801234567",
-      "motorcycle_id": 1,
-      "motorcycle_license": "กข-1234",
-      "sale_price": 45000.00,
-      "discount": 2000.00,
-      "net_price": 43000.00,
-      "status": "completed",
-      "created_by": "67165",
-      "created_at": "2026-04-23T10:00:00Z"
-    }
-  ],
-  "pagination": { /* ... */ }
-}
-```
-
-### Create Sale
-
-```http
-POST /sales
-```
-
-**Authentication:** Required
-
-**Permission Required:** `sales.create`
-
-**Request Body:**
-```json
-{
-  "customer_name": "นายทดสอบ ระบบ",
-  "customer_phone": "0801234567",
-  "customer_id_card": "1234567890123",
-  "motorcycle_id": 1,
-  "sale_price": 45000.00,
-  "discount": 2000.00,
-  "down_payment": 10000.00,
-  "payment_method": "cash",
-  "notes": "ลูกค้าใหม่"
-}
-```
-
-### Update Sale
-
-```http
-PUT /sales/:id
-```
-
-### Delete Sale
-
-```http
-DELETE /sales/:id
+GET    /stock/transfer/warehouse                [view]
+GET    /stock/transfer/warehouse/:id            [view]
+POST   /stock/transfer/warehouse                [create]
+PUT    /stock/transfer/warehouse/:id            [update]
+DELETE /stock/transfer/warehouse/:id            [delete]
 ```
 
 ---
 
-## Stock Management
-
-### Branches
-
-#### List All Branches
-
+#### Repair Jobs (งานซ่อม)
 ```http
-GET /stock/branches
-```
-
-**Authentication:** Required
-
-**Permission Required:** `stock.view`
-
-**Response (200 OK):**
-```json
-{
-  "data": [
-    {
-      "id": 1,
-      "name": "สาขาหลัก",
-      "code": "MAIN",
-      "address": "123 ถนนพระราม 9",
-      "phone": "021234567",
-      "is_active": true
-    }
-  ]
-}
-```
-
-#### Create Branch
-
-```http
-POST /stock/branches
-```
-
-**Authentication:** Required
-
-**Permission Required:** `stock.create`
-
-**Request Body:**
-```json
-{
-  "name": "สาขาบางนา",
-  "code": "BANGNA",
-  "address": "456 ถนนบางนา-ตราด",
-  "phone": "027777777",
-  "is_active": true
-}
-```
-
-#### Update Branch
-
-```http
-PUT /stock/branches/:id
-```
-
-#### Delete Branch
-
-```http
-DELETE /stock/branches/:id
+GET    /stock/repair-jobs                       [view]
+GET    /stock/repair-jobs/:id                   [view]
+POST   /stock/repair-jobs                       [create]
+PUT    /stock/repair-jobs/:id                   [update]
+DELETE /stock/repair-jobs/:id                   [delete]
 ```
 
 ---
 
-### Warehouses
+### ✅ **SPARE PARTS MODULE**
 
-#### List All Warehouses
-
+#### Purchase Spare Parts
 ```http
-GET /stock/warehouses
-```
-
-**Authentication:** Required
-
-**Permission Required:** `stock.view`
-
-**Response (200 OK):**
-```json
-{
-  "data": [
-    {
-      "id": 1,
-      "name": "คลังสินค้าหลัก",
-      "code": "WH-MAIN",
-      "branch_id": 1,
-      "branch_name": "สาขาหลัก",
-      "is_active": true
-    }
-  ]
-}
-```
-
-#### Create Warehouse
-
-```http
-POST /stock/warehouses
-```
-
-**Request Body:**
-```json
-{
-  "name": "คลังสินค้าสำรอง",
-  "code": "WH-BACKUP",
-  "branch_id": 1,
-  "is_active": true
-}
-```
-
-#### Update Warehouse
-
-```http
-PUT /stock/warehouses/:id
-```
-
-#### Delete Warehouse
-
-```http
-DELETE /stock/warehouses/:id
+GET    /spareparts/purchase                     [view]
+GET    /spareparts/purchase/:id                 [view]
+POST   /spareparts/purchase                     [create]
+PUT    /spareparts/purchase/:id                 [update]
+DELETE /spareparts/purchase/:id                 [delete]
 ```
 
 ---
 
-### Stock Items
-
-#### List All Stock Items
-
+#### Return Spare Parts to Vendor
 ```http
-GET /stock/items
+GET    /spareparts/return-vendor                [view]
+GET    /spareparts/return-vendor/:id            [view]
+POST   /spareparts/return-vendor                [create]
+PUT    /spareparts/return-vendor/:id            [update]
+DELETE /spareparts/return-vendor/:id            [delete]
 ```
 
-**Authentication:** Required
+---
 
-**Permission Required:** `stock.view`
+#### Transfer Spare Parts Between Branches
+```http
+GET    /spareparts/transfer-branch              [view]
+GET    /spareparts/transfer-branch/:id          [view]
+POST   /spareparts/transfer-branch              [create]
+PUT    /spareparts/transfer-branch/:id          [update]
+DELETE /spareparts/transfer-branch/:id          [delete]
+```
 
-**Query Parameters:**
-- `warehouse_id` (optional): Filter by warehouse
-- `low_stock` (optional): Show only low stock items
+---
 
-**Response (200 OK):**
-```json
+#### Receive Transferred Spare Parts
+```http
+GET    /spareparts/transfer-receive             [view]
+GET    /spareparts/transfer-receive/:id         [view]
+POST   /spareparts/transfer-receive             [create]
+PUT    /spareparts/transfer-receive/:id         [update]
+DELETE /spareparts/transfer-receive/:id         [delete]
+```
+
+---
+
+#### Customer Return Spare Parts
+```http
+GET    /spareparts/customer-return              [view]
+GET    /spareparts/customer-return/:id          [view]
+POST   /spareparts/customer-return              [create]
+PUT    /spareparts/customer-return/:id          [update]
+DELETE /spareparts/customer-return/:id          [delete]
+```
+
+---
+
+#### Inventory Adjustment for Spare Parts
+```http
+GET    /spareparts/inventory-adjust             [view]
+GET    /spareparts/inventory-adjust/:id         [view]
+POST   /spareparts/inventory-adjust             [create]
+PUT    /spareparts/inventory-adjust/:id         [update]
+DELETE /spareparts/inventory-adjust/:id         [delete]
+```
+
+---
+
+#### Picking Spare Parts
+```http
+GET    /spareparts/picking                      [view]
+GET    /spareparts/picking/:id                  [view]
+POST   /spareparts/picking                      [create]
+PUT    /spareparts/picking/:id                  [update]
+DELETE /spareparts/picking/:id                  [delete]
+```
+
+---
+
+### ✅ **SALES MODULE**
+
+#### Sales Orders
+```http
+GET    /sales/orders                            [view]
+GET    /sales/orders/:id                        [view]
+POST   /sales/orders                            [create]
+PUT    /sales/orders/:id                        [update]
+DELETE /sales/orders/:id                        [delete]
+```
+
+---
+
+### ✅ **PREMIUMS MODULE**
+
+#### Premium Management
+```http
+GET    /premiums                                [view]
+GET    /premiums/:id                            [view]
+POST   /premiums                                [create]
+PUT    /premiums/:id                            [update]
+DELETE /premiums/:id                            [delete]
+```
+
+#### Premium Reports
+```http
+GET    /premiums/reports/movement               [view]
+GET    /premiums/reports/pending-out-of-stock   [view]
+GET    /premiums/reports/non-moving             [view]
+GET    /premiums/reports/summary                [view]
+```
+
+---
+
+### ✅ **MENU & PERMISSIONS MODULE**
+
+#### Get Menus
+```http
+GET    /menus                                   [view]
+Authorization: Bearer <token>
+```
+
+---
+
+#### Get User Permissions
+```http
+GET    /menus/permissions                       [view]
+Authorization: Bearer <token>
+```
+
+---
+
+#### Update Menu Permissions (Admin Only)
+```http
+PUT    /menus/permissions/:menu_id              [admin]
+Authorization: Bearer <token>
+Content-Type: application/json
+
 {
-  "data": [
-    {
-      "id": 1,
-      "motorcycle_id": 1,
-      "motorcycle_license": "กข-1234",
-      "warehouse_id": 1,
-      "warehouse_name": "คลังสินค้าหลัก",
-      "quantity": 1,
-      "location": "A-01-01",
-      "status": "available",
-      "last_updated": "2026-04-23T10:00:00Z"
-    }
-  ],
-  "pagination": { /* ... */ }
-}
-```
-
-#### Create Stock Item
-
-```http
-POST /stock/items
-```
-
-**Request Body:**
-```json
-{
-  "motorcycle_id": 2,
-  "warehouse_id": 1,
-  "quantity": 1,
-  "location": "A-01-02",
-  "status": "available"
-}
-```
-
-#### Update Stock Item
-
-```http
-PUT /stock/items/:id
-```
-
-#### Delete Stock Item
-
-```http
-DELETE /stock/items/:id
-```
-
-#### Transfer Stock
-
-```http
-POST /stock/items/:id/transfer
-```
-
-**Description:** Transfer item between warehouses
-
-**Request Body:**
-```json
-{
-  "from_warehouse_id": 1,
-  "to_warehouse_id": 2,
-  "quantity": 1,
-  "notes": "โอนไปสาขาบางนา"
-}
-```
-
-**Response (200 OK):**
-```json
-{
-  "message": "stock transferred successfully",
-  "transfer_id": 123
+  "actions": ["view", "create", "update", "delete"]
 }
 ```
 
 ---
 
-## Error Responses
+## Response Format
 
-All endpoints follow consistent error format:
-
-### 400 Bad Request
+### Success Response
 ```json
 {
-  "error": "invalid input: price must be positive"
+  "success": true,
+  "message": "Operation completed successfully",
+  "data": { /* response data */ }
 }
 ```
 
-### 401 Unauthorized
+### Error Response
 ```json
 {
-  "error": "unauthorized: token expired"
-}
-```
-
-### 403 Forbidden
-```json
-{
-  "error": "access denied to menu: motorcycles action: delete"
-}
-```
-
-### 404 Not Found
-```json
-{
-  "error": "motorcycle not found"
-}
-```
-
-### 500 Internal Server Error
-```json
-{
-  "error": "database connection failed"
+  "success": false,
+  "error": "error_code",
+  "message": "Human-readable error message"
 }
 ```
 
 ---
 
-## Pagination
+## HTTP Status Codes
 
-All list endpoints support pagination:
+| Code | Meaning | Description |
+|------|---------|-------------|
+| 200 | OK | Request successful |
+| 201 | Created | Resource created successfully |
+| 204 | No Content | Request successful, no content returned |
+| 400 | Bad Request | Invalid request parameters |
+| 401 | Unauthorized | Missing or invalid JWT token |
+| 403 | Forbidden | Insufficient permissions |
+| 404 | Not Found | Resource not found |
+| 409 | Conflict | Duplicate resource or constraint violation |
+| 429 | Too Many Requests | Rate limit exceeded |
+| 500 | Internal Server Error | Server error |
+| 503 | Service Unavailable | Service temporarily unavailable |
 
-**Query Parameters:**
-- `page`: Page number (default: 1)
-- `page_size`: Items per page (default: 10, max: 100)
-- `limit`: Alternative to page_size
-- `offset`: Skip N items
+---
 
-**Response Format:**
-```json
-{
-  "data": [ /* items */ ],
-  "pagination": {
-    "page": 1,
-    "page_size": 10,
-    "total_items": 150,
-    "total_pages": 15
+## Common Error Codes
+
+| Error Code | Meaning |
+|-----------|---------|
+| `INVALID_TOKEN` | JWT token is invalid or expired |
+| `MISSING_AUTH` | Authorization header is missing |
+| `FORBIDDEN` | User lacks required permissions |
+| `NOT_FOUND` | Resource not found |
+| `VALIDATION_ERROR` | Input validation failed |
+| `DATABASE_ERROR` | Database operation failed |
+| `RATE_LIMIT_EXCEEDED` | Too many requests from this IP |
+
+---
+
+## Examples by Language
+
+### cURL
+```bash
+curl -X GET http://localhost:3008/products/categories \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json"
+```
+
+### JavaScript (Fetch)
+```javascript
+const token = localStorage.getItem('auth_token');
+
+fetch('http://localhost:3008/products/categories', {
+  method: 'GET',
+  headers: {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json'
   }
-}
+})
+.then(response => response.json())
+.then(data => console.log(data));
 ```
 
----
+### Python (Requests)
+```python
+import requests
 
-## Search & Filter
+token = 'your_jwt_token'
+headers = {'Authorization': f'Bearer {token}'}
 
-Most list endpoints support search:
-
-**Query Parameters:**
-- `query`: Search term (searches relevant fields)
-- `sort_by`: Sort field
-- `order`: Sort order (asc/desc)
-
-**Example:**
-```http
-GET /motorcycles?query=Honda&sort_by=price&order=desc&page=1&page_size=20
+response = requests.get(
+    'http://localhost:3008/products/categories',
+    headers=headers
+)
+print(response.json())
 ```
 
 ---
 
 ## Rate Limiting
 
-All endpoints are rate limited:
-
-- **Limit:** 100 requests per minute per IP
-- **Header:** `X-RateLimit-Remaining: 95`
-
-**Response when exceeded (429 Too Many Requests):**
-```json
-{
-  "error": "rate limit exceeded. try again later"
-}
-```
+- **Limit:** 10 requests per minute per IP address
+- **Response Header:** `X-RateLimit-Remaining`, `X-RateLimit-Reset`
+- **Status Code:** 429 (Too Many Requests)
 
 ---
 
-## CORS Policy
+## Database Relationships
 
-**Allowed Origins:**
-- `http://localhost:5173` (Development)
-- `http://10.10.10.68:*` (Production)
-
-**Allowed Methods:**
-- GET, POST, PUT, DELETE, OPTIONS
-
-**Allowed Headers:**
-- Authorization, Content-Type
+- **Products** are linked to **Categories**, **Brands**, **Groups**, **Models**
+- **Stock Items** are linked to **Products** and **Warehouses**
+- **Transfers** maintain relationships between **Branches** and **Warehouses**
+- **Spare Parts** follow similar transaction patterns
+- **Premiums** are linked to **Products** and **Sales**
 
 ---
 
-## Testing with Postman
+## Security Notes
 
-Import collection:
-```
-postman/Sunshine-API.postman_collection.json
-```
-
-**Environment Variables:**
-```
-BASE_URL: http://localhost:3008
-TOKEN: (will be set after login)
-```
-
-**Pre-request Script (Auto-login):**
-```javascript
-// Set token from environment
-pm.request.headers.add({
-    key: 'Authorization',
-    value: 'Bearer ' + pm.environment.get('TOKEN')
-});
-```
+1. ✅ All passwords are hashed (bcrypt)
+2. ✅ JWT tokens include expiration timestamps
+3. ✅ Role-based access control (RBAC) is enforced
+4. ✅ CORS is configured for frontend domain
+5. ✅ Rate limiting prevents abuse
+6. ✅ SQL injection is prevented via GORM parameterized queries
 
 ---
 
-## Summary
+## Support & Troubleshooting
 
-**Total Endpoints:** 60+
+**Issue:** 401 Unauthorized
+- **Solution:** Verify JWT token is valid and not expired. Re-login if needed.
 
-**Categories:**
-- Authentication: 5 endpoints
-- Accounts: 4 endpoints
-- Menus & Permissions: 8 endpoints
-- Motorcycles: 5 endpoints
-- Motorcycles Master Data: 20 endpoints (4 per type × 5 types)
-- Premiums: 4 endpoints
-- Products: 4 endpoints
-- Sales: 4 endpoints
-- Stock Management: 15 endpoints (branches, warehouses, items)
+**Issue:** 403 Forbidden
+- **Solution:** Check user permissions. Contact administrator if access is needed.
 
-**Authentication:**
-- JWT tokens via Redis
-- Permission-based access control
-- Menu-driven authorization
+**Issue:** 429 Rate Limited
+- **Solution:** Wait 1 minute before making more requests, or use different IP.
 
-**Response Format:**
-- Consistent error responses
-- Standardized pagination
-- Clear success messages
+**Issue:** 500 Internal Server Error
+- **Solution:** Check server logs. Contact backend administrator.
+
+---
+
+## Version History
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 1.0.0 | 2026-04-23 | Initial API release with full CRUD operations |
+
+---
+
+**Last Updated:** April 23, 2026
+
+**API Version:** 1.0.0
+
+**Framework:** Go Gin Framework
+
+**Database:** PostgreSQL + MySQL (Auth)
+
+**Authentication:** JWT Bearer Token
