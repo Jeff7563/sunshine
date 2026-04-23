@@ -16,6 +16,7 @@ const initialData: GradeItem[] = [
     id: 1,
     gradeCode: 'GRD-001',
     gradeName: 'เกรด A',
+    vehicleDirection: 'inbound',
     description: 'พาหนะมีคุณภาพดีเยี่ยม',
     isActive: true,
   },
@@ -23,6 +24,7 @@ const initialData: GradeItem[] = [
     id: 2,
     gradeCode: 'GRD-002',
     gradeName: 'เกรด B',
+    vehicleDirection: 'outbound',
     description: 'พาหนะมีคุณภาพดี',
     isActive: true,
   },
@@ -30,6 +32,7 @@ const initialData: GradeItem[] = [
     id: 3,
     gradeCode: 'GRD-003',
     gradeName: 'เกรด C',
+    vehicleDirection: 'inbound',
     description: 'พาหนะมีคุณภาพปานกลาง',
     isActive: true,
   },
@@ -37,6 +40,7 @@ const initialData: GradeItem[] = [
     id: 4,
     gradeCode: 'GRD-004',
     gradeName: 'เกรด D',
+    vehicleDirection: 'outbound',
     description: 'พาหนะมีคุณภาพน้อย',
     isActive: true,
   },
@@ -44,6 +48,7 @@ const initialData: GradeItem[] = [
     id: 5,
     gradeCode: 'GRD-005',
     gradeName: 'เกรด E',
+    vehicleDirection: 'inbound',
     description: 'พาหนะมีคุณภาพต่ำมาก',
     isActive: false,
   },
@@ -54,27 +59,36 @@ const GradesSetup = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [vehicleDirectionFilter, setVehicleDirectionFilter] = useState<'all' | 'inbound' | 'outbound'>('all');
 
   const filteredItems = useMemo(
-    () =>
-      filterItems({
+    () => {
+      const searchedItems = filterItems({
         items,
         searchTerm,
         searchFields: ['gradeCode', 'gradeName', 'description'],
-      }),
-    [items, searchTerm]
+      });
+
+      if (vehicleDirectionFilter === 'all') {
+        return searchedItems;
+      }
+
+      return searchedItems.filter((item) => item.vehicleDirection === vehicleDirectionFilter);
+    },
+    [items, searchTerm, vehicleDirectionFilter]
   );
 
   const pagination = usePagination({
     items: filteredItems,
     pageSize: 10,
-    resetDeps: [searchTerm],
+    resetDeps: [searchTerm, vehicleDirectionFilter],
   });
 
   // Form state
   const [formData, setFormData] = useState<GradeFormData>({
     gradeCode: '',
     gradeName: '',
+    vehicleDirection: 'inbound',
     description: '',
     isActive: true,
   });
@@ -90,6 +104,7 @@ const GradesSetup = () => {
               ...item,
               gradeCode: formData.gradeCode,
               gradeName: formData.gradeName,
+              vehicleDirection: formData.vehicleDirection,
               description: formData.description,
               isActive: formData.isActive,
             }
@@ -102,6 +117,7 @@ const GradesSetup = () => {
         id: Math.max(...items.map((i) => i.id), 0) + 1,
         gradeCode: formData.gradeCode,
         gradeName: formData.gradeName,
+        vehicleDirection: formData.vehicleDirection,
         description: formData.description,
         isActive: formData.isActive,
       };
@@ -123,6 +139,7 @@ const GradesSetup = () => {
     setFormData({
       gradeCode: item.gradeCode,
       gradeName: item.gradeName,
+      vehicleDirection: item.vehicleDirection || 'inbound',
       description: item.description || '',
       isActive: item.isActive !== false,
     });
@@ -154,7 +171,7 @@ const GradesSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData({ gradeCode: '', gradeName: '', description: '', isActive: true });
+    setFormData({ gradeCode: '', gradeName: '', vehicleDirection: 'inbound', description: '', isActive: true });
     setEditingId(null);
     setShowForm(false);
   };
@@ -183,6 +200,8 @@ const GradesSetup = () => {
         </div>
       )}
 
+
+
       {/* Form Section */}
       {(showForm || editingId !== null) && (
         <FormSection
@@ -190,7 +209,36 @@ const GradesSetup = () => {
           title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
           icon={FaPencil}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <div className="md:col-span-2 space-y-1.5 mb-4">
+            <label className="block text-sm font-medium text-gray-700">ประเภทรถ</label>
+            <div className="flex items-center gap-8">
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="vehicleDirection"
+                  value="inbound"
+                  checked={formData.vehicleDirection === 'inbound'}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, vehicleDirection: e.target.value as 'inbound' | 'outbound' }))}
+                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                />
+                <span className="text-sm text-gray-700">รถขาเข้า</span>
+              </label>
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="vehicleDirection"
+                  value="outbound"
+                  checked={formData.vehicleDirection === 'outbound'}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, vehicleDirection: e.target.value as 'inbound' | 'outbound' }))}
+                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                />
+                <span className="text-sm text-gray-700">รถขาออก</span>
+              </label>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
             {/* Grade Code */}
             <FormInput
               label="รหัสเกรดพาหนะ"
@@ -208,6 +256,8 @@ const GradesSetup = () => {
               onChange={(value) => setFormData((prev) => ({ ...prev, gradeName: value as string }))}
               required
             />
+
+
 
             {/* Description */}
             <div className="md:col-span-2">
@@ -251,12 +301,23 @@ const GradesSetup = () => {
             <FaListUl className="text-orangeUKH w-4 h-4" />
             รายการข้อมูลที่บันทึกแล้ว
           </h3>
-          <div className="w-80">
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อเกรด, รายละเอียด..."
-            />
+          <div className="flex items-center gap-3">
+            <select
+              value={vehicleDirectionFilter}
+              onChange={(e) => setVehicleDirectionFilter(e.target.value as 'all' | 'inbound' | 'outbound')}
+              className="h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orangeUKH/30"
+            >
+              <option value="all">ทั้งหมด</option>
+              <option value="inbound">รถขาเข้า</option>
+              <option value="outbound">รถขาออก</option>
+            </select>
+            <div className="w-80">
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหารหัส, ชื่อเกรด, รายละเอียด..."
+              />
+            </div>
           </div>
         </div>
 
@@ -266,6 +327,7 @@ const GradesSetup = () => {
               <tr>
                 <th className="px-6 py-4 font-bold">รหัสเกรด</th>
                 <th className="px-6 py-4 font-bold">ชื่อเกรดพาหนะ</th>
+                <th className="px-6 py-4 font-bold">ประเภทรถ</th>
                 <th className="px-6 py-4 font-bold">รายละเอียด</th>
                 <th className="px-6 py-4 font-bold text-center">สถานะ</th>
                 <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">จัดการ</th>
@@ -274,8 +336,8 @@ const GradesSetup = () => {
             <tbody className="divide-y divide-gray-100 text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
-                    {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+                  <td colSpan={6} className="px-6 py-8 text-center text-gray-400">
+                    {searchTerm || vehicleDirectionFilter !== 'all' ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
               ) : (
@@ -283,6 +345,11 @@ const GradesSetup = () => {
                   <tr key={item.id} className="hover:bg-orangeUKH/20/30 transition-all group">
                     <td className="px-6 py-4 font-medium text-gray-900">{item.gradeCode}</td>
                     <td className="px-6 py-4 text-gray-600 font-medium">{item.gradeName}</td>
+                    <td className="px-6 py-4 text-gray-600">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.vehicleDirection === 'inbound' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'}`}>
+                        {item.vehicleDirection === 'inbound' ? 'รถขาเข้า' : 'รถขาออก'}
+                      </span>
+                    </td>
                     <td className="px-6 py-4 text-gray-600 max-w-xs truncate">
                       {item.description || '-'}
                     </td>
