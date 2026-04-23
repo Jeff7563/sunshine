@@ -109,9 +109,9 @@ const ReceiveTabContent = ({
 
       <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
         <div className="border-l-4 border-accent-400 bg-accent-50/40 px-5 py-3">
-          <h4 className="text-sm font-bold text-gray-700">เลขที่รับรถ</h4>
+          <h4 className="text-sm font-bold text-gray-700">เลขที่ใบรับรถ</h4>
         </div>
-        <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2">
             <LookupField
               label="สาขาที่รับสินค้า"
@@ -123,7 +123,7 @@ const ReceiveTabContent = ({
                 onClearError('branch_id');
               }}
             />
-            {errors.branch_id && <p className="text-xs text-red-500">{errors.branch_id}</p>}
+            {errors.branch_id && <p className="text-sm font-bold text-red-500">{errors.branch_id}</p>}
           </div>
           <div className="space-y-2">
             <label className={labelClass}>วันรับ <span className="text-red-500">*</span></label>
@@ -136,7 +136,7 @@ const ReceiveTabContent = ({
               }}
               className={inputClass}
             />
-            {errors.receive_date && <p className="text-xs text-red-500">{errors.receive_date}</p>}
+            {errors.receive_date && <p className="text-sm font-bold text-red-500">{errors.receive_date}</p>}
           </div>
           <div className="space-y-2">
             <label className={labelClass}>เลขรับ <span className="text-red-500">*</span></label>
@@ -150,17 +150,17 @@ const ReceiveTabContent = ({
               className={inputClass}
               placeholder="เช่น DIRC-260400001"
             />
-            {errors.receive_code && <p className="text-xs text-red-500">{errors.receive_code}</p>}
+            {errors.receive_code && <p className="text-sm font-bold text-red-500">{errors.receive_code}</p>}
           </div>
           <div className="space-y-2">
             <label className={labelClass}>ประเภทสินค้า</label>
             <select
               value={formData.condition}
               onChange={(e) => setFormData((p) => ({ ...p, condition: e.target.value }))}
-              className={`${inputClass} bg-white`}
+              className={`${inputClass} bg-white px-3`}
             >
-              <option value="รถใหม่">รถใหม่</option>
-              <option value="รถมือสอง">รถมือสอง</option>
+              <option value="รถใหม่">รถใหม่ (New)</option>
+              <option value="รถมือสอง">รถมือสอง (Used)</option>
               <option value="รถเก่า">รถเก่า</option>
             </select>
           </div>
@@ -169,9 +169,9 @@ const ReceiveTabContent = ({
 
       <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
         <div className="border-l-4 border-blue-400 bg-blue-50/40 px-5 py-3">
-          <h4 className="text-sm font-bold text-gray-700">เจ้าหนี้</h4>
+          <h4 className="text-sm font-bold text-gray-700">เจ้าหนี้ (Creditor)</h4>
         </div>
-        <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
           <div className="space-y-2">
             <label className={labelClass}>รหัสเจ้าหนี้</label>
             <div className="flex">
@@ -195,13 +195,13 @@ const ReceiveTabContent = ({
               <button
                 type="button"
                 onClick={onOpenCreditorModal}
-                className="flex items-center justify-center rounded-r-xl border border-gray-200 bg-accent-500 px-3 py-2.5 text-white transition-all hover:bg-accent-600"
+                className="flex items-center justify-center rounded-r-xl border border-gray-200 bg-accent-500 px-4 py-2.5 text-white transition-all hover:bg-accent-600 shadow-sm"
               >
                 <FaMagnifyingGlass className="w-3 h-3" />
               </button>
             </div>
             {!hasCreditorMatch && (
-              <p className="text-xs text-amber-600">ไม่พบรหัสเจ้าหนี้ในรายการค้นหา</p>
+              <p className="text-sm font-bold text-amber-600 mt-1">⚠️ ไม่พบรหัสเจ้าหนี้ในระบบ</p>
             )}
           </div>
           <div className="space-y-2">
@@ -220,9 +220,9 @@ const ReceiveTabContent = ({
       {/* ข้อมูลใบกำกับภาษี */}
       <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
         <div className="border-l-4 border-purple-400 bg-purple-50/40 px-5 py-3">
-          <h4 className="text-sm font-bold text-gray-700">ข้อมูลใบกำกับภาษี <span className="text-xs font-normal text-gray-400">(ไม่บังคับ)</span></h4>
+          <h4 className="text-sm font-bold text-gray-700">ข้อมูลใบกำกับภาษี <span className="text-xs font-normal text-gray-400">(Optional)</span></h4>
         </div>
-        <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-3">
           <div className="space-y-2">
             <label className={labelClass}>เลขที่ใบกำกับภาษี</label>
             <input
@@ -259,7 +259,7 @@ const ReceiveTabContent = ({
         <div className="border-l-4 border-emerald-400 bg-emerald-50/40 px-5 py-3">
           <h4 className="text-sm font-bold text-gray-700">ส่งมอบและเก็บรักษา</h4>
         </div>
-        <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-2">
             <label className={labelClass}>เลขที่ใบส่งสินค้า</label>
             <input
@@ -287,26 +287,26 @@ const ReceiveTabContent = ({
               disabled={formData.branch_id === 0}
               onClick={onOpenWarehouseModal}
             />
-            {formData.branch_id === 0 && <p className="text-xs text-amber-600">เลือกสาขาก่อน</p>}
+            {formData.branch_id === 0 && <p className="text-sm font-bold text-amber-600 mt-1">⚠️ กรุณาเลือกสาขาก่อน</p>}
           </div>
         </div>
       </div>
 
       <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-        <label className={labelClass}>หมายเหตุ</label>
+        <label className={labelClass}>หมายเหตุ (Remark)</label>
         <textarea
-          rows={4}
+          rows={3}
           value={formData.remark}
           onChange={(e) => setFormData((p) => ({ ...p, remark: e.target.value }))}
-          className={`${inputClass} resize-none`}
+          className={`${inputClass} resize-none font-medium text-[15px]`}
           placeholder="ระบุรายละเอียดเพิ่มเติม..."
         />
       </div>
 
       <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-2">
-        <div className="flex gap-4 text-xs font-medium text-gray-500 bg-gray-50/80 px-4 py-2.5 rounded-xl border border-gray-100">
-          <div><span className="text-gray-400">ผู้บันทึก:</span> {formData.created_by || '-'}</div>
-          <div><span className="text-gray-400">วันที่บันทึก:</span> {formData.created_date || '-'}</div>
+        <div className="flex gap-4 text-[13px] font-medium text-gray-600 bg-gray-50 px-5 py-3 rounded-xl border border-gray-100 shadow-sm">
+          <div><span className="text-gray-400 font-bold">ผู้บันทึก:</span> {formData.created_by || '-'}</div>
+          <div className="border-l border-gray-200 pl-4"><span className="text-gray-400 font-bold">วันที่บันทึก:</span> {formData.created_date || '-'}</div>
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -317,9 +317,9 @@ const ReceiveTabContent = ({
           </button>
           <button
             onClick={onNext}
-            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
+            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:-translate-y-0.5 transition-all"
           >
-            ถัดไป → รายการเลขถัง
+            ถัดไป: เพิ่มรายการรถ →
           </button>
         </div>
       </div>

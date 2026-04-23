@@ -35,11 +35,9 @@ const emptyReceiveForm: StockReceiveFormData = {
 };
 
 const emptyVehicleForm: ReceiveVehicleFormData = {
-  chassis_no: '', engine_no: '', key_no: '', license_plate: '', brand: '', model: '', sub_model: '', variant: '', color: '',
-  type_code: '', cc: 0, year: currentYear, product_type: 'รถใหม่',
-  vehicle_condition: 'new', mileage: 0, reference_no: '',
-  receiver_code: '', receive_location: '',
-  transfer_notice_no: '', transfer_notice_date: '',
+  chassis_no: '', engine_no: '', license_plate: '', brand: '', model: '', sub_model: '', color: '',
+  type_code: '', cc: 0, year: currentYear, mileage: 0,
+  tax_expire_date: '', storage_location: '',
   sell_price_vat: 0, inbound_grade: '', outbound_grade: '', source_from: 'พร้อมขาย', remark: '',
   aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString().split('T')[0],
 };
@@ -89,6 +87,29 @@ const StockReceivePage = () => {
       setVehicleForm(p => (['ไม่ระบุ', 'ผู้ดูแลระบบ'].includes(p.created_by ?? '') ? { ...p, created_by: userName } : p));
     }
   }, [userName, editingId]);
+
+  // Auto-calculate aging_days in real-time when receive_date changes
+  useEffect(() => {
+    if (formData.receive_date) {
+      const receiveDate = new Date(formData.receive_date);
+      if (isNaN(receiveDate.getTime())) return;
+      
+      const today = new Date();
+      
+      // Reset hours to midnight for accurate day difference
+      receiveDate.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
+      
+      const diffTime = today.getTime() - receiveDate.getTime();
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      
+      const calculatedAging = Math.max(0, diffDays);
+      
+      if (vehicleForm.aging_days !== calculatedAging) {
+        setVehicleForm(prev => ({ ...prev, aging_days: calculatedAging }));
+      }
+    }
+  }, [formData.receive_date, vehicleForm.aging_days]);
 
   // === Derived ===
   const filteredItems = items.filter(
@@ -168,8 +189,8 @@ const StockReceivePage = () => {
       return;
     }
 
-    const vehicleFormDataList: ReceiveVehicleFormData[] = vehicleList.map(({ chassis_no, engine_no, key_no, brand, model, variant, color, cc, year, product_type, vehicle_condition, mileage, reference_no, receiver_code, receive_location, transfer_notice_no, transfer_notice_date, last_receive_date, tax_expire_date, storage_location, sell_price_vat, inbound_grade, outbound_grade, source_from, remark, aging_days, created_by, created_date }) => ({
-      chassis_no, engine_no, key_no, brand, model, variant, color, cc, year, product_type, vehicle_condition, mileage, reference_no, receiver_code, receive_location, transfer_notice_no, transfer_notice_date, last_receive_date, tax_expire_date: tax_expire_date ?? '', storage_location, sell_price_vat, inbound_grade: inbound_grade ?? '', outbound_grade: outbound_grade ?? '', source_from: source_from ?? '', remark: remark ?? '', aging_days: aging_days ?? 0, created_by: created_by ?? formData.created_by, created_date: created_date ?? formData.created_date,
+    const vehicleFormDataList: ReceiveVehicleFormData[] = vehicleList.map(({ chassis_no, engine_no, license_plate, brand, model, sub_model, color, type_code, cc, year, mileage, tax_expire_date, storage_location, sell_price_vat, inbound_grade, outbound_grade, source_from, remark, aging_days, created_by, created_date }) => ({
+      chassis_no, engine_no, license_plate: license_plate ?? '', brand, model, sub_model: sub_model ?? '', color, type_code: type_code ?? '', cc, year, mileage, tax_expire_date: tax_expire_date ?? '', storage_location, sell_price_vat, inbound_grade: inbound_grade ?? '', outbound_grade: outbound_grade ?? '', source_from: source_from ?? '', remark: remark ?? '', aging_days: aging_days ?? 0, created_by: created_by ?? formData.created_by, created_date: created_date ?? formData.created_date,
     }));
 
     if (editingId) {
@@ -256,14 +277,12 @@ const StockReceivePage = () => {
     setEditingVehicleId(vehicle.id);
     setVehicleForm({
       chassis_no: vehicle.chassis_no, engine_no: vehicle.engine_no,
-      key_no: vehicle.key_no, brand: vehicle.brand, model: vehicle.model,
-      variant: vehicle.variant, color: vehicle.color, cc: vehicle.cc,
-      year: vehicle.year, product_type: vehicle.product_type,
-      vehicle_condition: vehicle.vehicle_condition,
-      mileage: vehicle.mileage, reference_no: vehicle.reference_no,
-      receiver_code: vehicle.receiver_code, receive_location: vehicle.receive_location,
-      transfer_notice_no: vehicle.transfer_notice_no, transfer_notice_date: vehicle.transfer_notice_date,
-      last_receive_date: vehicle.last_receive_date, tax_expire_date: vehicle.tax_expire_date ?? '',
+      license_plate: vehicle.license_plate ?? '', 
+      brand: vehicle.brand, model: vehicle.model, sub_model: vehicle.sub_model ?? '',
+      color: vehicle.color, type_code: vehicle.type_code ?? '',
+      cc: vehicle.cc, year: vehicle.year, 
+      mileage: vehicle.mileage, 
+      tax_expire_date: vehicle.tax_expire_date ?? '',
       storage_location: vehicle.storage_location,
       sell_price_vat: vehicle.sell_price_vat, inbound_grade: vehicle.inbound_grade ?? '',
       outbound_grade: vehicle.outbound_grade ?? '', source_from: vehicle.source_from ?? '', remark: vehicle.remark ?? '',
@@ -332,15 +351,15 @@ const StockReceivePage = () => {
   // === Status Badge ===
   const statusBadge = (status: string) => {
     switch (status) {
-      case 'received': return <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">รับแล้ว</span>;
-      case 'pending': return <span className="px-3 py-1 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">รอรับ</span>;
-      case 'cancelled': return <span className="px-3 py-1 bg-red-100 text-red-500 rounded-full text-xs font-bold">ยกเลิก</span>;
+      case 'received': return <span className="px-3.5 py-1.5 bg-green-100 text-green-600 rounded-full text-sm font-bold">รับแล้ว</span>;
+      case 'pending': return <span className="px-3.5 py-1.5 bg-accent-100 text-accent-600 rounded-full text-sm font-bold">รอรับ</span>;
+      case 'cancelled': return <span className="px-3.5 py-1.5 bg-red-100 text-red-500 rounded-full text-sm font-bold">ยกเลิก</span>;
       default: return null;
     }
   };
 
-  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all';
-  const labelClass = 'text-sm font-semibold text-gray-600';
+  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium';
+  const labelClass = 'text-sm font-bold text-gray-700 block mb-1';
 
   return (
     <div className="space-y-6">
@@ -389,18 +408,18 @@ const StockReceivePage = () => {
           {/* Tab Header */}
           <div className="flex items-center border-b border-gray-100">
             <button onClick={() => setActiveTab('receive')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'receive' ? 'border-accent-400 bg-accent-50/50 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
-              <TbTruckDelivery className="w-4 h-4" />เลขที่รับรถ
+              className={`flex items-center gap-2 px-8 py-5 text-base font-bold transition-all border-b-2 ${activeTab === 'receive' ? 'border-accent-400 bg-accent-50/50 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              <TbTruckDelivery className="w-5 h-5" />เลขที่รับรถ
             </button>
             <button onClick={() => setActiveTab('vehicles')}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'vehicles' ? 'border-accent-400 bg-accent-50/50 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
-              <TbFileDescription className="w-4 h-4" />รายการเลขถัง
+              className={`flex items-center gap-2 px-8 py-5 text-base font-bold transition-all border-b-2 ${activeTab === 'vehicles' ? 'border-accent-400 bg-accent-50/50 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              <TbFileDescription className="w-5 h-5" />รายการเลขถัง
               {vehicleList.length > 0 && (
-                <span className="bg-accent-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{vehicleList.length}</span>
+                <span className="bg-accent-500 text-white text-sm rounded-full w-6 h-6 flex items-center justify-center font-bold">{vehicleList.length}</span>
               )}
             </button>
             <div className="flex-1" />
-            <div className="pr-4 text-xs text-gray-400">
+            <div className="pr-4 text-sm font-medium text-gray-400 italic">
               {editingId ? `แก้ไข: ${formData.receive_code}` : 'สร้างใบรับใหม่'}
             </div>
           </div>
@@ -439,7 +458,6 @@ const StockReceivePage = () => {
               onOpenBrandModal={() => setBrandModalOpen(true)}
               onOpenModelModal={() => setModelModalOpen(true)}
               onOpenColorModal={() => setColorModalOpen(true)}
-              onOpenReceiverModal={() => setReceiverModalOpen(true)}
               onOpenStorageModal={() => setStorageModalOpen(true)}
               onAddVehicle={handleAddVehicle}
               onEditVehicle={handleEditVehicle}
@@ -612,22 +630,7 @@ const StockReceivePage = () => {
         onSelect={(row) => { setVehicleForm((p) => ({ ...p, color: String(row.color_name ?? row.color_code ?? '') })); setColorModalOpen(false); }}
         onClose={() => setColorModalOpen(false)}
       />
-      <LookupModal
-        open={receiverModalOpen}
-        title="เลือกผู้รับรถ"
-        columns={[
-          { key: 'receiver_code', label: 'รหัสผู้รับ', width: '120px' },
-          { key: 'receiver_name', label: 'ชื่อผู้รับ' },
-        ]}
-        data={[
-          { receiver_code: 'EMP-101', receiver_name: 'สมชาย รักการงาน' },
-          { receiver_code: 'EMP-102', receiver_name: 'วิภา ตรากตรำ' },
-          { receiver_code: 'EMP-202', receiver_name: 'มาณพ ขยันขันแข็ง' },
-          { receiver_code: 'EMP-103', receiver_name: 'จิราพร ขยันดี' },
-        ]}
-        onSelect={(row) => { setVehicleForm((p) => ({ ...p, receiver_code: String(row.receiver_code ?? '') })); setReceiverModalOpen(false); }}
-        onClose={() => setReceiverModalOpen(false)}
-      />
+
       <LookupModal
         open={storageModalOpen}
         title="เลือกสถานที่เก็บรถ"

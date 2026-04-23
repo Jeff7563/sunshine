@@ -16,7 +16,6 @@ type Props = {
   onOpenBrandModal: () => void;
   onOpenModelModal: () => void;
   onOpenColorModal: () => void;
-  onOpenReceiverModal: () => void;
   onOpenStorageModal: () => void;
   onAddVehicle: () => void;
   onEditVehicle: (vehicle: ReceiveVehicleItem) => void;
@@ -39,7 +38,6 @@ const VehicleTabContent = ({
   onOpenBrandModal,
   onOpenModelModal,
   onOpenColorModal,
-  onOpenReceiverModal,
   onOpenStorageModal,
   onAddVehicle,
   onEditVehicle,
@@ -84,7 +82,6 @@ const VehicleTabContent = ({
         onOpenBrandModal={onOpenBrandModal}
         onOpenModelModal={onOpenModelModal}
         onOpenColorModal={onOpenColorModal}
-        onOpenReceiverModal={onOpenReceiverModal}
         onOpenStorageModal={onOpenStorageModal}
         onAddVehicle={onAddVehicle}
         onCancelEditVehicle={onCancelEditVehicle}
