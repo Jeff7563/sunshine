@@ -39,10 +39,7 @@ const stockMenuItems: NavMenuItem[] = [
     id: 'cost',
     label: 'บันทึกต้นทุนสินค้ารับ',
     icon: TbCurrencyBaht,
-    children: [
-      { path: '/stock/cost', label: 'บันทึกต้นทุนสินค้ารับ' },
-      { path: '/stock/cost/summary', label: 'รายงานภาษีซื้อ' },
-    ],
+    path: '/stock/cost',
   },
   {
     id: 'repair',

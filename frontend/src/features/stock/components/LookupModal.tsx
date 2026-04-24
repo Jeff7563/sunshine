@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 
 export interface LookupColumn {
@@ -61,6 +62,7 @@ const LookupModal = ({
   const filtered = useMemo(() => {
     // In lazy mode, don't show data until user has searched
     if (lazy && !hasSearched) return [];
+    if (!data) return [];
     if (!searchText) return data;
     return data.filter((row) => {
       const val = String(row[searchColumn] ?? '').toLowerCase();
@@ -69,7 +71,7 @@ const LookupModal = ({
   }, [data, searchColumn, searchText, lazy, hasSearched]);
 
   // Pagination
-  const totalItems = filtered.length;
+  const totalItems = (filtered || []).length;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
   const paginatedData = useMemo(() => {
@@ -120,13 +122,13 @@ const LookupModal = ({
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[999] flex items-center justify-center p-2 sm:p-4">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
-      <div className="relative flex max-h-[90vh] w-full max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl animate-in fade-in zoom-in sm:max-w-4xl lg:max-w-6xl">
+      <div className="relative flex max-h-[90vh] w-full max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl animate-in fade-in zoom-in duration-200 sm:max-w-4xl lg:max-w-6xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-accent-50 to-white px-4 py-4 sm:px-6">
           <h3 className="pr-4 text-base font-bold text-gray-800 sm:text-lg">{title}</h3>
@@ -272,7 +274,8 @@ const LookupModal = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
