@@ -152,7 +152,7 @@ func (h *Handler) fetchUserMenus(accUser string) ([]authdto.MenuResponse, error)
 			OrderNum:      userMenu.Menu.OrderNum,
 			ParentID:      userMenu.Menu.ParentID,
 			MenuLevel:     userMenu.Menu.MenuLevel,
-			ShowInSidebar: userMenu.Menu.ShowInSidebar,
+			ShowInNavbar: userMenu.Menu.ShowInNavbar,
 			IsActive:      userMenu.Menu.IsActive,
 			Description:   userMenu.Menu.Description,
 			Permissions: map[string]bool{

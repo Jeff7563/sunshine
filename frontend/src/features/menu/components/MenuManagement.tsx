@@ -21,7 +21,7 @@ const MenuManagement = () => {
     parent_id: null,
     order_num: 1,
     menu_level: 1,
-    show_in_sidebar: true,
+    show_in_navbar: true,
     description: '',
   });
 
@@ -36,7 +36,7 @@ const MenuManagement = () => {
         name: m.name,
         code: m.code,
         menu_level: m.menu_level,
-        show_in_sidebar: m.show_in_sidebar,
+        show_in_navbar: m.show_in_navbar,
         is_active: m.is_active,
         parent_id: m.parent_id,
       })));
@@ -71,7 +71,7 @@ const MenuManagement = () => {
       parent_id: null,
       order_num: menus.length + 1,
       menu_level: 1,
-      show_in_sidebar: true,
+      show_in_navbar: true,
       description: '',
     });
     setShowModal(true);
@@ -88,7 +88,7 @@ const MenuManagement = () => {
       parent_id: menu.parent_id,
       order_num: menu.order_num,
       menu_level: menu.menu_level,
-      show_in_sidebar: menu.show_in_sidebar,
+      show_in_navbar: menu.show_in_navbar,
       description: menu.description || '',
     });
     setShowModal(true);
@@ -168,7 +168,7 @@ const MenuManagement = () => {
       parent_id: parentMenu.id,
       order_num: menus.length + 1,
       menu_level: 2,
-      show_in_sidebar: true,
+      show_in_navbar: true,
       description: '',
     });
     setShowModal(true);
@@ -248,7 +248,7 @@ const MenuManagement = () => {
                         <span className="inline-flex px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700">
                           หลัก
                         </span>
-                        {parentMenu.show_in_sidebar && (
+                        {parentMenu.show_in_navbar && (
                           <span className="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
                             Sidebar
                           </span>
@@ -321,7 +321,7 @@ const MenuManagement = () => {
                               <span className="inline-flex px-2 py-1 text-xs font-medium bg-purple-100 text-purple-700">
                                 ย่อย
                               </span>
-                              {subMenu.show_in_sidebar && (
+                              {subMenu.show_in_navbar && (
                                 <span className="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
                                   Sidebar
                                 </span>
@@ -510,19 +510,19 @@ const MenuManagement = () => {
                     />
                   </div>
 
-                  {/* Show in Sidebar */}
+                  {/* Show in Navbar */}
                   <div className="flex items-center gap-2 pt-7">
                     <input
                       type="checkbox"
-                      id="show_in_sidebar"
-                      checked={formData.show_in_sidebar || false}
+                      id="show_in_navbar"
+                      checked={formData.show_in_navbar || false}
                       onChange={(e) =>
-                        setFormData({ ...formData, show_in_sidebar: e.target.checked })
+                        setFormData({ ...formData, show_in_navbar: e.target.checked })
                       }
                       className="w-4 h-4 text-orange-500 border-gray-300 focus:ring-orange-500"
                     />
-                    <label htmlFor="show_in_sidebar" className="text-sm font-medium text-gray-700">
-                      แสดงใน Sidebar
+                    <label htmlFor="show_in_navbar" className="text-sm font-medium text-gray-700">
+                      แสดงใน Navbar
                     </label>
                   </div>
                 </div>

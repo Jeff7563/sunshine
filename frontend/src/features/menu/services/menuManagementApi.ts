@@ -59,7 +59,7 @@ export const menuManagementApi = {
       parent_id: m.parentId !== undefined ? m.parentId : m.parent_id,
       order_num: m.orderNum !== undefined ? m.orderNum : m.order_num,
       menu_level: m.menuLevel !== undefined ? m.menuLevel : m.menu_level,
-      show_in_sidebar: m.showInSidebar !== undefined ? m.showInSidebar : m.show_in_sidebar,
+      show_in_navbar: m.showInNavbar !== undefined ? m.showInNavbar : m.show_in_navbar,
       is_active: m.isActive !== undefined ? m.isActive : m.is_active,
     }));
   },
@@ -73,7 +73,7 @@ export const menuManagementApi = {
       parentId: data.parent_id,
       orderNum: data.order_num,
       menuLevel: data.menu_level,
-      showInSidebar: data.show_in_sidebar,
+      showInNavbar: data.show_in_navbar,
       isActive: data.is_active,
     };
     return apiRequest<Menu>('/permissions/menus', {
@@ -91,7 +91,7 @@ export const menuManagementApi = {
       parentId: data.parent_id,
       orderNum: data.order_num,
       menuLevel: data.menu_level,
-      showInSidebar: data.show_in_sidebar,
+      showInNavbar: data.show_in_navbar,
       isActive: data.is_active,
     };
     return apiRequest<Menu>(`/permissions/menus/${id}`, {

@@ -55,7 +55,7 @@ type MenuResponse struct {
 	OrderNum      int             `json:"order_num"`
 	ParentID      *uint           `json:"parent_id"`
 	MenuLevel     int             `json:"menu_level"`
-	ShowInSidebar bool            `json:"show_in_sidebar"`
+	ShowInNavbar  bool            `json:"show_in_navbar"`
 	IsActive      bool            `json:"is_active"`
 	Description   string          `json:"description"`
 	Permissions   map[string]bool `json:"permissions,omitempty"`

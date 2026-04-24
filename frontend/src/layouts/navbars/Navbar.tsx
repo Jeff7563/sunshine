@@ -17,8 +17,8 @@ const Navbar = () => {
   const { menus, loading: menusLoading } = useMenu();
   const location = useLocation();
   const navigate = useNavigate();
-  const [collapsed, setCollapsed] = useLocalStorage('sidebar-collapsed', false);
-  const [mobileOpen, setMobileOpen] = useLocalStorage('sidebar-mobile-open', false);
+  const [collapsed, setCollapsed] = useLocalStorage('navbar-collapsed', false);
+  const [mobileOpen, setMobileOpen] = useLocalStorage('navbar-mobile-open', false);
   const [expandedMenus, setExpandedMenus] = useState<Record<number, boolean>>({});
 
   const toggleSubMenu = (menuId: number) => {
@@ -114,10 +114,10 @@ const Navbar = () => {
                           <div className="space-y-1">
                             <button
                               onClick={() => toggleSubMenu(menu.id)}
-                              className={`w-full flex items-center rounded-2xl px-4 py-3 transition-all duration-300 group
+                              className={`w-full flex items-center px-4 py-3 transition-all duration-300 group relative
                                 ${isActive 
-                                  ? 'bg-primary-50/50 text-slate-900' 
-                                  : 'hover:bg-slate-50 text-slate-600 hover:text-primary-500'
+                                  ? 'text-slate-900' 
+                                  : 'text-slate-600 hover:text-primary-500'
                                 }`}
                             >
                               <span className={`flex-shrink-0 transition-transform duration-300 group-hover:scale-110 ${isActive ? 'text-primary-500' : 'text-slate-400 group-hover:text-primary-500'}`}>
@@ -132,6 +132,8 @@ const Navbar = () => {
                                   className={`ml-auto transition-transform duration-300 opacity-40 ${isExpanded ? 'rotate-180 opacity-100 text-primary-500' : ''}`}
                                 />
                               )}
+                              {/* Underline Indicator */}
+                              <div className={`absolute bottom-1 left-12 right-4 h-0.5 bg-primary-500 transition-all duration-300 origin-left ${isActive || collapsed ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
                             </button>
                             
                             {/* Submenu */}
@@ -144,14 +146,16 @@ const Navbar = () => {
                                       <Link
                                         to={child.path}
                                         onClick={handleMenuClick}
-                                        className={`flex items-center rounded-xl px-4 py-2.5 transition-all duration-300 text-sm relative group
+                                        className={`flex items-center px-4 py-2.5 transition-all duration-300 text-sm relative group
                                           ${isChildActive
-                                            ? 'text-primary-600 font-bold bg-primary-50/50'
-                                            : 'text-slate-500 hover:text-primary-500 hover:bg-slate-50/50'
+                                            ? 'text-primary-600 font-bold'
+                                            : 'text-slate-500 hover:text-primary-500'
                                           }`}
                                       >
                                         <span className={`w-1.5 h-1.5 rounded-full mr-3 transition-all duration-300 ${isChildActive ? 'bg-primary-500 scale-125' : 'bg-slate-300 group-hover:bg-primary-300'}`} />
                                         {child.name}
+                                        {/* Underline for Submenu */}
+                                        <div className={`absolute bottom-1 left-8 right-4 h-0.5 bg-primary-400 transition-all duration-300 origin-left ${isChildActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
                                       </Link>
                                     </li>
                                   );
@@ -163,18 +167,20 @@ const Navbar = () => {
                           <Link
                             to={menu.path}
                             onClick={handleMenuClick}
-                            className={`flex items-center rounded-2xl px-4 py-3 transition-all duration-300 group relative
+                            className={`flex items-center px-4 py-3 transition-all duration-300 group relative
                               ${isActive
-                                ? 'bg-primary-500 text-white shadow-lg shadow-primary-500/20'
-                                : 'hover:bg-slate-50 text-slate-600 hover:text-primary-500'
+                                ? 'text-primary-600'
+                                : 'text-slate-600 hover:text-primary-500'
                               }`}
                           >
-                            <span className={`flex-shrink-0 transition-transform duration-300 group-hover:rotate-6 ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-primary-500'}`}>
+                            <span className={`flex-shrink-0 transition-transform duration-300 group-hover:rotate-6 ${isActive ? 'text-primary-500' : 'text-slate-400 group-hover:text-primary-500'}`}>
                               <Icon size={22} />
                             </span>
                             <span className={`text-sm font-bold whitespace-nowrap overflow-hidden transition-all duration-500 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-4 opacity-100'}`}>
                               {menu.name}
                             </span>
+                            {/* Underline Indicator */}
+                            <div className={`absolute bottom-1 left-12 right-4 h-0.5 bg-primary-500 transition-all duration-300 origin-left ${isActive || collapsed ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
                           </Link>
                         )}
                         {/* Tooltip for collapsed mode */}

@@ -20,7 +20,7 @@ export const useMenu = () => {
         
         // กรองเมนูที่มีสิทธิ์ view
         const accessibleMenus = userMenus.filter(
-          (menu) => menu.permissions?.view === true && menu.is_active === true && menu.show_in_sidebar === true
+          (menu) => menu.permissions?.view === true && menu.is_active === true && menu.show_in_navbar === true
         );
         
         // แยก Parent และ Child

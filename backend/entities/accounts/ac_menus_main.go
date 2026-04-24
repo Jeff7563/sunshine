@@ -11,7 +11,7 @@ type Menu struct {
 	ParentID      *uint  `gorm:"index" json:"parentId"`
 	MenuLevel     int    `gorm:"default:1;not null" json:"menuLevel"`
 	OrderNum      int    `gorm:"default:0" json:"orderNum"`
-	ShowInSidebar bool   `gorm:"default:true" json:"showInSidebar"`
+	ShowInNavbar  bool   `gorm:"default:true" json:"showInNavbar"`
 	IsActive      bool   `gorm:"default:true" json:"isActive"`
 	Description   string `gorm:"size:500" json:"description"`
 	base.AuditModel

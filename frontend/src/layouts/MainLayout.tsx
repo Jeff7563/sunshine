@@ -7,7 +7,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 const MainLayout = () => {
   const { account, logout } = useAuth();
   const location = useLocation();
-  const [, setMobileOpen] = useLocalStorage('sidebar-mobile-open', false);
+  const [, setMobileOpen] = useLocalStorage('navbar-mobile-open', false);
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
