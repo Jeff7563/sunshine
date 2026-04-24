@@ -11,7 +11,7 @@ type CustomerReturnSP struct {
 	ReturnID          int                        `gorm:"column:return_id;primaryKey;autoIncrement" json:"return_id"` // PK -> sp_customer_return.return_id
 	ReceiveReturnNo   string                     `gorm:"column:receive_return_no;size:50;uniqueIndex" json:"receive_return_no"`
 	BranchID          uint                       `gorm:"column:branch_id;not null" json:"branch_id"` // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
-	Branch            *branchesentities.Branches `gorm:"foreignKey:BranchID;references:BranchID" json:"branch,omitempty"`
+	Branch            *branchesentities.Branches `gorm:"foreignKey:BranchID" json:"branch,omitempty"`
 	ReceiveReturnDate time.Time                  `gorm:"column:receive_return_date" json:"receive_return_date"`
 	ReturnEmpID       int                        `gorm:"column:return_emp_id" json:"return_emp_id"` // FK -> ac_accounts.AccID
 	RefRequisitionNo  string                     `gorm:"column:ref_requisition_no;size:50" json:"ref_requisition_no"`

@@ -12,9 +12,9 @@ type TransferBranch struct {
 	TransferNo      string                     `gorm:"column:transfer_no;size:100;uniqueIndex" json:"transfer_no"`
 	TransferDate    time.Time                  `gorm:"column:transfer_date" json:"transfer_date"`
 	FromBranchID    uint                       `gorm:"column:from_branch_id;not null" json:"from_branch_id"` // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
-	FromBranch      *branchesentities.Branches `gorm:"foreignKey:FromBranchID;references:BranchID" json:"from_branch,omitempty"`
+	FromBranch      *branchesentities.Branches `gorm:"foreignKey:FromBranchID" json:"from_branch,omitempty"`
 	ToBranchID      uint                       `gorm:"column:to_branch_id;not null" json:"to_branch_id"` // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
-	ToBranch        *branchesentities.Branches `gorm:"foreignKey:ToBranchID;references:BranchID" json:"to_branch,omitempty"`
+	ToBranch        *branchesentities.Branches `gorm:"foreignKey:ToBranchID" json:"to_branch,omitempty"`
 	FromWarehouseID int                        `gorm:"column:from_warehouse_id" json:"from_warehouse_id"` // FK -> st_warehouse.warehousepart_id
 	ToWarehouseID   int                        `gorm:"column:to_warehouse_id" json:"to_warehouse_id"`     // FK -> st_warehouse.warehousepart_id
 	TransferStaffID int                        `gorm:"column:transfer_staff_id" json:"transfer_staff_id"` // FK -> ac_accounts.AccID

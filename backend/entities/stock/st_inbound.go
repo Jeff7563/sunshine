@@ -12,7 +12,7 @@ type StockInbound struct {
 	ReceiveNo         string                     `gorm:"column:receive_no;size:100;uniqueIndex" json:"receive_no"`
 	ReceiveDate       time.Time                  `gorm:"column:receive_date" json:"receive_date"`
 	BranchID          uint                       `gorm:"column:branch_id;not null" json:"branch_id"` // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
-	Branch            *branchesentities.Branches `gorm:"foreignKey:BranchID;references:BranchID" json:"branch,omitempty"`
+	Branch            *branchesentities.Branches `gorm:"foreignKey:BranchID" json:"branch,omitempty"`
 	SupplierID        int                        `gorm:"column:supplier_id" json:"supplier_id"` // FK -> supplier/vendor master (external table)
 	DeliveryNo        string                     `gorm:"column:delivery_no;size:100" json:"delivery_no"`
 	DeliveryDate      *time.Time                 `gorm:"column:delivery_date" json:"delivery_date"`
