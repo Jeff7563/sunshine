@@ -1,14 +1,19 @@
 import { useState, useEffect } from 'react';
-import { FaMagnifyingGlass, FaRotateLeft } from 'react-icons/fa6';
-import { useInquiryInTransit } from '../hooks/useInquiryInTransit';
+import { FaMagnifyingGlass, FaRotateLeft, FaEye } from 'react-icons/fa6';
+import { useInquiryInTransit, type InquiryInTransitResult } from '../hooks/useInquiryInTransit';
 import { inquiryInTransitApi } from '../services/inquiryInTransitApi';
-import type { LookupColumn } from '../../../stock/components/LookupModal';
+import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
+import Pagination from '../../components/Pagination';
+import { ModalFrame } from '../../../../components/ui/Modal';
 
 const InquiryInTransitPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiryInTransit();
 
   const [branches, setBranches] = useState<Record<string, unknown>[]>([]);
+  const [selectedItem, setSelectedItem] = useState<InquiryInTransitResult | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const [fromBranchCode, setFromBranchCode] = useState('');
   const [fromBranchId, setFromBranchId] = useState<number | undefined>();
@@ -52,8 +57,11 @@ const InquiryInTransitPage = () => {
     setToBranchId(undefined);
     setStartDate('');
     setEndDate('');
+    setCurrentPage(1);
     resetForm();
   };
+
+  const paginatedResults = results.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <div className="space-y-6">
@@ -155,45 +163,116 @@ const InquiryInTransitPage = () => {
             <h3 className="font-bold text-gray-700 text-lg">ผลการค้นหา ({results.length} รายการ)</h3>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
-                <tr>
-                  <th className="px-4 py-3 font-bold">สาขาที่โอน</th>
-                  <th className="px-4 py-3 font-bold">รหัสสาขาที่รอรับ</th>
-                  <th className="px-4 py-3 font-bold">เลขที่เอกสาร</th>
-                  <th className="px-4 py-3 font-bold">วันที่โอน</th>
-                  <th className="px-4 py-3 font-bold">ยี่ห้อ</th>
-                  <th className="px-4 py-3 font-bold">รุ่น</th>
-                  <th className="px-4 py-3 font-bold">แบบ</th>
-                  <th className="px-4 py-3 font-bold">สี</th>
-                  <th className="px-4 py-3 font-bold">ขนาด</th>
-                  <th className="px-4 py-3 font-bold">เลขตัวถัง</th>
-                  <th className="px-4 py-3 font-bold">เลขเครื่อง</th>
-                  <th className="px-4 py-3 font-bold">หมายเหตุ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {results.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-primary-50/30 transition-all">
-                    <td className="px-4 py-2.5 text-gray-600">{item.fromBranchName}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.toBranchCode}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.documentNo}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.transferDate}</td>
-                    <td className="px-4 py-2.5 font-medium text-gray-900">{item.brand}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.model}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.style}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.color}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.size}</td>
-                    <td className="px-4 py-2.5 text-gray-500 font-mono text-xs">{item.chassisNo}</td>
-                    <td className="px-4 py-2.5 text-gray-500 font-mono text-xs">{item.engineNo}</td>
-                    <td className="px-4 py-2.5 text-gray-600 max-w-xs truncate">{item.note || '-'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="divide-y divide-gray-100">
+            {paginatedResults.map((item, idx) => (
+              <div key={idx} className="p-4 hover:bg-gray-50/50 transition-all">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4 min-w-0">
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold mb-1">เลขที่เอกสาร</p>
+                      <p className="text-sm font-bold text-gray-900 truncate">{item.documentNo}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold mb-1">ยี่ห้อ/รุ่น</p>
+                      <p className="text-sm font-medium text-gray-700 truncate">
+                        {item.brand} {item.model}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold mb-1">วันที่โอน</p>
+                      <p className="text-sm text-gray-600">{item.transferDate}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold mb-1">สาขาต้นทาง → ปลายทาง</p>
+                      <p className="text-sm text-gray-600">
+                        {item.fromBranchName} → {item.toBranchCode}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setSelectedItem(item)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-orangeUKH hover:bg-orangeUKH/10 transition-all"
+                  >
+                    <FaEye className="w-4 h-4" />
+                    ดูรายละเอียด
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalItems={results.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }}
+          />
         </div>
+      )}
+
+      {selectedItem && (
+        <ModalFrame
+          title="รายละเอียดสินค้าระหว่างทาง"
+          onClose={() => setSelectedItem(null)}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่เอกสาร</p>
+              <p className="text-sm font-bold text-gray-900">{selectedItem.documentNo}</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่โอน</p>
+              <p className="text-sm text-gray-700">{selectedItem.transferDate}</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สาขาที่โอน</p>
+              <p className="text-sm text-gray-700">{selectedItem.fromBranchName}</p>
+            </div>
+
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">รหัสสาขาที่รอรับ</p>
+              <p className="text-sm text-gray-700">{selectedItem.toBranchCode}</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ยี่ห้อ</p>
+              <p className="text-sm font-medium text-gray-900">{selectedItem.brand}</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">รุ่น</p>
+              <p className="text-sm text-gray-700">{selectedItem.model}</p>
+            </div>
+
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">แบบ</p>
+              <p className="text-sm text-gray-700">{selectedItem.style}</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สี</p>
+              <p className="text-sm text-gray-700">{selectedItem.color}</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ขนาด</p>
+              <p className="text-sm text-gray-700">{selectedItem.size}</p>
+            </div>
+
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขตัวถัง</p>
+              <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
+                {selectedItem.chassisNo}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขเครื่อง</p>
+              <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
+                {selectedItem.engineNo}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเหตุ</p>
+              <p className="text-sm text-gray-700">{selectedItem.note || '-'}</p>
+            </div>
+          </div>
+        </ModalFrame>
       )}
     </div>
   );

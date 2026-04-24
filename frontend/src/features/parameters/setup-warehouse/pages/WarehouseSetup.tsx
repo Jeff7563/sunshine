@@ -9,6 +9,7 @@ import { filterItems } from '../../shared/utils/filterUtils';
 import { useSetupWarehouse } from '../hooks/useSetupWarehouse';
 import { useSetupBranch } from '../../setup-branch/hooks/useSetupBranch';
 import type { WarehouseFormData } from '../types';
+import IsActive from '../../setup-product/shared/components/isActive';
 
 const emptyForm: WarehouseFormData = {
   warehouse_code: '', warehouse_name: '', branch_id: 0, location: '', is_active: true,
@@ -168,18 +169,13 @@ const WarehouseSetup = () => {
             value={formData.location}
             onChange={(value) => setFormData({ ...formData, location: String(value) })}
           />
-          <div className="space-y-1.5 flex items-end pb-1">
-            <label className="flex items-center space-x-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={formData.is_active}
-                onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                className="w-4 h-4 rounded border-gray-300 text-orangeUKH focus:ring-orangeUKH cursor-pointer"
-              />
-              <span className="text-sm text-gray-700">เปิดใช้งาน</span>
-            </label>
+          
+          <div className='mt-4'>
+            <IsActive />
           </div>
         </div>
+
+       
 
         <div className="flex items-center gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
@@ -271,15 +267,7 @@ const WarehouseSetup = () => {
                   <td className="px-4 py-4 text-sm text-gray-600">{item.branch_name || '-'}</td>
                   <td className="px-4 py-4 text-sm text-gray-600">{item.location || '-'}</td>
                   <td className="px-4 py-4 text-sm">
-                    {item.is_active ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        เปิดใช้งาน
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                        ปิดใช้งาน
-                      </span>
-                    )}
+                    
                   </td>
                   <td className="px-4 py-4 text-center">
                     <div className="flex items-center justify-center gap-2">

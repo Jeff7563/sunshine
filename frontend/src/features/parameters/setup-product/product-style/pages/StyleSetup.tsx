@@ -1,16 +1,14 @@
 import { useState, useMemo } from 'react';
-import {  FaPencil, FaListUl, FaPlus } from 'react-icons/fa6';
+import { FaPencil, FaListUl, FaPlus } from 'react-icons/fa6';
 import { TbEdit, TbTrash } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import SearchableDropdown from '../../shared/components/SearchableDropdown';
-import ImageUpload from '../../shared/components/ImageUpload';
-import { MOCK_BRANDS, MOCK_MODELS } from '../../shared/mockData';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import type { StyleItem, StyleFormData } from '../type';
+import IsActive from '../../shared/components/isActive';
 
 // Mock data - 5 style items
 const initialData: StyleItem[] = [
@@ -21,6 +19,7 @@ const initialData: StyleItem[] = [
     styleName: 'Sport Black',
     details: 'แบบสปอร์ตสีดำ เน้นความแข็งแรง',
     note: 'ยอดนิยม',
+    isActive: true,
   },
   {
     id: 2,
@@ -29,6 +28,7 @@ const initialData: StyleItem[] = [
     styleName: 'Premium',
     details: 'แบบพรีเมียมหรูหรา',
     note: '',
+    isActive: true,
   },
   {
     id: 3,
@@ -37,6 +37,7 @@ const initialData: StyleItem[] = [
     styleName: 'Racing Green',
     details: 'แบบสปอร์ตสีเขียวแข่ง',
     note: 'สินค้าใหม่',
+    isActive: true,
   },
   {
     id: 4,
@@ -45,6 +46,7 @@ const initialData: StyleItem[] = [
     styleName: 'Blue Edition',
     details: 'แบบสปอร์ตสีฟ้า',
     note: '',
+    isActive: false,
   },
   {
     id: 5,
@@ -53,6 +55,7 @@ const initialData: StyleItem[] = [
     styleName: 'Classic Red',
     details: 'แบบเน็กเก็ดสีแดงคลาสสิก',
     note: '',
+    isActive: true,
   },
 ];
 
@@ -85,6 +88,7 @@ const StyleSetup = () => {
     styleName: '',
     details: '',
     note: '',
+    isActive: true,
   });
 
   const handleSubmit = () => {
@@ -101,10 +105,7 @@ const StyleSetup = () => {
               styleName: formData.styleName,
               details: formData.details,
               note: formData.note,
-              styleImage: formData.styleImage,
-              stylePreviewUrl: formData.stylePreviewUrl,
-              backgroundImage: formData.backgroundImage,
-              backgroundPreviewUrl: formData.backgroundPreviewUrl,
+              isActive: formData.isActive,
             }
             : item
         )
@@ -118,10 +119,7 @@ const StyleSetup = () => {
         styleName: formData.styleName,
         details: formData.details,
         note: formData.note,
-        styleImage: formData.styleImage,
-        stylePreviewUrl: formData.stylePreviewUrl,
-        backgroundImage: formData.backgroundImage,
-        backgroundPreviewUrl: formData.backgroundPreviewUrl,
+        isActive: formData.isActive,
       };
       setItems((prev) => [...prev, newItem]);
     }
@@ -144,10 +142,7 @@ const StyleSetup = () => {
       styleName: item.styleName,
       details: item.details || '',
       note: item.note || '',
-      styleImage: item.styleImage,
-      stylePreviewUrl: item.stylePreviewUrl,
-      backgroundImage: item.backgroundImage,
-      backgroundPreviewUrl: item.backgroundPreviewUrl,
+      isActive: item.isActive !== false,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -177,13 +172,21 @@ const StyleSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData({ brand: '', model: '', styleName: '', details: '', note: '' });
+    setFormData({ brand: '', model: '', styleName: '', details: '', note: '', isActive: true });
     setEditingId(null);
     setShowForm(false);
   };
 
   return (
     <div className="space-y-6">
+
+      <div>
+        <h2 className="text-2xl font-bold text-gray-700 flex items-center gap-2">
+          <FaPencil className="text-orangeUKH w-5 h-5" />
+          แบบสินค้า
+        </h2>
+        <p className="text-gray-500 mt-1">จัดการข้อมูลแบบสินค้าที่ใช้ในระบบ</p>
+      </div>
 
 
       {!showForm && !editingId && (
@@ -200,113 +203,83 @@ const StyleSetup = () => {
 
       {/* Form Section */}
       {(showForm || editingId !== null) && (
-      <FormSection
-        id="form-section"
-        title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
-        icon={FaPencil}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Brand Dropdown */}
-          <SearchableDropdown
-            label="ชื่อยี่ห้อสินค้า"
-            placeholder="เลือกยี่ห้อ..."
-            options={MOCK_BRANDS}
-            value={formData.brand}
-            onChange={(value) => setFormData((prev) => ({ ...prev, brand: value }))}
-            required
-          />
+        <FormSection
+          id="form-section"
+          title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
+          icon={FaPencil}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-          {/* Model Dropdown */}
-          <SearchableDropdown
-            label="ชื่อรุ่นสินค้า"
-            placeholder="เลือกรุ่น..."
-            options={MOCK_MODELS}
-            value={formData.model}
-            onChange={(value) => setFormData((prev) => ({ ...prev, model: value }))}
-            required
-          />
-
-          {/* Style Name */}
-          <FormInput
-            label="ชื่อแบบสินค้า"
-            placeholder="เช่น Sport Black"
-            value={formData.styleName}
-            onChange={(value) => setFormData((prev) => ({ ...prev, styleName: value as string }))}
-            required
-          />
-
-          {/* Details */}
-          <div className="lg:col-span-3">
             <FormInput
-              label="รายละเอียด"
-              placeholder="ระบุรายละเอียดของแบบสินค้า..."
-              value={formData.details}
-              onChange={(value) => setFormData((prev) => ({ ...prev, details: value as string }))}
-              type="textarea"
-              rows={2}
+              label="ชื่อยี่ห้อสินค้า"
+              placeholder="เช่น Honda"
+              value={formData.brand}
+              onChange={(value) => setFormData((prev) => ({ ...prev, brand: value as string }))}
+              required
             />
-          </div>
-
-          {/* Style Image */}
-          <div>
-            <ImageUpload
-              label="รูปแบบสินค้า"
-              value={formData.styleImage}
-              previewUrl={formData.stylePreviewUrl}
-              onChange={(file, previewUrl) =>
-                setFormData((prev) => ({ ...prev, styleImage: file, stylePreviewUrl: previewUrl }))
-              }
-              accept="image/*"
-              maxSizeMB={5}
-            />
-          </div>
-
-          {/* Background Image */}
-          <div className="md:col-span-2">
-            <ImageUpload
-              label="รูปพื้นหลังแบบ"
-              value={formData.backgroundImage}
-              previewUrl={formData.backgroundPreviewUrl}
-              onChange={(file, previewUrl) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  backgroundImage: file,
-                  backgroundPreviewUrl: previewUrl,
-                }))
-              }
-              accept="image/*"
-              maxSizeMB={5}
-            />
-          </div>
-
-          {/* Note */}
-          <div className="lg:col-span-3">
             <FormInput
-              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-              placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับแบบสินค้านี้..."
-              value={formData.note}
-              onChange={(value) => setFormData((prev) => ({ ...prev, note: value as string }))}
-              type="textarea"
-              rows={2}
+              label="ชื่อรุ่นสินค้า"
+              placeholder="เช่น CB150R"
+              value={formData.model}
+              onChange={(value) => setFormData((prev) => ({ ...prev, model: value as string }))}
+              required
             />
-          </div>
-        </div>
 
-        <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
-          <button
-            onClick={resetForm}
-            className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all"
-          >
-            ยกเลิก
-          </button>
-          <button
-            onClick={handleSubmit}
-            className="bg-orangeUKH text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
-          >
-            {editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
-          </button>
-        </div>
-      </FormSection>
+            {/* Style Name */}
+            <FormInput
+              label="ชื่อแบบสินค้า"
+              placeholder="เช่น Sport Black"
+              value={formData.styleName}
+              onChange={(value) => setFormData((prev) => ({ ...prev, styleName: value as string }))}
+              required
+            />
+
+            {/* Details */}
+            <div className="lg:col-span-3">
+              <FormInput
+                label="รายละเอียด"
+                placeholder="ระบุรายละเอียดของแบบสินค้า..."
+                value={formData.details}
+                onChange={(value) => setFormData((prev) => ({ ...prev, details: value as string }))}
+                type="textarea"
+                rows={2}
+              />
+            </div>
+
+            {/* Note */}
+            <div className="lg:col-span-3">
+              <FormInput
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับแบบสินค้านี้..."
+                value={formData.note}
+                onChange={(value) => setFormData((prev) => ({ ...prev, note: value as string }))}
+                type="textarea"
+                rows={2}
+              />
+            </div>
+          </div>
+
+          {/* Status Toggle */}
+
+          <div className='mt-4'>
+            <IsActive />
+          </div>
+
+          <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
+            <button
+              onClick={resetForm}
+              className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all"
+            >
+              ยกเลิก
+            </button>
+            <button
+              onClick={handleSubmit}
+              className="bg-orangeUKH text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all"
+            >
+              {editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
+            </button>
+          </div>
+        </FormSection>
       )}
 
       {/* Data Table Section */}
@@ -335,13 +308,14 @@ const StyleSetup = () => {
                 <th className="px-6 py-4 font-bold">รายละเอียด</th>
                 <th className="px-6 py-4 font-bold">รูปแบบ</th>
                 <th className="px-6 py-4 font-bold">พื้นหลัง</th>
+                <th className="px-6 py-4 font-bold text-center">สถานะ</th>
                 <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">จัดการ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={8} className="px-6 py-8 text-center text-gray-400">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
@@ -375,6 +349,12 @@ const StyleSetup = () => {
                       ) : (
                         <span className="text-gray-400 text-xs">ไม่มีรูป</span>
                       )}
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                        }`}>
+                        {item.isActive !== false ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                      </span>
                     </td>
                     <td className="px-4 py-4 text-center">
                       <div className="flex items-center justify-center gap-2">

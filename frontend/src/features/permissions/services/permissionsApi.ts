@@ -50,8 +50,19 @@ export const permissionsApi = {
    * @param accUser - Username ของผู้ใช้
    */
   getAccountPermissions: async (accUser: string): Promise<AccountPermission[]> => {
-    const response = await api.get<AccountPermission[] | null>(`/permissions/accounts/${accUser}`);
-    return ensureArray(response.data);
+    const response = await api.get<any[] | null>(`/permissions/accounts/${accUser}`);
+    const data = ensureArray(response.data);
+    
+    // Map backend names (view, create...) to frontend names (can_view, can_create...)
+    return data.map(item => ({
+      ...item,
+      can_view: item.view || item.can_view,
+      can_create: item.create || item.can_create,
+      can_update: item.update || item.can_update,
+      can_cancel: item.cancel || item.can_cancel,
+      can_export: item.export || item.can_export,
+      can_print: item.print || item.can_print,
+    }));
   },
 
   /**
@@ -59,7 +70,20 @@ export const permissionsApi = {
    * @param payload - ข้อมูลสิทธิ์ที่จะบันทึก (username + permissions)
    */
   saveAccountPermissions: async (payload: AccountPermissionPayload): Promise<void> => {
-    await api.post('/permissions/accounts/permissions', payload);
+    // Map frontend names back to backend names
+    const mappedPayload = {
+      ...payload,
+      permissions: payload.permissions.map(p => ({
+        menu_id: p.menu_id,
+        view: p.can_view,
+        create: p.can_create,
+        update: p.can_update,
+        cancel: p.can_cancel,
+        export: p.can_export,
+        print: p.can_print,
+      }))
+    };
+    await api.post('/permissions/accounts/permissions', mappedPayload);
   },
 };
 

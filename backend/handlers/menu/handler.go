@@ -60,7 +60,7 @@ func (h *Handler) GetAllMenus(c *gin.Context) {
 			OrderNum:      item.OrderNum,
 			ParentID:      item.ParentID,
 			MenuLevel:     item.MenuLevel,
-			ShowInSidebar: item.ShowInSidebar,
+			ShowInNavbar: item.ShowInNavbar,
 			IsActive:      item.IsActive,
 			Description:   item.Description,
 		})
@@ -146,7 +146,7 @@ func (h *Handler) GetMyMenus(c *gin.Context) {
 			OrderNum:      userMenu.Menu.OrderNum,
 			ParentID:      userMenu.Menu.ParentID,
 			MenuLevel:     userMenu.Menu.MenuLevel,
-			ShowInSidebar: userMenu.Menu.ShowInSidebar,
+			ShowInNavbar: userMenu.Menu.ShowInNavbar,
 			IsActive:      userMenu.Menu.IsActive,
 			Description:   userMenu.Menu.Description,
 			Permissions: map[string]bool{

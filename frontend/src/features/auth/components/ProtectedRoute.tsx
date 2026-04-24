@@ -1,47 +1,31 @@
-// Protected Route Component
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../auth/hooks/useAuth';
-
+import { useAuth } from '../hooks/useAuth';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  requiredPermission?: string;
 }
 
-const ProtectedRoute = ({ children, requiredPermission: _requiredPermission }: ProtectedRouteProps) => {
-  // TODO: เปิด authen กลับมาเมื่อ backend พร้อม
-  // const { isAuthenticated, hasPermission, loading } = useAuth();
-  // const location = useLocation();
+const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
+  const { account, loading } = useAuth();
+  const location = useLocation();
 
-  // TODO: ข้ามล็อกอินชั่วคราว (ลบบล็อกนี้เมื่อเสร็จ dev)
-  return <>{children}</>;
-
-  /* eslint-disable no-unreachable */
+  // ระหว่างที่กำลังโหลดข้อมูล User ให้แสดง Loading ก่อน (เพื่อไม่ให้เด้งไปหน้า Login ทั้งที่ Token ยังเช็คไม่เสร็จ)
   if (loading) {
-    return null;
-  }
-
-  // if (!isAuthenticated) {
-  //   return (
-  //     <Navigate
-  //       to="/login"
-  //       state={{ from: location.pathname }}
-  //       replace
-  //     />
-  //   );
-  // }
-
-  // Check permission if required
-  if (requiredPermission && !hasPermission(requiredPermission!)) {
     return (
-      <Navigate
-        to="/dashboard"
-        state={{ from: location.pathname }}
-        replace
-      />
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-slate-500 font-bold animate-pulse">กำลังตรวจสอบสิทธิ์...</p>
+        </div>
+      </div>
     );
   }
-  /* eslint-enable no-unreachable */
+
+  // ถ้าไม่มีข้อมูล User (ไม่ได้ Login หรือ Token หมดอายุ) ให้เด้งไปหน้า Login
+  if (!account) {
+    // บันทึก URL ที่ผู้ใช้พยายามจะเข้าไว้ เพื่อที่พอ Login เสร็จจะได้เด้งกลับมาหน้านี้ถูก
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
 
   return <>{children}</>;
 };

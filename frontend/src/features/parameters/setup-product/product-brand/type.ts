@@ -3,14 +3,12 @@ export interface BrandItem {
   brandCode: string;
   brandName: string;
   note?: string;
-  logoImage?: File;
-  logoPreviewUrl?: string;
+  isActive?: boolean;
 }
 
 export interface BrandFormData {
   brandCode: string;
   brandName: string;
   note: string;
-  logoImage?: File;
-  logoPreviewUrl?: string;
+  isActive: boolean;
 }
