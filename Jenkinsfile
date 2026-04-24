@@ -18,7 +18,7 @@ pipeline {
         POSTGRES_HOST_PORT = "5432"
         
         // Redis password สำหรับการเชื่อมต่อ
-        REDIS_PASSWORD = "sunRedis2026!Secure"
+        REDIS_PASSWORD = "sun"
     }
 
     stages {
@@ -137,7 +137,7 @@ pipeline {
                             for i in {1..30}; do
                                 docker exec sunshine-postgres pg_isready -U sun >/dev/null 2>&1 && \
                                 docker exec sunshine-mysql mysqladmin ping -h localhost -u sun -psun >/dev/null 2>&1 && \
-                                docker exec sunshine-redis redis-cli --no-auth-warning -a "sunRedis2026!Secure" ping >/dev/null 2>&1 && \
+                                docker exec sunshine-redis redis-cli --no-auth-warning -a "${REDIS_PASSWORD}" ping >/dev/null 2>&1 && \
                                 echo "ฐานข้อมูลพร้อมแล้ว" && break
                                 echo "รอฐานข้อมูล... ($i/30)"
                                 sleep 2
@@ -161,13 +161,9 @@ pipeline {
             steps {
                 script {
                     dir("${DEPLOY_DIR}/docker") {
-                        echo "ลบ app containers เก่า"
-                        sh "docker compose -f docker-compose.backend.yml down 2>/dev/null || true"
-                        sh "docker compose -f docker-compose.frontend.yml down 2>/dev/null || true"
-                        
                         echo "เริ่มทำงาน Backend container"
                         withEnv(["REDIS_PASSWORD=${REDIS_PASSWORD}"]) {
-                            sh "docker compose -f docker-compose.backend.yml up -d --force-recreate"
+                            sh "docker compose -f docker-compose.backend.yml up -d --force-recreate backend"
                         }
                         
                         echo "เชื่อมต่อ Backend เข้ากับเครือข่าย sunshine"
