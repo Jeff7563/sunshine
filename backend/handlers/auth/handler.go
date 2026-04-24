@@ -51,9 +51,13 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
+	// Fetch menus for the user
+	menus, _ := h.fetchUserMenus(account.AccUser, account.AccStatus)
+
 	c.JSON(http.StatusOK, authdto.AuthResponse{
 		Token:   token,
 		Account: accountResponse(account),
+		Menus:   menus,
 	})
 }
 
@@ -70,7 +74,88 @@ func (h *Handler) Me(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, accountResponse(account))
+	// Fetch menus for the user
+	status := ""
+	if s, exists := c.Get("status"); exists {
+		status = s.(string)
+	}
+	menus, _ := h.fetchUserMenus(account.AccUser, status)
+
+	c.JSON(http.StatusOK, authdto.AuthResponse{
+		Account: accountResponse(account),
+		Menus:   menus,
+	})
+}
+
+// fetchUserMenus helper function to get menus based on user status
+func (h *Handler) fetchUserMenus(accUser string, status string) ([]authdto.MenuResponse, error) {
+	var menuResponses []authdto.MenuResponse
+
+	if status == "Admin" {
+		menus, err := h.menuService.ListMenus()
+		if err != nil {
+			return nil, err
+		}
+
+		for _, item := range menus {
+			menuResponses = append(menuResponses, authdto.MenuResponse{
+				ID:            item.ID,
+				Name:          item.Name,
+				Code:          item.Code,
+				Path:          item.Path,
+				Icon:          item.Icon,
+				OrderNum:      item.OrderNum,
+				ParentID:      item.ParentID,
+				MenuLevel:     item.MenuLevel,
+				ShowInSidebar: item.ShowInSidebar,
+				IsActive:      item.IsActive,
+				Description:   item.Description,
+				Permissions: map[string]bool{
+					"view":   true,
+					"create": true,
+					"update": true,
+					"cancel": true,
+					"export": true,
+					"print":  true,
+				},
+			})
+		}
+		return menuResponses, nil
+	}
+
+	userMenus, err := h.menuService.GetMyMenus(accUser)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, userMenu := range userMenus {
+		if userMenu.Menu == nil {
+			continue
+		}
+
+		menuResponses = append(menuResponses, authdto.MenuResponse{
+			ID:            userMenu.Menu.ID,
+			Name:          userMenu.Menu.Name,
+			Code:          userMenu.Menu.Code,
+			Path:          userMenu.Menu.Path,
+			Icon:          userMenu.Menu.Icon,
+			OrderNum:      userMenu.Menu.OrderNum,
+			ParentID:      userMenu.Menu.ParentID,
+			MenuLevel:     userMenu.Menu.MenuLevel,
+			ShowInSidebar: userMenu.Menu.ShowInSidebar,
+			IsActive:      userMenu.Menu.IsActive,
+			Description:   userMenu.Menu.Description,
+			Permissions: map[string]bool{
+				"view":   userMenu.CanView,
+				"create": userMenu.CanCreate,
+				"update": userMenu.CanUpdate,
+				"cancel": userMenu.CanCancel,
+				"export": userMenu.CanExport,
+				"print":  userMenu.CanPrint,
+			},
+		})
+	}
+	return menuResponses, nil
 }
 
 func (h *Handler) Session(c *gin.Context) {
