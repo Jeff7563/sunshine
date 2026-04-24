@@ -78,12 +78,7 @@ func (h *Handler) Login(c *gin.Context) {
 	// ผูก Role ที่ได้จาก Postgres กลับเข้ากับ account หลัก
 	if pgAccount != nil {
 		account.RoleID = pgAccount.RoleID
-		// ดึง Role Name แยกออกมา
-		var role accountentities.Role
-		if account.RoleID != nil {
-			database.GetDB().First(&role, *account.RoleID)
-			account.Role = &role
-		}
+		account.Role = pgAccount.Role
 	}
 
 	token, err := h.jwtService.GenerateToken(buildTokenPayload(account))
@@ -120,12 +115,7 @@ func (h *Handler) Me(c *gin.Context) {
 	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccID)
 	if err == nil && pgAccount != nil {
 		account.RoleID = pgAccount.RoleID
-		// ดึงข้อมูล Role มาใส่ให้ account หลัก
-		if account.RoleID != nil {
-			var role accountentities.Role
-			database.GetDB().First(&role, *account.RoleID)
-			account.Role = &role
-		}
+		account.Role = pgAccount.Role
 	}
 
 	// Fetch menus for the user

@@ -94,7 +94,8 @@ func (r *AuthRepository) FindPostgresAccount(accID int) (*accountentities.PGAcco
 	}
 
 	var account accountentities.PGAccount
-	result := db.Where("AccID = ?", accID).First(&account)
+	// เพิ่ม Preload Role เพื่อให้ได้ข้อมูลชื่อบทบาทด้วย
+	result := db.Preload("Role").Where("AccID = ?", accID).First(&account)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -119,6 +120,21 @@ func (r *AccountRepository) GetAllAccounts() ([]accountentities.Account, error) 
 	return accounts, nil
 }
 
+// GetAllPGAccounts ดึงข้อมูล PGAccount ทั้งหมดจาก Postgres พร้อม Role
+func (r *AccountRepository) GetAllPGAccounts() ([]accountentities.PGAccount, error) {
+	db := database.GetDB()
+	if db == nil {
+		return nil, errors.New("postgres database not connected")
+	}
+
+	var pgAccounts []accountentities.PGAccount
+	result := db.Preload("Role").Find(&pgAccounts)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return pgAccounts, nil
+}
+
 // GetAccountByID ดึงข้อมูล account ที่ระบุด้วย ID
 func (r *AccountRepository) GetAccountByID(id int) (*accountentities.Account, error) {
 	var account accountentities.Account
@@ -130,6 +146,21 @@ func (r *AccountRepository) GetAccountByID(id int) (*accountentities.Account, er
 		return nil, result.Error
 	}
 	return &account, nil
+}
+
+// GetPGAccountByID ดึงข้อมูลเสริมจาก Postgres พร้อม Role
+func (r *AccountRepository) GetPGAccountByID(id int) (*accountentities.PGAccount, error) {
+	db := database.GetDB()
+	if db == nil {
+		return nil, errors.New("postgres database not connected")
+	}
+
+	var pgAccount accountentities.PGAccount
+	result := db.Preload("Role").Where("AccID = ?", id).First(&pgAccount)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return &pgAccount, nil
 }
 
 // CreateAccount สร้าง account ใหม่ในฐานข้อมูลบัญชีผู้ใช้
@@ -155,14 +186,20 @@ func (r *AccountRepository) UpdateAccountProfile(id int, updates map[string]inte
 	return nil
 }
 
-// UpdateAccountRole อัปเดต role_id ของ account (ใช้สำหรับเปลี่ยนบทบาทพนักงาน)
+// UpdateAccountRole อัปเดต role_id ของ account (อัปเดตลง Postgres เพราะเป็นระบบสิทธิ์ใหม่)
 func (r *AccountRepository) UpdateAccountRole(id int, roleID uint) error {
-	result := accountQuery().Where("AccID = ?", id).Update("role_id", roleID)
+	db := database.GetDB()
+	if db == nil {
+		return errors.New("postgres database not connected")
+	}
+
+	// อัปเดต RoleID ในตาราง ac_account ของ Postgres
+	result := db.Model(&accountentities.PGAccount{}).Where("AccID = ?", id).Update("RoleID", roleID)
 	if result.Error != nil {
 		return result.Error
 	}
 	if result.RowsAffected == 0 {
-		return errors.New("account not found")
+		return errors.New("account not found in postgres")
 	}
 	return nil
 }
