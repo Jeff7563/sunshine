@@ -622,6 +622,20 @@ Content-Type: application/json
 }
 ```
 
+#### Create Role
+```http
+POST /roles
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "name": "Manager",
+  "code": "MANAGER",
+  "description": "Branch Manager role",
+  "is_active": true
+}
+```
+
 ---
 
 ## Common Error Codes
