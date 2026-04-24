@@ -214,9 +214,10 @@ func (s *JWTService) GenerateToken(payload TokenPayload) (string, error) {
 		return "", err
 	}
 
-	log.Printf("[DEBUG] JWT: Generated token ID %s for user %d (expires at %v)", tokenID, payload.UserID, expiresAt)
+	log.Printf("[DEBUG] JWT: Generated token ID %s for user %d (%s %s) (expires at %v)", 
+		tokenID, payload.UserID, payload.FirstName, payload.LastName, expiresAt)
 
-	if err := s.replaceActiveSession(payload.UserID, tokenID, expiresAt); err != nil {
+	if err := s.replaceActiveSession(payload, tokenID, expiresAt); err != nil {
 		log.Printf("[DEBUG] JWT: Failed to replace active session in Redis for user %d: %v", payload.UserID, err)
 		return "", err
 	}
@@ -224,8 +225,11 @@ func (s *JWTService) GenerateToken(payload TokenPayload) (string, error) {
 	return tokenString, nil
 }
 
-func activeSessionKey(userID int) string {
-	return "jwt:active:" + redisKeySegment(userID)
+func activeSessionKey(userID int, username string) string {
+	if username != "" {
+		return "jwt:active:" + strconv.Itoa(userID) + ":" + username
+	}
+	return "jwt:active:" + strconv.Itoa(userID) + ":*"
 }
 
 func sessionKey(tokenID string) string {
@@ -244,7 +248,8 @@ func (s *JWTService) redisContext() (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.Background(), redisOperationTimeout)
 }
 
-func (s *JWTService) replaceActiveSession(userID int, tokenID string, expiresAt time.Time) error {
+func (s *JWTService) replaceActiveSession(payload TokenPayload, tokenID string, expiresAt time.Time) error {
+	userID := payload.UserID
 	ttl := time.Until(expiresAt)
 	if ttl <= 0 {
 		return errors.New("token already expired")
@@ -253,16 +258,33 @@ func (s *JWTService) replaceActiveSession(userID int, tokenID string, expiresAt 
 	ctx, cancel := s.redisContext()
 	defer cancel()
 
-	oldTokenID, err := database.RedisClient.Get(ctx, activeSessionKey(userID)).Result()
-	if err != nil && !errors.Is(err, redis.Nil) {
+	// ค้นหา session เก่าโดยใช้ prefix (เนื่องจากเราไม่รู้ username ของ session เก่า)
+	pattern := activeSessionKey(userID, "")
+	keys, err := database.RedisClient.Keys(ctx, pattern).Result()
+	if err != nil {
 		return err
 	}
 
+	var oldTokenID string
+	var oldKey string
+	if len(keys) > 0 {
+		oldKey = keys[0]
+		oldTokenID, _ = database.RedisClient.Get(ctx, oldKey).Result()
+	}
+
 	pipe := database.RedisClient.TxPipeline()
-	pipe.Set(ctx, activeSessionKey(userID), tokenID, ttl)
+	// ลบ key เก่าออกก่อน (ถ้ามี) เพื่อไม่ให้ซ้ำซ้อนถ้า username เปลี่ยน
+	if oldKey != "" {
+		pipe.Del(ctx, oldKey)
+	}
+	
+	pipe.Set(ctx, activeSessionKey(userID, payload.Username), tokenID, ttl)
 	pipe.HSet(ctx, sessionKey(tokenID), map[string]interface{}{
-		"user_id": userID,
-		"status":  "active",
+		"user_id":   userID,
+		"username":  payload.Username,
+		"name":      payload.FirstName + " " + payload.LastName,
+		"status":    "active",
+		"issued_at": time.Now().Format(time.RFC3339),
 	})
 	pipe.Expire(ctx, sessionKey(tokenID), ttl)
 
@@ -281,9 +303,9 @@ func (s *JWTService) replaceActiveSession(userID int, tokenID string, expiresAt 
 
 	_, err = pipe.Exec(ctx)
 	if err != nil {
-		log.Printf("[DEBUG] Redis: Failed to execute session replacement pipeline: %v", err)
+		log.Printf("[DEBUG] Redis: Failed to execute session replacement pipeline for user %d (%s): %v", userID, payload.Username, err)
 	} else {
-		log.Printf("[DEBUG] JWT: Successfully updated session in Redis for user %d (Active: %s)", userID, tokenID)
+		log.Printf("[DEBUG] JWT: Successfully updated session in Redis for user %d (%s) (Active: %s)", userID, payload.Username, tokenID)
 	}
 	return err
 }
@@ -317,23 +339,32 @@ func (s *JWTService) revokeByClaims(claims *Claims) error {
 	ctx, cancel := s.redisContext()
 	defer cancel()
 
-	activeTokenID, err := database.RedisClient.Get(ctx, activeSessionKey(claims.UserID)).Result()
-	if err != nil && !errors.Is(err, redis.Nil) {
+	// ค้นหา active session key ของผู้ใช้นี้
+	pattern := activeSessionKey(claims.UserID, "")
+	keys, err := database.RedisClient.Keys(ctx, pattern).Result()
+	if err != nil {
 		return err
+	}
+
+	var activeTokenID string
+	var activeKey string
+	if len(keys) > 0 {
+		activeKey = keys[0]
+		activeTokenID, _ = database.RedisClient.Get(ctx, activeKey).Result()
 	}
 
 	pipe := database.RedisClient.TxPipeline()
 	pipe.Set(ctx, revokedTokenKey(claims.ID), "1", ttl)
 	pipe.Del(ctx, sessionKey(claims.ID))
-	if activeTokenID == claims.ID {
-		pipe.Del(ctx, activeSessionKey(claims.UserID))
+	if activeTokenID == claims.ID && activeKey != "" {
+		pipe.Del(ctx, activeKey)
 	}
 
 	_, err = pipe.Exec(ctx)
 	return err
 }
 
-func (s *JWTService) isActiveSession(userID int, tokenID string) (bool, error) {
+func (s *JWTService) isActiveSession(userID int, username string, tokenID string) (bool, error) {
 	if tokenID == "" {
 		return false, nil
 	}
@@ -341,7 +372,7 @@ func (s *JWTService) isActiveSession(userID int, tokenID string) (bool, error) {
 	ctx, cancel := s.redisContext()
 	defer cancel()
 
-	activeTokenID, err := database.RedisClient.Get(ctx, activeSessionKey(userID)).Result()
+	activeTokenID, err := database.RedisClient.Get(ctx, activeSessionKey(userID, username)).Result()
 	if errors.Is(err, redis.Nil) {
 		return false, nil
 	}
@@ -397,8 +428,8 @@ func (s *JWTService) ValidateToken(tokenString string) (*Claims, error) {
 		return nil, errors.New("token revoked")
 	}
 
-	// ตรวจสอบว่ายังเป็น active session หรือถูกแทนที่โดย token ใหม่
-	active, err := s.isActiveSession(claims.UserID, claims.ID)
+	// ตรวจสอบว่าเป็น active session หรือไม่
+	active, err := s.isActiveSession(claims.UserID, claims.Username, claims.ID)
 	if err != nil {
 		log.Printf("[DEBUG] Redis: Failed to check active session for user %d: %v", claims.UserID, err)
 		return nil, err
