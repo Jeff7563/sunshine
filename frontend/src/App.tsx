@@ -2,7 +2,7 @@
 // Main App Component
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './features/auth';
-import { MainLayout, AuthLayout } from './layouts';
+import { MainLayout } from './layouts';
 import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
@@ -88,11 +88,7 @@ function App() {
           {/* Public Routes with AuthLayout */}
           <Route
             path="/login"
-            element={
-              <AuthLayout>
-                <Login />
-              </AuthLayout>
-            }
+            element={<Login />}
           />
 
           {/* Protected Routes with MainLayout */}
