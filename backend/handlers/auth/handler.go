@@ -45,41 +45,7 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	token, err := h.jwtService.GenerateToken(
-		account.AccID,
-		account.AccUser,
-		account.AccFname,
-		account.AccLname,
-		account.AccStatus,
-		account.AccDuty,
-		account.AccTel,
-		account.Email,
-		account.GroupComID_acc,
-		account.BranchID,
-		account.PositionID,
-		account.DepID,
-		account.UkhID,
-		account.IDCard,
-		account.AccSex,
-		account.PreName_acc,
-		account.NickName_acc,
-		account.AccLine,
-		account.AccFacebook,
-		account.AccPicShowName,
-		account.AccPicPath,
-		account.AccAddress,
-		account.AccAddressNow,
-		account.AccStart,
-		account.AccEnd,
-		account.OnOff,
-		account.OffStatus,
-		account.PdpaAcc,
-		account.SignatureAcc,
-		account.BankIDAcc,
-		account.BankNameAcc,
-		getRoleName(account),
-		req.RememberMe,
-	)
+	token, err := h.jwtService.GenerateToken(buildTokenPayload(account))
 	if err != nil {
 		shared.RespondError(c, 500, "failed to generate token")
 		return
@@ -254,4 +220,41 @@ func getRoleName(account *accountentities.Account) string {
 		return account.Role.Name
 	}
 	return ""
+}
+
+func buildTokenPayload(account *accountentities.Account) authservice.TokenPayload {
+	return authservice.TokenPayload{
+		UserID:      account.AccID,
+		Username:    account.AccUser,
+		FirstName:   account.AccFname,
+		LastName:    account.AccLname,
+		Status:      account.AccStatus,
+		Duty:        account.AccDuty,
+		Tel:         account.AccTel,
+		Email:       account.Email,
+		GroupComID:  account.GroupComID_acc,
+		BranchID:    account.BranchID,
+		PositionID:  account.PositionID,
+		DepID:       account.DepID,
+		UkhID:       account.UkhID,
+		IDCard:      account.IDCard,
+		Sex:         account.AccSex,
+		PreName:     account.PreName_acc,
+		NickName:    account.NickName_acc,
+		Line:        account.AccLine,
+		Facebook:    account.AccFacebook,
+		PicShowName: account.AccPicShowName,
+		PicPath:     account.AccPicPath,
+		Address:     account.AccAddress,
+		AddressNow:  account.AccAddressNow,
+		AccStart:    account.AccStart,
+		AccEnd:      account.AccEnd,
+		OnOff:       account.OnOff,
+		OffStatus:   account.OffStatus,
+		Pdpa:        account.PdpaAcc,
+		Signature:   account.SignatureAcc,
+		BankID:      account.BankIDAcc,
+		BankName:    account.BankNameAcc,
+		Role:        getRoleName(account),
+	}
 }

@@ -81,7 +81,7 @@ services:
     command: 
       - redis-server
       - --appendonly yes
-      - --requirepass ${REDIS_PASSWORD:-sunRedis2026!Secure}
+      - --requirepass ${REDIS_PASSWORD:-sun}
       - --maxmemory 256mb
       - --maxmemory-policy allkeys-lru
     ports:
@@ -89,7 +89,7 @@ services:
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${REDIS_PASSWORD:-sunRedis2026!Secure}", "ping"]
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${REDIS_PASSWORD:-sun}", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -105,8 +105,8 @@ services:
     environment:
       DATABASE_URL: postgres://sun:sun@postgres:5432/sunshine?sslmode=disable
       ACCOUNT_DATABASE_URL: sun:sun@tcp(mysql:3306)/intranet
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-sunRedis2026!Secure}
-      REDIS_URL: redis://:${REDIS_PASSWORD:-sunRedis2026!Secure}@redis:6379/0
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-sun}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-sun}@redis:6379/0
       JWT_SECRET: ${JWT_SECRET:-a/FqXy9o8aepUoLOCxOFS/lXYlWCpvWfieao9lZjDm0=}
       PORT: 3008
     ports:

@@ -21,6 +21,121 @@ type JWTService struct {
 	SecretKey string
 }
 
+// TokenPayload คือข้อมูลผู้ใช้ที่ใช้สร้าง JWT
+type TokenPayload struct {
+	UserID      int
+	Username    string
+	FirstName   string
+	LastName    string
+	Status      string
+	Duty        string
+	Tel         string
+	Email       string
+	GroupComID  int
+	BranchID    int
+	PositionID  int
+	DepID       int
+	UkhID       int
+	IDCard      string
+	Sex         string
+	PreName     int
+	NickName    string
+	Line        string
+	Facebook    string
+	PicShowName string
+	PicPath     string
+	Address     string
+	AddressNow  string
+	AccStart    time.Time
+	AccEnd      time.Time
+	OnOff       string
+	OffStatus   string
+	Pdpa        int
+	Signature   string
+	BankID      string
+	BankName    string
+	Role        string
+}
+
+func (p TokenPayload) toClaims(tokenID string, issuedAt, expiresAt time.Time) Claims {
+	return Claims{
+		UserID:      p.UserID,
+		Username:    p.Username,
+		FirstName:   p.FirstName,
+		LastName:    p.LastName,
+		Status:      p.Status,
+		Duty:        p.Duty,
+		Tel:         p.Tel,
+		Email:       p.Email,
+		GroupComID:  p.GroupComID,
+		BranchID:    p.BranchID,
+		PositionID:  p.PositionID,
+		DepID:       p.DepID,
+		UkhID:       p.UkhID,
+		IDCard:      p.IDCard,
+		Sex:         p.Sex,
+		PreName:     p.PreName,
+		NickName:    p.NickName,
+		Line:        p.Line,
+		Facebook:    p.Facebook,
+		PicShowName: p.PicShowName,
+		PicPath:     p.PicPath,
+		Address:     p.Address,
+		AddressNow:  p.AddressNow,
+		AccStart:    p.AccStart,
+		AccEnd:      p.AccEnd,
+		OnOff:       p.OnOff,
+		OffStatus:   p.OffStatus,
+		Pdpa:        p.Pdpa,
+		Signature:   p.Signature,
+		BankID:      p.BankID,
+		BankName:    p.BankName,
+		Role:        p.Role,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ID:        tokenID,
+			ExpiresAt: jwt.NewNumericDate(expiresAt),
+			IssuedAt:  jwt.NewNumericDate(issuedAt),
+		},
+	}
+}
+
+func payloadFromClaims(claims *Claims) TokenPayload {
+	return TokenPayload{
+		UserID:      claims.UserID,
+		Username:    claims.Username,
+		FirstName:   claims.FirstName,
+		LastName:    claims.LastName,
+		Status:      claims.Status,
+		Duty:        claims.Duty,
+		Tel:         claims.Tel,
+		Email:       claims.Email,
+		GroupComID:  claims.GroupComID,
+		BranchID:    claims.BranchID,
+		PositionID:  claims.PositionID,
+		DepID:       claims.DepID,
+		UkhID:       claims.UkhID,
+		IDCard:      claims.IDCard,
+		Sex:         claims.Sex,
+		PreName:     claims.PreName,
+		NickName:    claims.NickName,
+		Line:        claims.Line,
+		Facebook:    claims.Facebook,
+		PicShowName: claims.PicShowName,
+		PicPath:     claims.PicPath,
+		Address:     claims.Address,
+		AddressNow:  claims.AddressNow,
+		AccStart:    claims.AccStart,
+		AccEnd:      claims.AccEnd,
+		OnOff:       claims.OnOff,
+		OffStatus:   claims.OffStatus,
+		Pdpa:        claims.Pdpa,
+		Signature:   claims.Signature,
+		BankID:      claims.BankID,
+		BankName:    claims.BankName,
+		Role:        claims.Role,
+	}
+}
+
 // Claims โครงสร้างข้อมูลที่เก็บในโทเค็น JWT
 type Claims struct {
 	UserID      int       `json:"user_id"`       // รหัสผู้ใช้
@@ -77,11 +192,7 @@ func newTokenID() (string, error) {
 
 // GenerateToken สร้างโทเค็น JWT ใหม่พร้อมข้อมูลผู้ใช้ครบถ้วน
 // ถ้ามีโทเค็นเก่าอยู่แล้ว จะยกเลิกโทเค็นเก่าอัตโนมัติเพื่อให้เหลือ session เดียว
-func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, status, duty, tel, email string,
-	groupComID, branchID, positionID, depID, ukhID int, idCard, sex string, preName int,
-	nickName, line, facebook, picShowName, picPath, address, addressNow string,
-	accStart, accEnd time.Time, onOff, offStatus string, pdpa int, signature, bankID, bankName string,
-	role string, rememberMe bool) (string, error) {
+func (s *JWTService) GenerateToken(payload TokenPayload) (string, error) {
 	// สร้างรหัสโทเค็นใหม่
 	tokenID, err := newTokenID()
 	if err != nil {
@@ -93,59 +204,20 @@ func (s *JWTService) GenerateToken(userID int, username, firstName, lastName, st
 	// Refresh token จะมีอายุยาวกว่า
 	expiresAt := now.Add(15 * time.Minute)
 
-	// สร้าง claims ของ JWT พร้อมข้อมูลผู้ใช้ทั้งหมด
-	claims := Claims{
-		UserID:      userID,
-		Username:    username,
-		FirstName:   firstName,
-		LastName:    lastName,
-		Status:      status,
-		Duty:        duty,
-		Tel:         tel,
-		Email:       email,
-		GroupComID:  groupComID,
-		BranchID:    branchID,
-		PositionID:  positionID,
-		DepID:       depID,
-		UkhID:       ukhID,
-		IDCard:      idCard,
-		Sex:         sex,
-		PreName:     preName,
-		NickName:    nickName,
-		Line:        line,
-		Facebook:    facebook,
-		PicShowName: picShowName,
-		PicPath:     picPath,
-		Address:     address,
-		AddressNow:  addressNow,
-		AccStart:    accStart,
-		AccEnd:      accEnd,
-		OnOff:       onOff,
-		OffStatus:   offStatus,
-		Pdpa:        pdpa,
-		Signature:   signature,
-		BankID:      bankID,
-		BankName:    bankName,
-		Role:        role,
-		RegisteredClaims: jwt.RegisteredClaims{
-			ID:        tokenID,
-			ExpiresAt: jwt.NewNumericDate(expiresAt),
-			IssuedAt:  jwt.NewNumericDate(now),
-		},
-	}
+	claims := payload.toClaims(tokenID, now, expiresAt)
 
 	// เซ็นโทเค็น JWT
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	tokenString, err := token.SignedString([]byte(s.SecretKey))
 	if err != nil {
-		log.Printf("[DEBUG] JWT: Failed to sign token for user %d: %v", userID, err)
+		log.Printf("[DEBUG] JWT: Failed to sign token for user %d: %v", payload.UserID, err)
 		return "", err
 	}
 
-	log.Printf("[DEBUG] JWT: Generated token ID %s for user %d (expires at %v)", tokenID, userID, expiresAt)
+	log.Printf("[DEBUG] JWT: Generated token ID %s for user %d (expires at %v)", tokenID, payload.UserID, expiresAt)
 
-	if err := s.replaceActiveSession(userID, tokenID, expiresAt); err != nil {
-		log.Printf("[DEBUG] JWT: Failed to replace active session in Redis for user %d: %v", userID, err)
+	if err := s.replaceActiveSession(payload.UserID, tokenID, expiresAt); err != nil {
+		log.Printf("[DEBUG] JWT: Failed to replace active session in Redis for user %d: %v", payload.UserID, err)
 		return "", err
 	}
 
@@ -367,39 +439,5 @@ func (s *JWTService) RefreshToken(oldToken string) (string, error) {
 	}
 
 	// สร้าง access token ใหม่ (15 นาที)
-	return s.GenerateToken(
-		claims.UserID,
-		claims.Username,
-		claims.FirstName,
-		claims.LastName,
-		claims.Status,
-		claims.Duty,
-		claims.Tel,
-		claims.Email,
-		claims.GroupComID,
-		claims.BranchID,
-		claims.PositionID,
-		claims.DepID,
-		claims.UkhID,
-		claims.IDCard,
-		claims.Sex,
-		claims.PreName,
-		claims.NickName,
-		claims.Line,
-		claims.Facebook,
-		claims.PicShowName,
-		claims.PicPath,
-		claims.Address,
-		claims.AddressNow,
-		claims.AccStart,
-		claims.AccEnd,
-		claims.OnOff,
-		claims.OffStatus,
-		claims.Pdpa,
-		claims.Signature,
-		claims.BankID,
-		claims.BankName,
-		claims.Role,
-		false, // rememberMe ไม่ใช้แล้วเพราะ access token สั้นอยู่แล้ว
-	)
+	return s.GenerateToken(payloadFromClaims(claims))
 }

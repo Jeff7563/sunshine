@@ -81,7 +81,7 @@ services:
     command: 
       - redis-server
       - --appendonly yes
-      - --requirepass ${REDIS_PASSWORD:-sunRedis2026!Secure}
+      - --requirepass ${REDIS_PASSWORD:-sun}
       - --maxmemory 256mb
       - --maxmemory-policy allkeys-lru
     ports:
@@ -89,7 +89,7 @@ services:
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${REDIS_PASSWORD:-sunRedis2026!Secure}", "ping"]
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${REDIS_PASSWORD:-sun}", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
