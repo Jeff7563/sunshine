@@ -24,6 +24,10 @@ type Account struct {
 	Role   *Role `gorm:"foreignKey:RoleID" json:"role,omitempty"`
 }
 
+func (Account) TableName() string {
+	return "account"
+}
+
 // PGAccount สำหรับบันทึกลง Postgres (เก็บแค่ที่จำเป็น)
 type PGAccount struct {
 	AccID          int    `gorm:"column:AccID;primaryKey"`
