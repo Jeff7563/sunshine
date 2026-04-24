@@ -66,12 +66,12 @@ type AccountPermissionResponse struct {
 	MenuID    uint   `json:"menu_id"`
 	MenuCode  string `json:"menu_code"`
 	MenuName  string `json:"menu_name"`
-	CanView   bool   `json:"can_view"`
-	CanCreate bool   `json:"can_create"`
-	CanUpdate bool   `json:"can_update"`
-	CanCancel bool   `json:"can_cancel"`
-	CanExport bool   `json:"can_export"`
-	CanPrint  bool   `json:"can_print"`
+	CanView   bool   `json:"view"`
+	CanCreate bool   `json:"create"`
+	CanUpdate bool   `json:"update"`
+	CanCancel bool   `json:"cancel"`
+	CanExport bool   `json:"export"`
+	CanPrint  bool   `json:"print"`
 }
 
 // SetAccountPermissionsRequest ใช้รับข้อมูลบันทึกสิทธิ์ของบัญชีผู้ใช้
@@ -80,12 +80,12 @@ type SetAccountPermissionsRequest struct {
 	Username    string `json:"username,omitempty"`
 	Permissions []struct {
 		MenuID    uint `json:"menu_id" binding:"required"`
-		CanView   bool `json:"can_view"`
-		CanCreate bool `json:"can_create"`
-		CanUpdate bool `json:"can_update"`
-		CanCancel bool `json:"can_cancel"`
-		CanExport bool `json:"can_export"`
-		CanPrint  bool `json:"can_print"`
+		CanView   bool `json:"view"`
+		CanCreate bool `json:"create"`
+		CanUpdate bool `json:"update"`
+		CanCancel bool `json:"cancel"`
+		CanExport bool `json:"export"`
+		CanPrint  bool `json:"print"`
 	} `json:"permissions" binding:"required"`
 }
 

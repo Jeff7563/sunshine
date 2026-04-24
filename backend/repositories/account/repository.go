@@ -102,6 +102,21 @@ func (r *AuthRepository) FindPostgresAccount(accID int) (*accountentities.PGAcco
 	return &account, nil
 }
 
+// GetDefaultRoleID ค้นหา ID ของ Role พื้นฐาน (user)
+func (r *AuthRepository) GetDefaultRoleID() *uint {
+	db := database.GetDB()
+	if db == nil {
+		return nil
+	}
+
+	var role accountentities.Role
+	// ค้นหา Role ที่มี code หรือ name เป็น "user"
+	if err := db.Where("code = ? OR name = ?", "user", "User").First(&role).Error; err == nil {
+		return &role.ID
+	}
+	return nil
+}
+
 // AccountRepository จัดการการเข้าถึงข้อมูล account ในฐานข้อมูล
 type AccountRepository struct{}
 
@@ -193,15 +208,41 @@ func (r *AccountRepository) UpdateAccountRole(id int, roleID uint) error {
 		return errors.New("postgres database not connected")
 	}
 
-	// อัปเดต RoleID ในตาราง ac_account ของ Postgres
-	result := db.Model(&accountentities.PGAccount{}).Where("AccID = ?", id).Update("RoleID", roleID)
-	if result.Error != nil {
-		return result.Error
+	var pgAccount accountentities.PGAccount
+	// 1. ลองหาข้อมูลใน Postgres ก่อน
+	err := db.Where("AccID = ?", id).First(&pgAccount).Error
+
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			// 2. ถ้ายังไม่มีใน Postgres (ยังไม่เคย Login) ให้ไปดึงข้อมูลจาก MySQL มาสร้างให้ก่อน
+			acc, err := r.GetAccountByID(id)
+			if err != nil {
+				return err // ถ้าใน MySQL ก็ไม่มี แสดงว่าไม่มี User นี้จริงๆ
+			}
+
+			// ถ้าไม่ได้ระบุ roleID มา ให้ลองหา Default Role (user)
+			finalRoleID := &roleID
+			if roleID == 0 {
+				authRepo := AuthRepository{}
+				finalRoleID = authRepo.GetDefaultRoleID()
+			}
+
+			pgAccount = accountentities.PGAccount{
+				AccID:          acc.AccID,
+				AccUser:        acc.AccUser,
+				GroupComID_acc: acc.GroupComID_acc,
+				BranchID:       acc.BranchID,
+				PositionID:     acc.PositionID,
+				DepID:          acc.DepID,
+				RoleID:         finalRoleID,
+			}
+			return db.Create(&pgAccount).Error
+		}
+		return err
 	}
-	if result.RowsAffected == 0 {
-		return errors.New("account not found in postgres")
-	}
-	return nil
+
+	// 3. ถ้ามี Record ใน Postgres อยู่แล้ว ให้อัปเดตเฉพาะ RoleID
+	return db.Model(&pgAccount).Update("RoleID", roleID).Error
 }
 
 // DeleteAccount ลบ account ตามรหัสบัญชีผู้ใช้

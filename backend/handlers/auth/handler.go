@@ -60,9 +60,11 @@ func (h *Handler) Login(c *gin.Context) {
 			BranchID:       account.BranchID,
 			PositionID:     account.PositionID,
 			DepID:          account.DepID,
+			RoleID:         h.authRepo.GetDefaultRoleID(), // กำหนด Role เริ่มต้นเป็น user
 		}
 		database.GetDB().Create(&newPgAccount)
-		pgAccount = &newPgAccount
+		// ดึงข้อมูลที่เพิ่งสร้างใหม่พร้อม Preload Role (เผื่อมีการเซ็ตไว้ก่อนหน้า)
+		pgAccount, _ = h.authRepo.FindPostgresAccount(account.AccID)
 	} else {
 		// ถ้ามีแล้วให้อัปเดตข้อมูล (อัปเดตเฉพาะฟิลด์ที่มีใน slim struct)
 		log.Printf("[DEBUG] Auth: Updating existing user %s info in PostgreSQL", account.AccUser)
