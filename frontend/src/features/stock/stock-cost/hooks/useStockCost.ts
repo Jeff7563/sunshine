@@ -19,6 +19,9 @@ const MOCK_COST_ITEMS: StockCostItem[] = [
     tax_invoice_no: 'TAX-2026-00001',
     tax_invoice_date: '2026-04-01',
     tax_receive_date: '2026-04-02',
+    delivery_no: 'DLV-0001',
+    delivery_date: '2026-04-01',
+    due_date: '2026-05-01',
     vehicles: [
       {
         id: 1, chassis_no: 'MRHGB2120NY000001', engine_no: 'GB210E0000001',
@@ -37,6 +40,8 @@ const MOCK_COST_ITEMS: StockCostItem[] = [
     net_total: 135890,
     status: 'recorded',
     note: 'รับสินค้าครั้งแรก ประจำไตรมาส Q1/2026',
+    created_by: 'สมชาย รักดี',
+    created_date: '2026-04-01T10:30:00Z',
   },
   {
     id: 2,
@@ -53,6 +58,9 @@ const MOCK_COST_ITEMS: StockCostItem[] = [
     tax_invoice_no: 'TAX-2026-00015',
     tax_invoice_date: '2026-04-10',
     tax_receive_date: '2026-04-11',
+    delivery_no: 'DLV-0002',
+    delivery_date: '2026-04-10',
+    due_date: '2026-05-25',
     vehicles: [
       {
         id: 3, chassis_no: 'SMTYE4521N3000005', engine_no: 'E4521N3000005',
@@ -66,6 +74,8 @@ const MOCK_COST_ITEMS: StockCostItem[] = [
     net_total: 77040,
     status: 'pending',
     note: '',
+    created_by: 'สมหญิง จริงใจ',
+    created_date: '2026-04-10T09:15:00Z',
   },
   {
     id: 3,
@@ -82,6 +92,9 @@ const MOCK_COST_ITEMS: StockCostItem[] = [
     tax_invoice_no: 'TAX-2026-00030',
     tax_invoice_date: '2026-04-15',
     tax_receive_date: '2026-04-15',
+    delivery_no: 'DLV-0003',
+    delivery_date: '2026-04-15',
+    due_date: '2026-04-15',
     vehicles: [
       {
         id: 4, chassis_no: 'SMTGB4311N3100010', engine_no: 'GB4311N3100010',
@@ -95,6 +108,8 @@ const MOCK_COST_ITEMS: StockCostItem[] = [
     net_total: 155150,
     status: 'recorded',
     note: 'ชำระสดทันที',
+    created_by: 'วิชัย มีชัย',
+    created_date: '2026-04-15T14:45:00Z',
   },
 ];
 
