@@ -53,16 +53,32 @@ export const menuManagementApi = {
    * ดึงเมนูทั้งหมด
    */
   getAllMenus: async (): Promise<Menu[]> => {
-    return apiRequest<Menu[]>('/permissions/menus');
+    const data = await apiRequest<any[]>('/permissions/menus');
+    return data.map(m => ({
+      ...m,
+      parent_id: m.parentId !== undefined ? m.parentId : m.parent_id,
+      order_num: m.orderNum !== undefined ? m.orderNum : m.order_num,
+      menu_level: m.menuLevel !== undefined ? m.menuLevel : m.menu_level,
+      show_in_navbar: m.showInNavbar !== undefined ? m.showInNavbar : m.show_in_navbar,
+      is_active: m.isActive !== undefined ? m.isActive : m.is_active,
+    }));
   },
 
   /**
    * สร้างเมนูใหม่
    */
   createMenu: async (data: CreateMenuRequest): Promise<Menu> => {
+    const mappedData = {
+      ...data,
+      parentId: data.parent_id,
+      orderNum: data.order_num,
+      menuLevel: data.menu_level,
+      showInNavbar: data.show_in_navbar,
+      isActive: data.is_active,
+    };
     return apiRequest<Menu>('/permissions/menus', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(mappedData),
     });
   },
 
@@ -70,9 +86,17 @@ export const menuManagementApi = {
    * แก้ไขเมนู
    */
   updateMenu: async (id: number, data: UpdateMenuRequest): Promise<Menu> => {
+    const mappedData = {
+      ...data,
+      parentId: data.parent_id,
+      orderNum: data.order_num,
+      menuLevel: data.menu_level,
+      showInNavbar: data.show_in_navbar,
+      isActive: data.is_active,
+    };
     return apiRequest<Menu>(`/permissions/menus/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: JSON.stringify(mappedData),
     });
   },
 

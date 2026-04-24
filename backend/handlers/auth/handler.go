@@ -48,20 +48,23 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	// 2. Sync ข้อมูลไปยัง PostgreSQL (เพื่อให้ข้อมูลใน ac_account ทันสมัยเสมอ)
-	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccUser)
+	// 2. Sync ข้อมูลไปยัง PostgreSQL โดยใช้ AccID เป็นหลัก
+	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccID)
 	if err != nil {
-		// ถ้ายังไม่มีใน Postgres ให้สร้างใหม่
-		log.Printf("[DEBUG] Auth: Syncing new user %s to PostgreSQL", account.AccUser)
+		// ถ้ายังไม่มีใน Postgres ให้สร้างใหม่ โดยใช้ AccID เดิมจาก MySQL
+		log.Printf("[DEBUG] Auth: Syncing new user %s (ID: %d) to PostgreSQL", account.AccUser, account.AccID)
 		newPgAccount := accountentities.PGAccount{
+			AccID:          account.AccID, // ใช้ ID เดียวกับ MySQL
 			AccUser:        account.AccUser,
 			GroupComID_acc: account.GroupComID_acc,
 			BranchID:       account.BranchID,
 			PositionID:     account.PositionID,
 			DepID:          account.DepID,
+			RoleID:         h.authRepo.GetDefaultRoleID(), // กำหนด Role เริ่มต้นเป็น user
 		}
 		database.GetDB().Create(&newPgAccount)
-		pgAccount = &newPgAccount
+		// ดึงข้อมูลที่เพิ่งสร้างใหม่พร้อม Preload Role (เผื่อมีการเซ็ตไว้ก่อนหน้า)
+		pgAccount, _ = h.authRepo.FindPostgresAccount(account.AccID)
 	} else {
 		// ถ้ามีแล้วให้อัปเดตข้อมูล (อัปเดตเฉพาะฟิลด์ที่มีใน slim struct)
 		log.Printf("[DEBUG] Auth: Updating existing user %s info in PostgreSQL", account.AccUser)
@@ -77,12 +80,7 @@ func (h *Handler) Login(c *gin.Context) {
 	// ผูก Role ที่ได้จาก Postgres กลับเข้ากับ account หลัก
 	if pgAccount != nil {
 		account.RoleID = pgAccount.RoleID
-		// ดึง Role Name แยกออกมา
-		var role accountentities.Role
-		if account.RoleID != nil {
-			database.GetDB().First(&role, *account.RoleID)
-			account.Role = &role
-		}
+		account.Role = pgAccount.Role
 	}
 
 	token, err := h.jwtService.GenerateToken(buildTokenPayload(account))
@@ -115,16 +113,11 @@ func (h *Handler) Me(c *gin.Context) {
 		return
 	}
 
-	// 2. ดึงข้อมูลเสริมจาก PostgreSQL
-	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccUser)
+	// 2. ดึงข้อมูลเสริมจาก PostgreSQL โดยใช้ AccID
+	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccID)
 	if err == nil && pgAccount != nil {
 		account.RoleID = pgAccount.RoleID
-		// ดึงข้อมูล Role มาใส่ให้ account หลัก
-		if account.RoleID != nil {
-			var role accountentities.Role
-			database.GetDB().First(&role, *account.RoleID)
-			account.Role = &role
-		}
+		account.Role = pgAccount.Role
 	}
 
 	// Fetch menus for the user
@@ -159,7 +152,7 @@ func (h *Handler) fetchUserMenus(accUser string) ([]authdto.MenuResponse, error)
 			OrderNum:      userMenu.Menu.OrderNum,
 			ParentID:      userMenu.Menu.ParentID,
 			MenuLevel:     userMenu.Menu.MenuLevel,
-			ShowInSidebar: userMenu.Menu.ShowInSidebar,
+			ShowInNavbar: userMenu.Menu.ShowInNavbar,
 			IsActive:      userMenu.Menu.IsActive,
 			Description:   userMenu.Menu.Description,
 			Permissions: map[string]bool{
