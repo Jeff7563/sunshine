@@ -1,93 +1,85 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../features/auth/hooks/useAuth';
-import { TbLogout, TbUserCircle, TbBell, TbMenu2 } from 'react-icons/tb';
+import { TbBell, TbMenu2, TbSearch } from 'react-icons/tb';
 import Navbar from './navbars/Navbar';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
 const MainLayout = () => {
-  const { account, logout } = useAuth();
+  const { account } = useAuth();
   const location = useLocation();
   const [, setMobileOpen] = useLocalStorage('navbar-mobile-open', false);
 
+  // Get current page name from path
+  const pageTitle = location.pathname.split('/').filter(Boolean).pop() || 'Dashboard';
+
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
-      {/* Navbar Section */}
+    <div className="flex h-screen bg-[#f8fafc] overflow-hidden font-sans">
+      {/* Navbar - Fixed on the left */}
       <Navbar />
 
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Top Header - Simplified */}
-        <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 h-16 shrink-0 z-30">
-          <div className="h-full px-4 lg:px-8 flex items-center justify-between">
-            {/* Mobile Toggle & Breadcrumbs/Page Title */}
-            <div className="flex items-center gap-4">
-              <button 
-                onClick={() => setMobileOpen(true)}
-                className="lg:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
-              >
-                <TbMenu2 size={24} />
-              </button>
-              
-              <div className="hidden sm:block">
-                <h2 className="text-sm font-black text-slate-400 uppercase tracking-widest">
-                  {location.pathname.split('/').filter(Boolean).pop() || 'Dashboard'}
-                </h2>
-              </div>
+      <div className="flex-1 flex flex-col min-w-0 relative">
+        {/* Simplified Glassmorphism Header */}
+        <header className="h-20 flex items-center justify-between px-8 z-20">
+          <div className="flex items-center gap-6">
+            <button 
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 text-slate-600 hover:bg-white rounded-xl shadow-sm transition-all"
+            >
+              <TbMenu2 size={24} />
+            </button>
+            
+            <div>
+              <h2 className="text-xl font-black text-slate-900 capitalize tracking-tight flex items-center gap-2">
+                <span className="w-2 h-8 bg-primary-500 rounded-full mr-1"></span>
+                {pageTitle}
+              </h2>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {/* Search - Minimalist */}
+            <div className="hidden md:flex items-center bg-white border border-slate-200 rounded-2xl px-4 py-2 w-64 focus-within:ring-2 focus-within:ring-primary-500/20 focus-within:border-primary-500 transition-all group">
+              <TbSearch className="text-slate-400 group-focus-within:text-primary-500" size={18} />
+              <input 
+                type="text" 
+                placeholder="Search everything..." 
+                className="bg-transparent border-none focus:ring-0 text-sm ml-2 w-full text-slate-600 placeholder:text-slate-400"
+              />
             </div>
 
-            {/* Right Actions */}
-            <div className="flex items-center gap-2 lg:gap-6">
-              {/* Search or Quick Stats could go here */}
-              
-              {/* Notifications */}
-              <button className="w-10 h-10 rounded-2xl hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-primary-500 transition-all relative group">
-                <TbBell size={22} className="group-hover:rotate-12 transition-transform" />
-                <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white ring-2 ring-red-500/20"></span>
-              </button>
+            {/* Notification Bell */}
+            <button className="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 hover:text-primary-500 hover:shadow-md transition-all relative">
+              <TbBell size={22} />
+              <span className="absolute top-3.5 right-3.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+            </button>
 
-              <div className="h-6 w-[1px] bg-slate-200 mx-1 hidden md:block"></div>
+            <div className="h-10 w-[1px] bg-slate-200 mx-2 hidden md:block"></div>
 
-              {/* User Identity */}
-              <div className="flex items-center gap-3 pl-2 group cursor-pointer">
-                <div className="text-right hidden md:block">
-                  <p className="text-sm font-black text-slate-900 leading-none">
-                    {account?.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : 'Guest User'}
-                  </p>
-                  <p className="text-[10px] font-black text-primary-500 uppercase tracking-widest mt-1">
-                    {account?.acc_duty || 'System Admin'}
-                  </p>
-                </div>
-                
-                <div className="relative">
-                  <div className="w-10 h-10 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 group-hover:bg-primary-500 group-hover:text-white transition-all overflow-hidden shadow-inner">
-                    <TbUserCircle size={24} />
-                  </div>
-                  
-                  {/* Quick User Menu Dropdown */}
-                  <div className="absolute right-0 top-full pt-3 hidden group-hover:block animate-in fade-in slide-in-from-top-2 duration-200">
-                    <div className="bg-white border border-slate-200 shadow-2xl rounded-2xl py-2 min-w-[200px] overflow-hidden">
-                      <div className="px-4 py-2 border-b border-slate-50 md:hidden">
-                        <p className="text-sm font-bold text-slate-900">{account?.acc_fname}</p>
-                        <p className="text-[10px] text-slate-500 uppercase">{account?.acc_duty}</p>
-                      </div>
-                      <button 
-                        onClick={() => logout()}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-red-500 hover:bg-red-50 transition-colors"
-                      >
-                        <TbLogout size={18} />
-                        ออกจากระบบ
-                      </button>
-                    </div>
-                  </div>
+            {/* Simple Profile Info */}
+            <div className="flex items-center gap-3 group">
+              <div className="text-right hidden sm:block">
+                <p className="text-sm font-bold text-slate-900 leading-none">
+                  {account?.acc_fname || 'User'}
+                </p>
+                <p className="text-[10px] font-black text-primary-500 uppercase tracking-widest mt-1">
+                  {account?.acc_duty || 'Management'}
+                </p>
+              </div>
+              <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shadow-sm">
+                <div className="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-400 font-bold">
+                  {account?.acc_fname?.charAt(0) || 'U'}
                 </div>
               </div>
             </div>
           </div>
         </header>
 
-        {/* Main Content Area */}
-        <main className="flex-1 overflow-y-auto bg-slate-50 scroll-smooth p-4 lg:p-8">
-          <div className="max-w-[1600px] mx-auto">
-            <Outlet />
+        {/* Main Content - Wrapped in a beautiful container */}
+        <main className="flex-1 overflow-hidden p-6 pt-0">
+          <div className="h-full w-full bg-white rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 overflow-y-auto custom-scrollbar">
+            <div className="p-8 lg:p-10 max-w-[1600px] mx-auto">
+              <Outlet />
+            </div>
           </div>
         </main>
       </div>
