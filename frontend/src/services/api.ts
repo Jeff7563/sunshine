@@ -47,8 +47,13 @@ api.interceptors.response.use(
   (error) => {
     // ถ้าพบ 401 ให้ส่งกลับไปหน้า Login
     if (error.response && error.response.status === 401) {
+      // In standalone/mock mode, we ignore 401 to prevent redirect loop
+      const token = getStoredToken();
+      if (token === 'mock-token-standalone') {
+        return Promise.resolve({ data: [] });
+      }
+
       clearStoredAuth();
-      // ไม่ redirect ทันทีถ้าอยู่ในหน้า Login อยู่แล้ว เพื่อป้องกัน loop
       if (!window.location.pathname.includes('/login')) {
         window.location.href = '/login';
       }
