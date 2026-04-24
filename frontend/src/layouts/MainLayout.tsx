@@ -120,8 +120,12 @@ const MainLayout = () => {
             <div className="h-8 w-[1px] bg-gray-100 hidden sm:block"></div>
             <div className="flex items-center gap-3 pl-2">
               <div className="text-right hidden sm:block">
-                <p className="text-sm font-bold text-gray-900 leading-none">{account?.display_name || 'Guest User'}</p>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">{account?.duty || 'Standard'}</p>
+                <p className="text-sm font-bold text-gray-900 leading-none">
+                  {account?.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : 'Guest User'}
+                </p>
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">
+                  {account?.acc_duty || 'Standard'}
+                </p>
               </div>
               <div className="group relative">
                 <button className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-primary-500 hover:text-white transition-all shadow-inner overflow-hidden border border-gray-200">
