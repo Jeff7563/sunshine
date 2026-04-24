@@ -5,10 +5,13 @@ import accountentities "sunshine/entities/accounts"
 // AccountEntities ตารางด้านผู้ใช้/สิทธิ์
 func AccountEntities() []interface{} {
 	return []interface{}{
-		&accountentities.Menu{},
-		&accountentities.UserMenu{},
+		// Parent tables first
 		&accountentities.Role{},
+		&accountentities.Menu{},
+
+		// Child tables
 		&accountentities.Account{},
+		&accountentities.UserMenu{},
 	}
 }
 
