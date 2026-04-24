@@ -14,6 +14,11 @@ import PremiumsReceivePage from './features/premiums/components/gift-spare/Premi
 import WarehouseTransferPage from './features/premiums/components/WarehouseTransferPage';
 import InTransitItemsPage from './features/premiums/components/InTransitItemsPage';
 import PremiumsReturnPage from './features/premiums/components/gift-spare/PremiumsReturnPage';
+import WarehouseStatusPage from './features/premiums/components/gift-spare/WarehouseStatusPage';
+import PremiumsAdjustmentPage from './features/premiums/components/gift-spare/PremiumsAdjustmentPage';
+import PremiumsWithdrawalPage from './features/premiums/components/gift-spare/PremiumsWithdrawalPage';
+import PremiumsBacklogPage from './features/premiums/components/gift-spare/PremiumsBacklogPage';
+import PremiumsPriceUpdatePage from './features/premiums/components/gift-spare/PremiumsPriceUpdatePage';
 import {
   ReceiveReportPage,
   StockBalanceReportPage,
@@ -190,9 +195,14 @@ function App() {
             <Route path="premiums" element={<PremiumsLayout />}>
               <Route index element={<GiftSpareStockPage />} />
               <Route path="receive" element={<PremiumsReceivePage />} />
+              <Route path="warehouse-status" element={<WarehouseStatusPage />} />
               <Route path="transfer" element={<WarehouseTransferPage />} />
               <Route path="in-transit" element={<InTransitItemsPage />} />
               <Route path="return-exchange" element={<PremiumsReturnPage />} />
+              <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
+              <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
+              <Route path="backlog" element={<PremiumsBacklogPage />} />
+              <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
               <Route path="promotions" element={<SalesPromotionPage />} />
               <Route path="reports">
                 <Route index element={<PremiumReportsOverview />} />
