@@ -117,7 +117,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const isAdmin = (): boolean => {
-    return account?.duty === 'admin';
+    return account?.acc_duty === 'admin' || account?.role === 'admin';
   };
 
   const value: AuthContextType = {
