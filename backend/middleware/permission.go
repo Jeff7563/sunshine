@@ -24,6 +24,13 @@ func RequirePermission(menuCode, action string) gin.HandlerFunc {
 
 	return func(c *gin.Context) {
 		// ดึงข้อมูลผู้ใช้จาก context (ถูกตั้งค่าโดย AuthMiddleware)
+		status, _ := c.Get("status")
+		if status == "Admin" {
+			log.Printf("[DEBUG] Permission: Admin user detected, bypassing check for %s %s", menuCode, action)
+			c.Next()
+			return
+		}
+
 		accUser, exists := c.Get("AccUser")
 		if !exists {
 			log.Printf("[DEBUG] Permission: AccUser not found in context for %s %s", menuCode, action)

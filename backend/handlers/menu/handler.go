@@ -126,6 +126,43 @@ func (h *Handler) GetMyMenus(c *gin.Context) {
 		return
 	}
 
+	// Bypass for Admin: Return all active menus with full permissions
+	status, _ := c.Get("status")
+	if status == "Admin" {
+		menus, err := h.menuService.ListMenus()
+		if err != nil {
+			shared.RespondInternalError(c, err)
+			return
+		}
+
+		var menuResponses []authdto.MenuResponse
+		for _, item := range menus {
+			menuResponses = append(menuResponses, authdto.MenuResponse{
+				ID:            item.ID,
+				Name:          item.Name,
+				Code:          item.Code,
+				Path:          item.Path,
+				Icon:          item.Icon,
+				OrderNum:      item.OrderNum,
+				ParentID:      item.ParentID,
+				MenuLevel:     item.MenuLevel,
+				ShowInSidebar: item.ShowInSidebar,
+				IsActive:      item.IsActive,
+				Description:   item.Description,
+				Permissions: map[string]bool{
+					"view":   true,
+					"create": true,
+					"update": true,
+					"cancel": true,
+					"export": true,
+					"print":  true,
+				},
+			})
+		}
+		shared.RespondOK(c, menuResponses)
+		return
+	}
+
 	userMenus, err := h.menuService.GetMyMenus(accUser)
 	if err != nil {
 		shared.RespondInternalError(c, err)
@@ -169,6 +206,13 @@ func (h *Handler) CheckMyMenuAccess(c *gin.Context) {
 		return
 	}
 
+	// Bypass for Admin
+	status, _ := c.Get("status")
+	if status == "Admin" {
+		c.JSON(http.StatusOK, gin.H{"has_access": true})
+		return
+	}
+
 	menuCode := c.Param("code")
 	action := c.Query("action")
 	hasAccess, err := h.menuService.HasAccess(accUser, menuCode, action)
@@ -187,6 +231,13 @@ func (h *Handler) CheckPermissionAdminAccess(c *gin.Context) {
 	accUser, ok := currentAccUser(c)
 	if !ok {
 		shared.RespondUnauthorized(c, "unauthorized")
+		return
+	}
+
+	// Bypass for Admin
+	status, _ := c.Get("status")
+	if status == "Admin" {
+		c.JSON(http.StatusOK, gin.H{"has_access": true})
 		return
 	}
 
