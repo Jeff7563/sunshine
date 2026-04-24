@@ -2,7 +2,6 @@ import React from 'react';
 import Swal from 'sweetalert2';
 import { LuSave, LuSettings } from 'react-icons/lu';
 import DocumentCodesTable from '../components/DocumentCodesTable';
-import FormatConfigPanel from '../components/FormatConfigPanel';
 import TabsBar from '../components/TabsBar';
 import { useNumberSetup } from '../hooks/useNumberSetup';
 
@@ -14,11 +13,9 @@ const NumberSetup: React.FC = () => {
     activeTabLabel,
     activeDocumentCodes,
     formatConfig,
-    updateFormatConfig,
     handleCodeChange,
     toggleRun,
     getValidationMessage,
-    segments,
   } = useNumberSetup();
 
   const handleSave = async (): Promise<void> => {
@@ -50,12 +47,6 @@ const NumberSetup: React.FC = () => {
         <LuSettings size={24} />
         <h1 className="text-xl font-bold uppercase tracking-wide">Setup รหัสเอกสาร</h1>
       </div>
-
-      <FormatConfigPanel
-        formatConfig={formatConfig}
-        segments={segments}
-        onFormatConfigChange={updateFormatConfig}
-      />
 
       <TabsBar tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
 

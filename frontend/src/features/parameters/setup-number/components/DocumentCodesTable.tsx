@@ -1,5 +1,4 @@
 import React from 'react';
-import { LuEye } from 'react-icons/lu';
 import { FALLBACK_BRANCH_CODE, FALLBACK_DOCUMENT_CODE } from '../constants/numberSetup.constants';
 import type { DocumentCode, FormatConfig } from '../types';
 import { buildRunningPreview } from '../utils/numberFormat';
@@ -27,10 +26,7 @@ const DocumentCodesTable: React.FC<DocumentCodesTableProps> = ({
           <p className="text-sm font-semibold text-gray-600">
             หมวด: <span className="text-orangeUKH">{activeTabLabel}</span>
           </p>
-          <div className="flex items-center gap-1.5 text-xs text-gray-400">
-            <LuEye size={13} />
-            ตัวอย่าง Running Number
-          </div>
+          
         </div>
 
         <div className="overflow-x-auto">
