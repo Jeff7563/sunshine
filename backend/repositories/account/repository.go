@@ -21,6 +21,19 @@ func accountQuery() *gorm.DB {
 	return db.Model(&accountentities.Account{})
 }
 
+func authAccountQuery() *gorm.DB {
+	db := database.GetAccountDB()
+	if db == nil {
+		return nil
+	}
+
+	if db.Migrator().HasTable("account") {
+		return db.Table("account")
+	}
+
+	return db.Model(&accountentities.Account{})
+}
+
 // NewAuthRepository สร้าง AuthRepository ใหม่
 func NewAuthRepository() *AuthRepository {
 	return &AuthRepository{}
@@ -39,8 +52,13 @@ func (r *AuthRepository) CheckPassword(password, storedPassword string) bool {
 
 // FindByUsername ค้นหา account จาก username (AccUser)
 func (r *AuthRepository) FindByUsername(username string) (*accountentities.Account, error) {
+	query := authAccountQuery()
+	if query == nil {
+		return nil, errors.New("account database is not configured")
+	}
+
 	var account accountentities.Account
-	result := accountQuery().Preload("Role").Where("AccUser = ?", username).First(&account)
+	result := query.Preload("Role").Where("AccUser = ?", username).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}
@@ -52,8 +70,13 @@ func (r *AuthRepository) FindByUsername(username string) (*accountentities.Accou
 
 // FindByID ค้นหา account จาก ID (AccID)
 func (r *AuthRepository) FindByID(id int) (*accountentities.Account, error) {
+	query := authAccountQuery()
+	if query == nil {
+		return nil, errors.New("account database is not configured")
+	}
+
 	var account accountentities.Account
-	result := accountQuery().Preload("Role").Where("AccID = ?", id).First(&account)
+	result := query.Preload("Role").Where("AccID = ?", id).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}

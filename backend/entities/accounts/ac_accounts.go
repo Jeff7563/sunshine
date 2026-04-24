@@ -4,7 +4,6 @@ import (
 	"time"
 )
 
-
 type Account struct {
 	AccID          int       `gorm:"column:AccID;primaryKey" json:"acc_id"`
 	GroupComID_acc int       `gorm:"column:GroupComID_acc" json:"group_com_id_acc"`
@@ -39,13 +38,11 @@ type Account struct {
 	BankIDAcc      string    `gorm:"column:BankIDAcc" json:"bank_id_acc"`
 	BankNameAcc    string    `gorm:"column:BankNameAcc" json:"bank_name_acc"`
 
-	
 	RoleID *uint `gorm:"column:RoleID" json:"role_id"`
 	Role   *Role `gorm:"foreignKey:RoleID" json:"role,omitempty"`
 
 	UpdatePassDate *time.Time `gorm:"column:UpdatePassDate" json:"update_pass_date"`
 }
-
 
 func (Account) TableName() string {
 	return "ac_account"
