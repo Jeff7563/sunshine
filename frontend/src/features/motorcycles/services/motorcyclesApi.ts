@@ -81,21 +81,21 @@ export const motorcyclesAPI = {
    * Get all motorcycles
    */
   getAll: async (): Promise<Motorcycle[]> => {
-    return apiRequest<Motorcycle[]>('/motorcycles');
+    return apiRequest<Motorcycle[]>('/products/models');
   },
 
   /**
    * Get motorcycle by ID
    */
   getById: async (id: number): Promise<Motorcycle> => {
-    return apiRequest<Motorcycle>(`/motorcycles/${id}`);
+    return apiRequest<Motorcycle>(`/products/models/${id}`);
   },
 
   /**
    * Create new motorcycle
    */
   create: async (data: MotorcycleFormData): Promise<Motorcycle> => {
-    return apiRequest<Motorcycle>('/motorcycles', {
+    return apiRequest<Motorcycle>('/products/models', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -105,7 +105,7 @@ export const motorcyclesAPI = {
    * Update motorcycle
    */
   update: async (id: number, data: Partial<MotorcycleFormData>): Promise<Motorcycle> => {
-    return apiRequest<Motorcycle>(`/motorcycles/${id}`, {
+    return apiRequest<Motorcycle>(`/products/models/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -115,7 +115,7 @@ export const motorcyclesAPI = {
    * Delete motorcycle
    */
   delete: async (id: number): Promise<void> => {
-    return apiRequest<void>(`/motorcycles/${id}`, {
+    return apiRequest<void>(`/products/models/${id}`, {
       method: 'DELETE',
     });
   },
@@ -126,42 +126,42 @@ export const motorcyclesAPI = {
    * Get all brands
    */
   getBrands: async (): Promise<MotorcycleBrand[]> => {
-    return apiRequest<MotorcycleBrand[]>('/motorcycles/brands');
+    return apiRequest<MotorcycleBrand[]>('/products/brands');
   },
 
   /**
    * Get all types
    */
   getTypes: async (): Promise<MotorcycleType[]> => {
-    return apiRequest<MotorcycleType[]>('/motorcycles/types');
+    return apiRequest<MotorcycleType[]>('/products/categories');
   },
 
   /**
    * Get all grades
    */
   getGrades: async () => {
-    return apiRequest('/motorcycles/grades');
+    return apiRequest('/products/groups');
   },
 
   /**
    * Get all colors
    */
   getColors: async (): Promise<MotorcycleColer[]> => {
-    return apiRequest<MotorcycleColer[]>('/motorcycles/colers');
+    return apiRequest<MotorcycleColer[]>('/products/colors');
   },
 
   /**
    * Get all models
    */
   getModels: async (): Promise<MotorcycleModel[]> => {
-    return apiRequest<MotorcycleModel[]>('/motorcycles/models');
+    return apiRequest<MotorcycleModel[]>('/products/models');
   },
 
   /**
    * Create brand
    */
   createBrand: async (data: { brand_name: string }): Promise<MotorcycleBrand> => {
-    return apiRequest<MotorcycleBrand>('/motorcycles/brands', {
+    return apiRequest<MotorcycleBrand>('/products/brands', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -171,7 +171,7 @@ export const motorcyclesAPI = {
    * Update brand
    */
   updateBrand: async (id: number, data: { brand_name: string }): Promise<MotorcycleBrand> => {
-    return apiRequest<MotorcycleBrand>(`/motorcycles/brands/${id}`, {
+    return apiRequest<MotorcycleBrand>(`/products/brands/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -181,7 +181,7 @@ export const motorcyclesAPI = {
    * Delete brand
    */
   deleteBrand: async (id: number): Promise<void> => {
-    return apiRequest<void>(`/motorcycles/brands/${id}`, {
+    return apiRequest<void>(`/products/brands/${id}`, {
       method: 'DELETE',
     });
   },
@@ -190,7 +190,7 @@ export const motorcyclesAPI = {
    * Create type
    */
   createType: async (data: { type_name: string }): Promise<MotorcycleType> => {
-    return apiRequest<MotorcycleType>('/motorcycles/types', {
+    return apiRequest<MotorcycleType>('/products/categories', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -200,7 +200,7 @@ export const motorcyclesAPI = {
    * Update type
    */
   updateType: async (id: number, data: { type_name: string }): Promise<MotorcycleType> => {
-    return apiRequest<MotorcycleType>(`/motorcycles/types/${id}`, {
+    return apiRequest<MotorcycleType>(`/products/categories/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -210,7 +210,7 @@ export const motorcyclesAPI = {
    * Delete type
    */
   deleteType: async (id: number): Promise<void> => {
-    return apiRequest<void>(`/motorcycles/types/${id}`, {
+    return apiRequest<void>(`/products/categories/${id}`, {
       method: 'DELETE',
     });
   },
@@ -219,7 +219,7 @@ export const motorcyclesAPI = {
    * Create model
    */
   createModel: async (data: { model_name: string; brand_id: number }): Promise<MotorcycleModel> => {
-    return apiRequest<MotorcycleModel>('/motorcycles/models', {
+    return apiRequest<MotorcycleModel>('/products/models', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -229,7 +229,7 @@ export const motorcyclesAPI = {
    * Update model
    */
   updateModel: async (id: number, data: { model_name: string }): Promise<MotorcycleModel> => {
-    return apiRequest<MotorcycleModel>(`/motorcycles/models/${id}`, {
+    return apiRequest<MotorcycleModel>(`/products/models/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -239,7 +239,7 @@ export const motorcyclesAPI = {
    * Delete model
    */
   deleteModel: async (id: number): Promise<void> => {
-    return apiRequest<void>(`/motorcycles/models/${id}`, {
+    return apiRequest<void>(`/products/models/${id}`, {
       method: 'DELETE',
     });
   },

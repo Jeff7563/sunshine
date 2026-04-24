@@ -15,7 +15,11 @@ export const useLocalStorage = <T>(
 
     try {
       const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
+      if (!item || item === 'undefined') {
+        return initialValue;
+      }
+
+      return JSON.parse(item);
     } catch (error) {
       console.error(`Error loading ${key} from localStorage:`, error);
       return initialValue;
@@ -29,6 +33,10 @@ export const useLocalStorage = <T>(
       setStoredValue(valueToStore);
 
       if (typeof window !== 'undefined') {
+        if (valueToStore === undefined) {
+          window.localStorage.removeItem(key);
+          return;
+        }
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
       }
     } catch (error) {

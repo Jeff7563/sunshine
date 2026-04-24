@@ -135,7 +135,7 @@ func ProductHealthEntity() interface{} {
 func StockEntities() []interface{} {
 	return []interface{}{
 		&stockentities.Warehouse{},
-		&stockentities.StockStatus{},
+		stockentities.StockStatusModel(),
 		&stockentities.StockItem{},
 		&stockentities.StockInbound{},
 		&stockentities.StockInboundItem{},
@@ -159,19 +159,19 @@ func StockHealthEntity() interface{} {
 func SparePartEntities() []interface{} {
 	return []interface{}{
 		&sparepartsentities.PurchaseSP{},
-		&sparepartsentities.PurchaseSPItem{},
+		sparepartsentities.PurchaseSPItemModel(),
 		&sparepartsentities.ReturnSP{},
-		&sparepartsentities.ReturnSPItem{},
+		sparepartsentities.ReturnSPItemModel(),
 		&sparepartsentities.TransferBranchSP{},
-		&sparepartsentities.TransferBranchSPItem{},
+		sparepartsentities.TransferBranchSPItemModel(),
 		&sparepartsentities.TransferReceiveSP{},
-		&sparepartsentities.TransferReceiveSPItem{},
+		sparepartsentities.TransferReceiveSPItemModel(),
 		&sparepartsentities.CustomerReturnSP{},
-		&sparepartsentities.CustomerReturnSPItem{},
+		sparepartsentities.CustomerReturnSPItemModel(),
 		&sparepartsentities.InventoryAdjustSP{},
-		&sparepartsentities.InventoryAdjustSPItem{},
+		sparepartsentities.InventoryAdjustSPItemModel(),
 		&sparepartsentities.PickingSP{},
-		&sparepartsentities.PickingSPItem{},
+		sparepartsentities.PickingSPItemModel(),
 	}
 }
 

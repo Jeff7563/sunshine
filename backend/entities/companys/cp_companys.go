@@ -7,7 +7,7 @@ import (
 )
 
 type Companys struct {
-	CompanyID    uint           `gorm:"primaryKey;autoIncrement" json:"company_id"` // PK -> companys.company_id
+	CompanyID    uint           `gorm:"primaryKey;autoIncrement" json:"company_id"`
 	Company_Name string         `gorm:"size:255;not null;index" json:"company_name"`
 	Address      string         `gorm:"size:255" json:"address"`
 	Phone        string         `gorm:"size:20" json:"phone"`
@@ -17,8 +17,6 @@ type Companys struct {
 	UpdatedAt    time.Time      `json:"updated_at"`
 	DeletedAt    gorm.DeletedAt `gorm:"index" json:"deleted_at,omitempty"`
 }
-
-// TableName กำหนดชื่อตาราง
 func (Companys) TableName() string {
 	return "companys"
 }
