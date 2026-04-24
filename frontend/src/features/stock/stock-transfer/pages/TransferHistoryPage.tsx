@@ -32,14 +32,13 @@ const TransferHistoryPage = () => {
     const totalTransfers = items.length;
     const totalVehicles = items.reduce((sum, i) => sum + i.vehicles.length, 0);
     const completed = items.filter((i) => i.status === 'completed').length;
-    const pending = items.filter((i) => i.status === 'pending').length;
-    return { totalTransfers, totalVehicles, completed, pending };
+    const cancelled = items.filter((i) => i.status === 'cancelled').length;
+    return { totalTransfers, totalVehicles, completed, cancelled };
   }, [items]);
 
   const statusBadge = (status: string) => {
     switch (status) {
       case 'completed': return <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">โอนแล้ว</span>;
-      case 'pending': return <span className="px-3 py-1 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">รอโอน</span>;
       case 'cancelled': return <span className="px-3 py-1 bg-red-100 text-red-500 rounded-full text-xs font-bold">ยกเลิก</span>;
       default: return null;
     }
@@ -80,11 +79,11 @@ const TransferHistoryPage = () => {
             <div><p className="text-xs text-gray-400">โอนแล้ว</p><p className="text-xl font-bold text-green-600">{summary.completed}</p></div>
           </div>
         </button>
-        <button onClick={() => setStatusFilter('pending')}
-          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'pending' ? 'border-accent-400 ring-2 ring-accent-100' : 'border-gray-100 hover:border-gray-200'}`}>
+        <button onClick={() => setStatusFilter('cancelled')}
+          className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'cancelled' ? 'border-red-400 ring-2 ring-red-100' : 'border-gray-100 hover:border-gray-200'}`}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-accent-50 flex items-center justify-center"><TbClockHour4 className="w-5 h-5 text-accent-600" /></div>
-            <div><p className="text-xs text-gray-400">รอโอน</p><p className="text-xl font-bold text-accent-600">{summary.pending}</p></div>
+            <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center"><TbClockHour4 className="w-5 h-5 text-red-600" /></div>
+            <div><p className="text-xs text-gray-400">ยกเลิก</p><p className="text-xl font-bold text-red-600">{summary.cancelled}</p></div>
           </div>
         </button>
       </div>
@@ -120,7 +119,6 @@ const TransferHistoryPage = () => {
                 <th className="px-6 py-4 font-bold">วันที่</th>
                 <th className="px-6 py-4 font-bold">จากคลัง</th>
                 <th className="px-6 py-4 font-bold">ไปยังคลัง</th>
-                <th className="px-6 py-4 font-bold">ผู้อนุมัติ</th>
                 <th className="px-6 py-4 font-bold text-center">จำนวนคัน</th>
                 <th className="px-6 py-4 font-bold text-center">สถานะ</th>
               </tr>
@@ -145,7 +143,6 @@ const TransferHistoryPage = () => {
                         <p className="text-xs text-gray-400">{item.to_branch_name}</p>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-gray-600">{item.approver}</td>
                     <td className="px-6 py-4 text-center">
                       <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-bold">{item.vehicles.length} คัน</span>
                     </td>

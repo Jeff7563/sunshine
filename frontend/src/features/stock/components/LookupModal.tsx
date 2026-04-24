@@ -20,11 +20,26 @@ export interface LookupModalProps {
   displayKey?: string;
   /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */
   lazy?: boolean;
+  /** row id ที่ต้องการ highlight เมื่อเปิด modal */
+  selectedRowId?: number | string | null;
+  /** เลือกจากการคลิกแถวครั้งเดียวแล้วปิด modal ทันที */
+  selectOnRowClick?: boolean;
 }
 
 const PAGE_SIZE = 20;
 
-const LookupModal = ({ open, title, columns, data, onSelect, onClose,  lazy = false }: LookupModalProps) => {
+const LookupModal = ({
+  open,
+  title,
+  columns,
+  data,
+  onSelect,
+  onClose,
+  displayKey,
+  lazy = false,
+  selectedRowId = null,
+  selectOnRowClick = false,
+}: LookupModalProps) => {
   const [searchColumn, setSearchColumn] = useState(columns[0]?.key ?? '');
   const [searchText, setSearchText] = useState('');
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
@@ -36,7 +51,6 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose,  lazy = fa
   useEffect(() => {
     if (open) {
       setSearchText('');
-      setSelectedIdx(null);
       setSearchColumn(columns[0]?.key ?? '');
       setHasSearched(false);
       setCurrentPage(1);
@@ -63,6 +77,17 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose,  lazy = fa
     return filtered.slice(start, start + PAGE_SIZE);
   }, [filtered, safePage]);
 
+  useEffect(() => {
+    if (!open) return;
+    if (selectedRowId === null || selectedRowId === undefined) {
+      setSelectedIdx(null);
+      return;
+    }
+
+    const nextIdx = paginatedData.findIndex((row) => String(row.id ?? '') === String(selectedRowId));
+    setSelectedIdx(nextIdx >= 0 ? nextIdx : null);
+  }, [open, paginatedData, selectedRowId]);
+
   const handleSearch = () => {
     setHasSearched(true);
     setSelectedIdx(null);
@@ -84,37 +109,46 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose,  lazy = fa
     }
   };
 
+  const handleRowClick = (idx: number) => {
+    const row = paginatedData[idx];
+    setSelectedIdx(idx);
+    if (selectOnRowClick && row) {
+      onSelect(row);
+      onClose();
+    }
+  };
+
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl mx-4 overflow-hidden animate-in fade-in zoom-in">
+      <div className="relative flex max-h-[90vh] w-full max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl animate-in fade-in zoom-in sm:max-w-4xl lg:max-w-6xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-accent-50 to-white">
-          <h3 className="text-lg font-bold text-gray-800">{title}</h3>
+        <div className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-accent-50 to-white px-4 py-4 sm:px-6">
+          <h3 className="pr-4 text-base font-bold text-gray-800 sm:text-lg">{title}</h3>
           <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all">
             <FaXmark className="w-4 h-4" />
           </button>
         </div>
 
         {/* Search Bar */}
-        <div className="px-6 py-4 bg-gray-50/50 border-b border-gray-100">
-          <div className="flex items-center gap-3">
+        <div className="border-b border-gray-100 bg-gray-50/50 px-4 py-4 sm:px-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <label className="text-sm font-semibold text-gray-500 whitespace-nowrap">ค้นหาตาม</label>
             <select
               value={searchColumn}
               onChange={(e) => setSearchColumn(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-gray-200 text-sm bg-white cursor-pointer focus:ring-2 focus:ring-accent-200 focus:border-accent-400 outline-none min-w-[140px]"
+              className="min-w-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition-all focus:border-accent-400 focus:ring-2 focus:ring-accent-200 sm:min-w-[180px]"
             >
               {columns.map((col) => (
                 <option key={col.key} value={col.key}>{col.label}</option>
               ))}
             </select>
-            <div className="relative flex-1">
+            <div className="relative w-full flex-1">
               <input
                 ref={searchRef}
                 type="text"
@@ -132,7 +166,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose,  lazy = fa
             </div>
             <button
               onClick={handleSearch}
-              className="px-4 py-2 rounded-lg bg-accent-500 text-white text-sm font-bold hover:bg-accent-600 transition-all flex items-center gap-1.5 shadow-sm"
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-accent-600 sm:flex-none"
             >
               <FaMagnifyingGlass className="w-3 h-3" />
               ค้นหา
@@ -141,12 +175,16 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose,  lazy = fa
         </div>
 
         {/* Data Table */}
-        <div className="max-h-[320px] overflow-auto">
-          <table className="w-full text-left text-sm">
+        <div className="flex-1 overflow-auto">
+          <table className="min-w-[860px] w-full table-auto text-left text-sm">
             <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider sticky top-0">
               <tr>
                 {columns.map((col) => (
-                  <th key={col.key} className="px-4 py-3 font-bold" style={col.width ? { width: col.width } : undefined}>
+                  <th
+                    key={col.key}
+                    className="px-3 py-3 font-bold align-top whitespace-normal break-words sm:px-4"
+                    style={col.width ? { width: col.width } : undefined}
+                  >
                     {col.label}
                   </th>
                 ))}
@@ -169,7 +207,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose,  lazy = fa
                 paginatedData.map((row, idx) => (
                   <tr
                     key={idx}
-                    onClick={() => setSelectedIdx(idx)}
+                    onClick={() => handleRowClick(idx)}
                     onDoubleClick={() => handleRowDoubleClick(idx)}
                     className={`cursor-pointer transition-all ${
                       selectedIdx === idx
@@ -178,7 +216,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose,  lazy = fa
                     }`}
                   >
                     {columns.map((col) => (
-                      <td key={col.key} className="px-4 py-2.5">
+                      <td key={col.key} className="px-3 py-2.5 align-top whitespace-normal break-words sm:px-4">
                         {String(row[col.key] ?? '')}
                       </td>
                     ))}
@@ -190,10 +228,10 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose,  lazy = fa
         </div>
 
         {/* Footer with pagination */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/50">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col gap-3 border-t border-gray-100 bg-gray-50/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <p className="text-xs text-gray-400">
-              {totalItems} รายการ {selectedIdx !== null ? `(เลือกแถวที่ ${(safePage - 1) * PAGE_SIZE + selectedIdx + 1})` : '— ดับเบิลคลิกเพื่อเลือก'}
+              {totalItems} รายการ {selectedIdx !== null ? `(เลือกแถวที่ ${(safePage - 1) * PAGE_SIZE + selectedIdx + 1})` : selectOnRowClick ? '— คลิกเพื่อเลือก' : '— ดับเบิลคลิกเพื่อเลือก'}
             </p>
             {totalPages > 1 && (
               <div className="flex items-center gap-1">
@@ -217,17 +255,17 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose,  lazy = fa
               </div>
             )}
           </div>
-          <div className="flex gap-3">
+          <div className="flex w-full gap-3 sm:w-auto">
             <button
               onClick={onClose}
-              className="px-6 py-2 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all"
+              className="flex-1 rounded-xl px-6 py-2 text-sm font-bold text-gray-500 transition-all hover:bg-gray-100 sm:flex-none"
             >
               ยกเลิก
             </button>
             <button
               onClick={handleConfirm}
               disabled={selectedIdx === null}
-              className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-6 py-2 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex-1 rounded-xl bg-gradient-to-r from-accent-400 to-accent-500 px-6 py-2 text-sm font-bold text-white shadow-md transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
             >
               ตกลง
             </button>

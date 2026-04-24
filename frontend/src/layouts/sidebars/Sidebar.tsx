@@ -197,15 +197,15 @@ const Sidebar = () => {
         <div className="border-t border-gray-700/50 p-3">
           {account && (
             <div className="flex items-center p-2 rounded-lg mb-2 justify-center">
-              <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0" title={`${account.first_name} ${account.last_name}`}>
-                {account.first_name?.charAt(0) || 'U'}
+              <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0" title={`${account.acc_fname} ${account.acc_lname}`}>
+                {account.acc_fname?.charAt(0) || 'U'}
               </div>
               <div className={`min-w-0 overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
                 }`}>
                 <div className="text-sm font-medium text-white truncate">
-                  {account.first_name} {account.last_name}
+                  {account.acc_fname} {account.acc_lname}
                 </div>
-                <div className="text-xs text-gray-500 truncate">{account.duty || 'User'}</div>
+                <div className="text-xs text-gray-500 truncate">{account.acc_duty || 'User'}</div>
               </div>
             </div>
           )}

@@ -40,17 +40,17 @@ func AuthMiddleware(jwtService *authservice.JWTService) gin.HandlerFunc {
 			return
 		}
 
-		log.Printf("[DEBUG] Auth: User %d (%s) authenticated successfully", claims.UserID, claims.Username)
+		log.Printf("[DEBUG] Auth: User %d (%s) authenticated successfully", claims.AccID, claims.AccUser)
 
 		// เซ็ตข้อมูลผู้ใช้ลงใน context เพื่อให้ handlers อื่นใช้งานได้
-		c.Set("user_id", claims.UserID)
-		c.Set("username", claims.Username)
-		c.Set("AccUser", claims.Username)
-		c.Set("first_name", claims.FirstName)
-		c.Set("last_name", claims.LastName)
-		c.Set("status", claims.Status)
-		c.Set("duty", claims.Duty)
-		c.Set("tel", claims.Tel)
+		c.Set("user_id", claims.AccID)
+		c.Set("username", claims.AccUser)
+		c.Set("AccUser", claims.AccUser)
+		c.Set("first_name", claims.AccFname)
+		c.Set("last_name", claims.AccLname)
+		c.Set("status", claims.AccStatus)
+		c.Set("duty", claims.AccDuty)
+		c.Set("tel", claims.AccTel)
 		c.Set("email", claims.Email)
 		c.Set("role", claims.Role)
 		if claims.IssuedAt != nil {
