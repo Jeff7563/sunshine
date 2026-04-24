@@ -9,9 +9,18 @@ import { filterItems } from '../../shared/utils/filterUtils';
 import { useSetupBranch } from '../hooks/useSetupBranch';
 import type { BranchFormData } from '../types';
 import IsActive from '../../setup-product/shared/components/isActive';
-
 const emptyForm: BranchFormData = {
-  branch_code: '', branch_name: '', address: '', is_active: true,
+  branch_code: '',
+  branch_name: '',
+  address: '',
+  org_type: '',
+  company_name: '',
+  branch_order: '',
+  branch_code_short: '',
+  province: '',
+  phone_number: '',
+  email: '',
+  is_active: true,
 };
 
 const BranchSetup = () => {
@@ -87,8 +96,17 @@ const BranchSetup = () => {
   const handleEdit = (item: typeof items[0]) => {
     setEditingId(item.id);
     setFormData({
-      branch_code: item.branch_code, branch_name: item.branch_name,
-      address: item.address, is_active: item.is_active,
+      branch_code: item.branch_code,
+      branch_name: item.branch_name,
+      address: item.address,
+      org_type: item.org_type ?? '',
+      company_name: item.company_name ?? '',
+      branch_order: item.branch_order ?? '',
+      branch_code_short: item.branch_code_short ?? '',
+      province: item.province ?? '',
+      phone_number: item.phone_number ?? '',
+      email: item.email ?? '',
+      is_active: item.is_active,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -127,13 +145,13 @@ const BranchSetup = () => {
         title={editingId ? 'แก้ไขข้อมูลสาขา' : 'เพิ่มสาขาใหม่'}
         className="transition-all"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           <FormInput
-            label="รหัสสาขา"
-            placeholder="เช่น BR-001"
-            value={formData.branch_code}
-            onChange={(value) => setFormData({ ...formData, branch_code: String(value) })}
-            required
+            label="รหัสสาขา (branch_id)"
+            placeholder={editingId ? String(editingId) : 'ระบบสร้างอัตโนมัติ'}
+            value={editingId ?? ''}
+            onChange={() => undefined}
+            disabled
           />
           <FormInput
             label="ชื่อสาขา"
@@ -142,18 +160,70 @@ const BranchSetup = () => {
             onChange={(value) => setFormData({ ...formData, branch_name: String(value) })}
             required
           />
-          <div className='mt-4'>
-            <IsActive />
-          </div>
-          <div className="lg:col-span-3">
+          <div className="lg:row-span-2">
             <FormInput
-              label="ที่อยู่"
+              label="ที่อยู่สาขา"
               placeholder="ที่อยู่สาขา"
               type="textarea"
-              rows={2}
+              rows={5}
               value={formData.address}
               onChange={(value) => setFormData({ ...formData, address: String(value) })}
             />
+          </div>
+          <FormInput
+            label="ประเภทองค์กร"
+            placeholder="เช่น สำนักงานใหญ่ หรือ สาขา"
+            value={formData.org_type}
+            onChange={(value) => setFormData({ ...formData, org_type: String(value) })}
+          />
+          <FormInput
+            label="ชื่อบริษัท"
+            placeholder="ชื่อบริษัท"
+            value={formData.company_name}
+            onChange={(value) => setFormData({ ...formData, company_name: String(value) })}
+          />
+          <FormInput
+            label="ลำดับการแสดงผลของสาขา"
+            placeholder="เช่น 1"
+            value={formData.branch_order}
+            onChange={(value) => setFormData({ ...formData, branch_order: value === '' ? '' : Number(value) })}
+            type="number"
+          />
+          <FormInput
+            label="รหัสย่อสาขา"
+            placeholder="เช่น BR-001"
+            value={formData.branch_code}
+            onChange={(value) => setFormData({ ...formData, branch_code: String(value) })}
+            required
+          />
+          <FormInput
+            label="รหัสเรียกภายใน"
+            placeholder="รหัสเรียกภายใน"
+            value={formData.branch_code_short}
+            onChange={(value) => setFormData({ ...formData, branch_code_short: String(value) })}
+          />
+          <FormInput
+            label="จังหวัด"
+            placeholder="จังหวัด"
+            value={formData.province}
+            onChange={(value) => setFormData({ ...formData, province: String(value) })}
+          />
+          <FormInput
+            label="เบอร์โทร"
+            placeholder="เบอร์โทร"
+            value={formData.phone_number}
+            onChange={(value) => setFormData({ ...formData, phone_number: String(value) })}
+            type="tel"
+          />
+          <FormInput
+            label="E-mail สาขา"
+            placeholder="name@company.com"
+            value={formData.email}
+            onChange={(value) => setFormData({ ...formData, email: String(value) })}
+            type="email"
+          />
+          <div>
+            <IsActive/>
           </div>
         </div>
 
@@ -206,19 +276,40 @@ const BranchSetup = () => {
           <table className="w-full">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  รหัส
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  รหัสสาขา
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
                   ชื่อสาขา
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  ที่อยู่
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  ที่อยู่สาขา
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  ประเภทองค์กร
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  ชื่อบริษัท
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  ลำดับ
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  รหัสย่อสาขา
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  จังหวัด
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  เบอร์โทร
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  E-mail สาขา
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
                   สถานะ
                 </th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
                   จัดการ
                 </th>
               </tr>
@@ -226,23 +317,30 @@ const BranchSetup = () => {
             <tbody className="divide-y divide-gray-100">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={12} className="px-6 py-8 text-center text-gray-400">
                     กำลังโหลดข้อมูล...
                   </td>
                 </tr>
               ) : filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={12} className="px-6 py-8 text-center text-gray-400">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
               ) : (
                 filteredItems.map((item) => (
                 <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
-                  <td className="px-4 py-4 text-sm font-medium text-gray-900">{item.branch_code}</td>
-                  <td className="px-4 py-4 text-sm text-gray-700">{item.branch_name}</td>
-                  <td className="px-4 py-4 text-sm text-gray-600 max-w-xs truncate">{item.address || '-'}</td>
-                  <td className="px-4 py-4 text-sm">
+                  <td className="px-4 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{item.branch_code}</td>
+                  <td className="px-4 py-4 text-sm text-gray-700 whitespace-nowrap">{item.branch_name}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 max-w-[12rem] truncate">{item.address || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.org_type || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.company_name || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 text-center whitespace-nowrap">{item.branch_order ?? '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.branch_code_short || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.province || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.phone_number || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.email || '-'}</td>
+                  <td className="px-4 py-4 text-sm whitespace-nowrap">
                     {item.is_active ? (
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                         เปิดใช้งาน
@@ -253,7 +351,7 @@ const BranchSetup = () => {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-4 text-center">
+                  <td className="px-4 py-4 text-center whitespace-nowrap">
                     <div className="flex items-center justify-center gap-2">
                       <button
                         onClick={() => handleEdit(item)}
