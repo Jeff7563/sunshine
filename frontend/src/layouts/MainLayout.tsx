@@ -13,13 +13,13 @@ const MainLayout = () => {
     };
 
     return (
-        <div className='min-h-screen flex flex-col bg-slate-50 font-sans text-slate-900'>
+        <div className='min-h-screen flex flex-col bg-[#f2f2f7] font-sans text-slate-900'>
             {/* Navbar Component */}
             <Navbar account={account} handleLogout={handleLogout} />
 
-            {/* Main Content Area */}
-            <main className='flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8'>
-                <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 lg:p-10 min-h-[calc(100vh-12rem)]">
+            {/* Main Content Area - Full Width iOS Style */}
+            <main className='flex-1 w-full px-4 sm:px-6 lg:px-8 py-6'>
+                <div className="bg-white/80 backdrop-blur-xl rounded-[2rem] shadow-[0_8px_32px_0_rgba(0,0,0,0.05)] border border-white/40 p-6 lg:p-8 min-h-[calc(100vh-10rem)]">
                     <Outlet />
                 </div>
             </main>
