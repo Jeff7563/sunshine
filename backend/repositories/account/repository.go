@@ -50,22 +50,29 @@ func (r *AuthRepository) CheckPassword(password, storedPassword string) bool {
 	return password == storedPassword
 }
 
-// FindByUsername ค้นหา account จาก username (AccUser)
-func (r *AuthRepository) FindByUsername(username string) (*accountentities.Account, error) {
+// FindByUsername ค้นหา account จาก username (AccUser) และคืนค่าพร้อมรหัสผ่าน
+func (r *AuthRepository) FindByUsername(username string) (*accountentities.Account, string, error) {
 	query := authAccountQuery()
 	if query == nil {
-		return nil, errors.New("account database is not configured")
+		return nil, "", errors.New("account database is not configured")
 	}
 
 	var account accountentities.Account
-	result := query.Where("AccUser = ?", username).First(&account)
+	var password string
+
+	// ดึงข้อมูลหลักลง struct และดึง AccPass แยกออกมาลงตัวแปร
+	result := query.Select("*, AccPass as pass").Where("AccUser = ?", username).First(&account)
+	// หมายเหตุ: GORM จะ map "AccPass as pass" เข้า struct ไม่ได้ถ้าไม่มีฟิลด์ แต่เราสามารถใช้ Scan ได้
+	row := query.Select("AccPass").Where("AccUser = ?", username).Row()
+	row.Scan(&password)
+
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-		return nil, errors.New("account not found")
+		return nil, "", errors.New("account not found")
 	}
 	if result.Error != nil {
-		return nil, result.Error
+		return nil, "", result.Error
 	}
-	return &account, nil
+	return &account, password, nil
 }
 
 // FindByID ค้นหา account จาก ID (AccID)
@@ -140,14 +147,7 @@ func (r *AccountRepository) CreateAccount(account *accountentities.Account) erro
 		return errors.New("account database is not configured")
 	}
 
-	if account.AccPass != "" {
-		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(account.AccPass), bcrypt.DefaultCost)
-		if err != nil {
-			return err
-		}
-		account.AccPass = string(hashedPassword)
-	}
-
+	// หมายเหตุ: ฟังก์ชันนี้ถูกจำกัดเพราะไม่มีฟิลด์ AccPass ใน slim struct
 	return query.Create(account).Error
 }
 

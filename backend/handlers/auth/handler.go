@@ -41,9 +41,9 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	// 1. ค้นหาตัวตนจาก MySQL
-	account, err := h.authRepo.FindByUsername(req.Username)
-	if err != nil || !h.authRepo.CheckPassword(req.Password, account.AccPass) {
+	// 1. ค้นหาตัวตนจาก MySQL พร้อมรหัสผ่าน
+	account, storedPass, err := h.authRepo.FindByUsername(req.Username)
+	if err != nil || !h.authRepo.CheckPassword(req.Password, storedPass) {
 		shared.RespondUnauthorized(c, "invalid username or password")
 		return
 	}
@@ -54,24 +54,16 @@ func (h *Handler) Login(c *gin.Context) {
 		// ถ้ายังไม่มีใน Postgres ให้สร้างใหม่
 		log.Printf("[DEBUG] Auth: Syncing new user %s to PostgreSQL", account.AccUser)
 		newPgAccount := *account // copy data
-		// เคลียร์ฟิลด์ชื่อออกก่อนบันทึกลง Postgres
-		newPgAccount.AccFname = ""
-		newPgAccount.AccLname = ""
-		newPgAccount.NickName_acc = ""
-		
 		database.GetDB().Create(&newPgAccount)
 		pgAccount = &newPgAccount
 	} else {
-		// ถ้ามีแล้วให้อัปเดตข้อมูล (เน้นพวก ID และสถานะ ไม่เก็บชื่อซ้ำ)
+		// ถ้ามีแล้วให้อัปเดตข้อมูล (อัปเดตเฉพาะฟิลด์ที่มีใน slim struct)
 		log.Printf("[DEBUG] Auth: Updating existing user %s info in PostgreSQL", account.AccUser)
 		updates := map[string]interface{}{
 			"BranchID":       account.BranchID,
 			"DepID":          account.DepID,
 			"PositionID":     account.PositionID,
 			"GroupComID_acc": account.GroupComID_acc,
-			"UkhID":          account.UkhID,
-			"AccStatus":      account.AccStatus,
-			"AccDuty":        account.AccDuty,
 		}
 		database.GetDB().Model(pgAccount).Updates(updates)
 	}
@@ -274,38 +266,13 @@ func extractBearerToken(c *gin.Context) (string, bool) {
 
 func accountResponse(account *accountentities.Account) authdto.AccountResponse {
 	return authdto.AccountResponse{
-		AccID:           account.AccID,
-		AccUser:         account.AccUser,
-		AccFname:        account.AccFname,
-		AccLname:        account.AccLname,
-		AccStatus:       account.AccStatus,
-		AccDuty:         account.AccDuty,
-		AccTel:          account.AccTel,
-		Email:           account.Email,
-		GroupComID_acc:  account.GroupComID_acc,
-		BranchID:        account.BranchID,
-		PositionID:      account.PositionID,
-		DepID:           account.DepID,
-		UkhID:           account.UkhID,
-		IDCard:          account.IDCard,
-		AccSex:          account.AccSex,
-		PreName_acc:     account.PreName_acc,
-		NickName_acc:    account.NickName_acc,
-		AccLine:         account.AccLine,
-		AccFacebook:     account.AccFacebook,
-		AccPicShowName:  account.AccPicShowName,
-		AccPicPath:      account.AccPicPath,
-		AccAddress:      account.AccAddress,
-		AccAddressNow:   account.AccAddressNow,
-		AccStart:        account.AccStart,
-		AccEnd:          account.AccEnd,
-		OnOff:           account.OnOff,
-		OffStatus:       account.OffStatus,
-		Pdpa_acc:        account.PdpaAcc,
-		Signature_acc:   account.SignatureAcc,
-		BankID:          account.BankIDAcc,
-		BankName:        account.BankNameAcc,
-		Role:            getRoleName(account),
+		AccID:          account.AccID,
+		AccUser:        account.AccUser,
+		GroupComID_acc: account.GroupComID_acc,
+		BranchID:       account.BranchID,
+		PositionID:     account.PositionID,
+		DepID:          account.DepID,
+		Role:           getRoleName(account),
 	}
 }
 
@@ -318,37 +285,8 @@ func getRoleName(account *accountentities.Account) string {
 
 func buildTokenPayload(account *accountentities.Account) authservice.TokenPayload {
 	return authservice.TokenPayload{
-		AccID:           account.AccID,
-		AccUser:         account.AccUser,
-		AccFname:        account.AccFname,
-		AccLname:        account.AccLname,
-		AccStatus:       account.AccStatus,
-		AccDuty:         account.AccDuty,
-		AccTel:          account.AccTel,
-		Email:           account.Email,
-		GroupComID_acc:  account.GroupComID_acc,
-		BranchID:        account.BranchID,
-		PositionID:      account.PositionID,
-		DepID:           account.DepID,
-		UkhID:           account.UkhID,
-		IDCard:          account.IDCard,
-		AccSex:          account.AccSex,
-		PreName_acc:     account.PreName_acc,
-		NickName_acc:    account.NickName_acc,
-		AccLine:         account.AccLine,
-		AccFacebook:     account.AccFacebook,
-		AccPicShowName:  account.AccPicShowName,
-		AccPicPath:      account.AccPicPath,
-		AccAddress:      account.AccAddress,
-		AccAddressNow:   account.AccAddressNow,
-		AccStart:        account.AccStart,
-		AccEnd:          account.AccEnd,
-		OnOff:           account.OnOff,
-		OffStatus:       account.OffStatus,
-		Pdpa_acc:        account.PdpaAcc,
-		Signature_acc:   account.SignatureAcc,
-		BankID:          account.BankIDAcc,
-		BankName:        account.BankNameAcc,
-		Role:            getRoleName(account),
+		AccID:   account.AccID,
+		AccUser: account.AccUser,
+		Role:    getRoleName(account),
 	}
 }
