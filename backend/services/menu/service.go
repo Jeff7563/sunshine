@@ -59,7 +59,9 @@ func (s *MenuService) UpdateMenu(id uint, updates accountentities.Menu) (*accoun
 	existing.Path = strings.TrimSpace(updates.Path)
 	existing.Icon = strings.TrimSpace(updates.Icon)
 	existing.ParentID = updates.ParentID
+	existing.MenuLevel = updates.MenuLevel
 	existing.OrderNum = updates.OrderNum
+	existing.ShowInNavbar = updates.ShowInNavbar
 	existing.Description = strings.TrimSpace(updates.Description)
 	existing.IsActive = updates.IsActive
 
