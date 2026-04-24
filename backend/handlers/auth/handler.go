@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -10,6 +11,7 @@ import (
 	accountrepo "sunshine/repositories/account"
 	authservice "sunshine/services/auth"
 	menuservice "sunshine/services/menu"
+	"sunshine/database"
 	"sunshine/shared"
 
 	"github.com/gin-gonic/gin"
@@ -39,10 +41,45 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
+	// 1. ค้นหาตัวตนจาก MySQL
 	account, err := h.authRepo.FindByUsername(req.Username)
 	if err != nil || !h.authRepo.CheckPassword(req.Password, account.AccPass) {
 		shared.RespondUnauthorized(c, "invalid username or password")
 		return
+	}
+
+	// 2. Sync ข้อมูลไปยัง PostgreSQL (เพื่อให้ข้อมูลใน ac_account ทันสมัยเสมอ)
+	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccUser)
+	if err != nil {
+		// ถ้ายังไม่มีใน Postgres ให้สร้างใหม่
+		log.Printf("[DEBUG] Auth: Syncing new user %s to PostgreSQL", account.AccUser)
+		newPgAccount := *account // copy data
+		// เคลียร์ฟิลด์ชื่อออกก่อนบันทึกลง Postgres
+		newPgAccount.AccFname = ""
+		newPgAccount.AccLname = ""
+		newPgAccount.NickName_acc = ""
+		
+		database.GetDB().Create(&newPgAccount)
+		pgAccount = &newPgAccount
+	} else {
+		// ถ้ามีแล้วให้อัปเดตข้อมูล (เน้นพวก ID และสถานะ ไม่เก็บชื่อซ้ำ)
+		log.Printf("[DEBUG] Auth: Updating existing user %s info in PostgreSQL", account.AccUser)
+		updates := map[string]interface{}{
+			"BranchID":       account.BranchID,
+			"DepID":          account.DepID,
+			"PositionID":     account.PositionID,
+			"GroupComID_acc": account.GroupComID_acc,
+			"UkhID":          account.UkhID,
+			"AccStatus":      account.AccStatus,
+			"AccDuty":        account.AccDuty,
+		}
+		database.GetDB().Model(pgAccount).Updates(updates)
+	}
+
+	// ผูก Role ที่ได้จาก Postgres กลับเข้ากับ account หลัก
+	if pgAccount != nil {
+		account.RoleID = pgAccount.RoleID
+		account.Role = pgAccount.Role
 	}
 
 	token, err := h.jwtService.GenerateToken(buildTokenPayload(account))
@@ -52,7 +89,7 @@ func (h *Handler) Login(c *gin.Context) {
 	}
 
 	// Fetch menus for the user
-	menus, _ := h.fetchUserMenus(account.AccUser, account.AccStatus)
+	menus, _ := h.fetchUserMenus(account.AccUser)
 
 	c.JSON(http.StatusOK, authdto.AuthResponse{
 		Token:   token,
@@ -68,18 +105,22 @@ func (h *Handler) Me(c *gin.Context) {
 		return
 	}
 
+	// 1. ดึงข้อมูลจาก MySQL
 	account, err := h.authRepo.FindByID(userID.(int))
 	if err != nil {
 		shared.RespondNotFound(c, "account not found")
 		return
 	}
 
-	// Fetch menus for the user
-	status := ""
-	if s, exists := c.Get("status"); exists {
-		status = s.(string)
+	// 2. ดึงข้อมูลเสริมจาก PostgreSQL
+	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccUser)
+	if err == nil && pgAccount != nil {
+		account.RoleID = pgAccount.RoleID
+		account.Role = pgAccount.Role
 	}
-	menus, _ := h.fetchUserMenus(account.AccUser, status)
+
+	// Fetch menus for the user
+	menus, _ := h.fetchUserMenus(account.AccUser)
 
 	c.JSON(http.StatusOK, authdto.AuthResponse{
 		Account: accountResponse(account),
@@ -87,41 +128,9 @@ func (h *Handler) Me(c *gin.Context) {
 	})
 }
 
-// fetchUserMenus helper function to get menus based on user status
-func (h *Handler) fetchUserMenus(accUser string, status string) ([]authdto.MenuResponse, error) {
+// fetchUserMenus helper function to get menus based on user permissions
+func (h *Handler) fetchUserMenus(accUser string) ([]authdto.MenuResponse, error) {
 	var menuResponses []authdto.MenuResponse
-
-	if status == "Admin" {
-		menus, err := h.menuService.ListMenus()
-		if err != nil {
-			return nil, err
-		}
-
-		for _, item := range menus {
-			menuResponses = append(menuResponses, authdto.MenuResponse{
-				ID:            item.ID,
-				Name:          item.Name,
-				Code:          item.Code,
-				Path:          item.Path,
-				Icon:          item.Icon,
-				OrderNum:      item.OrderNum,
-				ParentID:      item.ParentID,
-				MenuLevel:     item.MenuLevel,
-				ShowInSidebar: item.ShowInSidebar,
-				IsActive:      item.IsActive,
-				Description:   item.Description,
-				Permissions: map[string]bool{
-					"view":   true,
-					"create": true,
-					"update": true,
-					"cancel": true,
-					"export": true,
-					"print":  true,
-				},
-			})
-		}
-		return menuResponses, nil
-	}
 
 	userMenus, err := h.menuService.GetMyMenus(accUser)
 	if err != nil {

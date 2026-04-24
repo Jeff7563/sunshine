@@ -58,7 +58,7 @@ func (r *AuthRepository) FindByUsername(username string) (*accountentities.Accou
 	}
 
 	var account accountentities.Account
-	result := query.Preload("Role").Where("AccUser = ?", username).First(&account)
+	result := query.Where("AccUser = ?", username).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}
@@ -76,10 +76,26 @@ func (r *AuthRepository) FindByID(id int) (*accountentities.Account, error) {
 	}
 
 	var account accountentities.Account
-	result := query.Preload("Role").Where("AccID = ?", id).First(&account)
+	result := query.Where("AccID = ?", id).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return &account, nil
+}
+
+// FindPostgresAccount ค้นหาข้อมูลเพิ่มเติมจาก PostgreSQL (เช่น Role)
+func (r *AuthRepository) FindPostgresAccount(accUser string) (*accountentities.Account, error) {
+	db := database.GetDB() // ดึง PostgreSQL connection
+	if db == nil {
+		return nil, errors.New("postgres database not connected")
+	}
+
+	var account accountentities.Account
+	// ค้นหาในตาราง ac_account ของ Postgres โดยใช้ AccUser
+	result := db.Preload("Role").Where("AccUser = ?", accUser).First(&account)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -97,7 +113,7 @@ func NewAccountRepository() *AccountRepository {
 // GetAllAccounts ดึงข้อมูล account ทั้งหมดจากตาราง account
 func (r *AccountRepository) GetAllAccounts() ([]accountentities.Account, error) {
 	var accounts []accountentities.Account
-	result := accountQuery().Preload("Role").Find(&accounts)
+	result := accountQuery().Find(&accounts)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -107,7 +123,7 @@ func (r *AccountRepository) GetAllAccounts() ([]accountentities.Account, error) 
 // GetAccountByID ดึงข้อมูล account ที่ระบุด้วย ID
 func (r *AccountRepository) GetAccountByID(id int) (*accountentities.Account, error) {
 	var account accountentities.Account
-	result := accountQuery().Preload("Role").Where("AccID = ?", id).First(&account)
+	result := accountQuery().Where("AccID = ?", id).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}
