@@ -44,14 +44,37 @@ Content-Type: application/json
   "success": true,
   "data": {
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "expires_in": 3600,
-    "user": {
-      "id": 1,
-      "username": "user@example.com",
-      "first_name": "John",
-      "last_name": "Doe"
-    }
+    "account": {
+      "acc_id": 1052,
+      "acc_user": "67165",
+      "acc_fname": "ธวัชชัย",
+      "acc_lname": "สิทธิขันแก้ว",
+      "acc_status": "Admin",
+      "role": "Super Admin"
+    },
+    "menus": [ ... ]
   }
+}
+```
+
+### Get Current Session (/me)
+```http
+GET /me
+Authorization: Bearer <token>
+```
+
+**Response:**
+```json
+{
+  "account": {
+    "acc_id": 1052,
+    "acc_user": "67165",
+    "acc_fname": "ธวัชชัย",
+    "acc_lname": "สิทธิขันแก้ว",
+    "acc_status": "Admin",
+    "role": "Super Admin"
+  },
+  "menus": [ ... ]
 }
 ```
 
@@ -551,6 +574,53 @@ Content-Type: application/json
 | 429 | Too Many Requests | Rate limit exceeded |
 | 500 | Internal Server Error | Server error |
 | 503 | Service Unavailable | Service temporarily unavailable |
+
+### ✅ **ACCOUNTS MODULE**
+
+#### Get All Accounts
+```http
+GET /accounts
+Authorization: Bearer <token>
+```
+
+#### Create Account
+```http
+POST /accounts
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "acc_user": "67165",
+  "group_com_id_acc": 1,
+  "branch_id": 52,
+  "position_id": 28,
+  "dep_id": 40
+}
+```
+
+#### Update Profile (Slim)
+```http
+PUT /accounts/:id/profile
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "branch_id": 52,
+  "position_id": 28,
+  "dep_id": 40
+}
+```
+
+#### Update Role (PostgreSQL)
+```http
+PUT /accounts/:id/role
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "role_id": 1
+}
+```
 
 ---
 
