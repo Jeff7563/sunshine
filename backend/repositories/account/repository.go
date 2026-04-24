@@ -50,29 +50,22 @@ func (r *AuthRepository) CheckPassword(password, storedPassword string) bool {
 	return password == storedPassword
 }
 
-// FindByUsername ค้นหา account จาก username (AccUser) และคืนค่าพร้อมรหัสผ่าน
-func (r *AuthRepository) FindByUsername(username string) (*accountentities.Account, string, error) {
+// FindByUsername ค้นหา account จาก username (AccUser)
+func (r *AuthRepository) FindByUsername(username string) (*accountentities.Account, error) {
 	query := authAccountQuery()
 	if query == nil {
-		return nil, "", errors.New("account database is not configured")
+		return nil, errors.New("account database is not configured")
 	}
 
 	var account accountentities.Account
-	var password string
-
-	// ดึงข้อมูลหลักลง struct และดึง AccPass แยกออกมาลงตัวแปร
-	result := query.Select("*, AccPass as pass").Where("AccUser = ?", username).First(&account)
-	// หมายเหตุ: GORM จะ map "AccPass as pass" เข้า struct ไม่ได้ถ้าไม่มีฟิลด์ แต่เราสามารถใช้ Scan ได้
-	row := query.Select("AccPass").Where("AccUser = ?", username).Row()
-	row.Scan(&password)
-
+	result := query.Where("AccUser = ?", username).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-		return nil, "", errors.New("account not found")
+		return nil, errors.New("account not found")
 	}
 	if result.Error != nil {
-		return nil, "", result.Error
+		return nil, result.Error
 	}
-	return &account, password, nil
+	return &account, nil
 }
 
 // FindByID ค้นหา account จาก ID (AccID)
@@ -94,15 +87,15 @@ func (r *AuthRepository) FindByID(id int) (*accountentities.Account, error) {
 }
 
 // FindPostgresAccount ค้นหาข้อมูลเพิ่มเติมจาก PostgreSQL (เช่น Role)
-func (r *AuthRepository) FindPostgresAccount(accUser string) (*accountentities.Account, error) {
+func (r *AuthRepository) FindPostgresAccount(accUser string) (*accountentities.PGAccount, error) {
 	db := database.GetDB() // ดึง PostgreSQL connection
 	if db == nil {
 		return nil, errors.New("postgres database not connected")
 	}
 
-	var account accountentities.Account
+	var account accountentities.PGAccount
 	// ค้นหาในตาราง ac_account ของ Postgres โดยใช้ AccUser
-	result := db.Preload("Role").Where("AccUser = ?", accUser).First(&account)
+	result := db.Where("AccUser = ?", accUser).First(&account)
 	if result.Error != nil {
 		return nil, result.Error
 	}

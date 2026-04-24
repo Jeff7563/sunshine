@@ -41,9 +41,9 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	// 1. ค้นหาตัวตนจาก MySQL พร้อมรหัสผ่าน
-	account, storedPass, err := h.authRepo.FindByUsername(req.Username)
-	if err != nil || !h.authRepo.CheckPassword(req.Password, storedPass) {
+	// 1. ค้นหาตัวตนจาก MySQL
+	account, err := h.authRepo.FindByUsername(req.Username)
+	if err != nil || !h.authRepo.CheckPassword(req.Password, account.AccPass) {
 		shared.RespondUnauthorized(c, "invalid username or password")
 		return
 	}
@@ -53,7 +53,13 @@ func (h *Handler) Login(c *gin.Context) {
 	if err != nil {
 		// ถ้ายังไม่มีใน Postgres ให้สร้างใหม่
 		log.Printf("[DEBUG] Auth: Syncing new user %s to PostgreSQL", account.AccUser)
-		newPgAccount := *account // copy data
+		newPgAccount := accountentities.PGAccount{
+			AccUser:        account.AccUser,
+			GroupComID_acc: account.GroupComID_acc,
+			BranchID:       account.BranchID,
+			PositionID:     account.PositionID,
+			DepID:          account.DepID,
+		}
 		database.GetDB().Create(&newPgAccount)
 		pgAccount = &newPgAccount
 	} else {
@@ -71,7 +77,12 @@ func (h *Handler) Login(c *gin.Context) {
 	// ผูก Role ที่ได้จาก Postgres กลับเข้ากับ account หลัก
 	if pgAccount != nil {
 		account.RoleID = pgAccount.RoleID
-		account.Role = pgAccount.Role
+		// ดึง Role Name แยกออกมา
+		var role accountentities.Role
+		if account.RoleID != nil {
+			database.GetDB().First(&role, *account.RoleID)
+			account.Role = &role
+		}
 	}
 
 	token, err := h.jwtService.GenerateToken(buildTokenPayload(account))
@@ -108,7 +119,12 @@ func (h *Handler) Me(c *gin.Context) {
 	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccUser)
 	if err == nil && pgAccount != nil {
 		account.RoleID = pgAccount.RoleID
-		account.Role = pgAccount.Role
+		// ดึงข้อมูล Role มาใส่ให้ account หลัก
+		if account.RoleID != nil {
+			var role accountentities.Role
+			database.GetDB().First(&role, *account.RoleID)
+			account.Role = &role
+		}
 	}
 
 	// Fetch menus for the user
@@ -266,13 +282,19 @@ func extractBearerToken(c *gin.Context) (string, bool) {
 
 func accountResponse(account *accountentities.Account) authdto.AccountResponse {
 	return authdto.AccountResponse{
-		AccID:          account.AccID,
-		AccUser:        account.AccUser,
-		GroupComID_acc: account.GroupComID_acc,
-		BranchID:       account.BranchID,
-		PositionID:     account.PositionID,
-		DepID:          account.DepID,
-		Role:           getRoleName(account),
+		AccID:           account.AccID,
+		AccUser:         account.AccUser,
+		AccFname:        account.AccFname,
+		AccLname:        account.AccLname,
+		AccStatus:       account.AccStatus,
+		AccDuty:         account.AccDuty,
+		AccTel:          account.AccTel,
+		Email:           account.Email,
+		GroupComID_acc:  account.GroupComID_acc,
+		BranchID:        account.BranchID,
+		PositionID:      account.PositionID,
+		DepID:           account.DepID,
+		Role:            getRoleName(account),
 	}
 }
 
@@ -285,8 +307,18 @@ func getRoleName(account *accountentities.Account) string {
 
 func buildTokenPayload(account *accountentities.Account) authservice.TokenPayload {
 	return authservice.TokenPayload{
-		AccID:   account.AccID,
-		AccUser: account.AccUser,
-		Role:    getRoleName(account),
+		AccID:           account.AccID,
+		AccUser:         account.AccUser,
+		AccFname:        account.AccFname,
+		AccLname:        account.AccLname,
+		AccStatus:       account.AccStatus,
+		AccDuty:         account.AccDuty,
+		AccTel:          account.AccTel,
+		Email:           account.Email,
+		GroupComID_acc:  account.GroupComID_acc,
+		BranchID:        account.BranchID,
+		PositionID:      account.PositionID,
+		DepID:           account.DepID,
+		Role:            getRoleName(account),
 	}
 }
