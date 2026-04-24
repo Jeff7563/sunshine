@@ -48,12 +48,13 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	// 2. Sync ข้อมูลไปยัง PostgreSQL (เพื่อให้ข้อมูลใน ac_account ทันสมัยเสมอ)
-	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccUser)
+	// 2. Sync ข้อมูลไปยัง PostgreSQL โดยใช้ AccID เป็นหลัก
+	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccID)
 	if err != nil {
-		// ถ้ายังไม่มีใน Postgres ให้สร้างใหม่
-		log.Printf("[DEBUG] Auth: Syncing new user %s to PostgreSQL", account.AccUser)
+		// ถ้ายังไม่มีใน Postgres ให้สร้างใหม่ โดยใช้ AccID เดิมจาก MySQL
+		log.Printf("[DEBUG] Auth: Syncing new user %s (ID: %d) to PostgreSQL", account.AccUser, account.AccID)
 		newPgAccount := accountentities.PGAccount{
+			AccID:          account.AccID, // ใช้ ID เดียวกับ MySQL
 			AccUser:        account.AccUser,
 			GroupComID_acc: account.GroupComID_acc,
 			BranchID:       account.BranchID,
@@ -115,8 +116,8 @@ func (h *Handler) Me(c *gin.Context) {
 		return
 	}
 
-	// 2. ดึงข้อมูลเสริมจาก PostgreSQL
-	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccUser)
+	// 2. ดึงข้อมูลเสริมจาก PostgreSQL โดยใช้ AccID
+	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccID)
 	if err == nil && pgAccount != nil {
 		account.RoleID = pgAccount.RoleID
 		// ดึงข้อมูล Role มาใส่ให้ account หลัก

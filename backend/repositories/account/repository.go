@@ -86,16 +86,15 @@ func (r *AuthRepository) FindByID(id int) (*accountentities.Account, error) {
 	return &account, nil
 }
 
-// FindPostgresAccount ค้นหาข้อมูลเพิ่มเติมจาก PostgreSQL (เช่น Role)
-func (r *AuthRepository) FindPostgresAccount(accUser string) (*accountentities.PGAccount, error) {
-	db := database.GetDB() // ดึง PostgreSQL connection
+// FindPostgresAccount ค้นหาข้อมูลเพิ่มเติมจาก PostgreSQL โดยใช้ AccID (จาก MySQL)
+func (r *AuthRepository) FindPostgresAccount(accID int) (*accountentities.PGAccount, error) {
+	db := database.GetDB()
 	if db == nil {
 		return nil, errors.New("postgres database not connected")
 	}
 
 	var account accountentities.PGAccount
-	// ค้นหาในตาราง ac_account ของ Postgres โดยใช้ AccUser
-	result := db.Where("AccUser = ?", accUser).First(&account)
+	result := db.Where("AccID = ?", accID).First(&account)
 	if result.Error != nil {
 		return nil, result.Error
 	}
