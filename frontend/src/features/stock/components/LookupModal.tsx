@@ -61,6 +61,7 @@ const LookupModal = ({
   const filtered = useMemo(() => {
     // In lazy mode, don't show data until user has searched
     if (lazy && !hasSearched) return [];
+    if (!data) return [];
     if (!searchText) return data;
     return data.filter((row) => {
       const val = String(row[searchColumn] ?? '').toLowerCase();
@@ -69,7 +70,7 @@ const LookupModal = ({
   }, [data, searchColumn, searchText, lazy, hasSearched]);
 
   // Pagination
-  const totalItems = filtered.length;
+  const totalItems = (filtered || []).length;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
   const paginatedData = useMemo(() => {

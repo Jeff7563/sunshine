@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FaPlus, FaArrowRight, FaArrowLeft, FaBoxOpen, FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 import { TbTruckDelivery, TbFileDescription, TbTools, TbFileText, TbPackage, TbReceiptTax } from 'react-icons/tb';
 import { Link } from 'react-router-dom';
-import { InquiryButton, SearchBar } from '../../components';
+import { InquiryButton, SearchBar, Modal } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
@@ -13,23 +13,6 @@ import RetroactiveTaxInvoiceContent from '../components/RetroactiveTaxInvoiceCon
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
 import type { ReceiveVehicleItem } from '../types';
 
-const Modal = ({ title, open, onClose, children, maxWidth = 'max-w-2xl' }: { title: string; open: boolean; onClose: () => void; children: React.ReactNode; maxWidth?: string }) => {
-  if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <section className={`relative w-full ${maxWidth} rounded-2xl bg-white border border-gray-100 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col`}>
-        <header className="px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-gray-50">
-          <h3 className="text-lg font-black text-gray-800 flex items-center gap-2"><TbPackage className="text-accent-500 w-5 h-5" /> {title}</h3>
-          <button onClick={onClose} className="w-8 h-8 rounded-lg hover:bg-white border border-transparent hover:border-gray-200 shadow-sm transition-all flex items-center justify-center text-gray-400 hover:text-red-500 bg-gray-100/50">
-            <FaXmark size={14} />
-          </button>
-        </header>
-        <div className="p-0 overflow-y-auto flex-1">{children}</div>
-      </section>
-    </div>
-  );
-};
 
 const StockReceivePage = () => {
   const {
