@@ -4,7 +4,7 @@
  */
 // หน้า: รายการสินค้าระหว่างทาง (Popup + Export)
 import { FaDownload } from 'react-icons/fa';
-import TransferModalFrame from './ModalFrame';
+import { ModalFrame } from '../../../../components/ui/Modal';
 
 export interface InTransitRow {
     transfer_code: string;
@@ -36,7 +36,7 @@ const InTransitItemsModal = ({
     if (!open) return null;
 
     return (
-        <TransferModalFrame title="รายการสินค้าระหว่างทาง" onClose={onClose}>
+        <ModalFrame title="รายการสินค้าระหว่างทาง" onClose={onClose}>
             <div className="flex items-center gap-2 mb-4">
                 <input
                     value={search}
@@ -83,7 +83,7 @@ const InTransitItemsModal = ({
                     </tbody>
                 </table>
             </div>
-        </TransferModalFrame>
+        </ModalFrame>
     );
 };
 

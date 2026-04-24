@@ -5,7 +5,7 @@ import { inquiryInTransitApi } from '../services/inquiryInTransitApi';
 import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 import Pagination from '../../components/Pagination';
-import ModalFrame from '../../../premiums/components/ModalFrame';
+import { ModalFrame } from '../../../../components/ui/Modal';
 
 const InquiryInTransitPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiryInTransit();

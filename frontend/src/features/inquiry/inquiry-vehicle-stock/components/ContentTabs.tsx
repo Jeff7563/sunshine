@@ -1,4 +1,6 @@
 import { FaCar, FaFileLines, FaDollarSign, FaFilter, FaWrench, FaClipboardList } from 'react-icons/fa6';
+import DataField from '../../components/DataField';
+import DocRow from '../../components/DocRow';
 
 export interface VehicleStockData {
     chassis: string;
@@ -13,6 +15,20 @@ export interface VehicleStockData {
     price: string;
     tax: string;
     totalCost: string;
+    // Optional additional fields
+    customerCode?: string;
+    contractNo?: string;
+    saleType?: string;
+    engineNo?: string;
+    keyNo?: string;
+    reservationNo?: string;
+    warehouse?: string;
+    purchaseDate?: string;
+    receivingDate?: string;
+    documentNo?: string;
+    supplierName?: string;
+    invoiceNo?: string;
+    deliveryNo?: string;
 }
 
 export interface LookupColumn {
@@ -41,32 +57,6 @@ const mockRepairData: Array<{
     { id: 'JOB-2023-005', date: '20/10/2023', branch: '002 - สาขาบางนา', cost: 3200, tax: 224, total: 3424, staff: 'วิไลลักษณ์', tech: 'สมชาย', status: 'ปกติ' },
     { id: 'JOB-2023-012', date: '02/11/2023', branch: '001 - สำนักงานใหญ่', cost: 850, tax: 59.5, total: 909.5, staff: 'พงศธร', tech: 'วิชัย', status: 'ยกเลิก' },
 ];
-
-const DataField = ({ label, value, highlight, badge }: any) => (
-    <div className="space-y-1">
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{label}</p>
-        {badge ? (
-            <span
-                className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${
-                    badge === 'success' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
-                }`}
-            >
-                {value || '-'}
-            </span>
-        ) : (
-            <p className={`text-sm md:text-base font-medium ${highlight ? 'text-orangeUKH font-bold' : 'text-gray-700'}`}>
-                {value || '-'}
-            </p>
-        )}
-    </div>
-);
-
-const DocRow = ({ label, value }: any) => (
-    <div className="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
-        <span className="text-gray-500">{label}</span>
-        <span className="font-semibold text-gray-800">{value || '-'}</span>
-    </div>
-);
 
 const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps) => {
     const totalCost = mockRepairData.reduce((acc, curr) => acc + (curr.status !== 'ยกเลิก' ? curr.cost : 0), 0);

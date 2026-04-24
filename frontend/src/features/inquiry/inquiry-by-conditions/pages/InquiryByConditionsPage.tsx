@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { FaMagnifyingGlass, FaRotateLeft, FaEye } from 'react-icons/fa6';
-import { useInquiry } from '../hooks/useInquiry';
+import { useInquiry } from '../../hooks/useInquiry';
 import { inquiryApi } from '../services/inquiryApi';
 import type { InquiryResultItem } from '../../types';
 import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 import Pagination from '../../components/Pagination';
-import ModalFrame from '../../../premiums/components/ModalFrame';
+import { ModalFrame } from '../../../../components/ui/Modal';
 
 const InquiryByConditionsPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiry();
