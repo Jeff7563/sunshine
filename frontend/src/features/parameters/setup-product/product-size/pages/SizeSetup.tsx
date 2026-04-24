@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import {  FaPencil, FaListUl, FaPlus } from 'react-icons/fa6';
+import { FaPencil, FaListUl, FaPlus } from 'react-icons/fa6';
 import { TbEdit, TbTrash } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
@@ -8,6 +8,7 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import type { SizeItem, SizeFormData } from '../type';
+import IsActive from '../../shared/components/isActive';
 
 // Mock data - 5 size items
 const initialData: SizeItem[] = [
@@ -15,26 +16,31 @@ const initialData: SizeItem[] = [
     id: 1,
     size: '110',
     note: 'รถจักรยานยนต์ขนาดเล็ก',
+    isActive: true,
   },
   {
     id: 2,
     size: '125',
     note: 'รถจักรยานยนต์ขนาดกลางเล็ก',
+    isActive: true,
   },
   {
     id: 3,
     size: '150',
     note: 'รถจักรยานยนต์ขนาดกลาง',
+    isActive: true,
   },
   {
     id: 4,
     size: '250',
     note: 'รถจักรยานยนต์ขนาดกลางใหญ่',
+    isActive: true,
   },
   {
     id: 5,
     size: '500',
     note: 'รถจักรยานยนต์ขนาดใหญ่',
+    isActive: false,
   },
 ];
 
@@ -64,6 +70,7 @@ const SizeSetup = () => {
   const [formData, setFormData] = useState<SizeFormData>({
     size: '',
     note: '',
+    isActive: true,
   });
 
   const handleSubmit = () => {
@@ -77,6 +84,7 @@ const SizeSetup = () => {
               ...item,
               size: formData.size,
               note: formData.note,
+              isActive: formData.isActive,
             }
             : item
         )
@@ -87,6 +95,7 @@ const SizeSetup = () => {
         id: Math.max(...items.map((i) => i.id), 0) + 1,
         size: formData.size,
         note: formData.note,
+        isActive: formData.isActive,
       };
       setItems((prev) => [...prev, newItem]);
     }
@@ -106,6 +115,7 @@ const SizeSetup = () => {
     setFormData({
       size: item.size,
       note: item.note || '',
+      isActive: item.isActive !== false,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -135,13 +145,21 @@ const SizeSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData({ size: '', note: '' });
+    setFormData({ size: '', note: '', isActive: true });
     setEditingId(null);
     setShowForm(false);
   };
 
   return (
     <div className="space-y-6">
+
+      <div>
+        <h2 className="text-2xl font-bold text-gray-700 flex items-center gap-2">
+          <FaPencil className="text-orangeUKH w-5 h-5" />
+          ขนาดสินค้า
+        </h2>
+        <p className="text-gray-500 mt-1">จัดการข้อมูลขนาดสินค้าที่ใช้ในระบบ</p>
+      </div>
 
       {!showForm && !editingId && (
         <div className="flex justify-end">
@@ -157,47 +175,53 @@ const SizeSetup = () => {
 
       {/* Form Section */}
       {(showForm || editingId !== null) && (
-      <FormSection
-        id="form-section"
-        title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
-        icon={FaPencil}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Size */}
-          <FormInput
-            label="ขนาด (ซีซี)"
-            placeholder="เช่น 110, 125, 150"
-            value={formData.size}
-            onChange={(value) => setFormData((prev) => ({ ...prev, size: value as string }))}
-            required
-          />
+        <FormSection
+          id="form-section"
+          title={editingId ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
+          icon={FaPencil}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Size */}
+            <FormInput
+              label="ขนาด (ซีซี)"
+              placeholder="เช่น 110, 125, 150"
+              value={formData.size}
+              onChange={(value) => setFormData((prev) => ({ ...prev, size: value as string }))}
+              required
+            />
 
-          {/* Note */}
-          <FormInput
-            label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-            placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับขนาดนี้..."
-            value={formData.note}
-            onChange={(value) => setFormData((prev) => ({ ...prev, note: value as string }))}
-            type="textarea"
-            rows={2}
-          />
-        </div>
+            {/* Note */}
+            <FormInput
+              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+              placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับขนาดนี้..."
+              value={formData.note}
+              onChange={(value) => setFormData((prev) => ({ ...prev, note: value as string }))}
+              type="textarea"
+              rows={2}
+            />
+          </div>
 
-        <div className="mt-6 flex items-center justify-end gap-3 border-t pt-5">
-          <button
-            onClick={resetForm}
-            className="px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all"
-          >
-            ยกเลิก
-          </button>
-          <button
-            onClick={handleSubmit}
-            className="bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 transition-all"
-          >
-            {editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
-          </button>
-        </div>
-      </FormSection>
+
+          {/* Status Toggle */}
+          <div className='mt-4'>
+            <IsActive />
+          </div>
+
+          <div className="mt-6 flex items-center justify-end gap-3 border-t pt-5">
+            <button
+              onClick={resetForm}
+              className="px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all"
+            >
+              ยกเลิก
+            </button>
+            <button
+              onClick={handleSubmit}
+              className="bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 transition-all"
+            >
+              {editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
+            </button>
+          </div>
+        </FormSection>
       )}
 
       {/* Data Table Section */}
@@ -222,13 +246,14 @@ const SizeSetup = () => {
               <tr>
                 <th className="px-6 py-4 font-bold">ขนาด (ซีซี)</th>
                 <th className="px-6 py-4 font-bold">หมายเหตุ</th>
+                <th className="px-6 py-4 font-bold text-center">สถานะ</th>
                 <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">จัดการ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={4} className="px-6 py-8 text-center text-gray-400">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
@@ -238,6 +263,12 @@ const SizeSetup = () => {
                     <td className="px-6 py-4 text-gray-600 font-medium">{item.size}</td>
                     <td className="px-6 py-4 text-gray-600 max-w-xs truncate">
                       {item.note || '-'}
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                        }`}>
+                        {item.isActive !== false ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                      </span>
                     </td>
                     <td className="px-4 py-4 text-center">
                       <div className="flex items-center justify-center gap-2">

@@ -3,10 +3,9 @@ export interface CreditorProfile {
   creditorType: 'individual' | 'legal-entity';
   creditorCode: string;
   creditorName: string;
-  address1: string;
-  address2: string;
+  address: string;
   phone: string;
-  fax: string;
+  email: string;
   creditDays: number;
   discount: number;
   accountCode: string;
@@ -21,10 +20,9 @@ export interface CreditorProfileFormData {
   creditorType: 'individual' | 'legal-entity';
   creditorCode: string;
   creditorName: string;
-  address1: string;
-  address2: string;
+  address: string;
   phone: string;
-  fax: string;
+  email: string;
   creditDays: number;
   discount: number;
   accountCode: string;

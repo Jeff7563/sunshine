@@ -9,6 +9,7 @@ import Swal from 'sweetalert2';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
+import IsActive from '../../shared/components/isActive';
 
 export interface ProductSetupProps {
   categoryLabel: string;
@@ -19,15 +20,16 @@ interface ParameterItem {
   code: string;
   name: string;
   note?: string;
+  isActive?: boolean;
 }
 
 // Mock data - 5 items
 const initialData: ParameterItem[] = [
-  { id: 1, code: 'CAT-001', name: 'อุปกรณ์ไอที', note: 'หมายเหตุสำหรับอุปกรณ์ไอที' },
-  { id: 2, code: 'CAT-002', name: 'เฟอร์นิเจอร์', note: 'หมายเหตุสำหรับเฟอร์นิเจอร์' },
-  { id: 3, code: 'CAT-003', name: 'เครื่องแต่งกาย', note: 'หมายเหตุสำหรับเครื่องแต่งกาย' },
-  { id: 4, code: 'CAT-004', name: 'อุปกรณ์กีฬา', note: 'หมายเหตุสำหรับอุปกรณ์กีฬา' },
-  { id: 5, code: 'CAT-005', name: 'เครื่องใช้ไฟฟ้า', note: 'หมายเหตุสำหรับเครื่องใช้ไฟฟ้า' },
+  { id: 1, code: 'CAT-001', name: 'อุปกรณ์ไอที', note: 'หมายเหตุสำหรับอุปกรณ์ไอที', isActive: true },
+  { id: 2, code: 'CAT-002', name: 'เฟอร์นิเจอร์', note: 'หมายเหตุสำหรับเฟอร์นิเจอร์', isActive: true },
+  { id: 3, code: 'CAT-003', name: 'เครื่องแต่งกาย', note: 'หมายเหตุสำหรับเครื่องแต่งกาย', isActive: true },
+  { id: 4, code: 'CAT-004', name: 'อุปกรณ์กีฬา', note: 'หมายเหตุสำหรับอุปกรณ์กีฬา', isActive: false },
+  { id: 5, code: 'CAT-005', name: 'เครื่องใช้ไฟฟ้า', note: 'หมายเหตุสำหรับเครื่องใช้ไฟฟ้า', isActive: true },
 ];
 
 const ProductSetup = ({ }: ProductSetupProps) => {
@@ -57,6 +59,7 @@ const ProductSetup = ({ }: ProductSetupProps) => {
     code: '',
     name: '',
     note: '',
+    isActive: true,
   });
 
   const handleSubmit = () => {
@@ -66,7 +69,7 @@ const ProductSetup = ({ }: ProductSetupProps) => {
       setItems((prev) =>
         prev.map((item) =>
           item.id === editingId
-            ? { ...item, code: formData.code, name: formData.name, note: formData.note }
+            ? { ...item, code: formData.code, name: formData.name, note: formData.note, isActive: formData.isActive }
 
             : item
         )
@@ -78,6 +81,7 @@ const ProductSetup = ({ }: ProductSetupProps) => {
         code: formData.code,
         name: formData.name,
         note: formData.note,
+        isActive: formData.isActive,
       };
       setItems((prev) => [...prev, newItem]);
     }
@@ -98,6 +102,7 @@ const ProductSetup = ({ }: ProductSetupProps) => {
       code: item.code,
       name: item.name,
       note: item.note || '',
+      isActive: item.isActive !== false,
     });
     setShowForm(true);
   };
@@ -126,13 +131,21 @@ const ProductSetup = ({ }: ProductSetupProps) => {
   };
 
   const resetForm = () => {
-    setFormData({ code: '', name: '', note: '' });
+    setFormData({ code: '', name: '', note: '', isActive: true });
     setEditingId(null);
     setShowForm(false);
   };
 
   return (
     <div className="space-y-6">
+
+      <div>
+        <h2 className="text-2xl font-bold text-gray-700 flex items-center gap-2">
+          <FaPencil className="text-orangeUKH w-5 h-5" />
+          ประเภทสินค้า
+        </h2>
+        <p className="text-gray-500 mt-1">จัดการข้อมูลประเภทสินค้าที่ใช้ในระบบ</p>
+      </div>
 
       {!showForm && !editingId && (
         <div className="flex justify-end">
@@ -203,6 +216,11 @@ const ProductSetup = ({ }: ProductSetupProps) => {
             </div>
           </div>
 
+          {/* Status Toggle */}
+          <div className='mt-4'>
+            <IsActive />
+          </div>
+
           <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
             <button
               onClick={resetForm}
@@ -244,6 +262,7 @@ const ProductSetup = ({ }: ProductSetupProps) => {
                 <th className="px-6 py-4 font-bold">รหัส</th>
                 <th className="px-6 py-4 font-bold">ชื่อประเภทสินค้า</th>
                 <th className="px-6 py-4 font-bold">หมายเหตุ</th>
+                <th className="px-6 py-4 font-bold text-center">สถานะ</th>
                 <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">จัดการ</th>
               </tr>
             </thead>
@@ -260,7 +279,13 @@ const ProductSetup = ({ }: ProductSetupProps) => {
                     <td className="px-6 py-4 font-medium text-gray-900">{item.code}</td>
                     <td className="px-6 py-4 text-gray-600 font-medium">{item.name}</td>
                     <td className="px-6 py-4 text-gray-600">{item.note}</td>
-                    
+                    <td className="px-6 py-4 text-center">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        item.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                      }`}>
+                        {item.isActive !== false ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                      </span>
+                    </td>
                     <td className="px-4 py-4 text-center">
                       <div className="flex items-center justify-center gap-2">
                         <button

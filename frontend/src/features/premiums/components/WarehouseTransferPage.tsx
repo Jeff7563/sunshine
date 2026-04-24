@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import WarehouseTransferModal from './transfer/WarehouseTransfer';
 import Swal from 'sweetalert2';
-import type { StockTransferFormData } from '../../stock/transfer/types';
+import type { StockTransferFormData } from '../../stock/stock-transfer/types';
 
 const WarehouseTransferPage = () => {
     const navigate = useNavigate();
