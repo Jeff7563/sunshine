@@ -16,6 +16,7 @@ export * from './setup-company/customer-groups';
 export * from './setup-company/finance-companies';
 export * from './setup-company/insurance-companies';
 export * from './setup-company/name-prefixes';
+export * from './setup-company/setup-company-profile';
 
 export * from './setup-branch';
 export * from './setup-warehouse';

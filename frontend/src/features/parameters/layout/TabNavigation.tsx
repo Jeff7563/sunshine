@@ -49,6 +49,7 @@ const parametersMenuItems: NavMenuItem[] = [
     label: 'Setup บริษัท',
     icon: TbBuildingFactory2,
     children: [
+      { path: '/parameters/setup-company/setup-company-profile', label: 'ข้อมูลบริษัท' },
       { path: '/parameters/setup-company/insurance-companies', label: 'บริษัทประกันภัย' },
       { path: '/parameters/setup-company/finance-companies', label: 'บริษัทไฟแนนซ์' },
       { path: '/parameters/setup-company/creditor-profiles', label: 'ประวัติเจ้าหนี้' },

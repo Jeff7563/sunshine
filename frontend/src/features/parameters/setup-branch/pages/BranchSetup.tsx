@@ -146,13 +146,13 @@ const BranchSetup = () => {
         className="transition-all"
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <FormInput
+          {/* <FormInput
             label="รหัสสาขา (branch_id)"
             placeholder={editingId ? String(editingId) : 'ระบบสร้างอัตโนมัติ'}
             value={editingId ?? ''}
             onChange={() => undefined}
             disabled
-          />
+          /> */}
           <FormInput
             label="ชื่อสาขา"
             placeholder="ชื่อสาขา"
