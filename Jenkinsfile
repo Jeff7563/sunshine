@@ -70,15 +70,18 @@ pipeline {
                                     -w /app \
                                     golang:1.21 \
                                     sh -c "
-                                        echo 'ตรวจสอบ Entities และ Migration...'
-                                        cd tools && go run check-entities.go || echo 'Entity check completed with warnings'
-                                        cd ..
+                                        set -e
+
+                                        echo 'Running migration diagnostics (tag: cicd)...'
+                                        go test -tags cicd ./test -run 'TestMigrationPlan_CICDReport|TestHealthCheckEntities_CICDReport|TestMigrationDependencies_CICDReport|TestBranchGuards_CICDReport' -v
+
+                                        set +e
                                         
                                         echo 'Running Go unit tests...'
                                         go test ./test/... -v -coverprofile=coverage.out || echo 'Some tests failed'
                                         go test ./... -v -short || echo 'Some tests failed'
                                         echo 'Backend tests completed'
-                                    " || echo "Backend tests completed with warnings"
+                                    "
                             '''
                         }
                     }
