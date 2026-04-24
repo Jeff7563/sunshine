@@ -349,6 +349,13 @@ const StockCostPage = () => {
         creditorOptions={creditorOptions}
         onSelectCreditor={(row: any) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), creditor_code: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
       />
+
+      <PurchaseTaxReportModal
+        isOpen={modals.taxReport}
+        onClose={() => setModalOpen('taxReport', false)}
+        branches={branches}
+        creditors={creditorOptions}
+      />
     </div>
   );
 };
