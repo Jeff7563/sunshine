@@ -21,6 +21,9 @@ export interface ReceiveVehicleItem {
   aging_days?: number;
   inbound_grade?: string | null;
   outbound_grade?: string | null;
+  invoice_no?: string;
+  invoice_date?: string;
+  invoice_issuer_name?: string;
   source_from?: string;
   remark?: string;
   created_by?: string;
@@ -91,6 +94,9 @@ export interface ReceiveVehicleFormData {
   sell_price_vat: number;
   inbound_grade: string;
   outbound_grade: string;
+  invoice_no?: string;
+  invoice_date?: string;
+  invoice_issuer_name?: string;
   source_from: string;
   remark: string;
   aging_days?: number;

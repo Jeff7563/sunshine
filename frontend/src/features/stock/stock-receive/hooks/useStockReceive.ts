@@ -96,9 +96,34 @@ export const useStockReceive = () => {
     }));
   }, [setItems, account]);
 
+  const updateInvoices = useCallback((receiveCode: string, vehiclesWithInvoices: any[], batchHeader?: { invoice_no?: string; invoice_date?: string; invoice_issuer_name?: string }) => {
+    setItems((prev) => prev.map((item) => {
+      if (item.receive_code !== receiveCode) return item;
+      
+      const updatedVehicles = item.vehicles.map((v) => {
+        const update = vehiclesWithInvoices.find((uv) => uv.id === v.id);
+        if (!update) return v;
+        return {
+          ...v,
+          invoice_no: update.invoice_no,
+          invoice_date: update.invoice_date,
+          invoice_issuer_name: update.invoice_issuer_name
+        };
+      });
+
+      return {
+        ...item,
+        invoice_no: batchHeader?.invoice_no || item.invoice_no,
+        invoice_date: batchHeader?.invoice_date || item.invoice_date,
+        invoice_issuer_name: batchHeader?.invoice_issuer_name || item.invoice_issuer_name,
+        vehicles: updatedVehicles
+      };
+    }));
+  }, [setItems]);
+
   const deleteItem = useCallback((id: number) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
   }, [setItems]);
 
-  return { items, loading, addItem, updateItem, deleteItem, requestCancel };
+  return { items, loading, addItem, updateItem, updateInvoices, deleteItem, requestCancel };
 };

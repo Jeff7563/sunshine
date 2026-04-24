@@ -13,6 +13,8 @@ interface ReceiveMainTableProps {
   onDelete: (id: number) => void;
   onCancelRequest: (id: number, reason: string) => void;
   statusBadge: (status: string) => React.ReactNode;
+  branches: { id: number; branch_name: string }[];
+  warehouses: { id: number; warehouse_name: string }[];
   currentPage: number;
   totalItems: number;
   pageSize: number;
@@ -29,6 +31,8 @@ const ReceiveMainTable = ({
   onDelete,
   onCancelRequest,
   statusBadge,
+  branches,
+  warehouses,
   currentPage,
   totalItems,
   pageSize,
@@ -72,7 +76,7 @@ const ReceiveMainTable = ({
         <table className="w-full text-left">
           <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
             <tr>
-              <th className="px-6 py-4 font-bold">เลขที่รับ</th>
+              <th className="px-6 py-4 font-bold">เลขที่รับ / ใบกำกับ</th>
               <th className="px-6 py-4 font-bold">วันที่รับ</th>
               <th className="px-6 py-4 font-bold">สาขา</th>
               <th className="px-6 py-4 font-bold">เจ้าหนี้</th>
@@ -93,17 +97,25 @@ const ReceiveMainTable = ({
             ) : (
               paginatedItems.map((item) => {
                 const isCancelled = item.status === 'cancelled';
+                const branchName = branches.find((b) => b.id === item.branch_id)?.branch_name || item.branch_name || '-';
+                const warehouseName = warehouses.find((w) => w.id === item.warehouse_id)?.warehouse_name || item.warehouse_name || '-';
+                
                 return (
                   <tr
                     key={item.id}
                     onClick={() => setSelectedReceiveId(item.id)}
                     className={`group transition-all cursor-pointer ${
-                      selectedReceiveId === item.id ? 'bg-accent-50/60' : 'hover:bg-accent-50/30'
-                    } ${isCancelled ? 'opacity-50 bg-gray-50/50 italic' : ''}`}
+                      selectedReceiveId === item.id ? 'bg-accent-50' : 'hover:bg-gray-50'
+                    } ${isCancelled ? 'opacity-60 bg-gray-50 border-l-4 border-red-300' : 'border-l-4 border-transparent'}`}
                   >
                     <td className="px-6 py-4">
-                      <div className="font-bold text-gray-900">{item.receive_code}</div>
-                      <div className="text-[10px] text-gray-400 font-medium">โดย: {item.created_by || 'system'}</div>
+                      <div className="font-bold text-gray-800">{item.receive_code}</div>
+                      <div className="text-[10px] text-gray-400 mt-0.5">โดย: {item.created_by || 'system'}</div>
+                      {item.invoice_no && (
+                        <div className="flex items-center gap-1 mt-1 text-[10px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded w-fit border border-blue-100">
+                          INV: {item.invoice_no}
+                        </div>
+                      )}
                       {item.cancel_reason && (
                         <div className="mt-1 text-[10px] text-red-500 font-bold bg-red-50 px-1.5 py-0.5 rounded border border-red-100 inline-block">
                           ยกเลิก: {item.cancel_reason} ({item.cancelled_by})
@@ -111,15 +123,15 @@ const ReceiveMainTable = ({
                       )}
                     </td>
                     <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.branch_name}</td>
+                    <td className="px-6 py-4 text-gray-600">{branchName}</td>
                     <td className="px-6 py-4 text-gray-600">
                       <div>
-                        <p className="font-medium">{item.creditor_code}</p>
+                        <p className="font-medium uppercase">{item.creditor_code}</p>
                         <p className="text-xs text-gray-400">{item.creditor_name}</p>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-gray-500 text-xs">{item.delivery_no}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.warehouse_name}</td>
+                    <td className="px-6 py-4 text-gray-500 text-xs">{item.delivery_no || '-'}</td>
+                    <td className="px-6 py-4 text-gray-600">{warehouseName}</td>
                     <td className="px-6 py-4 text-center">
                       <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-bold">
                         {item.vehicles.length} คัน

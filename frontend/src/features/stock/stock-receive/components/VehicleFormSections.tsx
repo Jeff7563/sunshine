@@ -6,6 +6,7 @@ const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: currentYear - 1970 + 6 }, (_, i) => 1970 + i).reverse();
 
 type Props = {
+  condition: string;
   vehicleForm: ReceiveVehicleFormData;
   setVehicleForm: Dispatch<SetStateAction<ReceiveVehicleFormData>>;
   editingVehicleId: number | null;
@@ -20,6 +21,7 @@ type Props = {
 };
 
 const VehicleFormSections = ({
+  condition,
   vehicleForm, setVehicleForm, editingVehicleId,
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal,
   onAddVehicle, onCancelEditVehicle
@@ -118,16 +120,20 @@ const VehicleFormSections = ({
             <label className={classicLabel}>ราคาขายหน้าร้าน+VAT</label>
             <input type="number" value={vehicleForm.sell_price_vat || ''} onChange={(e) => setVehicleForm(p => ({ ...p, sell_price_vat: Number(e.target.value) }))} className={`${classicInput} flex-1 bg-green-50 text-right font-bold text-green-700`} />
           </div>
-          <div className="grid grid-cols-2 gap-2 pl-[120px]">
-            <div className="flex items-center gap-2">
-              <label className="text-[10px] font-bold text-gray-500">ขาเข้า</label>
-              <select value={vehicleForm.inbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, inbound_grade: e.target.value }))} className="flex-1 border border-gray-300 rounded text-xs px-1 py-1"><option value="">-</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
+
+          {/* Logic: Show ONLY if "รถมือสอง" is selected in Tab 1 */}
+          {condition === 'รถมือสอง' && (
+            <div className="grid grid-cols-2 gap-2 pl-[112px]">
+              <div className="flex items-center gap-2">
+                <label className="text-[10px] font-bold text-orange-500 whitespace-nowrap">เกรด(ขาเข้า)</label>
+                <select value={vehicleForm.inbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, inbound_grade: e.target.value }))} className="flex-1 border border-orange-200 rounded text-xs px-1 py-1 focus:border-orange-500 outline-none"><option value="">-</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="text-[10px] font-bold text-orange-500 whitespace-nowrap">เกรด(ขาออก)</label>
+                <select value={vehicleForm.outbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, outbound_grade: e.target.value }))} className="flex-1 border border-orange-200 rounded text-xs px-1 py-1 focus:border-orange-500 outline-none"><option value="">-</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <label className="text-[10px] font-bold text-gray-500">ขาออก</label>
-              <select value={vehicleForm.outbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, outbound_grade: e.target.value }))} className="flex-1 border border-gray-300 rounded text-xs px-1 py-1"><option value="">-</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
-            </div>
-          </div>
+          )}
         </div>
       </div>
 

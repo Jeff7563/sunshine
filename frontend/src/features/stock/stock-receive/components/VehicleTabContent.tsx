@@ -4,6 +4,7 @@ import VehicleFormSections from './VehicleFormSections';
 import VehicleListTable from './VehicleListTable';
 
 type Props = {
+  receiveCondition: string;
   vehicleForm: ReceiveVehicleFormData;
   setVehicleForm: Dispatch<SetStateAction<ReceiveVehicleFormData>>;
   vehicleList: ReceiveVehicleItem[];
@@ -26,6 +27,7 @@ type Props = {
 };
 
 const VehicleTabContent = ({
+  receiveCondition,
   vehicleForm, setVehicleForm, vehicleList, editingVehicleId,
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal,
   onAddVehicle, onEditVehicle, onDeleteVehicle, onCancelEditVehicle,
@@ -37,6 +39,7 @@ const VehicleTabContent = ({
       </div>
 
       <VehicleFormSections
+        condition={receiveCondition}
         vehicleForm={vehicleForm}
         setVehicleForm={setVehicleForm}
         editingVehicleId={editingVehicleId}

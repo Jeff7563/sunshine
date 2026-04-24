@@ -55,7 +55,7 @@ const ReceiveTabContent = ({
   return (
     <div className="bg-gray-50 p-6 flex flex-col gap-6">
       <input id="excel-import-input" type="file" accept=".xlsx, .xls, .csv" className="hidden" onChange={handleFileChange} />
-      
+
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-lg font-bold text-gray-800 border-l-4 border-primary-500 pl-3">ข้อมูลบิลรับสินค้า</h3>
         <button type="button" onClick={() => document.getElementById('excel-import-input')?.click()} className="px-4 py-2 rounded-xl text-sm font-bold bg-green-600 text-white shadow-sm hover:bg-green-700 transition-all flex items-center gap-2">
@@ -66,7 +66,7 @@ const ReceiveTabContent = ({
 
       <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm">
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-x-8 gap-y-4">
-          
+
           {/* Column 1: สาขา / ประเภท / หมายเหตุ */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
@@ -74,7 +74,7 @@ const ReceiveTabContent = ({
               <div className="flex-1 flex flex-col">
                 <div className="flex gap-1">
                   <input type="text" readOnly value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={onOpenBranchModal} />
-                  <button type="button" onClick={onOpenBranchModal} className={lookupBtn}><FaBoxOpen size={12}/></button>
+                  <button type="button" onClick={onOpenBranchModal} className={lookupBtn}><FaBoxOpen size={12} /></button>
                 </div>
                 {errors.branch_id && <span className="text-xs text-red-500 mt-1 font-bold">{errors.branch_id}</span>}
               </div>
@@ -83,14 +83,14 @@ const ReceiveTabContent = ({
               <label className={classicLabel}>คลังกลางที่เก็บรถ</label>
               <div className="flex-1 flex gap-1">
                 <input type="text" readOnly value={activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name ?? ''} placeholder={formData.branch_id === 0 ? 'ระบุสาขาก่อน' : 'เลือกคลัง...'} className={`${classicInput} ${formData.branch_id === 0 ? 'bg-gray-100 text-gray-400' : 'cursor-pointer caret-transparent'}`} onClick={formData.branch_id !== 0 ? onOpenWarehouseModal : undefined} disabled={formData.branch_id === 0} />
-                <button type="button" onClick={onOpenWarehouseModal} disabled={formData.branch_id === 0} className={lookupBtn}><FaBoxOpen size={12}/></button>
+                <button type="button" onClick={onOpenWarehouseModal} disabled={formData.branch_id === 0} className={lookupBtn}><FaBoxOpen size={12} /></button>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <label className={classicLabel}>ประเภทสินค้า</label>
               <select value={formData.condition} onChange={(e) => setFormData((p) => ({ ...p, condition: e.target.value }))} className={`${classicInput} flex-1`}>
-                <option value="รถใหม่">รถใหม่ (New)</option>
-                <option value="รถมือสอง">รถมือสอง (Used)</option>
+                <option value="รถใหม่">รถใหม่</option>
+                <option value="รถมือสอง">รถมือสอง</option>
                 <option value="รถเก่า">รถเก่า</option>
               </select>
             </div>
@@ -118,7 +118,7 @@ const ReceiveTabContent = ({
                     const matched = creditorOptions.find(c => c.creditor_code.toLowerCase() === code.trim().toLowerCase());
                     setFormData(p => ({ ...p, creditor_code: code, creditor_name: matched?.creditor_name ?? p.creditor_name }));
                   }} className={classicInput} placeholder="เช่น CRD-001" />
-                  <button type="button" onClick={onOpenCreditorModal} className={lookupBtn}><FaBoxOpen size={12}/></button>
+                  <button type="button" onClick={onOpenCreditorModal} className={lookupBtn}><FaBoxOpen size={12} /></button>
                 </div>
                 {!hasCreditorMatch && <span className="text-[10px] text-amber-600 mt-1 font-bold">ไม่พบรหัสเจ้าหนี้ในระบบ</span>}
               </div>
@@ -146,7 +146,7 @@ const ReceiveTabContent = ({
                 {errors.receive_code && <span className="text-xs text-red-500 mt-1 font-bold">{errors.receive_code}</span>}
               </div>
             </div>
-            
+
             <div className="border-2 border-indigo-100 rounded-xl p-5 bg-gradient-to-br from-indigo-50/50 to-white mt-5 shadow-sm relative overflow-hidden">
               <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-100 rounded-full blur-2xl opacity-50 -translate-y-1/2 translate-x-1/2" />
               <div className="flex items-center gap-2 mb-4 relative z-10 border-b border-indigo-100 pb-2">
@@ -181,7 +181,7 @@ const ReceiveTabContent = ({
         </div>
         <div className="flex items-center gap-2">
           <button onClick={onCancel} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-sm font-bold text-gray-700 flex items-center gap-2">
-             <FaXmark size={14} className="text-red-500" /> ยกเลิก
+            <FaXmark size={14} className="text-red-500" /> ยกเลิก
           </button>
           <button onClick={onNext} className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-bold shadow-sm transition-all">
             ถัดไป: เพิ่มรายการรถ →
