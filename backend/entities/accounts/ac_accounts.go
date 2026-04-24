@@ -37,6 +37,7 @@ type PGAccount struct {
 	PositionID     int    `gorm:"column:PositionID"`
 	DepID          int    `gorm:"column:DepID"`
 	RoleID         *uint  `gorm:"column:RoleID"`
+	Role           *Role  `gorm:"foreignKey:RoleID"` // สำหรับ Migration สร้าง FK
 }
 
 func (PGAccount) TableName() string {

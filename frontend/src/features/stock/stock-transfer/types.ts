@@ -1,13 +1,18 @@
+import type { StockStatus } from '../types';
+
 // === รายการรถที่โอนย้าย ===
 export interface TransferVehicleItem {
   id: number;
   chassis_no: string;
   engine_no: string;
+  license_plate?: string;
   brand: string;
   model: string;
   color: string;
   cc: number;
   type: string;         // เช่น Automatic, Manual
+  stock_status?: StockStatus;
+  aging_days?: number;
 }
 
 // === เอกสารโอนย้ายสินค้าระหว่างคลัง ===
@@ -23,9 +28,9 @@ export interface StockTransferItem {
   to_branch_name: string;
   to_warehouse_id: number;
   to_warehouse_name: string;
-  approver: string;               // ผู้อนุมัติ
+  recall_no?: string;             // อ้างอิงใบเรียกเก็บรถ
   vehicles: TransferVehicleItem[];
-  status: 'pending' | 'completed' | 'cancelled';
+  status: 'completed' | 'cancelled';
   note?: string;
 }
 
@@ -37,8 +42,8 @@ export interface StockTransferFormData {
   from_warehouse_id: number;
   to_branch_id: number;
   to_warehouse_id: number;
-  approver: string;
-  status: 'pending' | 'completed' | 'cancelled';
+  recall_no: string;
+  status: 'completed' | 'cancelled';
   note: string;
 }
 
