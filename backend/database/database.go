@@ -27,13 +27,16 @@ func openConnection(databaseURL string) (*gorm.DB, error) {
 		dialector = postgres.Open(databaseURL)
 		log.Println("Connecting to PostgreSQL...")
 	} else {
-		// เพิ่ม parseTime=true ถ้า DSN ยังไม่มี
+		// เพิ่ม parsetime และ charset ถ้ายังไม่มี
 		if !strings.Contains(strings.ToLower(databaseURL), "parsetime=") {
 			if strings.Contains(databaseURL, "?") {
 				databaseURL += "&parseTime=true"
 			} else {
 				databaseURL += "?parseTime=true"
 			}
+		}
+		if !strings.Contains(strings.ToLower(databaseURL), "charset=") {
+			databaseURL += "&charset=utf8mb4"
 		}
 		dialector = mysql.Open(databaseURL)
 		log.Println("Connecting to MySQL...")
