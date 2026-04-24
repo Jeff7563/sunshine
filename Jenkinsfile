@@ -68,7 +68,7 @@ pipeline {
                                 docker run --rm \
                                     -v $(pwd)/backend:/app \
                                     -w /app \
-                                    golang:1.21 \
+                                    golang:1.25 \
                                     sh -c "
                                         set -e
 
