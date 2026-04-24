@@ -48,6 +48,8 @@ export interface StockReceiveItem {
   remark?: string;
   created_by?: string;
   created_date?: string;
+  cancel_reason?: string;
+  cancelled_by?: string;
   vehicles: ReceiveVehicleItem[];
 }
 

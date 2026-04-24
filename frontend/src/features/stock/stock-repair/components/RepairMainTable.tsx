@@ -1,11 +1,13 @@
-import { FaTrash } from 'react-icons/fa6';
-import { TbFileDescription } from 'react-icons/tb';
+import { FaTrash, FaBan, FaCheck } from 'react-icons/fa6';
+import { TbFileDescription, TbAlertCircle } from 'react-icons/tb';
 import { Pagination } from '../../components';
+import Swal from 'sweetalert2';
 
 interface RepairMainTableProps {
   paginatedItems: any[];
   onEdit: (item: any) => void;
   onDelete: (id: number) => void;
+  onCancelRequest: (id: number, reason: string) => void;
   currentPage: number;
   totalItems: number;
   pageSize: number;
@@ -17,19 +19,58 @@ const RepairMainTable = ({
   paginatedItems,
   onEdit,
   onDelete,
+  onCancelRequest,
   currentPage,
   totalItems,
   pageSize,
   onPageChange,
   onPageSizeChange
 }: RepairMainTableProps) => {
+  const handleCancelClick = (item: any) => {
+    Swal.fire({
+      title: 'ระบุเหตุผลการยกเลิก',
+      input: 'text',
+      inputPlaceholder: 'กรอกเหตุผลที่ต้องการยกเลิก...',
+      showCancelButton: true,
+      confirmButtonText: 'ยืนยันส่งคำขอ',
+      cancelButtonText: 'ปิด',
+      confirmButtonColor: '#f59e0b',
+      inputValidator: (value) => {
+        if (!value) return 'กรุณาระบุเหตุผลการยกเลิก';
+        return null;
+      }
+    }).then((result) => {
+      if (result.isConfirmed && typeof result.value === 'string') {
+        onCancelRequest(item.id, result.value);
+        Swal.fire({
+          title: 'ส่งคำขอแล้ว',
+          text: 'ส่งคำขอยกเลิกรายการเรียบร้อยแล้ว รอการอนุมัติ',
+          icon: 'success',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    });
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'W':
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-100"><TbAlertCircle className="w-3 h-3" /> รออนุมัติยกเลิก</span>;
+      case 'C':
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-600 border border-red-100"><FaBan className="w-2.5 h-2.5" /> ยกเลิกแล้ว</span>;
+      default:
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-50 text-green-600 border border-green-100"><FaCheck className="w-2.5 h-2.5" /> ปกติ</span>;
+    }
+  };
+
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-gray-50/80 border-b border-gray-100">
             <tr className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-              <th className="px-6 py-5">เลขที่ JOB</th>
+              <th className="px-6 py-5">เลขที่ JOB / สถานะ / ผู้จัดการ</th>
               <th className="px-6 py-5">เลขตัวถัง / ทะเบียน</th>
               <th className="px-6 py-5">รุ่น / แบบ / สี</th>
               <th className="px-6 py-5 text-center">วันที่</th>
@@ -40,10 +81,25 @@ const RepairMainTable = ({
           <tbody className="divide-y divide-gray-50">
             {paginatedItems.map(item => {
               const total = (item.repair_items || []).reduce((s: number, l: any) => s + (l.quantity * (l.unit_cost || 0)), 0) * (1 + (item.vat_rate / 100));
-              
+              const isInactive = item.current_status === 'W' || item.current_status === 'C';
+
               return (
-                <tr key={item.id} className="hover:bg-gray-50 transition-all group">
-                  <td className="px-6 py-5 font-black text-gray-800">{item.job_no}</td>
+                <tr key={item.id} className={`hover:bg-gray-50 transition-all group ${isInactive ? 'opacity-60 bg-gray-50/30' : ''}`}>
+                  <td className="px-6 py-5">
+                    <div className="font-black text-gray-800">{item.job_no}</div>
+                    <div className="flex flex-wrap gap-1 mt-1.5 items-center">
+                      {getStatusBadge(item.current_status)}
+                      <span className="text-[9px] font-bold text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200" title={`บันทึกเมื่อ: ${item.created_date}`}>
+                        โดย: {item.created_by || 'system'}
+                      </span>
+                    </div>
+                    {item.cancel_reason && (
+                      <div className="mt-2 p-1.5 bg-amber-50/50 border-l-2 border-amber-300 text-[10px] text-amber-700 italic flex flex-col gap-0.5">
+                        <span className="font-bold">เหตุผล: {item.cancel_reason}</span>
+                        <span className="text-[9px] text-amber-500">โดย: {item.cancelled_by}</span>
+                      </div>
+                    )}
+                  </td>
                   <td className="px-6 py-5">
                     <div className="font-bold text-gray-700">{item.chassis_no}</div>
                     <div className="text-[10px] text-accent-500 font-black uppercase">{item.license_plate}</div>
@@ -58,12 +114,19 @@ const RepairMainTable = ({
                   </td>
                   <td className="px-6 py-5 text-right">
                     <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                      <button onClick={() => onEdit(item)} className="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors">
-                        <TbFileDescription className="w-5 h-5" />
-                      </button>
-                      <button onClick={() => onDelete(item.id)} className="p-2 text-red-400 hover:bg-red-50 rounded-lg transition-colors">
-                        <FaTrash className="w-5 h-5" />
-                      </button>
+                      {!isInactive && (
+                        <>
+                          <button onClick={() => onEdit(item)} className="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors" title="แก้ไข">
+                            <TbFileDescription className="w-5 h-5" />
+                          </button>
+                          <button onClick={() => handleCancelClick(item)} className="p-2 text-amber-500 hover:bg-amber-50 rounded-lg transition-colors" title="ขอยกเลิก">
+                            <FaTrash className="w-5 h-5" />
+                          </button>
+                        </>
+                      )}
+                      {item.current_status === 'W' && (
+                        <div className="text-[10px] font-bold text-amber-500 bg-amber-50 px-2 py-1 rounded-md border border-amber-100">รออนุมัติ...</div>
+                      )}
                     </div>
                   </td>
                 </tr>

@@ -20,7 +20,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
           <tr>
             <th className="px-4 py-4 font-bold w-12 text-center">ลำดับ</th>
             <th className="px-4 py-4 font-bold">เลขอ้างอิง (ตัวถัง/เครื่อง)</th>
-            <th className="px-4 py-4 font-bold">ทะเบียน / กุญแจ</th>
+            <th className="px-4 py-4 font-bold">ทะเบียนรถ</th>
             <th className="px-4 py-4 font-bold">ข้อมูลรถ (ยี่ห้อ/รุ่น/สี)</th>
             <th className="px-4 py-4 font-bold text-center">สภาพ</th>
             <th className="px-4 py-4 font-bold text-right">ไมล์ / ราคาขาย</th>
@@ -40,7 +40,6 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                 </td>
                 <td className="px-4 py-5">
                   <div className="text-[15px] font-bold text-gray-700">{v.license_plate || '-'}</div>
-                  <div className="text-[13px] text-gray-500 mt-1 font-medium">กุญแจ: {v.key_no || '-'}</div>
                 </td>
                 <td className="px-4 py-5">
                   <div className="text-[15px] font-bold text-gray-800">{v.brand}</div>

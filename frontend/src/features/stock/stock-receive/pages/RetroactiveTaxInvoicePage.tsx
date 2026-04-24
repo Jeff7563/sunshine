@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { PageHeader } from '../../components';
+import { useStockReceive } from '../hooks/useStockReceive';
+import { PageHeader, LookupModal } from '../../components';
 import RetroactiveSearch from '../components/RetroactiveSearch';
 import RetroactiveBatchForm from '../components/RetroactiveBatchForm';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from '../components/RetroactiveVehicleTable';
@@ -19,41 +20,14 @@ interface ReceiveDocument {
 // Interface imported from RetroactiveVehicleTable.tsx
 
 // ============================================================
-//  Mock Data
-// ============================================================
-
-const mockReceiveDoc: Record<string, ReceiveDocument> = {
-  'DIRC-260400001': {
-    receive_id: 'DIRC-260400001',
-    receive_date: '2026-04-01',
-    invoice_issuer_name: 'บริษัท เอ.พี.ฮอนด้า จำกัด',
-  },
-  'DIRC-260400002': {
-    receive_id: 'DIRC-260400002',
-    receive_date: '2026-04-05',
-    invoice_issuer_name: 'บริษัท ไทยยามาฮ่ามอเตอร์ จำกัด',
-  },
-};
-
-const mockVehicles: Record<string, InvoiceVehicle[]> = {
-  'DIRC-260400001': [
-    { id: 1, chassis_no: 'MLHKF1107R5100001', model_name: 'Wave 110i', invoice_no: '', invoice_date: '', invoice_issuer_name: '', selected: false },
-    { id: 2, chassis_no: 'MLHKF1107R5100002', model_name: 'Wave 110i', invoice_no: '', invoice_date: '', invoice_issuer_name: '', selected: false },
-    { id: 3, chassis_no: 'MLHJC1106R5100003', model_name: 'Click 150i', invoice_no: 'INV-2604001', invoice_date: '2026-03-15', invoice_issuer_name: 'บริษัท เอ.พี.ฮอนด้า จำกัด', selected: false },
-  ],
-  'DIRC-260400002': [
-    { id: 4, chassis_no: 'MLJB2201R5200001', model_name: 'NMAX 155', invoice_no: '', invoice_date: '', invoice_issuer_name: '', selected: false },
-    { id: 5, chassis_no: 'MLJB2201R5200002', model_name: 'Aerox 155', invoice_no: '', invoice_date: '', invoice_issuer_name: '', selected: false },
-  ],
-};
-
-// ============================================================
 //  Component
 // ============================================================
 
 const RetroactiveTaxInvoicePage = () => {
+  const { items } = useStockReceive();
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');
+  const [isLookupOpen, setIsLookupOpen] = useState(false);
   const [receiveDoc, setReceiveDoc] = useState<ReceiveDocument | null>(null);
   const [vehicles, setVehicles] = useState<InvoiceVehicle[]>([]);
 
@@ -65,37 +39,68 @@ const RetroactiveTaxInvoicePage = () => {
   });
 
   // ── Search ───────────────────────────────────────────────
+  const processFoundItem = (found: any) => {
+    const doc: ReceiveDocument = {
+      receive_id: found.receive_code,
+      receive_date: found.receive_date,
+      invoice_issuer_name: found.creditor_name
+    };
+
+    setReceiveDoc(doc);
+    setVehicles(found.vehicles.map((v: any) => ({ 
+      id: v.id,
+      chassis_no: v.chassis_no,
+      model_name: v.model,
+      invoice_no: (found as any).invoice_no || '',
+      invoice_date: (found as any).invoice_date || '',
+      invoice_issuer_name: (found as any).invoice_issuer_name || found.creditor_name,
+      selected: false 
+    })));
+    setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: doc.invoice_issuer_name });
+  };
+
   const handleSearch = () => {
     if (!searchValue.trim()) {
       void Swal.fire({ icon: 'warning', title: 'กรุณากรอกเงื่อนไขค้นหา', confirmButtonColor: '#f97316' });
       return;
     }
 
+    const searchStr = searchValue.trim().toUpperCase();
+
     if (searchType === 'receive_id') {
-      const doc = mockReceiveDoc[searchValue.trim().toUpperCase()];
-      if (!doc) {
+      const found = items.find(item => item.receive_code.toUpperCase() === searchStr);
+      if (!found) {
         void Swal.fire({ icon: 'error', title: 'ไม่พบเอกสาร', text: `ไม่พบเลขที่รับเข้า "${searchValue}"`, confirmButtonColor: '#f97316' });
         return;
       }
-      setReceiveDoc(doc);
-      setVehicles((mockVehicles[doc.receive_id] ?? []).map((v) => ({ ...v, selected: false })));
-      setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: doc.invoice_issuer_name });
+      processFoundItem(found);
     } else {
-      // Search by chassis_no – flatten all vehicles and find
-      const all = Object.values(mockVehicles).flat();
-      const found = all.filter((v) => v.chassis_no.toLowerCase().includes(searchValue.toLowerCase()));
-      if (!found.length) {
+      // Search by chassis_no – find the document containing this chassis
+      const foundItem = items.find(item => 
+        item.vehicles.some(v => v.chassis_no.toUpperCase().includes(searchStr))
+      );
+
+      if (!foundItem) {
         void Swal.fire({ icon: 'error', title: 'ไม่พบข้อมูล', text: `ไม่พบเลขตัวถัง "${searchValue}"`, confirmButtonColor: '#f97316' });
         return;
       }
-      // Try to resolve parent doc
-      const parentId = Object.keys(mockVehicles).find((k) =>
-        mockVehicles[k].some((v) => v.chassis_no.toLowerCase().includes(searchValue.toLowerCase()))
-      );
-      setReceiveDoc(parentId ? (mockReceiveDoc[parentId] ?? null) : null);
-      setVehicles(found.map((v) => ({ ...v, selected: false })));
-      setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: '' });
+      processFoundItem(foundItem);
     }
+  };
+
+  const handleLookupSelect = (selected: any) => {
+    if (searchType === 'receive_id') {
+      setSearchValue(selected.receive_code);
+      processFoundItem(selected);
+    } else {
+      // Find the parent item that has this receive_code
+      const parent = items.find(i => i.receive_code === selected.receive_code);
+      if (parent) {
+        setSearchValue(selected.chassis_no);
+        processFoundItem(parent);
+      }
+    }
+    setIsLookupOpen(false);
   };
 
   // ── Selection ────────────────────────────────────────────
@@ -183,8 +188,7 @@ const RetroactiveTaxInvoicePage = () => {
         searchValue={searchValue}
         setSearchValue={setSearchValue}
         onSearch={handleSearch}
-        labelCls={labelCls}
-        inputCls={inputCls}
+        onLookup={() => setIsLookupOpen(true)}
       />
 
       {/* ── 2. Receive Document Info ── */}
@@ -258,9 +262,45 @@ const RetroactiveTaxInvoicePage = () => {
         <div className="rounded-2xl border-2 border-dashed border-gray-200 bg-white p-12 text-center">
           <TbFileInvoice className="w-12 h-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-400 font-medium">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</p>
-          <p className="text-xs text-gray-300 mt-1">ทดลองค้นหาด้วย DIRC-260400001 หรือ DIRC-260400002</p>
+          <p className="text-xs text-gray-300 mt-1">ทดลองค้นหาด้วยเลขที่ใบรับ เช่น RCV-2026-0001 หรือเลขตัวถังรถ</p>
         </div>
       )}
+
+      {/* ── 5. Lookup Modal ── */}
+      <LookupModal
+        open={isLookupOpen}
+        onClose={() => setIsLookupOpen(false)}
+        title={searchType === 'receive_id' ? 'เลือกเอกสารรับเข้า' : 'เลือกจากรายการรถยนต์'}
+        data={
+          searchType === 'receive_id'
+          ? items.map(item => ({
+              ...item,
+              total_vehicles: item.vehicles.length
+            }))
+          : items.flatMap(item => item.vehicles.map(v => ({
+              ...v,
+              receive_code: item.receive_code,
+              receive_date: item.receive_date,
+              creditor_name: item.creditor_name
+            })))
+        }
+        columns={
+          searchType === 'receive_id' 
+          ? [
+              { key: 'receive_code', label: 'เลขที่รับเข้า', width: '150px' },
+              { key: 'receive_date', label: 'วันที่รับเข้า' },
+              { key: 'creditor_name', label: 'เจ้าหนี้' },
+              { key: 'total_vehicles', label: 'จำนวนรถ' }
+            ]
+          : [
+              { key: 'chassis_no', label: 'หมายเลขตัวถัง', width: '200px' },
+              { key: 'model', label: 'รุ่นรถ', width: '150px' },
+              { key: 'receive_code', label: 'จากเลขที่รับ', width: '150px' },
+              { key: 'receive_date', label: 'วันที่รับเข้า' }
+            ]
+        }
+        onSelect={handleLookupSelect}
+      />
     </div>
   );
 };

@@ -3,14 +3,14 @@ export interface RepairLineItem {
   item_name: string;
   quantity: number;
   unit_cost: number;
-  total: number;
+  vat_amount: number;
+  total_inc_vat: number;
 }
 
 export interface StockRepairItem {
   id: number;
   job_no: string;
   chassis_no: string;
-  engine_no: string;
   brand: string;
   model: string;
   sub_model: string;
@@ -22,13 +22,16 @@ export interface StockRepairItem {
   record_date: string;
   vat_rate: number;
   current_status: string;
+  created_by?: string;
+  created_date?: string;
+  cancel_reason?: string;
+  cancelled_by?: string;
   repair_items: RepairLineItem[];
 }
 
 export interface StockRepairFormData {
   job_no: string;
   chassis_no: string;
-  engine_no: string;
   brand: string;
   model: string;
   sub_model: string;

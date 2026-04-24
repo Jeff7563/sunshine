@@ -34,7 +34,7 @@ const emptyCostForm: StockCostFormData = {
 };
 
 const StockCostPage = () => {
-  const { items, addItem, updateItem, deleteItem } = useStockCost();
+  const { items, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
   const { items: branches } = useStockBranch();
   const { items: receiveItems } = useStockReceive();
 
@@ -189,6 +189,10 @@ const StockCostPage = () => {
     deleteItem(id);
   };
 
+  const handleCancelRequest = (id: number, reason: string) => {
+    requestCancel(id, reason);
+  };
+
   const resetForm = () => {
     setFormData({ ...emptyCostForm });
     setVehicleList([]);
@@ -323,6 +327,7 @@ const StockCostPage = () => {
         paginatedItems={paginatedItems}
         onEdit={handleEdit}
         onDelete={handleDelete}
+        onCancelRequest={handleCancelRequest}
         statusBadge={statusBadge}
         currentPage={currentPage}
         totalItems={totalItems}

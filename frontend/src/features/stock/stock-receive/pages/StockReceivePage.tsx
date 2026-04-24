@@ -23,7 +23,7 @@ const StockReceivePage = () => {
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
     receiveErrors, setReceiveErrors,
     // Handlers
-    resetForm, handleEdit, handleDelete, handleSave, handleImportExcel, handleExportExcel,
+    resetForm, handleEdit, handleDelete, handleCancelRequest, handleSave, handleImportExcel, handleExportExcel,
     validateForm, userName
   } = useStockReceiveForm();
 
@@ -202,11 +202,12 @@ const StockReceivePage = () => {
 
       <ReceiveMainTable
         filteredItems={filteredItems}
-        paginatedItems={filteredItems} /* simplified for brevity, hook handles pagination logic if needed */
+        paginatedItems={filteredItems} /* simplified for brevity */
         selectedReceiveId={selectedReceiveId}
         setSelectedReceiveId={setSelectedReceiveId}
         onEdit={handleEdit}
         onDelete={handleDelete}
+        onCancelRequest={handleCancelRequest}
         statusBadge={statusBadge}
         currentPage={1}
         totalItems={filteredItems.length}

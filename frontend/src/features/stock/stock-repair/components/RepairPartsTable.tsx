@@ -1,4 +1,4 @@
-import { FaPlus, FaTrash, FaFileLines, FaRegFileExcel, FaPrint } from 'react-icons/fa6';
+import { FaPlus, FaTrash, FaRegFileExcel, FaPrint } from 'react-icons/fa6';
 import type { RepairLineFormData } from '../types';
 
 interface RepairPartsTableProps {

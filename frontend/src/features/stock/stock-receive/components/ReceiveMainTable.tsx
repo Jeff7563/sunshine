@@ -1,6 +1,8 @@
-import { FaListUl, FaPencil, FaTrash } from 'react-icons/fa6';
+import { FaListUl, FaPencil, FaTrash, FaBan, FaCheck } from 'react-icons/fa6';
+import { TbAlertCircle } from 'react-icons/tb';
 import { Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
+import Swal from 'sweetalert2';
 
 interface ReceiveMainTableProps {
   filteredItems: any[];
@@ -9,6 +11,7 @@ interface ReceiveMainTableProps {
   setSelectedReceiveId: (id: number | null) => void;
   onEdit: (item: any) => void;
   onDelete: (id: number) => void;
+  onCancelRequest: (id: number, reason: string) => void;
   statusBadge: (status: string) => React.ReactNode;
   currentPage: number;
   totalItems: number;
@@ -24,6 +27,7 @@ const ReceiveMainTable = ({
   setSelectedReceiveId,
   onEdit,
   onDelete,
+  onCancelRequest,
   statusBadge,
   currentPage,
   totalItems,
@@ -31,6 +35,32 @@ const ReceiveMainTable = ({
   onPageChange,
   onPageSizeChange,
 }: ReceiveMainTableProps) => {
+  const handleCancelClick = (item: any) => {
+    Swal.fire({
+      title: 'ระบุเหตุผลการยกเลิกใบรับรถ',
+      input: 'text',
+      inputPlaceholder: 'กรอกเหตุผลที่ต้องการยกเลิก...',
+      showCancelButton: true,
+      confirmButtonText: 'ยืนยันยกเลิก',
+      cancelButtonText: 'ปิด',
+      confirmButtonColor: '#ef4444',
+      inputValidator: (value) => {
+        if (!value) return 'กรุณาระบุเหตุผลการยกเลิก';
+        return null;
+      }
+    }).then((result) => {
+      if (result.isConfirmed) {
+        onCancelRequest(item.id, result.value);
+        Swal.fire({
+          title: 'สำเร็จ',
+          text: 'ยกเลิกใบรับรถเรียบร้อยแล้ว',
+          icon: 'success',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    });
+  };
   return (
     <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       <div className="p-6 border-b border-gray-50 flex items-center justify-between">
@@ -61,55 +91,76 @@ const ReceiveMainTable = ({
                 </td>
               </tr>
             ) : (
-              paginatedItems.map((item) => (
-                <tr
-                  key={item.id}
-                  onClick={() => setSelectedReceiveId(item.id)}
-                  className={`group transition-all cursor-pointer ${
-                    selectedReceiveId === item.id ? 'bg-accent-50/60' : 'hover:bg-accent-50/30'
-                  }`}
-                >
-                  <td className="px-6 py-4 font-medium text-gray-900">{item.receive_code}</td>
-                  <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
-                  <td className="px-6 py-4 text-gray-600">{item.branch_name}</td>
-                  <td className="px-6 py-4 text-gray-600">
-                    <div>
-                      <p className="font-medium">{item.creditor_code}</p>
-                      <p className="text-xs text-gray-400">{item.creditor_name}</p>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 text-gray-500 text-xs">{item.delivery_no}</td>
-                  <td className="px-6 py-4 text-gray-600">{item.warehouse_name}</td>
-                  <td className="px-6 py-4 text-center">
-                    <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-bold">
-                      {item.vehicles.length} คัน
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-center">{statusBadge(item.status)}</td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                      <button
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onEdit(item);
-                        }}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-100"
-                      >
-                        <FaPencil className="w-3 h-3" />
-                      </button>
-                      <button
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onDelete(item.id);
-                        }}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100"
-                      >
-                        <FaTrash className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
+              paginatedItems.map((item) => {
+                const isCancelled = item.status === 'cancelled';
+                return (
+                  <tr
+                    key={item.id}
+                    onClick={() => setSelectedReceiveId(item.id)}
+                    className={`group transition-all cursor-pointer ${
+                      selectedReceiveId === item.id ? 'bg-accent-50/60' : 'hover:bg-accent-50/30'
+                    } ${isCancelled ? 'opacity-50 bg-gray-50/50 italic' : ''}`}
+                  >
+                    <td className="px-6 py-4">
+                      <div className="font-bold text-gray-900">{item.receive_code}</div>
+                      <div className="text-[10px] text-gray-400 font-medium">โดย: {item.created_by || 'system'}</div>
+                      {item.cancel_reason && (
+                        <div className="mt-1 text-[10px] text-red-500 font-bold bg-red-50 px-1.5 py-0.5 rounded border border-red-100 inline-block">
+                          ยกเลิก: {item.cancel_reason} ({item.cancelled_by})
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
+                    <td className="px-6 py-4 text-gray-600">{item.branch_name}</td>
+                    <td className="px-6 py-4 text-gray-600">
+                      <div>
+                        <p className="font-medium">{item.creditor_code}</p>
+                        <p className="text-xs text-gray-400">{item.creditor_name}</p>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-gray-500 text-xs">{item.delivery_no}</td>
+                    <td className="px-6 py-4 text-gray-600">{item.warehouse_name}</td>
+                    <td className="px-6 py-4 text-center">
+                      <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-bold">
+                        {item.vehicles.length} คัน
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <div className="flex flex-col items-center gap-1">
+                        {statusBadge(item.status)}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                        {!isCancelled && (
+                          <>
+                            <button
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                onEdit(item);
+                              }}
+                              className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-100"
+                              title="แก้ไข"
+                            >
+                              <FaPencil className="w-3 h-3" />
+                            </button>
+                            <button
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                handleCancelClick(item);
+                              }}
+                              className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100"
+                              title="ยกเลิกใบรับรถ"
+                            >
+                              <FaTrash className="w-3 h-3" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

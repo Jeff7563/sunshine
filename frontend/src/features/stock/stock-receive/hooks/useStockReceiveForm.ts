@@ -35,7 +35,7 @@ export type ReceiveFormErrors = {
 };
 
 export const useStockReceiveForm = () => {
-  const { items, addItem, updateItem, deleteItem } = useStockReceive();
+  const { items, addItem, updateItem, deleteItem, requestCancel } = useStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
@@ -151,6 +151,10 @@ export const useStockReceiveForm = () => {
     if (result.isConfirmed) deleteItem(id);
   };
 
+  const handleCancelRequest = (id: number, reason: string) => {
+    requestCancel(id, reason);
+  };
+
   const handleSave = () => {
     if (!validateForm()) {
       setActiveTab('receive');
@@ -238,7 +242,7 @@ export const useStockReceiveForm = () => {
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
     receiveErrors, setReceiveErrors,
     // Handlers
-    resetForm, handleEdit, handleDelete, handleSave, handleImportExcel, handleExportExcel,
+    resetForm, handleEdit, handleDelete, handleCancelRequest, handleSave, handleImportExcel, handleExportExcel,
     validateForm
   };
 };

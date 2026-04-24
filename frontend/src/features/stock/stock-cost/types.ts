@@ -42,6 +42,8 @@ export interface StockCostItem {
   note?: string;
   created_by?: string;              // โดยเจ้าหน้าที่หน่วยงาน
   created_date?: string;            // วันที่บันทึกเข้าในไฟล์
+  cancel_reason?: string;
+  cancelled_by?: string;
 }
 
 // === ฟอร์มบันทึกต้นทุน ===
