@@ -132,10 +132,7 @@ func (r *PremiumRepository) GetReportsOverview() (*premiumsentities.PremiumRepor
 		var accounts []accountsentities.Account
 		if err := database.GetAccountDB().Where("AccID IN ?", accIDs).Find(&accounts).Error; err == nil {
 			for _, acc := range accounts {
-				name := strings.TrimSpace(strings.TrimSpace(acc.AccFname) + " " + strings.TrimSpace(acc.AccLname))
-				if name == "" {
-					name = strings.TrimSpace(acc.AccUser)
-				}
+				name := strings.TrimSpace(acc.AccUser)
 				if name == "" {
 					name = "-"
 				}
@@ -154,7 +151,7 @@ func (r *PremiumRepository) GetReportsOverview() (*premiumsentities.PremiumRepor
 		soldAt := parseSellTime(sale.SellDateTime, sale.CreatedAt)
 		meta, ok := metaByStockID[sale.StockID]
 		if !ok {
-			meta = stockMeta{code: "-", name: "Unknown stock item", warehouse: "-", branch: "-", quantity: 0}
+			meta = stockMeta{code: "-", name: "Unknown stock item", warehouse: "-", branch: "-"}
 		}
 
 		soldTotal[sale.StockID] += sale.SellAmount
