@@ -3,83 +3,55 @@ package auth
 import (
 	"net/http"
 	"strings"
-	"sunshine/entities"
-	accountentities "sunshine/entities/accounts"
-	"sunshine/repositories"
-	"sunshine/services"
 	"time"
+
+	authdto "sunshine/dto/auth"
+	accountentities "sunshine/entities/accounts"
+	accountrepo "sunshine/repositories/account"
+	authservice "sunshine/services/auth"
+	menuservice "sunshine/services/menu"
+	"sunshine/shared"
 
 	"github.com/gin-gonic/gin"
 )
 
 // Handler จัดการ HTTP requests ที่เกี่ยวข้องกับ authentication
 type Handler struct {
-	authRepo   *repositories.AuthRepository
-	jwtService *services.JWTService
+	authRepo    *accountrepo.AuthRepository
+	jwtService  *authservice.JWTService
+	menuService *menuservice.MenuService
 }
 
 // NewHandler สร้าง Auth handler ใหม่
-func NewHandler(jwtService *services.JWTService) *Handler {
+func NewHandler(jwtService *authservice.JWTService, menuService *menuservice.MenuService) *Handler {
 	return &Handler{
-		authRepo:   repositories.NewAuthRepository(),
-		jwtService: jwtService,
+		authRepo:    accountrepo.NewAuthRepository(),
+		jwtService:  jwtService,
+		menuService: menuService,
 	}
 }
 
 // Login จัดการการเข้าสู่ระบบ - POST /auth/login
 func (h *Handler) Login(c *gin.Context) {
-	var req entities.LoginRequest
+	var req authdto.LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, entities.ErrorResponse{Error: err.Error()})
+		shared.RespondBadRequest(c, err)
 		return
 	}
 
 	account, err := h.authRepo.FindByUsername(req.Username)
 	if err != nil || !h.authRepo.CheckPassword(req.Password, account.AccPass) {
-		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid username or password"})
+		shared.RespondUnauthorized(c, "invalid username or password")
 		return
 	}
 
-	token, err := h.jwtService.GenerateToken(
-		account.AccID,
-		account.AccUser,
-		account.AccFname,
-		account.AccLname,
-		account.AccStatus,
-		account.AccDuty,
-		account.AccTel,
-		account.Email,
-		account.GroupComID_acc,
-		account.BranchID,
-		account.PositionID,
-		account.DepID,
-		account.UkhID,
-		account.IDCard,
-		account.AccSex,
-		account.PreName_acc,
-		account.NickName_acc,
-		account.AccLine,
-		account.AccFacebook,
-		account.AccPicShowName,
-		account.AccPicPath,
-		account.AccAddress,
-		account.AccAddressNow,
-		account.AccStart,
-		account.AccEnd,
-		account.OnOff,
-		account.OffStatus,
-		account.PdpaAcc,
-		account.SignatureAcc,
-		account.BankIDAcc,
-		account.BankNameAcc,
-		req.RememberMe,
-	)
+	token, err := h.jwtService.GenerateToken(buildTokenPayload(account))
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to generate token"})
+		shared.RespondError(c, 500, "failed to generate token")
 		return
 	}
 
-	c.JSON(http.StatusOK, entities.AuthResponse{
+	c.JSON(http.StatusOK, authdto.AuthResponse{
 		Token:   token,
 		Account: accountResponse(account),
 	})
@@ -88,13 +60,13 @@ func (h *Handler) Login(c *gin.Context) {
 func (h *Handler) Me(c *gin.Context) {
 	userID, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "unauthorized"})
+		shared.RespondUnauthorized(c, "unauthorized")
 		return
 	}
 
 	account, err := h.authRepo.FindByID(userID.(int))
 	if err != nil {
-		c.JSON(http.StatusNotFound, entities.ErrorResponse{Error: "account not found"})
+		shared.RespondNotFound(c, "account not found")
 		return
 	}
 
@@ -104,7 +76,7 @@ func (h *Handler) Me(c *gin.Context) {
 func (h *Handler) Session(c *gin.Context) {
 	userID, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "unauthorized"})
+		shared.RespondUnauthorized(c, "unauthorized")
 		return
 	}
 
@@ -118,8 +90,8 @@ func (h *Handler) Session(c *gin.Context) {
 	issuedAt, _ := c.Get("issued_at")
 	expiresAt, _ := c.Get("expires_at")
 
-	response := entities.SessionResponse{
-		Account: entities.AccountResponse{
+	response := authdto.SessionResponse{
+		Account: authdto.AccountResponse{
 			ID:        userID.(int),
 			Username:  username.(string),
 			FirstName: asString(firstName),
@@ -128,6 +100,7 @@ func (h *Handler) Session(c *gin.Context) {
 			Duty:      asString(duty),
 			Tel:       asString(tel),
 			Email:     asString(email),
+			Role:      asString(c.GetString("role")),
 		},
 	}
 
@@ -149,17 +122,17 @@ func (h *Handler) Refresh(c *gin.Context) {
 
 	newToken, err := h.jwtService.RefreshToken(tokenString)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid or expired token"})
+		shared.RespondUnauthorized(c, "invalid or expired token")
 		return
 	}
 
 	claims, err := h.jwtService.ValidateToken(newToken)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, entities.ErrorResponse{Error: "failed to generate token"})
+		shared.RespondError(c, 500, "failed to generate token")
 		return
 	}
 
-	c.JSON(http.StatusOK, entities.AuthResponse{Token: newToken, Account: entities.AccountResponse{ID: claims.UserID, Username: claims.Username}})
+	c.JSON(http.StatusOK, authdto.AuthResponse{Token: newToken, Account: authdto.AccountResponse{ID: claims.UserID, Username: claims.Username}})
 }
 
 func (h *Handler) Logout(c *gin.Context) {
@@ -169,11 +142,11 @@ func (h *Handler) Logout(c *gin.Context) {
 	}
 
 	if err := h.jwtService.RevokeToken(tokenString); err != nil {
-		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid or expired token"})
+		shared.RespondUnauthorized(c, "invalid or expired token")
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "logged out"})
+	shared.RespondSuccess(c, "logged out")
 }
 
 func asString(v interface{}) string {
@@ -186,27 +159,27 @@ func asString(v interface{}) string {
 func extractBearerToken(c *gin.Context) (string, bool) {
 	authHeader := c.GetHeader("Authorization")
 	if authHeader == "" {
-		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "authorization header required"})
+		shared.RespondUnauthorized(c, "authorization header required")
 		return "", false
 	}
 
 	const bearerPrefix = "Bearer "
 	if !strings.HasPrefix(authHeader, bearerPrefix) {
-		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid authorization format"})
+		shared.RespondUnauthorized(c, "invalid authorization format")
 		return "", false
 	}
 
 	token := strings.TrimSpace(strings.TrimPrefix(authHeader, bearerPrefix))
 	if token == "" {
-		c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid authorization format"})
+		shared.RespondUnauthorized(c, "invalid authorization format")
 		return "", false
 	}
 
 	return token, true
 }
 
-func accountResponse(account *accountentities.Account) entities.AccountResponse {
-	return entities.AccountResponse{
+func accountResponse(account *accountentities.Account) authdto.AccountResponse {
+	return authdto.AccountResponse{
 		ID:          account.AccID,
 		Username:    account.AccUser,
 		FirstName:   account.AccFname,
@@ -238,5 +211,50 @@ func accountResponse(account *accountentities.Account) entities.AccountResponse 
 		Signature:   account.SignatureAcc,
 		BankID:      account.BankIDAcc,
 		BankName:    account.BankNameAcc,
+		Role:        getRoleName(account),
+	}
+}
+
+func getRoleName(account *accountentities.Account) string {
+	if account.Role != nil {
+		return account.Role.Name
+	}
+	return ""
+}
+
+func buildTokenPayload(account *accountentities.Account) authservice.TokenPayload {
+	return authservice.TokenPayload{
+		UserID:      account.AccID,
+		Username:    account.AccUser,
+		FirstName:   account.AccFname,
+		LastName:    account.AccLname,
+		Status:      account.AccStatus,
+		Duty:        account.AccDuty,
+		Tel:         account.AccTel,
+		Email:       account.Email,
+		GroupComID:  account.GroupComID_acc,
+		BranchID:    account.BranchID,
+		PositionID:  account.PositionID,
+		DepID:       account.DepID,
+		UkhID:       account.UkhID,
+		IDCard:      account.IDCard,
+		Sex:         account.AccSex,
+		PreName:     account.PreName_acc,
+		NickName:    account.NickName_acc,
+		Line:        account.AccLine,
+		Facebook:    account.AccFacebook,
+		PicShowName: account.AccPicShowName,
+		PicPath:     account.AccPicPath,
+		Address:     account.AccAddress,
+		AddressNow:  account.AccAddressNow,
+		AccStart:    account.AccStart,
+		AccEnd:      account.AccEnd,
+		OnOff:       account.OnOff,
+		OffStatus:   account.OffStatus,
+		Pdpa:        account.PdpaAcc,
+		Signature:   account.SignatureAcc,
+		BankID:      account.BankIDAcc,
+		BankName:    account.BankNameAcc,
+		Role:        getRoleName(account),
 	}
 }

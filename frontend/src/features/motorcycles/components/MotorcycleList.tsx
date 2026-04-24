@@ -1,13 +1,13 @@
 // Motorcycle List Component
 import { useState } from 'react';
 import { useMotorcycles, useMotorcycleCategories } from '../hooks/useMotorcycles';
-import { formatCurrency, formatNumber } from '../../../utils';
+import { formatNumber } from '../../../utils';
 import type { MotorcycleFormData } from '../types';
 import { FaMotorcycle } from 'react-icons/fa6';
 
 const MotorcycleList = () => {
   const { motorcycles, loading, error, refetch } = useMotorcycles();
-  const { brands, types, colors, models, loading: categoriesLoading } = useMotorcycleCategories();
+  const { types, colors, models, loading: categoriesLoading } = useMotorcycleCategories();
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [formData, setFormData] = useState<Partial<MotorcycleFormData>>({});
@@ -23,10 +23,10 @@ const MotorcycleList = () => {
     }
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (_id: number) => {
     if (window.confirm('Are you sure you want to delete this motorcycle?')) {
       try {
-        // await motorcyclesAPI.delete(id);
+        // await motorcyclesAPI.delete(_id);
         refetch();
       } catch (error) {
         console.error('Failed to delete motorcycle:', error);

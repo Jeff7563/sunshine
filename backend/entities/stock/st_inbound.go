@@ -1,0 +1,29 @@
+package stock
+
+import (
+	base "sunshine/entities/base"
+	branchesentities "sunshine/entities/branches"
+	"time"
+)
+type StockInbound struct {
+	InboundID         int                        `gorm:"column:inbound_id;primaryKey;autoIncrement" json:"inbound_id"`
+	ReceiveNo         string                     `gorm:"column:receive_no;size:100;uniqueIndex" json:"receive_no"`
+	ReceiveDate       time.Time                  `gorm:"column:receive_date" json:"receive_date"`
+	BranchID          uint                       `gorm:"column:branch_id;not null" json:"branch_id"`
+	Branch            *branchesentities.Branches `gorm:"foreignKey:BranchID;-:migration" json:"branch,omitempty"`
+	SupplierID        int                        `gorm:"column:supplier_id" json:"supplier_id"`
+	DeliveryNo        string                     `gorm:"column:delivery_no;size:100" json:"delivery_no"`
+	DeliveryDate      *time.Time                 `gorm:"column:delivery_date" json:"delivery_date"`
+	InvoiceNo         string                     `gorm:"column:invoice_no;size:100" json:"invoice_no"`
+	InvoiceDate       *time.Time                 `gorm:"column:invoice_date" json:"invoice_date"`
+	InvoiceIssuerName string                     `gorm:"column:invoice_issuer_name;size:255" json:"invoice_issuer_name"`
+	WarehouseID       int                        `gorm:"column:warehouse_id" json:"warehouse_id"`
+	CreatedBy         int                        `gorm:"column:created_by" json:"created_by"`
+	CreatedDate       time.Time                  `gorm:"column:created_date;autoCreateTime" json:"created_date"`
+
+	base.AuditModel
+}
+
+func (StockInbound) TableName() string {
+	return "st_inbound"
+}

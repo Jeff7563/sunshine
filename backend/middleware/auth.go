@@ -1,22 +1,23 @@
 package middleware
 
 import (
-	"net/http"
+	"log"
 	"strings"
-	"sunshine/entities"
-	"sunshine/services"
+	authservice "sunshine/services/auth"
+	"sunshine/shared"
 
 	"github.com/gin-gonic/gin"
 )
 
 // AuthMiddleware ตรวจสอบ JWT token และเซ็ตข้อมูลผู้ใช้ลงใน context
 // ใช้สำหรับป้องกัน routes ที่ต้องการการ authentication
-func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
+func AuthMiddleware(jwtService *authservice.JWTService) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// ดึง Authorization header จาก request
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
-			c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "authorization header required"})
+			log.Printf("[DEBUG] Auth: Missing Authorization header")
+			shared.RespondUnauthorized(c, "authorization header required")
 			c.Abort()
 			return
 		}
@@ -24,7 +25,8 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 		// แยก token ออกจาก "Bearer " prefix
 		tokenString := strings.TrimPrefix(authHeader, "Bearer ")
 		if tokenString == authHeader {
-			c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid authorization format"})
+			log.Printf("[DEBUG] Auth: Invalid Authorization format")
+			shared.RespondUnauthorized(c, "invalid authorization format")
 			c.Abort()
 			return
 		}
@@ -32,10 +34,13 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 		// ตรวจสอบความถูกต้องของ token
 		claims, err := jwtService.ValidateToken(tokenString)
 		if err != nil {
-			c.JSON(http.StatusUnauthorized, entities.ErrorResponse{Error: "invalid or expired token"})
+			log.Printf("[DEBUG] Auth: Token validation failed: %v", err)
+			shared.RespondUnauthorized(c, "invalid or expired token")
 			c.Abort()
 			return
 		}
+
+		log.Printf("[DEBUG] Auth: User %d (%s) authenticated successfully", claims.UserID, claims.Username)
 
 		// เซ็ตข้อมูลผู้ใช้ลงใน context เพื่อให้ handlers อื่นใช้งานได้
 		c.Set("user_id", claims.UserID)
@@ -47,6 +52,7 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 		c.Set("duty", claims.Duty)
 		c.Set("tel", claims.Tel)
 		c.Set("email", claims.Email)
+		c.Set("role", claims.Role)
 		if claims.IssuedAt != nil {
 			c.Set("issued_at", claims.IssuedAt.Time)
 		}

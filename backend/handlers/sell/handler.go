@@ -1,74 +1,75 @@
 package sell
 
 import (
-	"net/http"
 	"strconv"
+	"sunshine/shared"
 	sellentities "sunshine/entities/sell"
-	"sunshine/repositories"
+	sellrepo "sunshine/repositories/sell"
 
 	"github.com/gin-gonic/gin"
 )
 
 type Handler struct {
-	repo *repositories.SellRepository
+	repo *sellrepo.SellRepository
 }
 
 func NewHandler() *Handler {
-	return &Handler{repo: repositories.NewSellRepository()}
+	return &Handler{repo: sellrepo.NewSellRepository()}
 }
 
 func (h *Handler) GetAllSales(c *gin.Context) {
 	items, err := h.repo.GetAllSales()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, items)
+	shared.RespondOK(c, items)
 }
 
 func (h *Handler) GetSaleByID(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	item, err := h.repo.GetSaleByID(id)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Sale not found"})
+		shared.RespondNotFound(c, "Sale not found")
 		return
 	}
-	c.JSON(http.StatusOK, item)
+	shared.RespondOK(c, item)
 }
 
 func (h *Handler) CreateSale(c *gin.Context) {
 	var item sellentities.Sell
 	if err := c.ShouldBindJSON(&item); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		shared.RespondBadRequest(c, err)
 		return
 	}
 	if err := h.repo.CreateSale(&item); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusCreated, item)
+	shared.RespondCreated(c, item)
 }
 
 func (h *Handler) UpdateSale(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	var item sellentities.Sell
 	if err := c.ShouldBindJSON(&item); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		shared.RespondBadRequest(c, err)
 		return
 	}
 	item.SellID = id
 	if err := h.repo.UpdateSale(&item); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, item)
+	shared.RespondOK(c, item)
 }
 
 func (h *Handler) DeleteSale(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	if err := h.repo.DeleteSale(id); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		shared.RespondInternalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "Sale deleted successfully"})
+	shared.RespondSuccess(c, "Sale deleted successfully")
 }
+

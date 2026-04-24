@@ -1,0 +1,24 @@
+package accounts
+
+import (
+	base "sunshine/entities/base"
+)
+type UserMenu struct {
+	ID      uint   `gorm:"primaryKey" json:"id"`
+	AccUser string `gorm:"type:varchar(100);not null;index:idx_ac_mn_menus_sub" json:"acc_user"`
+	MenuID  uint   `gorm:"not null;index:idx_ac_mn_menus_sub" json:"menu_id"`
+	Menu    *Menu  `gorm:"foreignKey:MenuID" json:"menu,omitempty"`
+	CanView   bool `gorm:"default:false" json:"can_view"`
+	CanCreate bool `gorm:"default:false" json:"can_create"`
+	CanUpdate bool `gorm:"default:false" json:"can_update"`
+	CanCancel bool `gorm:"default:false" json:"can_cancel"`
+	CanExport bool `gorm:"default:false" json:"can_export"`
+	CanPrint  bool `gorm:"default:false" json:"can_print"`
+	IsActive  bool `gorm:"default:true" json:"is_active"`
+
+	base.AuditModel
+}
+
+func (UserMenu) TableName() string {
+	return "ac_mn_menus_sub"
+}

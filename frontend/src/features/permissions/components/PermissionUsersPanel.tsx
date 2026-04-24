@@ -2,13 +2,19 @@ import { TbSearch, TbUser } from 'react-icons/tb';
 import type { PermissionAccount } from '../types';
 
 interface PermissionUsersPanelProps {
-  accounts: PermissionAccount[];
-  selectedAccUser: string;
-  search: string;
-  onSearchChange: (value: string) => void;
-  onSelectAccount: (accUser: string) => void;
+  accounts: PermissionAccount[]; // รายชื่อผู้ใช้ทั้งหมด (หลังกรองตามคำค้นหาแล้ว)
+  selectedAccUser: string; // Username ของผู้ใช้ที่เลือก
+  search: string; // คำค้นหา
+  onSearchChange: (value: string) => void; // ฟังก์ชันเปลี่ยนคำค้นหา
+  onSelectAccount: (accUser: string) => void; // ฟังก์ชันเลือกผู้ใช้
 }
 
+/**
+ * Component แสดงรายชื่อผู้ใช้ในรูปแบบตาราง
+ * - มี Search Bar สำหรับค้นหา
+ * - แสดงข้อมูล: ชื่อ-นามสกุล, Username, สาขา, ตำแหน่ง
+ * - Highlight แถวที่เลือกด้วยสี gray-200
+ */
 const PermissionUsersPanel = ({
   accounts,
   selectedAccUser,
@@ -17,14 +23,14 @@ const PermissionUsersPanel = ({
   onSelectAccount,
 }: PermissionUsersPanelProps) => {
   return (
-    <div className="rounded-xl bg-white p-6 shadow-sm">
+    <div className="bg-white p-6 shadow-sm">
       <div className="mb-5">
         <h2 className="text-lg font-semibold text-gray-900">เลือกผู้ใช้งาน</h2>
         <p className="mt-1 text-sm text-gray-600">เลือก account เพื่อจัดการสิทธิ์</p>
       </div>
 
       <div className="mb-4">
-        <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5">
+        <div className="flex items-center gap-3 border border-gray-200 bg-gray-50 px-4 py-2.5">
           <TbSearch size={18} className="text-gray-400" />
           <input
             value={search}
@@ -37,52 +43,57 @@ const PermissionUsersPanel = ({
 
       <div className="mb-4 flex items-center justify-between text-sm text-gray-600">
         <span>ทั้งหมด {accounts.length} คน</span>
-        {selectedAccUser && <span className="text-orange-600">● กำลังแก้ไข</span>}
+        {selectedAccUser && <span className="text-orange-500"> กำลังแก้ไข</span>}
       </div>
 
-      <div className="max-h-[calc(100vh-400px)] space-y-2 overflow-y-auto">
-        {accounts.map((account) => {
-          const active = account.acc_user === selectedAccUser;
-          return (
-            <button
-              key={account.acc_user}
-              type="button"
-              onClick={() => onSelectAccount(account.acc_user)}
-              className={`w-full rounded-lg border p-4 text-left transition-all ${
-                active
-                  ? 'border-orange-500 bg-orange-50 shadow-sm'
-                  : 'border-gray-200 bg-white hover:border-orange-300 hover:bg-orange-50/50'
-              }`}
-            >
-              <div className="flex items-start gap-3">
-                <div className={`rounded-lg p-2 ${active ? 'bg-orange-600 text-white' : 'bg-gray-100 text-gray-600'}`}>
-                  <TbUser size={20} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-semibold text-gray-900">
+      <div className="max-h-[calc(100vh-400px)] overflow-auto border border-gray-200">
+        <table className="w-full">
+          <thead className="sticky top-0 bg-gray-100 text-left text-sm">
+            <tr>
+              <th className="border-b border-gray-200 px-4 py-3 font-semibold text-gray-700">ชื่อ-นามสกุล</th>
+              <th className="border-b border-gray-200 px-4 py-3 font-semibold text-gray-700">Username</th>
+              <th className="border-b border-gray-200 px-4 py-3 font-semibold text-gray-700">สาขา</th>
+              <th className="border-b border-gray-200 px-4 py-3 font-semibold text-gray-700">ตำแหน่ง</th>
+            </tr>
+          </thead>
+          <tbody>
+            {accounts.map((account) => {
+              const active = account.acc_user === selectedAccUser;
+              return (
+                <tr
+                  key={account.acc_user}
+                  onClick={() => onSelectAccount(account.acc_user)}
+                  className={`cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-gray-200 text-gray-900'
+                      : 'bg-white hover:bg-gray-50'
+                  }`}
+                >
+                  <td className="border-b border-gray-100 px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <TbUser size={18} className={active ? 'text-gray-700' : 'text-gray-400'} />
+                      <span className={`font-medium ${active ? 'text-gray-900' : 'text-gray-900'}`}>
                         {account.acc_fname} {account.acc_lname}
-                      </div>
-                      <div className="text-sm text-gray-500">@{account.acc_user}</div>
-                    </div>
-                    {active && (
-                      <span className="rounded-md bg-orange-600 px-2 py-1 text-xs font-medium text-white">
-                        กำลังแก้ไข
                       </span>
-                    )}
-                  </div>
-                  {account.acc_duty && (
-                    <div className="mt-2 text-sm text-gray-600">{account.acc_duty}</div>
-                  )}
-                </div>
-              </div>
-            </button>
-          );
-        })}
+                    </div>
+                  </td>
+                  <td className="border-b border-gray-100 px-4 py-3">
+                    <span className="text-sm text-gray-600">@{account.acc_user}</span>
+                  </td>
+                  <td className="border-b border-gray-100 px-4 py-3">
+                    <span className="text-sm text-gray-600">{account.branch_name || '-'}</span>
+                  </td>
+                  <td className="border-b border-gray-100 px-4 py-3">
+                    <span className="text-sm text-gray-600">{account.acc_duty || '-'}</span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
 
         {accounts.length === 0 && (
-          <div className="rounded-lg border border-dashed border-gray-300 px-4 py-8 text-center text-sm text-gray-500">
+          <div className="border border-dashed border-gray-300 px-4 py-8 text-center text-sm text-gray-500">
             ไม่พบผู้ใช้ที่ค้นหา
           </div>
         )}

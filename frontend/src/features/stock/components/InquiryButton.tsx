@@ -1,0 +1,44 @@
+import { useState } from 'react';
+import { TbSearch } from 'react-icons/tb';
+import LookupModal from './LookupModal';
+import type { LookupColumn } from './LookupModal';
+
+interface InquiryButtonProps {
+  title: string;
+  columns: LookupColumn[];
+  data: any[];
+  onSelect: (row: any) => void;
+  /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา */
+  lazy?: boolean;
+}
+
+const InquiryButton = ({ title, columns, data, onSelect, lazy = true }: InquiryButtonProps) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="px-5 py-2 rounded-lg text-sm font-bold border-2 border-blue-200 text-blue-600 bg-blue-50 hover:bg-blue-100 hover:border-blue-300 transition-all flex items-center gap-2 shadow-sm"
+      >
+        <TbSearch className="w-4 h-4" />
+        สอบถาม
+      </button>
+      <LookupModal
+        open={open}
+        title={title}
+        columns={columns}
+        data={data}
+        lazy={lazy}
+        onSelect={(row) => {
+          onSelect(row);
+          setOpen(false);
+        }}
+        onClose={() => setOpen(false)}
+      />
+    </>
+  );
+};
+
+export default InquiryButton;
