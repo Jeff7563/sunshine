@@ -56,8 +56,8 @@
                   "if (pm.response.code === 200) {",
                   "    try {",
                   "        const jsonData = pm.response.json();",
-                  "        if (jsonData.data && jsonData.data.token) {",
-                  "            pm.collectionVariables.set('token', jsonData.data.token);",
+                  "        if (jsonData.token) {",
+                  "            pm.collectionVariables.set('token', jsonData.token);",
                   "            console.log('✅ Token saved successfully');",
                   "        }",
                   "    } catch (e) {",
@@ -370,7 +370,7 @@
       "name": "👥 Accounts",
       "item": [
         {
-          "name": "Get All Users",
+          "name": "Get All Accounts",
           "request": {
             "auth": {
               "type": "bearer",
@@ -379,16 +379,16 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/accounts/users",
+              "raw": "{{base_url}}/accounts",
               "host": ["{{base_url}}"],
-              "path": ["accounts", "users"]
+              "path": ["accounts"]
             },
-            "description": "Requires: accounts:view permission"
+            "description": "Get all accounts from PostgreSQL"
           },
           "response": []
         },
         {
-          "name": "Get User by ID",
+          "name": "Get Account by ID",
           "request": {
             "auth": {
               "type": "bearer",
@@ -397,36 +397,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/accounts/users/1",
+              "raw": "{{base_url}}/accounts/1",
               "host": ["{{base_url}}"],
-              "path": ["accounts", "users", "1"]
+              "path": ["accounts", "1"]
             }
           },
           "response": []
         },
         {
-          "name": "Update User Profile",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]
-            },
-            "method": "PUT",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"john@example.com\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/accounts/profile",
-              "host": ["{{base_url}}"],
-              "path": ["accounts", "profile"]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Change Password",
+          "name": "Create Account (Sync)",
           "request": {
             "auth": {
               "type": "bearer",
@@ -436,12 +415,54 @@
             "header": [{"key": "Content-Type", "value": "application/json"}],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"old_password\": \"oldpass123\",\n  \"new_password\": \"newpass123\",\n  \"confirm_password\": \"newpass123\"\n}"
+              "raw": "{\n  \"acc_user\": \"67165\",\n  \"group_com_id_acc\": 1,\n  \"branch_id\": 52,\n  \"position_id\": 28,\n  \"dep_id\": 40\n}"
             },
             "url": {
-              "raw": "{{base_url}}/accounts/change-password",
+              "raw": "{{base_url}}/accounts",
               "host": ["{{base_url}}"],
-              "path": ["accounts", "change-password"]
+              "path": ["accounts"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Account Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]
+            },
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branch_id\": 52,\n  \"position_id\": 28,\n  \"dep_id\": 40\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/accounts/1/profile",
+              "host": ["{{base_url}}"],
+              "path": ["accounts", "1", "profile"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Role",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]
+            },
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/accounts/1/role",
+              "host": ["{{base_url}}"],
+              "path": ["accounts", "1", "role"]
             }
           },
           "response": []

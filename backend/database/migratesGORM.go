@@ -99,13 +99,13 @@ func AccountEntities() []interface{} {
 	return []interface{}{
 		&accountentities.Role{},
 		&accountentities.Menu{},
-		&accountentities.Account{},
+		&accountentities.PGAccount{},
 		&accountentities.UserMenu{},
 	}
 }
 
 func AccountHealthEntity() interface{} {
-	return &accountentities.Account{}
+	return &accountentities.PGAccount{}
 }
 
 // ProductEntities ตาราง master และโครงสร้างสินค้าหลัก
