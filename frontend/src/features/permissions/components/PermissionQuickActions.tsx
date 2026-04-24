@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TbCheck, TbX, TbCopy, TbChevronDown, TbEye, TbInfoCircle, TbPlus, TbEdit, TbTrash, TbFileExport, TbPrinter, TbCircleCheck, TbSearch } from 'react-icons/tb';
+import { TbCheck, TbX, TbCopy, TbChevronDown, TbEye, TbInfoCircle, TbPlus, TbEdit, TbFileExport, TbPrinter, TbSearch } from 'react-icons/tb';
 import { permissionsApi } from '../services/permissionsApi';
 import type { AccountPermission, PermissionAccount, PermissionMenu } from '../types';
 
@@ -91,10 +91,9 @@ const PermissionQuickActions = ({
           item.permissions.can_view ||
           item.permissions.can_create ||
           item.permissions.can_update ||
-          item.permissions.can_delete ||
+          item.permissions.can_cancel ||
           item.permissions.can_export ||
-          item.permissions.can_print ||
-          item.permissions.can_approve
+          item.permissions.can_print
         ));
 
       return {
@@ -107,8 +106,8 @@ const PermissionQuickActions = ({
   const menuWithPermissions = getMenuWithPermissions();
   const totalMenus = menus.filter((m) => m.parent_id !== null).length;
   const grantedMenus = previewPermissions.filter((p) => 
-    p.can_view || p.can_create || p.can_update || p.can_delete || 
-    p.can_export || p.can_print || p.can_approve
+    p.can_view || p.can_create || p.can_update || p.can_cancel || 
+    p.can_export || p.can_print
   ).length;
 
   return (
@@ -284,10 +283,9 @@ const PermissionQuickActions = ({
                                     if (perms.can_view) permissionItems.push({ label: 'ดู', icon: TbEye });
                                     if (perms.can_create) permissionItems.push({ label: 'เพิ่ม', icon: TbPlus });
                                     if (perms.can_update) permissionItems.push({ label: 'แก้ไข', icon: TbEdit });
-                                    if (perms.can_delete) permissionItems.push({ label: 'ลบ', icon: TbTrash });
-                                    if (perms.can_export) permissionItems.push({ label: 'ส่งออก', icon: TbFileExport });
+                                    if (perms.can_cancel) permissionItems.push({ label: 'ยกเลิก', icon: TbX });
+                                    if (perms.can_export) permissionItems.push({ label: 'Tool', icon: TbFileExport });
                                     if (perms.can_print) permissionItems.push({ label: 'พิมพ์', icon: TbPrinter });
-                                    if (perms.can_approve) permissionItems.push({ label: 'อนุมัติ', icon: TbCircleCheck });
 
                                     return (
                                       <div

@@ -1,54 +1,24 @@
+import type { LoginCredentials, Account } from '../types';
+import type { UserMenu } from '../../../services/menuApi';
+import api from '../../../services/api';
 
-import type { LoginCredentials, User } from '../types';
-import { getStoredToken } from '../../../utils';
-
-// Get backend URL from environment variables
-const getBackendURL = (): string => {
-  const envURL = (import.meta as any).env.VITE_BACKEND_URL;
-
-  if (envURL) {
-    return String(envURL).replace(/\/$/, '');
-  }
-
-  if (typeof window !== 'undefined') {
-    return `${window.location.protocol}//${window.location.hostname}:3008`;
-  }
-
-  return 'http://localhost:3008';
-};
-
-// Export auth functions directly from the main API service
+/**
+ * API Service สำหรับจัดการระบบ Authentication
+ */
 export const authAPI = {
   /**
-   * Login with username and password
+   * เข้าสู่ระบบด้วย username และ password
    */
   login: async (credentials: LoginCredentials) => {
     try {
-      const backendURL = getBackendURL();
-      const response = await fetch(`${backendURL}/auth/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          AccUser: credentials.username,
-          AccPass: credentials.password,
-        }),
+      const response = await api.post('/auth/login', {
+        AccUser: credentials.username,
+        AccPass: credentials.password,
       });
-
-      if (!response.ok) {
-        const error = await response.json();
-        return {
-          success: false,
-          error: error.error || 'Login failed',
-        };
-      }
-
-      const data = await response.json();
 
       return {
         success: true,
-        data: data,
+        data: response.data,
       };
     } catch (error: any) {
       return {
@@ -59,20 +29,11 @@ export const authAPI = {
   },
 
   /**
-   * Logout current user
+   * ออกจากระบบ
    */
   logout: async () => {
     try {
-      const token = getStoredToken();
-      const backendURL = getBackendURL();
-      await fetch(`${backendURL}/auth/logout`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token && { 'Authorization': `Bearer ${token}` }),
-        },
-      });
-
+      await api.post('/auth/logout');
       return { success: true };
     } catch (error: any) {
       return {
@@ -83,46 +44,24 @@ export const authAPI = {
   },
 
   /**
-   * Get current user info
+   * ดึงข้อมูลผู้ใช้ปัจจุบัน
    */
-  getCurrentUser: async (): Promise<User | null> => {
+  getCurrentUser: async (): Promise<{ account: Account; menus: UserMenu[] } | null> => {
     try {
-      const token = getStoredToken();
-      if (!token) return null;
-
-      const backendURL = getBackendURL();
-      const response = await fetch(`${backendURL}/me`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) return null;
-
-      return await response.json();
+      const response = await api.get('/me');
+      return response.data;
     } catch (error) {
       return null;
     }
   },
 
   /**
-   * Refresh user data
+   * รีเฟรชข้อมูลผู้ใช้
    */
-  refreshUser: async (): Promise<User | null> => {
+  refreshUser: async (): Promise<{ account: Account; menus: UserMenu[] } | null> => {
     try {
-      const token = getStoredToken();
-      if (!token) return null;
-
-      const backendURL = getBackendURL();
-      const response = await fetch(`${backendURL}/me`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) return null;
-
-      return await response.json();
+      const response = await api.get('/me');
+      return response.data;
     } catch (error) {
       return null;
     }

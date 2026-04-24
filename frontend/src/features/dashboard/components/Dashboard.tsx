@@ -15,7 +15,7 @@ interface DashboardStats {
 }
 
 const Dashboard = () => {
-  const { user } = useAuth();
+  const { account } = useAuth();
   const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats>({
     totalMotorcycles: 0,
@@ -75,7 +75,7 @@ const Dashboard = () => {
       {/* Welcome Section */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-800">
-          Welcome back, {user?.first_name}! 
+          Welcome back, {account?.first_name}! 
         </h1>
         <p className="text-gray-500 mt-2">
           Here's what's happening with your motorcycle business today.

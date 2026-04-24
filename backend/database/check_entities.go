@@ -3,49 +3,15 @@ package database
 import (
 	"fmt"
 	"reflect"
-
-	accountentities "sunshine/entities/accounts"
-	insuranceentities "sunshine/entities/insurance"
-	motorcyclesentities "sunshine/entities/motorcycles"
-	premiumsentities "sunshine/entities/premiums"
-	productentities "sunshine/entities/product"
-	sellentities "sunshine/entities/sell"
-	stockentities "sunshine/entities/stock"
+	"sunshine/database/schema"
 )
 
 // ListAllEntities แสดงรายการ entities ทั้งหมดที่มีใน migrateGORM.go
 func ListAllEntities() {
-	entities := []interface{}{
-		// Menu System
-		&accountentities.Menu{},
-		&accountentities.UserMenu{},
-
-		// Motorcycles
-		&motorcyclesentities.Motorcycles{},
-		&motorcyclesentities.MotorcyclesBrand{},
-		&motorcyclesentities.MotorcyclesModel{},
-		&motorcyclesentities.MotorcyclesTypes{},
-		&motorcyclesentities.MotorcyclesColer{},
-		&motorcyclesentities.MotorcyclesGrade{},
-
-		// Insurance
-		&insuranceentities.Insurances{},
-		&insuranceentities.InsuranceCompanys{},
-		&insuranceentities.InsuranceTypes{},
-
-		// Stock
-		&stockentities.Branch{},
-		&stockentities.Warehouse{},
-		&stockentities.StockItem{},
-
-		// Other Modules
-		&premiumsentities.Premiums{},
-		&productentities.ProductsType{},
-		&sellentities.Sell{},
-	}
+	entities := schema.AllEntities()
 
 	fmt.Println("\n📋 รายการ Entities ทั้งหมดที่มีใน Migration:")
-	fmt.Println("=" + "=")
+	fmt.Println("==========================================")
 
 	for i, entity := range entities {
 		t := reflect.TypeOf(entity).Elem()
@@ -72,24 +38,13 @@ func CheckMigrationStatus() error {
 
 	fmt.Println("\n🔍 กำลังเช็คสถานะตาราง...")
 
-	entities := []struct {
-		name   string
-		entity interface{}
-	}{
-		{"Menu", &accountentities.Menu{}},
-		{"UserMenu", &accountentities.UserMenu{}},
-		{"Motorcycles", &motorcyclesentities.Motorcycles{}},
-		{"MotorcyclesBrand", &motorcyclesentities.MotorcyclesBrand{}},
-		{"Insurance", &insuranceentities.Insurances{}},
-		{"Stock Branch", &stockentities.Branch{}},
-		{"Premiums", &premiumsentities.Premiums{}},
-	}
+	entities := schema.HealthCheckEntities()
 
 	for _, e := range entities {
-		if DB.Migrator().HasTable(e.entity) {
-			fmt.Printf("✓ %s - มีตารางอยู่แล้ว\n", e.name)
+		if DB.Migrator().HasTable(e.Entity) {
+			fmt.Printf("✓ %s - มีตารางอยู่แล้ว\n", e.Name)
 		} else {
-			fmt.Printf("✗ %s - ยังไม่มีตาราง (จะถูกสร้าง)\n", e.name)
+			fmt.Printf("✗ %s - ยังไม่มีตาราง (จะถูกสร้าง)\n", e.Name)
 		}
 	}
 

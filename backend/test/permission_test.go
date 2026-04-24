@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"sunshine/middleware"
-	"sunshine/repositories"
-	"sunshine/services"
+	menurepo "sunshine/repositories/menu"
+	menuservice "sunshine/services/menu"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -18,13 +18,13 @@ func TestPermissionMiddleware_Unauthorized(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	router := gin.New()
 
-	// เส้นทางที่ต้องการสิทธิ์ view motorcycles
-	router.GET("/motorcycles", middleware.RequirePermission("motorcycles", "view"), func(c *gin.Context) {
+	// เส้นทางที่ต้องการสิทธิ์ view products
+	router.GET("/products", middleware.RequirePermission("products", "view"), func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"message": "success"})
 	})
 
 	// ส่ง request โดยไม่มี AccUser ใน context
-	req, _ := http.NewRequest("GET", "/motorcycles", nil)
+	req, _ := http.NewRequest("GET", "/products", nil)
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 
@@ -44,11 +44,11 @@ func TestPermissionMiddleware_Forbidden(t *testing.T) {
 		c.Next()
 	})
 
-	router.GET("/motorcycles", middleware.RequirePermission("motorcycles", "create"), func(c *gin.Context) {
+	router.GET("/products", middleware.RequirePermission("products", "create"), func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"message": "success"})
 	})
 
-	req, _ := http.NewRequest("GET", "/motorcycles", nil)
+	req, _ := http.NewRequest("GET", "/products", nil)
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 
@@ -71,11 +71,11 @@ func TestPermissionMiddleware_Success(t *testing.T) {
 		c.Next()
 	})
 
-	router.GET("/motorcycles", middleware.RequirePermission("motorcycles", "view"), func(c *gin.Context) {
+	router.GET("/products", middleware.RequirePermission("products", "view"), func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"message": "success"})
 	})
 
-	req, _ := http.NewRequest("GET", "/motorcycles", nil)
+	req, _ := http.NewRequest("GET", "/products", nil)
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 
@@ -89,18 +89,18 @@ func TestMenuService_HasAccess(t *testing.T) {
 	// หรือใช้ mock repository
 	t.Skip("Skip: ต้องเตรียม test database หรือ mock repository")
 
-	menuRepo := repositories.NewMenuRepository()
-	menuService := services.NewMenuService(menuRepo)
+	menuRepo := menurepo.NewMenuRepository()
+	menuService := menuservice.NewMenuService(menuRepo)
 
 	// ทดสอบการเช็คสิทธิ์
-	hasAccess, err := menuService.HasAccess("test_user", "motorcycles", "view")
+	hasAccess, err := menuService.HasAccess("test_user", "products", "view")
 	assert.NoError(t, err)
 	assert.False(t, hasAccess) // test_user ไม่มีสิทธิ์
 
 	// ทดสอบ action ที่ไม่ถูกต้อง
-	_, err = menuService.HasAccess("test_user", "motorcycles", "invalid_action")
+	_, err = menuService.HasAccess("test_user", "products", "invalid_action")
 	assert.Error(t, err)
-	assert.Equal(t, services.ErrInvalidPermissionAction, err)
+	assert.Equal(t, menuservice.ErrInvalidPermissionAction, err)
 }
 
 // TestPermissionActions ทดสอบว่า action ทั้งหมดทำงานถูกต้อง
@@ -118,7 +118,7 @@ func TestPermissionActions(t *testing.T) {
 				c.Next()
 			})
 
-			router.GET("/test", middleware.RequirePermission("motorcycles", action), func(c *gin.Context) {
+			router.GET("/test", middleware.RequirePermission("products", action), func(c *gin.Context) {
 				c.JSON(http.StatusOK, gin.H{"message": "success"})
 			})
 

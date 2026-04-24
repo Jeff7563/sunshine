@@ -1,7 +1,10 @@
+import { UserMenu } from "../../services/menuApi";
+
 // Auth Feature Types
 export interface AuthState {
-  user: User | null;
+  account: Account | null;
   token: string | null;
+  menus: UserMenu[];
   isAuthenticated: boolean;
   loading: boolean;
   error: string | null;
@@ -12,30 +15,44 @@ export interface LoginCredentials {
   password: string;
 }
 
-export interface User {
-  user_id?: number;
-  AccID: number;
+export interface Account {
+  id: number;
   username: string;
-  AccUser: string;
   first_name: string;
   last_name: string;
+  status: string;
   duty: string;
-  email?: string;
-  tel?: string;
-  AccStatus?: string;
-  GroupComID_acc?: number;
-  BranchID?: number;
-  PositionID?: number;
-  DepID?: number;
-  menus?: Menu[];
-  issued_at?: Date;
-  expires_at?: Date;
+  tel: string;
+  email: string;
+  group_com_id: number;
+  branch_id: number;
+  position_id: number;
+  dep_id: number;
+  ukh_id: number;
+  id_card: string;
+  sex: string;
+  pre_name: number;
+  nick_name: string;
+  line: string;
+  facebook: string;
+  pic_show_name: string;
+  pic_path: string;
+  address: string;
+  address_now: string;
+  acc_start: string;
+  acc_end: string;
+  on_off: string;
+  off_status: string;
+  pdpa: number;
+  signature: string;
+  bank_id: string;
+  bank_name: string;
+  role: string;
+  update_pass_date?: string;
 }
 
-export interface Menu {
-  menu_id: number;
-  menu_name: string;
-  menu_path: string;
-  parent_id: number;
-  sequence: number;
+export interface AuthResponse {
+  token: string;
+  account: Account;
+  menus: UserMenu[];
 }
