@@ -80,19 +80,28 @@ import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, V
 import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 
+import ProtectedRoute from './features/auth/components/ProtectedRoute';
+
 function App() {
   return (
     <AuthProvider>
       <Router>
         <Routes>
-          {/* Public Routes with AuthLayout */}
+          {/* Public Routes */}
           <Route
             path="/login"
             element={<Login />}
           />
 
-          {/* Protected Routes with MainLayout */}
-          <Route path="/" element={<MainLayout />}>
+          {/* Protected Routes - ทุกหน้าที่อยู่ในนี้ต้อง Login ก่อน */}
+          <Route 
+            path="/" 
+            element={
+              <ProtectedRoute>
+                <MainLayout />
+              </ProtectedRoute>
+            }
+          >
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="motorcycles" element={<MotorcycleList />} />
