@@ -255,17 +255,99 @@ const StockReceivePage = () => {
       {/* 🪄 Popup Modal Form */}
       <Modal title="บันทึกรับรถเข้าสต็อก" open={isFormOpen} onClose={() => setIsFormOpen(false)} maxWidth="max-w-[72rem]">
         <div className="flex flex-col h-full bg-gray-50/30">
+          {/* Sticky Action Bar (Standardized at Top) */}
+          <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md px-6 py-4 border-b border-gray-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+            {/* Left Tools */}
+            <div className="flex items-center gap-2 min-w-fit">
+              <button 
+                type="button" 
+                onClick={() => { resetForm(); setActiveTab('receive'); }} 
+                className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-lg bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-colors active:scale-95"
+              >
+                <div className="w-5 h-5 rounded bg-blue-100/50 flex items-center justify-center font-black text-xs">+</div> เริ่มรายการใหม่
+              </button>
+              <InquiryButton
+                title="สอบถามใบรับรถเข้าสต็อก"
+                columns={[
+                  { key: 'receive_code', label: 'เลขที่ใบรับ' },
+                  { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
+                  { key: 'receive_date_display', label: 'วันที่รับ' },
+                  { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
+                  { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
+                  { key: 'chassis_no', label: 'เลขตัวถัง' },
+                ]}
+                data={inquiryRows}
+                selectedRowId={selectedReceiveId}
+                selectOnRowClick
+                onSelect={handleEdit}
+                customTrigger={(onClick) => (
+                  <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-lg hover:bg-indigo-50 bg-white/50 text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-colors active:scale-95">
+                    <div className="w-5 h-5 rounded bg-indigo-50/50 flex items-center justify-center font-black text-xs">?</div> สอบถาม
+                  </button>
+                )}
+              />
+            </div>
+
+            {/* Metadata Info (Center) */}
+            <div className="hidden lg:flex flex-1 justify-center gap-5 text-[10px] font-black text-gray-400 items-center border-x border-gray-100 px-6">
+              <div className="flex items-center gap-2 whitespace-nowrap">
+                <span className="uppercase tracking-widest text-[9px] opacity-60">ผู้บันทึก</span>
+                <span className="text-gray-600 bg-gray-100 px-2 py-0.5 rounded font-bold max-w-[100px] truncate">{formData.created_by || '-'}</span>
+              </div>
+              <div className="flex items-center gap-2 whitespace-nowrap">
+                <span className="uppercase tracking-widest text-[9px] opacity-60">วันที่บันทึก</span>
+                <span className="text-gray-600 bg-gray-100 px-2 py-0.5 rounded font-bold">{formatMetaDate(formData.created_date)}</span>
+              </div>
+            </div>
+
+            {/* Right Actions */}
+            <div className="flex items-center gap-2 min-w-fit">
+              {activeTab === 'receive' ? (
+                <button 
+                  type="button" 
+                  onClick={() => validateForm() && setActiveTab('vehicles')} 
+                  className="whitespace-nowrap px-5 py-2 bg-gradient-to-br from-accent-500 to-accent-600 text-white rounded-lg hover:from-accent-600 hover:to-accent-700 text-[13px] font-bold shadow-md shadow-accent-200 transition-all flex items-center gap-2 active:scale-95"
+                >
+                  ถัดไป: เพิ่มรายการรถ <FaArrowRight className="w-3 h-3" />
+                </button>
+              ) : (
+                <button 
+                  type="button" 
+                  onClick={() => setActiveTab('receive')} 
+                  className="whitespace-nowrap px-5 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-[13px] font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
+                >
+                  <FaArrowLeft className="w-3 h-3" /> ย้อนกลับ
+                </button>
+              )}
+
+              <div className="w-px h-6 bg-gray-200 mx-1"></div>
+
+              <button type="button" onClick={handleSave} className="whitespace-nowrap px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-[13px] font-bold flex items-center gap-2 shadow-md shadow-emerald-200 transition-all active:scale-95">
+                บันทึกข้อมูล
+              </button>
+              <button type="button" onClick={() => setIsFormOpen(false)} className="whitespace-nowrap px-4 py-2 border border-gray-200 rounded-lg hover:bg-rose-50 hover:text-rose-700 hover:border-rose-100 bg-white text-[13px] font-bold text-gray-700 flex items-center gap-2 transition-all">
+                ออก
+              </button>
+            </div>
+          </div>
+
           {/* Modal Navigation Tabs */}
-          <div className="flex border-b border-gray-200 bg-white px-2 pt-2">
-            <button onClick={() => setActiveTab('receive')}
-              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg ${activeTab === 'receive' ? 'border-accent-500 bg-accent-50/80 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}>
+          <div className="flex border-b border-gray-200 bg-white px-2 pt-2 shrink-0 z-20">
+            <button 
+              type="button"
+              onClick={() => setActiveTab('receive')}
+              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg ${activeTab === 'receive' ? 'border-accent-500 bg-accent-50/80 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+            >
               <TbTruckDelivery className="w-5 h-5 opacity-80" /> ข้อมูลบิลรับสินค้า
             </button>
-            <button onClick={() => setActiveTab('vehicles')}
-              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg ${activeTab === 'vehicles' ? 'border-accent-500 bg-accent-50/80 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}>
+            <button 
+              type="button"
+              onClick={() => setActiveTab('vehicles')}
+              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg ${activeTab === 'vehicles' ? 'border-accent-500 bg-accent-50/80 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+            >
               <TbFileDescription className="w-5 h-5 opacity-80" /> รายการเลขถังรหัสรถ
               {vehicleList.length > 0 && (
-                <span className="bg-accent-500 font-black text-white text-[10px] rounded px-1.5 py-0.5 shadow-sm">{vehicleList.length}</span>
+                <span className="bg-accent-500 font-black text-white text-[10px] rounded px-1.5 py-0.5 shadow-sm ml-1">{vehicleList.length}</span>
               )}
             </button>
             <div className="flex-1" />
@@ -277,7 +359,7 @@ const StockReceivePage = () => {
           </div>
 
           {/* Modal Content */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
             {activeTab === 'receive' && (
               <ReceiveTabContent
                 formData={formData}
@@ -331,72 +413,6 @@ const StockReceivePage = () => {
                 onExport={handleExportExcel}
               />
             )}
-          </div>
-
-          {/* Bottom Action Bar */}
-          <div className="bg-gray-100 px-6 py-4 border-t border-gray-200 flex items-center justify-between gap-4 shrink-0 overflow-hidden">
-            {/* Left Tools */}
-            <div className="flex items-center gap-2 min-w-[220px]">
-              <button type="button" onClick={() => { resetForm(); setActiveTab('receive'); }} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-lg bg-blue-50 hover:bg-blue-100 text-sm font-bold text-blue-700 flex items-center gap-2 transition-colors">
-                <span className="text-blue-500 font-bold text-base leading-none">+</span> เริ่มรายการใหม่
-              </button>
-              <InquiryButton
-                title="สอบถามใบรับรถเข้าสต็อก"
-                columns={[
-                  { key: 'receive_code', label: 'เลขที่ใบรับ' },
-                  { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
-                  { key: 'receive_date_display', label: 'วันที่รับ' },
-                  { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
-                  { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
-                  { key: 'chassis_no', label: 'เลขตัวถัง' },
-                ]}
-                data={inquiryRows}
-                selectedRowId={selectedReceiveId}
-                selectOnRowClick
-                onSelect={handleEdit}
-                customTrigger={(onClick) => (
-                  <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-lg hover:bg-indigo-50 bg-white text-sm font-bold text-indigo-700 flex items-center gap-1.5 transition-colors">
-                    <span className="text-indigo-500 font-bold text-base leading-none">?</span> สอบถาม
-                  </button>
-                )}
-              />
-            </div>
-
-            {/* Metadata Info (Center) */}
-            <div className="hidden lg:flex flex-1 justify-center gap-5 text-[10px] font-bold text-gray-400 items-center border-x border-gray-200 px-4">
-              <div className="flex items-center gap-2 whitespace-nowrap">
-                <span className="uppercase tracking-wider text-[9px]">ผู้บันทึก:</span>
-                <span className="text-gray-600 bg-gray-200/50 px-2 py-0.5 rounded max-w-[100px] truncate">{formData.created_by || '-'}</span>
-              </div>
-              <div className="flex items-center gap-2 whitespace-nowrap">
-                <span className="uppercase tracking-wider text-[9px]">วันที่บันทึก:</span>
-                <span className="text-gray-600 bg-gray-200/50 px-2 py-0.5 rounded">{formatMetaDate(formData.created_date)}</span>
-              </div>
-            </div>
-
-            {/* Right Actions */}
-            <div className="flex items-center gap-2 min-w-fit">
-              {activeTab === 'receive' ? (
-                <button type="button" onClick={() => setActiveTab('vehicles')} className="whitespace-nowrap px-6 py-2 bg-accent-600 text-white rounded-lg hover:bg-accent-700 text-sm font-bold shadow-md shadow-accent-200 transition-all flex items-center gap-2">
-                  ถัดไป: เพิ่มรายการรถ <FaArrowRight className="w-3 h-3" />
-                </button>
-              ) : (
-                <button type="button" onClick={() => setActiveTab('receive')} className="whitespace-nowrap px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-sm font-bold text-gray-700 flex items-center gap-2 transition-all">
-                  <FaArrowLeft className="w-3 h-3" /> ย้อนกลับ
-                </button>
-              )}
-
-
-              <button type="button" onClick={handleSave} className="px-8 py-2 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white rounded-lg hover:from-emerald-600 hover:to-emerald-700 text-sm font-bold flex items-center gap-2 shadow-md shadow-emerald-200 transition-all hover:-translate-y-0.5">
-                บันทึกข้อมูล
-              </button>
-              <button type="button" onClick={() => { resetForm(); setIsFormOpen(false); }} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-white bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-colors">
-                ยกเลิก
-              </button>
-              <button type="button" onClick={() => setIsFormOpen(false)} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 bg-white text-sm font-bold text-gray-700 flex items-center gap-2 transition-all">
-                ออก
-              </button>
-            </div>
           </div>
         </div>
       </Modal>

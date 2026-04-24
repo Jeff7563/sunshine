@@ -17,31 +17,31 @@ export interface CostVehicleItem {
 // === เอกสารบันทึกต้นทุน ===
 export interface StockCostItem {
   id: number;
-  cost_code: string;          // เลขที่เอกสาร
-  receive_code: string;       // เลขที่ใบรับอ้างอิง
-  cost_date: string;          // วันที่เอกสาร (record_date)
+  cost_code: string;               // เลขที่เอกสาร (Generated)
+  receive_code: string;            // อ้างอิงเลขใบรับสินค้า (receive_ref_no)
+  cost_date: string;               // วันที่ทำรายการ (record_date)
   branch_id: number;
   branch_name: string;
-  creditor_code: string;
+  creditor_code: string;           // แหล่งที่มาของรถ (supplier_id/รหัสเจ้าหนี้)
   creditor_name: string;
-  receiver_code: string;            // พนักงานรับสินค้า (receiver_id)
+  receiver_code: string;           // พนักงานรับสินค้า (receiver_id)
   delivery_no: string;              // เลขที่ใบส่งสินค้า
-  delivery_date: string;            // วันที่ส่งสินค้า
-  payment_type: 'cash' | 'credit';  // ประเภทการชำระ 1=เงินสด, 2=เครดิต
+  delivery_date: string;            // วันที่ส่งของ
+  payment_type: 1 | 2;             // ประเภทการขาย 1=เงินสด, 2=เครดิต
   credit_days: number;              // จำนวนวันเครดิต
   due_date: string;                 // วันที่ครบกำหนดชำระ
   tax_invoice_no: string;           // เลขที่ใบกำกับภาษี
   tax_invoice_date: string;         // วันที่ใบกำกับภาษี
-  tax_receive_date: string;         // วันที่รับใบกำกับภาษี
+  tax_received_date: string;        // วันที่รับใบกำกับภาษี
   vehicles: CostVehicleItem[];
-  goods_value: number;              // มูลค่าก่อนภาษี (amount_before_tax)
-  vat_rate: number;                 // อัตราภาษีมูลค่าเพิ่ม 7, 0
-  vat_amount: number;               // ภาษีมูลค่าเพิ่ม (vat)
-  net_total: number;                // ยอดรวมภาษี (total_amount_inc_tax)
+  goods_value: number;              // ราคาก่อนภาษี (amount_before_tax)
+  vat_rate: number;                 // อัตราภาษี 7, 0
+  vat_amount: number;               // ภาษี (vat)
+  net_total: number;                // ราคาต้นทุนรวมภาษี (total_amount_inc_tax)
   status: 'recorded' | 'pending' | 'cancelled';
   note?: string;
-  created_by?: string;              // โดยเจ้าหน้าที่หน่วยงาน
-  created_date?: string;            // วันที่บันทึกเข้าในไฟล์
+  created_by?: string;
+  created_date?: string;
   cancel_reason?: string;
   cancelled_by?: string;
 }
@@ -50,18 +50,18 @@ export interface StockCostItem {
 export interface StockCostFormData {
   cost_code: string;
   receive_code: string;
-  cost_date: string;       // record_date
+  cost_date: string;
   branch_id: number;
   creditor_code: string;
   creditor_name: string;
-  receiver_code: string;   // receiver_id
-  delivery_no: string;     // เลขที่ใบส่งสินค้า
-  delivery_date: string;   // วันที่ส่งสินค้า
-  payment_type: 'cash' | 'credit';
+  receiver_code: string;
+  delivery_no: string;
+  delivery_date: string;
+  payment_type: 1 | 2;
   credit_days: number;
   tax_invoice_no: string;
   tax_invoice_date: string;
-  tax_receive_date: string;
+  tax_received_date: string;
   vat_rate: number;
   status: 'recorded' | 'pending' | 'cancelled';
   note: string;

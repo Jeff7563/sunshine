@@ -16,11 +16,11 @@ const emptyCostForm: StockCostFormData = {
   receiver_code: '',
   delivery_no: '',
   delivery_date: '',
-  payment_type: 'credit',
+  payment_type: 2, // 2 = Credit (Default as per spec)
   credit_days: 0,
   tax_invoice_no: '',
   tax_invoice_date: '',
-  tax_receive_date: '',
+  tax_received_date: '',
   vat_rate: 7,
   status: 'pending',
   note: '',
@@ -49,6 +49,7 @@ export const useStockCostForm = () => {
     branch: false,
     creditor: false,
     employee: false,
+    taxReport: false,
   });
 
   const setModalOpen = (key: keyof typeof modals, isOpen: boolean) => {
@@ -127,11 +128,11 @@ export const useStockCostForm = () => {
       receiver_code: item.receiver_code ?? '',
       delivery_no: item.delivery_no ?? '',
       delivery_date: item.delivery_date ?? '',
-      payment_type: item.payment_type || 'credit',
+      payment_type: item.payment_type || 2,
       credit_days: item.credit_days || 0,
       tax_invoice_no: item.tax_invoice_no || '',
       tax_invoice_date: item.tax_invoice_date || '',
-      tax_receive_date: item.tax_receive_date || '',
+      tax_received_date: item.tax_received_date || '',
       vat_rate: item.vat_rate || 7,
       status: item.status,
       note: item.note ?? '',
@@ -174,8 +175,20 @@ export const useStockCostForm = () => {
       quantity: v.quantity, cost_price: v.cost_price, sell_price_vat: v.sell_price_vat,
     }));
 
-    if (editingId) updateItem(editingId, formData, vehicleFormList);
-    else addItem(formData, vehicleFormList);
+    const finalData = {
+      ...formData,
+      record_date: formData.cost_date,
+      receive_ref_no: formData.receive_code,
+      supplier_id: formData.creditor_code,
+      receiver_id: formData.receiver_code,
+      due_date: dueDate,
+      amount_before_tax: goodsValue,
+      vat_amount: vatAmount,
+      total_amount_inc_tax: netTotal,
+    };
+
+    if (editingId) updateItem(editingId, finalData as any, vehicleFormList);
+    else addItem(finalData as any, vehicleFormList);
 
     resetForm();
     setIsFormOpen(false);

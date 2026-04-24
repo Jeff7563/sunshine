@@ -63,7 +63,8 @@ const CostVehicleForm = ({
                 <th className={`${thClass} w-12 text-center`}>#</th>
                 <th className={`${thClass} text-left`}>ข้อมูลตัวรถ / รุ่น</th>
                 <th className={`${thClass} text-center`}>คุณลักษณะ</th>
-                <th className={`${thClass} text-center`}>เลขตัวถัง / เลขเครื่อง</th>
+                <th className={`${thClass} text-center`}>เลขตัวถัง</th>
+                <th className={`${thClass} text-center`}>เลขเครื่อง</th>
                 <th className={`${thClass} text-right text-accent-600`}>ต้นทุน (ก่อน VAT)</th>
                 <th className={`${thClass} text-right`}>VAT ({vatRate}%)</th>
                 <th className={`${thClass} text-right font-black text-gray-800`}>ทุนสุทธิ</th>
@@ -91,10 +92,10 @@ const CostVehicleForm = ({
                       </div>
                     </td>
                     <td className="px-4 py-4 text-center">
-                       <div className="flex flex-col gap-0.5 items-center">
-                         <span className="text-[11px] font-black text-blue-600 font-mono tracking-tighter">{v.chassis_no}</span>
-                         <span className="text-[10px] text-gray-400 font-mono opacity-80">{v.engine_no}</span>
-                       </div>
+                       <span className="text-[11px] font-black text-blue-600 font-mono tracking-tighter">{v.chassis_no}</span>
+                    </td>
+                    <td className="px-4 py-4 text-center border-l border-gray-50/50">
+                       <span className="text-[10px] text-gray-400 font-mono font-bold">{v.engine_no}</span>
                     </td>
                     <td className="px-4 py-4 text-right">
                       <div className="inline-flex items-center gap-1.5 border border-gray-100 rounded-xl px-3 py-2 bg-gray-50/50 group-hover:bg-white group-hover:border-accent-200 transition-all focus-within:ring-4 focus-within:ring-accent-500/10 focus-within:border-accent-500">
@@ -127,53 +128,59 @@ const CostVehicleForm = ({
       </div>
 
       {/* Summary Section */}
-      <div className="flex justify-end pr-2 pb-6">
-        <div className="bg-white rounded-[2rem] p-8 border border-gray-100 shadow-sm w-full sm:w-[28rem] relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:rotate-12 transition-transform">
-               <TbCurrencyBaht size={120} />
-            </div>
+      {/* Integrated Standard-Width Summary Section */}
+      <div className="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm overflow-hidden transition-all hover:shadow-md mx-0">
+          <div className="bg-gray-50/50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 bg-emerald-100/50 text-emerald-600 rounded-lg shadow-inner">
+                   <TbReceiptTax size={18} />
+                </div>
+                <h5 className="text-sm font-bold text-gray-700">สรุปราคาต้นทุนสุทธิ (Financial Summary)</h5>
+              </div>
+              <span className="text-[10px] font-bold text-gray-400 uppercase italic opacity-60">Calculated Totals</span>
+          </div>
+          
+          <div className="p-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              {/* Left Side: Subtotals */}
+              <div className="space-y-5 lg:pr-12 lg:border-r lg:border-gray-100">
+                <div className="flex justify-between items-center group/item hover:translate-x-1 transition-transform">
+                  <span className="text-[13px] font-bold text-gray-400 uppercase tracking-widest">มูลค่าก่อนภาษี (Goods Value)</span>
+                  <span className="text-xl font-bold text-gray-700 tabular-nums">
+                    {goodsValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center group/item hover:translate-x-1 transition-transform">
+                  <span className="text-[13px] font-bold text-gray-400 uppercase tracking-widest">ภาษี (VAT {vatRate}%)</span>
+                  <span className="text-xl font-bold text-emerald-600 tabular-nums">
+                    {vatAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="pt-2 border-t border-gray-50">
+                  <p className="text-[10px] text-gray-400 font-bold italic">
+                    * ปรับเศษภาษีได้ไม่เกิน ±0.03 ตามมาตรฐานกรมสรรพากร
+                  </p>
+                </div>
+              </div>
 
-            <div className="flex items-center gap-3 mb-6 relative z-10 border-b border-gray-50 pb-3">
-               <div className="p-2 bg-emerald-100/50 text-emerald-600 rounded-lg">
-                  <TbReceiptTax size={20} />
-               </div>
-               <h3 className="text-lg font-bold text-gray-800 tracking-tight">สรุปราคาต้นทุนสุทธิ</h3>
-            </div>
-            
-            <div className="space-y-4 relative z-10">
-              <div className="flex justify-between items-center text-[12px]">
-                <span className="font-bold text-gray-500 uppercase tracking-widest">มูลค่าสินค้าก่อนภาษี</span>
-                <span className="font-black text-gray-700 text-sm">
-                  {goodsValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+              {/* Right Side: Grand Total Box */}
+              <div className="bg-orange-50/80 rounded-2xl p-8 border border-orange-100 shadow-inner group-hover:bg-orange-50 transition-colors relative overflow-hidden">
+                <div className="absolute -top-4 -right-4 opacity-[0.05] pointer-events-none">
+                  <TbCurrencyBaht size={120} className="text-orange-900" />
+                </div>
+                
+                <span className="text-xs font-black text-orange-600 uppercase tracking-[0.2em] block mb-4 relative z-10">
+                  GRAND TOTAL / ยอดรวมสุทธิ
                 </span>
-              </div>
-              <div className="flex justify-between items-center text-[12px]">
-                <span className="font-bold text-gray-500 uppercase tracking-widest">ภาษีมูลค่าเพิ่ม ({vatRate}%)</span>
-                <span className="font-black text-emerald-600 text-sm">
-                  {vatAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="h-px bg-gray-100/80 my-2" />
-              <div className="flex flex-col gap-1 py-4 px-6 bg-accent-50 rounded-2xl border border-accent-100 shadow-inner">
-                <span className="text-[10px] font-black text-accent-500 uppercase tracking-[0.2em] ml-1">Grand Total / ยอดสุทธิ</span>
-                <div className="flex items-baseline justify-between">
-                  <span className="text-sm font-black text-accent-600">฿</span>
-                  <span className="text-3xl font-black text-accent-600 tabular-nums tracking-tighter">
+                <div className="flex items-center justify-between gap-6 relative z-10">
+                  <span className="text-2xl font-black text-orange-600">฿</span>
+                  <span className="text-4xl font-black text-orange-700 tabular-nums tracking-tight flex-1 text-right">
                     {netTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
               </div>
             </div>
-
-            <div className="mt-6 pt-2 relative z-10">
-               <div className="flex items-start gap-2 p-3 bg-amber-50/50 rounded-xl border border-amber-100/50">
-                  <div className="mt-0.5 text-amber-500">•</div>
-                  <p className="text-[10px] text-gray-500 font-bold italic leading-relaxed">
-                    กรณีข้อมูลภาษีปัดเศษเล็กน้อย สามารถปรับแก้ได้ไม่เกิน ±0.03 เพื่อให้ตรงกับหน้าใบกำกับภาษีจริงและการลงบัญชี
-                  </p>
-               </div>
-            </div>
-        </div>
+          </div>
       </div>
     </div>
   );

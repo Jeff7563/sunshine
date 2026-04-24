@@ -10,6 +10,7 @@ import CostMainTable from '../components/CostMainTable';
 import CostInformationForm from '../components/CostInformationForm';
 import CostVehicleForm from '../components/CostVehicleForm';
 import CostLookupModals from '../components/CostLookupModals';
+import PurchaseTaxReportModal from '../components/PurchaseTaxReportModal';
 import { useStockCostForm } from '../hooks/useStockCostForm';
 
 const StockCostPage = () => {
@@ -109,7 +110,7 @@ const StockCostPage = () => {
             </button>
 
             <button
-              onClick={() => { /* Open Report */ }}
+              onClick={() => setModalOpen('taxReport', true)}
               className="text-left rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white px-5 py-5 hover:border-indigo-300 hover:shadow-md transition-all active:scale-[0.98] group"
             >
               <div className="flex items-center gap-3 mb-3">
@@ -203,19 +204,90 @@ const StockCostPage = () => {
       <Modal title="บันทึกต้นทุนสินค้ารับ" open={isFormOpen} onClose={() => setIsFormOpen(false)} maxWidth="max-w-[72rem]">
         <div className="flex flex-col h-full bg-gray-50/30 overflow-hidden">
           
-          {/* Modal Navigation Tabs (Consistent with StockReceive) */}
-          <div className="flex border-b border-gray-200 bg-white px-2 pt-2 shrink-0 z-20">
+          {/* Sticky Action Bar (Moved to Top for User Convenience) */}
+          <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md px-6 py-4 border-b border-gray-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+            {/* Left Tools */}
+            <div className="flex items-center gap-2 min-w-fit">
+              <button 
+                type="button" 
+                onClick={() => { resetForm(); setActiveTab('cost'); }} 
+                className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-lg bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-colors active:scale-95"
+              >
+                <div className="w-5 h-5 rounded bg-blue-100/50 flex items-center justify-center font-black">+</div> เริ่มรายการใหม่
+              </button>
+              <InquiryButton
+                title="สอบถามเอกสารต้นทุน"
+                columns={[
+                  { key: 'cost_code', label: 'เลขที่ต้นทุน' },
+                  { key: 'receive_code', label: 'เลขใบรับ' },
+                  { key: 'creditor_name', label: 'ผู้จำหน่าย' },
+                ]}
+                data={items}
+                onSelect={handleEdit}
+                customTrigger={(onClick) => (
+                  <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-lg hover:bg-indigo-50 bg-white/50 text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-colors active:scale-95">
+                    <div className="w-5 h-5 rounded bg-indigo-50/50 flex items-center justify-center font-black text-xs">?</div> สอบถาม
+                  </button>
+                )}
+              />
+            </div>
+
+            {/* Metadata Info (Center) - Only on large screens */}
+            <div className="hidden lg:flex flex-1 justify-center gap-6 text-[10px] font-black text-gray-400 items-center border-x border-gray-100 px-6">
+              <div className="flex items-center gap-2 whitespace-nowrap">
+                <span className="uppercase tracking-widest text-[9px] opacity-60">ผู้บันทึก</span>
+                <span className="text-gray-600 bg-gray-100 px-2 py-0.5 rounded font-bold">{formData.created_by || '-'}</span>
+              </div>
+              <div className="flex items-center gap-2 whitespace-nowrap">
+                <span className="uppercase tracking-widest text-[9px] opacity-60">วันที่บันทึก</span>
+                <span className="text-gray-600 bg-gray-100 px-2 py-0.5 rounded font-bold">{formData.created_date ? new Date(formData.created_date).toLocaleString('th-TH') : '-'}</span>
+              </div>
+            </div>
+
+            {/* Right Actions */}
+            <div className="flex items-center gap-2 min-w-fit">
+              {activeTab === 'cost' ? (
+                <button 
+                  type="button" 
+                  onClick={() => setActiveTab('vehicles')} 
+                  className="whitespace-nowrap px-5 py-2 bg-gradient-to-br from-accent-500 to-accent-600 text-white rounded-lg hover:from-accent-600 hover:to-accent-700 text-[13px] font-bold shadow-md shadow-accent-200 transition-all flex items-center gap-2 active:scale-95"
+                >
+                  ถัดไป: ใส่ราคาต้นทุน <FaArrowRight className="w-3 h-3" />
+                </button>
+              ) : (
+                <button 
+                  type="button" 
+                  onClick={() => setActiveTab('cost')} 
+                  className="whitespace-nowrap px-5 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-[13px] font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
+                >
+                  <FaArrowLeft className="w-3 h-3" /> ย้อนกลับ
+                </button>
+              )}
+
+              <div className="w-px h-6 bg-gray-200 mx-1"></div>
+
+              <button type="button" onClick={handleSave} className="whitespace-nowrap px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-[13px] font-bold flex items-center gap-2 shadow-md shadow-emerald-200 transition-all active:scale-95">
+                บันทึกข้อมูล
+              </button>
+              <button type="button" onClick={() => setIsFormOpen(false)} className="whitespace-nowrap px-4 py-2 border border-gray-200 rounded-lg hover:bg-rose-50 hover:text-rose-700 hover:border-rose-100 bg-white text-[13px] font-bold text-gray-700 flex items-center gap-2 transition-all">
+                ออก
+              </button>
+            </div>
+          </div>
+
+          {/* Modal Navigation Tabs */}
+          <div className="flex border-b border-gray-200 bg-white/50 px-2 pt-2 shrink-0 z-20">
             <button 
               type="button"
               onClick={() => setActiveTab('cost')}
-              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg ${activeTab === 'cost' ? 'border-accent-500 bg-accent-50/80 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg ${activeTab === 'cost' ? 'border-accent-500 bg-white text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
             >
               <TbCurrencyBaht className="w-5 h-5 opacity-80" /> ข้อมูลต้นทุน
             </button>
             <button 
               type="button"
               onClick={() => setActiveTab('vehicles')}
-              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg ${activeTab === 'vehicles' ? 'border-accent-500 bg-accent-50/80 text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg ${activeTab === 'vehicles' ? 'border-accent-500 bg-white text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
             >
               <TbFileDescription className="w-5 h-5 opacity-80" /> รายการรถ + ราคาต้นทุน
               {vehicleList.length > 0 && (
@@ -259,77 +331,6 @@ const StockCostPage = () => {
                 />
               </div>
             )}
-          </div>
-
-          {/* Bottom Action Bar (Identical to StockReceive) */}
-          <div className="bg-gray-100 px-6 py-4 border-t border-gray-200 flex items-center justify-between gap-4 shrink-0 overflow-hidden">
-            {/* Left Tools */}
-            <div className="flex items-center gap-2 min-w-fit">
-              <button 
-                type="button" 
-                onClick={() => { resetForm(); setActiveTab('cost'); }} 
-                className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-lg bg-blue-50 hover:bg-blue-100 text-sm font-bold text-blue-700 flex items-center gap-2 transition-colors active:scale-95"
-              >
-                <div className="w-5 h-5 rounded bg-blue-100 flex items-center justify-center font-black">+</div> เริ่มรายการใหม่
-              </button>
-              <InquiryButton
-                title="สอบถามเอกสารต้นทุน"
-                columns={[
-                  { key: 'cost_code', label: 'เลขที่ต้นทุน' },
-                  { key: 'receive_code', label: 'เลขใบรับ' },
-                  { key: 'creditor_name', label: 'ผู้จำหน่าย' },
-                ]}
-                data={items}
-                onSelect={handleEdit}
-                customTrigger={(onClick) => (
-                  <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-lg hover:bg-indigo-50 bg-white text-sm font-bold text-indigo-700 flex items-center gap-2 transition-colors active:scale-95">
-                    <div className="w-5 h-5 rounded bg-indigo-50 flex items-center justify-center font-black text-xs">?</div> สอบถาม
-                  </button>
-                )}
-              />
-            </div>
-
-            {/* Metadata Info (Center) */}
-            <div className="hidden xl:flex flex-1 justify-center gap-6 text-[10px] font-bold text-gray-400 items-center border-x border-gray-200 px-6">
-              <div className="flex items-center gap-2 whitespace-nowrap">
-                <span className="uppercase tracking-widest text-[9px] opacity-60">ผู้บันทึก</span>
-                <span className="text-gray-600 bg-gray-200/50 px-2 py-0.5 rounded font-bold">{formData.created_by || '-'}</span>
-              </div>
-              <div className="flex items-center gap-2 whitespace-nowrap">
-                <span className="uppercase tracking-widest text-[9px] opacity-60">วันที่บันทึก</span>
-                <span className="text-gray-600 bg-gray-200/50 px-2 py-0.5 rounded font-bold">{formData.created_date ? new Date(formData.created_date).toLocaleString('th-TH') : '-'}</span>
-              </div>
-            </div>
-
-            {/* Right Actions */}
-            <div className="flex items-center gap-2 min-w-fit">
-              {activeTab === 'cost' ? (
-                <button 
-                  type="button" 
-                  onClick={() => setActiveTab('vehicles')} 
-                  className="whitespace-nowrap px-6 py-2 bg-gradient-to-br from-accent-500 to-accent-600 text-white rounded-lg hover:from-accent-600 hover:to-accent-700 text-sm font-bold shadow-md shadow-accent-200 transition-all flex items-center gap-2 active:scale-95"
-                >
-                  ถัดไป: ใส่ราคาต้นทุน <FaArrowRight className="w-3 h-3" />
-                </button>
-              ) : (
-                <button 
-                  type="button" 
-                  onClick={() => setActiveTab('cost')} 
-                  className="whitespace-nowrap px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-sm font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
-                >
-                  <FaArrowLeft className="w-3 h-3" /> ย้อนกลับ
-                </button>
-              )}
-
-              <div className="w-[1px] h-6 bg-gray-300 mx-1"></div>
-
-              <button type="button" onClick={handleSave} className="whitespace-nowrap px-8 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-bold flex items-center gap-2 shadow-md shadow-emerald-200 transition-all">
-                บันทึกข้อมูล
-              </button>
-              <button type="button" onClick={() => setIsFormOpen(false)} className="whitespace-nowrap px-6 py-2 border border-gray-300 rounded-lg hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 bg-white text-sm font-bold text-gray-700 flex items-center gap-2 transition-all">
-                ออก
-              </button>
-            </div>
           </div>
         </div>
       </Modal>
