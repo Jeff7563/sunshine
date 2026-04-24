@@ -10,6 +10,7 @@ export interface StockRepairItem {
   id: number;
   job_no: string;
   chassis_no: string;
+  engine_no: string;
   brand: string;
   model: string;
   sub_model: string;
@@ -27,6 +28,7 @@ export interface StockRepairItem {
 export interface StockRepairFormData {
   job_no: string;
   chassis_no: string;
+  engine_no: string;
   brand: string;
   model: string;
   sub_model: string;
