@@ -11,7 +11,8 @@ variables:
   BACKEND_IMAGE: "$CI_REGISTRY_IMAGE/sunshine-backend:latest"
   FRONTEND_IMAGE: "$CI_REGISTRY_IMAGE/sunshine-frontend:latest"
   DEPLOY_DIR: "/home/ukhbox/sunshine"
-  POSTGRES_HOST_PORT: "55432"
+  POSTGRES_HOST_PORT: "5432"
+  REDIS_PASSWORD: "sun"
 
 build:backend:
   image: docker:27
@@ -53,7 +54,7 @@ deploy:
       for i in {1..30}; do
         docker exec sunshine-postgres pg_isready -U sun >/dev/null 2>&1 && \
         docker exec sunshine-mysql mysqladmin ping -h localhost -u sun -psun >/dev/null 2>&1 && \
-        docker exec sunshine-redis redis-cli ping >/dev/null 2>&1 && \
+        docker exec sunshine-redis redis-cli --no-auth-warning -a "$REDIS_PASSWORD" ping >/dev/null 2>&1 && \
         echo "ฐานข้อมูลพร้อมแล้ว" && break
         echo "รอฐานข้อมูล... ($i/30)"
         sleep 2
@@ -66,9 +67,6 @@ deploy:
     - docker network connect sunshine sunshine-postgres 2>/dev/null || true
     - docker network connect sunshine sunshine-mysql 2>/dev/null || true
     - docker network connect sunshine sunshine-redis 2>/dev/null || true
-    - echo "ลบคอนเทนเนอร์เก่า"
-    - docker compose -f docker-compose.backend.yml down 2>/dev/null || true
-    - docker compose -f docker-compose.frontend.yml down 2>/dev/null || true
     - |
       echo "ตรวจสอบ backend/.env"
       if [ ! -f ../backend/.env ]; then
@@ -78,7 +76,7 @@ deploy:
       echo "พบไฟล์ $DEPLOY_DIR/backend/.env"
       grep -E '^PORT=' ../backend/.env || echo "PORT ไม่ได้ระบุใน .env จะใช้ค่าจาก compose"
     - echo "เริ่ม backend"
-    - docker compose -f docker-compose.backend.yml up -d --force-recreate
+    - docker compose -f docker-compose.backend.yml up -d --force-recreate backend
     - echo "เริ่ม frontend"
     - docker compose -f docker-compose.frontend.yml up -d --force-recreate frontend
     - |

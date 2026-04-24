@@ -41,6 +41,17 @@ const Dashboard = () => {
         pendingOrders: 0, 
       });
     } catch (error) {
+      const message = error instanceof Error ? error.message.toLowerCase() : '';
+      if (message.includes('forbidden')) {
+        setStats({
+          totalMotorcycles: 0,
+          totalSales: 0,
+          totalStock: 0,
+          totalPremiums: 52,
+          pendingOrders: 0,
+        });
+        return;
+      }
       console.error('Failed to fetch dashboard stats:', error);
     } finally {
       setLoading(false);

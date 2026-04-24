@@ -3,11 +3,12 @@ import { useAuth } from '../../features/auth/hooks/useAuth';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useMenu } from '../../hooks/useMenu';
 import { getIconComponent, getMenuColor } from '../../utils/iconMapper';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   TbLogout,
   TbLayoutSidebarLeftCollapse,
   TbX,
+  TbChevronDown,
 } from 'react-icons/tb';
 
 const Sidebar = () => {
@@ -17,6 +18,14 @@ const Sidebar = () => {
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useLocalStorage('sidebar-collapsed', false);
   const [mobileOpen, setMobileOpen] = useLocalStorage('sidebar-mobile-open', false);
+  const [expandedMenus, setExpandedMenus] = useState<Record<number, boolean>>({});
+
+  const toggleSubMenu = (menuId: number) => {
+    setExpandedMenus(prev => ({
+      ...prev,
+      [menuId]: !prev[menuId]
+    }));
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -95,40 +104,88 @@ const Sidebar = () => {
           ) : (
             <ul className="space-y-1 px-2">
               {menus.map((menu) => {
-                const isActive = location.pathname === menu.path;
+                const isActive = location.pathname === menu.path || (menu.children && menu.children.some(child => location.pathname === child.path));
                 const Icon = getIconComponent(menu.icon);
                 const color = getMenuColor(menu.code);
+                const hasChildren = menu.children && menu.children.length > 0;
+                const isExpanded = expandedMenus[menu.id] || false;
 
                 return (
                   <li key={menu.id}>
-                    <Link
-                      to={menu.path}
-                      onClick={handleMenuClick}
-                      title={collapsed ? menu.name : undefined}
-                      className={`flex items-center rounded-lg px-3 py-2.5 transition-all duration-200 group relative
-                        ${isActive
-                          ? 'bg-gray-700/80 text-white'
-                          : 'hover:bg-gray-800 text-gray-400 hover:text-white'
-                        }`}
-                    >
-                      <span className={`flex-shrink-0 ${isActive ? color : 'text-gray-400 group-hover:' + color}`}>
-                        <Icon size={20} />
-                      </span>
-                      <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'
-                        }`}>
-                        {menu.name}
-                      </span>
-                      {/* Active indicator */}
-                      {isActive && (
-                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-blue-500 rounded-r-full" />
-                      )}
-                      {/* Tooltip when collapsed (desktop only) */}
-                      {collapsed && (
-                        <span className="hidden lg:block absolute left-full ml-3 px-2 py-1 bg-gray-800 text-white text-xs rounded-md whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none shadow-lg">
+                    {hasChildren ? (
+                      <div>
+                        <button
+                          onClick={() => toggleSubMenu(menu.id)}
+                          title={collapsed ? menu.name : undefined}
+                          className={`w-full flex items-center rounded-lg px-3 py-2.5 transition-all duration-200 group relative
+                            ${isActive
+                              ? 'bg-gray-700/80 text-white'
+                              : 'hover:bg-gray-800 text-gray-400 hover:text-white'
+                            }`}
+                        >
+                          <span className={`flex-shrink-0 ${isActive ? color : 'text-gray-400 group-hover:' + color}`}>
+                            <Icon size={20} />
+                          </span>
+                          <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'}`}>
+                            {menu.name}
+                          </span>
+                          {!collapsed && (
+                            <TbChevronDown 
+                              size={16} 
+                              className={`ml-auto transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+                            />
+                          )}
+                        </button>
+                        
+                        {/* Submenu items */}
+                        {!collapsed && isExpanded && (
+                          <ul className="mt-1 ml-4 space-y-1 border-l border-gray-700/50 pl-2">
+                            {menu.children!.map((child) => {
+                              const isChildActive = location.pathname === child.path;
+                              const ChildIcon = getIconComponent(child.icon);
+                              return (
+                                <li key={child.id}>
+                                  <Link
+                                    to={child.path}
+                                    onClick={handleMenuClick}
+                                    className={`flex items-center rounded-lg px-3 py-2 transition-all duration-200 text-sm
+                                      ${isChildActive
+                                        ? 'text-white font-medium'
+                                        : 'text-gray-500 hover:text-white'
+                                      }`}
+                                  >
+                                    <ChildIcon size={16} className="mr-2 opacity-70" />
+                                    {child.name}
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </div>
+                    ) : (
+                      <Link
+                        to={menu.path}
+                        onClick={handleMenuClick}
+                        title={collapsed ? menu.name : undefined}
+                        className={`flex items-center rounded-lg px-3 py-2.5 transition-all duration-200 group relative
+                          ${isActive
+                            ? 'bg-gray-700/80 text-white'
+                            : 'hover:bg-gray-800 text-gray-400 hover:text-white'
+                          }`}
+                      >
+                        <span className={`flex-shrink-0 ${isActive ? color : 'text-gray-400 group-hover:' + color}`}>
+                          <Icon size={20} />
+                        </span>
+                        <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'w-0 ml-0 opacity-0' : 'w-32 ml-3 opacity-100'}`}>
                           {menu.name}
                         </span>
-                      )}
-                    </Link>
+                        {/* Active indicator */}
+                        {isActive && (
+                          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-blue-500 rounded-r-full" />
+                        )}
+                      </Link>
+                    )}
                   </li>
                 );
               })}

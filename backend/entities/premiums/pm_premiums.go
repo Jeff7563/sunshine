@@ -1,12 +1,10 @@
 package premiums
 
 import base "sunshine/entities/base"
-
-// Premiums พรีเมี่ยมประกัน (PK: PremiumID)
 type Premiums struct {
-	PremiumID   int     `gorm:"column:PremiumID;primaryKey" json:"premium_id"` // PK: รหัสพรีเมี่ยม
-	PremiumName string  `gorm:"column:PremiumName" json:"premium_name"`        // ชื่อพรีเมี่ยม
-	Price       float64 `gorm:"column:Price" json:"price"`                     // ราคาพรีเมี่ยม
+	PremiumID   int     `gorm:"column:PremiumID;primaryKey" json:"premium_id"`
+	PremiumName string  `gorm:"column:PremiumName" json:"premium_name"`
+	Price       float64 `gorm:"column:Price" json:"price"`
 	base.AuditModel
 }
 
