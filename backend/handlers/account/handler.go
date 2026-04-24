@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 	accountdto "sunshine/dto/account"
+	accountentities "sunshine/entities/accounts"
 	accountrepo "sunshine/repositories/account"
 	"sunshine/shared"
 
@@ -45,6 +46,22 @@ func (h *Handler) GetAccountByID(c *gin.Context) {
 	}
 
 	shared.RespondOK(c, account)
+}
+
+func (h *Handler) CreateAccount(c *gin.Context) {
+	var account accountentities.Account
+	if err := c.ShouldBindJSON(&account); err != nil {
+		shared.RespondBadRequest(c, err)
+		return
+	}
+
+	if err := h.accountRepo.CreateAccount(&account); err != nil {
+		log.Printf("CreateAccount error: %v", err)
+		shared.RespondError(c, http.StatusInternalServerError, "failed to create account")
+		return
+	}
+
+	shared.RespondCreated(c, account)
 }
 
 func (h *Handler) UpdateProfile(c *gin.Context) {
@@ -104,4 +121,20 @@ func (h *Handler) UpdateRole(c *gin.Context) {
 	}
 
 	shared.RespondSuccess(c, "role updated successfully")
+}
+
+func (h *Handler) DeleteAccount(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		shared.RespondError(c, http.StatusBadRequest, "invalid account ID")
+		return
+	}
+
+	if err := h.accountRepo.DeleteAccount(id); err != nil {
+		log.Printf("DeleteAccount error for id=%d: %v", id, err)
+		shared.RespondError(c, http.StatusInternalServerError, "failed to delete account")
+		return
+	}
+
+	shared.RespondSuccess(c, "account deleted successfully")
 }

@@ -94,6 +94,24 @@ func (r *AccountRepository) GetAccountByID(id int) (*accountentities.Account, er
 	return &account, nil
 }
 
+// CreateAccount สร้าง account ใหม่ในฐานข้อมูลบัญชีผู้ใช้
+func (r *AccountRepository) CreateAccount(account *accountentities.Account) error {
+	query := accountQuery()
+	if query == nil {
+		return errors.New("account database is not configured")
+	}
+
+	if account.AccPass != "" {
+		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(account.AccPass), bcrypt.DefaultCost)
+		if err != nil {
+			return err
+		}
+		account.AccPass = string(hashedPassword)
+	}
+
+	return query.Create(account).Error
+}
+
 // UpdateAccountProfile อัปเดตข้อมูลส่วนตัวที่แก้ไขได้ของ account
 func (r *AccountRepository) UpdateAccountProfile(id int, updates map[string]interface{}) error {
 	result := accountQuery().Where("AccID = ?", id).Updates(updates)
@@ -115,5 +133,23 @@ func (r *AccountRepository) UpdateAccountRole(id int, roleID uint) error {
 	if result.RowsAffected == 0 {
 		return errors.New("account not found")
 	}
+	return nil
+}
+
+// DeleteAccount ลบ account ตามรหัสบัญชีผู้ใช้
+func (r *AccountRepository) DeleteAccount(id int) error {
+	query := accountQuery()
+	if query == nil {
+		return errors.New("account database is not configured")
+	}
+
+	result := query.Where("AccID = ?", id).Delete(&accountentities.Account{})
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return errors.New("account not found")
+	}
+
 	return nil
 }

@@ -3,6 +3,7 @@ package routes
 import (
 	accounthandler "sunshine/handlers/account"
 	authhandler "sunshine/handlers/auth"
+	insurancehandler "sunshine/handlers/insurance"
 	menuhandler "sunshine/handlers/menu"
 	premiumhandler "sunshine/handlers/premiums"
 	productshandler "sunshine/handlers/products"
@@ -32,6 +33,7 @@ func Regions(r *gin.Engine, jwtService *authservice.JWTService) {
 	accounthandler.RegionsRoutes(protected, accountHandler, roleHandler)
 	menuhandler.RegionsMenuRoutes(protected, menuHandler)
 	menuhandler.RegionsPermissionRoutes(permissionProtected, menuHandler)
+	insurancehandler.RegionsRoutes(protected)
 	premiumhandler.RegionsRoutes(protected)
 	productshandler.RegionsRoutes(protected)
 	sellhandler.RegionsRoutes(protected)

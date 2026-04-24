@@ -505,6 +505,15 @@ Content-Type: application/json
 
 ---
 
+## Additional Account Endpoints
+
+| Endpoint | Menu Code | Permission |
+|---|---|---|
+| POST /accounts | permissions | create |
+| DELETE /accounts/:id | permissions | delete |
+
+---
+
 ## Response Format
 
 ### Success Response
@@ -648,13 +657,15 @@ print(response.json())
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.1.1 | 2026-04-24 | Removed generic CRUD endpoint section after unregistering generic routes; kept account POST/DELETE endpoint references |
+| 1.1.0 | 2026-04-24 | Added generic CRUD endpoint tables for newly opened resources; normalized entity comments and DB column comment coverage |
 | 1.0.0 | 2026-04-23 | Initial API release with full CRUD operations |
 
 ---
 
-**Last Updated:** April 23, 2026
+**Last Updated:** April 24, 2026
 
-**API Version:** 1.0.0
+**API Version:** 1.1.1
 
 **Framework:** Go Gin Framework
 

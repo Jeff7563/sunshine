@@ -102,6 +102,11 @@ func (r *MenuRepository) ListAccountPermissions(accUser string) ([]accountentiti
 }
 
 func (r *MenuRepository) GetAccountPermissionByMenuCode(accUser string, menuCode string) (*accountentities.UserMenu, error) {
+	if r.db == nil {
+		// In isolated middleware tests DB may be unset; treat as no permission.
+		return nil, gorm.ErrRecordNotFound
+	}
+
 	var accountPermission accountentities.UserMenu
 	err := r.db.
 		Joins("JOIN ac_menus_main ON ac_menus_main.id = ac_mn_menus_sub.menu_id AND ac_menus_main.is_active = true").

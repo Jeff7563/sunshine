@@ -10,8 +10,10 @@ func RegionsRoutes(protected *gin.RouterGroup, handler *Handler, roleHandler *Ro
 	// Account Routes
 	protected.GET("/accounts", middleware.RequirePermission("permissions", "view"), handler.GetAllAccounts)
 	protected.GET("/accounts/:id", middleware.RequirePermission("permissions", "view"), handler.GetAccountByID)
+	protected.POST("/accounts", middleware.RequirePermission("permissions", "create"), handler.CreateAccount)
 	protected.PUT("/accounts/:id/profile", middleware.RequirePermission("permissions", "update"), handler.UpdateProfile)
 	protected.PUT("/accounts/:id/role", middleware.RequirePermission("permissions", "approve"), handler.UpdateRole)
+	protected.DELETE("/accounts/:id", middleware.RequirePermission("permissions", "delete"), handler.DeleteAccount)
 
 	// Role Routes
 	roles := protected.Group("/roles")
