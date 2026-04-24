@@ -29,28 +29,16 @@ interface NavMenuItem {
 
 const premiumMenuItems: NavMenuItem[] = [
   {
-    id: 'stock',
-    label: 'จัดการสต๊อกของแถม',
-    icon: TbGift,
+    id: 'stock-mgmt',
+    label: 'การจัดการสต็อก',
+    icon: TbBox,
     path: '/premiums',
-  },
-  {
-    id: 'receive',
-    label: 'รับของแถมเข้า',
-    icon: TbTruckDelivery,
-    path: '/premiums/receive',
-  },
-  {
-    id: 'transfer',
-    label: 'โอนย้ายของแถม',
-    icon: TbArrowsTransferDown,
-    path: '/premiums/transfer',
-  },
-  {
-    id: 'in-transit',
-    label: 'รายการระหว่างทาง',
-    icon: TbClock,
-    path: '/premiums/in-transit',
+    children: [
+      { path: '/premiums', label: 'จัดการสต๊อกของแถม' },
+      { path: '/premiums/receive', label: 'รับของแถมเข้า' },
+      { path: '/premiums/transfer', label: 'โอนย้ายของแถม' },
+      { path: '/premiums/in-transit', label: 'รายการระหว่างทาง' },
+    ],
   },
   {
     id: 'promotions',
