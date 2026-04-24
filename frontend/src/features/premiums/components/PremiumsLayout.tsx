@@ -35,9 +35,15 @@ const premiumMenuItems: NavMenuItem[] = [
     path: '/premiums',
     children: [
       { path: '/premiums', label: 'จัดการสต๊อกของแถม' },
+      { path: '/premiums/warehouse-status', label: 'สถานะคลังสินค้า' },
       { path: '/premiums/receive', label: 'รับของแถมเข้า' },
       { path: '/premiums/transfer', label: 'โอนย้ายของแถม' },
       { path: '/premiums/in-transit', label: 'รายการระหว่างทาง' },
+      { path: '/premiums/return-exchange', label: 'คืน/เปลี่ยนสินค้า' },
+      { path: '/premiums/adjustment', label: 'ปรับปรุงสต๊อกสินค้า' },
+      { path: '/premiums/withdrawal', label: 'เบิกสินค้า (Picking Slip)' },
+      { path: '/premiums/backlog', label: 'จ่ายค้างของแถม' },
+      { path: '/premiums/price-update', label: 'บันทึกราคาขายใหม่' },
     ],
   },
   {
@@ -107,8 +113,8 @@ const PremiumsLayout = () => {
       <nav className="bg-white rounded-2xl shadow-sm border border-gray-100">
         <div className="flex items-center">
           {/* Brand */}
-          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-primary-50 to-primary-50 rounded-l-2xl">
-            <TbBox className="w-5 h-5 text-primary-500" />
+          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-orange-50 to-orange-50 rounded-l-2xl">
+            <TbBox className="w-5 h-5 text-orange-500" />
             <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">จัดการของแถม</h3>
           </div>
 
@@ -132,15 +138,15 @@ const PremiumsLayout = () => {
                       to={item.path!}
                       className={`flex items-center gap-1.5 px-3 py-3 cursor-pointer transition-all duration-200 text-sm font-medium whitespace-nowrap group
                         ${active
-                          ? 'text-primary-700'
+                          ? 'text-orange-700'
                           : 'text-gray-500 hover:text-gray-900'
                         }`}
                     >
-                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-orange-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
                       <span>{item.label}</span>
-                      <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-primary-500' : 'text-gray-300'}`} />
+                      <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-orange-500' : 'text-gray-300'}`} />
                       {active && (
-                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-orange-400 rounded-full" />
                       )}
                     </Link>
                   ) : (
@@ -148,11 +154,11 @@ const PremiumsLayout = () => {
                       to={item.path!}
                       className={`flex items-center gap-1.5 px-3 py-3 transition-all duration-200 text-sm font-medium whitespace-nowrap group relative
                         ${active
-                          ? 'text-primary-700'
+                          ? 'text-orange-700'
                           : 'text-gray-500 hover:text-gray-900'
                         }`}
                     >
-                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-orange-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
                       <span>{item.label}</span>
                       {active && (
                         <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
@@ -182,11 +188,11 @@ const PremiumsLayout = () => {
                                 onClick={() => setHoveredMenu(null)}
                                 className={`flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-150
                                   ${isActive
-                                    ? 'bg-primary-50 text-primary-700 font-semibold'
+                                    ? 'bg-orange-50 text-orange-700 font-semibold'
                                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                                   }`}
                               >
-                                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : 'bg-gray-300'}`} />
+                                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-orange-400' : 'bg-gray-300'}`} />
                                 {child.label}
                               </Link>
                             );

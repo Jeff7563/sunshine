@@ -36,6 +36,7 @@ export const GiveawaySalesReportPage = () => (
     <PremiumReportPage 
         title="รายงานขายแถม" 
         description="สรุปรายการของแถมที่จ่ายออกพร้อมการขายรถ" 
+        type="sales"
     />
 );
 
@@ -56,7 +57,8 @@ export const AdjustmentReportPage = () => (
 export const NonMovingReportPage = () => (
     <PremiumReportPage 
         title="รายงานสินค้าที่ไม่เคลื่อนไหว" 
-        description="ตรวจสอบรายการสินค้าที่ไม่มีการเคลื่อนไหวในช่วงเวลาที่กำหนด" 
+        description="ตรวจสอบรายการสินค้าที่ไม่มีการเคลื่อนไหวตั้งแต่ 1 เดือนเป็นต้นไป" 
+        type="non-moving"
     />
 );
 
