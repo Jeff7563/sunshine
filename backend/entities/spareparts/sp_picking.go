@@ -11,7 +11,7 @@ type PickingSP struct {
 	PickingID     int                        `gorm:"column:picking_id;primaryKey;autoIncrement" json:"picking_id"` // PK -> sp_picking.picking_id
 	SaleTypeGroup string                     `gorm:"column:sale_type_group;size:50" json:"sale_type_group"`
 	BranchID      uint                       `gorm:"column:branch_id;not null" json:"branch_id"` // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
-	Branch        *branchesentities.Branches `gorm:"foreignKey:BranchID" json:"branch,omitempty"`
+	Branch        *branchesentities.Branches `gorm:"foreignKey:BranchID;-:migration" json:"branch,omitempty"`
 	PickingDate   time.Time                  `gorm:"column:picking_date" json:"picking_date"`
 	SalePersonID  int                        `gorm:"column:sale_person_id" json:"sale_person_id"` // FK -> ac_accounts.AccID
 	CustomerID    int                        `gorm:"column:customer_id" json:"customer_id"`       // FK -> customer master (external table)

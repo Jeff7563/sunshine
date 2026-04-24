@@ -1,30 +1,18 @@
-package schema
+package test
 
 import (
 	"reflect"
 	"strings"
 	"testing"
 
+	"sunshine/database"
 	productsentities "sunshine/entities/products"
 	sparepartsentities "sunshine/entities/spareparts"
 	stockentities "sunshine/entities/stock"
 )
 
-type namedTabler interface {
-	TableName() string
-}
-
-func entityTableName(t *testing.T, entity interface{}) string {
-	t.Helper()
-	tabler, ok := entity.(namedTabler)
-	if !ok {
-		t.Fatalf("entity %T does not implement TableName()", entity)
-	}
-	return tabler.TableName()
-}
-
 func TestAllEntities_ParentTablesComeFirst(t *testing.T) {
-	entities := AllEntities()
+	entities := database.AllMigrationEntities()
 	indexByTable := map[string]int{}
 
 	for i, entity := range entities {
@@ -35,41 +23,7 @@ func TestAllEntities_ParentTablesComeFirst(t *testing.T) {
 		indexByTable[table] = i
 	}
 
-	mustComeBefore := [][2]string{
-		{"ac_roles", "ac_account"},
-		{"ac_menus_main", "ac_mn_menus_sub"},
-		{"pd_product_categories", "pd_product_brands"},
-		{"pd_product_brands", "pd_product_models"},
-		{"pd_product_models", "pd_product_sub_models"},
-		{"pd_product_models", "pd_product_patterns"},
-		{"pd_product_groups", "pd_products"},
-		{"pd_product_brands", "pd_products"},
-		{"pd_products", "pd_product_branches"},
-		{"pd_product_categories", "pd_product_branches"},
-		{"branches", "st_warehouse"},
-		{"branches", "st_inbound"},
-		{"branches", "st_repair_jobs"},
-		{"branches", "st_transfer_warehouse"},
-		{"branches", "sp_purchase"},
-		{"branches", "sp_transfer_branch"},
-		{"branches", "sp_customer_return"},
-		{"branches", "sp_inventory_adjust"},
-		{"branches", "sp_picking"},
-		{"sp_purchase", "sp_purchase_items"},
-		{"sp_return_vendor", "sp_return_vendor_items"},
-		{"sp_transfer_branch", "sp_transfer_branch_items"},
-		{"sp_transfer_receive", "sp_transfer_receive_items"},
-		{"sp_customer_return", "sp_customer_return_items"},
-		{"sp_inventory_adjust", "sp_inventory_adjust_items"},
-		{"sp_picking", "sp_picking_items"},
-		{"st_inbound", "st_inbound_items"},
-		{"st_repair_jobs", "st_repair_items"},
-		{"st_transfer_branch", "st_transfer_branch_items"},
-		{"st_transfer_warehouse", "st_transfer_warehouse_items"},
-		{"st_transfer_receiving", "st_transfer_receiving_items"},
-	}
-
-	for _, pair := range mustComeBefore {
+	for _, pair := range requiredMigrationDependencies() {
 		parent, child := pair[0], pair[1]
 		parentIndex, parentExists := indexByTable[parent]
 		childIndex, childExists := indexByTable[child]
@@ -98,6 +52,20 @@ func assertFieldTagNotContains(t *testing.T, model interface{}, fieldName, forbi
 	}
 }
 
+func assertFieldTagContains(t *testing.T, model interface{}, fieldName, required string) {
+	t.Helper()
+
+	field, ok := reflect.TypeOf(model).FieldByName(fieldName)
+	if !ok {
+		t.Fatalf("field %s not found on %T", fieldName, model)
+	}
+
+	tag := string(field.Tag)
+	if !strings.Contains(tag, required) {
+		t.Fatalf("field %T.%s must contain tag %q: %s", model, fieldName, required, tag)
+	}
+}
+
 func TestBranchRelations_DoNotUseReferencesBranchIDTag(t *testing.T) {
 	assertFieldTagNotContains(t, stockentities.Warehouse{}, "Branch", "references:BranchID")
 	assertFieldTagNotContains(t, stockentities.StockInbound{}, "Branch", "references:BranchID")
@@ -116,4 +84,24 @@ func TestBranchRelations_DoNotUseReferencesBranchIDTag(t *testing.T) {
 	assertFieldTagNotContains(t, sparepartsentities.PickingSP{}, "Branch", "references:BranchID")
 
 	assertFieldTagNotContains(t, productsentities.ProductBranch{}, "Branch", "references:BranchID")
+}
+
+func TestBranchRelations_ExcludedFromMigration(t *testing.T) {
+	assertFieldTagContains(t, stockentities.Warehouse{}, "Branch", "-:migration")
+	assertFieldTagContains(t, stockentities.StockInbound{}, "Branch", "-:migration")
+	assertFieldTagContains(t, stockentities.RepairJob{}, "Branch", "-:migration")
+	assertFieldTagContains(t, stockentities.TransferBranch{}, "FromBranch", "-:migration")
+	assertFieldTagContains(t, stockentities.TransferBranch{}, "ToBranch", "-:migration")
+	assertFieldTagContains(t, stockentities.TransferWarehouse{}, "Branch", "-:migration")
+	assertFieldTagContains(t, stockentities.TransferReceiving{}, "DispatchBranch", "-:migration")
+	assertFieldTagContains(t, stockentities.TransferReceiving{}, "ReceivingBranch", "-:migration")
+
+	assertFieldTagContains(t, sparepartsentities.PurchaseSP{}, "Branch", "-:migration")
+	assertFieldTagContains(t, sparepartsentities.TransferBranchSP{}, "FromBranch", "-:migration")
+	assertFieldTagContains(t, sparepartsentities.TransferBranchSP{}, "ToBranch", "-:migration")
+	assertFieldTagContains(t, sparepartsentities.CustomerReturnSP{}, "Branch", "-:migration")
+	assertFieldTagContains(t, sparepartsentities.InventoryAdjustSP{}, "Branch", "-:migration")
+	assertFieldTagContains(t, sparepartsentities.PickingSP{}, "Branch", "-:migration")
+
+	assertFieldTagContains(t, productsentities.ProductBranch{}, "Branch", "-:migration")
 }

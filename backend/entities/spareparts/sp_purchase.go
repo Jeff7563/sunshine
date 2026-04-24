@@ -11,7 +11,7 @@ type PurchaseSP struct {
 	PurchaseID      int                        `gorm:"column:purchase_id;primaryKey;autoIncrement" json:"purchase_id"` // PK -> sp_purchase.purchase_id
 	ReceiveNo       string                     `gorm:"column:receive_no;size:50;uniqueIndex" json:"receive_no"`
 	BranchID        uint                       `gorm:"column:branch_id;not null" json:"branch_id"` // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
-	Branch          *branchesentities.Branches `gorm:"foreignKey:BranchID" json:"branch,omitempty"`
+	Branch          *branchesentities.Branches `gorm:"foreignKey:BranchID;-:migration" json:"branch,omitempty"`
 	ReceiveDate     time.Time                  `gorm:"column:receive_date" json:"receive_date"`
 	VendorID        int                        `gorm:"column:vendor_id" json:"vendor_id"` // FK -> supplier/vendor master (external table)
 	DeliveryNo      string                     `gorm:"column:delivery_no;size:50" json:"delivery_no"`

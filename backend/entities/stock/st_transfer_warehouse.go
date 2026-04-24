@@ -14,7 +14,7 @@ type TransferWarehouse struct {
 	FromWarehouseID int                        `gorm:"column:from_warehouse_id" json:"from_warehouse_id"` // FK -> st_warehouse.warehousepart_id
 	ToWarehouseID   int                        `gorm:"column:to_warehouse_id" json:"to_warehouse_id"`     // FK -> st_warehouse.warehousepart_id
 	BranchID        uint                       `gorm:"column:branch_id;not null" json:"branch_id"`        // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
-	Branch          *branchesentities.Branches `gorm:"foreignKey:BranchID" json:"branch,omitempty"`
+	Branch          *branchesentities.Branches `gorm:"foreignKey:BranchID;-:migration" json:"branch,omitempty"`
 	TransferStaffID int                        `gorm:"column:transfer_staff_id" json:"transfer_staff_id"` // FK -> ac_accounts.AccID
 	Remark          string                     `gorm:"column:remark;size:500" json:"remark"`
 

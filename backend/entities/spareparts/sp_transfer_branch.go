@@ -11,9 +11,9 @@ type TransferBranchSP struct {
 	TransferID   int                        `gorm:"column:transfer_id;primaryKey;autoIncrement" json:"transfer_id"` // PK -> sp_transfer_branch.transfer_id
 	TransferNo   string                     `gorm:"column:transfer_no;size:50;uniqueIndex" json:"transfer_no"`
 	FromBranchID uint                       `gorm:"column:from_branch_id;not null" json:"from_branch_id"` // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
-	FromBranch   *branchesentities.Branches `gorm:"foreignKey:FromBranchID" json:"from_branch,omitempty"`
+	FromBranch   *branchesentities.Branches `gorm:"foreignKey:FromBranchID;-:migration" json:"from_branch,omitempty"`
 	ToBranchID   uint                       `gorm:"column:to_branch_id;not null" json:"to_branch_id"` // FK -> branches.BranchID (must be uint to match Branches.BranchID type)
-	ToBranch     *branchesentities.Branches `gorm:"foreignKey:ToBranchID" json:"to_branch,omitempty"`
+	ToBranch     *branchesentities.Branches `gorm:"foreignKey:ToBranchID;-:migration" json:"to_branch,omitempty"`
 	WarehouseID  int                        `gorm:"column:warehouse_id" json:"warehouse_id"` // FK -> st_warehouse.warehousepart_id
 	TransferDate time.Time                  `gorm:"column:transfer_date" json:"transfer_date"`
 	CreatedBy    int                        `gorm:"column:created_by" json:"created_by"`   // FK -> ac_accounts.AccID

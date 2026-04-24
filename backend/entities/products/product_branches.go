@@ -10,7 +10,7 @@ type ProductBranch struct {
 	ID                uint                       `gorm:"primaryKey" json:"id"`                                     // PK: รหัสรายการ
 	CategoryID        int                        `gorm:"column:category_id" json:"category_id" binding:"required"` // FK -> pd_product_categories.category_id
 	BranchID          uint                       `gorm:"column:branch_id" json:"branch_id" binding:"required"`     // FK -> br_branches.BranchID (must be uint to match Branches.BranchID type)
-	Branch            *branchesentities.Branches `gorm:"foreignKey:BranchID" json:"branch,omitempty"`
+	Branch            *branchesentities.Branches `gorm:"foreignKey:BranchID;-:migration" json:"branch,omitempty"`
 	ProductID         string                     `gorm:"column:product_id;size:100" json:"product_id" binding:"required,max=100"` // FK -> pd_products.product_id
 	ProductNameTH     string                     `gorm:"column:product_name_th;size:500" json:"product_name_th" binding:"max=500"`
 	ProductGroup      int                        `gorm:"column:product_group" json:"product_group" binding:"required"` // FK -> pd_product_groups.group_id
