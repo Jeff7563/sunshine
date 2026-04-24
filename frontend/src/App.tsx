@@ -1,3 +1,4 @@
+// Main Application Entry Point
 // Main App Component
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './features/auth';
@@ -49,7 +50,6 @@ import { AccountManagement } from './features/accounts';
 import {
   StockLayout,
   StockReceivePage,
-  ReceiveHistoryPage,
   StockCostPage,
   CostSummaryPage,
   StockRepairPage,
@@ -123,7 +123,7 @@ function App() {
             <Route path="stock" element={<StockLayout />}>
               <Route index element={<Navigate to="/stock/receive" replace />} />
               <Route path="receive" element={<StockReceivePage />} />
-              <Route path="receive/history" element={<ReceiveHistoryPage />} />
+
               <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
               <Route path="cost" element={<StockCostPage />} />
               <Route path="cost/summary" element={<CostSummaryPage />} />

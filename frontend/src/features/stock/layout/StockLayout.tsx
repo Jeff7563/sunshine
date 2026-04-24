@@ -35,7 +35,6 @@ const stockMenuItems: NavMenuItem[] = [
     icon: TbTruckDelivery,
     children: [
       { path: '/stock/receive', label: 'รับรถเข้าสต็อก' },
-      { path: '/stock/receive/history', label: 'ประวัติการรับรถ' },
       { path: '/stock/receive/tax-invoice', label: 'เพิ่มใบกำกับภาษีย้อนหลัง' },
     ],
   },

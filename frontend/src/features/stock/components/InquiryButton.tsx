@@ -12,21 +12,24 @@ interface InquiryButtonProps {
   lazy?: boolean;
   selectedRowId?: number | string | null;
   selectOnRowClick?: boolean;
+  customTrigger?: (onClick: () => void) => React.ReactNode;
 }
 
-const InquiryButton = ({ title, columns, data, onSelect, lazy = true, selectedRowId = null, selectOnRowClick = false }: InquiryButtonProps) => {
+const InquiryButton = ({ title, columns, data, onSelect, lazy = true, selectedRowId = null, selectOnRowClick = false, customTrigger }: InquiryButtonProps) => {
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="px-5 py-2 rounded-lg text-sm font-bold border-2 border-blue-200 text-blue-600 bg-blue-50 hover:bg-blue-100 hover:border-blue-300 transition-all flex items-center gap-2 shadow-sm"
-      >
-        <TbSearch className="w-4 h-4" />
-        สอบถาม
-      </button>
+      {customTrigger ? customTrigger(() => setOpen(true)) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="px-5 py-2 rounded-lg text-sm font-bold border-2 border-blue-200 text-blue-600 bg-blue-50 hover:bg-blue-100 hover:border-blue-300 transition-all flex items-center gap-2 shadow-sm"
+        >
+          <TbSearch className="w-4 h-4" />
+          สอบถาม
+        </button>
+      )}
       <LookupModal
         open={open}
         title={title}

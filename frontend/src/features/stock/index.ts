@@ -1,5 +1,6 @@
+// Stock module entry point
 export { StockLayout } from './layout';
-export { StockReceivePage, ReceiveHistoryPage, RetroactiveTaxInvoicePage } from './stock-receive';
+export { StockReceivePage, RetroactiveTaxInvoicePage } from './stock-receive';
 export { StockCostPage, CostSummaryPage } from './stock-cost';
 export { StockRepairPage, RepairHistoryPage } from './stock-repair';
 export { StockTransferPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage } from './stock-transfer';
