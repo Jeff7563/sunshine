@@ -38,6 +38,7 @@ const premiumMenuItems: NavMenuItem[] = [
       { path: '/premiums/receive', label: 'รับของแถมเข้า' },
       { path: '/premiums/transfer', label: 'โอนย้ายของแถม' },
       { path: '/premiums/in-transit', label: 'รายการระหว่างทาง' },
+      { path: '/premiums/return-exchange', label: 'คืน/เปลี่ยนสินค้า' },
     ],
   },
   {

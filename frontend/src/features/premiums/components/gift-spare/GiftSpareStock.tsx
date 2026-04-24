@@ -4,6 +4,7 @@
  */
 // หน้า: สต๊อกของแถม + อะไหล่
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FaArrowUp, FaArrowDown, FaGift, FaTools, FaExchangeAlt, FaFileContract, FaCashRegister, FaTimes, FaBoxOpen } from 'react-icons/fa';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
@@ -113,6 +114,7 @@ const initialItems: GiftStockItem[] = [
 ];
 
 const GiftSpareStockPage = () => {
+    const navigate = useNavigate();
     const [items, setItems] = useState<GiftStockItem[]>(initialItems);
     const [search, setSearch] = useState('');
 
@@ -459,7 +461,7 @@ const GiftSpareStockPage = () => {
             <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
                 <h3 className="text-sm font-bold text-gray-700 mb-4">รายการบันทึกด่วน</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <button onClick={() => setReceiveModalOpen(true)} className="text-left rounded-xl border border-primary-100 bg-primary-50/50 px-5 py-5 hover:bg-primary-100 transition-all active:scale-95 group">
+                    <button onClick={() => navigate('/premiums/receive')} className="text-left rounded-xl border border-primary-100 bg-primary-50/50 px-5 py-5 hover:bg-primary-100 transition-all active:scale-95 group">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 bg-primary-100 text-primary-600 rounded-lg group-hover:bg-primary-200 transition-colors">
                                 <FaBoxOpen />
@@ -468,7 +470,7 @@ const GiftSpareStockPage = () => {
                         </div>
                         <p className="text-xs text-primary-700/70 leading-relaxed">บันทึกการรับสินค้าของแถม/อะไหล่เข้าสต็อกปกติ</p>
                     </button>
-                    <button onClick={() => setChangeModalOpen(true)} className="text-left rounded-xl border border-blue-100 bg-blue-50/50 px-5 py-5 hover:bg-blue-100 transition-all active:scale-95 group">
+                    <button onClick={() => navigate('/premiums/return-exchange')} className="text-left rounded-xl border border-blue-100 bg-blue-50/50 px-5 py-5 hover:bg-blue-100 transition-all active:scale-95 group">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 bg-blue-100 text-blue-600 rounded-lg group-hover:bg-blue-200 transition-colors">
                                 <FaExchangeAlt />

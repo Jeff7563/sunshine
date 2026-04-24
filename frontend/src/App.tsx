@@ -13,6 +13,7 @@ import PremiumsLayout from './features/premiums/components/PremiumsLayout';
 import PremiumsReceivePage from './features/premiums/components/gift-spare/PremiumsReceivePage';
 import WarehouseTransferPage from './features/premiums/components/WarehouseTransferPage';
 import InTransitItemsPage from './features/premiums/components/InTransitItemsPage';
+import PremiumsReturnPage from './features/premiums/components/gift-spare/PremiumsReturnPage';
 import {
   ReceiveReportPage,
   StockBalanceReportPage,
@@ -191,6 +192,7 @@ function App() {
               <Route path="receive" element={<PremiumsReceivePage />} />
               <Route path="transfer" element={<WarehouseTransferPage />} />
               <Route path="in-transit" element={<InTransitItemsPage />} />
+              <Route path="return-exchange" element={<PremiumsReturnPage />} />
               <Route path="promotions" element={<SalesPromotionPage />} />
               <Route path="reports">
                 <Route index element={<PremiumReportsOverview />} />
