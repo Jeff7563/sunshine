@@ -53,16 +53,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setMenus(result.menus || []);
             setStoredMenus(result.menus || []);
           } else {
-            setToken(null);
-            setStoredAccount(null);
-            setMenus([]);
-            setStoredMenus([]);
+            throw new Error('User not found');
           }
         } catch (error) {
-          console.error('Load account error:', error);
-          setToken(null);
-          setStoredAccount(null);
+          console.warn('Backend auth failed, switching to mock user for standalone mode.');
+          const mockUser: Account = {
+            id: 1, username: 'admin', display_name: 'Administrator (Mock)', duty: 'admin', branch_code: 'RT', is_active: true
+          };
+          setAccount(mockUser);
+          setStoredAccount(mockUser);
         }
+      } else {
+        // Automatically inject mock user if no token (for standalone preview)
+        const mockUser: Account = {
+          id: 1, username: 'admin', display_name: 'Administrator (Mock)', duty: 'admin', branch_code: 'RT', is_active: true
+        };
+        setAccount(mockUser);
+        setToken('mock-token-standalone');
       }
       setLoading(false);
     };

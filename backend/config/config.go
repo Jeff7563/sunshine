@@ -73,7 +73,7 @@ func defaultAccountDatabaseURL() string {
 
 func defaultRedisURL() string {
 	if isRunningInDocker() {
-		return "redis://:sunRedis2026!Secure@sunshine-redis:6379/0"
+		return "redis://:sun@sunshine-redis:6379/0"
 	}
 
 	return "redis://localhost:6379/0"
