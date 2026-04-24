@@ -33,10 +33,10 @@ type Account struct {
 	OnOff          string    `gorm:"column:OnOff" json:"on_off"`
 	OffStatus      string    `gorm:"column:OffStatus" json:"off_status"`
 	Email          string    `gorm:"column:Email" json:"email"`
-	PdpaAcc        int       `gorm:"column:PdpaAcc" json:"pdpa_acc"`
-	SignatureAcc   string    `gorm:"column:SignatureAcc" json:"signature_acc"`
-	BankIDAcc      string    `gorm:"column:BankIDAcc" json:"bank_id_acc"`
-	BankNameAcc    string    `gorm:"column:BankNameAcc" json:"bank_name_acc"`
+	PdpaAcc        int       `gorm:"column:pdpa_acc" json:"pdpa_acc"`
+	SignatureAcc   string    `gorm:"column:Signature_acc" json:"signature_acc"`
+	BankIDAcc      string    `gorm:"column:BankID_acc" json:"bank_id_acc"`
+	BankNameAcc    string    `gorm:"column:BankName_acc" json:"bank_name_acc"`
 
 	RoleID *uint `gorm:"column:RoleID" json:"role_id"`
 	Role   *Role `gorm:"foreignKey:RoleID" json:"role,omitempty"`

@@ -28,6 +28,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [menus, setMenus] = useState<UserMenu[]>(storedMenus);
   const [loading, setLoading] = useState(true);
 
+  console.log('DEBUG: Current Account:', account);
+
   // Load user on mount
   useEffect(() => {
     const loadAccount = async () => {
