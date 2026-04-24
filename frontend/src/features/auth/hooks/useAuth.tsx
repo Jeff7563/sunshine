@@ -58,20 +58,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             throw new Error('User not found');
           }
         } catch (error) {
-          console.warn('Backend auth failed, switching to mock user for standalone mode.');
-          const mockUser: Account = {
-            id: 1, username: 'admin', display_name: 'Administrator (Mock)', duty: 'admin', branch_code: 'RT', is_active: true
-          };
-          setAccount(mockUser);
-          setStoredAccount(mockUser);
+          console.error('Failed to load account:', error);
+          setAccount(null);
+          setStoredAccount(null);
+          // If 403, we might want to logout or just keep as guest
+          if (error instanceof Error && error.message.includes('403')) {
+             // Optional: logout(); 
+          }
         }
-      } else {
-        // Automatically inject mock user if no token (for standalone preview)
-        const mockUser: Account = {
-          id: 1, username: 'admin', display_name: 'Administrator (Mock)', duty: 'admin', branch_code: 'RT', is_active: true
-        };
-        setAccount(mockUser);
-        setToken('mock-token-standalone');
       }
       setLoading(false);
     };
