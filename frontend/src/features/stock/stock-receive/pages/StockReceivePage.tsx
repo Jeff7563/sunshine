@@ -1,10 +1,6 @@
 import { useState } from 'react';
-import {
-  FaPlus,
-  FaTimes, // added for modal closing
-  FaExchangeAlt
-} from 'react-icons/fa';
-import { FaBoxOpen, FaMagnifyingGlass } from 'react-icons/fa6'; // from Quick Actions
+import { useNavigate } from 'react-router-dom';
+import { FaPlus, FaArrowRight, FaArrowLeft, FaBoxOpen, FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 import { TbTruckDelivery, TbFileDescription, TbTools, TbFileText, TbPackage, TbReceiptTax } from 'react-icons/tb';
 import { Link } from 'react-router-dom';
 import { InquiryButton, SearchBar } from '../../components';
@@ -25,8 +21,8 @@ const Modal = ({ title, open, onClose, children, maxWidth = 'max-w-2xl' }: { tit
       <section className={`relative w-full ${maxWidth} rounded-2xl bg-white border border-gray-100 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col`}>
         <header className="px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-gray-50">
           <h3 className="text-lg font-black text-gray-800 flex items-center gap-2"><TbPackage className="text-accent-500 w-5 h-5" /> {title}</h3>
-          <button onClick={onClose} className="w-8 h-8 rounded-lg hover:bg-white border border-transparent hover:border-gray-200 shadow-sm transition-all flex items-center justify-center text-gray-500 bg-gray-100">
-            <FaTimes />
+          <button onClick={onClose} className="w-8 h-8 rounded-lg hover:bg-white border border-transparent hover:border-gray-200 shadow-sm transition-all flex items-center justify-center text-gray-400 hover:text-red-500 bg-gray-100/50">
+            <FaXmark size={14} />
           </button>
         </header>
         <div className="p-0 overflow-y-auto flex-1">{children}</div>
@@ -37,9 +33,10 @@ const Modal = ({ title, open, onClose, children, maxWidth = 'max-w-2xl' }: { tit
 
 const StockReceivePage = () => {
   const {
-    filteredItems, branches, warehouses, brands, models, colors,
+    items, filteredItems, branches, warehouses, brands, models, colors,
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedReceiveId, setSelectedReceiveId, isFormOpen, setIsFormOpen,
+    statusFilter, setStatusFilter,
     modals, setModalOpen,
     formData, setFormData, vehicleList, setVehicleList,
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
@@ -49,6 +46,8 @@ const StockReceivePage = () => {
   } = useStockReceiveForm();
 
   const [isRetroModalOpen, setIsRetroModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const productTypes = ['รถใหม่', 'รถเก่า', 'รถมือสอง'];
   const activeBranches = branches.filter((b) => b.is_active);
@@ -72,7 +71,7 @@ const StockReceivePage = () => {
     ).values()
   );
 
-  const totalVehicles = filteredItems.reduce((sum, item) => sum + (item.vehicles?.length || 0), 0);
+  const totalVehicles = items.reduce((sum, item) => sum + (item.vehicles?.length || 0), 0);
 
   const inquiryRows = filteredItems.map((item) => ({
     ...item,
@@ -80,6 +79,8 @@ const StockReceivePage = () => {
     receive_date_display: formatDate(item.receive_date),
     chassis_no: item.vehicles.map((v) => v.chassis_no).filter(Boolean).join(', '),
   }));
+
+  const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const handleEditVehicle = (vehicle: ReceiveVehicleItem) => {
     setEditingVehicleId(vehicle.id);
@@ -109,6 +110,16 @@ const StockReceivePage = () => {
 
   const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium';
   const labelClass = 'text-sm font-bold text-gray-700 block mb-1';
+
+  // Metadata Format Helper (DD/MM/YYYY HH:mm)
+  const formatMetaDate = (dateStr: string) => {
+    if (!dateStr) return '-';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    const datePart = d.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const timePart = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
+    return `${datePart} ${timePart}`;
+  };
 
   return (
     <div className="space-y-6">
@@ -156,7 +167,6 @@ const StockReceivePage = () => {
             </button>
 
 
-
             <button
               onClick={() => setIsRetroModalOpen(true)}
               className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-5 py-5 hover:border-orange-300 hover:shadow-md transition-all active:scale-[0.98] group"
@@ -172,6 +182,44 @@ const StockReceivePage = () => {
           </div>
         </div>
       </section>
+
+      {/* 📊 Summary Cards (Interactive Filtering) */}
+      <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <button 
+          onClick={() => setStatusFilter('all')}
+          className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === 'all' ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-blue-100 hover:border-blue-300'}`}
+        >
+          <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
+          <p className="text-sm font-bold text-gray-500 relative z-10">รถทั้งหมดในระบบ</p>
+          <p className="text-3xl font-black text-blue-600 mt-2 relative z-10">{totalVehicles} <span className="text-base font-bold text-blue-400">คัน</span></p>
+        </button>
+        
+        <button 
+          onClick={() => setStatusFilter('all')}
+          className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center transition-all hover:shadow-md active:scale-95 ${statusFilter === 'all' && searchTerm === '' ? 'border-gray-500 ring-2 ring-gray-500/20' : 'border-gray-100 hover:border-gray-300'}`}
+        >
+          <p className="text-sm font-bold text-gray-500">ใบรับทั้งหมด</p>
+          <p className="text-3xl font-black text-gray-800 mt-2">{items.length} <span className="text-base font-bold text-gray-400">บิล</span></p>
+        </button>
+
+        <button 
+          onClick={() => setStatusFilter('received')}
+          className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center transition-all hover:shadow-md active:scale-95 ${statusFilter === 'received' ? 'border-green-500 ring-2 ring-green-500/20' : 'border-green-100 hover:border-green-300'}`}
+        >
+          <p className="text-sm font-bold text-gray-500">รับแล้ว</p>
+          <p className="text-3xl font-black text-green-600 mt-2">{items.filter((i) => i.status === 'received').length} <span className="text-base font-bold text-green-400">บิล</span></p>
+        </button>
+
+        <button 
+          onClick={() => setStatusFilter('pending')}
+          className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center transition-all hover:shadow-md active:scale-95 ${statusFilter === 'pending' ? 'border-accent-500 ring-2 ring-accent-500/20' : 'border-accent-100 hover:border-accent-300'}`}
+        >
+          <p className="text-sm font-bold text-gray-500">รอรับ (รอยืนยัน)</p>
+          <p className="text-3xl font-black text-accent-600 mt-2">{items.filter((i) => i.status === 'pending').length} <span className="text-base font-bold text-accent-400">บิล</span></p>
+        </button>
+      </section>
+
+      <div className="pt-2"></div>
 
       {/* 📋 Data Table Section */}
       <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden">
@@ -204,7 +252,7 @@ const StockReceivePage = () => {
 
         <ReceiveMainTable
           filteredItems={filteredItems}
-          paginatedItems={filteredItems} /* simplified for brevity */
+          paginatedItems={paginatedItems}
           selectedReceiveId={selectedReceiveId}
           setSelectedReceiveId={setSelectedReceiveId}
           onEdit={handleEdit}
@@ -213,33 +261,12 @@ const StockReceivePage = () => {
           statusBadge={statusBadge}
           branches={activeBranches}
           warehouses={activeWarehouses}
-          currentPage={1}
+          currentPage={currentPage}
           totalItems={filteredItems.length}
-          pageSize={10}
-          onPageChange={() => { }}
-          onPageSizeChange={() => { }}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }}
         />
-      </section>
-
-      {/* 📊 Summary Cards (History) */}
-      <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl shadow-sm border border-blue-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
-          <p className="text-sm font-bold text-gray-500 relative z-10">รถทั้งหมดในระบบ</p>
-          <p className="text-3xl font-black text-blue-600 mt-2 relative z-10">{totalVehicles} <span className="text-base font-bold text-blue-400">คัน</span></p>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center">
-          <p className="text-sm font-bold text-gray-500">ใบรับทั้งหมด</p>
-          <p className="text-3xl font-black text-gray-800 mt-2">{filteredItems.length} <span className="text-base font-bold text-gray-400">บิล</span></p>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-5 flex flex-col justify-center items-center text-center">
-          <p className="text-sm font-bold text-gray-500">สถานะ: รับแล้ว</p>
-          <p className="text-3xl font-black text-green-600 mt-2">{filteredItems.filter((i) => i.status === 'received').length} <span className="text-base font-bold text-green-400">บิล</span></p>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-accent-100 p-5 flex flex-col justify-center items-center text-center">
-          <p className="text-sm font-bold text-gray-500">สถานะ: รอรับ (รอยืนยัน)</p>
-          <p className="text-3xl font-black text-accent-600 mt-2">{filteredItems.filter((i) => i.status === 'pending').length} <span className="text-base font-bold text-accent-400">บิล</span></p>
-        </div>
       </section>
 
       {/* 🪄 Popup Modal Form */}
@@ -324,13 +351,10 @@ const StockReceivePage = () => {
           </div>
 
           {/* Bottom Action Bar */}
-          <div className="bg-gray-100 px-6 py-4 border-t border-gray-200 flex flex-wrap gap-2 justify-between shrink-0">
-            <div className="flex items-center gap-2">
-              <button type="button" className="w-10 h-10 border border-gray-300 rounded-lg hover:bg-white bg-gray-50 flex items-center justify-center transition-colors"><TbTools className="text-gray-600 w-5 h-5" /></button>
-              <button type="button" className="w-10 h-10 border border-gray-300 rounded-lg hover:bg-white bg-gray-50 flex items-center justify-center transition-colors"><TbFileText className="text-gray-600 w-5 h-5" /></button>
-            </div>
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => { resetForm(); setActiveTab('receive'); }} className="px-6 py-2 border border-blue-200 rounded-lg bg-blue-50 hover:bg-blue-100 text-sm font-bold text-blue-700 flex items-center gap-2 transition-colors">
+          <div className="bg-gray-100 px-6 py-4 border-t border-gray-200 flex items-center justify-between gap-4 shrink-0 overflow-hidden">
+            {/* Left Tools */}
+            <div className="flex items-center gap-2 min-w-[220px]">
+              <button type="button" onClick={() => { resetForm(); setActiveTab('receive'); }} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-lg bg-blue-50 hover:bg-blue-100 text-sm font-bold text-blue-700 flex items-center gap-2 transition-colors">
                 <span className="text-blue-500 font-bold text-base leading-none">+</span> เริ่มรายการใหม่
               </button>
               <InquiryButton
@@ -348,15 +372,41 @@ const StockReceivePage = () => {
                 selectOnRowClick
                 onSelect={handleEdit}
                 customTrigger={(onClick) => (
-                  <button type="button" onClick={onClick} className="px-6 py-2 border border-indigo-200 rounded-lg hover:bg-indigo-50 bg-white text-sm font-bold text-indigo-700 flex items-center gap-2 transition-colors">
+                  <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-lg hover:bg-indigo-50 bg-white text-sm font-bold text-indigo-700 flex items-center gap-1.5 transition-colors">
                     <span className="text-indigo-500 font-bold text-base leading-none">?</span> สอบถาม
                   </button>
                 )}
               />
+            </div>
+
+            {/* Metadata Info (Center) */}
+            <div className="hidden lg:flex flex-1 justify-center gap-5 text-[10px] font-bold text-gray-400 items-center border-x border-gray-200 px-4">
+              <div className="flex items-center gap-2 whitespace-nowrap">
+                <span className="uppercase tracking-wider text-[9px]">ผู้บันทึก:</span>
+                <span className="text-gray-600 bg-gray-200/50 px-2 py-0.5 rounded max-w-[100px] truncate">{formData.created_by || '-'}</span>
+              </div>
+              <div className="flex items-center gap-2 whitespace-nowrap">
+                <span className="uppercase tracking-wider text-[9px]">วันที่บันทึก:</span>
+                <span className="text-gray-600 bg-gray-200/50 px-2 py-0.5 rounded">{formatMetaDate(formData.created_date)}</span>
+              </div>
+            </div>
+
+            {/* Right Actions */}
+            <div className="flex items-center gap-2 min-w-fit">
+              {activeTab === 'receive' ? (
+                <button type="button" onClick={() => setActiveTab('vehicles')} className="whitespace-nowrap px-6 py-2 bg-accent-600 text-white rounded-lg hover:bg-accent-700 text-sm font-bold shadow-md shadow-accent-200 transition-all flex items-center gap-2">
+                  ถัดไป: เพิ่มรายการรถ <FaArrowRight className="w-3 h-3" />
+                </button>
+              ) : (
+                <button type="button" onClick={() => setActiveTab('receive')} className="whitespace-nowrap px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-sm font-bold text-gray-700 flex items-center gap-2 transition-all">
+                  <FaArrowLeft className="w-3 h-3" /> ย้อนกลับ
+                </button>
+              )}
+
+
               <button type="button" onClick={handleSave} className="px-8 py-2 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white rounded-lg hover:from-emerald-600 hover:to-emerald-700 text-sm font-bold flex items-center gap-2 shadow-md shadow-emerald-200 transition-all hover:-translate-y-0.5">
                 บันทึกข้อมูล
               </button>
-              <div className="w-[1px] h-6 bg-gray-300 mx-2"></div>
               <button type="button" onClick={() => { resetForm(); setIsFormOpen(false); }} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-white bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-colors">
                 ยกเลิก
               </button>

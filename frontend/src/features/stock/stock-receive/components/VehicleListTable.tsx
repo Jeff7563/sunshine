@@ -24,6 +24,8 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
             <th className="px-3 py-2 font-bold text-xs">ยี่ห้อ</th>
             <th className="px-3 py-2 font-bold text-xs">รุ่นรถ</th>
             <th className="px-3 py-2 font-bold text-xs">สี</th>
+            <th className="px-3 py-2 font-bold text-xs text-center">เกรด</th>
+            <th className="px-3 py-2 font-bold text-xs text-center">แหล่งที่มา</th>
             <th className="px-3 py-2 font-bold text-xs">ทะเบียน</th>
             <th className="px-3 py-2 font-bold text-right text-xs">ราคาขาย/VAT</th>
             <th className="px-3 py-2 font-bold text-center text-xs w-16">จัดการ</th>
@@ -41,6 +43,17 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                 <td className="px-3 py-2 text-gray-700">{v.brand}</td>
                 <td className="px-3 py-2 text-gray-700">{v.model}</td>
                 <td className="px-3 py-2 text-gray-700">{v.color}</td>
+                <td className="px-3 py-2 text-center">
+                  <div className="flex flex-col text-[10px] leading-tight">
+                    <span className="text-gray-500">IN: <span className="font-bold text-gray-700">{v.inbound_grade || '-'}</span></span>
+                    <span className="text-gray-500">OUT: <span className="font-bold text-accent-600">{v.outbound_grade || '-'}</span></span>
+                  </div>
+                </td>
+                <td className="px-3 py-2 text-center">
+                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${v.source_from === 'ประมูล' ? 'bg-purple-50 text-purple-600 border border-purple-100' : 'bg-gray-50 text-gray-600 border border-gray-100'}`}>
+                    {v.source_from || '-'}
+                  </span>
+                </td>
                 <td className="px-3 py-2 text-gray-700">{v.license_plate}</td>
                 <td className="px-3 py-2 text-right font-bold text-green-700">
                   {((v.sell_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}

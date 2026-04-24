@@ -173,21 +173,6 @@ const ReceiveTabContent = ({
         </div>
       </div>
 
-      {/* Meta info & Actions placed inline at bottom for the Tab content */}
-      <div className="flex items-center justify-between border-t border-gray-200 pt-4 mt-2">
-        <div className="flex gap-4 text-xs font-bold text-gray-400">
-          <span>ผู้บันทึก: <span className="text-gray-600">{formData.created_by || '-'}</span></span>
-          <span>วันที่บันทึก: <span className="text-gray-600">{formData.created_date || '-'}</span></span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button onClick={onCancel} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-sm font-bold text-gray-700 flex items-center gap-2">
-            <FaXmark size={14} className="text-red-500" /> ยกเลิก
-          </button>
-          <button onClick={onNext} className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-bold shadow-sm transition-all">
-            ถัดไป: เพิ่มรายการรถ →
-          </button>
-        </div>
-      </div>
     </div>
   );
 };

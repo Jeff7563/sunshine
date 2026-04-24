@@ -99,6 +99,7 @@ export interface ReceiveVehicleFormData {
   invoice_issuer_name?: string;
   source_from: string;
   remark: string;
+  stock_status?: string;
   aging_days?: number;
   created_by?: string;
   created_date?: string;

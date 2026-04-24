@@ -117,23 +117,60 @@ const VehicleFormSections = ({
             <input type="number" value={vehicleForm.mileage || ''} onChange={(e) => setVehicleForm(p => ({ ...p, mileage: Number(e.target.value) }))} className={`${classicInput} flex-1 text-right`} />
           </div>
           <div className="flex items-center gap-2">
+            <label className={classicLabel}>จำนวนวันที่อยู่ในสต็อก</label>
+            <input type="number" readOnly value={vehicleForm.aging_days || 0} className={`${classicInput} flex-1 text-right bg-blue-50/50 font-bold text-blue-600`} />
+          </div>
+          <div className="flex items-center gap-2">
             <label className={classicLabel}>ราคาขายหน้าร้าน+VAT</label>
             <input type="number" value={vehicleForm.sell_price_vat || ''} onChange={(e) => setVehicleForm(p => ({ ...p, sell_price_vat: Number(e.target.value) }))} className={`${classicInput} flex-1 bg-green-50 text-right font-bold text-green-700`} />
           </div>
 
-          {/* Logic: Show ONLY if "รถมือสอง" is selected in Tab 1 */}
-          {condition === 'รถมือสอง' && (
-            <div className="grid grid-cols-2 gap-2 pl-[112px]">
+          {/* Grading & Source (Logic: Show ONLY if "รถมือสอง" is selected) */}
+          <div className="space-y-3">
+            {condition === 'รถมือสอง' && (
               <div className="flex items-center gap-2">
-                <label className="text-[10px] font-bold text-orange-500 whitespace-nowrap">เกรด(ขาเข้า)</label>
-                <select value={vehicleForm.inbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, inbound_grade: e.target.value }))} className="flex-1 border border-orange-200 rounded text-xs px-1 py-1 focus:border-orange-500 outline-none"><option value="">-</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
+                <label className={classicLabel}>เกรด(ขาเข้า/ออก)</label>
+                <div className="flex-1 flex gap-2">
+                  <select 
+                    value={vehicleForm.inbound_grade} 
+                    onChange={(e) => setVehicleForm((p) => ({ ...p, inbound_grade: e.target.value }))} 
+                    className="flex-1 border border-gray-300 rounded text-xs px-2 py-1.5 focus:border-accent-500 outline-none"
+                  >
+                    <option value="">ขาเข้า</option>
+                    <option value="A+">A+</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                  </select>
+                  <select 
+                    value={vehicleForm.outbound_grade} 
+                    onChange={(e) => setVehicleForm((p) => ({ ...p, outbound_grade: e.target.value }))} 
+                    className="flex-1 border border-gray-300 rounded text-xs px-2 py-1.5 focus:border-accent-500 outline-none"
+                  >
+                    <option value="">ขาออก</option>
+                    <option value="A+">A+</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                  </select>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[10px] font-bold text-orange-500 whitespace-nowrap">เกรด(ขาออก)</label>
-                <select value={vehicleForm.outbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, outbound_grade: e.target.value }))} className="flex-1 border border-orange-200 rounded text-xs px-1 py-1 focus:border-orange-500 outline-none"><option value="">-</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
-              </div>
+            )}
+            <div className="flex items-center gap-2">
+              <label className={classicLabel}>แหล่งที่มาของรถ</label>
+              <select 
+                value={vehicleForm.source_from} 
+                onChange={(e) => setVehicleForm(p => ({ ...p, source_from: e.target.value }))} 
+                className={`${classicInput} flex-1`}
+              >
+                <option value="พร้อมขาย">พร้อมขาย</option>
+                <option value="รับเทิร์น">รับเทิร์น</option>
+                <option value="ประมูล">ประมูล</option>
+                <option value="รับซื้อ">รับซื้อ</option>
+                <option value="รถคืน">รถคืน</option>
+              </select>
             </div>
-          )}
+          </div>
         </div>
       </div>
 
