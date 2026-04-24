@@ -23,7 +23,6 @@ func RequirePermission(menuCode, action string) gin.HandlerFunc {
 	menuService := menuservice.NewMenuService(menurepo.NewMenuRepository())
 
 	return func(c *gin.Context) {
-		// ดึงข้อมูลผู้ใช้จาก context (ถูกตั้งค่าโดย AuthMiddleware)
 		accUser, exists := c.Get("AccUser")
 		if !exists {
 			log.Printf("[DEBUG] Permission: AccUser not found in context for %s %s", menuCode, action)

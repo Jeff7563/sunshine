@@ -78,20 +78,10 @@ func (h *Handler) UpdateProfile(c *gin.Context) {
 		return
 	}
 
-	var req accountdto.UpdateProfileRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		shared.RespondBadRequest(c, err)
-		return
-	}
+
 
 	updates := map[string]interface{}{
-		"AccTel":        req.Tel,
-		"Email":         req.Email,
-		"AccLine":       req.Line,
-		"AccFacebook":   req.Facebook,
-		"NickName_acc":  req.NickName,
-		"AccAddress":    req.Address,
-		"AccAddressNow": req.AddressNow,
+		// ข้อมูลส่วนตัวอื่นๆ ถูกตัดออกตาม Slim struct แล้ว
 	}
 
 	if err := h.accountRepo.UpdateAccountProfile(id, updates); err != nil {
