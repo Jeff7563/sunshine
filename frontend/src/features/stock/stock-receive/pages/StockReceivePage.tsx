@@ -146,7 +146,7 @@ const StockReceivePage = () => {
                 </div>
                 <p className="font-black text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกรับรถเข้าสต็อก</p>
               </div>
-              <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">สร้างบิลรับเข้าใหม่ และเพิ่มรายการรถยนต์ลงในสต็อกปกติ</p>
+              <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">สร้างบิลรับเข้าใหม่ และเพิ่มรายการรถลงในสต็อกปกติ</p>
             </button>
 
 
