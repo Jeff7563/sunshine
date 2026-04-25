@@ -58,7 +58,7 @@ export const useStockCost = () => {
       goods_value: goodsValue,
       vat_amount: vatAmount,
       net_total: goodsValue + vatAmount,
-      created_by: account?.username || 'system',
+      created_by: account?.acc_user || 'system',
       created_date: new Date().toISOString(),
     } as unknown as StockCostItem;
     setItems((prev) => [...prev, newItem]);
@@ -81,7 +81,7 @@ export const useStockCost = () => {
         ...item, 
         status: 'cancelled', 
         cancel_reason: reason, 
-        cancelled_by: account?.username || 'system' 
+        cancelled_by: account?.acc_user || 'system' 
       };
     }));
   }, [setItems, account]);

@@ -30,10 +30,10 @@ export const useStockCostForm = () => {
   const { items, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
   const { items: branches } = useStockBranch();
   const { items: receiveItems } = useStockReceive();
-  const { user } = useAuth();
-
-  const userName = user 
-    ? `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username || 'system'
+  const { account } = useAuth();
+  
+  const userName = account 
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
     : 'system';
 
   // === UI State ===

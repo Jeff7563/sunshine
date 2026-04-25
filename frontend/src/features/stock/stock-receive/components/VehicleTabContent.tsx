@@ -1,3 +1,4 @@
+import { FaArrowLeft, FaCheck } from 'react-icons/fa6';
 import type { Dispatch, SetStateAction } from 'react';
 import type { ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 import VehicleFormSections from './VehicleFormSections';
