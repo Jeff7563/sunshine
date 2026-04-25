@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { FaPlus, FaArrowLeft, FaArrowRight } from 'react-icons/fa6';
-import { TbCurrencyBaht, TbReceiptTax, TbFileDescription, TbFileX } from 'react-icons/tb';
+import { TbCurrencyBaht, TbReceiptTax, TbFileDescription, TbFileX, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { 
   Modal, 
   SearchBar, 
@@ -201,19 +201,25 @@ const StockCostPage = () => {
       </section>
 
       {/* 🪄 Popup Modal Form */}
-      <Modal title="บันทึกต้นทุนสินค้ารับ" open={isFormOpen} onClose={() => setIsFormOpen(false)} maxWidth="max-w-[72rem]">
+      <Modal 
+        title="บันทึกต้นทุนสินค้ารับ" 
+        open={isFormOpen} 
+        onClose={() => setIsFormOpen(false)} 
+        fullScreen={true}
+      >
         <div className="flex flex-col h-full bg-gray-50/30 overflow-hidden">
           
           {/* Sticky Action Bar (Moved to Top for User Convenience) */}
           <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md px-6 py-4 border-b border-gray-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
             {/* Left Tools */}
-            <div className="flex items-center gap-2 min-w-fit">
+            {/* Left Tools */}
+            <div className="flex-1 flex items-center gap-2">
               <button 
                 type="button" 
                 onClick={() => { resetForm(); setActiveTab('cost'); }} 
-                className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-lg bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-colors active:scale-95"
+                className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-lg bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm"
               >
-                <div className="w-5 h-5 rounded bg-blue-100/50 flex items-center justify-center font-black">+</div> เริ่มรายการใหม่
+                <div className="w-5 h-5 rounded-md bg-blue-100 flex items-center justify-center font-black text-xs">+</div> เริ่มรายการใหม่
               </button>
               <InquiryButton
                 title="สอบถามเอกสารต้นทุน"
@@ -225,27 +231,38 @@ const StockCostPage = () => {
                 data={items}
                 onSelect={handleEdit}
                 customTrigger={(onClick) => (
-                  <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-lg hover:bg-indigo-50 bg-white/50 text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-colors active:scale-95">
-                    <div className="w-5 h-5 rounded bg-indigo-50/50 flex items-center justify-center font-black text-xs">?</div> สอบถาม
+                  <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-lg hover:bg-indigo-50 bg-white text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
+                    <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-black text-xs text-indigo-500">?</div> สอบถาม
                   </button>
                 )}
               />
             </div>
 
-            {/* Metadata Info (Center) - Only on large screens */}
-            <div className="hidden lg:flex flex-1 justify-center gap-6 text-[10px] font-black text-gray-400 items-center border-x border-gray-100 px-6">
-              <div className="flex items-center gap-2 whitespace-nowrap">
-                <span className="uppercase tracking-widest text-[9px] opacity-60">ผู้บันทึก</span>
-                <span className="text-gray-600 bg-gray-100 px-2 py-0.5 rounded font-bold">{formData.created_by || '-'}</span>
+            {/* Metadata Info (True Center) */}
+            <div className="hidden lg:flex items-center gap-6 shrink-0">
+               <div className="flex items-center gap-3 px-4 py-1.5 bg-gray-50/50 rounded-2xl border border-gray-100 shadow-inner group/meta">
+                <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors">
+                  <TbUserCircle size={16} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
+                  <span className="text-[12px] font-bold text-gray-700">{formData.created_by || '-'}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2 whitespace-nowrap">
-                <span className="uppercase tracking-widest text-[9px] opacity-60">วันที่บันทึก</span>
-                <span className="text-gray-600 bg-gray-100 px-2 py-0.5 rounded font-bold">{formData.created_date ? new Date(formData.created_date).toLocaleString('th-TH') : '-'}</span>
+              
+              <div className="flex items-center gap-3 px-4 py-1.5 bg-gray-50/50 rounded-2xl border border-gray-100 shadow-inner group/meta">
+                <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-blue-500 transition-colors">
+                  <TbCalendarSearch size={16} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
+                  <span className="text-[12px] font-bold text-gray-700">{formData.created_date ? new Date(formData.created_date).toLocaleString('th-TH') : '-'}</span>
+                </div>
               </div>
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-2 min-w-fit">
+            <div className="flex-1 flex items-center justify-end gap-2">
               {activeTab === 'cost' ? (
                 <button 
                   type="button" 
