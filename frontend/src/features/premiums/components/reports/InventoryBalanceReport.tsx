@@ -7,22 +7,21 @@
  */
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { 
-    TbFileAnalytics, 
-    TbSearch, 
-    TbPrinter, 
-    TbDownload, 
-    TbScreenShare, 
-    TbFolder, 
-    TbCalendar, 
-    TbChevronDown, 
-    TbFilter, 
-    TbSortAscending, 
+import {
+    TbFileAnalytics,
+    TbSearch,
+    TbPrinter,
+    TbDownload,
+    TbScreenShare,
+    TbCalendar,
+    TbChevronDown,
+    TbFilter,
     TbLock,
     TbArrowLeft,
     TbTable,
     TbInfoCircle
 } from 'react-icons/tb';
+import InputField from './shared/InputField';
 
 const InventoryBalanceReport = () => {
     const navigate = useNavigate();
@@ -45,7 +44,6 @@ const InventoryBalanceReport = () => {
 
     const [reportOption, setReportOption] = useState('all');
     const [sortOption, setSortOption] = useState('partno');
-    const [printerType, setPrinterType] = useState('dot-matrix');
     const [flags, setFlags] = useState({
         excludeZero: true,
         noConsumables: false,
@@ -54,33 +52,12 @@ const InventoryBalanceReport = () => {
 
     const [showResult, setShowResult] = useState(false);
 
-    // Helper for input groups with lookup icons
-    const InputField = ({ label, value, onChange, placeholder, icon: Icon = TbFolder }: any) => (
-        <div className="space-y-1.5 flex-1">
-            <label className="text-[11px] font-black text-gray-400 uppercase tracking-wider ml-1">
-                {label}
-            </label>
-            <div className="relative group">
-                <input 
-                    type="text" 
-                    value={value}
-                    onChange={(e) => onChange(e.target.value)}
-                    placeholder={placeholder}
-                    className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-bold text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
-                />
-                <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-300 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all">
-                    <Icon size={18} />
-                </button>
-            </div>
-        </div>
-    );
-
     return (
         <div className="min-h-screen bg-gray-50/50 -mt-6 -mx-6 px-6 py-6 animate-in fade-in duration-500">
             {/* Control Bar */}
             <div className="bg-white rounded-3xl border border-gray-100 p-4 mb-6 shadow-sm flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                    <button 
+                    <button
                         onClick={() => navigate(-1)}
                         className="p-3 bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-primary-600 rounded-2xl transition-all border border-gray-100 active:scale-95"
                     >
@@ -105,7 +82,7 @@ const InventoryBalanceReport = () => {
                     <button className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-100 rounded-xl text-sm font-bold text-gray-600 hover:border-primary-500 hover:text-primary-600 transition-all">
                         <TbPrinter size={18} /> Print
                     </button>
-                    <button 
+                    <button
                         onClick={() => setShowResult(true)}
                         className="flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-black shadow-lg shadow-primary-600/20 hover:bg-primary-700 transition-all active:scale-95"
                     >
@@ -125,15 +102,15 @@ const InventoryBalanceReport = () => {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                             <div className="flex gap-4">
-                                <InputField 
-                                    label="สาขา" 
-                                    value={filters.branch} 
-                                    onChange={(v: string) => setFilters({...filters, branch: v})} 
+                                <InputField
+                                    label="สาขา"
+                                    value={filters.branch}
+                                    onChange={(v: string) => setFilters({ ...filters, branch: v })}
                                 />
-                                <InputField 
-                                    label="กลุ่มสินค้า" 
-                                    value={filters.productGroup} 
-                                    onChange={(v: string) => setFilters({...filters, productGroup: v})} 
+                                <InputField
+                                    label="กลุ่มสินค้า"
+                                    value={filters.productGroup}
+                                    onChange={(v: string) => setFilters({ ...filters, productGroup: v })}
                                 />
                             </div>
 
@@ -141,18 +118,18 @@ const InventoryBalanceReport = () => {
                                 <label className="text-[11px] font-black text-gray-400 uppercase tracking-wider ml-1">ข้อมูล ณ เดือน / ปี</label>
                                 <div className="flex gap-3">
                                     <div className="relative flex-1">
-                                        <input 
-                                            type="text" 
+                                        <input
+                                            type="text"
                                             value={filters.month}
                                             className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-center text-gray-700 outline-none"
                                             readOnly
                                         />
                                         <TbCalendar className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300" size={16} />
                                     </div>
-                                    <input 
-                                        type="number" 
+                                    <input
+                                        type="number"
                                         value={filters.year}
-                                        onChange={(e) => setFilters({...filters, year: e.target.value})}
+                                        onChange={(e) => setFilters({ ...filters, year: e.target.value })}
                                         className="w-28 px-4 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-bold text-center text-gray-700 shadow-sm outline-none"
                                     />
                                     <button className="p-3 bg-gray-100 text-gray-400 rounded-2xl hover:bg-primary-50 hover:text-primary-600 transition-all border border-gray-100">
@@ -162,54 +139,54 @@ const InventoryBalanceReport = () => {
                             </div>
 
                             <div className="flex gap-4">
-                                <InputField 
-                                    label="จากรหัสสินค้า" 
-                                    value={filters.fromPartNo} 
-                                    onChange={(v: string) => setFilters({...filters, fromPartNo: v})} 
+                                <InputField
+                                    label="จากรหัสสินค้า"
+                                    value={filters.fromPartNo}
+                                    onChange={(v: string) => setFilters({ ...filters, fromPartNo: v })}
                                 />
-                                <InputField 
-                                    label="ถึงรหัสสินค้า" 
-                                    value={filters.toPartNo} 
-                                    onChange={(v: string) => setFilters({...filters, toPartNo: v})} 
+                                <InputField
+                                    label="ถึงรหัสสินค้า"
+                                    value={filters.toPartNo}
+                                    onChange={(v: string) => setFilters({ ...filters, toPartNo: v })}
                                 />
                             </div>
 
                             <div className="flex gap-4">
-                                <InputField 
-                                    label="ยี่ห้อสินค้า" 
-                                    value={filters.brand} 
-                                    onChange={(v: string) => setFilters({...filters, brand: v})} 
+                                <InputField
+                                    label="ยี่ห้อสินค้า"
+                                    value={filters.brand}
+                                    onChange={(v: string) => setFilters({ ...filters, brand: v })}
                                 />
                                 <div className="space-y-1.5 w-1/3">
                                     <label className="text-[11px] font-black text-gray-400 uppercase tracking-wider ml-1">ระดับราคา</label>
-                                    <select 
+                                    <select
                                         value={filters.priceLevel}
-                                        onChange={(e) => setFilters({...filters, priceLevel: e.target.value})}
+                                        onChange={(e) => setFilters({ ...filters, priceLevel: e.target.value })}
                                         className="w-full px-4 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-bold text-gray-700 shadow-sm outline-none appearance-none cursor-pointer"
                                     >
-                                        {[1,2,3,4].map(n => <option key={n} value={n}>{n}</option>)}
+                                        {[1, 2, 3, 4].map(n => <option key={n} value={n}>{n}</option>)}
                                     </select>
                                 </div>
                             </div>
 
                             <div className="flex gap-4">
-                                <InputField 
-                                    label="สถานที่เก็บ" 
-                                    value={filters.location} 
+                                <InputField
+                                    label="สถานที่เก็บ"
+                                    value={filters.location}
                                     icon={TbSearch}
-                                    onChange={(v: string) => setFilters({...filters, location: v})} 
+                                    onChange={(v: string) => setFilters({ ...filters, location: v })}
                                 />
-                                <InputField 
-                                    label="Vendor" 
-                                    value={filters.vendor} 
-                                    onChange={(v: string) => setFilters({...filters, vendor: v})} 
+                                <InputField
+                                    label="Vendor"
+                                    value={filters.vendor}
+                                    onChange={(v: string) => setFilters({ ...filters, vendor: v })}
                                 />
                             </div>
 
-                            <InputField 
-                                label="รุ่นสินค้า" 
-                                value={filters.model} 
-                                onChange={(v: string) => setFilters({...filters, model: v})} 
+                            <InputField
+                                label="รุ่นสินค้า"
+                                value={filters.model}
+                                onChange={(v: string) => setFilters({ ...filters, model: v })}
                             />
                         </div>
                     </div>
@@ -222,7 +199,7 @@ const InventoryBalanceReport = () => {
                             <TbFilter className="text-primary-500" />
                             <h2 className="text-base font-black text-gray-800">ตัวเลือกรายงาน</h2>
                         </div>
-                        
+
                         <div className="space-y-4">
                             <div className="p-4 rounded-2xl bg-gray-50/50 border border-gray-50 space-y-3">
                                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">ต้องการเฉพาะ</p>
@@ -233,7 +210,7 @@ const InventoryBalanceReport = () => {
                                         { id: 'stock-lt-0', label: 'Stock < 0' },
                                         { id: 'stock-eq-0', label: 'Stock = 0' },
                                     ].map((opt) => (
-                                        <button 
+                                        <button
                                             key={opt.id}
                                             onClick={() => setReportOption(opt.id)}
                                             className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border ${reportOption === opt.id ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200'}`}
@@ -252,7 +229,7 @@ const InventoryBalanceReport = () => {
                                         { id: 'group', label: 'กลุ่มสินค้า' },
                                         { id: 'locat', label: 'ที่เก็บ' },
                                     ].map((opt) => (
-                                        <button 
+                                        <button
                                             key={opt.id}
                                             onClick={() => setSortOption(opt.id)}
                                             className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border ${sortOption === opt.id ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-500 border-gray-100 hover:border-emerald-200'}`}
@@ -271,10 +248,10 @@ const InventoryBalanceReport = () => {
                             ].map((flag: any) => (
                                 <label key={flag.id} className="flex items-center gap-3 cursor-pointer group">
                                     <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${flags[flag.id as keyof typeof flags] ? 'bg-primary-500 border-primary-500' : 'border-gray-200 group-hover:border-primary-300'}`}>
-                                        <input 
-                                            type="checkbox" 
+                                        <input
+                                            type="checkbox"
                                             checked={flags[flag.id as keyof typeof flags]}
-                                            onChange={(e) => setFlags({...flags, [flag.id]: e.target.checked})}
+                                            onChange={(e) => setFlags({ ...flags, [flag.id]: e.target.checked })}
                                             className="hidden"
                                         />
                                         {flags[flag.id as keyof typeof flags] && <TbChevronDown className="text-white rotate-180" size={16} />}
