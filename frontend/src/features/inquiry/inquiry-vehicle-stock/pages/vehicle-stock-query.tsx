@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FaMagnifyingGlass } from 'react-icons/fa6';
+import { FaHandPointRight, FaMagnifyingGlass } from 'react-icons/fa6';
 import { useInquiry } from '../../hooks/useInquiry';
 import type { InquiryResultItem } from '../../types';
 
@@ -10,7 +10,7 @@ import { mapToVehicleStockData } from '../utils/vehicleDataMapper';
 
 const VehicleStockQueryPage = () => {
     const { results, loading, handleSearch, hasSearched } = useInquiry();
-    const [searchType, setSearchType] = useState('chassis');
+    const [searchType] = useState('chassis');
     const [searchValue, setSearchValue] = useState('');
     const [vehicleData, setVehicleData] = useState<VehicleStockData | null>(null);
     const [showLookupModal, setShowLookupModal] = useState(false);
@@ -64,12 +64,6 @@ const VehicleStockQueryPage = () => {
         }
     }, [showLookupModal]);
 
-    const searchTypes = [
-        { id: 'chassis', label: 'เลขตัวถัง' },
-        { id: 'license', label: 'เลขทะเบียน' },
-        { id: 'ref', label: 'เลขที่อ้างอิง' },
-        { id: 'key', label: 'เลขกุญแจ' },
-    ];
 
     const vehicleLookupColumns: LookupColumn[] = [
         { key: 'chassisNo', label: 'เลขตัวถัง' },
@@ -94,32 +88,7 @@ const VehicleStockQueryPage = () => {
 
                 {/* Search Bar */}
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                        {searchTypes.map((type) => (
-                            <label
-                                key={type.id}
-                                className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${searchType === type.id
-                                    ? 'border-orangeUKH bg-orange-50 text-orangeUKH'
-                                    : 'border-gray-100 bg-gray-50 text-gray-500 hover:border-gray-200'
-                                    }`}
-                            >
-                                <input
-                                    type="radio"
-                                    className="hidden"
-                                    name="searchType"
-                                    checked={searchType === type.id}
-                                    onChange={() => setSearchType(type.id)}
-                                />
-                                <div
-                                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${searchType === type.id ? 'border-orangeUKH' : 'border-gray-300'
-                                        }`}
-                                >
-                                    {searchType === type.id && <div className="w-2 h-2 bg-orangeUKH rounded-full" />}
-                                </div>
-                                <span className="font-medium text-sm">{type.label}</span>
-                            </label>
-                        ))}
-                    </div>
+
 
                     <div className="flex flex-col sm:flex-row gap-3">
                         <div className="flex-grow">
@@ -140,7 +109,7 @@ const VehicleStockQueryPage = () => {
                                     onClick={() => setShowLookupModal(true)}
                                     className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
                                 >
-                                    <FaMagnifyingGlass className="w-4 h-4" />
+                                    <FaHandPointRight className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>

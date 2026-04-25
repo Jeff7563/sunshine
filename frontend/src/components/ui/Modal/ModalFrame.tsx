@@ -32,13 +32,12 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: Mo
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             <div className="absolute inset-0 z-0 bg-black/45 backdrop-blur-[2px]" onClick={onClose} />
             <section
-                className={`relative z-10 w-full ${maxWidthClass} bg-white rounded-2xl border border-orange-100 shadow-[0_20px_55px_rgba(15,23,42,0.16)] overflow-hidden animate-in fade-in zoom-in duration-200`}
+                className={`relative z-10 w-full ${maxWidthClass} bg-white rounded-2xl border border-orange-100 shadow-[0_20px_55px_rgba(15,23,42,0.16)] flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200`}
                 onClick={(e) => e.stopPropagation()}
             >
-                <header className="sticky top-0 z-10 px-5 sm:px-6 py-4 border-b border-orange-100 flex items-start justify-between gap-3 bg-gradient-to-r from-orange-50 via-white to-slate-50">
+                <header className="shrink-0 px-5 sm:px-6 py-4 border-b border-orange-100 flex items-start justify-between gap-3 bg-gradient-to-r from-orange-50 via-white to-slate-50 rounded-t-2xl">
                     <div>
-                        
-                        <h3 className="text-lg font-black text-slate-900 leading-tight mt-1">{title}</h3>
+                        <h3 className="text-lg font-black text-slate-900 leading-tight">{title}</h3>
                         {subtitle && <p className="text-sm text-slate-500 mt-1">{subtitle}</p>}
                     </div>
                     <button
@@ -50,7 +49,7 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: Mo
                         <FaTimes className="w-4 h-4" />
                     </button>
                 </header>
-                <div className="p-5 sm:p-6 max-h-[80vh] overflow-y-auto bg-gradient-to-b from-white to-slate-50/40">{children}</div>
+                <div className="flex-1 overflow-y-auto p-5 sm:p-6 bg-gradient-to-b from-white to-slate-50/40 rounded-b-2xl">{children}</div>
             </section>
         </div>
     );

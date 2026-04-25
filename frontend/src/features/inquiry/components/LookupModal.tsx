@@ -32,6 +32,17 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
   const [hasSearched, setHasSearched] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const searchRef = useRef<HTMLInputElement>(null);
+  const tableContainerRef = useRef<HTMLDivElement>(null);
+  const colHeaderRefs = useRef<Record<string, HTMLTableCellElement | null>>({});
+
+  // Scroll table horizontally to the active search column when it changes
+  useEffect(() => {
+    const thEl = colHeaderRefs.current[searchColumn];
+    const container = tableContainerRef.current;
+    if (!thEl || !container) return;
+    const scrollTarget = thEl.offsetLeft - container.clientWidth / 2 + thEl.offsetWidth / 2;
+    container.scrollTo({ left: Math.max(0, scrollTarget), behavior: 'smooth' });
+  }, [searchColumn]);
 
   // Reset state when modal opens
   useEffect(() => {
@@ -114,7 +125,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
             <label className="text-sm font-semibold text-slate-600 whitespace-nowrap">ค้นหาตาม</label>
             <select
               value={searchColumn}
-              onChange={(e) => setSearchColumn(e.target.value)}
+              onChange={(e) => { setSearchColumn(e.target.value); setSelectedIdx(null); }}
               className="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white cursor-pointer focus:ring-2 focus:ring-orange-200 focus:border-orange-300 outline-none min-w-[160px]"
             >
               {columns.map((col) => (
@@ -148,13 +159,22 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
         </div>
 
         {/* Data Table */}
-        <div className="max-h-[360px] overflow-auto bg-white">
+        <div ref={tableContainerRef} className="max-h-[360px] overflow-auto bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider sticky top-0 z-[1]">
               <tr>
                 <th className="px-4 py-3 font-bold w-16">ลำดับ</th>
                 {columns.map((col) => (
-                  <th key={col.key} className="px-4 py-3 font-bold" style={col.width ? { width: col.width } : undefined}>
+                  <th
+                    key={col.key}
+                    ref={(el) => { colHeaderRefs.current[col.key] = el; }}
+                    className={`px-4 py-3 font-bold transition-colors duration-200 ${
+                      searchColumn === col.key
+                        ? 'bg-orange-200 text-orange-800'
+                        : 'bg-slate-100 text-slate-600'
+                    }`}
+                    style={col.width ? { width: col.width } : undefined}
+                  >
                     {col.label}
                   </th>
                 ))}
@@ -187,7 +207,14 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
                   >
                     <td className="px-4 py-2.5 text-slate-500 font-semibold">{(safePage - 1) * PAGE_SIZE + idx + 1}</td>
                     {columns.map((col) => (
-                      <td key={col.key} className="px-4 py-2.5">
+                      <td
+                        key={col.key}
+                        className={`px-4 py-2.5 transition-colors ${
+                          searchColumn === col.key
+                            ? 'bg-orange-50 font-medium text-orange-900'
+                            : ''
+                        }`}
+                      >
                         {String(row[col.key] ?? '')}
                       </td>
                     ))}
