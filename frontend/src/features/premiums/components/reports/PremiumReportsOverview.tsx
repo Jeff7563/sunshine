@@ -1,4 +1,12 @@
-import { useState } from 'react';
+/**
+ * หน้า "ภาพรวมรายงานของแถม" (Premium Reports Overview)
+ * ทำหน้าที่:
+ * 1. ศูนย์รวมเมนูรายงานทั้งหมดที่เกี่ยวกับของแถมและอะไหล่
+ * 2. แสดงสถิติเบื้องต้นและทางลัด (Quick Links) เข้าสู่รายงานประเภทต่างๆ
+ * 3. ออกแบบให้เป็น Dashboard เพื่อการเข้าถึงข้อมูลรายงานที่รวดเร็ว
+ */
+import { Link } from 'react-router-dom';
+
 import { 
   TbTruckDelivery, 
   TbBox, 
@@ -12,11 +20,6 @@ import {
   TbGift
 } from 'react-icons/tb';
 
-// Import the specific report components
-import ReceivingReport from './ReceivingReport';
-import InventoryBalanceReport from './InventoryBalanceReport';
-import MovementReport from './MovementReport';
-
 const reportList = [
   {
     id: 'receive',
@@ -24,6 +27,7 @@ const reportList = [
     description: 'ประวัติการรับสินค้าเข้าสต๊อก',
     icon: TbTruckDelivery,
     color: 'bg-blue-50 text-blue-600 border-blue-100',
+    path: 'receive'
   },
   {
     id: 'stock-balance',
@@ -31,6 +35,7 @@ const reportList = [
     description: 'ยอดคงเหลือปัจจุบันแยกตามคลัง',
     icon: TbBox,
     color: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+    path: 'stock-balance'
   },
   {
     id: 'movement',
@@ -38,6 +43,7 @@ const reportList = [
     description: 'ประวัติการ เข้า-ออก สินค้า',
     icon: TbHistory,
     color: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+    path: 'movement'
   },
   {
     id: 'transfer',
@@ -45,6 +51,7 @@ const reportList = [
     description: 'ประวัติการโอนสินค้าระหว่างคลัง/สาขา',
     icon: TbExchange,
     color: 'bg-amber-50 text-amber-600 border-amber-100',
+    path: 'transfer'
   },
   {
     id: 'giveaway-trade',
@@ -52,6 +59,7 @@ const reportList = [
     description: 'ตรวจสอบรายการตัดค้างและประวัติการค้า',
     icon: TbFileInvoice,
     color: 'bg-cyan-50 text-cyan-600 border-cyan-100',
+    path: 'giveaway-trade'
   },
   {
     id: 'giveaway-sales',
@@ -59,6 +67,7 @@ const reportList = [
     description: 'รายการของแถมที่จ่ายพร้อมการขาย',
     icon: TbGift,
     color: 'bg-primary-50 text-primary-600 border-primary-100',
+    path: 'giveaway-sales'
   },
   {
     id: 'return-exchange',
@@ -66,6 +75,7 @@ const reportList = [
     description: 'ประวัติการคืนหรือเปลี่ยนสินค้า',
     icon: TbArrowBackUp,
     color: 'bg-rose-50 text-rose-600 border-rose-100',
+    path: 'return-exchange'
   },
   {
     id: 'adjustment',
@@ -73,6 +83,7 @@ const reportList = [
     description: 'ประวัติการปรับสต๊อก เพิ่ม/ลด',
     icon: TbAdjustments,
     color: 'bg-slate-50 text-slate-600 border-slate-100',
+    path: 'adjustment'
   },
   {
     id: 'non-moving',
@@ -80,6 +91,7 @@ const reportList = [
     description: 'สินค้าที่ไม่มีการเบิกจ่ายนาน',
     icon: TbMoodEmpty,
     color: 'bg-violet-50 text-violet-600 border-violet-100',
+    path: 'non-moving'
   },
   {
     id: 'promotion-performance',
@@ -87,25 +99,11 @@ const reportList = [
     description: 'วิเคราะห์ประสิทธิภาพโปรโมชัน',
     icon: TbChartBar,
     color: 'bg-orange-50 text-orange-600 border-orange-100',
+    path: 'promotion-performance'
   },
 ];
 
 const PremiumReportsOverview = () => {
-  const [activeReport, setActiveReport] = useState<string | null>(null);
-
-  const renderReportModal = () => {
-    switch (activeReport) {
-      case 'receive':
-        return <ReceivingReport onClose={() => setActiveReport(null)} />;
-      case 'stock-balance':
-        return <InventoryBalanceReport onClose={() => setActiveReport(null)} />;
-      case 'movement':
-        return <MovementReport onClose={() => setActiveReport(null)} />;
-      default:
-        return null;
-    }
-  };
-
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
@@ -115,9 +113,9 @@ const PremiumReportsOverview = () => {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {reportList.map((report) => (
-          <button
+          <Link
             key={report.id}
-            onClick={() => setActiveReport(report.id)}
+            to={report.path}
             className="group flex flex-col items-start rounded-2xl border border-gray-100 bg-white p-5 text-left shadow-sm transition-all hover:border-primary-200 hover:shadow-md active:scale-95"
           >
             <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl border ${report.color}`}>
@@ -125,15 +123,11 @@ const PremiumReportsOverview = () => {
             </div>
             <h3 className="text-base font-bold text-gray-800 group-hover:text-primary-600">{report.title}</h3>
             <p className="mt-1 text-xs text-gray-500">{report.description}</p>
-          </button>
+          </Link>
         ))}
       </div>
-
-      {/* Render the modal if active */}
-      {renderReportModal()}
     </div>
   );
 };
 
 export default PremiumReportsOverview;
-
