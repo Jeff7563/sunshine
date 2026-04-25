@@ -3,8 +3,8 @@
  * ทำหน้าที่แสดงหน้าต่างบันทึกข้อมูลการโอนย้ายสินค้าของแถมระหว่างคลังสินค้าภายในสาขาเดียวกันหรือต่างสาขา
  */
 // หน้า: โอนย้ายระหว่างคลัง (Popup)
-import type { StockTransferFormData, TransferVehicleItem } from '../../../stock/transfer/types';
-import TransferModalFrame from './ModalFrame';
+import type { StockTransferFormData, TransferVehicleItem } from '../../../stock/stock-transfer/types';
+import { ModalFrame } from '../../../../components/ui/Modal';
 
 interface BranchOption {
     id: number;
@@ -48,7 +48,7 @@ const WarehouseTransferModal = ({
     if (!open) return null;
 
     return (
-        <TransferModalFrame title="โอนย้ายระหว่างคลัง" onClose={onClose}>
+        <ModalFrame title="โอนย้ายระหว่างคลัง" onClose={onClose}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <input
                     value={form.transfer_code}
@@ -148,7 +148,7 @@ const WarehouseTransferModal = ({
                 <button onClick={onClose} className="px-4 py-2 rounded-lg bg-gray-100 text-gray-700">ยกเลิก</button>
                 <button onClick={onSubmit} className="px-4 py-2 rounded-lg bg-primary-500 text-white">บันทึกโอนย้าย</button>
             </div>
-        </TransferModalFrame>
+        </ModalFrame>
     );
 };
 

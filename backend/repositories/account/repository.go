@@ -58,7 +58,7 @@ func (r *AuthRepository) FindByUsername(username string) (*accountentities.Accou
 	}
 
 	var account accountentities.Account
-	result := query.Preload("Role").Where("AccUser = ?", username).First(&account)
+	result := query.Where("AccUser = ?", username).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}
@@ -76,7 +76,7 @@ func (r *AuthRepository) FindByID(id int) (*accountentities.Account, error) {
 	}
 
 	var account accountentities.Account
-	result := query.Preload("Role").Where("AccID = ?", id).First(&account)
+	result := query.Where("AccID = ?", id).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}
@@ -84,6 +84,37 @@ func (r *AuthRepository) FindByID(id int) (*accountentities.Account, error) {
 		return nil, result.Error
 	}
 	return &account, nil
+}
+
+// FindPostgresAccount ค้นหาข้อมูลเพิ่มเติมจาก PostgreSQL โดยใช้ AccID (จาก MySQL)
+func (r *AuthRepository) FindPostgresAccount(accID int) (*accountentities.PGAccount, error) {
+	db := database.GetDB()
+	if db == nil {
+		return nil, errors.New("postgres database not connected")
+	}
+
+	var account accountentities.PGAccount
+	// เพิ่ม Preload Role เพื่อให้ได้ข้อมูลชื่อบทบาทด้วย
+	result := db.Preload("Role").Where("AccID = ?", accID).First(&account)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return &account, nil
+}
+
+// GetDefaultRoleID ค้นหา ID ของ Role พื้นฐาน (user)
+func (r *AuthRepository) GetDefaultRoleID() *uint {
+	db := database.GetDB()
+	if db == nil {
+		return nil
+	}
+
+	var role accountentities.Role
+	// ค้นหา Role ที่มี code หรือ name เป็น "user"
+	if err := db.Where("code = ? OR name = ?", "user", "User").First(&role).Error; err == nil {
+		return &role.ID
+	}
+	return nil
 }
 
 // AccountRepository จัดการการเข้าถึงข้อมูล account ในฐานข้อมูล
@@ -97,17 +128,32 @@ func NewAccountRepository() *AccountRepository {
 // GetAllAccounts ดึงข้อมูล account ทั้งหมดจากตาราง account
 func (r *AccountRepository) GetAllAccounts() ([]accountentities.Account, error) {
 	var accounts []accountentities.Account
-	result := accountQuery().Preload("Role").Find(&accounts)
+	result := accountQuery().Find(&accounts)
 	if result.Error != nil {
 		return nil, result.Error
 	}
 	return accounts, nil
 }
 
+// GetAllPGAccounts ดึงข้อมูล PGAccount ทั้งหมดจาก Postgres พร้อม Role
+func (r *AccountRepository) GetAllPGAccounts() ([]accountentities.PGAccount, error) {
+	db := database.GetDB()
+	if db == nil {
+		return nil, errors.New("postgres database not connected")
+	}
+
+	var pgAccounts []accountentities.PGAccount
+	result := db.Preload("Role").Find(&pgAccounts)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return pgAccounts, nil
+}
+
 // GetAccountByID ดึงข้อมูล account ที่ระบุด้วย ID
 func (r *AccountRepository) GetAccountByID(id int) (*accountentities.Account, error) {
 	var account accountentities.Account
-	result := accountQuery().Preload("Role").Where("AccID = ?", id).First(&account)
+	result := accountQuery().Where("AccID = ?", id).First(&account)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, errors.New("account not found")
 	}
@@ -117,6 +163,21 @@ func (r *AccountRepository) GetAccountByID(id int) (*accountentities.Account, er
 	return &account, nil
 }
 
+// GetPGAccountByID ดึงข้อมูลเสริมจาก Postgres พร้อม Role
+func (r *AccountRepository) GetPGAccountByID(id int) (*accountentities.PGAccount, error) {
+	db := database.GetDB()
+	if db == nil {
+		return nil, errors.New("postgres database not connected")
+	}
+
+	var pgAccount accountentities.PGAccount
+	result := db.Preload("Role").Where("AccID = ?", id).First(&pgAccount)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return &pgAccount, nil
+}
+
 // CreateAccount สร้าง account ใหม่ในฐานข้อมูลบัญชีผู้ใช้
 func (r *AccountRepository) CreateAccount(account *accountentities.Account) error {
 	query := accountQuery()
@@ -124,14 +185,7 @@ func (r *AccountRepository) CreateAccount(account *accountentities.Account) erro
 		return errors.New("account database is not configured")
 	}
 
-	if account.AccPass != "" {
-		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(account.AccPass), bcrypt.DefaultCost)
-		if err != nil {
-			return err
-		}
-		account.AccPass = string(hashedPassword)
-	}
-
+	// หมายเหตุ: ฟังก์ชันนี้ถูกจำกัดเพราะไม่มีฟิลด์ AccPass ใน slim struct
 	return query.Create(account).Error
 }
 
@@ -147,16 +201,48 @@ func (r *AccountRepository) UpdateAccountProfile(id int, updates map[string]inte
 	return nil
 }
 
-// UpdateAccountRole อัปเดต role_id ของ account (ใช้สำหรับเปลี่ยนบทบาทพนักงาน)
+// UpdateAccountRole อัปเดต role_id ของ account (อัปเดตลง Postgres เพราะเป็นระบบสิทธิ์ใหม่)
 func (r *AccountRepository) UpdateAccountRole(id int, roleID uint) error {
-	result := accountQuery().Where("AccID = ?", id).Update("role_id", roleID)
-	if result.Error != nil {
-		return result.Error
+	db := database.GetDB()
+	if db == nil {
+		return errors.New("postgres database not connected")
 	}
-	if result.RowsAffected == 0 {
-		return errors.New("account not found")
+
+	var pgAccount accountentities.PGAccount
+	// 1. ลองหาข้อมูลใน Postgres ก่อน
+	err := db.Where("AccID = ?", id).First(&pgAccount).Error
+
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			// 2. ถ้ายังไม่มีใน Postgres (ยังไม่เคย Login) ให้ไปดึงข้อมูลจาก MySQL มาสร้างให้ก่อน
+			acc, err := r.GetAccountByID(id)
+			if err != nil {
+				return err // ถ้าใน MySQL ก็ไม่มี แสดงว่าไม่มี User นี้จริงๆ
+			}
+
+			// ถ้าไม่ได้ระบุ roleID มา ให้ลองหา Default Role (user)
+			finalRoleID := &roleID
+			if roleID == 0 {
+				authRepo := AuthRepository{}
+				finalRoleID = authRepo.GetDefaultRoleID()
+			}
+
+			pgAccount = accountentities.PGAccount{
+				AccID:          acc.AccID,
+				AccUser:        acc.AccUser,
+				GroupComID_acc: acc.GroupComID_acc,
+				BranchID:       acc.BranchID,
+				PositionID:     acc.PositionID,
+				DepID:          acc.DepID,
+				RoleID:         finalRoleID,
+			}
+			return db.Create(&pgAccount).Error
+		}
+		return err
 	}
-	return nil
+
+	// 3. ถ้ามี Record ใน Postgres อยู่แล้ว ให้อัปเดตเฉพาะ RoleID
+	return db.Model(&pgAccount).Update("RoleID", roleID).Error
 }
 
 // DeleteAccount ลบ account ตามรหัสบัญชีผู้ใช้

@@ -4,13 +4,19 @@ import { TbEdit, TbTrash } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import SearchableDropdown from '../../shared/components/SearchableDropdown';
-import ImageUpload from '../../shared/components/ImageUpload';
+import ModelLookup from '../../shared/components/ModelLookup';
 import { MOCK_BRANDS, MOCK_MODELS, MOCK_STYLES, MOCK_COLORS, MOCK_SIZES } from '../../shared/mockData';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import type { PriceItem, PriceFormData } from '../type';
+import IsActive from '../../shared/components/isActive';
+
+const brandLookupData = MOCK_BRANDS.map((value) => ({ value }));
+const modelLookupData = MOCK_MODELS.map((value) => ({ value }));
+const styleLookupData = MOCK_STYLES.map((value) => ({ value }));
+const colorLookupData = MOCK_COLORS.map((value) => ({ value }));
+const sizeLookupData = MOCK_SIZES.map((value) => ({ value }));
 
 // Mock data - 5 price items
 const initialData: PriceItem[] = [
@@ -25,8 +31,8 @@ const initialData: PriceItem[] = [
     size: '150',
     costPrice: 45000,
     retailPrice: 65000,
-    promotion: 'ขายดี',
     note: 'ยอดนิยม',
+    isActive: true,
   },
   {
     id: 2,
@@ -39,8 +45,8 @@ const initialData: PriceItem[] = [
     size: '155',
     costPrice: 50000,
     retailPrice: 75000,
-    promotion: '',
     note: '',
+    isActive: true,
   },
   {
     id: 3,
@@ -53,8 +59,8 @@ const initialData: PriceItem[] = [
     size: '300',
     costPrice: 120000,
     retailPrice: 150000,
-    promotion: '',
     note: '',
+    isActive: true,
   },
   {
     id: 4,
@@ -67,8 +73,8 @@ const initialData: PriceItem[] = [
     size: '150',
     costPrice: 40000,
     retailPrice: 55000,
-    promotion: 'ลดราคา',
     note: 'รุ่นเก่า',
+    isActive: false,
   },
   {
     id: 5,
@@ -81,8 +87,8 @@ const initialData: PriceItem[] = [
     size: '160',
     costPrice: 55000,
     retailPrice: 80000,
-    promotion: '',
     note: '',
+    isActive: true,
   },
 ];
 
@@ -119,8 +125,8 @@ const PriceSetup = () => {
     size: '',
     costPrice: 0,
     retailPrice: 0,
-    promotion: '',
     note: '',
+    isActive: true,
   });
 
   const handleSubmit = () => {
@@ -157,10 +163,8 @@ const PriceSetup = () => {
               size: formData.size,
               costPrice: formData.costPrice,
               retailPrice: formData.retailPrice,
-              promotion: formData.promotion,
               note: formData.note,
-              carImage: formData.carImage,
-              carPreviewUrl: formData.carPreviewUrl,
+              isActive: formData.isActive,
             }
             : item
         )
@@ -178,10 +182,8 @@ const PriceSetup = () => {
         size: formData.size,
         costPrice: formData.costPrice,
         retailPrice: formData.retailPrice,
-        promotion: formData.promotion,
         note: formData.note,
-        carImage: formData.carImage,
-        carPreviewUrl: formData.carPreviewUrl,
+        isActive: formData.isActive,
       };
       setItems((prev) => [...prev, newItem]);
     }
@@ -208,10 +210,8 @@ const PriceSetup = () => {
       size: item.size,
       costPrice: item.costPrice,
       retailPrice: item.retailPrice,
-      promotion: item.promotion || '',
       note: item.note || '',
-      carImage: item.carImage,
-      carPreviewUrl: item.carPreviewUrl,
+      isActive: item.isActive !== false,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -251,8 +251,8 @@ const PriceSetup = () => {
       size: '',
       costPrice: 0,
       retailPrice: 0,
-      promotion: '',
       note: '',
+      isActive: true,
     });
     setEditingId(null);
     setShowForm(false);
@@ -264,6 +264,14 @@ const PriceSetup = () => {
 
   return (
     <div className="space-y-6">
+
+      <div>
+        <h2 className="text-2xl font-bold text-gray-700 flex items-center gap-2">
+          <FaPencil className="text-orangeUKH w-5 h-5" />
+          ราคามาตรฐาน
+        </h2>
+        <p className="text-gray-500 mt-1">จัดการข้อมูลราคามาตรฐานที่ใช้ในระบบ</p>
+      </div>
 
       {!showForm && !editingId && (
         <div className="flex justify-end">
@@ -314,30 +322,42 @@ const PriceSetup = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <SearchableDropdown
+              <ModelLookup
                 label="ยี่ห้อ"
                 placeholder="เลือกยี่ห้อ..."
-                options={MOCK_BRANDS}
-                value={formData.brand}
-                onChange={(value) => setFormData((prev) => ({ ...prev, brand: value }))}
+                modalTitle="เลือกยี่ห้อ"
+                displayFormat={(item) => String(item?.value || '')}
+                data={brandLookupData}
+                columns={[{ key: 'value', label: 'ยี่ห้อ' }]}
+                value={brandLookupData.find((item) => item.value === formData.brand)}
+                onSelect={(item) => setFormData((prev) => ({ ...prev, brand: item.value }))}
+                onClear={() => setFormData((prev) => ({ ...prev, brand: '' }))}
                 required
               />
 
-              <SearchableDropdown
+              <ModelLookup
                 label="รุ่น"
                 placeholder="เลือกรุ่น..."
-                options={MOCK_MODELS}
-                value={formData.model}
-                onChange={(value) => setFormData((prev) => ({ ...prev, model: value }))}
+                modalTitle="เลือกรุ่น"
+                displayFormat={(item) => String(item?.value || '')}
+                data={modelLookupData}
+                columns={[{ key: 'value', label: 'รุ่น' }]}
+                value={modelLookupData.find((item) => item.value === formData.model)}
+                onSelect={(item) => setFormData((prev) => ({ ...prev, model: item.value }))}
+                onClear={() => setFormData((prev) => ({ ...prev, model: '' }))}
                 required
               />
 
-              <SearchableDropdown
+              <ModelLookup
                 label="แบบ"
                 placeholder="เลือกแบบ..."
-                options={MOCK_STYLES}
-                value={formData.style}
-                onChange={(value) => setFormData((prev) => ({ ...prev, style: value }))}
+                modalTitle="เลือกแบบ"
+                displayFormat={(item) => String(item?.value || '')}
+                data={styleLookupData}
+                columns={[{ key: 'value', label: 'แบบ' }]}
+                value={styleLookupData.find((item) => item.value === formData.style)}
+                onSelect={(item) => setFormData((prev) => ({ ...prev, style: item.value }))}
+                onClear={() => setFormData((prev) => ({ ...prev, style: '' }))}
                 required
               />
             </div>
@@ -356,20 +376,28 @@ const PriceSetup = () => {
             />
 
             <div className="grid grid-cols-2 gap-3 mt-3">
-              <SearchableDropdown
+              <ModelLookup
                 label="สี"
                 placeholder="เลือกสี..."
-                options={MOCK_COLORS}
-                value={formData.color}
-                onChange={(value) => setFormData((prev) => ({ ...prev, color: value }))}
+                modalTitle="เลือกสี"
+                displayFormat={(item) => String(item?.value || '')}
+                data={colorLookupData}
+                columns={[{ key: 'value', label: 'สี' }]}
+                value={colorLookupData.find((item) => item.value === formData.color)}
+                onSelect={(item) => setFormData((prev) => ({ ...prev, color: item.value }))}
+                onClear={() => setFormData((prev) => ({ ...prev, color: '' }))}
                 required
               />
-              <SearchableDropdown
+              <ModelLookup
                 label="ขนาด (ซีซี)"
                 placeholder="เลือกขนาด..."
-                options={MOCK_SIZES}
-                value={formData.size}
-                onChange={(value) => setFormData((prev) => ({ ...prev, size: value }))}
+                modalTitle="เลือกขนาด (ซีซี)"
+                displayFormat={(item) => String(item?.value || '')}
+                data={sizeLookupData}
+                columns={[{ key: 'value', label: 'ขนาด (ซีซี)' }]}
+                value={sizeLookupData.find((item) => item.value === formData.size)}
+                onSelect={(item) => setFormData((prev) => ({ ...prev, size: item.value }))}
+                onClear={() => setFormData((prev) => ({ ...prev, size: '' }))}
                 required
               />
             </div>
@@ -396,30 +424,12 @@ const PriceSetup = () => {
                 required
               />
             </div>
-            <div className="mt-3">
-              <FormInput
-                label="ส่งเสริมการขาย"
-                placeholder="เช่น ขายดี, ลดราคา"
-                value={formData.promotion}
-                onChange={(value) => setFormData((prev) => ({ ...prev, promotion: value as string }))}
-              />
-            </div>
+            
           </div>
 
           {/* Media & Notes */}
           <div className="bg-white p-4 rounded-lg shadow-sm">
             <h4 className="text-sm font-semibold mb-3">สื่อ / หมายเหตุ</h4>
-            <ImageUpload
-              label="รูปรถ"
-              value={formData.carImage}
-              previewUrl={formData.carPreviewUrl}
-              onChange={(file, previewUrl) =>
-                setFormData((prev) => ({ ...prev, carImage: file, carPreviewUrl: previewUrl }))
-              }
-              accept="image/*"
-              maxSizeMB={5}
-            />
-
             <div className="mt-3">
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
@@ -432,6 +442,12 @@ const PriceSetup = () => {
             </div>
           </div>
         </div>
+
+        {/* Status Toggle */}
+      
+          <div className='mt-4'>
+            <IsActive />
+          </div>
 
         <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
           <button
@@ -479,13 +495,14 @@ const PriceSetup = () => {
                 <th className="px-4 py-4 font-bold">ต้นทุน</th>
                 <th className="px-4 py-4 font-bold">ขายหน้าร้าน</th>
                 <th className="px-4 py-4 font-bold">รูป</th>
+                <th className="px-4 py-4 font-bold text-center">การใช้งาน</th>
                 <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">จัดการ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={12} className="px-6 py-8 text-center text-gray-400">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
@@ -514,7 +531,6 @@ const PriceSetup = () => {
                     <td className="px-4 py-4 text-gray-600 font-medium">
                       {formatPrice(item.retailPrice)}
                     </td>
-                    
                     <td className="px-4 py-4">
                       {item.carPreviewUrl ? (
                         <img
@@ -525,6 +541,13 @@ const PriceSetup = () => {
                       ) : (
                         <span className="text-gray-400 text-xs">ไม่มีรูป</span>
                       )}
+                    </td>
+                    <td className="px-4 py-4 text-center">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        item.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                      }`}>
+                        {item.isActive !== false ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                      </span>
                     </td>
                     <td className="px-4 py-4 text-center">
                       <div className="flex items-center justify-center gap-2">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { InquirySearchParams, InquiryResultItem } from '../../types';
-import { inquiryApi } from '../services/inquiryApi';
+import type { InquirySearchParams, InquiryResultItem } from '../types';
+import { inquiryApi } from '../inquiry-by-conditions/services/inquiryApi';
 
 export const useInquiry = () => {
   const [searchParams, setSearchParams] = useState<InquirySearchParams>({});

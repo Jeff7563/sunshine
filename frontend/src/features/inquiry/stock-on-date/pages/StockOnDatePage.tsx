@@ -2,11 +2,20 @@ import { useState, useEffect } from 'react';
 import { FaMagnifyingGlass, FaRotateLeft } from 'react-icons/fa6';
 import { useStockOnDate } from '../hooks/useStockOnDate';
 import { stockOnDateApi } from '../services/stockOnDateApi';
-import type { LookupColumn } from '../../../stock/components/LookupModal';
+import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
+
+const formatDateInputValue = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 
 const StockOnDatePage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useStockOnDate();
+
+  const defaultAsOfDate = formatDateInputValue(new Date());
 
   const [brands, setBrands] = useState<Record<string, unknown>[]>([]);
   const [models, setModels] = useState<Record<string, unknown>[]>([]);
@@ -15,7 +24,7 @@ const StockOnDatePage = () => {
   const [branches, setBranches] = useState<Record<string, unknown>[]>([]);
   const [warehouses, setWarehouses] = useState<Record<string, unknown>[]>([]);
 
-  const [asOfDate, setAsOfDate] = useState('');
+  const [asOfDate, setAsOfDate] = useState(defaultAsOfDate);
   const [brandCode, setBrandCode] = useState('');
   const [brandId, setBrandId] = useState<number | undefined>();
   const [modelCode, setModelCode] = useState('');
@@ -120,7 +129,7 @@ const StockOnDatePage = () => {
   };
 
   const handleReset = () => {
-    setAsOfDate('');
+    setAsOfDate(defaultAsOfDate);
     setBrandCode('');
     setBrandId(undefined);
     setModelCode('');

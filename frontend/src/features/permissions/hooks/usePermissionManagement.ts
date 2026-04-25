@@ -126,9 +126,11 @@ export const usePermissionManagement = () => {
 
   // Computed: โครงสร้างเมนูแบบ Tree (Parent + Children)
   const menuTree = useMemo<MenuTreeItem[]>(() => {
-    // กรองเอาเฉพาะ Parent Menus (parent_id = null)
+    if (!menus || menus.length === 0) return [];
+
+    // กรองเอาเฉพาะ Parent Menus (parent_id เป็น null, 0 หรือ undefined)
     const parents = menus
-      .filter((menu) => menu.parent_id === null)
+      .filter((menu) => !menu.parent_id)
       .sort((left, right) => left.order_num - right.order_num);
 
     // สร้าง Tree โดยเพิ่ม children ให้แต่ละ parent

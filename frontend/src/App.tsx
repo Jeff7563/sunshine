@@ -1,7 +1,8 @@
+// Main Application Entry Point
 // Main App Component
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './features/auth';
-import { MainLayout, AuthLayout } from './layouts';
+import { MainLayout } from './layouts';
 import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
@@ -37,10 +38,14 @@ import ParametersPage from './features/parameters/pages/ParametersPage';
 import ProductSetup from './features/parameters/setup-product/product-type/pages/ProductSetup';
 import BrandSetup from './features/parameters/setup-product/product-brand/pages/BrandSetup';
 import ModelSetup from './features/parameters/setup-product/product-model/pages/ModelSetup';
+import SubModelSetup from './features/parameters/setup-product/product-model/pages/SubModelSetup';
 import StyleSetup from './features/parameters/setup-product/product-style/pages/StyleSetup';
 import ColorSetup from './features/parameters/setup-product/product-color/pages/ColorSetup';
 import SizeSetup from './features/parameters/setup-product/product-size/pages/SizeSetup';
 import PriceSetup from './features/parameters/setup-product/product-price/pages/PriceSetup';
+import ConditionsSetup from './features/parameters/setup-product/product-conditions/pages/ConditionsSetup';
+import GradesSetup from './features/parameters/setup-product/product-grades/pages/GradesSetup';
+import StatusSetup from './features/parameters/setup-product/product-status/pages/StatusSetup';
 import InsuranceSetup from './features/parameters/setup-company/insurance-companies/pages/InsuranceSetup';
 import FinanceSetup from './features/parameters/setup-company/finance-companies/pages/FinanceSetup';
 import CreditorProfileSetup from './features/parameters/setup-company/creditor-profiles/pages/CreditorProfileSetup';
@@ -55,7 +60,6 @@ import { AccountManagement } from './features/accounts';
 import {
   StockLayout,
   StockReceivePage,
-  ReceiveHistoryPage,
   StockCostPage,
   CostSummaryPage,
   StockRepairPage,
@@ -66,29 +70,44 @@ import {
   TransferReportCheckPage,
   TransferReportAccountPage,
   StockInquiryPage,
- 
+  TransferApprovalPage,
+  RecallHQPage,
+  RetroactiveTaxInvoicePage,
+  ReportReceiveCostPage,
+  ReportInventoryPage,
+  ReportReceiveSummaryPage,
+  ReportCancelLogPage,
+  ReportInTransitPage,
+  ReportReceiveTransferPage,
+  ReportTransferByChassisPage,
+  ReportTransferWarehousePage,
 } from './features/stock';
-import { ReportInTransitPage, ReportReceiveTransferPage, ReportTransferByChassisPage, ReportTransferWarehousePage } from './features/stock/stock-report';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from './features/inquiry';
 import TabNavigation from './features/inquiry/layout/TabNavigation';
+import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
+
+import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
   return (
     <AuthProvider>
       <Router>
         <Routes>
-          {/* Public Routes with AuthLayout */}
+          {/* Public Routes */}
           <Route
             path="/login"
-            element={
-              <AuthLayout>
-                <Login />
-              </AuthLayout>
-            }
+            element={<Login />}
           />
 
-          {/* Protected Routes with MainLayout */}
-          <Route path="/" element={<MainLayout />}>
+          {/* Protected Routes - ทุกหน้าที่อยู่ในนี้ต้อง Login ก่อน */}
+          <Route 
+            path="/" 
+            element={
+              <ProtectedRoute>
+                <MainLayout />
+              </ProtectedRoute>
+            }
+          >
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="motorcycles" element={<MotorcycleList />} />
@@ -96,10 +115,14 @@ function App() {
               <Route path="setup-product/product-type" element={<ProductSetup categoryLabel="ประเภทสินค้า" />} />
               <Route path="setup-product/brand" element={<BrandSetup />} />
               <Route path="setup-product/model" element={<ModelSetup />} />
+              <Route path="setup-product/sub-model" element={<SubModelSetup />} />
               <Route path="setup-product/style" element={<StyleSetup />} />
               <Route path="setup-product/color" element={<ColorSetup />} />
               <Route path="setup-product/size" element={<SizeSetup />} />
               <Route path="setup-product/price" element={<PriceSetup />} />
+              <Route path="setup-product/conditions" element={<ConditionsSetup />} />
+              <Route path="setup-product/grades" element={<GradesSetup />} />
+              <Route path="setup-product/status" element={<StatusSetup />} />
               <Route path="setup-company/insurance-companies" element={<InsuranceSetup />} />
               <Route path="setup-company/finance-companies" element={<FinanceSetup />} />
               <Route path="setup-company/creditor-profiles" element={<CreditorProfileSetup />} />
@@ -108,6 +131,7 @@ function App() {
               <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
               <Route path="setup-branch" element={<BranchSetup />} />
               <Route path="setup-warehouse" element={<WarehouseSetup />} />
+              <Route path="setup-number" element={<NumberSetup />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
@@ -120,7 +144,8 @@ function App() {
             <Route path="stock" element={<StockLayout />}>
               <Route index element={<Navigate to="/stock/receive" replace />} />
               <Route path="receive" element={<StockReceivePage />} />
-              <Route path="receive/history" element={<ReceiveHistoryPage />} />
+
+              <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
               <Route path="cost" element={<StockCostPage />} />
               <Route path="cost/summary" element={<CostSummaryPage />} />
               <Route path="repair" element={<StockRepairPage />} />
@@ -128,55 +153,21 @@ function App() {
               <Route path="transfer" element={<StockTransferPage />} />
               <Route path="transfer/history" element={<TransferHistoryPage />} />
               <Route path="transfer/import" element={<TransferImportPage />} />
+              <Route path="transfer/approval" element={<TransferApprovalPage />} />
+              <Route path="recall" element={<RecallHQPage />} />
               <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
               <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
               <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />
               <Route path="report/transfer-chassis" element={<ReportTransferByChassisPage />} />
               <Route path="report/transfer-warehouse" element={<ReportTransferWarehousePage />} />
               <Route path="report/in-transit" element={<ReportInTransitPage />} />
+              <Route path="report/receive-cost" element={<ReportReceiveCostPage />} />
+              <Route path="report/inventory" element={<ReportInventoryPage />} />
+              <Route path="report/receive-summary" element={<ReportReceiveSummaryPage />} />
+              <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
               <Route path="inquiry" element={<StockInquiryPage />} />
               {/* <Route path="warehouse" element={<StockWarehousePage />} /> */}
               {/* <Route path="branch" element={<StockBranchPage />} /> */}
-            </Route>
-
-            {/* Stock Management */}
-            <Route path="stock" element={<StockLayout />}>
-              <Route index element={<Navigate to="/stock/receive" replace />} />
-              <Route path="receive" element={<StockReceivePage />} />
-              <Route path="receive/history" element={<ReceiveHistoryPage />} />
-              <Route path="cost" element={<StockCostPage />} />
-              <Route path="cost/summary" element={<CostSummaryPage />} />
-              <Route path="repair" element={<StockRepairPage />} />
-              <Route path="repair/history" element={<RepairHistoryPage />} />
-              <Route path="transfer" element={<StockTransferPage />} />
-              <Route path="transfer/history" element={<TransferHistoryPage />} />
-              <Route path="transfer/import" element={<TransferImportPage />} />
-              <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
-              <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
-              <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />
-              <Route path="report/transfer-chassis" element={<ReportTransferByChassisPage />} />
-              <Route path="report/transfer-warehouse" element={<ReportTransferWarehousePage />} />
-              <Route path="report/in-transit" element={<ReportInTransitPage />} />
-              <Route path="inquiry" element={<StockInquiryPage />} />
-              {/* <Route path="warehouse" element={<StockWarehousePage />} /> */}
-              {/* <Route path="branch" element={<StockBranchPage />} /> */}
-            </Route>
-
-            {/* Stock Management */}
-            <Route path="stock" element={<StockLayout />}>
-              <Route index element={<Navigate to="/stock/receive" replace />} />
-              <Route path="receive" element={<StockReceivePage />} />
-              <Route path="receive/history" element={<ReceiveHistoryPage />} />
-              <Route path="cost" element={<StockCostPage />} />
-              <Route path="cost/summary" element={<CostSummaryPage />} />
-              <Route path="repair" element={<StockRepairPage />} />
-              <Route path="repair/history" element={<RepairHistoryPage />} />
-              <Route path="transfer" element={<StockTransferPage />} />
-              <Route path="transfer/history" element={<TransferHistoryPage />} />
-              <Route path="transfer/import" element={<TransferImportPage />} />
-              <Route path="transfer/report-check" element={<TransferReportCheckPage />} />
-              <Route path="transfer/report-account" element={<TransferReportAccountPage />} />
-              <Route path="inquiry" element={<StockInquiryPage />} />
             </Route>
 
             {/* Inquiry */}

@@ -3,12 +3,11 @@ export interface StyleItem {
   brand: string;
   model: string;
   styleName: string;
+  stylePreviewUrl?: string;
+  backgroundPreviewUrl?: string;
   details?: string;
   note?: string;
-  styleImage?: File;
-  stylePreviewUrl?: string;
-  backgroundImage?: File;
-  backgroundPreviewUrl?: string;
+  isActive?: boolean;
 }
 
 export interface StyleFormData {
@@ -17,8 +16,5 @@ export interface StyleFormData {
   styleName: string;
   details: string;
   note: string;
-  styleImage?: File;
-  stylePreviewUrl?: string;
-  backgroundImage?: File;
-  backgroundPreviewUrl?: string;
+  isActive: boolean;
 }

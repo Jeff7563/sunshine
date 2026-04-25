@@ -1,5 +1,5 @@
 import { FaMagnifyingGlass } from 'react-icons/fa6';
-import LookupModal, { type LookupColumn } from '../../../stock/components/LookupModal';
+import LookupModal, { type LookupColumn } from '../../components/LookupModal';
 import type { InquiryResultItem } from '../../../inquiry/types';
 
 interface SearchBarProps {

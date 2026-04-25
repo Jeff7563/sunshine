@@ -23,74 +23,74 @@ type JWTService struct {
 
 // TokenPayload คือข้อมูลผู้ใช้ที่ใช้สร้าง JWT
 type TokenPayload struct {
-	UserID      int
-	Username    string
-	FirstName   string
-	LastName    string
-	Status      string
-	Duty        string
-	Tel         string
-	Email       string
-	GroupComID  int
-	BranchID    int
-	PositionID  int
-	DepID       int
-	UkhID       int
-	IDCard      string
-	Sex         string
-	PreName     int
-	NickName    string
-	Line        string
-	Facebook    string
-	PicShowName string
-	PicPath     string
-	Address     string
-	AddressNow  string
-	AccStart    time.Time
-	AccEnd      time.Time
-	OnOff       string
-	OffStatus   string
-	Pdpa        int
-	Signature   string
-	BankID      string
-	BankName    string
-	Role        string
+	AccID           int
+	AccUser         string
+	AccFname        string
+	AccLname        string
+	AccStatus       string
+	AccDuty         string
+	AccTel          string
+	Email           string
+	GroupComID_acc  int
+	BranchID        int
+	PositionID      int
+	DepID           int
+	UkhID           int
+	IDCard          string
+	AccSex          string
+	PreName_acc     int
+	NickName_acc    string
+	AccLine         string
+	AccFacebook     string
+	AccPicShowName  string
+	AccPicPath      string
+	AccAddress      string
+	AccAddressNow   string
+	AccStart        time.Time
+	AccEnd          time.Time
+	OnOff           string
+	OffStatus       string
+	Pdpa_acc        int
+	Signature_acc   string
+	BankID          string
+	BankName        string
+	Role            string
 }
 
 func (p TokenPayload) toClaims(tokenID string, issuedAt, expiresAt time.Time) Claims {
 	return Claims{
-		UserID:      p.UserID,
-		Username:    p.Username,
-		FirstName:   p.FirstName,
-		LastName:    p.LastName,
-		Status:      p.Status,
-		Duty:        p.Duty,
-		Tel:         p.Tel,
-		Email:       p.Email,
-		GroupComID:  p.GroupComID,
-		BranchID:    p.BranchID,
-		PositionID:  p.PositionID,
-		DepID:       p.DepID,
-		UkhID:       p.UkhID,
-		IDCard:      p.IDCard,
-		Sex:         p.Sex,
-		PreName:     p.PreName,
-		NickName:    p.NickName,
-		Line:        p.Line,
-		Facebook:    p.Facebook,
-		PicShowName: p.PicShowName,
-		PicPath:     p.PicPath,
-		Address:     p.Address,
-		AddressNow:  p.AddressNow,
-		AccStart:    p.AccStart,
-		AccEnd:      p.AccEnd,
-		OnOff:       p.OnOff,
-		OffStatus:   p.OffStatus,
-		Pdpa:        p.Pdpa,
-		Signature:   p.Signature,
-		BankID:      p.BankID,
-		BankName:    p.BankName,
-		Role:        p.Role,
+		AccID:           p.AccID,
+		AccUser:         p.AccUser,
+		AccFname:        p.AccFname,
+		AccLname:        p.AccLname,
+		AccStatus:       p.AccStatus,
+		AccDuty:         p.AccDuty,
+		AccTel:          p.AccTel,
+		Email:           p.Email,
+		GroupComID_acc:  p.GroupComID_acc,
+		BranchID:        p.BranchID,
+		PositionID:      p.PositionID,
+		DepID:           p.DepID,
+		UkhID:           p.UkhID,
+		IDCard:          p.IDCard,
+		AccSex:          p.AccSex,
+		PreName_acc:     p.PreName_acc,
+		NickName_acc:    p.NickName_acc,
+		AccLine:         p.AccLine,
+		AccFacebook:     p.AccFacebook,
+		AccPicShowName:  p.AccPicShowName,
+		AccPicPath:      p.AccPicPath,
+		AccAddress:      p.AccAddress,
+		AccAddressNow:   p.AccAddressNow,
+		AccStart:        p.AccStart,
+		AccEnd:          p.AccEnd,
+		OnOff:           p.OnOff,
+		OffStatus:       p.OffStatus,
+		Pdpa_acc:        p.Pdpa_acc,
+		Signature_acc:   p.Signature_acc,
+		BankID:          p.BankID,
+		BankName:        p.BankName,
+		Role:            p.Role,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ID:        tokenID,
 			ExpiresAt: jwt.NewNumericDate(expiresAt),
@@ -101,75 +101,75 @@ func (p TokenPayload) toClaims(tokenID string, issuedAt, expiresAt time.Time) Cl
 
 func payloadFromClaims(claims *Claims) TokenPayload {
 	return TokenPayload{
-		UserID:      claims.UserID,
-		Username:    claims.Username,
-		FirstName:   claims.FirstName,
-		LastName:    claims.LastName,
-		Status:      claims.Status,
-		Duty:        claims.Duty,
-		Tel:         claims.Tel,
-		Email:       claims.Email,
-		GroupComID:  claims.GroupComID,
-		BranchID:    claims.BranchID,
-		PositionID:  claims.PositionID,
-		DepID:       claims.DepID,
-		UkhID:       claims.UkhID,
-		IDCard:      claims.IDCard,
-		Sex:         claims.Sex,
-		PreName:     claims.PreName,
-		NickName:    claims.NickName,
-		Line:        claims.Line,
-		Facebook:    claims.Facebook,
-		PicShowName: claims.PicShowName,
-		PicPath:     claims.PicPath,
-		Address:     claims.Address,
-		AddressNow:  claims.AddressNow,
-		AccStart:    claims.AccStart,
-		AccEnd:      claims.AccEnd,
-		OnOff:       claims.OnOff,
-		OffStatus:   claims.OffStatus,
-		Pdpa:        claims.Pdpa,
-		Signature:   claims.Signature,
-		BankID:      claims.BankID,
-		BankName:    claims.BankName,
-		Role:        claims.Role,
+		AccID:           claims.AccID,
+		AccUser:         claims.AccUser,
+		AccFname:        claims.AccFname,
+		AccLname:        claims.AccLname,
+		AccStatus:       claims.AccStatus,
+		AccDuty:         claims.AccDuty,
+		AccTel:          claims.AccTel,
+		Email:           claims.Email,
+		GroupComID_acc:  claims.GroupComID_acc,
+		BranchID:        claims.BranchID,
+		PositionID:      claims.PositionID,
+		DepID:           claims.DepID,
+		UkhID:           claims.UkhID,
+		IDCard:          claims.IDCard,
+		AccSex:          claims.AccSex,
+		PreName_acc:     claims.PreName_acc,
+		NickName_acc:    claims.NickName_acc,
+		AccLine:         claims.AccLine,
+		AccFacebook:     claims.AccFacebook,
+		AccPicShowName:  claims.AccPicShowName,
+		AccPicPath:      claims.AccPicPath,
+		AccAddress:      claims.AccAddress,
+		AccAddressNow:   claims.AccAddressNow,
+		AccStart:        claims.AccStart,
+		AccEnd:          claims.AccEnd,
+		OnOff:           claims.OnOff,
+		OffStatus:       claims.OffStatus,
+		Pdpa_acc:        claims.Pdpa_acc,
+		Signature_acc:   claims.Signature_acc,
+		BankID:          claims.BankID,
+		BankName:        claims.BankName,
+		Role:            claims.Role,
 	}
 }
 
 // Claims โครงสร้างข้อมูลที่เก็บในโทเค็น JWT
 type Claims struct {
-	UserID      int       `json:"user_id"`       // รหัสผู้ใช้
-	Username    string    `json:"username"`      // ชื่อผู้ใช้
-	FirstName   string    `json:"first_name"`    // ชื่อ
-	LastName    string    `json:"last_name"`     // นามสกุล
-	Status      string    `json:"status"`        // สถานะ
-	Duty        string    `json:"duty"`          // ตำแหน่ง
-	Tel         string    `json:"tel"`           // เบอร์โทรศัพท์
-	Email       string    `json:"email"`         // อีเมล
-	GroupComID  int       `json:"group_com_id"`  // รหัสกลุ่มบริษัท
-	BranchID    int       `json:"branch_id"`     // รหัสสาขา
-	PositionID  int       `json:"position_id"`   // รหัสตำแหน่งงาน
-	DepID       int       `json:"dep_id"`        // รหัสแผนก
-	UkhID       int       `json:"ukh_id"`        // รหัส UKH
-	IDCard      string    `json:"id_card"`       // เลขบัตรประชาชน
-	Sex         string    `json:"sex"`           // เพศ
-	PreName     int       `json:"pre_name"`      // คำนำหน้าชื่อ
-	NickName    string    `json:"nick_name"`     // ชื่อเล่น
-	Line        string    `json:"line"`          // LINE ID
-	Facebook    string    `json:"facebook"`      // เฟซบุ๊ก
-	PicShowName string    `json:"pic_show_name"` // ชื่อไฟล์รูปโปรไฟล์
-	PicPath     string    `json:"pic_path"`      // ที่อยู่ไฟล์ของรูปโปรไฟล์
-	Address     string    `json:"address"`       // ที่อยู่ตามทะเบียนบ้าน
-	AddressNow  string    `json:"address_now"`   // ที่อยู่ปัจจุบัน
-	AccStart    time.Time `json:"acc_start"`     // วันที่เริ่มงาน
-	AccEnd      time.Time `json:"acc_end"`       // วันที่สิ้นสุดงาน
-	OnOff       string    `json:"on_off"`        // สถานะเปิด/ปิดการใช้งาน
-	OffStatus   string    `json:"off_status"`    // สถานะการออก
-	Pdpa        int       `json:"pdpa"`          // สถานะ PDPA
-	Signature   string    `json:"signature"`     // ลายเซ็น
-	BankID      string    `json:"bank_id"`       // รหัสธนาคาร
-	BankName    string    `json:"bank_name"`     // ชื่อบัญชีธนาคาร
-	Role        string    `json:"role"`          // ชื่อบทบาท
+	AccID           int       `json:"acc_id"`           // รหัสผู้ใช้
+	AccUser         string    `json:"acc_user"`         // ชื่อผู้ใช้
+	AccFname        string    `json:"acc_fname"`        // ชื่อ
+	AccLname        string    `json:"acc_lname"`        // นามสกุล
+	AccStatus       string    `json:"acc_status"`       // สถานะ
+	AccDuty         string    `json:"acc_duty"`         // ตำแหน่ง
+	AccTel          string    `json:"acc_tel"`          // เบอร์โทรศัพท์
+	Email           string    `json:"email"`            // อีเมล
+	GroupComID_acc  int       `json:"group_com_id_acc"` // รหัสกลุ่มบริษัท
+	BranchID        int       `json:"branch_id"`        // รหัสสาขา
+	PositionID      int       `json:"position_id"`      // รหัสตำแหน่งงาน
+	DepID           int       `json:"dep_id"`           // รหัสแผนก
+	UkhID           int       `json:"ukh_id"`           // รหัส UKH
+	IDCard          string    `json:"id_card"`          // เลขบัตรประชาชน
+	AccSex          string    `json:"acc_sex"`          // เพศ
+	PreName_acc     int       `json:"pre_name_acc"`     // คำนำหน้าชื่อ
+	NickName_acc    string    `json:"nick_name_acc"`    // ชื่อเล่น
+	AccLine         string    `json:"acc_line"`         // LINE ID
+	AccFacebook     string    `json:"acc_facebook"`     // เฟซบุ๊ก
+	AccPicShowName  string    `json:"acc_pic_show_name"` // ชื่อไฟล์รูปโปรไฟล์
+	AccPicPath      string    `json:"acc_pic_path"`      // ที่อยู่ไฟล์ของรูปโปรไฟล์
+	AccAddress      string    `json:"acc_address"`       // ที่อยู่ตามทะเบียนบ้าน
+	AccAddressNow   string    `json:"acc_address_now"`   // ที่อยู่ปัจจุบัน
+	AccStart        time.Time `json:"acc_start"`         // วันที่เริ่มงาน
+	AccEnd          time.Time `json:"acc_end"`           // วันที่สิ้นสุดงาน
+	OnOff           string    `json:"on_off"`            // สถานะเปิด/ปิดการใช้งาน
+	OffStatus       string    `json:"off_status"`        // สถานะการออก
+	Pdpa_acc        int       `json:"pdpa_acc"`          // สถานะ PDPA
+	Signature_acc   string    `json:"signature_acc"`     // ลายเซ็น
+	BankID          string    `json:"bank_id"`           // รหัสธนาคาร
+	BankName        string    `json:"bank_name"`         // ชื่อบัญชีธนาคาร
+	Role            string    `json:"role"`              // ชื่อบทบาท
 	jwt.RegisteredClaims
 }
 
@@ -210,22 +210,26 @@ func (s *JWTService) GenerateToken(payload TokenPayload) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	tokenString, err := token.SignedString([]byte(s.SecretKey))
 	if err != nil {
-		log.Printf("[DEBUG] JWT: Failed to sign token for user %d: %v", payload.UserID, err)
+		log.Printf("[DEBUG] JWT: Failed to sign token for user %d: %v", payload.AccID, err)
 		return "", err
 	}
 
-	log.Printf("[DEBUG] JWT: Generated token ID %s for user %d (expires at %v)", tokenID, payload.UserID, expiresAt)
+	log.Printf("[DEBUG] JWT: Generated token ID %s for user %d (%s %s) (expires at %v)", 
+		tokenID, payload.AccID, payload.AccFname, payload.AccLname, expiresAt)
 
-	if err := s.replaceActiveSession(payload.UserID, tokenID, expiresAt); err != nil {
-		log.Printf("[DEBUG] JWT: Failed to replace active session in Redis for user %d: %v", payload.UserID, err)
+	if err := s.replaceActiveSession(payload, tokenID, expiresAt); err != nil {
+		log.Printf("[DEBUG] JWT: Failed to replace active session in Redis for user %d: %v", payload.AccID, err)
 		return "", err
 	}
 
 	return tokenString, nil
 }
 
-func activeSessionKey(userID int) string {
-	return "jwt:active:" + redisKeySegment(userID)
+func activeSessionKey(userID int, username string) string {
+	if username != "" {
+		return "jwt:active:" + strconv.Itoa(userID) + ":" + username
+	}
+	return "jwt:active:" + strconv.Itoa(userID) + ":*"
 }
 
 func sessionKey(tokenID string) string {
@@ -244,7 +248,8 @@ func (s *JWTService) redisContext() (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.Background(), redisOperationTimeout)
 }
 
-func (s *JWTService) replaceActiveSession(userID int, tokenID string, expiresAt time.Time) error {
+func (s *JWTService) replaceActiveSession(payload TokenPayload, tokenID string, expiresAt time.Time) error {
+	userID := payload.AccID
 	ttl := time.Until(expiresAt)
 	if ttl <= 0 {
 		return errors.New("token already expired")
@@ -253,16 +258,33 @@ func (s *JWTService) replaceActiveSession(userID int, tokenID string, expiresAt 
 	ctx, cancel := s.redisContext()
 	defer cancel()
 
-	oldTokenID, err := database.RedisClient.Get(ctx, activeSessionKey(userID)).Result()
-	if err != nil && !errors.Is(err, redis.Nil) {
+	// ค้นหา session เก่าโดยใช้ prefix (เนื่องจากเราไม่รู้ username ของ session เก่า)
+	pattern := activeSessionKey(userID, "")
+	keys, err := database.RedisClient.Keys(ctx, pattern).Result()
+	if err != nil {
 		return err
 	}
 
+	var oldTokenID string
+	var oldKey string
+	if len(keys) > 0 {
+		oldKey = keys[0]
+		oldTokenID, _ = database.RedisClient.Get(ctx, oldKey).Result()
+	}
+
 	pipe := database.RedisClient.TxPipeline()
-	pipe.Set(ctx, activeSessionKey(userID), tokenID, ttl)
+	// ลบ key เก่าออกก่อน (ถ้ามี) เพื่อไม่ให้ซ้ำซ้อนถ้า username เปลี่ยน
+	if oldKey != "" {
+		pipe.Del(ctx, oldKey)
+	}
+	
+	pipe.Set(ctx, activeSessionKey(userID, payload.AccUser), tokenID, ttl)
 	pipe.HSet(ctx, sessionKey(tokenID), map[string]interface{}{
-		"user_id": userID,
-		"status":  "active",
+		"user_id":   userID,
+		"username":  payload.AccUser,
+		"name":      payload.AccFname + " " + payload.AccLname,
+		"status":    "active",
+		"issued_at": time.Now().Format(time.RFC3339),
 	})
 	pipe.Expire(ctx, sessionKey(tokenID), ttl)
 
@@ -281,9 +303,9 @@ func (s *JWTService) replaceActiveSession(userID int, tokenID string, expiresAt 
 
 	_, err = pipe.Exec(ctx)
 	if err != nil {
-		log.Printf("[DEBUG] Redis: Failed to execute session replacement pipeline: %v", err)
+		log.Printf("[DEBUG] Redis: Failed to execute session replacement pipeline for user %d (%s): %v", userID, payload.AccUser, err)
 	} else {
-		log.Printf("[DEBUG] JWT: Successfully updated session in Redis for user %d (Active: %s)", userID, tokenID)
+		log.Printf("[DEBUG] JWT: Successfully updated session in Redis for user %d (%s) (Active: %s)", userID, payload.AccUser, tokenID)
 	}
 	return err
 }
@@ -317,23 +339,32 @@ func (s *JWTService) revokeByClaims(claims *Claims) error {
 	ctx, cancel := s.redisContext()
 	defer cancel()
 
-	activeTokenID, err := database.RedisClient.Get(ctx, activeSessionKey(claims.UserID)).Result()
-	if err != nil && !errors.Is(err, redis.Nil) {
+	// ค้นหา active session key ของผู้ใช้นี้
+	pattern := activeSessionKey(claims.AccID, "")
+	keys, err := database.RedisClient.Keys(ctx, pattern).Result()
+	if err != nil {
 		return err
+	}
+
+	var activeTokenID string
+	var activeKey string
+	if len(keys) > 0 {
+		activeKey = keys[0]
+		activeTokenID, _ = database.RedisClient.Get(ctx, activeKey).Result()
 	}
 
 	pipe := database.RedisClient.TxPipeline()
 	pipe.Set(ctx, revokedTokenKey(claims.ID), "1", ttl)
 	pipe.Del(ctx, sessionKey(claims.ID))
-	if activeTokenID == claims.ID {
-		pipe.Del(ctx, activeSessionKey(claims.UserID))
+	if activeTokenID == claims.ID && activeKey != "" {
+		pipe.Del(ctx, activeKey)
 	}
 
 	_, err = pipe.Exec(ctx)
 	return err
 }
 
-func (s *JWTService) isActiveSession(userID int, tokenID string) (bool, error) {
+func (s *JWTService) isActiveSession(userID int, username string, tokenID string) (bool, error) {
 	if tokenID == "" {
 		return false, nil
 	}
@@ -341,7 +372,7 @@ func (s *JWTService) isActiveSession(userID int, tokenID string) (bool, error) {
 	ctx, cancel := s.redisContext()
 	defer cancel()
 
-	activeTokenID, err := database.RedisClient.Get(ctx, activeSessionKey(userID)).Result()
+	activeTokenID, err := database.RedisClient.Get(ctx, activeSessionKey(userID, username)).Result()
 	if errors.Is(err, redis.Nil) {
 		return false, nil
 	}
@@ -393,22 +424,22 @@ func (s *JWTService) ValidateToken(tokenString string) (*Claims, error) {
 		return nil, err
 	}
 	if revoked {
-		log.Printf("[DEBUG] JWT: Token %s (User %d) has been revoked", claims.ID, claims.UserID)
+		log.Printf("[DEBUG] JWT: Token %s (User %d) has been revoked", claims.ID, claims.AccID)
 		return nil, errors.New("token revoked")
 	}
 
-	// ตรวจสอบว่ายังเป็น active session หรือถูกแทนที่โดย token ใหม่
-	active, err := s.isActiveSession(claims.UserID, claims.ID)
+	// ตรวจสอบว่าเป็น active session หรือไม่
+	active, err := s.isActiveSession(claims.AccID, claims.AccUser, claims.ID)
 	if err != nil {
-		log.Printf("[DEBUG] Redis: Failed to check active session for user %d: %v", claims.UserID, err)
+		log.Printf("[DEBUG] Redis: Failed to check active session for user %d: %v", claims.AccID, err)
 		return nil, err
 	}
 	if !active {
-		log.Printf("[DEBUG] JWT: Token %s (User %d) is no longer the active session (superseded)", claims.ID, claims.UserID)
+		log.Printf("[DEBUG] JWT: Token %s (User %d) is no longer the active session (superseded)", claims.ID, claims.AccID)
 		return nil, errors.New("token superseded")
 	}
 
-	log.Printf("[DEBUG] JWT: Token %s validated successfully for user %d", claims.ID, claims.UserID)
+	log.Printf("[DEBUG] JWT: Token %s validated successfully for user %d", claims.ID, claims.AccID)
 	return claims, nil
 }
 

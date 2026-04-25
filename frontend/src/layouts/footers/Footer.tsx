@@ -1,0 +1,26 @@
+const Footer = () => {
+    return (
+        <footer className="bg-white border-t border-slate-100 py-8 mt-auto">
+            <div className="w-full px-6 lg:px-12">
+                <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div className="flex flex-col items-center md:items-start">
+                        <p className="text-[12px] font-bold text-slate-800 tracking-tight">
+                            SUNSHINE
+                        </p>
+                        <p className="text-[11px] text-slate-400 font-medium mt-0.5">
+                            Management System © {new Date().getFullYear()}
+                        </p>
+                    </div>
+                    
+                    <div className="flex gap-8 text-[11px] font-bold text-slate-400">
+                        <a href="#" className="hover:text-slate-900 transition-colors uppercase tracking-widest">Privacy</a>
+                        <a href="#" className="hover:text-slate-900 transition-colors uppercase tracking-widest">Terms</a>
+                        <a href="#" className="hover:text-slate-900 transition-colors uppercase tracking-widest">Support</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    );
+};
+
+export default Footer;

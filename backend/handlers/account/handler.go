@@ -28,6 +28,22 @@ func (h *Handler) GetAllAccounts(c *gin.Context) {
 		return
 	}
 
+	// Merge Role data from Postgres
+	pgAccounts, err := h.accountRepo.GetAllPGAccounts()
+	if err == nil {
+		pgMap := make(map[int]accountentities.PGAccount)
+		for _, pg := range pgAccounts {
+			pgMap[pg.AccID] = pg
+		}
+
+		for i := range accounts {
+			if pg, ok := pgMap[accounts[i].AccID]; ok {
+				accounts[i].RoleID = pg.RoleID
+				accounts[i].Role = pg.Role
+			}
+		}
+	}
+
 	shared.RespondOK(c, gin.H{"accounts": accounts, "total": len(accounts)})
 }
 
@@ -43,6 +59,13 @@ func (h *Handler) GetAccountByID(c *gin.Context) {
 		log.Printf("GetAccountByID error for id=%d: %v", id, err)
 		shared.RespondNotFound(c, "account not found")
 		return
+	}
+
+	// Merge Role data from Postgres
+	pgAccount, err := h.accountRepo.GetPGAccountByID(id)
+	if err == nil && pgAccount != nil {
+		account.RoleID = pgAccount.RoleID
+		account.Role = pgAccount.Role
 	}
 
 	shared.RespondOK(c, account)
@@ -78,20 +101,10 @@ func (h *Handler) UpdateProfile(c *gin.Context) {
 		return
 	}
 
-	var req accountdto.UpdateProfileRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		shared.RespondBadRequest(c, err)
-		return
-	}
+
 
 	updates := map[string]interface{}{
-		"AccTel":        req.Tel,
-		"Email":         req.Email,
-		"AccLine":       req.Line,
-		"AccFacebook":   req.Facebook,
-		"NickName_acc":  req.NickName,
-		"AccAddress":    req.Address,
-		"AccAddressNow": req.AddressNow,
+		// ข้อมูลส่วนตัวอื่นๆ ถูกตัดออกตาม Slim struct แล้ว
 	}
 
 	if err := h.accountRepo.UpdateAccountProfile(id, updates); err != nil {

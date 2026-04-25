@@ -9,7 +9,7 @@ export interface Menu {
   parent_id: number | null;
   order_num: number;
   menu_level: number;
-  show_in_sidebar: boolean;
+  show_in_navbar: boolean;
   is_active: boolean;
   description?: string;
 }
@@ -22,7 +22,7 @@ export interface CreateMenuRequest {
   parent_id: number | null;
   order_num: number;
   menu_level?: number;
-  show_in_sidebar?: boolean;
+  show_in_navbar?: boolean;
   description?: string;
   is_active?: boolean;
 }
