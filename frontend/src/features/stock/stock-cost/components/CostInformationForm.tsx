@@ -25,9 +25,10 @@ const CostInformationForm = ({
   setCreditorModalOpen,
   dueDate,
 }: CostInformationFormProps) => {
-  const inputClass = "w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-medium transition-all shadow-sm text-gray-700";
-  const labelClass = "text-[12px] font-bold text-gray-600 tracking-tight ml-0.5 mb-1.5 block uppercase";
-  const containerClass = "bg-white/80 rounded-2xl p-6 border border-gray-100 shadow-sm transition-all";
+  const inputClass = "w-full px-4 py-2 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-medium transition-all shadow-sm text-gray-700";
+  const requiredInput = `${inputClass} bg-amber-50/40 border-amber-200/60 focus:border-amber-500`;
+  const labelClass = "text-[14px] font-bold text-slate-700 tracking-tight ml-0.5 mb-1.5 block";
+  const containerClass = "bg-white/80 rounded-3xl p-8 border border-gray-100 shadow-xl shadow-gray-200/50 transition-all";
 
   return (
     <div className="bg-gray-50/50 p-8 flex flex-col gap-8 text-pretty shrink-0 min-h-full">
@@ -36,11 +37,11 @@ const CostInformationForm = ({
 
         {/* Left Column: Primary Document Data */}
         <div className="xl:col-span-7 space-y-6">
-          <div className="flex items-center gap-3 mb-2 underline-offset-8">
-            <div className="p-2 bg-accent-100/50 text-accent-600 rounded-xl shadow-inner">
-              <TbFileDescription size={20} />
+          <div className="flex items-center gap-4 mb-4 underline-offset-8">
+            <div className="p-2.5 bg-accent-100/50 text-accent-600 rounded-xl shadow-inner">
+              <TbFileDescription size={24} />
             </div>
-            <h4 className="text-lg font-bold text-gray-800 tracking-tight">ข้อมูลส่วนหัวเอกสาร</h4>
+            <h4 className="text-xl font-bold text-slate-800 tracking-tight">ข้อมูลส่วนหัวเอกสาร</h4>
           </div>
 
           <div className={containerClass}>
@@ -65,7 +66,7 @@ const CostInformationForm = ({
                       type="text"
                       value={formData.receive_code}
                       onChange={(e) => setFormData(p => ({ ...p, receive_code: e.target.value }))}
-                      className={`${inputClass} pr-10 font-bold text-blue-600 border-blue-200 focus:border-blue-500`}
+                      className={`${requiredInput} pr-10 font-bold text-blue-600 border-blue-200 focus:border-blue-500`}
                       placeholder="อ้างอิงใบรับรถ..."
                     />
                     <button
@@ -174,11 +175,11 @@ const CostInformationForm = ({
 
         {/* Right Column: Financial & Tax */}
         <div className="xl:col-span-5 space-y-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-blue-100/50 text-blue-600 rounded-xl shadow-inner">
-              <TbCurrencyBaht size={20} />
+          <div className="flex items-center gap-4 mb-4">
+            <div className="p-2.5 bg-blue-100/50 text-blue-600 rounded-xl shadow-inner">
+              <TbCurrencyBaht size={24} />
             </div>
-            <h4 className="text-lg font-bold text-gray-800 tracking-tight">เงื่อนไขการเงิน</h4>
+            <h4 className="text-xl font-bold text-slate-800 tracking-tight">เงื่อนไขการเงิน</h4>
           </div>
 
           <div className={containerClass}>
@@ -235,9 +236,11 @@ const CostInformationForm = ({
                     <TbReceiptTax size={100} />
                   </div>
 
-                  <div className="flex items-center gap-2 mb-4 relative z-10 border-b border-emerald-100 pb-2">
-                    <TbReceiptTax className="text-emerald-600" size={18} />
-                    <span className="text-sm font-bold text-emerald-900 tracking-tight uppercase">ข้อมูลภาษีซื้อ</span>
+                  <div className="flex items-center gap-3 mb-6 relative z-10 border-b border-emerald-100 pb-3">
+                    <div className="p-2 bg-emerald-600 text-white rounded-lg shadow-lg">
+                      <TbReceiptTax className="w-5 h-5" />
+                    </div>
+                    <span className="text-[14px] font-black text-emerald-900 tracking-tight uppercase tracking-widest">ข้อมูลภาษีซื้อ</span>
                   </div>
 
                   <div className="space-y-4 relative z-10">
