@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { FaMagnifyingGlass, FaRotateLeft, FaEye } from 'react-icons/fa6';
+import { FaMagnifyingGlass, FaRotateLeft, FaEye, FaDownload } from 'react-icons/fa6';
+import * as XLSX from 'xlsx';
 import { useInquiryByReceivingDate } from '../hooks/useInquiryByReceivingDate';
 import { inquiryByReceivingDateApi } from '../services/inquiryByReceivingDateApi';
 import type { InquiryByReceivingDateResultItem } from '../types';
@@ -122,6 +123,68 @@ const InquiryByReceivingDatePage = () => {
     setCurrentPage(1);
     setPageSize(10);
     resetForm();
+  };
+
+  const handleExportExcel = () => {
+    if (results.length === 0) {
+      return;
+    }
+
+    const excelRows = results.map((item, index) => ({
+      'ลำดับ': index + 1,
+      'เลขที่รับ': item.receivingNo || '-',
+      'วันที่รับ': item.receivingDate || '-',
+      'ยี่ห้อ': item.brand || '-',
+      'รุ่น': item.model || '-',
+      'แบบ': item.style || '-',
+      'สี': item.color || '-',
+      'CC': item.cc ?? '-',
+      'สถานะ': item.status || '-',
+      'หมายเลขถัง': item.chassisNo || '-',
+      'เลขเครื่อง': item.engineNo || '-',
+      'เลขกุญแจ': item.keyNo || '-',
+      'คลังที่เก็บ': item.warehouse || '-',
+      'วันที่ขาย': item.saleDate || '-',
+      'ประเภทขาย': item.saleType || '-',
+      'เลขที่สัญญา': item.contractNo || '-',
+      'เลขที่จอง': item.reservationNo || '-',
+      'วันที่จอง': item.reservationDate || '-',
+      'ค้างสต็อก (วัน)': item.stockDays ?? '-',
+      'กำลังโอนย้าย': item.isTransferring ? 'ใช่' : '-',
+      'หมายเหตุ': item.note || '-',
+    }));
+
+    const workbook = XLSX.utils.book_new();
+    const worksheet = XLSX.utils.json_to_sheet(excelRows);
+
+    worksheet['!cols'] = [
+      { wch: 8 },
+      { wch: 18 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 18 },
+      { wch: 16 },
+      { wch: 12 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 24 },
+      { wch: 24 },
+      { wch: 16 },
+      { wch: 20 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 18 },
+      { wch: 16 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 30 },
+    ];
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'InquiryByReceivingDate');
+
+    const today = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(workbook, `inquiry-by-receiving-date-${today}.xlsx`);
   };
 
   const statusBadge = (status: string) => {
@@ -302,8 +365,16 @@ const InquiryByReceivingDatePage = () => {
 
       {results.length > 0 && (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="p-6 border-b border-gray-50">
+          <div className="p-6 border-b border-gray-50 flex items-center justify-between gap-3">
             <h3 className="font-bold text-gray-700 text-lg">ผลการค้นหา ({results.length} รายการ)</h3>
+            <button
+              onClick={handleExportExcel}
+              disabled={results.length === 0}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-sm font-bold hover:bg-emerald-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <FaDownload className="w-4 h-4" />
+              Export Excel
+            </button>
           </div>
 
           <div className="divide-y divide-gray-100">
