@@ -133,7 +133,7 @@ const StockLayout = () => {
   return (
     <div className="space-y-6">
       {/* Stock Top Navigation Bar */}
-      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100">
+      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40]">
         <div className="flex items-center">
           {/* Brand */}
           <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-accent-50 to-accent-50 rounded-l-2xl">
@@ -174,6 +174,11 @@ const StockLayout = () => {
                   ) : (
                     <Link
                       to={item.path!}
+                      onClick={() => {
+                        if (location.pathname === item.path) {
+                          window.dispatchEvent(new CustomEvent('pathname-click', { detail: { path: item.path } }));
+                        }
+                      }}
                       className={`flex items-center gap-1.5 px-3 py-3 transition-all duration-200 text-sm font-medium whitespace-nowrap group relative
                         ${active
                           ? 'text-accent-700'
@@ -207,7 +212,12 @@ const StockLayout = () => {
                               <Link
                                 key={child.path}
                                 to={child.path}
-                                onClick={() => setHoveredMenu(null)}
+                                onClick={() => {
+                                  setHoveredMenu(null);
+                                  if (location.pathname === child.path) {
+                                    window.dispatchEvent(new CustomEvent('pathname-click', { detail: { path: child.path } }));
+                                  }
+                                }}
                                 className={`flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-150
                                   ${isActive
                                     ? 'bg-accent-50 text-accent-700 font-semibold'
@@ -231,7 +241,7 @@ const StockLayout = () => {
       </nav>
 
       {/* Main Content Area */}
-      <div className="min-w-0">
+      <div className="min-w-0 relative z-[30]">
         <Outlet />
       </div>
     </div>

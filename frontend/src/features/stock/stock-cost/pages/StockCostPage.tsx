@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { FaPlus, FaArrowLeft, FaArrowRight } from 'react-icons/fa6';
 import { TbCurrencyBaht, TbReceiptTax, TbFileDescription, TbFileX, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { 
@@ -58,6 +58,19 @@ const StockCostPage = () => {
       return matchesSearch && matchesStatus;
     });
   }, [items, searchTerm, statusFilter]);
+  
+  // Reset form when clicking the same nav link
+  useEffect(() => {
+    const handleNavClick = () => {
+      setIsFormOpen(false);
+      setModalOpen('branch', false);
+      setModalOpen('creditor', false);
+      setModalOpen('employee', false);
+      setModalOpen('taxReport', false);
+    };
+    window.addEventListener('pathname-click', handleNavClick);
+    return () => window.removeEventListener('pathname-click', handleNavClick);
+  }, [setIsFormOpen, setModalOpen]);
 
   // Pagination Logic
   const [currentPage, setCurrentPage] = useState(1);
@@ -89,7 +102,7 @@ const StockCostPage = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
       {/* 🧾 Dashboard Header & Quick Actions */}
       <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
         {/* Decorative shapes */}

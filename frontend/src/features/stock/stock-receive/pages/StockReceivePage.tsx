@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaPlus, FaArrowRight, FaArrowLeft, FaBoxOpen, FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 import { TbTruckDelivery, TbFileDescription, TbTools, TbFileText, TbPackage, TbReceiptTax, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
@@ -103,9 +103,19 @@ const StockReceivePage = () => {
     const timePart = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
     return `${datePart} ${timePart}`;
   };
+  
+  // Reset form when clicking the same nav link
+  useEffect(() => {
+    const handleNavClick = () => {
+      setIsFormOpen(false);
+      setIsRetroModalOpen(false);
+    };
+    window.addEventListener('pathname-click', handleNavClick);
+    return () => window.removeEventListener('pathname-click', handleNavClick);
+  }, [setIsFormOpen, setIsRetroModalOpen]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
 
       {/* 🧾 Retroactive Tax Invoice Modal */}
       <Modal
