@@ -58,7 +58,7 @@ import WarehouseSetup from './features/parameters/setup-warehouse/pages/Warehous
 import { MenuManagement } from './features/menu';
 import { Administration } from './features/administration';
 import { AccountManagement } from './features/accounts';
-import DepartmentSetup from './features/parameters/setup-company/department/pages/Department';
+import DepartmentSetup from './features/parameters/setup-company/department/pages/department';
 import EmployeePage from './features/parameters/setup-company/employee/pages/EmployeePage';
 import {
   StockLayout,
@@ -87,7 +87,7 @@ import {
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from './features/inquiry';
 import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
-
+import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -133,12 +133,12 @@ function App() {
               <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
               <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
               <Route path="setup-company/departments" element={<DepartmentSetup />} />
-                <Route path="setup-company/employees" element={<EmployeePage />} />
+              <Route path="setup-company/employees" element={<EmployeePage />} />
               <Route path="setup-branch" element={<BranchSetup />} />
               <Route path="setup-warehouse" element={<WarehouseSetup />} />
               <Route path="setup-number" element={<NumberSetup />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
-            
+              <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />

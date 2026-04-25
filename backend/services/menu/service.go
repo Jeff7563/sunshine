@@ -59,7 +59,9 @@ func (s *MenuService) UpdateMenu(id uint, updates accountentities.Menu) (*accoun
 	existing.Path = strings.TrimSpace(updates.Path)
 	existing.Icon = strings.TrimSpace(updates.Icon)
 	existing.ParentID = updates.ParentID
+	existing.MenuLevel = updates.MenuLevel
 	existing.OrderNum = updates.OrderNum
+	existing.ShowInNavbar = updates.ShowInNavbar
 	existing.Description = strings.TrimSpace(updates.Description)
 	existing.IsActive = updates.IsActive
 
@@ -137,10 +139,18 @@ func (s *MenuService) SetAccPermissions(accUser string, permissions []AccPermiss
 	}
 
 	accountPermissions := make([]accountentities.UserMenu, 0, len(permissions))
+	processedMenuIDs := make(map[uint]bool)
+
 	for _, permission := range permissions {
 		if _, exists := validMenuIDs[permission.MenuID]; !exists {
 			return gorm.ErrRecordNotFound
 		}
+
+		// ข้ามรายการที่มี MenuID ซ้ำกันใน Request เดียวกัน
+		if processedMenuIDs[permission.MenuID] {
+			continue
+		}
+		processedMenuIDs[permission.MenuID] = true
 
 		accountPermissions = append(accountPermissions, accountentities.UserMenu{
 			AccUser:   accUser,
