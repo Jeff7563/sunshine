@@ -14,6 +14,12 @@ import PremiumsLayout from './features/premiums/components/PremiumsLayout';
 import PremiumsReceivePage from './features/premiums/components/gift-spare/PremiumsReceivePage';
 import WarehouseTransferPage from './features/premiums/components/WarehouseTransferPage';
 import InTransitItemsPage from './features/premiums/components/InTransitItemsPage';
+import PremiumsReturnPage from './features/premiums/components/gift-spare/PremiumsReturnPage';
+import WarehouseStatusPage from './features/premiums/components/gift-spare/WarehouseStatusPage';
+import PremiumsAdjustmentPage from './features/premiums/components/gift-spare/PremiumsAdjustmentPage';
+import PremiumsWithdrawalPage from './features/premiums/components/gift-spare/PremiumsWithdrawalPage';
+import PremiumsBacklogPage from './features/premiums/components/gift-spare/PremiumsBacklogPage';
+import PremiumsPriceUpdatePage from './features/premiums/components/gift-spare/PremiumsPriceUpdatePage';
 import {
   ReceiveReportPage,
   StockBalanceReportPage,
@@ -46,11 +52,14 @@ import CreditorProfileSetup from './features/parameters/setup-company/creditor-p
 import NamePrefixSetup from './features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
 import CustomerGroupSetup from './features/parameters/setup-company/customer-groups/pages/CustomerGroupSetup';
 import CustomerGradeSetup from './features/parameters/setup-company/customer-grades/pages/CustomerGradeSetup';
+import { CompanySetupPage } from './features/parameters/setup-company';
 import BranchSetup from './features/parameters/setup-branch/pages/BranchSetup';
 import WarehouseSetup from './features/parameters/setup-warehouse/pages/WarehouseSetup';
 import { MenuManagement } from './features/menu';
 import { Administration } from './features/administration';
 import { AccountManagement } from './features/accounts';
+import DepartmentSetup from './features/parameters/setup-company/department/pages/department';
+import EmployeePage from './features/parameters/setup-company/employee/pages/EmployeePage';
 import {
   StockLayout,
   StockReceivePage,
@@ -79,7 +88,7 @@ import {
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from './features/inquiry';
 import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
-
+import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -123,10 +132,14 @@ function App() {
               <Route path="setup-company/name-prefixes" element={<NamePrefixSetup />} />
               <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
               <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
+              <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
+              <Route path="setup-company/departments" element={<DepartmentSetup />} />
+              <Route path="setup-company/employees" element={<EmployeePage />} />
               <Route path="setup-branch" element={<BranchSetup />} />
               <Route path="setup-warehouse" element={<WarehouseSetup />} />
               <Route path="setup-number" element={<NumberSetup />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
+              <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
@@ -180,8 +193,14 @@ function App() {
             <Route path="premiums" element={<PremiumsLayout />}>
               <Route index element={<GiftSpareStockPage />} />
               <Route path="receive" element={<PremiumsReceivePage />} />
+              <Route path="warehouse-status" element={<WarehouseStatusPage />} />
               <Route path="transfer" element={<WarehouseTransferPage />} />
               <Route path="in-transit" element={<InTransitItemsPage />} />
+              <Route path="return-exchange" element={<PremiumsReturnPage />} />
+              <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
+              <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
+              <Route path="backlog" element={<PremiumsBacklogPage />} />
+              <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
               <Route path="promotions" element={<SalesPromotionPage />} />
               <Route path="reports">
                 <Route index element={<PremiumReportsOverview />} />

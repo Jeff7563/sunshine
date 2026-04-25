@@ -8,7 +8,7 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import type { StyleItem, StyleFormData } from '../type';
-import IsActive from '../../shared/components/isActive';
+import IsActive from '../../../shared/components/IsActive';
 
 // Mock data - 5 style items
 const initialData: StyleItem[] = [
@@ -262,7 +262,7 @@ const StyleSetup = () => {
           {/* Status Toggle */}
 
           <div className='mt-4'>
-            <IsActive />
+            <IsActive value={formData.isActive} onChange={(v) => setFormData((prev) => ({ ...prev, isActive: v }))} />
           </div>
 
           <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">

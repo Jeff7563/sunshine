@@ -1,9 +1,13 @@
 /**
- * หน้า "สต๊อกของแถม + อะไหล่"
- * ทำหน้าที่แสดงรายการคงเหลือ จัดการการปรับปรุงสต๊อก (เพิ่ม/ลด) และฟังก์ชันด่วน เช่น การตัดค้าง หรือการขายหน้าร้าน
+ * หน้า "สต๊อกของแถม + อะไหล่" (Gift & Spare Parts Stock)
+ * ทำหน้าที่:
+ * 1. แสดงรายการสินค้าคงเหลือทั้งหมด (Dashboard)
+ * 2. จัดการการปรับปรุงสต๊อกแบบด่วน (Quick Adjust)
+ * 3. ฟังก์ชันด่วน: ตัดค้างของแถม, ขายหน้าร้าน, และบันทึกค่าเสื่อมสภาพ
+ * 4. Export ข้อมูลสต๊อกและประวัติธุรกรรมเป็น Excel/CSV
  */
-// หน้า: สต๊อกของแถม + อะไหล่
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FaArrowUp, FaArrowDown, FaGift, FaTools, FaExchangeAlt, FaFileContract, FaCashRegister, FaTimes, FaBoxOpen } from 'react-icons/fa';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
@@ -113,6 +117,7 @@ const initialItems: GiftStockItem[] = [
 ];
 
 const GiftSpareStockPage = () => {
+    const navigate = useNavigate();
     const [items, setItems] = useState<GiftStockItem[]>(initialItems);
     const [search, setSearch] = useState('');
 
@@ -136,7 +141,7 @@ const GiftSpareStockPage = () => {
 
     const [receiveModalOpen, setReceiveModalOpen] = useState(false);
     const [receiveTab, setReceiveTab] = useState<'receive' | 'items'>('receive');
-    const [receiveItems, setReceiveItems] = useState([
+    const [receiveItems] = useState([
         { code: '61100-K2J-TH0ZB', poNo: '-', orderQty: 20.00, receiveQty: 20.00, unitCost: 280.1500, discount: 0, noUse: 0.00 },
         { code: '64330-K58-TC0ZD', poNo: '-', orderQty: 30.00, receiveQty: 30.00, unitCost: 125.7500, discount: 0, noUse: 0.00 },
         { code: '61100-K2J-TH0ZB', poNo: '-', orderQty: 20.00, receiveQty: 20.00, unitCost: 280.1500, discount: 0, noUse: 0.00 },
@@ -443,101 +448,104 @@ const GiftSpareStockPage = () => {
     return (
         <div className="space-y-6">
             {/* Header Section */}
-            <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-                <div className="flex items-center gap-3">
-                    <div className="p-2 bg-primary-50 rounded-lg text-primary-600">
-                        <FaGift size={24} />
+            <section className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
+                <div className="flex items-center gap-4">
+                    <div className="p-3 bg-primary-50 rounded-xl text-primary-600">
+                        <FaGift size={32} />
                     </div>
                     <div>
                         <h2 className="text-2xl font-black text-gray-800">สต๊อกของแถม + อะไหล่</h2>
-                        <p className="mt-1 text-sm text-gray-500">จัดการของแถมและอะไหล่สำหรับงานขาย, ค้างของ และการปรับปรุงสต๊อก</p>
+                        <p className="mt-1 text-base text-gray-500">จัดการของแถมและอะไหล่สำหรับงานขาย, ค้างของ และการปรับปรุงสต๊อก</p>
                     </div>
                 </div>
             </section>
 
             {/* Quick Actions Card */}
-            <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-                <h3 className="text-sm font-bold text-gray-700 mb-4">รายการบันทึกด่วน</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <button onClick={() => setReceiveModalOpen(true)} className="text-left rounded-xl border border-primary-100 bg-primary-50/50 px-5 py-5 hover:bg-primary-100 transition-all active:scale-95 group">
-                        <div className="flex items-center gap-3 mb-2">
-                            <div className="p-2 bg-primary-100 text-primary-600 rounded-lg group-hover:bg-primary-200 transition-colors">
-                                <FaBoxOpen />
+            <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+                <h3 className="text-base font-bold text-gray-700 mb-6 uppercase tracking-wider flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-primary-500" />
+                    รายการบันทึกด่วน
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <button onClick={() => navigate('/premiums/receive')} className="text-left rounded-xl border border-primary-100 bg-primary-50/50 px-6 py-6 hover:bg-primary-100 transition-all active:scale-95 group">
+                        <div className="flex items-center gap-3 mb-3">
+                            <div className="p-2.5 bg-primary-100 text-primary-600 rounded-lg group-hover:bg-primary-200 transition-colors">
+                                <FaBoxOpen size={20} />
                             </div>
-                            <p className="font-black text-primary-800 text-base">บันทึกรับสินค้า</p>
+                            <p className="font-black text-primary-800 text-lg">บันทึกรับสินค้า</p>
                         </div>
-                        <p className="text-xs text-primary-700/70 leading-relaxed">บันทึกการรับสินค้าของแถม/อะไหล่เข้าสต็อกปกติ</p>
+                        <p className="text-sm text-primary-700/70 leading-relaxed">บันทึกการรับสินค้าของแถม/อะไหล่เข้าสต็อกปกติ</p>
                     </button>
-                    <button onClick={() => setChangeModalOpen(true)} className="text-left rounded-xl border border-blue-100 bg-blue-50/50 px-5 py-5 hover:bg-blue-100 transition-all active:scale-95 group">
-                        <div className="flex items-center gap-3 mb-2">
-                            <div className="p-2 bg-blue-100 text-blue-600 rounded-lg group-hover:bg-blue-200 transition-colors">
-                                <FaExchangeAlt />
+                    <button onClick={() => navigate('/premiums/return-exchange')} className="text-left rounded-xl border border-blue-100 bg-blue-50/50 px-6 py-6 hover:bg-blue-100 transition-all active:scale-95 group">
+                        <div className="flex items-center gap-3 mb-3">
+                            <div className="p-2.5 bg-blue-100 text-blue-600 rounded-lg group-hover:bg-blue-200 transition-colors">
+                                <FaExchangeAlt size={20} />
                             </div>
-                            <p className="font-black text-blue-800 text-base">เปลี่ยนของแถม/อะไหล่</p>
+                            <p className="font-black text-blue-800 text-lg">เปลี่ยนของแถม/อะไหล่</p>
                         </div>
-                        <p className="text-xs text-blue-700/70 leading-relaxed">บันทึกกรณีต้องการเปลี่ยนรายการสินค้าทดแทนรายการเดิม</p>
+                        <p className="text-sm text-blue-700/70 leading-relaxed">บันทึกกรณีต้องการเปลี่ยนรายการสินค้าทดแทนรายการเดิม</p>
                     </button>
-                    <button onClick={() => setCutModalOpen(true)} className="text-left rounded-xl border border-orange-100 bg-orange-50/50 px-5 py-5 hover:bg-orange-100 transition-all active:scale-95 group">
-                        <div className="flex items-center gap-3 mb-2">
-                            <div className="p-2 bg-orange-100 text-orange-600 rounded-lg group-hover:bg-orange-200 transition-colors">
-                                <FaFileContract />
+                    <button onClick={() => setCutModalOpen(true)} className="text-left rounded-xl border border-orange-100 bg-orange-50/50 px-6 py-6 hover:bg-orange-100 transition-all active:scale-95 group">
+                        <div className="flex items-center gap-3 mb-3">
+                            <div className="p-2.5 bg-orange-100 text-orange-600 rounded-lg group-hover:bg-orange-200 transition-colors">
+                                <FaFileContract size={20} />
                             </div>
-                            <p className="font-black text-orange-800 text-base">ตัดของแถมที่ค้าง</p>
+                            <p className="font-black text-orange-800 text-lg">ตัดของแถมที่ค้าง</p>
                         </div>
-                        <p className="text-xs text-orange-700/70 leading-relaxed">ตัดค้างตามเลขสัญญาและท่าเรือ (Contract / Port)</p>
+                        <p className="text-sm text-orange-700/70 leading-relaxed">ตัดค้างตามเลขสัญญาและท่าเรือ (Contract / Port)</p>
                     </button>
-                    <button onClick={() => setSaleModalOpen(true)} className="text-left rounded-xl border border-emerald-100 bg-emerald-50/50 px-5 py-5 hover:bg-emerald-100 transition-all active:scale-95 group">
-                        <div className="flex items-center gap-3 mb-2">
-                            <div className="p-2 bg-emerald-100 text-emerald-600 rounded-lg group-hover:bg-emerald-200 transition-colors">
-                                <FaCashRegister />
+                    <button onClick={() => setSaleModalOpen(true)} className="text-left rounded-xl border border-emerald-100 bg-emerald-50/50 px-6 py-6 hover:bg-emerald-100 transition-all active:scale-95 group">
+                        <div className="flex items-center gap-3 mb-3">
+                            <div className="p-2.5 bg-emerald-100 text-emerald-600 rounded-lg group-hover:bg-emerald-200 transition-colors">
+                                <FaCashRegister size={20} />
                             </div>
-                            <p className="font-black text-emerald-800 text-base">ขายของแถมหน้าร้าน</p>
+                            <p className="font-black text-emerald-800 text-lg">ขายของแถมหน้าร้าน</p>
                         </div>
-                        <p className="text-xs text-emerald-700/70 leading-relaxed">บันทึกการขายปลีกและตัดสต๊อกทันที</p>
+                        <p className="text-sm text-emerald-700/70 leading-relaxed">บันทึกการขายปลีกและตัดสต๊อกทันที</p>
                     </button>
-                    <button onClick={() => setDepreciationModalOpen(true)} className="text-left rounded-xl border border-rose-100 bg-rose-50/50 px-5 py-5 hover:bg-rose-100 transition-all active:scale-95 group">
-                        <div className="flex items-center gap-3 mb-2">
-                            <div className="p-2 bg-rose-100 text-rose-600 rounded-lg group-hover:bg-rose-200 transition-colors">
-                                <FaArrowDown />
+                    <button onClick={() => setDepreciationModalOpen(true)} className="text-left rounded-xl border border-rose-100 bg-rose-50/50 px-6 py-6 hover:bg-rose-100 transition-all active:scale-95 group">
+                        <div className="flex items-center gap-3 mb-3">
+                            <div className="p-2.5 bg-rose-100 text-rose-600 rounded-lg group-hover:bg-rose-200 transition-colors">
+                                <FaArrowDown size={20} />
                             </div>
-                            <p className="font-black text-rose-800 text-base">บันทึกค่าเสื่อมสภาพ</p>
+                            <p className="font-black text-rose-800 text-lg">บันทึกค่าเสื่อมสภาพ</p>
                         </div>
-                        <p className="text-xs text-rose-700/70 leading-relaxed">บันทึกรายการสินค้าเสื่อมสภาพหรือชำรุดเพื่อตัดจ่าย</p>
+                        <p className="text-sm text-rose-700/70 leading-relaxed">บันทึกรายการสินค้าเสื่อมสภาพหรือชำรุดเพื่อตัดจ่าย</p>
                     </button>
-                    <button onClick={() => setImportModalOpen(true)} className="text-left rounded-xl border border-indigo-100 bg-indigo-50/50 px-5 py-5 hover:bg-indigo-100 transition-all active:scale-95 group">
-                        <div className="flex items-center gap-3 mb-2">
-                            <div className="p-2 bg-indigo-100 text-indigo-600 rounded-lg group-hover:bg-indigo-200 transition-colors">
-                                <FaArrowUp />
+                    <button onClick={() => setImportModalOpen(true)} className="text-left rounded-xl border border-indigo-100 bg-indigo-50/50 px-6 py-6 hover:bg-indigo-100 transition-all active:scale-95 group">
+                        <div className="flex items-center gap-3 mb-3">
+                            <div className="p-2.5 bg-indigo-100 text-indigo-600 rounded-lg group-hover:bg-indigo-200 transition-colors">
+                                <FaArrowUp size={20} />
                             </div>
-                            <p className="font-black text-indigo-800 text-base">นำเข้าข้อมูล (Import)</p>
+                            <p className="font-black text-indigo-800 text-lg">นำเข้าข้อมูล (Import)</p>
                         </div>
-                        <p className="text-xs text-indigo-700/70 leading-relaxed">นำเข้ารายการของแถมหรืออะไหล่จากไฟล์ Excel/CSV</p>
+                        <p className="text-sm text-indigo-700/70 leading-relaxed">นำเข้ารายการของแถมหรืออะไหล่จากไฟล์ Excel/CSV</p>
                     </button>
                 </div>
                 
-                <div className="mt-6 pt-6 border-t border-gray-50 flex flex-wrap gap-2">
-                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mr-2 flex items-center">Export Tools:</span>
-                    <button onClick={exportStockCsv} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition-colors"><FaTools /> สต๊อก CSV</button>
-                    <button onClick={exportStockXlsx} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition-colors"><FaTools /> สต๊อก Excel</button>
-                    <button onClick={exportHistoryCsv} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition-colors"><FaExchangeAlt /> ประวัติ CSV</button>
-                    <button onClick={exportHistoryXlsx} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition-colors"><FaExchangeAlt /> ประวัติ Excel</button>
+                <div className="mt-8 pt-6 border-t border-gray-50 flex flex-wrap gap-3">
+                    <span className="text-sm font-black text-gray-400 uppercase tracking-widest mr-4 flex items-center">Export Tools:</span>
+                    <button onClick={exportStockCsv} className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-sm font-bold hover:bg-gray-200 transition-colors"><FaTools size={16} /> สต๊อก CSV</button>
+                    <button onClick={exportStockXlsx} className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-sm font-bold hover:bg-gray-200 transition-colors"><FaTools size={16} /> สต๊อก Excel</button>
+                    <button onClick={exportHistoryCsv} className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-sm font-bold hover:bg-gray-200 transition-colors"><FaExchangeAlt size={16} /> ประวัติ CSV</button>
+                    <button onClick={exportHistoryXlsx} className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-sm font-bold hover:bg-gray-200 transition-colors"><FaExchangeAlt size={16} /> ประวัติ Excel</button>
                 </div>
             </section>
 
             {/* Stock List Section */}
-            <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                     <div>
-                        <h3 className="text-lg font-black text-gray-800">รายการสต๊อกปัจจุบัน</h3>
-                        <p className="text-xs text-gray-500">แสดงรายการของแถมและอะไหล่ทั้งหมดที่พร้อมใช้งาน</p>
+                        <h3 className="text-xl font-black text-gray-800">รายการสต๊อกปัจจุบัน</h3>
+                        <p className="text-sm text-gray-500">แสดงรายการของแถมและอะไหล่ทั้งหมดที่พร้อมใช้งาน</p>
                     </div>
-                    <div className="flex items-center gap-4">
-                        <label className="flex items-center gap-2 text-xs font-bold text-gray-600 cursor-pointer bg-gray-50 px-3 py-2 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors">
+                    <div className="flex items-center gap-6">
+                        <label className="flex items-center gap-3 text-sm font-bold text-gray-600 cursor-pointer bg-gray-50 px-4 py-2.5 rounded-xl border border-gray-200 hover:bg-gray-100 transition-colors">
                             <input 
                                 type="checkbox" 
                                 checked={showDiscontinued} 
                                 onChange={(e) => setShowDiscontinued(e.target.checked)}
-                                className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500" 
+                                className="w-5 h-5 text-primary-600 rounded-lg border-gray-300 focus:ring-primary-500" 
                             />
                             แสดงรายการเลิกผลิต
                         </label>
@@ -546,52 +554,52 @@ const GiftSpareStockPage = () => {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="ค้นหารหัส หรือชื่อรายการ..."
-                                className="w-full md:w-64 pl-4 pr-10 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all outline-none text-sm"
+                                className="w-full md:w-80 pl-4 pr-10 py-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all outline-none text-base"
                             />
                         </div>
                     </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm">
-                    <table className="w-full text-left text-sm">
+                <div className="overflow-x-auto rounded-2xl border border-gray-100 shadow-sm">
+                    <table className="w-full text-left text-base">
                         <thead className="bg-gray-50 text-gray-600 border-b border-gray-100">
                             <tr>
-                                <th className="px-5 py-4 font-black">รหัส</th>
-                                <th className="px-5 py-4 font-black">รายการ</th>
-                                <th className="px-5 py-4 font-black">ประเภท</th>
-                                <th className="px-5 py-4 font-black text-right">คงเหลือ</th>
-                                <th className="px-5 py-4 font-black text-right">ค้าง</th>
-                                <th className="px-5 py-4 font-black text-right">จอง</th>
-                                <th className="px-5 py-4 font-black text-right">ราคา</th>
-                                <th className="px-5 py-4 font-black text-center">สถานะ/แนะนำ</th>
+                                <th className="px-6 py-5 font-black">รหัส</th>
+                                <th className="px-6 py-5 font-black">รายการ</th>
+                                <th className="px-6 py-5 font-black">ประเภท</th>
+                                <th className="px-6 py-5 font-black text-right">คงเหลือ</th>
+                                <th className="px-6 py-5 font-black text-right">ค้าง</th>
+                                <th className="px-6 py-5 font-black text-right">จอง</th>
+                                <th className="px-6 py-5 font-black text-right">ราคา</th>
+                                <th className="px-6 py-5 font-black text-center">สถานะ/แนะนำ</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
                             {filteredItems.map((item) => (
                                 <tr key={item.id} className="hover:bg-gray-50 transition-colors group">
-                                    <td className="px-5 py-4 font-bold text-gray-900 group-hover:text-primary-600">{item.code}</td>
-                                    <td className="px-5 py-4 text-gray-700">{item.name}</td>
-                                    <td className="px-5 py-4">
-                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                    <td className="px-6 py-5 font-bold text-gray-900 group-hover:text-primary-600">{item.code}</td>
+                                    <td className="px-6 py-5 text-gray-700">{item.name}</td>
+                                    <td className="px-6 py-5">
+                                        <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
                                             item.category === 'ของแถม' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'
                                         }`}>
                                             {item.category}
                                         </span>
                                     </td>
-                                    <td className="px-5 py-4 text-right font-black text-gray-900">{item.stock}</td>
-                                    <td className="px-5 py-4 text-right text-orange-600 font-semibold">{item.pendingQty}</td>
-                                    <td className="px-5 py-4 text-right text-gray-500">{item.reservedQty}</td>
-                                    <td className="px-5 py-4 text-right font-medium text-gray-900">{item.unitPrice.toLocaleString('th-TH')}</td>
-                                    <td className="px-5 py-4 text-center">
-                                        <div className="flex flex-col items-center gap-1">
+                                    <td className="px-6 py-5 text-right font-black text-gray-900 text-lg">{item.stock}</td>
+                                    <td className="px-6 py-5 text-right text-orange-600 font-black">{item.pendingQty}</td>
+                                    <td className="px-6 py-5 text-right text-gray-500">{item.reservedQty}</td>
+                                    <td className="px-6 py-5 text-right font-black text-gray-900">{item.unitPrice.toLocaleString('th-TH')}</td>
+                                    <td className="px-6 py-5 text-center">
+                                        <div className="flex flex-col items-center gap-1.5">
                                             {item.isDiscontinued && (
-                                                <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">เลิกผลิต</span>
+                                                <span className="px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold">เลิกผลิต</span>
                                             )}
                                             {item.recommendation === 'should_order' && (
-                                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">ควรสั่งเพิ่ม</span>
+                                                <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">ควรสั่งเพิ่ม</span>
                                             )}
                                             {item.recommendation === 'stop_order' && (
-                                                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">งดสั่ง</span>
+                                                <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">งดสั่ง</span>
                                             )}
                                         </div>
                                     </td>
@@ -603,54 +611,54 @@ const GiftSpareStockPage = () => {
             </section>
 
             {/* Warnings Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <section className="bg-white rounded-2xl border border-red-100 shadow-sm p-6">
-                    <div className="flex items-center gap-2 mb-4">
-                        <div className="w-2 h-6 bg-red-500 rounded-full"></div>
-                        <h3 className="text-base font-black text-red-700">รายการที่ต้องเติมสต๊อกด่วน</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <section className="bg-white rounded-2xl border border-red-100 shadow-sm p-8">
+                    <div className="flex items-center gap-3 mb-6">
+                        <div className="w-2.5 h-8 bg-red-500 rounded-full"></div>
+                        <h3 className="text-xl font-black text-red-700">รายการที่ต้องเติมสต๊อกด่วน</h3>
                     </div>
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                         {soldButOutOfStock.length === 0 ? (
-                            <div className="py-8 text-center bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                                <p className="text-sm text-gray-400">ไม่มีรายการขาดสต๊อกในตอนนี้</p>
+                            <div className="py-12 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+                                <p className="text-base text-gray-400">ไม่มีรายการขาดสต๊อกในตอนนี้</p>
                             </div>
                         ) : (
                             soldButOutOfStock.map((item) => (
-                                <div key={item.id} className="rounded-xl border border-red-200 bg-red-50/50 px-4 py-4 flex items-center justify-between hover:bg-red-50 transition-colors">
+                                <div key={item.id} className="rounded-2xl border border-red-200 bg-red-50/50 px-6 py-5 flex items-center justify-between hover:bg-red-50 transition-colors">
                                     <div>
-                                        <p className="font-bold text-red-900">{item.code} - {item.name}</p>
-                                        <p className="text-xs text-red-700/70 mt-0.5 font-medium">ค้าง {item.pendingQty} | คงเหลือ {item.stock} | สัญญา {item.contractNo}</p>
+                                        <p className="text-lg font-bold text-red-900">{item.code} - {item.name}</p>
+                                        <p className="text-sm text-red-700/70 mt-1 font-medium">ค้าง {item.pendingQty} | คงเหลือ {item.stock} | สัญญา {item.contractNo}</p>
                                     </div>
-                                    <button onClick={() => openAdjustModal(item, 'increase')} className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 shadow-sm shadow-red-200 active:scale-95 transition-all">เติมสต๊อก</button>
+                                    <button onClick={() => openAdjustModal(item, 'increase')} className="px-6 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 shadow-lg shadow-red-100 active:scale-95 transition-all">เติมสต๊อก</button>
                                 </div>
                             ))
                         )}
                     </div>
                 </section>
 
-                <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-                    <div className="flex items-center gap-2 mb-4">
-                        <div className="w-2 h-6 bg-amber-500 rounded-full"></div>
-                        <h3 className="text-base font-black text-gray-800">ค้างของแถมมากกว่าสต๊อก</h3>
+                <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+                    <div className="flex items-center gap-3 mb-6">
+                        <div className="w-2.5 h-8 bg-amber-500 rounded-full"></div>
+                        <h3 className="text-xl font-black text-gray-800">ค้างของแถมมากกว่าสต๊อก</h3>
                     </div>
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                         {pendingButLowStock.length === 0 ? (
-                            <div className="py-8 text-center bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                                <p className="text-sm text-gray-400">ไม่มีรายการที่ค้างมากกว่าคงเหลือ</p>
+                            <div className="py-12 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+                                <p className="text-base text-gray-400">ไม่มีรายการที่ค้างมากกว่าคงเหลือ</p>
                             </div>
                         ) : (
                             pendingButLowStock.map((item) => (
-                                <div key={item.id} className="rounded-xl border border-gray-100 px-4 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                                <div key={item.id} className="rounded-2xl border border-gray-100 px-6 py-5 flex items-center justify-between hover:bg-gray-50 transition-colors">
                                     <div>
-                                        <p className="font-bold text-gray-800">{item.code} - {item.name}</p>
-                                        <p className="text-xs text-gray-500 mt-0.5">คงเหลือ {item.stock} | ค้าง {item.pendingQty} | Port {item.port}</p>
+                                        <p className="text-lg font-bold text-gray-800">{item.code} - {item.name}</p>
+                                        <p className="text-sm text-gray-500 mt-1">คงเหลือ {item.stock} | ค้าง {item.pendingQty} | Port {item.port}</p>
                                     </div>
-                                    <div className="flex gap-2">
-                                        <button onClick={() => openAdjustModal(item, 'increase')} className="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center hover:bg-primary-100 transition-colors active:scale-90" title="เพิ่มสต๊อก">
-                                            <FaArrowUp />
+                                    <div className="flex gap-3">
+                                        <button onClick={() => openAdjustModal(item, 'increase')} className="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center hover:bg-primary-100 transition-colors active:scale-90 shadow-sm" title="เพิ่มสต๊อก">
+                                            <FaArrowUp size={18} />
                                         </button>
-                                        <button onClick={() => openAdjustModal(item, 'decrease')} className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center hover:bg-orange-100 transition-colors active:scale-90" title="ลดสต๊อก">
-                                            <FaArrowDown />
+                                        <button onClick={() => openAdjustModal(item, 'decrease')} className="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center hover:bg-orange-100 transition-colors active:scale-90 shadow-sm" title="ลดสต๊อก">
+                                            <FaArrowDown size={18} />
                                         </button>
                                     </div>
                                 </div>
@@ -661,131 +669,131 @@ const GiftSpareStockPage = () => {
             </div>
 
             {/* History Summary Footer */}
-            <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-                <h3 className="text-sm font-bold text-gray-700 mb-4">สรุปประวัติธุรกรรมล่าสุด</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="rounded-xl border border-blue-50 bg-blue-50/30 p-4">
+            <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+                <h3 className="text-base font-bold text-gray-700 mb-6 uppercase tracking-wider">สรุปประวัติธุรกรรมล่าสุด</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="rounded-2xl border border-blue-50 bg-blue-50/30 p-6">
                         <div className="flex items-center justify-between">
-                            <p className="text-blue-800 font-bold text-sm">เปลี่ยนของแถม</p>
-                            <FaFileContract className="text-blue-200" />
+                            <p className="text-blue-800 font-black text-base">เปลี่ยนของแถม</p>
+                            <FaFileContract className="text-blue-200" size={24} />
                         </div>
-                        <p className="text-3xl font-black text-blue-700 mt-2">{changeRecords.length}</p>
+                        <p className="text-2xl font-black text-blue-700 mt-2">{changeRecords.length}</p>
                     </div>
-                    <div className="rounded-xl border border-orange-50 bg-orange-50/30 p-4">
+                    <div className="rounded-2xl border border-orange-50 bg-orange-50/30 p-6">
                         <div className="flex items-center justify-between">
-                            <p className="text-orange-800 font-bold text-sm">ตัดค้างของแถม</p>
-                            <FaExchangeAlt className="text-orange-200" />
+                            <p className="text-orange-800 font-black text-base">ตัดค้างของแถม</p>
+                            <FaExchangeAlt className="text-orange-200" size={24} />
                         </div>
-                        <p className="text-3xl font-black text-orange-700 mt-2">{cutRecords.length}</p>
+                        <p className="text-2xl font-black text-orange-700 mt-2">{cutRecords.length}</p>
                     </div>
-                    <div className="rounded-xl border border-primary-50 bg-primary-50/30 p-4">
+                    <div className="rounded-2xl border border-primary-50 bg-primary-50/30 p-6">
                         <div className="flex items-center justify-between">
-                            <p className="text-primary-800 font-bold text-sm">ขายหน้าร้าน</p>
-                            <FaCashRegister className="text-primary-200" />
+                            <p className="text-primary-800 font-black text-base">ขายหน้าร้าน</p>
+                            <FaCashRegister className="text-primary-200" size={24} />
                         </div>
-                        <p className="text-3xl font-black text-primary-700 mt-2">{saleRecords.length}</p>
+                        <p className="text-2xl font-black text-primary-700 mt-2">{saleRecords.length}</p>
                     </div>
                 </div>
             </section>
 
             <Modal title="ปรับปรุงสต๊อก (เพิ่ม/ลด)" open={adjustModalOpen} onClose={() => setAdjustModalOpen(false)}>
-                <div className="space-y-4">
-                    <div className="p-3 bg-primary-50 rounded-xl border border-primary-100">
-                        <p className="text-sm text-primary-800">กำลังปรับปรุงรายการ:</p>
-                        <p className="font-bold text-gray-900">{adjustTarget?.code} - {adjustTarget?.name}</p>
+                <div className="space-y-6">
+                    <div className="p-4 bg-primary-50 rounded-2xl border border-primary-100">
+                        <p className="text-sm text-primary-800 font-bold uppercase tracking-tight">กำลังปรับปรุงรายการ:</p>
+                        <p className="text-xl font-black text-gray-900 mt-1">{adjustTarget?.code} - {adjustTarget?.name}</p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div className="space-y-1">
-                            <label className="text-xs font-bold text-gray-500 ml-1">ประเภท</label>
-                            <select value={adjustType} onChange={(e) => setAdjustType(e.target.value as 'increase' | 'decrease')} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-amber-500">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-gray-500 ml-1">ประเภท</label>
+                            <select value={adjustType} onChange={(e) => setAdjustType(e.target.value as 'increase' | 'decrease')} className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-amber-500 text-sm font-bold">
                                 <option value="increase">เพิ่มสต๊อก</option>
                                 <option value="decrease">ลดสต๊อก</option>
                             </select>
                         </div>
-                        <div className="space-y-1">
-                            <label className="text-xs font-bold text-gray-500 ml-1">จำนวน</label>
-                            <input type="number" value={adjustQty} min={1} onChange={(e) => setAdjustQty(Number(e.target.value) || 1)} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-amber-500" />
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-gray-500 ml-1">จำนวน</label>
+                            <input type="number" value={adjustQty} min={1} onChange={(e) => setAdjustQty(Number(e.target.value) || 1)} className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-amber-500 text-sm font-black" />
                         </div>
-                        <div className="space-y-1">
-                            <label className="text-xs font-bold text-gray-500 ml-1">เหตุผล</label>
-                            <input value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} placeholder="ระบุเหตุผล" className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-amber-500" />
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-gray-500 ml-1">เหตุผล</label>
+                            <input value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} placeholder="ระบุเหตุผล" className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-amber-500 text-sm" />
                         </div>
                     </div>
-                    <div className="flex justify-end gap-2 pt-2">
-                        <button onClick={() => setAdjustModalOpen(false)} className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold hover:bg-gray-200 transition-colors">ยกเลิก</button>
-                        <button onClick={submitAdjustStock} className="px-8 py-2.5 rounded-xl bg-primary-500 text-white font-bold hover:bg-primary-600 shadow-lg shadow-primary-100">บันทึกข้อมูล</button>
+                    <div className="flex justify-end gap-3 pt-4 border-t border-gray-50">
+                        <button onClick={() => setAdjustModalOpen(false)} className="px-6 py-3 rounded-xl bg-gray-100 text-gray-700 font-bold hover:bg-gray-200 transition-colors">ยกเลิก</button>
+                        <button onClick={submitAdjustStock} className="px-10 py-3 rounded-xl bg-primary-500 text-white font-black hover:bg-primary-600 shadow-xl shadow-primary-100">บันทึกข้อมูล</button>
                     </div>
                 </div>
             </Modal>
 
             <Modal title="บันทึกเปลี่ยนของแถม/อะไหล่" open={changeModalOpen} onClose={() => setChangeModalOpen(false)}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-500 ml-1">รหัสรายการเดิม</label>
-                        <input value={changeForm.oldItemCode} onChange={(e) => setChangeForm((p) => ({ ...p, oldItemCode: e.target.value }))} placeholder="ระบุรหัสเดิม" className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-blue-500" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-500 ml-1">รหัสรายการเดิม</label>
+                        <input value={changeForm.oldItemCode} onChange={(e) => setChangeForm((p) => ({ ...p, oldItemCode: e.target.value }))} placeholder="ระบุรหัสเดิม" className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-blue-500 text-sm" />
                     </div>
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-500 ml-1">รหัสรายการใหม่</label>
-                        <input value={changeForm.newItemCode} onChange={(e) => setChangeForm((p) => ({ ...p, newItemCode: e.target.value }))} placeholder="ระบุรหัสใหม่" className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-blue-500" />
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-500 ml-1">รหัสรายการใหม่</label>
+                        <input value={changeForm.newItemCode} onChange={(e) => setChangeForm((p) => ({ ...p, newItemCode: e.target.value }))} placeholder="ระบุรหัสใหม่" className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-blue-500 text-sm" />
                     </div>
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-500 ml-1">จำนวน</label>
-                        <input type="number" value={changeForm.qty} onChange={(e) => setChangeForm((p) => ({ ...p, qty: Number(e.target.value) || 1 }))} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-blue-500" />
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-500 ml-1">จำนวน</label>
+                        <input type="number" value={changeForm.qty} onChange={(e) => setChangeForm((p) => ({ ...p, qty: Number(e.target.value) || 1 }))} className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-blue-500 text-sm font-black" />
                     </div>
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-500 ml-1">เหตุผลการเปลี่ยน</label>
-                        <input value={changeForm.reason} onChange={(e) => setChangeForm((p) => ({ ...p, reason: e.target.value }))} placeholder="ระบุเหตุผล" className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-blue-500" />
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-500 ml-1">เหตุผลการเปลี่ยน</label>
+                        <input value={changeForm.reason} onChange={(e) => setChangeForm((p) => ({ ...p, reason: e.target.value }))} placeholder="ระบุเหตุผล" className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-blue-500 text-sm" />
                     </div>
                 </div>
-                <div className="mt-6 flex justify-end gap-2">
-                    <button onClick={() => setChangeModalOpen(false)} className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold">ยกเลิก</button>
-                    <button onClick={submitChangeGiftSpare} className="px-8 py-2.5 rounded-xl bg-blue-600 text-white font-bold shadow-lg shadow-blue-100">บันทึก</button>
+                <div className="mt-8 flex justify-end gap-3 border-t border-gray-50 pt-6">
+                    <button onClick={() => setChangeModalOpen(false)} className="px-6 py-3 rounded-xl bg-gray-100 text-gray-700 font-bold">ยกเลิก</button>
+                    <button onClick={submitChangeGiftSpare} className="px-10 py-3 rounded-xl bg-blue-600 text-white font-black shadow-xl shadow-blue-100">บันทึกเปลี่ยน</button>
                 </div>
             </Modal>
 
             <Modal title="ตัดของแถมที่ค้าง / สัญญา / Port" open={cutModalOpen} onClose={() => setCutModalOpen(false)}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-500 ml-1">รหัสรายการ</label>
-                        <input value={cutForm.itemCode} onChange={(e) => setCutForm((p) => ({ ...p, itemCode: e.target.value }))} placeholder="ระบุรหัสสินค้า" className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-orange-500" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-500 ml-1">รหัสรายการ</label>
+                        <input value={cutForm.itemCode} onChange={(e) => setCutForm((p) => ({ ...p, itemCode: e.target.value }))} placeholder="ระบุรหัสสินค้า" className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-orange-500 text-sm" />
                     </div>
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-500 ml-1">จำนวนตัด</label>
-                        <input type="number" value={cutForm.qty} onChange={(e) => setCutForm((p) => ({ ...p, qty: Number(e.target.value) || 1 }))} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-orange-500" />
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-500 ml-1">จำนวนตัด</label>
+                        <input type="number" value={cutForm.qty} onChange={(e) => setCutForm((p) => ({ ...p, qty: Number(e.target.value) || 1 }))} className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-orange-500 text-sm font-black" />
                     </div>
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-500 ml-1">เลขสัญญา</label>
-                        <input value={cutForm.contractNo} onChange={(e) => setCutForm((p) => ({ ...p, contractNo: e.target.value }))} placeholder="ระบุเลขสัญญา" className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-orange-500" />
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-500 ml-1">เลขสัญญา</label>
+                        <input value={cutForm.contractNo} onChange={(e) => setCutForm((p) => ({ ...p, contractNo: e.target.value }))} placeholder="ระบุเลขสัญญา" className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-orange-500 text-sm" />
                     </div>
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-500 ml-1">Port</label>
-                        <input value={cutForm.port} onChange={(e) => setCutForm((p) => ({ ...p, port: e.target.value }))} placeholder="ระบุ Port" className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-orange-500" />
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-500 ml-1">Port</label>
+                        <input value={cutForm.port} onChange={(e) => setCutForm((p) => ({ ...p, port: e.target.value }))} placeholder="ระบุ Port" className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-orange-500 text-sm" />
                     </div>
                 </div>
-                <div className="mt-6 flex justify-end gap-2">
-                    <button onClick={() => setCutModalOpen(false)} className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold">ยกเลิก</button>
-                    <button onClick={submitCutPending} className="px-8 py-2.5 rounded-xl bg-orange-500 text-white font-bold shadow-lg shadow-orange-100">บันทึกตัดค้าง</button>
+                <div className="mt-8 flex justify-end gap-3 border-t border-gray-50 pt-6">
+                    <button onClick={() => setCutModalOpen(false)} className="px-6 py-3 rounded-xl bg-gray-100 text-gray-700 font-bold">ยกเลิก</button>
+                    <button onClick={submitCutPending} className="px-10 py-3 rounded-xl bg-orange-500 text-white font-black shadow-xl shadow-orange-100">บันทึกตัดค้าง</button>
                 </div>
             </Modal>
 
             <Modal title="ขายของแถมตัดขายหน้าร้าน" open={saleModalOpen} onClose={() => setSaleModalOpen(false)}>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-500 ml-1">รหัสรายการ</label>
-                        <input value={saleForm.itemCode} onChange={(e) => setSaleForm((p) => ({ ...p, itemCode: e.target.value }))} placeholder="ระบุรหัสสินค้า" className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-emerald-500" />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-500 ml-1">รหัสรายการ</label>
+                        <input value={saleForm.itemCode} onChange={(e) => setSaleForm((p) => ({ ...p, itemCode: e.target.value }))} placeholder="ระบุรหัสสินค้า" className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-emerald-500 text-sm" />
                     </div>
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-500 ml-1">จำนวนขาย</label>
-                        <input type="number" value={saleForm.qty} onChange={(e) => setSaleForm((p) => ({ ...p, qty: Number(e.target.value) || 1 }))} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-emerald-500" />
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-500 ml-1">จำนวนขาย</label>
+                        <input type="number" value={saleForm.qty} onChange={(e) => setSaleForm((p) => ({ ...p, qty: Number(e.target.value) || 1 }))} className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-emerald-500 text-sm font-black" />
                     </div>
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-500 ml-1">ราคาขาย</label>
-                        <input type="number" value={saleForm.sellPrice} onChange={(e) => setSaleForm((p) => ({ ...p, sellPrice: Number(e.target.value) || 0 }))} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-emerald-500" />
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-500 ml-1">ราคาขาย</label>
+                        <input type="number" value={saleForm.sellPrice} onChange={(e) => setSaleForm((p) => ({ ...p, sellPrice: Number(e.target.value) || 0 }))} className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-emerald-500 text-sm font-black" />
                     </div>
                 </div>
-                <div className="mt-6 flex justify-end gap-2">
-                    <button onClick={() => setSaleModalOpen(false)} className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold">ยกเลิก</button>
-                    <button onClick={submitFrontSale} className="px-8 py-2.5 rounded-xl bg-primary-600 text-white font-bold shadow-lg shadow-primary-100">บันทึกขาย</button>
+                <div className="mt-8 flex justify-end gap-3 border-t border-gray-50 pt-6">
+                    <button onClick={() => setSaleModalOpen(false)} className="px-6 py-3 rounded-xl bg-gray-100 text-gray-700 font-bold">ยกเลิก</button>
+                    <button onClick={submitFrontSale} className="px-10 py-3 rounded-xl bg-primary-600 text-white font-black shadow-xl shadow-primary-100">บันทึกการขาย</button>
                 </div>
             </Modal>
             <Modal title="บันทึกรับสินค้าเข้าสต็อกปกติ" open={receiveModalOpen} onClose={() => setReceiveModalOpen(false)} maxWidth="max-w-6xl">
@@ -1089,14 +1097,14 @@ const GiftSpareStockPage = () => {
                             <button className="px-6 py-2 border border-blue-300 rounded-lg hover:bg-blue-50 bg-white text-sm font-bold text-blue-700 flex items-center gap-2">
                                 <span className="text-blue-500 font-bold">?</span> สอบถาม
                             </button>
-                            <button className="px-6 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 text-sm font-bold flex items-center gap-2 shadow-sm">
+                            <button className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm font-bold flex items-center gap-2 shadow-sm transition-all">
                                 บันทึก
                             </button>
-                            <button onClick={() => setReceiveModalOpen(false)} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-sm font-bold text-gray-700 flex items-center gap-2">
-                                <span className="text-red-500">∅</span> ยกเลิก
+                            <button onClick={() => setReceiveModalOpen(false)} className="px-5 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-sm font-bold text-gray-700 flex items-center gap-2 transition-all">
+                                <span className="text-gray-400">∅</span> ยกเลิก
                             </button>
-                            <button onClick={() => setReceiveModalOpen(false)} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-sm font-bold text-gray-700 flex items-center gap-2">
-                                <span className="text-blue-600">🚪</span> ออก
+                            <button onClick={() => setReceiveModalOpen(false)} className="px-5 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-sm font-bold text-gray-700 flex items-center gap-2 transition-all">
+                                <span className="text-gray-400">🚪</span> ออก
                             </button>
                         </div>
                     </div>
@@ -1123,11 +1131,11 @@ const GiftSpareStockPage = () => {
                         <textarea rows={3} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-primary-500 resize-none"></textarea>
                     </div>
                     <div className="mt-6 flex justify-end gap-2">
-                        <button onClick={() => setDepreciationModalOpen(false)} className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold">ยกเลิก</button>
+                        <button onClick={() => setDepreciationModalOpen(false)} className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 font-bold text-sm">ยกเลิก</button>
                         <button onClick={() => {
                             void Swal.fire('สำเร็จ', 'บันทึกรายการเสื่อมสภาพเรียบร้อย', 'success');
                             setDepreciationModalOpen(false);
-                        }} className="px-8 py-2.5 rounded-xl bg-rose-600 text-white font-bold shadow-lg shadow-rose-100">บันทึกค่าเสื่อม</button>
+                        }} className="px-6 py-2 rounded-lg bg-orange-600 text-white font-bold text-sm shadow-md shadow-orange-100">บันทึกค่าเสื่อม</button>
                     </div>
                 </div>
             </Modal>

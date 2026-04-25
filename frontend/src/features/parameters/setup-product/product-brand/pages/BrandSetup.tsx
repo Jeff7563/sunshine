@@ -8,7 +8,7 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import type { BrandItem, BrandFormData } from '../type';
-import IsActive from '../../shared/components/isActive';
+import IsActive from '../../../shared/components/IsActive';
 interface BrandItemWithLogo extends BrandItem {
   logoPreviewUrl?: string;
 }
@@ -227,7 +227,7 @@ const BrandSetup = () => {
 
           {/* Status Toggle */}
           <div className='mt-4'>
-            <IsActive />
+            <IsActive value={formData.isActive} onChange={(v) => setFormData((prev) => ({ ...prev, isActive: v }))} />
           </div>
 
           <div className="mt-6 flex items-center justify-end gap-3 border-t pt-5">

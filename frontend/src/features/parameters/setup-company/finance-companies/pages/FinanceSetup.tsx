@@ -2,8 +2,8 @@ import { useState, useMemo } from 'react';
 import { TbEdit, TbTrash, TbPlus, TbX } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 
-import FormInput from '../../../setup-product/shared/components/FormInput';
-import FormSection from '../../../setup-product/shared/components/FormSection';
+import FormInput from '../../../shared/components/FormInput';
+import FormSection from '../../../shared/components/FormSection';
 import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio';
 import TransferButton from '../../shared/components/TransferButton';
 import SearchFilter from '../../../shared/components/SearchFilter';

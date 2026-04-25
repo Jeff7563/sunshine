@@ -1,9 +1,13 @@
 import { useState, useEffect } from 'react';
-import { FaMagnifyingGlass, FaRotateLeft } from 'react-icons/fa6';
+import { FaMagnifyingGlass, FaRotateLeft, FaEye, FaDownload } from 'react-icons/fa6';
+import * as XLSX from 'xlsx';
 import { useInquiryByReceivingDate } from '../hooks/useInquiryByReceivingDate';
 import { inquiryByReceivingDateApi } from '../services/inquiryByReceivingDateApi';
+import type { InquiryByReceivingDateResultItem } from '../types';
 import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
+import Pagination from '../../components/Pagination';
+import { ModalFrame } from '../../../../components/ui/Modal';
 
 const formatDateInputValue = (date: Date) => {
   const year = date.getFullYear();
@@ -37,6 +41,9 @@ const InquiryByReceivingDatePage = () => {
   const [status, setStatus] = useState('');
   const [totalCount, setTotalCount] = useState<number | undefined>();
   const [includeTransferring, setIncludeTransferring] = useState(false);
+  const [selectedResult, setSelectedResult] = useState<InquiryByReceivingDateResultItem | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     const fetchReferenceData = async () => {
@@ -84,6 +91,7 @@ const InquiryByReceivingDatePage = () => {
   ];
 
   const handleSearchClick = () => {
+    setCurrentPage(1);
     handleSearch({
       fromDate,
       toDate,
@@ -111,7 +119,72 @@ const InquiryByReceivingDatePage = () => {
     setStatus('');
     setTotalCount(undefined);
     setIncludeTransferring(false);
+    setSelectedResult(null);
+    setCurrentPage(1);
+    setPageSize(10);
     resetForm();
+  };
+
+  const handleExportExcel = () => {
+    if (results.length === 0) {
+      return;
+    }
+
+    const excelRows = results.map((item, index) => ({
+      'ลำดับ': index + 1,
+      'เลขที่รับ': item.receivingNo || '-',
+      'วันที่รับ': item.receivingDate || '-',
+      'ยี่ห้อ': item.brand || '-',
+      'รุ่น': item.model || '-',
+      'แบบ': item.style || '-',
+      'สี': item.color || '-',
+      'CC': item.cc ?? '-',
+      'สถานะ': item.status || '-',
+      'หมายเลขถัง': item.chassisNo || '-',
+      'เลขเครื่อง': item.engineNo || '-',
+      'เลขกุญแจ': item.keyNo || '-',
+      'คลังที่เก็บ': item.warehouse || '-',
+      'วันที่ขาย': item.saleDate || '-',
+      'ประเภทขาย': item.saleType || '-',
+      'เลขที่สัญญา': item.contractNo || '-',
+      'เลขที่จอง': item.reservationNo || '-',
+      'วันที่จอง': item.reservationDate || '-',
+      'ค้างสต็อก (วัน)': item.stockDays ?? '-',
+      'กำลังโอนย้าย': item.isTransferring ? 'ใช่' : '-',
+      'หมายเหตุ': item.note || '-',
+    }));
+
+    const workbook = XLSX.utils.book_new();
+    const worksheet = XLSX.utils.json_to_sheet(excelRows);
+
+    worksheet['!cols'] = [
+      { wch: 8 },
+      { wch: 18 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 18 },
+      { wch: 16 },
+      { wch: 12 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 24 },
+      { wch: 24 },
+      { wch: 16 },
+      { wch: 20 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 18 },
+      { wch: 16 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 30 },
+    ];
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'InquiryByReceivingDate');
+
+    const today = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(workbook, `inquiry-by-receiving-date-${today}.xlsx`);
   };
 
   const statusBadge = (status: string) => {
@@ -132,6 +205,8 @@ const InquiryByReceivingDatePage = () => {
         return <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold">{status}</span>;
     }
   };
+
+  const paginatedResults = results.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <div className="space-y-6">
@@ -290,81 +365,205 @@ const InquiryByReceivingDatePage = () => {
 
       {results.length > 0 && (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="p-6 border-b border-gray-50">
+          <div className="p-6 border-b border-gray-50 flex items-center justify-between gap-3">
             <h3 className="font-bold text-gray-700 text-lg">ผลการค้นหา ({results.length} รายการ)</h3>
+            <button
+              onClick={handleExportExcel}
+              disabled={results.length === 0}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-sm font-bold hover:bg-emerald-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <FaDownload className="w-4 h-4" />
+              Export Excel
+            </button>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
-                <tr>
-                  <th className="px-4 py-3 font-bold">ยี่ห้อ</th>
-                  <th className="px-4 py-3 font-bold">รุ่น</th>
-                  <th className="px-4 py-3 font-bold">แบบ</th>
-                  <th className="px-4 py-3 font-bold">สี</th>
-                  <th className="px-4 py-3 font-bold">CC</th>
-                  <th className="px-4 py-3 font-bold">สถานะ</th>
-                  <th className="px-4 py-3 font-bold">หมายเลขถัง</th>
-                  <th className="px-4 py-3 font-bold">เลขเครื่อง</th>
-                  <th className="px-4 py-3 font-bold">เลขกุญแจ</th>
-                  <th className="px-4 py-3 font-bold">เลขที่แจ้งย้าย</th>
-                  <th className="px-4 py-3 font-bold">วันที่แจ้งย้าย</th>
-                  <th className="px-4 py-3 font-bold">สถานที่นับ</th>
-                  <th className="px-4 py-3 font-bold">รหัสผู้รับ</th>
-                  <th className="px-4 py-3 font-bold">เลขที่รับ</th>
-                  <th className="px-4 py-3 font-bold">วันที่รับ</th>
-                  <th className="px-4 py-3 font-bold">วันที่ขาย</th>
-                  <th className="px-4 py-3 font-bold">ประเภทขาย</th>
-                  <th className="px-4 py-3 font-bold">เลขที่สัญญา</th>
-                  <th className="px-4 py-3 font-bold">ค้างสต็อก(วัน)</th>
-                  <th className="px-4 py-3 font-bold">หมายเหตุ</th>
-                  <th className="px-4 py-3 font-bold">เลขที่จอง</th>
-                  <th className="px-4 py-3 font-bold">วันที่จอง</th>
-                  <th className="px-4 py-3 font-bold">คลังที่เก็บ</th>
-                  <th className="px-4 py-3 font-bold">กำลังโอนย้าย</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {results.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-primary-50/30 transition-all">
-                    <td className="px-4 py-2.5 font-medium text-gray-900">{item.brand}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.model}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.style}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.color}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.cc}</td>
-                    <td className="px-4 py-2.5">{statusBadge(item.status)}</td>
-                    <td className="px-4 py-2.5 text-gray-500 font-mono text-xs">{item.chassisNo}</td>
-                    <td className="px-4 py-2.5 text-gray-500 font-mono text-xs">{item.engineNo}</td>
-                    <td className="px-4 py-2.5 text-gray-500 font-mono text-xs">{item.keyNo}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.transferNotifyNo || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.transferNotifyDate || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.countLocation || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.recipientId || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.receivingNo || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.receivingDate || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.saleDate || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.saleType || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.contractNo || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.stockDays ?? '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600 max-w-xs truncate">{item.note || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.reservationNo || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.reservationDate || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{item.warehouse || '-'}</td>
-                    <td className="px-4 py-2.5 text-gray-600">
-                      {item.isTransferring ? (
-                        <span className="px-2 py-1 bg-primary-100 text-primary-600 rounded text-xs font-semibold">
-                          ใช่
-                        </span>
-                      ) : (
-                        '-'
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="divide-y divide-gray-100">
+            {paginatedResults.map((item, idx) => (
+              <div key={item.chassisNo || idx} className="p-4 hover:bg-gray-50/50 transition-all">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4 min-w-0">
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold mb-1">เลขที่รับ</p>
+                      <p className="text-sm font-bold text-gray-900 truncate">{item.receivingNo || '-'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold mb-1">ยี่ห้อ/รุ่น</p>
+                      <p className="text-sm font-medium text-gray-700 truncate">
+                        {item.brand} {item.model}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold mb-1">สถานะ</p>
+                      <div className="text-sm text-gray-600">{statusBadge(item.status)}</div>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold mb-1">คลังที่เก็บ</p>
+                      <p className="text-sm text-gray-600">{item.warehouse || '-'}</p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setSelectedResult(item)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-orangeUKH hover:bg-orangeUKH/10 transition-all"
+                  >
+                    <FaEye className="w-4 h-4" />
+                    ดูรายละเอียด
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalItems={results.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }}
+          />
         </div>
+      )}
+
+      {selectedResult && (
+        <ModalFrame
+          title="รายละเอียดข้อมูลตามวันที่รับ"
+          onClose={() => setSelectedResult(null)}
+        >
+          <div className="space-y-5">
+            <section className="rounded-2xl border border-orange-100 bg-orange-50/40 p-5">
+              <h4 className="text-sm font-bold text-orange-700 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-orange-600 text-white text-xs">1</span>
+                ข้อมูลรับเข้า
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่รับ</p>
+                  <p className="text-sm font-bold text-gray-900">{selectedResult.receivingNo || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่รับ</p>
+                  <p className="text-sm text-gray-700">{selectedResult.receivingDate || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">รหัสผู้รับ</p>
+                  <p className="text-sm text-gray-700">{selectedResult.recipientId || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่แจ้งย้าย</p>
+                  <p className="text-sm text-gray-700">{selectedResult.transferNotifyNo || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่แจ้งย้าย</p>
+                  <p className="text-sm text-gray-700">{selectedResult.transferNotifyDate || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สถานที่นับ</p>
+                  <p className="text-sm text-gray-700">{selectedResult.countLocation || '-'}</p>
+                </div>
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-gray-100 bg-white p-5">
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">2</span>
+                ข้อมูลรถ
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ยี่ห้อ</p>
+                  <p className="text-sm font-medium text-gray-900">{selectedResult.brand}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">รุ่น</p>
+                  <p className="text-sm text-gray-700">{selectedResult.model}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">แบบ</p>
+                  <p className="text-sm text-gray-700">{selectedResult.style}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สี</p>
+                  <p className="text-sm text-gray-700">{selectedResult.color}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">CC</p>
+                  <p className="text-sm text-gray-700">{selectedResult.cc}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">คลังที่เก็บ</p>
+                  <p className="text-sm text-gray-700">{selectedResult.warehouse || '-'}</p>
+                </div>
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-gray-100 bg-white p-5">
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">3</span>
+                เลขอ้างอิงรถ
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเลขถัง</p>
+                  <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
+                    {selectedResult.chassisNo}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขเครื่อง</p>
+                  <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
+                    {selectedResult.engineNo}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขกุญแจ</p>
+                  <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
+                    {selectedResult.keyNo}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-gray-100 bg-white p-5">
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">4</span>
+                ข้อมูลการขายและจอง
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่ขาย</p>
+                  <p className="text-sm text-gray-700">{selectedResult.saleDate || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ประเภทขาย</p>
+                  <p className="text-sm text-gray-700">{selectedResult.saleType || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่สัญญา</p>
+                  <p className="text-sm text-gray-700">{selectedResult.contractNo || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่จอง</p>
+                  <p className="text-sm text-gray-700">{selectedResult.reservationNo || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่จอง</p>
+                  <p className="text-sm text-gray-700">{selectedResult.reservationDate || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ค้างสต็อก (วัน)</p>
+                  <p className="text-sm text-gray-700">{selectedResult.stockDays ?? '-'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">กำลังโอนย้าย</p>
+                  <p className="text-sm text-gray-700">{selectedResult.isTransferring ? 'ใช่' : '-'}</p>
+                </div>
+                <div className="md:col-span-2 lg:col-span-2">
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเหตุ</p>
+                  <p className="text-sm text-gray-700 break-words">{selectedResult.note || '-'}</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </ModalFrame>
       )}
     </div>
   );
