@@ -11,7 +11,13 @@ const getBackendURL = (): string => {
 
   // Fallback สำหรับ Local Development
   if (typeof window !== 'undefined') {
-    return `${window.location.protocol}//${window.location.hostname}:3008`;
+    // ถ้าเข้าผ่าน 10.10.10.68 ให้ใช้ IP นั้นเลย
+    if (window.location.hostname === '10.10.10.68') {
+      return `http://10.10.10.68:3008`;
+    }
+    // ถ้าเข้าผ่าน localhost แต่ Backend จริงอยู่ที่ 10.10.10.68 
+    // เราจะลองใช้ IP กลางเป็นลำดับถัดไป
+    return `http://10.10.10.68:3008`;
   }
 
   return 'http://localhost:3008';

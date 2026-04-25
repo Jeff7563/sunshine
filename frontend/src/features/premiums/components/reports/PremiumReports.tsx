@@ -3,26 +3,20 @@
  * ทำหน้าที่รวบรวมและส่งออกคอมโพเนนต์รายงานประเภทต่างๆ เช่น รายงานรับเข้า, สินค้าคงเหลือ, การโอนย้าย ฯลฯ
  */
 import PremiumReportPage from './PremiumReportPage';
+import InventoryBalanceReport from './InventoryBalanceReport';
+import MovementReport from './MovementReport';
+import ReceivingReport from './ReceivingReport';
 
 export const ReceiveReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานรับเข้าของแถม/อะไหล่" 
-        description="ตรวจสอบประวัติการรับสินค้าเข้าสต๊อกทั้งหมด" 
-    />
+    <ReceivingReport />
 );
 
 export const StockBalanceReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานสินค้าคงเหลือ" 
-        description="สรุปยอดคงเหลือของแถมและอะไหล่ ณ ปัจจุบัน แยกตามคลังและสาขา" 
-    />
+    <InventoryBalanceReport />
 );
 
 export const MovementReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานการเคลื่อนไหวสินค้า" 
-        description="ตรวจสอบประวัติการ เข้า-ออก ของสินค้าทุกรายการ" 
-    />
+    <MovementReport />
 );
 
 export const TransferReportPage = () => (

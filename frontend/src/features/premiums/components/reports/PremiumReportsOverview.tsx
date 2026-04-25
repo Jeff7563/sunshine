@@ -1,8 +1,12 @@
 /**
- * หน้าสรุปรายการรายงาน (Reports Overview)
- * ทำหน้าที่แสดงรายการรายงานทั้งหมดในรูปแบบ Card เพื่อให้ผู้ใช้เลือกเข้าถึงรายงานที่ต้องการได้สะดวก
+ * หน้า "ภาพรวมรายงานของแถม" (Premium Reports Overview)
+ * ทำหน้าที่:
+ * 1. ศูนย์รวมเมนูรายงานทั้งหมดที่เกี่ยวกับของแถมและอะไหล่
+ * 2. แสดงสถิติเบื้องต้นและทางลัด (Quick Links) เข้าสู่รายงานประเภทต่างๆ
+ * 3. ออกแบบให้เป็น Dashboard เพื่อการเข้าถึงข้อมูลรายงานที่รวดเร็ว
  */
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+
 import { 
   TbTruckDelivery, 
   TbBox, 
@@ -100,8 +104,6 @@ const reportList = [
 ];
 
 const PremiumReportsOverview = () => {
-  const navigate = useNavigate();
-
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
@@ -111,9 +113,9 @@ const PremiumReportsOverview = () => {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {reportList.map((report) => (
-          <button
+          <Link
             key={report.id}
-            onClick={() => navigate(report.path)}
+            to={report.path}
             className="group flex flex-col items-start rounded-2xl border border-gray-100 bg-white p-5 text-left shadow-sm transition-all hover:border-primary-200 hover:shadow-md active:scale-95"
           >
             <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl border ${report.color}`}>
@@ -121,7 +123,7 @@ const PremiumReportsOverview = () => {
             </div>
             <h3 className="text-base font-bold text-gray-800 group-hover:text-primary-600">{report.title}</h3>
             <p className="mt-1 text-xs text-gray-500">{report.description}</p>
-          </button>
+          </Link>
         ))}
       </div>
     </div>
