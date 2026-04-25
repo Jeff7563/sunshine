@@ -56,7 +56,9 @@ func (r *MenuRepository) UpsertMenuByCode(menu *accountentities.Menu) (*accounte
 	existing.Path = menu.Path
 	existing.Icon = menu.Icon
 	existing.ParentID = menu.ParentID
+	existing.MenuLevel = menu.MenuLevel
 	existing.OrderNum = menu.OrderNum
+	existing.ShowInNavbar = menu.ShowInNavbar
 	existing.Description = menu.Description
 	existing.IsActive = menu.IsActive
 
