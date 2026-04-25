@@ -103,7 +103,17 @@ const CostMainTable = ({
                       )}
                     </td>
                     <td className="px-6 py-5">
-                      <div className={`font-black hover:underline cursor-pointer transition-all ${isCancelled ? 'text-gray-400' : 'text-blue-600'}`}>{item.receive_ref_no}</div>
+                      <div className={`font-black hover:underline cursor-pointer transition-all ${isCancelled ? 'text-gray-400' : 'text-blue-600'}`}>
+                        {item.receive_ref_no}
+                      </div>
+                      {item.delivery_no && (
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <span className="text-[9px] font-black text-gray-300 uppercase tracking-widest leading-none">DN:</span>
+                          <span className="text-[10px] font-bold text-gray-400 truncate max-w-[150px]" title={item.delivery_no}>
+                            {item.delivery_no}
+                          </span>
+                        </div>
+                      )}
                       <div className="text-[11px] font-bold text-gray-400 mt-1 uppercase truncate max-w-[200px]" title={item.creditor_name}>
                         {item.creditor_name}
                       </div>

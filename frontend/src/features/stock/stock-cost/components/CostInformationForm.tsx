@@ -61,7 +61,7 @@ const CostInformationForm = ({
           {/* Column 1 & 2 Container (Spans 2 columns) */}
           <div className="xl:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
 
-            {/* Left Portion: Document & Supplier Info */}
+            {/* Left Portion: Document Info */}
             <div className="space-y-5">
               <div className="flex items-center gap-2">
                 <label className={classicLabel}>เลขที่รับต้นทุน</label>
@@ -71,6 +71,16 @@ const CostInformationForm = ({
                   value={formData.cost_code ?? ''}
                   className={`${classicInput} bg-gray-50/80 text-accent-700 font-mono font-black border-dashed`}
                   placeholder="Auto-generated..."
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label className={classicLabel}>วันที่ทำรายการ</label>
+                <input
+                  type="date"
+                  value={formData.record_date ?? ''}
+                  onChange={(e) => setFormData(p => ({ ...p, record_date: e.target.value }))}
+                  className={classicInput}
                 />
               </div>
 
@@ -90,6 +100,30 @@ const CostInformationForm = ({
                 </div>
               </div>
 
+              <div className="flex items-center gap-2">
+                <label className={classicLabel}>เลขที่ใบส่งสินค้า</label>
+                <input
+                  type="text"
+                  value={formData.delivery_no ?? ''}
+                  onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))}
+                  className={classicInput}
+                  placeholder="ระบุเลขที่ใบส่ง..."
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label className={classicLabel}>วันที่ส่งของ</label>
+                <input
+                  type="date"
+                  value={formData.delivery_date ?? ''}
+                  onChange={(e) => setFormData(p => ({ ...p, delivery_date: e.target.value }))}
+                  className={classicInput}
+                />
+              </div>
+            </div>
+
+            {/* Right Portion: Supplier & Financial Terms */}
+            <div className="space-y-5">
               <div className="flex items-center gap-2">
                 <label className={classicLabel}>สาขาที่รับสินค้า</label>
                 <div className="flex-1 flex gap-1">
@@ -139,19 +173,6 @@ const CostInformationForm = ({
                     <FaBoxOpen size={12} />
                   </button>
                 </div>
-              </div>
-            </div>
-
-            {/* Right Portion: Financial Terms */}
-            <div className="space-y-5">
-              <div className="flex items-center gap-2">
-                <label className={classicLabel}>วันที่ทำรายการ</label>
-                <input
-                  type="date"
-                  value={formData.record_date ?? ''}
-                  onChange={(e) => setFormData(p => ({ ...p, record_date: e.target.value }))}
-                  className={classicInput}
-                />
               </div>
 
               <div className="flex items-center gap-2">
