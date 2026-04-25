@@ -40,10 +40,10 @@ export const useStockReceiveForm = () => {
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
-  const { user } = useAuth();
+  const { account } = useAuth();
   
-  const userName = user 
-    ? `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username || user.AccUser || 'ไม่ระบุ'
+  const userName = account 
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
     : 'ไม่ระบุ';
 
   // === State ===

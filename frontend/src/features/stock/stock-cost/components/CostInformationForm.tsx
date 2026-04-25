@@ -1,5 +1,5 @@
 import { FaMagnifyingGlass } from 'react-icons/fa6';
-import { TbCurrencyBaht, TbFileDescription, TbReceiptTax, TbUserCircle, TbTruckDelivery, TbInfoCircle } from 'react-icons/tb';
+import { TbCurrencyBaht, TbFileDescription, TbReceiptTax, TbUserCircle, TbTruckDelivery, TbInfoCircle, TbChevronRight } from 'react-icons/tb';
 import { LookupField } from '../../components';
 import type { StockCostFormData } from '../types';
 

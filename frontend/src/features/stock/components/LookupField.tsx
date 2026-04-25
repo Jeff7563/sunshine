@@ -6,6 +6,7 @@ interface LookupFieldProps {
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
+  onClick: () => void;
   hideLabel?: boolean;
   customClass?: string;
 }
