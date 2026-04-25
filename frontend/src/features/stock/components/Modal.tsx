@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { FaXmark } from 'react-icons/fa6';
 import { TbPackage } from 'react-icons/tb';
 
@@ -21,47 +22,48 @@ const Modal = ({
   icon = <TbPackage className="text-accent-500 w-5 h-5" />,
   fullScreen = false
 }: ModalProps) => {
-  // Lock body scroll when modal is open
+  // Lock body scroll when any modal is open
   useEffect(() => {
     if (open) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
       document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
   }, [open]);
 
   if (!open) return null;
 
-  return (
-    <div className={`fixed inset-0 z-50 flex items-center justify-center ${fullScreen ? '' : 'p-4'}`}>
+  const modalContent = (
+    <div className={`fixed inset-0 z-[60] flex items-center justify-center ${fullScreen ? '' : 'p-4'}`}>
       {!fullScreen && (
         <div 
-          className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" 
+          className="absolute inset-0 bg-black/50 backdrop-blur-[3px] animate-in fade-in duration-300" 
           onClick={onClose} 
         />
       )}
       <section 
-        className={`relative w-full flex flex-col animate-in fade-in zoom-in duration-200 bg-white ${
+        className={`relative flex flex-col bg-white shadow-2xl animate-in fade-in zoom-in duration-200 ${
           fullScreen 
-            ? 'h-full w-full' 
-            : `${maxWidth} rounded-2xl border border-gray-100 shadow-2xl overflow-hidden max-h-[90vh]`
+            ? 'h-screen w-screen rounded-none' 
+            : `w-full ${maxWidth} rounded-2xl border border-gray-100 max-h-[90vh]`
         }`}
       >
-        <header className={`px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 ${fullScreen ? 'bg-white' : 'bg-gray-50/50'}`}>
-          <div className="flex items-center gap-2">
-            {icon}
-            <h3 className="text-lg font-black text-gray-800 tracking-tight">
+        <header className={`px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 sticky top-0 z-[60] bg-white ${fullScreen ? '' : 'rounded-t-2xl bg-gray-50/50'}`}>
+          <div className="flex items-center gap-3">
+            <div className={`p-2 rounded-xl ${fullScreen ? 'bg-accent-50 text-accent-600' : 'bg-white shadow-sm text-accent-500'}`}>
+              {icon}
+            </div>
+            <h3 className="text-xl font-black text-gray-800 tracking-tight">
               {title}
             </h3>
           </div>
           <button 
             onClick={onClose} 
-            className="w-8 h-8 rounded-lg hover:bg-white border border-transparent hover:border-gray-200 shadow-sm transition-all flex items-center justify-center text-gray-400 hover:text-rose-500 bg-gray-100/50"
+            className="w-10 h-10 rounded-xl hover:bg-rose-50 border border-transparent hover:border-gray-200 transition-all flex items-center justify-center text-gray-400 hover:text-rose-500 bg-gray-100/50"
           >
-            <FaXmark size={14} />
+            <FaXmark size={18} />
           </button>
         </header>
         <div className="p-0 overflow-y-auto flex-1 custom-scrollbar">
@@ -70,6 +72,8 @@ const Modal = ({
       </section>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };
 
 export default Modal;
