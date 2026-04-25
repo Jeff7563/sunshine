@@ -23,7 +23,7 @@ export interface LookupModalProps {
 }
 
 const PAGE_SIZE = 20;
-const STEP_LABELS = ['1. ระบุเงื่อนไข', '2. ค้นหารายการ', '3. เลือกข้อมูล'];
+
 
 const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = false }: LookupModalProps) => {
   const [searchColumn, setSearchColumn] = useState(columns[0]?.key ?? '');
@@ -97,7 +97,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
         {/* Header */}
         <div className="flex items-start justify-between px-5 sm:px-6 py-4 border-b border-orange-100 bg-gradient-to-r from-orange-50 via-white to-slate-50 gap-3">
           <div>
-            <p className="text-[11px] font-bold tracking-[0.14em] text-orange-700 uppercase">Lookup Popup</p>
+           
             <h3 className="text-lg font-black text-slate-900 mt-1">{title}</h3>
             <p className="text-xs text-slate-500 mt-1">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
           </div>
@@ -106,15 +106,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
           </button>
         </div>
 
-        <div className="px-5 sm:px-6 py-3 border-b border-orange-100 bg-orange-50/60">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {STEP_LABELS.map((step) => (
-              <div key={step} className="rounded-xl border border-orange-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">
-                {step}
-              </div>
-            ))}
-          </div>
-        </div>
+        
 
         {/* Search Bar */}
         <div className="px-5 sm:px-6 py-4 bg-slate-50/70 border-b border-orange-100">
