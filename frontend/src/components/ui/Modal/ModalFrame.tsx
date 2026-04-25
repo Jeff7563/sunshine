@@ -10,9 +10,10 @@ export interface ModalFrameProps {
     onClose: () => void;
     children: ReactNode;
     maxWidth?: string;
+    subtitle?: string;
 }
 
-const ModalFrame = ({ title, onClose, children, maxWidth = '6xl' }: ModalFrameProps) => {
+const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: ModalFrameProps) => {
     const maxWidthClass = {
         'sm': 'max-w-sm',
         'md': 'max-w-md',
@@ -28,24 +29,28 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl' }: ModalFramePr
     }[maxWidth] || 'max-w-6xl';
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <div className="absolute inset-0 z-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
+            <div className="absolute inset-0 z-0 bg-black/45 backdrop-blur-[2px]" onClick={onClose} />
             <section
-                className={`relative z-10 w-full ${maxWidthClass} bg-white rounded-2xl border border-gray-100 shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200`}
+                className={`relative z-10 w-full ${maxWidthClass} bg-white rounded-2xl border border-orange-100 shadow-[0_20px_55px_rgba(15,23,42,0.16)] overflow-hidden animate-in fade-in zoom-in duration-200`}
                 onClick={(e) => e.stopPropagation()}
             >
-                <header className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
-                    <h3 className="text-lg font-black text-gray-800">{title}</h3>
+                <header className="sticky top-0 z-10 px-5 sm:px-6 py-4 border-b border-orange-100 flex items-start justify-between gap-3 bg-gradient-to-r from-orange-50 via-white to-slate-50">
+                    <div>
+                        
+                        <h3 className="text-lg font-black text-slate-900 leading-tight mt-1">{title}</h3>
+                        {subtitle && <p className="text-sm text-slate-500 mt-1">{subtitle}</p>}
+                    </div>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-9 h-9 rounded-lg hover:bg-gray-100 text-gray-500 flex items-center justify-center transition-all"
+                        className="w-9 h-9 rounded-lg hover:bg-orange-100 text-slate-500 hover:text-orange-700 flex items-center justify-center transition-all"
                         aria-label="Close modal"
                     >
                         <FaTimes className="w-4 h-4" />
                     </button>
                 </header>
-                <div className="p-6 max-h-[80vh] overflow-y-auto">{children}</div>
+                <div className="p-5 sm:p-6 max-h-[80vh] overflow-y-auto bg-gradient-to-b from-white to-slate-50/40">{children}</div>
             </section>
         </div>
     );

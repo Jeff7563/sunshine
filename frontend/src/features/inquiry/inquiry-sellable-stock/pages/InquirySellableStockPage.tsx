@@ -424,7 +424,10 @@ const InquirySellableStockPage = () => {
         >
           <div className="space-y-5">
             <section className="rounded-2xl border border-orange-100 bg-orange-50/40 p-5">
-              <h4 className="text-sm font-bold text-orange-700 mb-4">ข้อมูลสัญญา</h4>
+              <h4 className="text-sm font-bold text-orange-700 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-orange-600 text-white text-xs">1</span>
+                ข้อมูลสัญญา
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่สัญญา</p>
@@ -442,7 +445,10 @@ const InquirySellableStockPage = () => {
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <h4 className="text-sm font-bold text-gray-800 mb-4">ข้อมูลรถ</h4>
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">2</span>
+                ข้อมูลรถ
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ยี่ห้อ</p>
@@ -472,7 +478,10 @@ const InquirySellableStockPage = () => {
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <h4 className="text-sm font-bold text-gray-800 mb-4">เลขอ้างอิงรถ</h4>
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">3</span>
+                เลขอ้างอิงรถ
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเลขถัง</p>
@@ -496,7 +505,10 @@ const InquirySellableStockPage = () => {
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <h4 className="text-sm font-bold text-gray-800 mb-4">ข้อมูลโอนย้ายและรับเข้า</h4>
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">4</span>
+                ข้อมูลโอนย้ายและรับเข้า
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่แจ้งย้าย</p>
@@ -530,7 +542,10 @@ const InquirySellableStockPage = () => {
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <h4 className="text-sm font-bold text-gray-800 mb-4">ข้อมูลการขายและจอง</h4>
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">5</span>
+                ข้อมูลการขายและจอง
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่ขาย</p>
