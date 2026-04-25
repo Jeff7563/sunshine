@@ -1,0 +1,30 @@
+interface IsActiveProps {
+  value: boolean;
+  onChange: (value: boolean) => void;
+  label?: string;
+}
+
+const IsActive = ({ value, onChange, label = 'สถานะการใช้งาน' }: IsActiveProps) => {
+  return (
+    <div className="flex items-center gap-3">
+      <label className="block text-sm font-medium text-gray-700">{label}</label>
+      <div
+        onClick={() => onChange(!value)}
+        className={`relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full transition-colors duration-200 ${
+          value ? 'bg-green-500' : 'bg-gray-300'
+        }`}
+      >
+        <span
+          className={`inline-block h-4 w-4 transform rounded-full bg-white transition duration-200 ${
+            value ? 'translate-x-6' : 'translate-x-1'
+          }`}
+        />
+      </div>
+      <span className={`text-sm ${value ? 'text-green-600' : 'text-red-500'}`}>
+        {value ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+      </span>
+    </div>
+  );
+};
+
+export default IsActive;

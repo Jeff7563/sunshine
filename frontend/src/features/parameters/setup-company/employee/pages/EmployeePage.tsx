@@ -2,14 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { TbEdit, TbX, TbUsers, TbTrash, TbPlus } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 
-import FormInput from '../../../setup-product/shared/components/FormInput';
-import FormSection from '../../../setup-product/shared/components/FormSection';
+import FormInput from '../../../shared/components/FormInput';
+import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { useEmployee } from '../hooks';
 import { employeeApi } from '../services/employeeApi';
 import type { EmployeeResult } from '../hooks';
-import IsActive from '../../../setup-product/shared/components/isActive';
+import IsActive from '../../../shared/components/IsActive';
 
 const ROLE_OPTIONS = [
   { value: 1, label: 'Admin' },
@@ -360,7 +360,7 @@ const EmployeePage = () => {
                 </div>
 
                 <div>
-                  <IsActive/>
+                  <IsActive value={formData.isActive} onChange={(v) => setFormData((prev) => ({ ...prev, isActive: v }))} />
                 </div>
               </div>
             </div>

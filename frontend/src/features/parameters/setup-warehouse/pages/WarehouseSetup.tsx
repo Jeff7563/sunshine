@@ -2,14 +2,14 @@ import { useState, useMemo } from 'react';
 import { TbEdit, TbTrash, TbPlus, TbX } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 
-import FormInput from '../../setup-product/shared/components/FormInput';
-import FormSection from '../../setup-product/shared/components/FormSection';
+import FormInput from '../../shared/components/FormInput';
+import FormSection from '../../shared/components/FormSection';
 import SearchFilter from '../../shared/components/SearchFilter';
 import { filterItems } from '../../shared/utils/filterUtils';
 import { useSetupWarehouse } from '../hooks/useSetupWarehouse';
 import { useSetupBranch } from '../../setup-branch/hooks/useSetupBranch';
 import type { WarehouseFormData } from '../types';
-import IsActive from '../../setup-product/shared/components/isActive';
+import IsActive from '../../shared/components/IsActive';
 
 const emptyForm: WarehouseFormData = {
   warehouse_code: '', warehouse_name: '', branch_id: 0, location: '', is_active: true,
@@ -171,7 +171,7 @@ const WarehouseSetup = () => {
           />
           
           <div className='mt-4'>
-            <IsActive />
+            <IsActive value={formData.is_active} onChange={(v) => setFormData({ ...formData, is_active: v })} />
           </div>
         </div>
 

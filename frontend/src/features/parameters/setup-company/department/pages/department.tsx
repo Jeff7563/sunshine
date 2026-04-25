@@ -2,14 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { TbEdit, TbX, TbBuildingSkyscraper, TbTrash, TbPlus } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 
-import FormInput from '../../../setup-product/shared/components/FormInput';
-import FormSection from '../../../setup-product/shared/components/FormSection';
+import FormInput from '../../../shared/components/FormInput';
+import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { useDepartment } from '../hooks';
 import { departmentApi } from '../services/departmentApi';
 import type { DepartmentResult } from '../hooks';
-import IsActive from '../../../setup-product/shared/components/isActive';
+import IsActive from '../../../shared/components/IsActive';
 
 const ORG_TYPE_OPTIONS = ['สำนักงานใหญ่', 'สาขา'];
 
@@ -183,7 +183,7 @@ const DepartmentPage = () => {
 
             {/* is_active toggle */}
             <div>
-                <IsActive/>
+                <IsActive value={formData.isActive} onChange={(v) => setFormData({ ...formData, isActive: v })} />
             </div>
           </div>
 
