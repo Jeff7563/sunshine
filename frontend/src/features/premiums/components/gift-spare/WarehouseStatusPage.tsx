@@ -4,8 +4,10 @@
  * 1. แสดงรายการคลังสินค้าและสาขาที่จัดเก็บสินค้าพรีเมียม
  * 2. สรุปภาพรวมจำนวนสินค้าคงคลังและรายการที่สต๊อกต่ำ (Low Stock)
  * 3. ค้นหาและกรองข้อมูลคลังสินค้าตามชื่อหรือสถานที่
+ * 4. เพิ่มคลังสินค้าใหม่เข้าระบบ
  */
 import React, { useState, useMemo } from 'react';
+import Swal from 'sweetalert2';
 import { 
     TbBuildingWarehouse, 
     TbBox, 
@@ -16,7 +18,13 @@ import {
     TbChevronRight,
     TbArrowRight,
     TbLayoutGrid,
-    TbListDetails
+    TbListDetails,
+    TbPlus,
+    TbX,
+    TbCheck,
+    TbArrowLeft,
+    TbUser,
+    TbMapPin
 } from 'react-icons/tb';
 
 interface WarehouseStock {
@@ -33,11 +41,12 @@ interface WarehouseStock {
 }
 
 const WarehouseStatusPage: React.FC = () => {
+    const [view, setView] = useState<'list' | 'add'>('list');
     const [search, setSearch] = useState('');
     const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
     // Mock data for warehouses
-    const warehouses: WarehouseStock[] = [
+    const [warehouses, setWarehouses] = useState<WarehouseStock[]>([
         {
             id: 1,
             name: 'คลังสินค้าหลัก (Main Warehouse)',
@@ -73,32 +82,15 @@ const WarehouseStatusPage: React.FC = () => {
             lastMovement: '2024-04-23 16:45',
             manager: 'ธวัชชัย แข็งแรง',
             status: 'active'
-        },
-        {
-            id: 4,
-            name: 'คลังหน้าร้าน (Showroom Display)',
-            location: 'โชว์รูม ชั้น 1',
-            totalItems: 120,
-            premiumsCount: 120,
-            sparesCount: 0,
-            lowStockCount: 2,
-            lastMovement: '2024-04-24 11:00',
-            manager: 'รุ่งนภา แจ่มใส',
-            status: 'active'
-        },
-        {
-            id: 5,
-            name: 'คลังพักสินค้า (Buffer Zone)',
-            location: 'โซนรับสินค้า D',
-            totalItems: 450,
-            premiumsCount: 300,
-            sparesCount: 150,
-            lowStockCount: 0,
-            lastMovement: '2024-04-24 13:20',
-            manager: 'ปิยะ พัฒนา',
-            status: 'active'
         }
-    ];
+    ]);
+
+    const [newWarehouse, setNewWarehouse] = useState({
+        name: '',
+        location: '',
+        manager: '',
+        status: 'active' as const
+    });
 
     const stats = useMemo(() => {
         return {
@@ -114,205 +106,256 @@ const WarehouseStatusPage: React.FC = () => {
         w.location.toLowerCase().includes(search.toLowerCase())
     );
 
-    return (
-        <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            {/* Header Section */}
-            <header className="bg-white rounded-[24px] border border-gray-100 p-8 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                <div className="flex items-center gap-5">
-                    <div className="p-4 bg-orange-50 text-orange-600 rounded-[20px] shadow-inner">
-                        <TbBuildingWarehouse size={32} />
+    const handleAddWarehouse = () => {
+        if (!newWarehouse.name || !newWarehouse.location) {
+            void Swal.fire('ข้อมูลไม่ครบ', 'กรุณาระบุชื่อคลังและสถานที่', 'warning');
+            return;
+        }
+
+        const nw: WarehouseStock = {
+            id: warehouses.length + 1,
+            name: newWarehouse.name,
+            location: newWarehouse.location,
+            manager: newWarehouse.manager || 'ยังไม่ได้ระบุ',
+            totalItems: 0,
+            premiumsCount: 0,
+            sparesCount: 0,
+            lowStockCount: 0,
+            lastMovement: '-',
+            status: newWarehouse.status
+        };
+
+        setWarehouses([...warehouses, nw]);
+        void Swal.fire('สำเร็จ', 'เพิ่มคลังสินค้าใหม่เรียบร้อยแล้ว', 'success');
+        setView('list');
+        setNewWarehouse({ name: '', location: '', manager: '', status: 'active' });
+    };
+
+    // --- VIEW: LIST ---
+    if (view === 'list') {
+        return (
+            <div className="p-6 bg-gray-50 min-h-screen space-y-6">
+                {/* Header Section */}
+                <div className="flex justify-between items-center bg-white p-6 border border-gray-200 rounded-lg shadow-sm">
+                    <div className="flex items-center gap-4">
+                        <div className="p-3 bg-orange-600 text-white rounded">
+                            <TbBuildingWarehouse size={28} />
+                        </div>
+                        <div>
+                            <h1 className="text-xl font-bold text-gray-800">สถานะคลังสินค้าพรีเมียม</h1>
+                            <p className="text-xs text-gray-500">ตรวจสอบและจัดการคลังเก็บของแถม/อะไหล่ ทั้งหมด</p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 className="text-2xl font-black text-gray-800 tracking-tight">สถานะคลังทั้งหมด</h1>
-                        <p className="text-sm text-gray-500 mt-1 font-medium">ภาพรวมการจัดเก็บของแถมและอะไหล่ทุกสาขา</p>
+                    <div className="flex gap-2">
+                        <button onClick={() => setView('add')} className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-sm">
+                            <TbPlus size={18} /> เพิ่มคลังใหม่
+                        </button>
                     </div>
                 </div>
-                <div className="flex gap-4 w-full md:w-auto">
-                    <div className="relative flex-1 md:w-80">
-                        <TbSearch size={22} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+
+                {/* Stats Overview */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="bg-white p-4 border border-gray-200 rounded-lg shadow-sm">
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">คลังทั้งหมด</p>
+                        <p className="text-2xl font-bold text-gray-800">{stats.totalWarehouses} <span className="text-sm font-normal text-gray-400">แห่ง</span></p>
+                    </div>
+                    <div className="bg-white p-4 border border-gray-200 rounded-lg shadow-sm">
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">สินค้าคงคลังรวม</p>
+                        <p className="text-2xl font-bold text-orange-600">{stats.totalItems.toLocaleString()} <span className="text-sm font-normal text-gray-400">รายการ</span></p>
+                    </div>
+                    <div className="bg-white p-4 border border-gray-200 rounded-lg shadow-sm border-l-4 border-l-red-500">
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">สต๊อกต่ำกว่าเกณฑ์</p>
+                        <p className="text-2xl font-bold text-red-600">{stats.totalLowStock} <span className="text-sm font-normal text-gray-400">รายการ</span></p>
+                    </div>
+                    <div className="bg-white p-4 border border-gray-200 rounded-lg shadow-sm">
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">คลังที่เปิดใช้งาน</p>
+                        <p className="text-2xl font-bold text-green-600">{stats.activeWarehouses} <span className="text-sm font-normal text-gray-400">แห่ง</span></p>
+                    </div>
+                </div>
+
+                {/* Search & View Mode */}
+                <div className="flex flex-col md:flex-row justify-between gap-4">
+                    <div className="relative flex-1 max-w-md">
+                        <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                         <input 
-                            type="text"
+                            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded text-sm focus:border-orange-500 outline-none"
                             placeholder="ค้นหาชื่อคลัง หรือสถานที่..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full pl-12 pr-4 py-4 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-teal-500 outline-none transition-all text-base font-bold shadow-sm"
                         />
                     </div>
-                    <button className="p-4 bg-white border border-gray-100 rounded-2xl text-gray-400 hover:text-teal-600 hover:border-teal-100 transition-all shadow-sm group">
-                        <TbFilter size={24} className="group-hover:rotate-12 transition-transform" />
-                    </button>
-                </div>
-            </header>
-
-            {/* Stats Overview */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div className="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm hover:shadow-md transition-all group overflow-hidden relative">
-                    <div className="absolute -right-4 -top-4 text-gray-50 group-hover:text-teal-50 group-hover:scale-110 transition-all duration-500">
-                        <TbBuildingWarehouse size={120} />
-                    </div>
-                    <div className="relative z-10">
-                        <p className="text-sm font-black text-gray-400 uppercase tracking-[2px]">คลังสินค้าทั้งหมด</p>
-                        <div className="mt-4 flex items-baseline gap-2">
-                            <span className="text-2xl font-black text-gray-800">{stats.totalWarehouses}</span>
-                            <span className="text-lg font-bold text-gray-400">แห่ง</span>
-                        </div>
+                    <div className="flex bg-gray-200 p-1 rounded-lg">
+                        <button onClick={() => setViewMode('grid')} className={`px-4 py-1.5 rounded-md text-xs font-bold transition-all ${viewMode === 'grid' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>Grid</button>
+                        <button onClick={() => setViewMode('table')} className={`px-4 py-1.5 rounded-md text-xs font-bold transition-all ${viewMode === 'table' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>Table</button>
                     </div>
                 </div>
 
-                <div className="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm hover:shadow-md transition-all group overflow-hidden relative">
-                    <div className="absolute -right-4 -top-4 text-gray-50 group-hover:text-teal-50 group-hover:scale-110 transition-all duration-500">
-                        <TbBox size={120} />
-                    </div>
-                    <div className="relative z-10">
-                        <p className="text-sm font-black text-gray-400 uppercase tracking-[2px]">จำนวนสินค้าคงคลัง</p>
-                        <div className="mt-4 flex items-baseline gap-2">
-                            <span className="text-2xl font-black text-orange-600">{stats.totalItems.toLocaleString()}</span>
-                            <span className="text-lg font-bold text-gray-400">รายการ</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-white p-8 rounded-[32px] border border-rose-100 shadow-sm hover:shadow-md transition-all group overflow-hidden relative">
-                    <div className="absolute -right-4 -top-4 text-rose-50 group-hover:text-rose-100 group-hover:scale-110 transition-all duration-500">
-                        <TbAlertTriangle size={120} />
-                    </div>
-                    <div className="relative z-10">
-                        <p className="text-sm font-black text-rose-400 uppercase tracking-[2px]">รายการที่สต๊อกต่ำ</p>
-                        <div className="mt-4 flex items-baseline gap-2">
-                            <span className="text-2xl font-black text-rose-600">{stats.totalLowStock}</span>
-                            <span className="text-lg font-bold text-gray-400">รายการ</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm hover:shadow-md transition-all group overflow-hidden relative">
-                    <div className="absolute -right-4 -top-4 text-gray-50 group-hover:text-amber-50 group-hover:scale-110 transition-all duration-500">
-                        <TbTruckDelivery size={120} />
-                    </div>
-                    <div className="relative z-10">
-                        <p className="text-sm font-black text-gray-400 uppercase tracking-[2px]">สถานะเปิดใช้งาน</p>
-                        <div className="mt-4 flex items-baseline gap-2">
-                            <span className="text-2xl font-black text-amber-500">{stats.activeWarehouses}</span>
-                            <span className="text-lg font-bold text-gray-400">ปกติ</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* View Mode & Filter */}
-            <div className="flex justify-between items-center px-2">
-                <div className="flex gap-4">
-                    <button 
-                        onClick={() => setViewMode('grid')}
-                        className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-black text-sm transition-all ${viewMode === 'grid' ? 'bg-teal-600 text-white shadow-lg shadow-teal-100' : 'bg-white text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
-                    >
-                        <TbLayoutGrid size={20} /> แบบตารางการ์ด
-                    </button>
-                    <button 
-                        onClick={() => setViewMode('table')}
-                        className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-black text-sm transition-all ${viewMode === 'table' ? 'bg-teal-600 text-white shadow-lg shadow-teal-100' : 'bg-white text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
-                    >
-                        <TbListDetails size={20} /> แบบรายการละเอียด
-                    </button>
-                </div>
-            </div>
-
-            {/* Warehouse List */}
-            {viewMode === 'grid' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                    {filteredWarehouses.map((warehouse) => (
-                        <div 
-                            key={warehouse.id}
-                            className="bg-white rounded-[40px] border border-gray-100 shadow-sm hover:shadow-2xl hover:border-teal-500/20 transition-all duration-500 group flex flex-col"
-                        >
-                            <div className="p-8 pb-4">
-                                <div className="flex justify-between items-start mb-6">
-                                    <div className="p-4 bg-teal-50 text-teal-600 rounded-2xl group-hover:bg-teal-600 group-hover:text-white transition-all duration-500">
-                                        <TbBuildingWarehouse size={28} />
+                {/* Main Content */}
+                {viewMode === 'grid' ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {filteredWarehouses.map(w => (
+                            <div key={w.id} className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all group overflow-hidden">
+                                <div className="p-5 border-b border-gray-100 flex justify-between items-start">
+                                    <div className="p-2 bg-orange-50 text-orange-600 rounded">
+                                        <TbBuildingWarehouse size={24} />
                                     </div>
-                                    <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-xs font-black uppercase tracking-wider">
-                                        {warehouse.status}
+                                    <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${w.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                                        {w.status}
                                     </span>
                                 </div>
-                                <h3 className="text-xl font-black text-gray-800 mb-2 group-hover:text-teal-600 transition-colors line-clamp-1">{warehouse.name}</h3>
-                                <p className="text-gray-400 font-bold flex items-center gap-2 text-sm">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
-                                    {warehouse.location}
-                                </p>
-                            </div>
-
-                            <div className="px-8 py-6 border-y border-gray-50 grid grid-cols-2 gap-4">
-                                <div className="space-y-1">
-                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">ของแถมคงเหลือ</p>
-                                    <p className="text-2xl font-black text-gray-800">{warehouse.premiumsCount.toLocaleString()}</p>
-                                </div>
-                                <div className="space-y-1">
-                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">อะไหล่คงเหลือ</p>
-                                    <p className="text-2xl font-black text-gray-800">{warehouse.sparesCount.toLocaleString()}</p>
-                                </div>
-                            </div>
-
-                            <div className="p-8 pt-6 flex flex-col gap-6">
-                                {warehouse.lowStockCount > 0 && (
-                                    <div className="flex items-center gap-3 bg-rose-50 p-4 rounded-2xl border border-rose-100 animate-pulse">
-                                        <TbAlertTriangle className="text-rose-600 flex-shrink-0" size={20} />
-                                        <p className="text-sm font-black text-rose-700">มีสินค้า {warehouse.lowStockCount} รายการที่ต้องเติมด่วน</p>
+                                <div className="p-5 space-y-4">
+                                    <div>
+                                        <h3 className="font-bold text-gray-800 group-hover:text-orange-600 transition-colors">{w.name}</h3>
+                                        <p className="text-xs text-gray-400 flex items-center gap-1 mt-1"><TbMapPin size={12} /> {w.location}</p>
                                     </div>
-                                )}
-                                
-                                <div className="flex justify-between items-center text-sm font-bold text-gray-400">
-                                    <p>ผู้จัดการ: <span className="text-gray-700">{warehouse.manager}</span></p>
-                                    <p className="text-[11px] font-medium">{warehouse.lastMovement}</p>
+                                    <div className="grid grid-cols-2 gap-4 pt-2">
+                                        <div className="p-3 bg-gray-50 rounded">
+                                            <p className="text-[10px] font-bold text-gray-400 uppercase">ของแถม</p>
+                                            <p className="text-lg font-bold text-gray-700">{w.premiumsCount}</p>
+                                        </div>
+                                        <div className="p-3 bg-gray-50 rounded">
+                                            <p className="text-[10px] font-bold text-gray-400 uppercase">อะไหล่</p>
+                                            <p className="text-lg font-bold text-gray-700">{w.sparesCount}</p>
+                                        </div>
+                                    </div>
+                                    {w.lowStockCount > 0 && (
+                                        <div className="flex items-center gap-2 text-red-500 bg-red-50 p-2 rounded text-xs font-bold border border-red-100">
+                                            <TbAlertTriangle size={16} /> สต๊อกต่ำ {w.lowStockCount} รายการ
+                                        </div>
+                                    )}
+                                    <div className="pt-2 flex justify-between items-center border-t border-gray-50 mt-2">
+                                        <div className="text-[11px] text-gray-400">
+                                            ผู้ดูแล: <span className="text-gray-600 font-bold">{w.manager}</span>
+                                        </div>
+                                        <button className="text-orange-600 hover:underline text-xs font-bold">ดูรายละเอียด</button>
+                                    </div>
                                 </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-gray-50 text-gray-500 text-[11px] font-bold uppercase border-b border-gray-200">
+                                    <th className="px-6 py-3">คลัง / สถานที่</th>
+                                    <th className="px-6 py-3 text-right">ของแถม</th>
+                                    <th className="px-6 py-3 text-right">อะไหล่</th>
+                                    <th className="px-6 py-3 text-center">สต๊อกต่ำ</th>
+                                    <th className="px-6 py-3">ผู้ดูแล</th>
+                                    <th className="px-6 py-3"></th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 text-sm">
+                                {filteredWarehouses.map(w => (
+                                    <tr key={w.id} className="hover:bg-orange-50 transition-colors">
+                                        <td className="px-6 py-4">
+                                            <p className="font-bold text-gray-800">{w.name}</p>
+                                            <p className="text-xs text-gray-400">{w.location}</p>
+                                        </td>
+                                        <td className="px-6 py-4 text-right font-bold">{w.premiumsCount}</td>
+                                        <td className="px-6 py-4 text-right font-bold">{w.sparesCount}</td>
+                                        <td className="px-6 py-4 text-center">
+                                            {w.lowStockCount > 0 ? <span className="text-red-600 font-bold">{w.lowStockCount}</span> : '-'}
+                                        </td>
+                                        <td className="px-6 py-4 text-gray-600">{w.manager}</td>
+                                        <td className="px-6 py-4 text-right">
+                                            <button className="text-orange-600 hover:text-orange-700 transition-colors"><TbChevronRight size={20} /></button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+        );
+    }
 
-                                <button className="w-full py-4 bg-gray-50 text-gray-600 rounded-2xl font-black text-sm hover:bg-teal-600 hover:text-white hover:shadow-xl hover:shadow-teal-100 transition-all duration-300 flex items-center justify-center gap-2 group/btn">
-                                    ดูรายละเอียดสต๊อก <TbArrowRight className="group-hover/btn:translate-x-1 transition-transform" />
-                                </button>
+    // --- VIEW: ADD ---
+    return (
+        <div className="p-6 bg-gray-100 min-h-screen">
+            <div className="max-w-3xl mx-auto bg-white border border-gray-300 rounded shadow-md overflow-hidden flex flex-col">
+                {/* Header Section */}
+                <div className="bg-gray-200 px-4 py-2 border-b border-gray-300 flex justify-between items-center">
+                    <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide">เพิ่มคลังสินค้าใหม่</h2>
+                    <button onClick={() => setView('list')} className="text-gray-500 hover:text-red-600 transition-colors">
+                        <TbX size={18} />
+                    </button>
+                </div>
+
+                <div className="p-8 space-y-6">
+                    <div className="grid grid-cols-1 gap-6">
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-gray-600">ชื่อคลังสินค้า <span className="text-red-500">*</span></label>
+                            <div className="relative">
+                                <TbBuildingWarehouse className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <input 
+                                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded text-sm focus:border-orange-500 outline-none"
+                                    placeholder="เช่น คลังสำนักงานใหญ่, Store A"
+                                    value={newWarehouse.name}
+                                    onChange={(e) => setNewWarehouse({...newWarehouse, name: e.target.value})}
+                                />
                             </div>
                         </div>
-                    ))}
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-gray-600">สถานที่จัดเก็บ / ที่อยู่ <span className="text-red-500">*</span></label>
+                            <div className="relative">
+                                <TbMapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <input 
+                                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded text-sm focus:border-orange-500 outline-none"
+                                    placeholder="ระบุอาคาร ชั้น หรือโซน"
+                                    value={newWarehouse.location}
+                                    onChange={(e) => setNewWarehouse({...newWarehouse, location: e.target.value})}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <label className="text-sm font-bold text-gray-600">ผู้รับผิดชอบ / ผู้ดูแล</label>
+                                <div className="relative">
+                                    <TbUser className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                    <input 
+                                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded text-sm focus:border-orange-500 outline-none"
+                                        placeholder="ชื่อพนักงานดูแลคลัง"
+                                        value={newWarehouse.manager}
+                                        onChange={(e) => setNewWarehouse({...newWarehouse, manager: e.target.value})}
+                                    />
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-bold text-gray-600">สถานะเริ่มต้น</label>
+                                <select 
+                                    className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:border-orange-500 outline-none"
+                                    value={newWarehouse.status}
+                                    onChange={(e) => setNewWarehouse({...newWarehouse, status: e.target.value as any})}
+                                >
+                                    <option value="active">เปิดใช้งาน (Active)</option>
+                                    <option value="full">คลังเต็ม (Full)</option>
+                                    <option value="maintenance">ปิดปรับปรุง (Maintenance)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="pt-6 border-t border-gray-100 flex justify-end gap-3">
+                        <button 
+                            onClick={() => setView('list')}
+                            className="px-6 py-2 border border-gray-300 text-gray-600 rounded font-bold hover:bg-gray-50 text-sm"
+                        >
+                            ยกเลิก
+                        </button>
+                        <button 
+                            onClick={handleAddWarehouse}
+                            className="flex items-center gap-2 px-8 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 shadow-md text-sm"
+                        >
+                            <TbCheck size={18} /> บันทึกเพิ่มคลัง
+                        </button>
+                    </div>
                 </div>
-            ) : (
-                <div className="bg-white rounded-[32px] border border-gray-100 shadow-xl overflow-hidden">
-                    <table className="w-full text-left">
-                        <thead className="bg-gray-50/50 border-b border-gray-100">
-                            <tr>
-                                <th className="px-8 py-6 text-sm font-black text-gray-400 uppercase tracking-widest">ชื่อคลังสินค้า / สถานที่</th>
-                                <th className="px-8 py-6 text-sm font-black text-gray-400 uppercase tracking-widest text-right">ของแถม</th>
-                                <th className="px-8 py-6 text-sm font-black text-gray-400 uppercase tracking-widest text-right">อะไหล่</th>
-                                <th className="px-8 py-6 text-sm font-black text-gray-400 uppercase tracking-widest text-right">สต๊อกต่ำ</th>
-                                <th className="px-8 py-6 text-sm font-black text-gray-400 uppercase tracking-widest">การเคลื่อนไหวล่าสุด</th>
-                                <th className="px-8 py-6"></th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-50">
-                            {filteredWarehouses.map((warehouse) => (
-                                <tr key={warehouse.id} className="hover:bg-teal-50/30 transition-colors group">
-                                    <td className="px-8 py-6">
-                                        <p className="text-base font-black text-gray-800 group-hover:text-teal-600 transition-colors">{warehouse.name}</p>
-                                        <p className="text-sm font-bold text-gray-400 mt-1">{warehouse.location}</p>
-                                    </td>
-                                    <td className="px-8 py-6 text-right font-black text-gray-700 text-lg">{warehouse.premiumsCount.toLocaleString()}</td>
-                                    <td className="px-8 py-6 text-right font-black text-gray-700 text-lg">{warehouse.sparesCount.toLocaleString()}</td>
-                                    <td className="px-8 py-6 text-right">
-                                        {warehouse.lowStockCount > 0 ? (
-                                            <span className="px-4 py-1 bg-rose-100 text-rose-600 rounded-lg text-sm font-black">{warehouse.lowStockCount}</span>
-                                        ) : (
-                                            <span className="text-emerald-500 font-bold text-sm">ปกติ</span>
-                                        )}
-                                    </td>
-                                    <td className="px-8 py-6 text-sm font-bold text-gray-400">{warehouse.lastMovement}</td>
-                                    <td className="px-8 py-6 text-right">
-                                        <button className="p-3 hover:bg-teal-600 hover:text-white rounded-xl text-gray-300 transition-all">
-                                            <TbChevronRight size={24} />
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            )}
+            </div>
         </div>
     );
 };
