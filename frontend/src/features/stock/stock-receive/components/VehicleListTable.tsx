@@ -58,7 +58,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
           </thead>
           <tbody className="divide-y divide-gray-100">
             {vehicleList.length === 0 ? (
-              <tr><td colSpan={11} className="px-4 py-8 text-center text-gray-400 text-xs italic">ยังไม่มีข้อมูลรถยต์</td></tr>
+              <tr><td colSpan={11} className="px-4 py-8 text-center text-gray-400 text-xs italic">ยังไม่มีข้อมูลรถ</td></tr>
             ) : (
               currentItems.map((v, idx) => (
                 <tr key={v.id} className={`hover:bg-blue-50/50 transition-colors ${editingVehicleId === v.id ? 'bg-yellow-50' : ''}`}>

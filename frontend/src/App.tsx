@@ -74,6 +74,7 @@ import {
   ReportReceiveTransferPage,
   ReportTransferByChassisPage,
   ReportTransferWarehousePage,
+  StockReportHubPage,
 } from './features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from './features/inquiry';
 import TabNavigation from './features/inquiry/layout/TabNavigation';
@@ -146,7 +147,8 @@ function App() {
               <Route path="transfer/history" element={<TransferHistoryPage />} />
               <Route path="transfer/import" element={<TransferImportPage />} />
               <Route path="transfer/approval" element={<TransferApprovalPage />} />
-              <Route path="recall" element={<RecallHQPage />} />
+               <Route path="recall" element={<RecallHQPage />} />
+              <Route path="report" element={<StockReportHubPage />} />
               <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
               <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
               <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />

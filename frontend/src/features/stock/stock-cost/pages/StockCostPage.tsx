@@ -90,7 +90,7 @@ const StockCostPage = () => {
             </div>
             <div>
               <h2 className="text-2xl font-black text-gray-800 tracking-tight">ระบบบันทึกต้นทุนสินค้า (Stock Cost)</h2>
-              <p className="mt-1 text-[13px] font-medium text-gray-500">จัดการข้อมูลราคาต้นทุนรถยนต์จากซัพพลายเออร์, ภาษีซื้อ และรายงานต้นทุนรวม</p>
+              <p className="mt-1 text-[13px] font-medium text-gray-500">จัดการข้อมูลราคาต้นทุนรถจากซัพพลายเออร์, ภาษีซื้อ และรายงานต้นทุนรวม</p>
             </div>
           </div>
 

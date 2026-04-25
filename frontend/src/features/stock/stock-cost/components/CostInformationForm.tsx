@@ -60,7 +60,7 @@ const CostInformationForm = ({
                 </div>
 
                 <div>
-                  <label className={labelClass}>เลขใบรับสินค้ารถยนต์<span className="text-red-500">*</span></label>
+                  <label className={labelClass}>เลขใบรับสินค้ารถ<span className="text-red-500">*</span></label>
                   <div className="relative">
                     <input
                       type="text"

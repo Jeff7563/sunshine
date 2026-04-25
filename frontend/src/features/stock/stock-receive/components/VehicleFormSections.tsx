@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { FaPlus, FaBoxOpen } from 'react-icons/fa6';
+import { TbInfoCircle } from 'react-icons/tb';
 import type { ReceiveVehicleFormData } from '../types';
 
 const currentYear = new Date().getFullYear();
@@ -31,11 +32,14 @@ const VehicleFormSections = ({
   const lookupBtn = "px-2 bg-gray-200 border border-gray-300 rounded-lg hover:bg-gray-300 flex items-center justify-center";
 
   return (
-    <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm mt-4">
-      <div className="flex items-center justify-between mb-4 border-b border-gray-100 pb-2">
-        <h3 className="text-[13px] font-bold text-accent-700 flex items-center gap-2">
+    <div className="bg-white rounded-3xl p-8 border border-gray-200 shadow-xl shadow-gray-200/50 mt-4 relative overflow-hidden transition-all">
+      <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
+        <div className="p-2 bg-amber-50 text-amber-600 rounded-lg">
+          <TbInfoCircle size={20} />
+        </div>
+        <h4 className="text-sm font-bold text-amber-800 uppercase tracking-tight">
           {editingVehicleId ? 'แก้ไขรายการรถ' : 'บันทึกรายละเอียดรถเข้าสต็อก'}
-        </h3>
+        </h4>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

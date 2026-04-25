@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { FaBoxOpen } from 'react-icons/fa6';
-import { TbReceiptTax } from 'react-icons/tb';
+import { TbReceiptTax, TbTruckDelivery } from 'react-icons/tb';
 import type { StockReceiveFormData } from '../types';
 
 type BranchOption = { id: number; branch_name: string; };
@@ -65,7 +65,14 @@ const ReceiveTabContent = ({
         </button>
       </div>
 
-      <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-xl shadow-gray-200/50">
+      <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-xl shadow-gray-200/50 relative overflow-hidden transition-all">
+        <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
+          <div className="p-2 bg-accent-50 text-accent-600 rounded-lg">
+            <TbTruckDelivery size={20} />
+          </div>
+          <h4 className="text-sm font-bold text-accent-800 uppercase tracking-tight">บันทึกข้อมูลเอกสารรับรถเข้าสต็อก</h4>
+        </div>
+
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-x-12 gap-y-10">
 
           {/* Column 1: Primary Document Info */}
