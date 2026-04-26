@@ -3,7 +3,7 @@ export { StockLayout } from './layout';
 export { StockReceivePage, RetroactiveTaxInvoicePage } from './stock-receive';
 export { StockCostPage } from './stock-cost';
 export { StockRepairPage, RepairHistoryPage } from './stock-repair';
-export { StockTransferPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage } from './stock-transfer';
+export { StockTransferPage, TransferWarehousePage, TransferReceivingPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage, VehicleEditDetailPage, VehicleEditChassisPage } from './stock-transfer';
 export { 
   ReportReceiveTransferPage, 
   ReportTransferByChassisPage, 

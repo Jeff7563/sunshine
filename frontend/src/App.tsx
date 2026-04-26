@@ -67,12 +67,16 @@ import {
   StockRepairPage,
   RepairHistoryPage,
   StockTransferPage,
+  TransferWarehousePage,
+  TransferReceivingPage,
   TransferHistoryPage,
   TransferImportPage,
   TransferReportCheckPage,
   TransferReportAccountPage,
   StockInquiryPage,
   TransferApprovalPage,
+  VehicleEditDetailPage,
+  VehicleEditChassisPage,
   RecallHQPage,
   RetroactiveTaxInvoicePage,
   ReportReceiveCostPage,
@@ -157,9 +161,13 @@ function App() {
               <Route path="repair" element={<StockRepairPage />} />
               <Route path="repair/history" element={<RepairHistoryPage />} />
               <Route path="transfer" element={<StockTransferPage />} />
+              <Route path="transfer/warehouse" element={<TransferWarehousePage />} />
+              <Route path="transfer/receiving" element={<TransferReceivingPage />} />
               <Route path="transfer/history" element={<TransferHistoryPage />} />
               <Route path="transfer/import" element={<TransferImportPage />} />
               <Route path="transfer/approval" element={<TransferApprovalPage />} />
+              <Route path="vehicle-edit/detail" element={<VehicleEditDetailPage />} />
+              <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
                <Route path="recall" element={<RecallHQPage />} />
               <Route path="report" element={<StockReportHubPage />} />
               <Route path="report/transfer-check" element={<TransferReportCheckPage />} />

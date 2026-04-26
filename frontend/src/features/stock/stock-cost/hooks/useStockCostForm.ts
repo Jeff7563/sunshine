@@ -66,25 +66,7 @@ export const useStockCostForm = () => {
 
   // === Handlers ===
   const resetForm = () => {
-    // 🔢 Sequential CST Number Logic (CST-0001, CST-0002, ...)
-    let nextNum = 1;
-    if (items.length > 0) {
-      const costNumbers = items
-        .map(i => i.cost_code)
-        .filter(no => no && no.includes('-'))
-        .map(no => {
-          const parts = no.split('-');
-          return parseInt(parts[parts.length - 1], 10);
-        })
-        .filter(num => !isNaN(num));
-      
-      if (costNumbers.length > 0) {
-        nextNum = Math.max(...costNumbers) + 1;
-      }
-    }
-    const costCode = `CST-${nextNum.toString().padStart(4, '0')}`;
-
-    setFormData({ ...emptyCostForm, cost_code: costCode, created_by: userName } as any);
+    setFormData({ ...emptyCostForm, created_by: userName } as any);
     setVehicleList([]);
     setEditingId(null);
     setActiveTab('cost');

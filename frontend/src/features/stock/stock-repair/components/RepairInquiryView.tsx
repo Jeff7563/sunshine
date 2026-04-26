@@ -183,7 +183,6 @@ const RepairInquiryView = ({ data, searchTerm, setSearchTerm, onLookup, onSelect
                 <TbFileImport className="w-5 h-5 group-hover/import:rotate-12 transition-transform" /> 
                 <span className="underline decoration-teal-300 underline-offset-4">Import ข้อมูลจาก Excel</span>
               </button>
-              <p className="text-[10px] font-bold text-teal-600/60 uppercase tracking-widest italic ml-7">*** import เป็น excel ได้ (ตามคำแนะนำของหัวหน้า)</p>
             </div>
             
             <div className="flex items-center gap-2">

@@ -34,7 +34,8 @@ const StockRepairPage = () => {
     branch: false,
     chassis: false,
     staff: false,
-    mechanic: false
+    mechanic: false,
+    jobs: false
   });
   
   const setModalOpen = (key: keyof typeof modals, open: boolean) => {
@@ -75,23 +76,23 @@ const StockRepairPage = () => {
   const handleNewRepair = () => {
     resetForm();
     
-    // 🔢 Sequential Job Number Logic (JOB-0001, JOB-0002, ...)
-    let nextNum = 1;
-    if (items.length > 0) {
-      const jobNumbers = items
-        .map(item => item.job_no)
-        .filter(no => no && no.startsWith('JOB-'))
-        .map(no => parseInt(no.split('-')[1], 10))
-        .filter(num => !isNaN(num));
-      
-      if (jobNumbers.length > 0) {
-        nextNum = Math.max(...jobNumbers) + 1;
-      }
-    }
+    // Generate sequential job number
+    const today = new Date();
+    const dateStr = today.toISOString().slice(2, 10).replace(/-/g, ''); // YYMMDD
+    const prefix = `JOB-${dateStr}-`;
     
-    const sequentialJobNo = `JOB-${nextNum.toString().padStart(4, '0')}`;
+    // Find items with today's prefix
+    const todayJobs = items
+      .filter(i => i.job_no?.startsWith(prefix))
+      .map(i => {
+        const parts = i.job_no.split('-');
+        return parseInt(parts[parts.length - 1]) || 0;
+      });
     
-    setFormData({ ...emptyForm, job_no: sequentialJobNo });
+    const nextNum = (Math.max(0, ...todayJobs) + 1).toString().padStart(3, '0');
+    const newJobNo = `${prefix}${nextNum}`;
+
+    setFormData({ ...emptyForm, job_no: newJobNo });
     setViewMode('repair_form');
     setActiveTab('info');
   };
@@ -169,7 +170,6 @@ const StockRepairPage = () => {
                       />
                    </div>
                    
-                   {/* Restore Quick Buttons in Header */}
                    <button 
                     type="button" 
                     onClick={handleNewRepair} 
@@ -187,7 +187,7 @@ const StockRepairPage = () => {
                   </button>
                 </div>
 
-                {/* Metadata Info Bar (Synchronized with Stock Receive) */}
+                {/* Metadata Info Bar */}
                 <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
                   <div className="flex items-center gap-3 group/meta">
                     <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors shadow-sm">
@@ -219,7 +219,7 @@ const StockRepairPage = () => {
                   </div>
                   
                   <div className="w-px h-6 bg-gray-200 mx-2"></div>
-                   <button type="button" onClick={handleSubmit} className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-bold flex items-center gap-2 shadow-xl shadow-emerald-100 transition-all active:scale-95">
+                   <button type="button" onClick={handleSubmit} className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-bold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500">
                     <FaFloppyDisk className="w-4 h-4" /> บันทึกงานซ่อม
                   </button>
                   <button type="button" onClick={() => setViewMode('dashboard')} className="whitespace-nowrap px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-black text-rose-500 transition-all active:scale-95 shadow-sm">
@@ -300,7 +300,7 @@ const StockRepairPage = () => {
           <div className="space-y-6 animate-in fade-in duration-500">
              {/* 🚀 Dashboard Header & Quick Actions */}
              <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
-                {/* Decorative shapes exactly like StockReceivePage */}
+                {/* Decorative shapes */}
                 <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
                 
                 <div className="relative z-10">
@@ -343,24 +343,11 @@ const StockRepairPage = () => {
                       </div>
                       <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
                     </button>
-
-                    {/* Action 3: Report (Placeholder) */}
-                    <button
-                      className="text-left rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white px-5 py-5 hover:border-emerald-300 hover:shadow-md transition-all active:scale-[0.98] group"
-                    >
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="p-2.5 bg-emerald-100 text-emerald-700 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-inner border border-emerald-200 group-hover:border-emerald-600">
-                          <TbFileSpreadsheet size={18} />
-                        </div>
-                        <p className="font-black text-gray-800 text-[15px] group-hover:text-emerald-700 transition-colors">รายงานต้นทุนงานซ่อม</p>
-                      </div>
-                      <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ออกรายงานสรุปมูลค่าต้นทุนอะไหล่และค่าแรงภาพรวม</p>
-                    </button>
                   </div>
                 </div>
              </section>
 
-             {/* Standardized Summary Row */}
+             {/* Summary Row */}
              <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <button 
                   onClick={() => setStatusFilter('all')}
