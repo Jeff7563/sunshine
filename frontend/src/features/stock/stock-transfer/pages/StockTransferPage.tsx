@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
-import { FaFloppyDisk, FaArrowLeft } from 'react-icons/fa6';
-import { TbArrowsTransferDown, TbFileDescription, TbUserCircle, TbCalendarSearch, TbTruckDelivery, TbSearch, TbReportAnalytics, TbBuildingWarehouse, TbPackageImport, TbShieldCheck } from 'react-icons/tb';
+import { FaFloppyDisk, FaArrowLeft, FaPlus } from 'react-icons/fa6';
+import { TbArrowsTransferDown, TbFileDescription, TbUserCircle, TbCalendarSearch, TbTruckDelivery, TbBuildingWarehouse, TbPackageImport, TbShieldCheck } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
@@ -66,10 +66,18 @@ const StockTransferPage = () => {
       <div className="animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex flex-col h-full bg-white">
           {/* Header */}
-          <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
-            <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
-              <button onClick={() => setViewMode('dashboard')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
-              <PageHeader icon={TbArrowsTransferDown} title="บันทึกการโอนย้ายรถออกจากสาขา" breadcrumbs={[{ label: 'Transfer' }, { label: 'Between Branch', active: true }]} />
+          <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm relative">
+            <div className="flex-1 flex items-center gap-3">
+              <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
+                <button onClick={() => setViewMode('dashboard')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
+                <PageHeader icon={TbArrowsTransferDown} title="บันทึกการโอนย้ายรถออกจากสาขา" breadcrumbs={[{ label: 'Transfer' }, { label: 'Between Branch', active: true }]} />
+              </div>
+              <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
+                <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-black text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
+              </button>
+              <button type="button" className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
+                <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-bold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
+              </button>
             </div>
             <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
               <div className="flex items-center gap-3">
@@ -89,13 +97,8 @@ const StockTransferPage = () => {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <div className="hidden lg:flex flex-col items-end mr-4">
-                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Transfer No.</span>
-                <span className="text-sm font-black text-gray-700 tracking-tight">{formData.transfer_no || '--'}</span>
-              </div>
-              <div className="w-px h-6 bg-gray-200 mx-2" />
               <button onClick={handleSubmit} className="px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-bold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500"><FaFloppyDisk className="w-4 h-4" /> บันทึก</button>
-              <button onClick={() => setViewMode('dashboard')} className="px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-black text-rose-500 transition-all active:scale-95">ออก</button>
+              <button onClick={() => setViewMode('dashboard')} className="px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-black text-rose-500 transition-all active:scale-95 shadow-sm">ออก</button>
             </div>
           </div>
 
@@ -234,26 +237,43 @@ const StockTransferPage = () => {
       <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
         <div className="relative z-10">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm"><TbArrowsTransferDown size={28} /></div>
-              <div>
-                <h2 className="text-2xl font-black text-gray-800 tracking-tight">บันทึกการโอนย้ายรถออกจากสาขา</h2>
-                <p className="mt-1 text-sm font-medium text-gray-500">บันทึกเอกสารโอนย้ายรถข้ามสาขา</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button onClick={handleNew} className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl text-[13px] font-bold hover:bg-emerald-700 transition-all active:scale-95 border border-emerald-500 flex items-center gap-2">+ สร้างใบโอนย้ายใหม่</button>
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm"><TbArrowsTransferDown size={28} /></div>
+            <div>
+              <h2 className="text-2xl font-black text-gray-800 tracking-tight">บันทึกการโอนย้ายรถออกจากสาขา</h2>
+              <p className="mt-1 text-sm font-medium text-gray-500">บันทึกเอกสารโอนย้ายรถข้ามสาขา</p>
             </div>
           </div>
-          {/* Shortcut Buttons */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[11px] font-black text-gray-400 uppercase tracking-widest mr-2">เมนูด่วน</span>
-            <button onClick={() => navigate('/stock/transfer/warehouse')} className="flex items-center gap-2 px-4 py-2 bg-blue-50 border border-blue-100 text-blue-700 rounded-xl text-xs font-bold hover:bg-blue-100 transition-all active:scale-95"><TbBuildingWarehouse size={14} /> โอนย้ายคลัง</button>
-            <button onClick={() => navigate('/stock/transfer/receiving')} className="flex items-center gap-2 px-4 py-2 bg-purple-50 border border-purple-100 text-purple-700 rounded-xl text-xs font-bold hover:bg-purple-100 transition-all active:scale-95"><TbPackageImport size={14} /> รับโอนย้าย</button>
-            <button onClick={() => navigate('/stock/transfer/approval')} className="flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-100 text-amber-700 rounded-xl text-xs font-bold hover:bg-amber-100 transition-all active:scale-95"><TbShieldCheck size={14} /> อนุมัติโอนย้าย</button>
-            <button onClick={() => navigate('/stock/report')} className="flex items-center gap-2 px-4 py-2 bg-gray-50 border border-gray-200 text-gray-600 rounded-xl text-xs font-bold hover:bg-gray-100 transition-all active:scale-95"><TbReportAnalytics size={14} /> รายงาน</button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-gray-50 border border-gray-200 text-gray-600 rounded-xl text-xs font-bold hover:bg-gray-100 transition-all active:scale-95"><TbSearch size={14} /> สอบถาม</button>
+          <h3 className="text-sm font-bold text-gray-700 mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <button onClick={handleNew} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600"><FaPlus size={18} /></div>
+                <p className="font-black text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">สร้างใบโอนย้ายใหม่</p>
+              </div>
+              <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">เปิดเอกสารบันทึกการโอนย้ายรถข้ามไปสาขาอื่น</p>
+            </button>
+            <button onClick={() => navigate('/stock/transfer/warehouse')} className="text-left rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white px-5 py-5 hover:border-blue-300 hover:shadow-md transition-all active:scale-[0.98] group">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="p-2.5 bg-blue-100 text-blue-700 rounded-lg group-hover:bg-blue-500 group-hover:text-white transition-colors shadow-inner border border-blue-200 group-hover:border-blue-600"><TbBuildingWarehouse size={18} /></div>
+                <p className="font-black text-gray-800 text-[15px] group-hover:text-blue-700 transition-colors">สร้างใบโอนคลังใหม่</p>
+              </div>
+              <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">โอนย้ายรถระหว่างคลังภายในสาขาเดียวกัน</p>
+            </button>
+            <button onClick={() => navigate('/stock/transfer/receiving')} className="text-left rounded-xl border border-purple-100 bg-gradient-to-br from-purple-50 to-white px-5 py-5 hover:border-purple-300 hover:shadow-md transition-all active:scale-[0.98] group">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="p-2.5 bg-purple-100 text-purple-700 rounded-lg group-hover:bg-purple-500 group-hover:text-white transition-colors shadow-inner border border-purple-200 group-hover:border-purple-600"><TbPackageImport size={18} /></div>
+                <p className="font-black text-gray-800 text-[15px] group-hover:text-purple-700 transition-colors">บันทึกรับโอนย้ายเริ่มใหม่</p>
+              </div>
+              <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">บันทึกรับรถที่โอนย้ายมาจากสาขาอื่นเข้าคลัง</p>
+            </button>
+            <button onClick={() => navigate('/stock/transfer/approval')} className="text-left rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white px-5 py-5 hover:border-amber-300 hover:shadow-md transition-all active:scale-[0.98] group">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="p-2.5 bg-amber-100 text-amber-700 rounded-lg group-hover:bg-amber-500 group-hover:text-white transition-colors shadow-inner border border-amber-200 group-hover:border-amber-600"><TbShieldCheck size={18} /></div>
+                <p className="font-black text-gray-800 text-[15px] group-hover:text-amber-700 transition-colors">เปิดเอกสารอนุมัติ</p>
+              </div>
+              <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ตรวจสอบและอนุมัติเอกสารโอนย้ายทั้งหมด</p>
+            </button>
           </div>
         </div>
       </section>

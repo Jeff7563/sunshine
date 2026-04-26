@@ -46,6 +46,7 @@ export interface TransferWarehouseFormData {
   transfer_date: string;
   transfer_no: string;
   from_branch_id: number;
+  from_warehouse_id: number;
   to_warehouse_id: number;
   transfer_staff_id: string;
   remark: string;

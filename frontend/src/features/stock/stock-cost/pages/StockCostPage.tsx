@@ -302,48 +302,30 @@ const StockCostPage = () => {
               <div className="absolute top-0 right-0 w-96 h-96 bg-accent-50 rounded-full blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
               
               <div className="relative z-10">
-                <div className="flex items-center gap-4 mb-8">
-                  <div className="p-4 bg-accent-100 text-accent-700 rounded-2xl border border-accent-200 shadow-sm">
-                    <TbCurrencyBaht size={32} />
-                  </div>
-                  <div>
-                    <h2 className="text-3xl font-black text-gray-800 tracking-tight">ระบบบันทึกต้นทุนและจัดการพอร์ตภาษีซื้อ</h2>
-                    <p className="mt-1.5 text-sm font-medium text-gray-400">ควบคุมเม็ดเงินต้นทุนราคากลาง, ข้อมูลใบกำกับภาษี และออกรายงานภาษีซื้อส่งสรรพากร</p>
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm"><TbCurrencyBaht size={28} /></div>
+                    <div>
+                      <h2 className="text-2xl font-black text-gray-800 tracking-tight">ระบบบันทึกต้นทุนและจัดการพอร์ตภาษีซื้อ</h2>
+                      <p className="mt-1 text-sm font-medium text-gray-500">ควบคุมเม็ดเงินต้นทุนราคากลาง, ข้อมูลใบกำกับภาษี และออกรายงานภาษีซื้อส่งสรรพากร</p>
+                    </div>
                   </div>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  <button
-                    onClick={() => { resetForm(); setIsFormOpen(true); setActiveTab('cost'); }}
-                    className="text-left rounded-2xl border border-accent-100 bg-white p-6 hover:border-accent-400 hover:shadow-xl hover:shadow-accent-100 transition-all active:scale-[0.97] group"
-                  >
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className="p-3 bg-accent-50 text-accent-600 rounded-xl group-hover:bg-accent-600 group-hover:text-white transition-all">
-                        <FaPlus size={20} />
-                      </div>
-                      <p className="font-bold text-gray-800 text-lg group-hover:text-accent-700">บันทึกต้นทุนใหม่</p>
+                <h3 className="text-sm font-bold text-gray-700 mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                  <button onClick={() => { resetForm(); setIsFormOpen(true); setActiveTab('cost'); }} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600"><FaPlus size={18} /></div>
+                      <p className="font-black text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกต้นทุนใหม่</p>
                     </div>
-                    <p className="text-xs font-bold text-gray-400 leading-relaxed">ลงรายละเอียดราคาทุนรายคัน อ้างอิงจากเลขใบรับสินค้าในระบบสต็อก</p>
+                    <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ลงรายละเอียดราคาทุนรายคัน อ้างอิงจากใบรับสินค้า</p>
                   </button>
-
-                  <button
-                    className="text-left rounded-2xl border border-indigo-100 bg-white p-6 hover:border-indigo-400 hover:shadow-xl hover:shadow-indigo-100 transition-all active:scale-[0.97] group"
-                    onClick={() => {
-                      setReportFilters({
-                        branch_id: 0, creditor_code: '', sort_by: 'tax_invoice_date', tax_type: 'all', report_type: 'all',
-                        date_from: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
-                        date_to: new Date().toISOString().split('T')[0],
-                      });
-                      setReportView(false); setIsFormOpen(false);
-                    }}
-                  >
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl group-hover:bg-indigo-500 group-hover:text-white transition-all">
-                        <TbReceiptTax size={20} />
-                      </div>
-                      <p className="font-bold text-gray-800 text-lg group-hover:text-indigo-700">รายงานภาษีซื้อ</p>
+                  <button onClick={() => { setReportFilters({ branch_id: 0, creditor_code: '', sort_by: 'tax_invoice_date', tax_type: 'all', report_type: 'all', date_from: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0] ?? '', date_to: new Date().toISOString().split('T')[0] ?? '' }); setReportView(true); setIsFormOpen(false); }} className="text-left rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white px-5 py-5 hover:border-indigo-300 hover:shadow-md transition-all active:scale-[0.98] group">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="p-2.5 bg-indigo-100 text-indigo-700 rounded-lg group-hover:bg-indigo-500 group-hover:text-white transition-colors shadow-inner border border-indigo-200 group-hover:border-indigo-600"><TbReceiptTax size={18} /></div>
+                      <p className="font-black text-gray-800 text-[15px] group-hover:text-indigo-700 transition-colors">รายงานภาษีซื้อ</p>
                     </div>
-                    <p className="text-xs font-bold text-gray-400 leading-relaxed">ตรวจสอบรายการภาษีซื้อและยอดรวมแยกตามเจ้าหนี้/ซัพพลายเออร์</p>
+                    <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ตรวจสอบรายการภาษีซื้อและยอดรวมแยกตามเจ้าหนี้</p>
                   </button>
                 </div>
               </div>
