@@ -150,7 +150,7 @@ const RetroactiveTaxInvoiceContent = () => {
   const readonlyCls = 'w-full px-4 py-2.5 rounded-xl border-2 border-dashed text-sm font-bold flex items-center min-h-[42px]';
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="bg-transparent space-y-6">
       <RetroactiveSearch
         searchType={searchType}
         setSearchType={setSearchType}

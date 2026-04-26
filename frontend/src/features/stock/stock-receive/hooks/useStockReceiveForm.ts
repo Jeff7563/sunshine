@@ -122,7 +122,22 @@ export const useStockReceiveForm = () => {
   };
 
   const resetForm = () => {
-    setFormData({ ...emptyReceiveForm, created_by: userName });
+    // 🔢 Sequential RCV Number Logic (RCV-0001, RCV-0002, ...)
+    let nextNum = 1;
+    if (items.length > 0) {
+      const rcvNumbers = items
+        .map(i => i.receive_code)
+        .filter(no => no && no.startsWith('RCV-'))
+        .map(no => parseInt(no.split('-')[1], 10))
+        .filter(num => !isNaN(num));
+      
+      if (rcvNumbers.length > 0) {
+        nextNum = Math.max(...rcvNumbers) + 1;
+      }
+    }
+    const rcvCode = `RCV-${nextNum.toString().padStart(4, '0')}`;
+
+    setFormData({ ...emptyReceiveForm, receive_code: rcvCode, created_by: userName });
     setVehicleList([]);
     setVehicleForm({ ...emptyVehicleForm, created_by: userName });
     setEditingId(null);
