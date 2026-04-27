@@ -17,9 +17,17 @@ type IntranetService struct {
 
 // NewIntranetService สร้าง IntranetService ใหม่
 func NewIntranetService() *IntranetService {
+	token := os.Getenv("INTRANET_ACC_TOKEN")
+	if token == "" {
+		token = os.Getenv("INTRANET_TOKEN")
+	}
+	if token == "" {
+		token = os.Getenv("intranet_token")
+	}
+
 	return &IntranetService{
 		IntranetURL: "https://intra.ungkuiheng.com/intranet/api_intranet/api_acc.php",
-		Token:       os.Getenv("INTRANET_ACC_TOKEN"),
+		Token:       token,
 	}
 }
 
@@ -157,6 +165,9 @@ func (s *IntranetService) verifyWithCredentialKeys(userKey, passKey, username, p
 	values := url.Values{}
 	values.Set(userKey, username)
 	values.Set(passKey, password)
+	if s.Token != "" {
+		values.Set("token", s.Token)
+	}
 
 	requestURL := fmt.Sprintf("%s?%s", s.IntranetURL, values.Encode())
 	resp, err := http.Get(requestURL)
