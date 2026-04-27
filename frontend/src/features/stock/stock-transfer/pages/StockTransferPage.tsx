@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { FaFloppyDisk, FaArrowLeft, FaPlus, FaBoxOpen } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription, TbUserCircle, TbCalendarSearch, TbTruckDelivery, TbBuildingWarehouse, TbPackageImport, TbShieldCheck } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
@@ -26,10 +26,48 @@ const StockTransferPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [formData, setFormData] = useState<TransferBranchFormData>({ ...emptyForm });
   const [vehicles, setVehicles] = useState<TransferBranchVehicle[]>([]);
+  const [activeSourceVehicles, setActiveSourceVehicles] = useState<TransferBranchVehicle[]>([]);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [modals, setModals] = useState({ fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false, staff: false });
   const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
+
+  // --- 💡 Handle selection logic ---
+  const toggleSelectVehicle = (id: number) => {
+    setSelectedIds(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+  };
+
+  const addToSelected = () => {
+    const toAdd = activeSourceVehicles.filter(v => selectedIds.includes(v.id));
+    setVehicles(prev => [...prev, ...toAdd]);
+    setActiveSourceVehicles(prev => prev.filter(v => !selectedIds.includes(v.id)));
+    setSelectedIds([]);
+  };
+
+  const removeFromSelected = (id: number) => {
+    const item = vehicles.find(v => v.id === id);
+    if (!item) return;
+    setVehicles(prev => prev.filter(v => v.id !== id));
+    setActiveSourceVehicles(prev => [...prev, item]);
+  };
+
+  // --- 🪄 Mock Stock Data Injection ---
+  useEffect(() => {
+    if (formData.from_warehouse_id > 0) {
+      const mocks: TransferBranchVehicle[] = [
+        { id: 101, from_warehouse_id: formData.from_warehouse_id, brand: 'Honda', model_desc: 'PCX 160cc', color: 'White', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-PCX64-000123', condition: 'รถใหม่', transfer_status: 'N' },
+        { id: 102, from_warehouse_id: formData.from_warehouse_id, brand: 'Honda', model_desc: 'Wave 125i', color: 'Blue/Black', type_code: 'Spoke', engine_size: '125', chassis_no: 'MLH-WVE65-000456', condition: 'รถใหม่', transfer_status: 'N' },
+        { id: 103, from_warehouse_id: formData.from_warehouse_id, brand: 'Yamaha', model_desc: 'NMAX 155', color: 'Grey', type_code: 'Connected', engine_size: '155', chassis_no: 'MLY-NM67-000789', condition: 'มือสอง', transfer_status: 'N' },
+        { id: 104, from_warehouse_id: formData.from_warehouse_id, brand: 'Honda', model_desc: 'Forza 350', color: 'Black/Red', type_code: 'Roadster', engine_size: '350', chassis_no: 'MLH-FZ66-000999', condition: 'รถใหม่', transfer_status: 'N' },
+      ];
+      setActiveSourceVehicles(mocks);
+      setVehicles([]); // Reset selected if warehouse changes
+      setSelectedIds([]);
+    } else {
+      setActiveSourceVehicles([]);
+    }
+  }, [formData.from_warehouse_id]);
 
   const activeBranches = branches.filter(b => b.is_active);
   const fromWarehouses = warehouses.filter(w => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
@@ -190,38 +228,124 @@ const StockTransferPage = () => {
                 </div>
               </div>
             ) : (
-              <div className="animate-in fade-in duration-300">
-                <div className="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
-                  <div className="bg-[#0D7A74] px-8 py-4 flex items-center justify-between">
-                    <h3 className="text-white font-black text-[13px] tracking-[0.1em] uppercase">เลือกรถที่จะโอนย้าย</h3>
+              <div className="animate-in fade-in slide-in-from-right-4 duration-500 overflow-hidden flex flex-col h-full">
+                <div className="flex-1 grid grid-cols-1 md:grid-cols-11 gap-4 p-2 min-h-0">
+                  
+                  {/* Left Side: Available in Source Warehouse */}
+                  <div className="md:col-span-5 flex flex-col min-h-0 bg-white rounded-3xl border border-gray-100 overflow-hidden group/left">
+                    <div className="bg-[#0D7A74] px-6 py-4 flex items-center justify-between">
+                       <div className="flex items-center gap-3">
+                         <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white"><TbBuildingWarehouse size={18} /></div>
+                         <h3 className="text-white font-black text-[12px] tracking-widest uppercase">คงเหลือในคลังต้นทาง</h3>
+                       </div>
+                       <span className="text-[10px] bg-white/10 text-white px-3 py-1 rounded-full font-black">STOCK: {activeSourceVehicles.length}</span>
+                    </div>
+                    <div className="flex-1 overflow-auto">
+                       <table className="w-full text-left border-collapse text-sm">
+                         <thead className="sticky top-0 z-10 bg-gray-50/95 backdrop-blur-sm border-b border-gray-100">
+                           <tr className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                             <th className="px-5 py-4 w-12 text-center">#</th>
+                             <th className="px-5 py-4">เลขตัวถัง</th>
+                             <th className="px-5 py-4">ยี่ห้อ / รุ่น / แบบ</th>
+                           </tr>
+                         </thead>
+                         <tbody className="divide-y divide-gray-50">
+                           {activeSourceVehicles.length === 0 ? (
+                             <tr><td colSpan={3} className="px-6 py-20 text-center text-gray-300 font-bold">ไม่พบรถในคลังนี้</td></tr>
+                           ) : activeSourceVehicles.map((v, i) => (
+                             <tr 
+                               key={v.id} 
+                               onClick={() => toggleSelectVehicle(v.id)}
+                               className={`group cursor-pointer hover:bg-emerald-50/50 transition-all ${selectedIds.includes(v.id) ? 'bg-emerald-50' : ''}`}
+                             >
+                               <td className="px-5 py-3.5 text-center">
+                                 <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${selectedIds.includes(v.id) ? 'bg-emerald-500 border-emerald-500 scale-110 shadow-lg shadow-emerald-200' : 'border-gray-200 bg-white group-hover:border-emerald-300'}`}>
+                                   {selectedIds.includes(v.id) && <div className="w-1.5 h-1.5 bg-white rounded-full animate-in zoom-in" />}
+                                 </div>
+                               </td>
+                               <td className="px-5 py-3.5 font-mono font-black text-[13px] text-gray-800 tracking-tight">{v.chassis_no}</td>
+                               <td className="px-5 py-3.5">
+                                 <div className="flex flex-col gap-0.5">
+                                   <span className="font-bold text-gray-700 text-[12px]">{v.brand} {v.model_desc}</span>
+                                   <span className="text-[10px] font-black text-gray-400 uppercase tracking-tighter">{v.type_code || '-'}</span>
+                                 </div>
+                               </td>
+                             </tr>
+                           ))}
+                         </tbody>
+                       </table>
+                    </div>
+                    <div className="bg-gray-50/80 px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+                       <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none">รวมคงเหลือ</span>
+                       <span className="text-sm font-black text-gray-800 leading-none">{activeSourceVehicles.length} คัน</span>
+                    </div>
                   </div>
-                  <div className="overflow-x-auto min-h-[300px]">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="bg-gray-50/80 text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                          <th className="px-6 py-5 w-12">#</th><th className="px-6 py-5">เลขตัวถัง</th><th className="px-6 py-5">ยี่ห้อ</th><th className="px-6 py-5">รุ่น</th><th className="px-6 py-5">สี</th><th className="px-6 py-5">แบบ (TH)</th><th className="px-6 py-5 text-center">ขนาด CC</th><th className="px-6 py-5 text-center">ประเภท</th><th className="px-6 py-5 text-center">สถานะโอน</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {vehicles.length === 0 ? (
-                          <tr><td colSpan={9} className="px-6 py-20 text-center text-gray-400 text-sm font-bold">-- ยังไม่มีรถที่เลือก --</td></tr>
-                        ) : vehicles.map((v, i) => (
-                          <tr key={v.id} className="hover:bg-slate-50/50 transition-all border-b border-gray-50">
-                            <td className="px-6 py-4 text-xs font-black text-gray-300">{i + 1}</td>
-                            <td className="px-6 py-4 font-mono text-xs font-black text-gray-900">{v.chassis_no}</td>
-                            <td className="px-6 py-4 text-sm font-bold text-gray-700">{v.brand}</td>
-                            <td className="px-6 py-4 text-sm font-bold text-gray-700">{v.model_desc}</td>
-                            <td className="px-6 py-4 text-sm font-bold text-gray-700">{v.color}</td>
-                            <td className="px-6 py-4 text-sm font-bold text-gray-700">{v.type_code}</td>
-                            <td className="px-6 py-4 text-center text-sm font-bold">{v.engine_size}</td>
-                            <td className="px-6 py-4 text-center text-xs font-bold text-gray-500">{v.condition}</td>
-                            <td className="px-6 py-4 text-center"><span className={`px-2.5 py-1 rounded-full text-[10px] font-black ${v.transfer_status === 'Y' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{v.transfer_status === 'Y' ? 'โอนแล้ว' : 'รอโอน'}</span></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+
+                  {/* Middle Buttons */}
+                  <div className="md:col-span-1 flex md:flex-col items-center justify-center gap-4">
+                     <button 
+                       onClick={addToSelected}
+                       disabled={selectedIds.length === 0}
+                       className="w-12 h-12 rounded-2xl bg-white border-2 border-gray-100 flex items-center justify-center text-gray-400 hover:border-emerald-500 hover:text-emerald-500 hover:bg-emerald-50 disabled:opacity-30 disabled:hover:border-gray-100 disabled:hover:bg-white transition-all active:scale-90 shadow-sm"
+                     >
+                       <TbArrowsTransferDown className="rotate-[270deg] md:rotate-0" size={24} />
+                     </button>
                   </div>
-                  <div className="bg-gray-50/80 px-8 py-5 border-t border-gray-100"><span className="text-xs font-black text-gray-300 uppercase tracking-widest">รวม {vehicles.length} คัน</span></div>
+
+                  {/* Right Side: Selected for Transfer */}
+                  <div className="md:col-span-5 flex flex-col min-h-0 bg-white rounded-3xl border border-gray-100 overflow-hidden group/right">
+                    <div className="bg-indigo-600 px-6 py-4 flex items-center justify-between">
+                       <div className="flex items-center gap-3">
+                         <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white"><TbArrowsTransferDown size={18} /></div>
+                         <h3 className="text-white font-black text-[12px] tracking-widest uppercase">รายการรถที่เลือกโอน</h3>
+                       </div>
+                       <span className="text-[10px] bg-white/10 text-white px-3 py-1 rounded-full font-black">SELECTED: {vehicles.length}</span>
+                    </div>
+                    <div className="flex-1 overflow-auto">
+                       <table className="w-full text-left border-collapse text-sm">
+                         <thead className="sticky top-0 z-10 bg-gray-50/95 backdrop-blur-sm border-b border-gray-100">
+                           <tr className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                             <th className="px-5 py-4 w-12 text-center">No.</th>
+                             <th className="px-5 py-4">เลขตัวถัง</th>
+                             <th className="px-5 py-4">รุ่น / สี</th>
+                             <th className="px-5 py-4 w-12"></th>
+                           </tr>
+                         </thead>
+                         <tbody className="divide-y divide-gray-50">
+                           {vehicles.length === 0 ? (
+                             <tr><td colSpan={4} className="px-6 py-20 text-center text-gray-300 font-bold">ยังไม่ได้เลือกรถเพื่อโอนย้าย</td></tr>
+                           ) : vehicles.map((v, i) => (
+                             <tr key={v.id} className="hover:bg-indigo-50/50 transition-all">
+                               <td className="px-5 py-3.5 text-center text-xs font-black text-indigo-300">{(i + 1).toString().padStart(2, '0')}</td>
+                               <td className="px-5 py-3.5 font-mono font-black text-[13px] text-gray-800 tracking-tight">{v.chassis_no}</td>
+                               <td className="px-5 py-3.5">
+                                 <div className="flex flex-col gap-0.5">
+                                   <span className="font-bold text-gray-700 text-[12px]">{v.model_desc}</span>
+                                   <div className="flex items-center gap-2">
+                                      <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">{v.color}</span>
+                                      <span className={`text-[8px] font-black px-2 py-0.5 rounded-full ${v.condition === 'รถใหม่' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{v.condition}</span>
+                                   </div>
+                                 </div>
+                               </td>
+                               <td className="px-5 py-3.5">
+                                 <button 
+                                   onClick={() => removeFromSelected(v.id)}
+                                   className="p-2 text-gray-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all active:scale-90"
+                                 >
+                                   <FaArrowLeft className="rotate-90 md:rotate-180" size={14} />
+                                 </button>
+                               </td>
+                             </tr>
+                           ))}
+                         </tbody>
+                       </table>
+                    </div>
+                    <div className="bg-gray-50/80 px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+                       <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none">รวมที่เลือก</span>
+                       <span className="text-sm font-black text-indigo-600 leading-none">{vehicles.length} คัน</span>
+                    </div>
+                  </div>
+
                 </div>
               </div>
             )}

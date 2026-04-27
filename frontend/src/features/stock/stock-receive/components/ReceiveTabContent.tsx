@@ -49,10 +49,10 @@ const ReceiveTabContent = ({
   );
 
   // 🎯 High-Contrast Premium Styling
-  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-bold text-gray-900 transition-all shadow-sm";
+  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-bold text-gray-900 transition-all";
   const requiredInput = `${classicInput}`;
   const sideLabel = "w-[120px] shrink-0 text-right text-sm font-bold text-gray-900 leading-tight";
-  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-200 flex items-center justify-center transition-all active:scale-95 shadow-sm";
+  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-200 flex items-center justify-center hover:border-accent-300 transition-all active:scale-[0.98] group";
 
   return (
     <div className="bg-transparent flex flex-col gap-6">
@@ -60,17 +60,17 @@ const ReceiveTabContent = ({
 
       <div className="flex items-center justify-between mb-2 pb-2 border-b border-gray-100 text-gray-900">
         <h3 className="text-xl font-black text-gray-800 tracking-tight">ข้อมูลบิลรับสินค้า (Receive Bill Info)</h3>
-        <button type="button" onClick={() => document.getElementById('excel-import-input')?.click()} className="px-8 py-3 rounded-2xl text-sm font-bold bg-emerald-600 text-white shadow-xl shadow-emerald-100 hover:bg-emerald-700 transition-all flex items-center gap-3 active:scale-95">
+        <button type="button" onClick={() => document.getElementById('excel-import-input')?.click()} className="px-8 py-3 rounded-2xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-all flex items-center gap-3 active:scale-95">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
           Import Excel/CSV
         </button>
       </div>
 
-      <div className="bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30 relative overflow-hidden transition-all group/container">
+      <div className="bg-white rounded-3xl border border-gray-100 p-10 overflow-hidden relative transition-all group/container">
         <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none transition-opacity group-hover/container:opacity-30" />
         
         <div className="flex items-center gap-4 mb-10 border-b border-gray-50 pb-6 relative z-10">
-          <div className="p-3 bg-accent-50 text-accent-700 rounded-2xl border border-accent-100 shadow-sm transition-transform group-hover/container:scale-110">
+          <div className="p-3 bg-accent-50 text-accent-700 rounded-2xl border border-accent-200 transition-transform group-hover/container:scale-110">
             <TbTruckDelivery size={28} />
           </div>
           <div>
@@ -112,7 +112,7 @@ const ReceiveTabContent = ({
               </div>
               <div className="flex items-center gap-4 group/field">
                 <label className={sideLabel}>ประเภทรถ</label>
-                <div className="flex-1 flex p-1 bg-gray-50 rounded-2xl border border-gray-200 shadow-inner">
+                <div className="flex-1 flex p-1 bg-gray-50 rounded-2xl border border-gray-200">
                   {[
                     { id: 'รถใหม่', label: 'รถใหม่' },
                     { id: 'รถมือสอง', label: 'รถมือสอง' },
@@ -123,7 +123,7 @@ const ReceiveTabContent = ({
                       onClick={() => setFormData((p) => ({ ...p, condition: option.id }))}
                       className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all duration-300 ${
                         formData.condition === option.id
-                          ? 'bg-white text-accent-700 shadow-md border border-gray-100 scale-[1.02]'
+                          ? 'bg-white text-accent-700 border border-gray-100 scale-[1.02]'
                           : 'text-gray-400 hover:text-gray-600'
                       }`}
                     >
@@ -170,11 +170,11 @@ const ReceiveTabContent = ({
 
           {/* Tax Section - Styled like a premium sidebar Info card */}
           <div className="xl:col-span-4">
-            <div className="h-full bg-indigo-50/30 rounded-[2rem] p-8 border border-indigo-100 shadow-inner relative overflow-hidden flex flex-col group/tax">
+            <div className="h-full bg-indigo-50/30 rounded-[2rem] p-8 border border-indigo-100 relative overflow-hidden flex flex-col group/tax">
                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-200 rounded-full blur-[60px] opacity-10 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
               
               <div className="flex items-center gap-4 mb-8 border-b border-indigo-100 pb-5 relative z-10">
-                <div className="p-3 bg-white text-indigo-600 rounded-2xl shadow-sm border border-indigo-50 transition-transform group-tax/hover:scale-110">
+                <div className="p-3 bg-white text-indigo-600 rounded-2xl border border-indigo-50 transition-transform group-tax/hover:scale-110">
                   <TbReceiptTax size={24} />
                 </div>
                 <p className="text-lg font-black text-indigo-900 tracking-tight">ข้อมูลใบกำกับภาษี</p>

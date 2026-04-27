@@ -90,11 +90,11 @@ const StockCostPage = () => {
   const statusBadge = (status: string) => {
     switch (status) {
       case 'recorded':
-        return <span className="px-2.5 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-lg text-[11px] font-bold uppercase tracking-wider shadow-sm">บันทึกต้นทุนแล้ว</span>;
+        return <span className="px-2.5 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-lg text-[11px] font-bold uppercase tracking-wider">บันทึกต้นทุนแล้ว</span>;
       case 'pending':
-        return <span className="px-2.5 py-1 bg-amber-50 text-amber-600 border border-amber-100 rounded-lg text-[11px] font-bold uppercase tracking-wider shadow-sm">รอดำเนินการ</span>;
+        return <span className="px-2.5 py-1 bg-amber-50 text-amber-600 border border-amber-100 rounded-lg text-[11px] font-bold uppercase tracking-wider">รอดำเนินการ</span>;
       case 'cancelled':
-        return <span className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-100 rounded-lg text-[11px] font-bold uppercase tracking-wider shadow-sm">ยกเลิกรายการ</span>;
+        return <span className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-100 rounded-lg text-[11px] font-bold uppercase tracking-wider">ยกเลิกรายการ</span>;
       default:
         return null;
     }
@@ -111,7 +111,7 @@ const StockCostPage = () => {
           <div className="animate-in slide-in-from-bottom-4 duration-500">
             <div className="flex flex-col h-full bg-white">
               {/* Header Bar (Standardized Idea) */}
-              <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm relative">
+              <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative">
                 <div className="flex-1 flex items-center gap-3">
                    <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
                       <button 
@@ -130,9 +130,9 @@ const StockCostPage = () => {
                    <button 
                     type="button" 
                     onClick={() => { resetForm(); setActiveTab('cost'); }} 
-                    className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm"
+                    className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
                   >
-                    <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-black text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
+                    <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-black text-[10px] text-blue-700">+</div> เริ่มรายการใหม่
                   </button>
 
                   <InquiryButton
@@ -145,33 +145,34 @@ const StockCostPage = () => {
                     data={items}
                     onSelect={handleEdit}
                     customTrigger={(onClick) => (
-                      <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
-                        <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-bold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
+                      <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95">
+                        <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-bold text-[10px] text-indigo-500">?</div> สอบถาม
                       </button>
                     )}
                   />
                 </div>
 
-                <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
+                {/* Metadata Info Bar (Standardized with Repair Style) */}
+                <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50">
                   <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors shadow-sm">
+                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors">
                       <TbUserCircle size={18} />
                     </div>
                     <div className="flex flex-col">
                       <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                      <span className="text-[12px] font-black text-gray-700">{formData.created_by || '-'}</span>
+                      <span className="text-[12px] font-black text-gray-700">{formData.receiver_id || '-'}</span>
                     </div>
                   </div>
                   
                   <div className="w-px h-6 bg-gray-200"></div>
 
                   <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-blue-500 transition-colors shadow-sm">
+                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-blue-500 transition-colors">
                       <TbCalendarSearch size={18} />
                     </div>
                     <div className="flex flex-col">
                       <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                      <span className="text-[12px] font-black text-gray-700">{formatMetaDate(formData.created_date) || '-'}</span>
+                      <span className="text-[12px] font-black text-gray-700">{formData.record_date || '-'}</span>
                     </div>
                   </div>
                 </div>
@@ -186,7 +187,7 @@ const StockCostPage = () => {
                   <button type="button" onClick={handleSave} className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-bold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500">
                     <FaFloppyDisk className="w-4 h-4" /> บันทึกข้อมูล
                   </button>
-                  <button type="button" onClick={() => setIsFormOpen(false)} className="whitespace-nowrap px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-black text-rose-500 transition-all active:scale-95 shadow-sm">
+                  <button type="button" onClick={() => setIsFormOpen(false)} className="whitespace-nowrap px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-black text-rose-500 transition-all active:scale-95">
                     ออก
                   </button>
                 </div>
@@ -214,14 +215,14 @@ const StockCostPage = () => {
                   </div>
                   รายการเลขถังรถ
                   {vehicleList.length > 0 && (
-                    <span className="bg-indigo-500 text-white text-[10px] font-black rounded-full w-5 h-5 flex items-center justify-center ml-2 shadow-sm animate-pulse">
+                    <span className="bg-indigo-500 text-white text-[10px] font-black rounded-full w-5 h-5 flex items-center justify-center ml-2 animate-pulse">
                       {vehicleList.length}
                     </span>
                   )}
                 </button>
                 <div className="flex-1" />
                 <div className="flex items-center pr-10">
-                   <span className="px-3 py-1 bg-amber-50 border border-amber-200 rounded-lg text-[10px] font-bold text-amber-600 uppercase tracking-widest shadow-sm">
+                   <span className="px-3 py-1 bg-amber-50 border border-amber-200 rounded-lg text-[10px] font-bold text-amber-600 uppercase tracking-widest">
                     {editingId ? `Edit / ${formData.cost_code}` : 'New Transaction'}
                    </span>
                 </div>
@@ -298,13 +299,13 @@ const StockCostPage = () => {
         return (
           <div className="space-y-6 animate-in fade-in duration-500 px-2">
             {/* 🧾 Dashboard Header Container */}
-            <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-10 overflow-hidden relative">
+            <section className="bg-white rounded-3xl border border-gray-100 p-10 overflow-hidden relative">
               <div className="absolute top-0 right-0 w-96 h-96 bg-accent-50 rounded-full blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
               
               <div className="relative z-10">
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-3">
-                    <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm"><TbCurrencyBaht size={28} /></div>
+                    <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600"><TbCurrencyBaht size={28} /></div>
                     <div>
                       <h2 className="text-2xl font-black text-gray-800 tracking-tight">ระบบบันทึกต้นทุนและจัดการพอร์ตภาษีซื้อ</h2>
                       <p className="mt-1 text-sm font-medium text-gray-500">ควบคุมเม็ดเงินต้นทุนราคากลาง, ข้อมูลใบกำกับภาษี และออกรายงานภาษีซื้อส่งสรรพากร</p>
@@ -313,19 +314,12 @@ const StockCostPage = () => {
                 </div>
                 <h3 className="text-sm font-bold text-gray-700 mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                  <button onClick={() => { resetForm(); setIsFormOpen(true); setActiveTab('cost'); }} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
+                  <button onClick={() => { resetForm(); setIsFormOpen(true); setActiveTab('cost'); }} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 transition-all active:scale-[0.98] group">
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600"><FaPlus size={18} /></div>
+                      <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors border border-accent-200 group-hover:border-accent-600"><FaPlus size={18} /></div>
                       <p className="font-black text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกต้นทุนใหม่</p>
                     </div>
                     <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ลงรายละเอียดราคาทุนรายคัน อ้างอิงจากใบรับสินค้า</p>
-                  </button>
-                  <button onClick={() => { setReportFilters({ branch_id: 0, creditor_code: '', sort_by: 'tax_invoice_date', tax_type: 'all', report_type: 'all', date_from: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0] ?? '', date_to: new Date().toISOString().split('T')[0] ?? '' }); setReportView(true); setIsFormOpen(false); }} className="text-left rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white px-5 py-5 hover:border-indigo-300 hover:shadow-md transition-all active:scale-[0.98] group">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="p-2.5 bg-indigo-100 text-indigo-700 rounded-lg group-hover:bg-indigo-500 group-hover:text-white transition-colors shadow-inner border border-indigo-200 group-hover:border-indigo-600"><TbReceiptTax size={18} /></div>
-                      <p className="font-black text-gray-800 text-[15px] group-hover:text-indigo-700 transition-colors">รายงานภาษีซื้อ</p>
-                    </div>
-                    <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ตรวจสอบรายการภาษีซื้อและยอดรวมแยกตามเจ้าหนี้</p>
                   </button>
                 </div>
               </div>
@@ -342,7 +336,7 @@ const StockCostPage = () => {
                 <button 
                   key={i} 
                   onClick={() => setStatusFilter(card.status as any)}
-                  className={`bg-white rounded-2xl p-6 border transition-all text-center active:scale-95 relative overflow-hidden group shadow-sm flex flex-col items-center justify-center ${statusFilter === card.status ? `border-${card.color}-500 ring-2 ring-${card.color}-500/20` : `border-gray-100 hover:border-${card.color}-300 hover:shadow-md`}`}
+                  className={`bg-white rounded-2xl p-6 border transition-all text-center active:scale-95 relative overflow-hidden group flex flex-col items-center justify-center ${statusFilter === card.status ? `border-${card.color}-500 ring-2 ring-${card.color}-500/20` : `border-gray-100 hover:border-${card.color}-300`}`}
                 >
                   <div className={`absolute top-0 right-0 w-20 h-20 ${card.bg} rounded-full blur-[40px] opacity-40 -translate-y-1/2 translate-x-1/2 transition-all group-hover:scale-150`} />
                   <p className="text-sm font-bold text-gray-500 relative z-10 mb-1">{card.label}</p>
@@ -355,7 +349,7 @@ const StockCostPage = () => {
             </section>
 
             {/* Main Table Section */}
-            <section className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden p-8">
+            <section className="bg-white rounded-3xl border border-gray-100 overflow-hidden p-8">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
                 <div className="flex items-center gap-3">
                    <div className="p-2 bg-slate-50 border border-slate-100 rounded-lg text-slate-400">

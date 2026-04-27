@@ -29,7 +29,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
   const handleNextPage = () => setCurrentPage(p => Math.min(totalPages, p + 1));
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm mt-6 flex flex-col">
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white mt-6 flex flex-col">
       <div className="bg-gray-100 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
         <h5 className="text-sm font-bold text-gray-700">สรุปรายการรถ ({vehicleList.length} รายการ)</h5>
         {totalPages > 1 && (
@@ -98,7 +98,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
 
       {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="bg-gray-50 px-4 py-3 border-t border-gray-200 flex items-center justify-between shadow-inner">
+        <div className="bg-gray-50 px-4 py-3 border-t border-gray-200 flex items-center justify-between">
           <div className="text-[11px] text-gray-500 font-medium">
             แสดง {startIndex + 1} ถึง {Math.min(startIndex + itemsPerPage, vehicleList.length)} จากทั้งหมด {vehicleList.length} รายการ
           </div>
@@ -122,7 +122,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                       onClick={() => setCurrentPage(pageNum)}
                       className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
                         currentPage === pageNum
-                          ? 'bg-blue-600 text-white shadow-md shadow-blue-100'
+                          ? 'bg-blue-600 text-white'
                           : 'bg-white border border-gray-300 text-gray-600 hover:border-blue-400 hover:text-blue-600'
                       }`}
                     >
