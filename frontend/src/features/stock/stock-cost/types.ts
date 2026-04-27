@@ -69,6 +69,8 @@ export interface StockCostFormData {
   amount_before_tax: number;
   vat_amount: number;
   total_amount_inc_tax: number;
+  created_by?: string;
+  created_date?: string;
 }
 
 export interface CostVehicleFormData {

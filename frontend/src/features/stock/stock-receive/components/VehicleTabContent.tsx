@@ -1,4 +1,3 @@
-import { FaArrowLeft, FaCheck } from 'react-icons/fa6';
 import type { Dispatch, SetStateAction } from 'react';
 import type { ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 import VehicleFormSections from './VehicleFormSections';
@@ -34,7 +33,7 @@ const VehicleTabContent = ({
   onAddVehicle, onEditVehicle, onDeleteVehicle, onCancelEditVehicle,
 }: Props) => {
   return (
-    <div className="bg-gray-50 p-6 flex flex-col gap-2">
+    <div className="bg-transparent flex flex-col gap-2">
       <div className="flex items-center justify-between mb-2 border-b border-gray-200 pb-2">
         <h3 className="text-lg font-bold text-gray-800 border-l-4 border-accent-500 pl-3">รายการเลขถังรถ</h3>
       </div>

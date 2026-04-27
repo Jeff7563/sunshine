@@ -9,18 +9,18 @@ const MOCK_COST_ITEMS: StockCostItem[] = [
   {
     id: 1,
     cost_code: 'CST-2026-0001',
-    receive_code: 'RCV-2026-0001',
-    cost_date: '2026-04-01',
+    receive_ref_no: 'RCV-2026-0001',
+    record_date: '2026-04-01',
     branch_id: 1,
     branch_name: 'สาขาเชียงใหม่',
-    creditor_code: 'CR-001',
+    supplier_id: 'CR-001',
     creditor_name: 'บริษัท ฮอนด้า ออโตโมบิล (ประเทศไทย) จำกัด',
-    receiver_code: 'EMP-001',
-    payment_type: 'credit',
+    receiver_id: 'EMP-001',
+    payment_type: 2,
     credit_days: 30,
     tax_invoice_no: 'TAX-2026-00001',
     tax_invoice_date: '2026-04-01',
-    tax_receive_date: '2026-04-02',
+    tax_received_date: '2026-04-02',
     delivery_no: 'DLV-0001',
     delivery_date: '2026-04-01',
     due_date: '2026-05-01',
@@ -31,11 +31,12 @@ const MOCK_COST_ITEMS: StockCostItem[] = [
         color: 'ขาว Pearl', cc: 160, quantity: 1, cost_price: 62000, sell_price_vat: 78000,
       }
     ],
-    goods_value: 127000,
+    amount_before_tax: 127000,
     vat_rate: 7,
     vat_amount: 8890,
-    net_total: 135890,
+    total_amount_inc_tax: 135890,
     status: 'recorded',
+    note: 'รายการทดสอบ',
     created_by: 'system',
     created_date: '2026-04-01T10:30:00Z',
   }
@@ -48,19 +49,19 @@ export const useStockCost = () => {
 
   const addItem = useCallback((data: StockCostFormData, vehicleList: CostVehicleFormData[]) => {
     const vehicles: CostVehicleItem[] = vehicleList.map((v) => ({ ...v, id: Date.now() + nextVehicleId++ }));
-    const goodsValue = vehicles.reduce((s, v) => s + v.cost_price * v.quantity, 0);
-    const vatAmount = Math.round(goodsValue * (data.vat_rate / 100) * 100) / 100;
+    const amountBeforeTax = vehicles.reduce((s, v) => s + v.cost_price * v.quantity, 0);
+    const vatAmount = Math.round(amountBeforeTax * (data.vat_rate / 100) * 100) / 100;
     const newItem: StockCostItem = {
       ...data,
       id: Math.max(...items.map((i) => i.id), 0) + 1,
       branch_name: '',
       vehicles,
-      goods_value: goodsValue,
+      amount_before_tax: amountBeforeTax,
       vat_amount: vatAmount,
-      net_total: goodsValue + vatAmount,
+      total_amount_inc_tax: amountBeforeTax + vatAmount,
       created_by: account?.acc_user || 'system',
       created_date: new Date().toISOString(),
-    } as unknown as StockCostItem;
+    };
     setItems((prev) => [...prev, newItem]);
   }, [items, account, setItems]);
 
@@ -68,9 +69,9 @@ export const useStockCost = () => {
     setItems((prev) => prev.map((item) => {
       if (item.id !== id) return item;
       const vehicles: CostVehicleItem[] = vehicleList.map((v, idx) => ({ ...v, id: item.vehicles[idx]?.id ?? (Date.now() + nextVehicleId++) }));
-      const goodsValue = vehicles.reduce((s, v) => s + v.cost_price * v.quantity, 0);
-      const vatAmount = Math.round(goodsValue * (data.vat_rate / 100) * 100) / 100;
-      return { ...item, ...data, vehicles, goods_value: goodsValue, vat_amount: vatAmount, net_total: goodsValue + vatAmount };
+      const amountBeforeTax = vehicles.reduce((s, v) => s + v.cost_price * v.quantity, 0);
+      const vatAmount = Math.round(amountBeforeTax * (data.vat_rate / 100) * 100) / 100;
+      return { ...item, ...data, vehicles, amount_before_tax: amountBeforeTax, vat_amount: vatAmount, total_amount_inc_tax: amountBeforeTax + vatAmount };
     }));
   }, [setItems]);
 

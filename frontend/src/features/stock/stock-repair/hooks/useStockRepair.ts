@@ -27,8 +27,8 @@ export const useStockRepair = () => {
       created_by: 'system',
       created_date: '2026-04-24T08:00:00Z',
       repair_items: [
-        { id: 101, item_name: 'เปลี่ยนน้ำมันเครื่อง', quantity: 1, unit_cost: 150, vat_amount: 10.5, total_inc_vat: 160.5 },
-        { id: 102, item_name: 'ไส้กรอกอากาศ', quantity: 1, unit_cost: 120, vat_amount: 8.4, total_inc_vat: 128.4 }
+        { id: 101, item_name: 'เปลี่ยนน้ำมันเครื่อง', quantity: 1, unit_cost: 150, item_vat: 10.5, total_inc_vat: 160.5 },
+        { id: 102, item_name: 'ไส้กรอกอากาศ', quantity: 1, unit_cost: 120, item_vat: 8.4, total_inc_vat: 128.4 }
       ]
     },
     {
@@ -49,8 +49,8 @@ export const useStockRepair = () => {
       created_by: 'system',
       created_date: '2026-04-24T08:30:00Z',
       repair_items: [
-        { id: 201, item_name: 'ชุดโซ่-สเตอร์', quantity: 1, unit_cost: 850, vat_amount: 59.5, total_inc_vat: 909.5 },
-        { id: 202, item_name: 'โช้คหลัง YSS', quantity: 2, unit_cost: 1200, vat_amount: 168, total_inc_vat: 2568 }
+        { id: 201, item_name: 'ชุดโซ่-สเตอร์', quantity: 1, unit_cost: 850, item_vat: 59.5, total_inc_vat: 909.5 },
+        { id: 202, item_name: 'โช้คหลัง YSS', quantity: 2, unit_cost: 1200, item_vat: 168, total_inc_vat: 2568 }
       ]
     }
   ]);
@@ -60,21 +60,21 @@ export const useStockRepair = () => {
     const vatRate = data.vat_rate || 0;
     const repair_items: RepairLineItem[] = lines.map((l) => {
       const subtotal = l.quantity * l.unit_cost;
-      const vatAmount = subtotal * (vatRate / 100);
+      const item_vat = subtotal * (vatRate / 100);
       return {
         id: Date.now() + nextLineId++, 
         item_name: l.item_name, 
         quantity: l.quantity,
         unit_cost: l.unit_cost, 
-        vat_amount: vatAmount,
-        total_inc_vat: subtotal + vatAmount,
+        item_vat,
+        total_inc_vat: subtotal + item_vat,
       };
     });
     
     const newItem: StockRepairItem = {
       ...data, 
       id: Math.max(...items.map((i) => i.id), 0) + 1,
-      created_by: account?.username || 'system',
+      created_by: (account as any)?.username || (account as any)?.display_name || 'system',
       created_date: new Date().toISOString(),
       repair_items
     };
@@ -87,14 +87,14 @@ export const useStockRepair = () => {
       if (item.id !== id) return item;
       const repair_items: RepairLineItem[] = lines.map((l, idx) => {
         const subtotal = l.quantity * l.unit_cost;
-        const vatAmount = subtotal * (vatRate / 100);
+        const item_vat = subtotal * (vatRate / 100);
         return {
           id: item.repair_items[idx]?.id ?? (Date.now() + nextLineId++),
           item_name: l.item_name, 
           quantity: l.quantity,
           unit_cost: l.unit_cost, 
-          vat_amount: vatAmount,
-          total_inc_vat: subtotal + vatAmount,
+          item_vat,
+          total_inc_vat: subtotal + item_vat,
         };
       });
       return { ...item, ...data, repair_items };
@@ -108,7 +108,7 @@ export const useStockRepair = () => {
         ...item, 
         current_status: 'W', 
         cancel_reason: reason, 
-        cancelled_by: account?.username || 'system' 
+        cancelled_by: (account as any)?.username || (account as any)?.display_name || 'system' 
       };
     }));
   }, [setItems, account]);

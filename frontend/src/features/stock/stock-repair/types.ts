@@ -3,7 +3,7 @@ export interface RepairLineItem {
   item_name: string;
   quantity: number;
   unit_cost: number;
-  vat_amount: number;
+  item_vat: number;
   total_inc_vat: number;
 }
 

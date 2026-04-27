@@ -22,21 +22,10 @@ const Modal = ({
   icon = <TbPackage className="text-accent-500 w-5 h-5" />,
   fullScreen = false
 }: ModalProps) => {
-  // Lock body scroll when any modal is open
-  useEffect(() => {
-    if (open) {
-      const originalStyle = window.getComputedStyle(document.body).overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = originalStyle;
-      };
-    }
-  }, [open]);
-
   if (!open) return null;
 
-  const modalContent = (
-    <div className={`fixed inset-0 z-[60] flex items-center justify-center ${fullScreen ? '' : 'p-4'}`}>
+  return (
+    <div className={`absolute inset-0 z-[60] flex items-center justify-center ${fullScreen ? '' : 'p-4'}`}>
       {!fullScreen && (
         <div 
           className="absolute inset-0 bg-black/50 backdrop-blur-[3px] animate-in fade-in duration-300" 
@@ -46,7 +35,7 @@ const Modal = ({
       <section 
         className={`relative flex flex-col bg-white shadow-2xl animate-in fade-in zoom-in duration-200 ${
           fullScreen 
-            ? 'h-screen w-screen rounded-none' 
+            ? 'h-full w-full rounded-none' 
             : `w-full ${maxWidth} rounded-2xl border border-gray-100 max-h-[90vh]`
         }`}
       >
@@ -72,8 +61,6 @@ const Modal = ({
       </section>
     </div>
   );
-
-  return createPortal(modalContent, document.body);
 };
 
 export default Modal;
