@@ -12,7 +12,7 @@ import {
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 import { useSalesOrder } from '../hook/useSalesOrder';
-import { LookupField, Pagination, SearchBar, InquiryButton } from '../../../stock/components';
+import { LookupField, LookupModal, Pagination, SearchBar, InquiryButton } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { useSetupBranch } from '../../../parameters';
@@ -168,11 +168,7 @@ const SalesOrderPage = () => {
     setField,
     resetForm,
     submitOrder,
-    items = [],
-    addItem,
-    updateItem,
-    deleteItem,
-    completeItem,
+    items, addItem, updateItem, deleteItem, completeItem,
   } = useSalesOrder();
 
   const { items: branches } = useSetupBranch();
@@ -183,6 +179,17 @@ const SalesOrderPage = () => {
   const [searchTerm, setSearchTerm]     = useState('');
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
   const [newAcc, setNewAcc]             = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
+  const [branchModalOpen, setBranchModalOpen] = useState(false);
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [quotationModalOpen, setQuotationModalOpen] = useState(false);
+  const [customerModalOpen, setCustomerModalOpen] = useState(false);
+  const [prefixModalOpen, setPrefixModalOpen] = useState(false);
+  const [chassisModalOpen, setChassisModalOpen] = useState(false);
+  const [licensePlateModalOpen, setLicensePlateModalOpen] = useState(false);
+  const [paymentMethodModalOpen, setPaymentMethodModalOpen] = useState(false);
+  const [salespersonModalOpen, setSalespersonModalOpen] = useState(false);
+  const [salesActivityModalOpen, setSalesActivityModalOpen] = useState(false);
+  const [referrerModalOpen, setReferrerModalOpen] = useState(false);
 
   const activeBranches = branches.filter((b) => b.is_active);
   const accessories: SalesAccessoryItem[] = formData.accessories ?? [];
@@ -288,6 +295,59 @@ const SalesOrderPage = () => {
     contract_date_display: formatDate(item.contractDate),
     full_name: item.customerName,
   }));
+
+  const branchLookupData = activeBranches.map((b: any) => ({
+    id: b.id,
+    branch_code: b.branch_code ?? `BR-${b.id}`,
+    branch_name: b.branch_name,
+  }));
+
+  const bookingLookupData = Array.from(
+    new Set((items as any[]).map((item: any) => item.bookingNo).filter(Boolean)),
+  ).map((bookingNo) => ({ bookingNo }));
+
+  const quotationLookupData = Array.from(
+    new Set((items as any[]).map((item: any) => item.quotationNo).filter(Boolean)),
+  ).map((quotationNo) => ({ quotationNo }));
+
+  const customerLookupData = Array.from(
+    new Map(
+      (items as any[])
+        .filter((item: any) => item.customerCode || item.customerName)
+        .map((item: any) => [
+          item.customerCode,
+          { customerCode: item.customerCode, customerName: item.customerName },
+        ]),
+    ).values(),
+  );
+
+  const prefixLookupData = Array.from(
+    new Set((items as any[]).map((item: any) => item.prefix).filter(Boolean)),
+  ).map((prefix) => ({ prefix }));
+
+  const chassisLookupData = Array.from(
+    new Set((items as any[]).map((item: any) => item.chassisNo).filter(Boolean)),
+  ).map((chassisNo) => ({ chassisNo }));
+
+  const licensePlateLookupData = Array.from(
+    new Set((items as any[]).map((item: any) => item.licensePlate).filter(Boolean)),
+  ).map((licensePlate) => ({ licensePlate }));
+
+  const paymentMethodLookupData = Array.from(
+    new Set((items as any[]).map((item: any) => item.paymentMethod).filter(Boolean)),
+  ).map((paymentMethod) => ({ paymentMethod }));
+
+  const salespersonLookupData = Array.from(
+    new Set((items as any[]).map((item: any) => item.salespersonId).filter(Boolean)),
+  ).map((salespersonId) => ({ salespersonId }));
+
+  const salesActivityLookupData = Array.from(
+    new Set((items as any[]).map((item: any) => item.salesActivity).filter(Boolean)),
+  ).map((salesActivity) => ({ salesActivity }));
+
+  const referrerLookupData = Array.from(
+    new Set((items as any[]).map((item: any) => item.referrer).filter(Boolean)),
+  ).map((referrer) => ({ referrer }));
 
   // ──────────────────────────────────────────────────────────────────────────
   return (
@@ -521,13 +581,23 @@ const SalesOrderPage = () => {
                     <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลเอกสาร</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
                       <Field label="ทำสัญญาขายที่สาขา">
-                        <LookupField label="" value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setField('branch_id', 0)} />
+                        <LookupField
+                          label=""
+                          value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''}
+                          placeholder="เลือกสาขา"
+                          onClick={() => setBranchModalOpen(true)}
+                        />
                       </Field>
                       <Field label="วันทำสัญญา *">
                         <input type="date" className={inputCls} value={formData.contractDate ?? ''} onChange={(e) => setField('contractDate', e.target.value)} />
                       </Field>
                       <Field label="เลขที่ใบจอง">
-                        <LookupField label="" value={formData.bookingNo ?? ''} placeholder="เลือกใบจอง" onClick={() => setField('bookingNo', '')} />
+                        <LookupField
+                          label=""
+                          value={formData.bookingNo ?? ''}
+                          placeholder="เลือกใบจอง"
+                          onClick={() => setBookingModalOpen(true)}
+                        />
                       </Field>
                       <Field label="เลขที่สัญญา">
                         <input className={inputCls} value={formData.saleDocumentNo ?? ''} onChange={(e) => setField('saleDocumentNo', e.target.value)} />
@@ -536,7 +606,12 @@ const SalesOrderPage = () => {
                         <input className={inputCls} value={formData.creditApprovalNo ?? ''} onChange={(e) => setField('creditApprovalNo', e.target.value)} />
                       </Field>
                       <Field label="เลขที่ใบเสนอราคา">
-                        <LookupField label="" value={formData.quotationNo ?? ''} placeholder="เลือกใบเสนอราคา" onClick={() => setField('quotationNo', '')} />
+                        <LookupField
+                          label=""
+                          value={formData.quotationNo ?? ''}
+                          placeholder="เลือกใบเสนอราคา"
+                          onClick={() => setQuotationModalOpen(true)}
+                        />
                       </Field>
                     </div>
                   </div>
@@ -548,10 +623,20 @@ const SalesOrderPage = () => {
                     <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลลูกค้า</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
                       <Field label="รหัสลูกค้า">
-                        <LookupField label="" value={formData.customerId ?? ''} placeholder="เลือกลูกค้า" onClick={() => setField('customerId', '')} />
+                        <LookupField
+                          label=""
+                          value={formData.customerId ?? ''}
+                          placeholder="เลือกลูกค้า"
+                          onClick={() => setCustomerModalOpen(true)}
+                        />
                       </Field>
                       <Field label="คำนำหน้า">
-                        <LookupField label="" value={formData.prefix ?? ''} placeholder="เลือกคำนำหน้า" onClick={() => setField('prefix', '')} />
+                        <LookupField
+                          label=""
+                          value={formData.prefix ?? ''}
+                          placeholder="เลือกคำนำหน้า"
+                          onClick={() => setPrefixModalOpen(true)}
+                        />
                       </Field>
                       <div className="hidden lg:block" />
                       <Field label="ชื่อจริง *">
@@ -570,10 +655,20 @@ const SalesOrderPage = () => {
                     <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลสินค้า</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
                       <Field label="เลขตัวถัง">
-                        <LookupField label="" value={formData.chassisNo ?? ''} placeholder="เลือกเลขตัวถัง" onClick={() => setField('chassisNo', '')} />
+                        <LookupField
+                          label=""
+                          value={formData.chassisNo ?? ''}
+                          placeholder="เลือกเลขตัวถัง"
+                          onClick={() => setChassisModalOpen(true)}
+                        />
                       </Field>
                       <Field label="ทะเบียน">
-                        <LookupField label="" value={formData.licensePlate ?? ''} placeholder="เลือกทะเบียน" onClick={() => setField('licensePlate', '')} />
+                        <LookupField
+                          label=""
+                          value={formData.licensePlate ?? ''}
+                          placeholder="เลือกทะเบียน"
+                          onClick={() => setLicensePlateModalOpen(true)}
+                        />
                       </Field>
                       <Field label="อัตราภาษี (%)">
                         <input type="number" className={inputCls} value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(e.target.value))} />
@@ -613,7 +708,12 @@ const SalesOrderPage = () => {
                       <div className="flex gap-2 items-end">
                         <div className="flex-1">
                           <Field label="วิธีการชำระเงิน">
-                            <LookupField label="" value={formData.paymentMethod ?? ''} placeholder="เลือกวิธีการชำระเงิน" onClick={() => setField('paymentMethod', '')} />
+                            <LookupField
+                              label=""
+                              value={formData.paymentMethod ?? ''}
+                              placeholder="เลือกวิธีการชำระเงิน"
+                              onClick={() => setPaymentMethodModalOpen(true)}
+                            />
                           </Field>
                         </div>
                         <div className="w-20">
@@ -772,7 +872,12 @@ const SalesOrderPage = () => {
                     <input type="date" className={inputCls} value={formData.dueDate ?? ''} onChange={(e) => setField('dueDate', e.target.value)} />
                   </Field>
                   <Field label="รหัสพนักงานขาย">
-                    <LookupField label="" value={formData.salespersonId ?? ''} placeholder="เลือกพนักงานขาย" onClick={() => setField('salespersonId', '')} />
+                    <LookupField
+                      label=""
+                      value={formData.salespersonId ?? ''}
+                      placeholder="เลือกพนักงานขาย"
+                      onClick={() => setSalespersonModalOpen(true)}
+                    />
                   </Field>
                   <Field label="ค่าคอมพนักงานขาย">
                     <input type="number" min={0} className={inputCls} value={formData.salespersonCommission ?? 0} onChange={(e) => setField('salespersonCommission', Number(e.target.value) || 0)} />
@@ -813,10 +918,20 @@ const SalesOrderPage = () => {
                       <input type="number" min={0} className={inputCls} value={formData.debitNoteAmount ?? 0} onChange={(e) => setField('debitNoteAmount', Number(e.target.value) || 0)} />
                     </Field>
                     <Field label="กิจกรรมการขาย">
-                      <LookupField label="" value={formData.salesActivity ?? ''} placeholder="เลือกกิจกรรมการขาย" onClick={() => setField('salesActivity', '')} />
+                      <LookupField
+                        label=""
+                        value={formData.salesActivity ?? ''}
+                        placeholder="เลือกกิจกรรมการขาย"
+                        onClick={() => setSalesActivityModalOpen(true)}
+                      />
                     </Field>
                     <Field label="ผู้แนะนำการซื้อ">
-                      <LookupField label="" value={formData.referrer ?? ''} placeholder="เลือกผู้แนะนำการซื้อ" onClick={() => setField('referrer', '')} />
+                      <LookupField
+                        label=""
+                        value={formData.referrer ?? ''}
+                        placeholder="เลือกผู้แนะนำการซื้อ"
+                        onClick={() => setReferrerModalOpen(true)}
+                      />
                     </Field>
                     <Field label="หมายเหตุ">
                       <input className={inputCls} value={formData.remark ?? ''} onChange={(e) => setField('remark', e.target.value)} />
@@ -993,6 +1108,144 @@ const SalesOrderPage = () => {
 
         </div>
       </Modal>
+
+      <LookupModal
+        open={branchModalOpen}
+        title="เลือกสาขา"
+        columns={[
+          { key: 'branch_code', label: 'รหัสสาขา' },
+          { key: 'branch_name', label: 'ชื่อสาขา' },
+        ]}
+        data={branchLookupData}
+        onClose={() => setBranchModalOpen(false)}
+        onSelect={(row) => {
+          setField('branch_id', Number(row.id ?? 0));
+          setBranchModalOpen(false);
+        }}
+      />
+
+      <LookupModal
+        open={bookingModalOpen}
+        title="เลือกใบจอง"
+        columns={[{ key: 'bookingNo', label: 'เลขที่ใบจอง' }]}
+        data={bookingLookupData}
+        onClose={() => setBookingModalOpen(false)}
+        onSelect={(row) => {
+          setField('bookingNo', String(row.bookingNo ?? ''));
+          setBookingModalOpen(false);
+        }}
+      />
+
+      <LookupModal
+        open={quotationModalOpen}
+        title="เลือกใบเสนอราคา"
+        columns={[{ key: 'quotationNo', label: 'เลขที่ใบเสนอราคา' }]}
+        data={quotationLookupData}
+        onClose={() => setQuotationModalOpen(false)}
+        onSelect={(row) => {
+          setField('quotationNo', String(row.quotationNo ?? ''));
+          setQuotationModalOpen(false);
+        }}
+      />
+
+      <LookupModal
+        open={customerModalOpen}
+        title="เลือกลูกค้า"
+        columns={[
+          { key: 'customerCode', label: 'รหัสลูกค้า' },
+          { key: 'customerName', label: 'ชื่อลูกค้า' },
+        ]}
+        data={customerLookupData}
+        onClose={() => setCustomerModalOpen(false)}
+        onSelect={(row) => {
+          setField('customerId', String(row.customerCode ?? ''));
+          setCustomerModalOpen(false);
+        }}
+      />
+
+      <LookupModal
+        open={prefixModalOpen}
+        title="เลือกคำนำหน้า"
+        columns={[{ key: 'prefix', label: 'คำนำหน้า' }]}
+        data={prefixLookupData}
+        onClose={() => setPrefixModalOpen(false)}
+        onSelect={(row) => {
+          setField('prefix', String(row.prefix ?? ''));
+          setPrefixModalOpen(false);
+        }}
+      />
+
+      <LookupModal
+        open={chassisModalOpen}
+        title="เลือกเลขตัวถัง"
+        columns={[{ key: 'chassisNo', label: 'เลขตัวถัง' }]}
+        data={chassisLookupData}
+        onClose={() => setChassisModalOpen(false)}
+        onSelect={(row) => {
+          setField('chassisNo', String(row.chassisNo ?? ''));
+          setChassisModalOpen(false);
+        }}
+      />
+
+      <LookupModal
+        open={licensePlateModalOpen}
+        title="เลือกทะเบียน"
+        columns={[{ key: 'licensePlate', label: 'ทะเบียน' }]}
+        data={licensePlateLookupData}
+        onClose={() => setLicensePlateModalOpen(false)}
+        onSelect={(row) => {
+          setField('licensePlate', String(row.licensePlate ?? ''));
+          setLicensePlateModalOpen(false);
+        }}
+      />
+
+      <LookupModal
+        open={paymentMethodModalOpen}
+        title="เลือกวิธีการชำระเงิน"
+        columns={[{ key: 'paymentMethod', label: 'วิธีการชำระเงิน' }]}
+        data={paymentMethodLookupData}
+        onClose={() => setPaymentMethodModalOpen(false)}
+        onSelect={(row) => {
+          setField('paymentMethod', String(row.paymentMethod ?? ''));
+          setPaymentMethodModalOpen(false);
+        }}
+      />
+
+      <LookupModal
+        open={salespersonModalOpen}
+        title="เลือกพนักงานขาย"
+        columns={[{ key: 'salespersonId', label: 'รหัสพนักงานขาย' }]}
+        data={salespersonLookupData}
+        onClose={() => setSalespersonModalOpen(false)}
+        onSelect={(row) => {
+          setField('salespersonId', String(row.salespersonId ?? ''));
+          setSalespersonModalOpen(false);
+        }}
+      />
+
+      <LookupModal
+        open={salesActivityModalOpen}
+        title="เลือกกิจกรรมการขาย"
+        columns={[{ key: 'salesActivity', label: 'กิจกรรมการขาย' }]}
+        data={salesActivityLookupData}
+        onClose={() => setSalesActivityModalOpen(false)}
+        onSelect={(row) => {
+          setField('salesActivity', String(row.salesActivity ?? ''));
+          setSalesActivityModalOpen(false);
+        }}
+      />
+
+      <LookupModal
+        open={referrerModalOpen}
+        title="เลือกผู้แนะนำการซื้อ"
+        columns={[{ key: 'referrer', label: 'ผู้แนะนำการซื้อ' }]}
+        data={referrerLookupData}
+        onClose={() => setReferrerModalOpen(false)}
+        onSelect={(row) => {
+          setField('referrer', String(row.referrer ?? ''));
+          setReferrerModalOpen(false);
+        }}
+      />
 
     </div>
   );

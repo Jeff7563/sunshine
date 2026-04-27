@@ -1,13 +1,73 @@
 import { useMemo, useState } from 'react';
-import type { SalesOrderFormData, SalesOrderGiftItem, SalesOrderSummary } from '../types';
+import type {
+  SalesAccessoryItem,
+  SalesOrderFormData,
+  SalesOrderGiftItem,
+  SalesOrderSummary,
+} from '../types';
 
 const MOCK_GIFTS: SalesOrderGiftItem[] = [
   { id: 1, name: 'หมวกกันน็อก', quantity: 1, unitPrice: 0 },
   { id: 2, name: 'เสื้อกันฝน', quantity: 1, unitPrice: 0 },
 ];
 
+type SalesOrderListItem = SalesOrderFormData &
+  Pick<SalesOrderSummary, 'netVehiclePrice' | 'balance'> & {
+    id: number;
+    status: 'pending' | 'completed' | 'cancelled';
+  };
+
 const INITIAL_FORM: SalesOrderFormData = {
+  accessories: [],
+  branch_id: 0,
+  salesPersonId: '',
+  salesPersonName: '',
+  salesDate: new Date().toISOString().split('T')[0] ?? '',
+  contractDate: new Date().toISOString().split('T')[0] ?? '',
+  bookingNo: '',
+  creditApprovalNo: '',
+  quotationNo: '',
+  customerId: '',
+  prefix: '',
+  licensePlate: '',
+  firstName: '',
+  lastName: '',
+  vatRate: 7,
+  saleType: 'cash',
+  vatType: 'include',
+  paymentMethod: '',
+  printAddress: '1',
+  cashDiscount: 0,
+  invoiceNumber: '',
+  invoiceDate: '',
+  creditTerm: 0,
+  dueDate: '',
+  salespersonId: '',
+  salespersonName: '',
+  externalCommission: 0,
+  giftValue: 0,
+  otherExpenses: 0,
+  debitNoteNo: '',
+  debitNoteAmount: 0,
+  debitNoteDate: '',
+  referrerId: '',
+  referrerName: '',
+  referrer: '',
+  referrerCommission: 0,
+  salespersonCommission: 0,
+  releaseDocumentNo: '',
+  releaseDate: '',
+  prorateDocumentNo: '',
+  insurancePolicyNo: '',
   customerCode: 'CUST-0001',
+  insuranceDocumentNo: '',
+  prorateAmount: 0,
+  prorateCost: 0,
+  insuranceAmount: 0,
+  insuranceCost: 0,
+  paymentItems: [
+    { id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 },
+  ],
   customerName: 'สมชาย ใจดี',
   customerPhone: '0890000000',
   productCode: 'MC-HONDA-W125',
@@ -28,11 +88,37 @@ const INITIAL_FORM: SalesOrderFormData = {
   compulsoryPremium: 645,
   paidAmount: 12000,
   remark: '',
-  
+};
+
+const mapToListItem = (
+  payload: SalesOrderFormData,
+  id: number,
+  status: SalesOrderListItem['status'],
+): SalesOrderListItem => {
+  const accessoryTotal = (payload.accessories ?? []).reduce(
+    (sum: number, a: SalesAccessoryItem) => sum + (a.unit_price * a.quantity - a.discount),
+    0,
+  );
+  const netVehiclePrice = (payload.vehiclePrice ?? 0) + accessoryTotal - (payload.cashDiscount ?? 0);
+  const paidFromItems = (payload.paymentItems ?? []).reduce(
+    (sum: number, item: any) => sum + ((item.amount ?? 0) - (item.discount ?? 0)),
+    0,
+  );
+
+  return {
+    ...payload,
+    id,
+    status,
+    netVehiclePrice,
+    balance: Math.max(netVehiclePrice - paidFromItems, 0),
+  };
 };
 
 export const useSalesOrder = () => {
   const [formData, setFormData] = useState<SalesOrderFormData>(INITIAL_FORM);
+  const [items, setItems] = useState<SalesOrderListItem[]>([
+    mapToListItem(INITIAL_FORM, 1, 'pending'),
+  ]);
 
   const summary = useMemo<SalesOrderSummary>(() => {
     const giftTotal = formData.gifts.reduce(
@@ -89,7 +175,7 @@ export const useSalesOrder = () => {
   };
 
   const resetForm = () => {
-    setFormData(INITIAL_FORM);
+    setFormData({ ...INITIAL_FORM, paymentItems: [{ id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 }] });
   };
 
   const submitOrder = () => {
@@ -100,14 +186,39 @@ export const useSalesOrder = () => {
     };
   };
 
+  const addItem = (payload: SalesOrderFormData) => {
+    setItems((prev) => [...prev, mapToListItem(payload, Date.now(), 'pending')]);
+  };
+
+  const updateItem = (id: number, payload: SalesOrderFormData) => {
+    setItems((prev) =>
+      prev.map((item) => (item.id === id ? mapToListItem(payload, id, item.status) : item)),
+    );
+  };
+
+  const deleteItem = (id: number) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const completeItem = (id: number) => {
+    setItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, status: 'completed' } : item)),
+    );
+  };
+
   return {
     formData,
     summary,
+    items,
     setField,
     setGiftItem,
     addGiftItem,
     removeGiftItem,
     resetForm,
     submitOrder,
+    addItem,
+    updateItem,
+    deleteItem,
+    completeItem,
   };
 };
