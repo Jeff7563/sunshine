@@ -8,11 +8,10 @@
 import React, { useState } from 'react';
 import { 
     TbSearch, TbPlus, TbTrash, TbDeviceFloppy, 
-    TbHistory, TbBox, TbUser, TbCurrencyDollar, TbCalendar,
-    TbArrowLeft, TbCheck, TbX, TbInfoCircle, TbTrendingUp,
-    TbSettings, TbDownload, TbPrinter, TbPackage, TbReceipt
+    TbHistory, TbUser, TbCurrencyDollar, TbCalendar,
+    TbArrowLeft, TbCheck, TbInfoCircle, TbTrendingUp,
+    TbSettings, TbDownload, TbPackage, TbReceipt, TbFileText
 } from 'react-icons/tb';
-import { FaPrint, FaTimes } from 'react-icons/fa';
 import Swal from 'sweetalert2';
 
 const PremiumsPriceUpdatePage: React.FC = () => {

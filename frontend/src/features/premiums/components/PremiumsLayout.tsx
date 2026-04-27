@@ -6,11 +6,10 @@ import { useState, useRef, useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   TbGift,
-  TbTruckDelivery,
-  TbArrowsTransferDown,
   TbClock,
   TbChevronDown,
   TbBox,
+  TbPlus,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
@@ -29,20 +28,35 @@ interface NavMenuItem {
 
 const premiumMenuItems: NavMenuItem[] = [
   {
-    id: 'stock-mgmt',
-    label: 'การจัดการสต็อก',
+    id: 'dashboard',
+    label: 'สต๊อกสินค้า',
     icon: TbBox,
     path: '/premiums',
+  },
+  {
+    id: 'quick-record',
+    label: 'บันทึกด่วน',
+    icon: TbPlus,
+    path: '/premiums', // Default to dashboard where the views are
     children: [
-      { path: '/premiums', label: 'จัดการสต๊อกของแถม' },
+      { path: '/premiums/receive', label: 'รับสินค้าเข้า' },
+      { path: '/premiums/backlog', label: 'ตัดของแถมค้าง' },
+      { path: '/premiums?view=front-sale', label: 'ขายของหน้าร้าน' },
+      { path: '/premiums?view=depreciation', label: 'บันทึกค่าเสื่อม' },
+      { path: '/premiums/return-exchange', label: 'รับคืนสินค้า' },
+    ],
+  },
+  {
+    id: 'stock-mgmt-more',
+    label: 'การจัดการสต็อก',
+    icon: TbBox,
+    path: '/premiums/warehouse-status',
+    children: [
       { path: '/premiums/warehouse-status', label: 'สถานะคลังสินค้า' },
-      { path: '/premiums/receive', label: 'รับของแถมเข้า' },
       { path: '/premiums/transfer', label: 'โอนย้ายของแถม' },
       { path: '/premiums/in-transit', label: 'รายการระหว่างทาง' },
-      { path: '/premiums/return-exchange', label: 'คืน/เปลี่ยนสินค้า' },
       { path: '/premiums/adjustment', label: 'ปรับปรุงสต๊อกสินค้า' },
       { path: '/premiums/withdrawal', label: 'เบิกสินค้า (Picking Slip)' },
-      { path: '/premiums/backlog', label: 'จ่ายค้างของแถม' },
       { path: '/premiums/price-update', label: 'บันทึกราคาขายใหม่' },
     ],
   },
@@ -55,8 +69,8 @@ const premiumMenuItems: NavMenuItem[] = [
   {
     id: 'reports',
     label: 'รายงาน',
-    icon: TbBox,
-    path: '/premiums/reports',
+    icon: TbClock,
+    path: '/premiums/reports/stock-balance',
     children: [
       { path: '/premiums/reports/receive', label: 'รายงานรับเข้า' },
       { path: '/premiums/reports/stock-balance', label: 'รายงานสินค้าคงเหลือ' },
@@ -113,9 +127,14 @@ const PremiumsLayout = () => {
       <nav className="bg-white rounded-2xl shadow-sm border border-gray-100">
         <div className="flex items-center">
           {/* Brand */}
-          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-orange-50 to-orange-50 rounded-l-2xl">
-            <TbBox className="w-5 h-5 text-orange-500" />
-            <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">จัดการของแถม</h3>
+          <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100">
+            <div className="w-10 h-10 bg-orange-600 flex items-center justify-center rounded-xl shadow-sm">
+              <TbBox className="w-6 h-6 text-white" />
+            </div>
+            <div className="flex flex-col">
+              <h3 className="font-black text-gray-800 text-sm tracking-tight leading-none">จัดการของแถม</h3>
+              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">Premium System</span>
+            </div>
           </div>
 
           {/* Menu Items */}

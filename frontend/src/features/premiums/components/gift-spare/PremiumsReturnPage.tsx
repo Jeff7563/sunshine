@@ -9,37 +9,28 @@ import { useState } from 'react';
 import Swal from 'sweetalert2';
 import { 
     TbArrowBackUp, 
-    TbExchange, 
-    TbTrendingDown, 
     TbPlus, 
     TbSearch, 
-    TbFileText, 
     TbHistory,
-    TbArrowLeft,
-    TbCheck,
-    TbTrash,
     TbPrinter,
     TbDownload,
     TbCalendar,
     TbUser,
-    TbReceipt,
-    TbSettings,
-    TbChevronDown,
-    TbInfoCircle,
     TbBox,
     TbX
 } from 'react-icons/tb';
-import { FaPlus, FaTrash, FaQuestionCircle, FaSave, FaSignOutAlt, FaSearch, FaTimes } from 'react-icons/fa';
+import { FaPlus, FaTrash, FaQuestionCircle, FaSave, FaSignOutAlt, FaTimes } from 'react-icons/fa';
 import * as XLSX from 'xlsx';
 
 const PremiumsReturnPage = () => {
     // Navigation State: 'list' or 'entry'
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [tab, setTab] = useState<'info' | 'items'>('info');
+    const [showInquiryModal, setShowInquiryModal] = useState(false);
     const [entryType, setEntryType] = useState<'customer-return' | 'stock-return'>('customer-return');
     
     const [search, setSearch] = useState('');
-    const [records, setRecords] = useState<any[]>([
+    const [records] = useState<any[]>([
         { id: 1, docNo: 'RTN-26040001', date: '24/04/2026', itemCode: '61100-K2J-TH0ZB', itemName: 'บังโคลนหน้า แดง', invoiceNo: 'INV-00123', returnQty: 1, amount: 280.15, status: 'รับคืนแล้ว' },
         { id: 2, docNo: 'RTN-26040002', date: '23/04/2026', itemCode: '64330-K58-TC0ZD', itemName: 'ฝาครอบข้างขวา', invoiceNo: 'INV-00124', returnQty: 2, amount: 251.50, status: 'รับคืนแล้ว' },
     ]);
@@ -327,12 +318,95 @@ const PremiumsReturnPage = () => {
                     <div className="flex gap-2">
                         <button onClick={() => setView('entry')} className="flex items-center gap-2 px-6 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-lg"><FaPlus size={14} /> เพิ่ม</button>
                         <button className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold opacity-50 cursor-not-allowed"><FaTrash size={14} /> ลบ</button>
-                        <button className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold hover:bg-gray-500"><FaQuestionCircle size={14} /> สอบถาม</button>
+                        <button onClick={() => setShowInquiryModal(true)} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold hover:bg-gray-500"><FaQuestionCircle size={14} /> สอบถาม</button>
                         <button onClick={submitRecord} className="flex items-center gap-2 px-8 py-2 bg-green-600 text-white rounded font-bold hover:bg-green-700"><FaSave size={14} /> บันทึก</button>
                         <button onClick={() => setView('list')} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold hover:bg-gray-500"><FaTimes size={14} /> ยกเลิก</button>
                         <button onClick={() => setView('list')} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold hover:bg-gray-500"><FaSignOutAlt size={14} /> ออก</button>
                     </div>
                 </div>
+
+                {showInquiryModal && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
+                        <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onClick={() => setShowInquiryModal(false)} />
+                        <div className="relative w-full max-w-5xl bg-white rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+                            {/* Modal Header */}
+                            <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-white">
+                                <h3 className="text-lg font-bold text-gray-800 tracking-tight">สอบถามใบรับรถเข้าสต็อก</h3>
+                                <button onClick={() => setShowInquiryModal(false)} className="text-gray-400 hover:text-gray-600 transition-all">
+                                    <TbX size={20} />
+                                </button>
+                            </div>
+
+                            {/* Search Section */}
+                            <div className="p-4 bg-white space-y-4">
+                                <div className="flex flex-wrap items-center gap-4 bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-sm font-bold text-gray-600">ค้นหาตาม</span>
+                                        <select className="px-3 py-2 bg-white border border-gray-300 rounded text-sm outline-none focus:border-orange-500 min-w-[150px]">
+                                            <option>เลขที่ใบรับ</option>
+                                            <option>วันที่รับ</option>
+                                            <option>ผู้จำหน่าย</option>
+                                            <option>เลขตัวถัง</option>
+                                        </select>
+                                    </div>
+                                    <div className="flex-1 relative">
+                                        <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                        <input 
+                                            className="w-full pl-10 pr-4 py-2 bg-white border border-orange-300 rounded text-sm outline-none focus:ring-1 focus:ring-orange-500 transition-all" 
+                                            placeholder="พิมพ์คำค้นหา..." 
+                                        />
+                                    </div>
+                                    <button className="flex items-center gap-2 px-6 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-sm">
+                                        <TbSearch size={18} /> ค้นหา
+                                    </button>
+                                </div>
+
+                                {/* Data Table */}
+                                <div className="border border-gray-200 rounded-lg overflow-hidden min-h-[300px]">
+                                    <table className="w-full text-left">
+                                        <thead className="bg-white border-b border-gray-200 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                                            <tr>
+                                                <th className="px-4 py-3 border-r border-gray-100">เลขที่ใบรับ</th>
+                                                <th className="px-4 py-3 border-r border-gray-100">วันที่รับ</th>
+                                                <th className="px-4 py-3 border-r border-gray-100">ผู้จำหน่าย</th>
+                                                <th className="px-4 py-3">เลขตัวถัง</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td colSpan={4} className="px-4 py-20 text-center">
+                                                    <div className="flex flex-col items-center gap-2 text-gray-400">
+                                                        <FaQuestionCircle size={40} className="opacity-20" />
+                                                        <p className="text-sm font-bold">กรุณาพิมพ์คำค้นหาแล้วกดปุ่ม "ค้นหา" เพื่อแสดงข้อมูล</p>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                {/* Footer Controls */}
+                                <div className="flex justify-between items-center pt-2">
+                                    <span className="text-[11px] font-bold text-gray-400">0 รายการ — ดับเบิลคลิกเพื่อเลือก</span>
+                                    <div className="flex gap-3">
+                                        <button 
+                                            onClick={() => setShowInquiryModal(false)}
+                                            className="px-6 py-2 text-sm font-bold text-gray-600 hover:text-gray-800 transition-all"
+                                        >
+                                            ยกเลิก
+                                        </button>
+                                        <button 
+                                            disabled
+                                            className="px-10 py-2 bg-orange-200 text-white rounded font-bold cursor-not-allowed shadow-sm transition-all"
+                                        >
+                                            ตกลง
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );

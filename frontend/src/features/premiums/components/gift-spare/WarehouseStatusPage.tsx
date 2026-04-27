@@ -10,19 +10,14 @@ import React, { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
 import { 
     TbBuildingWarehouse, 
-    TbBox, 
     TbAlertTriangle, 
-    TbTruckDelivery, 
     TbSearch, 
-    TbFilter,
     TbChevronRight,
-    TbArrowRight,
     TbLayoutGrid,
     TbListDetails,
     TbPlus,
     TbX,
     TbCheck,
-    TbArrowLeft,
     TbUser,
     TbMapPin
 } from 'react-icons/tb';
