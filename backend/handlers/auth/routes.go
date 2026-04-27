@@ -13,7 +13,7 @@ func RegionsPublicRoutes(r *gin.Engine, handler *Handler) {
 	// Rate limiting: 10 requests per minute for login/refresh
 	rateLimiter := middleware.RateLimitMiddleware(10, time.Minute)
 
-	auth.POST("/login-intranet", rateLimiter, handler.LoginIntranet)
+	auth.POST("/login", rateLimiter, handler.Login)
 	auth.POST("/refresh", rateLimiter, handler.Refresh)
 }
 

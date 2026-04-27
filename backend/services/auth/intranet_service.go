@@ -120,3 +120,34 @@ func (s *IntranetService) VerifyTokenWithCustomToken(token string) (*IntranetAcc
 
 	return &result, nil
 }
+
+// VerifyUserCredentials ตรวจสอบ username/password กับ Intranet API
+func (s *IntranetService) VerifyUserCredentials(username, password string) (*IntranetAccountResponse, error) {
+	if username == "" || password == "" {
+		return nil, fmt.Errorf("username or password is empty")
+	}
+
+	// สร้าง request ไปยัง Intranet API ด้วย username/password
+	url := fmt.Sprintf("%s?acc_user=%s&acc_pass=%s", s.IntranetURL, username, password)
+	resp, err := http.Get(url)
+	if err != nil {
+		return nil, fmt.Errorf("failed to call intranet API: %v", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("intranet API returned status %d: %s", resp.StatusCode, string(body))
+	}
+
+	var result IntranetAccountResponse
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("failed to decode intranet response: %v", err)
+	}
+
+	if !result.Success {
+		return nil, fmt.Errorf("intranet verification failed: %s", result.Message)
+	}
+
+	return &result, nil
+}

@@ -7,12 +7,14 @@ import api from '../../../services/api';
  */
 export const authAPI = {
   /**
-   * เข้าสู่ระบบด้วย Intranet API token
+   * เข้าสู่ระบบด้วย username และ password
+   * Backend จะเป็นตัวเรียก Intranet API เพื่อตรวจสอบ
    */
   login: async (credentials: LoginCredentials) => {
     try {
-      const response = await api.post('/auth/login-intranet', {
-        token: credentials.username, // ใช้ username field เป็นที่เก็บ token สำหรับ backward compatibility
+      const response = await api.post('/auth/login', {
+        username: credentials.username,
+        password: credentials.password,
       });
 
       return {
