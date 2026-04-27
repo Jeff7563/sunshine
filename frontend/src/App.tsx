@@ -77,9 +77,10 @@ import {
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from './features/inquiry';
 import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
-import ProtectedRoute from './features/auth/components/ProtectedRoute';
+//import ProtectedRoute from './features/auth/components/ProtectedRoute';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from './features/sales';
 import { SalesFinancePage } from './features/sales/sales-finance';
+import { SalesAgentPage } from './features/sales/sales-agent';
 
 function App() {
   return (
@@ -96,9 +97,9 @@ function App() {
           <Route 
             path="/" 
             element={
-              <ProtectedRoute>
+             // <ProtectedRoute>
                 <MainLayout />
-              </ProtectedRoute>
+           //   </ProtectedRoute>
             }
           >
             <Route index element={<Navigate to="/dashboard" replace />} />
@@ -168,6 +169,7 @@ function App() {
               <Route path="booking" element={<SalesBookingPage />} />
               <Route path="order" element={<SalesOrderPage />} />
               <Route path="finance" element={<SalesFinancePage />} />
+              <Route path="agents" element={<SalesAgentPage />} />
               <Route path="history" element={<SalesHistoryPage />} />
             </Route>
 

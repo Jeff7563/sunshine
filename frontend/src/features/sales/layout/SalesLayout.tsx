@@ -31,7 +31,7 @@ const salesMenuItems: NavMenuItem[] = [
       { path: '/sales/order', label: 'บันทึกการขายสด' },
       { path: '/sales/finance', label: 'บันทึกการขายไฟแนนซ์' },
       { path: '#', label: 'บันทึกการขายผ่อน(เช่าซื้อ)' },
-      { path: '#', label: 'บันทึกการขายส่งเอเย่นต์' },
+      { path: '/sales/agents', label: 'บันทึกการขายส่งเอเย่นต์' },
       { path: '#', label: 'บันทึกแก้ไขสัญญาเช่าซื้อ' },      
     ],
   },
