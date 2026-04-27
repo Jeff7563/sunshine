@@ -1,6 +1,7 @@
 package authservice
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -8,12 +9,16 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strings"
 	"time"
+
+	"github.com/golang-jwt/jwt/v5"
 )
 
 // IntranetService จัดการการเรียก Intranet API
 type IntranetService struct {
 	IntranetURL string
+	GenURL      string
 	Token       string
 	HTTPClient  *http.Client
 }
@@ -30,9 +35,23 @@ func NewIntranetService() *IntranetService {
 
 	return &IntranetService{
 		IntranetURL: "https://intra.ungkuiheng.com/intranet/api_intranet/api_acc.php",
+		GenURL:      "https://intra.ungkuiheng.com/intranet/api_intranet/gen.php",
 		Token:       token,
 		HTTPClient:  &http.Client{Timeout: 6 * time.Second},
 	}
+}
+
+type intranetGenResponse struct {
+	Status   string `json:"status"`
+	Token    string `json:"token"`
+	Username string `json:"username"`
+	Error    string `json:"error"`
+}
+
+type intranetTokenClaims struct {
+	UserID  int    `json:"user_id"`
+	AccUser string `json:"acc_user"`
+	Role    string `json:"role"`
 }
 
 // IntranetAccountResponse แทนข้อมูล account จาก Intranet
@@ -140,61 +159,108 @@ func (s *IntranetService) VerifyUserCredentials(username, password string) (*Int
 		return nil, fmt.Errorf("username or password is empty")
 	}
 
-	// รองรับทั้ง key แบบเก่าและแบบใหม่ของ Intranet API
-	paramSets := []struct {
-		userKey string
-		passKey string
-	}{
-		{userKey: "accuser", passKey: "accpass"},
-		{userKey: "acc_user", passKey: "acc_pass"},
+	genResp, err := s.requestTokenByCredentials(username, password)
+	if err != nil {
+		return nil, err
 	}
 
-	var lastErr error
-	for _, p := range paramSets {
-		result, err := s.verifyWithCredentialKeys(p.userKey, p.passKey, username, password)
-		if err == nil {
-			return result, nil
-		}
-		lastErr = fmt.Errorf("%s/%s: %w", p.userKey, p.passKey, err)
+	claims, err := parseIntranetTokenClaims(genResp.Token)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse intranet token: %w", err)
 	}
 
-	if lastErr != nil {
-		return nil, lastErr
+	accUser := claims.AccUser
+	if accUser == "" {
+		accUser = genResp.Username
+	}
+	if accUser == "" {
+		accUser = username
 	}
 
-	return nil, fmt.Errorf("intranet verification failed")
+	if claims.UserID == 0 {
+		return nil, fmt.Errorf("intranet token missing user_id")
+	}
+
+	result := &IntranetAccountResponse{Success: true, Message: "success"}
+	result.Data.AccID = claims.UserID
+	result.Data.AccUser = accUser
+	result.Data.Role = claims.Role
+
+	return result, nil
+
 }
 
-func (s *IntranetService) verifyWithCredentialKeys(userKey, passKey, username, password string) (*IntranetAccountResponse, error) {
-	values := url.Values{}
-	values.Set(userKey, username)
-	values.Set(passKey, password)
-	if s.Token != "" {
-		values.Set("token", s.Token)
+func (s *IntranetService) requestTokenByCredentials(username, password string) (*intranetGenResponse, error) {
+	genURL := s.GenURL
+	if genURL == "" {
+		genURL = strings.Replace(s.IntranetURL, "api_acc.php", "gen.php", 1)
 	}
 
-	requestURL := fmt.Sprintf("%s?%s", s.IntranetURL, values.Encode())
-	resp, err := s.HTTPClient.Get(requestURL)
+	payload := map[string]string{
+		"AccUser": username,
+		"AccPass": password,
+	}
+	body, err := json.Marshal(payload)
+	if err != nil {
+		return nil, fmt.Errorf("failed to encode intranet request: %w", err)
+	}
+
+	req, err := http.NewRequest(http.MethodPost, genURL, bytes.NewBuffer(body))
+	if err != nil {
+		return nil, fmt.Errorf("failed to create intranet request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := s.HTTPClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("failed to call intranet API: %s", sanitizedHTTPError(err))
 	}
 	defer resp.Body.Close()
 
+	respBytes, _ := io.ReadAll(resp.Body)
+	var genResp intranetGenResponse
+	_ = json.Unmarshal(respBytes, &genResp)
+
 	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("intranet API returned status %d: %s", resp.StatusCode, string(body))
+		if genResp.Error != "" {
+			return nil, fmt.Errorf("intranet login failed: %s", genResp.Error)
+		}
+		return nil, fmt.Errorf("intranet API returned status %d", resp.StatusCode)
 	}
 
-	var result IntranetAccountResponse
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("failed to decode intranet response: %v", err)
+	if !strings.EqualFold(genResp.Status, "success") || genResp.Token == "" {
+		if genResp.Error != "" {
+			return nil, fmt.Errorf("intranet login failed: %s", genResp.Error)
+		}
+		return nil, fmt.Errorf("intranet login failed")
 	}
 
-	if !result.Success {
-		return nil, fmt.Errorf("intranet verification failed: %s", result.Message)
+	return &genResp, nil
+}
+
+func parseIntranetTokenClaims(tokenString string) (*intranetTokenClaims, error) {
+	token, _, err := new(jwt.Parser).ParseUnverified(tokenString, jwt.MapClaims{})
+	if err != nil {
+		return nil, err
 	}
 
-	return &result, nil
+	mapClaims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return nil, fmt.Errorf("invalid token claims")
+	}
+
+	claims := &intranetTokenClaims{}
+	if v, ok := mapClaims["user_id"].(float64); ok {
+		claims.UserID = int(v)
+	}
+	if v, ok := mapClaims["acc_user"].(string); ok {
+		claims.AccUser = v
+	}
+	if v, ok := mapClaims["role"].(string); ok {
+		claims.Role = v
+	}
+
+	return claims, nil
 }
 
 func sanitizedHTTPError(err error) string {
