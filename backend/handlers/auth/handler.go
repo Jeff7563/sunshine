@@ -42,25 +42,18 @@ func (h *Handler) Me(c *gin.Context) {
 		return
 	}
 
-	// 1. ดึงข้อมูลจาก MySQL
-	account, err := h.authRepo.FindByID(userID.(int))
+	// ดึงข้อมูลจาก PostgreSQL (userID คือ AccID)
+	pgAccount, err := h.authRepo.FindPostgresAccount(userID.(int))
 	if err != nil {
 		shared.RespondNotFound(c, "account not found")
 		return
 	}
 
-	// 2. ดึงข้อมูลเสริมจาก PostgreSQL โดยใช้ AccID
-	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccID)
-	if err == nil && pgAccount != nil {
-		account.RoleID = pgAccount.RoleID
-		account.Role = pgAccount.Role
-	}
-
 	// Fetch menus for the user
-	menus, _ := h.fetchUserMenus(account.AccUser)
+	menus, _ := h.fetchUserMenus(pgAccount.AccUser)
 
 	c.JSON(http.StatusOK, authdto.AuthResponse{
-		Account: accountResponse(account),
+		Account: accountResponseFromPG(pgAccount),
 		Menus:   menus,
 	})
 }
@@ -320,6 +313,29 @@ func accountResponse(account *accountentities.Account) authdto.AccountResponse {
 		PositionID:     account.PositionID,
 		DepID:          account.DepID,
 		Role:           getRoleName(account),
+	}
+}
+
+func accountResponseFromPG(pgAccount *accountentities.PGAccount) authdto.AccountResponse {
+	roleName := ""
+	if pgAccount.Role != nil {
+		roleName = pgAccount.Role.Name
+	}
+
+	return authdto.AccountResponse{
+		AccID:          pgAccount.AccID,
+		AccUser:        pgAccount.AccUser,
+		AccFname:       "",
+		AccLname:       "",
+		AccStatus:      "",
+		AccDuty:        "",
+		AccTel:         "",
+		Email:          "",
+		GroupComID_acc: pgAccount.GroupComID_acc,
+		BranchID:       pgAccount.BranchID,
+		PositionID:     pgAccount.PositionID,
+		DepID:          pgAccount.DepID,
+		Role:           roleName,
 	}
 }
 
