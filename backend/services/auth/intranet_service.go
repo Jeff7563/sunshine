@@ -201,7 +201,7 @@ func (s *IntranetService) VerifyUserCredentials(username, password string) (*Int
 }
 
 func (s *IntranetService) requestTokenByCredentials(username, password string) (*intranetGenResponse, error) {
-	var lastErr error
+	attemptErrors := make([]string, 0, 4)
 	for _, genURL := range s.candidateGenURLs() {
 		genResp, postErr := s.requestTokenPOST(genURL, username, password)
 		if postErr == nil {
@@ -213,11 +213,11 @@ func (s *IntranetService) requestTokenByCredentials(username, password string) (
 		if getErr == nil {
 			return genResp, nil
 		}
-		lastErr = fmt.Errorf("%s (POST: %v, GET: %v)", sanitizeURLForError(genURL), postErr, getErr)
+		attemptErrors = append(attemptErrors, fmt.Sprintf("%s (POST: %v, GET: %v)", sanitizeURLForError(genURL), postErr, getErr))
 	}
 
-	if lastErr != nil {
-		return nil, lastErr
+	if len(attemptErrors) > 0 {
+		return nil, fmt.Errorf(strings.Join(attemptErrors, "; "))
 	}
 
 	return nil, fmt.Errorf("intranet login failed")
