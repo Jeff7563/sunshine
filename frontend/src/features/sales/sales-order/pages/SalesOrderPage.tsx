@@ -976,93 +976,76 @@ const SalesOrderPage = () => {
             )}
 
             {/* ── Tab 5: สรุปรายการเก็บเงิน ── */}
-            {activeTab === 'payment' && (
-              <CollapsibleSection
-                title="สรุปรายการเก็บเงิน"
-                subtitle="ยอดรวมทั้งหมดและยอดที่ต้องชำระ"
-                icon={<TbReportMoney className="w-4 h-4" />}
-                defaultOpen
-              >
-                <div className="flex justify-end mb-3">
-                  <button
-                    type="button"
-                    onClick={() => setField('paymentItems', [...paymentItems, { id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 }])}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-xs font-bold rounded-lg hover:bg-gray-700 transition-colors"
-                  >
-                    <FaPlus className="w-3 h-3" /> เพิ่มรายการ
-                  </button>
-                </div>
-
-                <div className="overflow-x-auto rounded-xl border border-gray-200">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-gray-50 border-b border-gray-200">
-                        {['ชำระค่า', 'รายการชำระ', 'มีภาษี', 'จำนวนเงิน', 'ส่วนลด', ''].map((h) => (
-                          <th key={h} className="px-4 py-3 text-left text-xs font-bold text-gray-400 tracking-wide uppercase whitespace-nowrap">{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-50">
-                      {paymentItems.length === 0 ? (
-                        <tr>
-                          <td colSpan={6} className="px-4 py-10 text-center text-sm text-gray-400">
-                            <TbReportMoney className="w-7 h-7 mx-auto mb-2 text-gray-300" />
-                            ยังไม่มีรายการชำระเงิน
-                          </td>
-                        </tr>
-                      ) : (
-                        (formData.paymentItems ?? []).map((row: any, idx: number) => (
-                          <tr key={row.id} className="hover:bg-gray-50/60 group transition-colors">
-                            <td className="px-4 py-2.5">
-                              <input type="text" className={inputCls} placeholder="ชำระค่า..." value={row.paidBy}
-                                onChange={(e) => { const u = [...(formData.paymentItems ?? [])]; u[idx] = { ...u[idx], paidBy: e.target.value }; setField('paymentItems', u); }} />
-                            </td>
-                            <td className="px-4 py-2.5">
-                              <input type="text" className={inputCls} placeholder="รายการ..." value={row.label}
-                                onChange={(e) => { const u = [...(formData.paymentItems ?? [])]; u[idx] = { ...u[idx], label: e.target.value }; setField('paymentItems', u); }} />
-                            </td>
-                            <td className="px-4 py-2.5 text-center">
-                              <input type="checkbox" checked={row.hasTax} className="w-4 h-4 accent-gray-800 cursor-pointer"
-                                onChange={(e) => { const u = [...(formData.paymentItems ?? [])]; u[idx] = { ...u[idx], hasTax: e.target.checked }; setField('paymentItems', u); }} />
-                            </td>
-                            <td className="px-4 py-2.5">
-                              <input type="number" min={0} className={`${inputCls} text-right`} value={row.amount}
-                                onChange={(e) => { const u = [...(formData.paymentItems ?? [])]; u[idx] = { ...u[idx], amount: Number(e.target.value) || 0 }; setField('paymentItems', u); }} />
-                            </td>
-                            <td className="px-4 py-2.5">
-                              <input type="number" min={0} className={`${inputCls} text-right`} value={row.discount}
-                                onChange={(e) => { const u = [...(formData.paymentItems ?? [])]; u[idx] = { ...u[idx], discount: Number(e.target.value) || 0 }; setField('paymentItems', u); }} />
-                            </td>
-                            <td className="px-4 py-2.5">
-                              <button type="button"
-                                onClick={() => setField('paymentItems', (formData.paymentItems ?? []).filter((_: any, i: number) => i !== idx))}
-                                className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
-                                <FaTrash className="w-3.5 h-3.5" />
-                              </button>
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                    {(formData.paymentItems ?? []).length > 0 && (
-                      <tfoot>
-                        <tr className="border-t border-gray-200 bg-gray-50">
-                          <td colSpan={3} className="px-4 py-3 text-xs font-bold text-gray-500 text-right uppercase tracking-wide">รวมทั้งสิ้น</td>
-                          <td className="px-4 py-3 text-sm font-black text-gray-800 tabular-nums text-right">
-                            ฿{(formData.paymentItems ?? []).reduce((sum: number, r: any) => sum + (r.amount - r.discount), 0).toLocaleString()}
-                          </td>
-                          <td colSpan={2} />
-                        </tr>
-                      </tfoot>
-                    )}
-                  </table>
-                </div>
-
-                <p className="mt-3 text-xs text-gray-400 text-center">
+          {activeTab === 'payment' && (
+                        <CollapsibleSection title="สรุปรายการเก็บเงิน" subtitle="ยอดรวมทั้งหมดและยอดที่ต้องชำระ" icon={<TbReportMoney className="w-4 h-4" />} defaultOpen>
+                          <div className="flex justify-end mb-3">
+                            <button
+                              type="button"
+                              onClick={() => setField('paymentItems', [...paymentItems, { id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 }])}
+                              className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-xs font-bold rounded-lg hover:bg-gray-700 transition-colors"
+                            >
+                              <FaPlus className="w-3 h-3" /> เพิ่มรายการ
+                            </button>
+                          </div>
+          
+                          <div className="overflow-x-auto rounded-xl border border-gray-200">
+                            <table className="w-full text-sm">
+                              <thead>
+                                <tr className="bg-gray-50 border-b border-gray-200">
+                                  {['ชำระค่า', 'รายการชำระ', 'มีภาษี', 'จำนวนเงิน', 'ส่วนลด', ''].map((h) => (
+                                    <th key={h} className="px-4 py-3 text-left text-xs font-bold text-gray-400 tracking-wide uppercase whitespace-nowrap">{h}</th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-gray-50">
+                                {(formData.paymentItems ?? []).map((row, idx) => (
+                                  <tr key={row.id} className="hover:bg-gray-50/60 group transition-colors">
+                                    <td className="px-4 py-2.5">
+                                      <input type="text" className={inputCls} placeholder="ชำระค่า..." value={row.paidBy}
+                                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) =>
+                                          i === idx ? { ...item, paidBy: e.target.value } : item
+                                        ))} />
+                                    </td>
+                                    <td className="px-4 py-2.5">
+                                      <input type="text" className={inputCls} placeholder="รายการ..." value={row.label}
+                                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) =>
+                                          i === idx ? { ...item, label: e.target.value } : item
+                                        ))} />
+                                    </td>
+                                    <td className="px-4 py-2.5 text-center">
+                                      <input type="checkbox" checked={row.hasTax} className="w-4 h-4 accent-gray-800 cursor-pointer"
+                                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) =>
+                                          i === idx ? { ...item, hasTax: e.target.checked } : item
+                                        ))} />
+                                    </td>
+                                    <td className="px-4 py-2.5">
+                                      <input type="number" min={0} className={`${inputCls} text-right`} value={row.amount}
+                                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) =>
+                                          i === idx ? { ...item, amount: Number(e.target.value) || 0 } : item
+                                        ))} />
+                                    </td>
+                                    <td className="px-4 py-2.5">
+                                      <input type="number" min={0} className={`${inputCls} text-right`} value={row.discount}
+                                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) =>
+                                          i === idx ? { ...item, discount: Number(e.target.value) || 0 } : item
+                                        ))} />
+                                    </td>
+                                    <td className="px-4 py-2.5">
+                                      <button type="button" onClick={() => setField('paymentItems', (formData.paymentItems ?? []).filter((_, i) => i !== idx))}
+                                        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
+                                        <FaTrash className="w-3.5 h-3.5" />
+                                      </button>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                             <p className="mt-3 text-xs text-gray-400 text-center">
                   ⚠️ โปรดตรวจสอบรายการที่ต้องเก็บเงินจากลูกค้าก่อนบันทึก หลังจากบันทึกการขายแล้วจะไม่สามารถแก้ไขได้
-                </p>
-              </CollapsibleSection>
-            )}
+                             </p>
+                        </CollapsibleSection>
+                      )}
 
           </div>
 

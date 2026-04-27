@@ -79,6 +79,7 @@ import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 import ProtectedRoute from './features/auth/components/ProtectedRoute';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from './features/sales';
+import { SalesFinancePage } from './features/sales/sales-finance';
 
 function App() {
   return (
@@ -166,6 +167,7 @@ function App() {
               <Route index element={<Navigate to="/sales/booking" replace />} />
               <Route path="booking" element={<SalesBookingPage />} />
               <Route path="order" element={<SalesOrderPage />} />
+              <Route path="finance" element={<SalesFinancePage />} />
               <Route path="history" element={<SalesHistoryPage />} />
             </Route>
 

@@ -29,7 +29,7 @@ const salesMenuItems: NavMenuItem[] = [
     children: [
       { path: '/sales/booking', label: 'บันทึกการจอง' },
       { path: '/sales/order', label: 'บันทึกการขายสด' },
-      { path: '#', label: 'บันทึกการขายไฟแนนซ์' },
+      { path: '/sales/finance', label: 'บันทึกการขายไฟแนนซ์' },
       { path: '#', label: 'บันทึกการขายผ่อน(เช่าซื้อ)' },
       { path: '#', label: 'บันทึกการขายส่งเอเย่นต์' },
       { path: '#', label: 'บันทึกแก้ไขสัญญาเช่าซื้อ' },      
