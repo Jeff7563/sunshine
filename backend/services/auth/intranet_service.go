@@ -33,9 +33,19 @@ func NewIntranetService() *IntranetService {
 		token = os.Getenv("intranet_token")
 	}
 
+	intranetURL := os.Getenv("INTRANET_API_URL")
+	if intranetURL == "" {
+		intranetURL = "https://intra.ungkuiheng.com/intranet/api_intranet/api_acc.php"
+	}
+
+	genURL := os.Getenv("INTRANET_GEN_URL")
+	if genURL == "" {
+		genURL = strings.Replace(intranetURL, "api_acc.php", "gen.php", 1)
+	}
+
 	return &IntranetService{
-		IntranetURL: "https://intra.ungkuiheng.com/intranet/api_intranet/api_acc.php",
-		GenURL:      "https://intra.ungkuiheng.com/intranet/api_intranet/gen.php",
+		IntranetURL: intranetURL,
+		GenURL:      genURL,
 		Token:       token,
 		HTTPClient:  &http.Client{Timeout: 6 * time.Second},
 	}
@@ -191,11 +201,30 @@ func (s *IntranetService) VerifyUserCredentials(username, password string) (*Int
 }
 
 func (s *IntranetService) requestTokenByCredentials(username, password string) (*intranetGenResponse, error) {
-	genURL := s.GenURL
-	if genURL == "" {
-		genURL = strings.Replace(s.IntranetURL, "api_acc.php", "gen.php", 1)
+	var lastErr error
+	for _, genURL := range s.candidateGenURLs() {
+		genResp, err := s.requestTokenPOST(genURL, username, password)
+		if err == nil {
+			return genResp, nil
+		}
+		lastErr = fmt.Errorf("%s (POST): %w", sanitizeURLForError(genURL), err)
+
+		// Fallback สำหรับ endpoint ที่รองรับเฉพาะ GET
+		genResp, err = s.requestTokenGET(genURL, username, password)
+		if err == nil {
+			return genResp, nil
+		}
+		lastErr = fmt.Errorf("%s (GET): %w", sanitizeURLForError(genURL), err)
 	}
 
+	if lastErr != nil {
+		return nil, lastErr
+	}
+
+	return nil, fmt.Errorf("intranet login failed")
+}
+
+func (s *IntranetService) requestTokenPOST(genURL, username, password string) (*intranetGenResponse, error) {
 	payload := map[string]string{
 		"AccUser": username,
 		"AccPass": password,
@@ -217,6 +246,31 @@ func (s *IntranetService) requestTokenByCredentials(username, password string) (
 	}
 	defer resp.Body.Close()
 
+	return parseGenResponse(resp)
+}
+
+func (s *IntranetService) requestTokenGET(genURL, username, password string) (*intranetGenResponse, error) {
+	values := url.Values{}
+	values.Set("AccUser", username)
+	values.Set("AccPass", password)
+
+	requestURL := genURL
+	if strings.Contains(genURL, "?") {
+		requestURL = genURL + "&" + values.Encode()
+	} else {
+		requestURL = genURL + "?" + values.Encode()
+	}
+
+	resp, err := s.HTTPClient.Get(requestURL)
+	if err != nil {
+		return nil, fmt.Errorf("failed to call intranet API: %s", sanitizedHTTPError(err))
+	}
+	defer resp.Body.Close()
+
+	return parseGenResponse(resp)
+}
+
+func parseGenResponse(resp *http.Response) (*intranetGenResponse, error) {
 	respBytes, _ := io.ReadAll(resp.Body)
 	var genResp intranetGenResponse
 	_ = json.Unmarshal(respBytes, &genResp)
@@ -236,6 +290,49 @@ func (s *IntranetService) requestTokenByCredentials(username, password string) (
 	}
 
 	return &genResp, nil
+}
+
+func (s *IntranetService) candidateGenURLs() []string {
+	urls := make([]string, 0, 4)
+	seen := map[string]bool{}
+
+	appendURL := func(raw string) {
+		raw = strings.TrimSpace(raw)
+		if raw == "" || seen[raw] {
+			return
+		}
+		seen[raw] = true
+		urls = append(urls, raw)
+	}
+
+	if list := strings.TrimSpace(os.Getenv("INTRANET_GEN_URLS")); list != "" {
+		for _, u := range strings.Split(list, ",") {
+			appendURL(u)
+		}
+	}
+
+	genURL := s.GenURL
+	if genURL == "" {
+		genURL = strings.Replace(s.IntranetURL, "api_acc.php", "gen.php", 1)
+	}
+	appendURL(genURL)
+
+	if strings.HasPrefix(genURL, "https://") {
+		appendURL("http://" + strings.TrimPrefix(genURL, "https://"))
+	}
+
+	return urls
+}
+
+func sanitizeURLForError(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return "intranet endpoint"
+	}
+	if parsed.Scheme == "" || parsed.Host == "" {
+		return "intranet endpoint"
+	}
+	return parsed.Scheme + "://" + parsed.Host + parsed.Path
 }
 
 func parseIntranetTokenClaims(tokenString string) (*intranetTokenClaims, error) {

@@ -50,6 +50,10 @@ func (h *Handler) Login(c *gin.Context) {
 	intranetAcc, err := intranet.VerifyUserCredentials(req.Username, req.Password)
 	if err != nil {
 		log.Printf("[AUTH] intranet verification failed for user %q: %v", req.Username, err)
+		if isIntranetUnavailableError(err) {
+			shared.RespondError(c, http.StatusServiceUnavailable, "intranet service unavailable")
+			return
+		}
 		shared.RespondUnauthorized(c, err.Error())
 		return
 	}
@@ -269,6 +273,18 @@ func extractBearerToken(c *gin.Context) (string, bool) {
 	}
 
 	return token, true
+}
+
+func isIntranetUnavailableError(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "no route to host") ||
+		strings.Contains(msg, "connection refused") ||
+		strings.Contains(msg, "i/o timeout") ||
+		strings.Contains(msg, "network is unreachable") ||
+		strings.Contains(msg, "no such host")
 }
 
 func accountResponseFromPG(pgAccount *accountentities.PGAccount) authdto.AccountResponse {
