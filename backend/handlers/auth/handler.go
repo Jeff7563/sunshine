@@ -1,17 +1,16 @@
 package auth
 
 import (
-	"log"
 	"net/http"
 	"strings"
 	"time"
 
+	"sunshine/database"
 	authdto "sunshine/dto/auth"
 	accountentities "sunshine/entities/accounts"
 	accountrepo "sunshine/repositories/account"
 	authservice "sunshine/services/auth"
 	menuservice "sunshine/services/menu"
-	"sunshine/database"
 	"sunshine/shared"
 
 	"github.com/gin-gonic/gin"
@@ -33,72 +32,76 @@ func NewHandler(jwtService *authservice.JWTService, menuService *menuservice.Men
 	}
 }
 
-// Login จัดการการเข้าสู่ระบบ - POST /auth/login
+// Login เข้าสู่ระบบด้วย username/password - POST /auth/login
 func (h *Handler) Login(c *gin.Context) {
-	var req authdto.LoginRequest
+	var req struct {
+		Username string `json:"username" binding:"required"`
+		Password string `json:"password" binding:"required"`
+	}
+
 	if err := c.ShouldBindJSON(&req); err != nil {
 		shared.RespondBadRequest(c, err)
 		return
 	}
 
-	// 1. ค้นหาตัวตนจาก MySQL
-	account, err := h.authRepo.FindByUsername(req.Username)
-	if err != nil || !h.authRepo.CheckPassword(req.Password, account.AccPass) {
-		shared.RespondUnauthorized(c, "invalid username or password")
+	// ตรวจสอบกับ Intranet API
+	intranet := authservice.NewIntranetService()
+	intranetAcc, err := intranet.VerifyUserCredentials(req.Username, req.Password)
+	if err != nil {
+		shared.RespondUnauthorized(c, "Login failed")
 		return
 	}
 
-	// 2. Sync ข้อมูลไปยัง PostgreSQL โดยใช้ AccID เป็นหลัก
-	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccID)
+	// Sync ไปยัง PostgreSQL
+	pgAcc, err := h.authRepo.FindPostgresAccount(intranetAcc.Data.AccID)
 	if err != nil {
-		// ถ้ายังไม่มีใน Postgres ให้สร้างใหม่ โดยใช้ AccID เดิมจาก MySQL
-		log.Printf("[DEBUG] Auth: Syncing new user %s (ID: %d) to PostgreSQL", account.AccUser, account.AccID)
-		newPgAccount := accountentities.PGAccount{
-			AccID:          account.AccID, // ใช้ ID เดียวกับ MySQL
-			AccUser:        account.AccUser,
-			GroupComID_acc: account.GroupComID_acc,
-			BranchID:       account.BranchID,
-			PositionID:     account.PositionID,
-			DepID:          account.DepID,
-			RoleID:         h.authRepo.GetDefaultRoleID(), // กำหนด Role เริ่มต้นเป็น user
+		// สร้างใหม่ถ้ายังไม่มี
+		pgAcc = &accountentities.PGAccount{
+			AccID:    intranetAcc.Data.AccID,
+			AccUser:  intranetAcc.Data.AccUser,
+			BranchID: intranetAcc.Data.BranchID,
+			DepID:    intranetAcc.Data.DepID,
+			RoleID:   h.authRepo.GetDefaultRoleID(),
 		}
-		database.GetDB().Create(&newPgAccount)
-		// ดึงข้อมูลที่เพิ่งสร้างใหม่พร้อม Preload Role (เผื่อมีการเซ็ตไว้ก่อนหน้า)
-		pgAccount, _ = h.authRepo.FindPostgresAccount(account.AccID)
-	} else {
-		// ถ้ามีแล้วให้อัปเดตข้อมูล (อัปเดตเฉพาะฟิลด์ที่มีใน slim struct)
-		log.Printf("[DEBUG] Auth: Updating existing user %s info in PostgreSQL", account.AccUser)
-		updates := map[string]interface{}{
-			"BranchID":       account.BranchID,
-			"DepID":          account.DepID,
-			"PositionID":     account.PositionID,
-			"GroupComID_acc": account.GroupComID_acc,
-		}
-		database.GetDB().Model(pgAccount).Updates(updates)
+		database.GetDB().Create(pgAcc)
 	}
 
-	// ผูก Role ที่ได้จาก Postgres กลับเข้ากับ account หลัก
-	if pgAccount != nil {
-		account.RoleID = pgAccount.RoleID
-		account.Role = pgAccount.Role
+	// สร้าง JWT token
+	payload := authservice.TokenPayload{
+		AccID:    intranetAcc.Data.AccID,
+		AccUser:  intranetAcc.Data.AccUser,
+		AccFname: intranetAcc.Data.AccFname,
+		AccLname: intranetAcc.Data.AccLname,
+		Email:    intranetAcc.Data.Email,
+		BranchID: intranetAcc.Data.BranchID,
+		DepID:    intranetAcc.Data.DepID,
+	}
+	if pgAcc != nil && pgAcc.Role != nil {
+		payload.Role = pgAcc.Role.Name
 	}
 
-	token, err := h.jwtService.GenerateToken(buildTokenPayload(account))
+	token, err := h.jwtService.GenerateToken(payload)
 	if err != nil {
-		shared.RespondError(c, 500, "failed to generate token")
+		shared.RespondError(c, 500, "Failed to generate token")
 		return
 	}
 
-	// Fetch menus for the user
-	menus, _ := h.fetchUserMenus(account.AccUser)
+	menus, _ := h.fetchUserMenus(intranetAcc.Data.AccUser)
 
 	c.JSON(http.StatusOK, authdto.AuthResponse{
-		Token:   token,
-		Account: accountResponse(account),
-		Menus:   menus,
+		Token: token,
+		Account: authdto.AccountResponse{
+			AccID:    intranetAcc.Data.AccID,
+			AccUser:  intranetAcc.Data.AccUser,
+			AccFname: intranetAcc.Data.AccFname,
+			AccLname: intranetAcc.Data.AccLname,
+			Email:    intranetAcc.Data.Email,
+		},
+		Menus: menus,
 	})
 }
 
+// Me ดึงข้อมูล account ปัจจุบัน - GET /me
 func (h *Handler) Me(c *gin.Context) {
 	userID, exists := c.Get("user_id")
 	if !exists {
@@ -106,25 +109,18 @@ func (h *Handler) Me(c *gin.Context) {
 		return
 	}
 
-	// 1. ดึงข้อมูลจาก MySQL
-	account, err := h.authRepo.FindByID(userID.(int))
+	// ดึงข้อมูลจาก PostgreSQL (userID คือ AccID)
+	pgAccount, err := h.authRepo.FindPostgresAccount(userID.(int))
 	if err != nil {
 		shared.RespondNotFound(c, "account not found")
 		return
 	}
 
-	// 2. ดึงข้อมูลเสริมจาก PostgreSQL โดยใช้ AccID
-	pgAccount, err := h.authRepo.FindPostgresAccount(account.AccID)
-	if err == nil && pgAccount != nil {
-		account.RoleID = pgAccount.RoleID
-		account.Role = pgAccount.Role
-	}
-
 	// Fetch menus for the user
-	menus, _ := h.fetchUserMenus(account.AccUser)
+	menus, _ := h.fetchUserMenus(pgAccount.AccUser)
 
 	c.JSON(http.StatusOK, authdto.AuthResponse{
-		Account: accountResponse(account),
+		Account: accountResponseFromPG(pgAccount),
 		Menus:   menus,
 	})
 }
@@ -144,17 +140,17 @@ func (h *Handler) fetchUserMenus(accUser string) ([]authdto.MenuResponse, error)
 		}
 
 		menuResponses = append(menuResponses, authdto.MenuResponse{
-			ID:            userMenu.Menu.ID,
-			Name:          userMenu.Menu.Name,
-			Code:          userMenu.Menu.Code,
-			Path:          userMenu.Menu.Path,
-			Icon:          userMenu.Menu.Icon,
-			OrderNum:      userMenu.Menu.OrderNum,
-			ParentID:      userMenu.Menu.ParentID,
-			MenuLevel:     userMenu.Menu.MenuLevel,
+			ID:           userMenu.Menu.ID,
+			Name:         userMenu.Menu.Name,
+			Code:         userMenu.Menu.Code,
+			Path:         userMenu.Menu.Path,
+			Icon:         userMenu.Menu.Icon,
+			OrderNum:     userMenu.Menu.OrderNum,
+			ParentID:     userMenu.Menu.ParentID,
+			MenuLevel:    userMenu.Menu.MenuLevel,
 			ShowInNavbar: userMenu.Menu.ShowInNavbar,
-			IsActive:      userMenu.Menu.IsActive,
-			Description:   userMenu.Menu.Description,
+			IsActive:     userMenu.Menu.IsActive,
+			Description:  userMenu.Menu.Description,
 			Permissions: map[string]bool{
 				"view":   userMenu.CanView,
 				"create": userMenu.CanCreate,
@@ -187,15 +183,15 @@ func (h *Handler) Session(c *gin.Context) {
 
 	response := authdto.SessionResponse{
 		Account: authdto.AccountResponse{
-			AccID:           userID.(int),
-			AccUser:         username.(string),
-			AccFname:        asString(firstName),
-			AccLname:        asString(lastName),
-			AccStatus:       asString(status),
-			AccDuty:         asString(duty),
-			AccTel:          asString(tel),
-			Email:           asString(email),
-			Role:            asString(c.GetString("role")),
+			AccID:     userID.(int),
+			AccUser:   username.(string),
+			AccFname:  asString(firstName),
+			AccLname:  asString(lastName),
+			AccStatus: asString(status),
+			AccDuty:   asString(duty),
+			AccTel:    asString(tel),
+			Email:     asString(email),
+			Role:      asString(c.GetString("role")),
 		},
 	}
 
@@ -273,45 +269,17 @@ func extractBearerToken(c *gin.Context) (string, bool) {
 	return token, true
 }
 
-func accountResponse(account *accountentities.Account) authdto.AccountResponse {
+func accountResponseFromPG(pgAccount *accountentities.PGAccount) authdto.AccountResponse {
+	roleName := ""
+	if pgAccount.Role != nil {
+		roleName = pgAccount.Role.Name
+	}
+
 	return authdto.AccountResponse{
-		AccID:           account.AccID,
-		AccUser:         account.AccUser,
-		AccFname:        account.AccFname,
-		AccLname:        account.AccLname,
-		AccStatus:       account.AccStatus,
-		AccDuty:         account.AccDuty,
-		AccTel:          account.AccTel,
-		Email:           account.Email,
-		GroupComID_acc:  account.GroupComID_acc,
-		BranchID:        account.BranchID,
-		PositionID:      account.PositionID,
-		DepID:           account.DepID,
-		Role:            getRoleName(account),
-	}
-}
-
-func getRoleName(account *accountentities.Account) string {
-	if account.Role != nil {
-		return account.Role.Name
-	}
-	return ""
-}
-
-func buildTokenPayload(account *accountentities.Account) authservice.TokenPayload {
-	return authservice.TokenPayload{
-		AccID:           account.AccID,
-		AccUser:         account.AccUser,
-		AccFname:        account.AccFname,
-		AccLname:        account.AccLname,
-		AccStatus:       account.AccStatus,
-		AccDuty:         account.AccDuty,
-		AccTel:          account.AccTel,
-		Email:           account.Email,
-		GroupComID_acc:  account.GroupComID_acc,
-		BranchID:        account.BranchID,
-		PositionID:      account.PositionID,
-		DepID:           account.DepID,
-		Role:            getRoleName(account),
+		AccID:    pgAccount.AccID,
+		AccUser:  pgAccount.AccUser,
+		BranchID: pgAccount.BranchID,
+		DepID:    pgAccount.DepID,
+		Role:     roleName,
 	}
 }
