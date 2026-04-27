@@ -614,70 +614,115 @@ const SalesFinancePage = () => {
 								icon={<TbUser className="w-4 h-4" />}
 								defaultOpen
 							>
-								<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
-									<Field label="ทำสัญญาขายที่สาขา">
-										<LookupField label="" value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setBranchModalOpen(true)} />
-									</Field>
-									<Field label="วันทำสัญญา *">
-										<input type="date" className={inputCls} value={formData.contractDate ?? ''} onChange={(e) => setField('contractDate', e.target.value)} />
-									</Field>
-									<Field label="เลขที่ใบจอง">
-										<LookupField label="" value={formData.bookingNo ?? ''} placeholder="เลือกใบจอง" onClick={() => setBookingModalOpen(true)} />
-									</Field>
-									<Field label="เลขที่สัญญา">
-										<input className={inputCls} value={formData.saleDocumentNo ?? ''} onChange={(e) => setField('saleDocumentNo', e.target.value)} />
-									</Field>
-									<Field label="เลขที่ใบอนุมัติ">
-										<input className={inputCls} value={formData.creditApprovalNo ?? ''} onChange={(e) => setField('creditApprovalNo', e.target.value)} />
-									</Field>
-									<Field label="รหัสลูกค้า">
-										<LookupField label="" value={formData.customerId ?? ''} placeholder="เลือกลูกค้า" onClick={() => setCustomerModalOpen(true)} />
-									</Field>
-									<Field label="คำนำหน้า">
-										<LookupField label="" value={formData.prefix ?? ''} placeholder="เลือกคำนำหน้า" onClick={() => setPrefixModalOpen(true)} />
-									</Field>
-									<div className="hidden lg:block" />
-									<Field label="ชื่อจริง *">
-										<input type="text" className={inputCls} placeholder="ชื่อจริง" value={formData.firstName ?? ''} onChange={(e) => setField('firstName', e.target.value)} />
-									</Field>
-									<Field label="นามสกุล *">
-										<input type="text" className={inputCls} placeholder="นามสกุล" value={formData.lastName ?? ''} onChange={(e) => setField('lastName', e.target.value)} />
-									</Field>
-                                    <Field label="รูปแบบการป้อนจำนวนเงิน">
-                        <div className="flex items-center gap-6 h-[42px]">
-                          {['include', 'exclude'].map((v) => (
-                            <label key={v} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                              <input type="radio" name="vatType" value={v} checked={formData.vatType === v} onChange={() => setField('vatType', v)} className="accent-gray-800" />
-                              {v === 'include' ? 'รวม VAT' : 'แยก VAT'}
-                            </label>
-                          ))}
-                        </div>
-                      </Field>
-                                    <Field label="อัตรา VAT (%) ">
-                                        <input type="number" className={inputCls} value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(e.target.value))} />
-                                    </Field>
-                                     <div className="w-20">
-                          <Field label="ที่อยู่พิมพ์">
-                            <input type="text" className={`${inputCls} text-center`} value={formData.printAddress ?? '1'} maxLength={1} onChange={(e) => setField('printAddress', e.target.value)} />
-                          </Field>
-                        </div>
+								<div className="space-y-6">
 
-<Field label="เลขตัวถัง">
-                        <LookupField
-                          label=""
-                          value={formData.chassisNo ?? ''}
-                          placeholder="เลือกเลขตัวถัง"
-                          onClick={() => setChassisModalOpen(true)}
-                        />
-                      </Field>
+									{/* กลุ่ม 1: ข้อมูลเอกสาร */}
+									<div>
+										<p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลเอกสาร</p>
+										<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+											<Field label="ทำสัญญาขายที่สาขา">
+												<LookupField label="" value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setBranchModalOpen(true)} />
+											</Field>
+											<Field label="วันทำสัญญา *">
+												<input type="date" className={inputCls} value={formData.contractDate ?? ''} onChange={(e) => setField('contractDate', e.target.value)} />
+											</Field>
+											<Field label="เลขที่ใบจอง">
+												<LookupField label="" value={formData.bookingNo ?? ''} placeholder="เลือกใบจอง" onClick={() => setBookingModalOpen(true)} />
+											</Field>
+											<Field label="เลขที่สัญญา">
+												<input className={inputCls} value={formData.saleDocumentNo ?? ''} onChange={(e) => setField('saleDocumentNo', e.target.value)} />
+											</Field>
+											<Field label="เลขที่ใบอนุมัติ">
+												<input className={inputCls} value={formData.creditApprovalNo ?? ''} onChange={(e) => setField('creditApprovalNo', e.target.value)} />
+											</Field>
+											<Field label="เลขที่ใบเสนอราคา">
+												<LookupField label="" value={formData.quotationNo ?? ''} placeholder="เลือกใบเสนอราคา" onClick={() => setQuotationModalOpen(true)} />
+											</Field>
+										</div>
+									</div>
 
-                      <Field label="ทะเบียน">
-                        <input type="text" className={inputCls} value={formData.licensePlate ?? ''} onChange={(e) => setField('licensePlate', e.target.value)} placeholder="ทะเบียนรถ" />
+									<div className="border-t border-dashed border-gray-200" />
 
-                      </Field>
-                       <Field label="รหัสคลังสินค้า">
+									{/* กลุ่ม 2: ข้อมูลลูกค้า */}
+									<div>
+										<p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลลูกค้า</p>
+										<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+											<Field label="รหัสลูกค้า">
+												<LookupField label="" value={formData.customerId ?? ''} placeholder="เลือกลูกค้า" onClick={() => setCustomerModalOpen(true)} />
+											</Field>
+											<Field label="คำนำหน้า">
+												<LookupField label="" value={formData.prefix ?? ''} placeholder="เลือกคำนำหน้า" onClick={() => setPrefixModalOpen(true)} />
+											</Field>
+											<div className="hidden lg:block" />
+											<Field label="ชื่อจริง *">
+												<input type="text" className={inputCls} placeholder="ชื่อจริง" value={formData.firstName ?? ''} onChange={(e) => setField('firstName', e.target.value)} />
+											</Field>
+											<Field label="นามสกุล *">
+												<input type="text" className={inputCls} placeholder="นามสกุล" value={formData.lastName ?? ''} onChange={(e) => setField('lastName', e.target.value)} />
+											</Field>
+										</div>
+									</div>
+
+									<div className="border-t border-dashed border-gray-200" />
+
+									{/* กลุ่ม 3: ข้อมูลสินค้า */}
+									<div>
+										<p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลสินค้า</p>
+										<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+											<Field label="เลขตัวถัง">
+												<LookupField
+													label=""
+													value={formData.chassisNo ?? ''}
+													placeholder="เลือกเลขตัวถัง"
+													onClick={() => setChassisModalOpen(true)}
+												/>
+											</Field>
+											<Field label="ทะเบียน">
+												<input type="text" className={inputCls} value={formData.licensePlate ?? ''} onChange={(e) => setField('licensePlate', e.target.value)} placeholder="ทะเบียนรถ" />
+											</Field>
+											<Field label="รหัสสินค้า">
+												<input className={inputCls} value={formData.productCode ?? ''} onChange={(e) => setField('productCode', e.target.value)} />
+											</Field>
+											<Field label="รหัสคลังสินค้า">
 												<LookupField label="" value={(formData as any).warehouse_code ?? ''} placeholder="เลือกคลังสินค้า" onClick={() => {}} />
-                      </Field>
+											</Field>
+										</div>
+									</div>
+
+									<div className="border-t border-dashed border-gray-200" />
+
+									{/* กลุ่ม 4: ตัวเลือกการขาย */}
+									<div>
+										<p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ตัวเลือกการขาย</p>
+										<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+											<Field label="อัตรา VAT (%)">
+												<input type="number" className={inputCls} value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(e.target.value))} />
+											</Field>
+											<Field label="รูปแบบการป้อนจำนวนเงิน">
+												<div className="flex items-center gap-6 h-[42px]">
+													{['include', 'exclude'].map((v) => (
+														<label key={v} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+															<input type="radio" name="vatType" value={v} checked={formData.vatType === v} onChange={() => setField('vatType', v)} className="accent-gray-800" />
+															{v === 'include' ? 'รวม VAT' : 'แยก VAT'}
+														</label>
+													))}
+												</div>
+											</Field>
+											<div className="flex gap-2 items-end">
+												<div className="flex-1">
+													<Field label="วิธีการชำระเงิน">
+														<LookupField label="" value={formData.paymentMethod ?? ''} placeholder="เลือกวิธีการชำระเงิน" onClick={() => setPaymentMethodModalOpen(true)} />
+													</Field>
+												</div>
+												<div className="w-20">
+													<Field label="ที่อยู่พิมพ์">
+														<input type="text" className={`${inputCls} text-center`} value={formData.printAddress ?? '1'} maxLength={1} onChange={(e) => setField('printAddress', e.target.value)} />
+													</Field>
+												</div>
+											</div>
+										</div>
+									</div>
+
 								</div>
 							</CollapsibleSection>
 						)}
