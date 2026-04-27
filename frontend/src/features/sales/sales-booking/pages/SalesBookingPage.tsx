@@ -866,11 +866,7 @@ const SalesBookingPage = () => {
 </>
             )}
 
-
           </div>
-
-
-
           {/* Bottom Action Bar */}
           <div className="bg-gray-100 px-6 py-4 border-t border-gray-200 flex flex-wrap gap-2 justify-between shrink-0">
             <div className="flex items-center gap-2">
