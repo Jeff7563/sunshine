@@ -37,9 +37,9 @@ const StockCostPage = () => {
     handleLookupReceive,
     creditorOptions,
     dueDate,
-    goodsValue,
-    vatAmount,
-    netTotal,
+    amountBeforeTaxValue,
+    vatAmountValue,
+    totalAmountIncTaxValue,
   } = useStockCostForm();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -49,7 +49,7 @@ const StockCostPage = () => {
     return items.filter(item => {
       const matchesSearch = 
         item.cost_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.receive_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.receive_ref_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.creditor_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.tax_invoice_no?.toLowerCase().includes(searchTerm.toLowerCase());
       
@@ -65,14 +65,24 @@ const StockCostPage = () => {
   const totalItems = filteredItems.length;
   const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  // Metadata Format Helper (DD/MM/YYYY HH:mm)
+  const formatMetaDate = (dateStr: string) => {
+    if (!dateStr) return '-';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    const datePart = d.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const timePart = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
+    return `${datePart} ${timePart}`;
+  };
+
   const statusBadge = (status: string) => {
     switch (status) {
       case 'recorded':
-        return <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-full text-[11px] font-bold">บันทึกต้นทุนแล้ว</span>;
+        return <span className="px-2.5 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-lg text-[11px] font-black uppercase tracking-wider shadow-sm">บันทึกต้นทุนแล้ว</span>;
       case 'pending':
-        return <span className="px-2.5 py-0.5 bg-accent-50 text-accent-600 border border-accent-100 rounded-full text-[11px] font-bold">รอดำเนินการ</span>;
+        return <span className="px-2.5 py-1 bg-amber-50 text-amber-600 border border-amber-100 rounded-lg text-[11px] font-black uppercase tracking-wider shadow-sm">รอดำเนินการ</span>;
       case 'cancelled':
-        return <span className="px-2.5 py-0.5 bg-red-50 text-red-600 border border-red-100 rounded-full text-[11px] font-bold">ยกเลิกรายการ</span>;
+        return <span className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-100 rounded-lg text-[11px] font-black uppercase tracking-wider shadow-sm">ยกเลิกรายการ</span>;
       default:
         return null;
     }
@@ -82,7 +92,9 @@ const StockCostPage = () => {
     <div className="space-y-6">
       {/* 🧾 Dashboard Header & Quick Actions */}
       <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
+        {/* Decorative shapes */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
+        
         <div className="relative z-10 text-pretty">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm">
@@ -90,11 +102,11 @@ const StockCostPage = () => {
             </div>
             <div>
               <h2 className="text-2xl font-black text-gray-800 tracking-tight">ระบบบันทึกต้นทุนสินค้า (Stock Cost)</h2>
-              <p className="mt-1 text-[13px] font-medium text-gray-500">จัดการข้อมูลราคาต้นทุนรถจากซัพพลายเออร์, ภาษีซื้อ และรายงานต้นทุนรวม</p>
+              <p className="mt-1 text-sm font-medium text-gray-500">จัดการข้อมูลราคาต้นทุนรถจากซัพพลายเออร์, ภาษีซื้อ และรายงานต้นทุนรวม</p>
             </div>
           </div>
 
-          <h3 className="text-sm font-bold text-gray-700 mb-4 px-1">รายการบันทึกด่วน</h3>
+          <h3 className="text-sm font-bold text-gray-700 mb-4 px-1 uppercase tracking-wider">รายการบันทึกด่วน</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             <button
               onClick={() => { resetForm(); setIsFormOpen(true); setActiveTab('cost'); }}
@@ -125,7 +137,7 @@ const StockCostPage = () => {
         </div>
       </section>
 
-      {/* 📊 Summary Metrics (Interactive Filtering) */}
+      {/* 📊 Summary Metrics */}
       <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <button 
           onClick={() => setStatusFilter('all')}
@@ -133,7 +145,7 @@ const StockCostPage = () => {
         >
           <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
           <p className="text-sm font-bold text-gray-500 relative z-10">ราคาทุนรถ In Stock</p>
-          <p className="text-2xl font-black text-blue-600 mt-2 relative z-10">{(items.reduce((s,i) => s + (i.status === 'recorded' ? i.net_total : 0), 0) / 1000000).toFixed(2)} <span className="text-base font-bold text-blue-400">ล้านบาท</span></p>
+          <p className="text-2xl font-black text-blue-600 mt-2 relative z-10">{(items.reduce((s,i) => s + (i.status === 'recorded' ? i.total_amount_inc_tax : 0), 0) / 1000000).toFixed(2)} <span className="text-base font-bold text-blue-400">ล้านบาท</span></p>
         </button>
         
         <button 
@@ -173,7 +185,7 @@ const StockCostPage = () => {
                 title="สอบถามเอกสารต้นทุนสินค้ารับ"
                 columns={[
                   { key: 'cost_code', label: 'เลขที่เอกสาร' },
-                  { key: 'receive_code', label: 'เลขที่ใบรับ' },
+                  { key: 'receive_ref_no', label: 'เลขที่ใบรับ' },
                   { key: 'creditor_name', label: 'ผู้จำหน่าย' },
                   { key: 'tax_invoice_no', label: 'เลขที่ใบกำกับ' },
                 ]}
@@ -209,30 +221,28 @@ const StockCostPage = () => {
       >
         <div className="flex flex-col h-full bg-gray-50/30 overflow-hidden">
           
-          {/* Sticky Action Bar (Moved to Top for User Convenience) */}
-          <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md px-6 py-4 border-b border-gray-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
-            {/* Left Tools */}
-            {/* Left Tools */}
+          {/* Sticky Action Bar (Premium) */}
+          <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
             <div className="flex-1 flex items-center gap-2">
               <button 
                 type="button" 
                 onClick={() => { resetForm(); setActiveTab('cost'); }} 
-                className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-lg bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm"
+                className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm"
               >
-                <div className="w-5 h-5 rounded-md bg-blue-100 flex items-center justify-center font-black text-xs">+</div> เริ่มรายการใหม่
+                <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-black text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
               </button>
               <InquiryButton
                 title="สอบถามเอกสารต้นทุน"
                 columns={[
                   { key: 'cost_code', label: 'เลขที่ต้นทุน' },
-                  { key: 'receive_code', label: 'เลขใบรับ' },
+                  { key: 'receive_ref_no', label: 'เลขใบรับ' },
                   { key: 'creditor_name', label: 'ผู้จำหน่าย' },
                 ]}
                 data={items}
                 onSelect={handleEdit}
                 customTrigger={(onClick) => (
-                  <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-lg hover:bg-indigo-50 bg-white text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
-                    <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-black text-xs text-indigo-500">?</div> สอบถาม
+                  <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
+                    <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-black text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
                   </button>
                 )}
               />
@@ -240,7 +250,7 @@ const StockCostPage = () => {
 
             {/* Metadata Info (True Center) */}
             <div className="hidden lg:flex items-center gap-6 shrink-0">
-               <div className="flex items-center gap-3 px-4 py-1.5 bg-gray-50/50 rounded-2xl border border-gray-100 shadow-inner group/meta">
+              <div className="flex items-center gap-3 px-4 py-1.5 bg-gray-50/50 rounded-2xl border border-gray-100 shadow-inner group/meta">
                 <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors">
                   <TbUserCircle size={16} />
                 </div>
@@ -256,65 +266,45 @@ const StockCostPage = () => {
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                  <span className="text-[12px] font-bold text-gray-700">{formData.created_date ? new Date(formData.created_date).toLocaleString('th-TH') : '-'}</span>
+                  <span className="text-[12px] font-bold text-gray-700">{formatMetaDate(formData.created_date)}</span>
                 </div>
               </div>
             </div>
 
             {/* Right Actions */}
             <div className="flex-1 flex items-center justify-end gap-2">
-              {activeTab === 'cost' ? (
-                <button 
-                  type="button" 
-                  onClick={() => setActiveTab('vehicles')} 
-                  className="whitespace-nowrap px-5 py-2 bg-gradient-to-br from-accent-500 to-accent-600 text-white rounded-lg hover:from-accent-600 hover:to-accent-700 text-[13px] font-bold shadow-md shadow-accent-200 transition-all flex items-center gap-2 active:scale-95"
-                >
-                  ถัดไป: ใส่ราคาต้นทุน <FaArrowRight className="w-3 h-3" />
-                </button>
-              ) : (
-                <button 
-                  type="button" 
-                  onClick={() => setActiveTab('cost')} 
-                  className="whitespace-nowrap px-5 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 bg-white text-[13px] font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
-                >
-                  <FaArrowLeft className="w-3 h-3" /> ย้อนกลับ
-                </button>
-              )}
-
-              <div className="w-px h-6 bg-gray-200 mx-1"></div>
-
-              <button type="button" onClick={handleSave} className="whitespace-nowrap px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-[13px] font-bold flex items-center gap-2 shadow-md shadow-emerald-200 transition-all active:scale-95">
+              <button type="button" onClick={handleSave} className="whitespace-nowrap px-6 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-black flex items-center gap-2 shadow-lg shadow-emerald-100 transition-all active:scale-95">
                 บันทึกข้อมูล
               </button>
-              <button type="button" onClick={() => setIsFormOpen(false)} className="whitespace-nowrap px-4 py-2 border border-gray-200 rounded-lg hover:bg-rose-50 hover:text-rose-700 hover:border-rose-100 bg-white text-[13px] font-bold text-gray-700 flex items-center gap-2 transition-all">
+              <button type="button" onClick={() => setIsFormOpen(false)} className="whitespace-nowrap px-4 py-2 border border-gray-200 rounded-xl hover:bg-rose-50 hover:text-rose-700 hover:border-rose-100 bg-white text-[13px] font-bold text-gray-700 transition-all active:scale-95">
                 ออก
               </button>
             </div>
           </div>
 
-          {/* Modal Navigation Tabs */}
-          <div className="flex border-b border-gray-200 bg-white/50 px-2 pt-2 shrink-0 z-20">
+          {/* Modal Navigation Tabs (Rounded Standard) */}
+          <div className="flex border-b border-gray-100 bg-white px-2 pt-2 shrink-0 z-20">
             <button 
               type="button"
               onClick={() => setActiveTab('cost')}
-              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg ${activeTab === 'cost' ? 'border-accent-500 bg-white text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 ${activeTab === 'cost' ? 'border-accent-500 text-accent-700 bg-accent-50/30' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
             >
-              <TbCurrencyBaht className="w-5 h-5 opacity-80" /> ข้อมูลต้นทุน
+              <TbCurrencyBaht className="w-5 h-5" /> ข้อมูลต้นทุน
             </button>
             <button 
               type="button"
               onClick={() => setActiveTab('vehicles')}
-              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg ${activeTab === 'vehicles' ? 'border-accent-500 bg-white text-accent-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+              className={`flex items-center gap-2 px-8 py-3 text-sm font-bold transition-all border-b-2 ${activeTab === 'vehicles' ? 'border-accent-500 text-accent-700 bg-accent-50/30' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
             >
-              <TbFileDescription className="w-5 h-5 opacity-80" /> รายการรถ + ราคาต้นทุน
+              <TbFileDescription className="w-5 h-5" /> รายการรถ + ราคาต้นทุน
               {vehicleList.length > 0 && (
-                <span className="bg-accent-500 font-black text-white text-[10px] rounded px-1.5 py-0.5 shadow-sm ml-1">{vehicleList.length}</span>
+                <span className="bg-accent-500 text-white text-[10px] font-black rounded-md px-1.5 py-0.5 ml-2 shadow-sm">{vehicleList.length}</span>
               )}
             </button>
             <div className="flex-1" />
             <div className="pr-4 py-3 flex items-center">
-              <span className="px-3 py-1 bg-amber-50 border border-amber-200 rounded-md text-[11px] font-black text-amber-600 uppercase shadow-sm">
-                {editingId ? `Edit / ${formData.cost_code}` : 'New Record'}
+              <span className="px-3 py-1 bg-amber-50 border border-amber-200 rounded-full text-[10px] font-black text-amber-600 uppercase tracking-widest shadow-sm">
+                {editingId ? `Edit / ${formData.cost_code}` : 'New Transaction'}
               </span>
             </div>
           </div>
@@ -342,9 +332,9 @@ const StockCostPage = () => {
                   vehicleList={vehicleList}
                   vatRate={formData.vat_rate}
                   handleVehicleCostChange={(id, val) => setVehicleList(prev => prev.map(v => v.id === id ? { ...v, cost_price: val } : v))}
-                  goodsValue={goodsValue}
-                  vatAmount={vatAmount}
-                  netTotal={netTotal}
+                  amountBeforeTaxValue={amountBeforeTaxValue}
+                  vatAmountValue={vatAmountValue}
+                  totalAmountIncTaxValue={totalAmountIncTaxValue}
                 />
               </div>
             )}
@@ -360,11 +350,11 @@ const StockCostPage = () => {
         employeeModalOpen={modals.employee}
         onCloseEmployee={() => setModalOpen('employee', false)}
         mockEmployees={mockEmployees}
-        onSelectEmployee={(row: any) => { setFormData(p => ({ ...p, receiver_code: row.emp_code })); setModalOpen('employee', false); }}
+        onSelectEmployee={(row: any) => { setFormData(p => ({ ...p, receiver_id: row.emp_code })); setModalOpen('employee', false); }}
         creditorModalOpen={modals.creditor}
         onCloseCreditor={() => setModalOpen('creditor', false)}
         creditorOptions={creditorOptions}
-        onSelectCreditor={(row: any) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), creditor_code: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
+        onSelectCreditor={(row: any) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), supplier_id: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
       />
 
       <PurchaseTaxReportModal
