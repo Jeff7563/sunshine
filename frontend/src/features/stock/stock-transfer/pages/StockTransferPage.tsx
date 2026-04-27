@@ -57,9 +57,9 @@ const StockTransferPage = () => {
     setViewMode('dashboard');
   };
 
-  const sideLabel = "w-40 text-right text-[13px] font-bold text-gray-600 tracking-tight shrink-0";
-  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-black text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all shadow-sm";
-  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-all active:scale-95 shadow-sm";
+  const sideLabel = "w-40 text-right text-sm font-bold text-gray-900 tracking-tight shrink-0";
+  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all shadow-sm";
+  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-200 flex items-center justify-center transition-all active:scale-95 shadow-sm";
 
   if (viewMode === 'form') {
     return (
@@ -129,10 +129,12 @@ const StockTransferPage = () => {
               <div className="animate-in fade-in duration-300">
                 <div className="bg-white rounded-3xl p-10 border border-gray-100 shadow-xl shadow-gray-200/30">
                   <div className="flex items-center gap-3 mb-10 border-b border-gray-50 pb-6">
-                    <div className="p-3 bg-accent-50 text-accent-600 rounded-2xl border border-accent-100"><TbTruckDelivery size={28} /></div>
+                    <div className="p-3 bg-accent-50 text-accent-600 rounded-2xl border border-accent-100 shadow-sm transition-transform group-hover/container:scale-110">
+                      <TbTruckDelivery size={28} />
+                    </div>
                     <div>
-                      <h4 className="text-xl font-bold text-gray-800">บันทึกการโอนย้ายรถออกจากสาขา</h4>
-                      <p className="text-xs text-gray-400 mt-1">กรอกรายละเอียดเอกสารโอนย้ายรถข้ามสาขา — ถ้าไม่ได้รับเขียนกัน แต่มีใบเรียกเก็บด้วย ให้ระบุ ให้เจ้าเลือกด้วย</p>
+                      <h4 className="text-2xl font-black text-gray-800 tracking-tight">บันทึกการโอนย้ายรถออกจากสาขา</h4>
+                      <p className="text-xs font-bold text-gray-600 mt-1">กรอกรายละเอียดเอกสารโอนย้ายรถข้ามสาขาและข้อมูลผู้ขนส่งให้ครบถ้วน</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-16 gap-y-6">
@@ -142,48 +144,48 @@ const StockTransferPage = () => {
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>โอนจากสาขา <span className="text-red-500">*</span></label>
                         <div className="flex-1 flex gap-1.5">
-                          <input readOnly value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''} placeholder="เลือกสาขาต้นทาง..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromBranch', true)} />
+                          <input readOnly value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromBranch', true)} />
                           <button onClick={() => setModal('fromBranch', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>คลัง (สาขาโอน)</label>
                         <div className="flex-1 flex gap-1.5">
-                          <input readOnly value={fromWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''} placeholder="เลือกคลัง..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromWarehouse', true)} />
+                          <input readOnly value={fromWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromWarehouse', true)} />
                           <button onClick={() => setModal('fromWarehouse', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-4"><label className={sideLabel}>อ้างอิงใบเรียกเก็บ</label><input value={formData.recall_no} onChange={e => setFormData(p => ({ ...p, recall_no: e.target.value }))} className={classicInput} placeholder="เลขที่เรียกเก็บ (ถ้ามี)" /></div>
+                      <div className="flex items-center gap-4"><label className={sideLabel}>อ้างอิงใบเรียกเก็บ</label><input value={formData.recall_no} onChange={e => setFormData(p => ({ ...p, recall_no: e.target.value }))} className={classicInput} /></div>
                     </div>
                     <div className="space-y-6">
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>โอนไปสาขา <span className="text-red-500">*</span></label>
                         <div className="flex-1 flex gap-1.5">
-                          <input readOnly value={activeBranches.find(b => b.id === formData.to_branch_id)?.branch_name ?? ''} placeholder="เลือกสาขาปลายทาง..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toBranch', true)} />
+                          <input readOnly value={activeBranches.find(b => b.id === formData.to_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toBranch', true)} />
                           <button onClick={() => setModal('toBranch', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>คลัง (สาขารับ)</label>
                         <div className="flex-1 flex gap-1.5">
-                          <input readOnly value={toWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} placeholder="เลือกคลัง..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toWarehouse', true)} />
+                          <input readOnly value={toWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toWarehouse', true)} />
                           <button onClick={() => setModal('toWarehouse', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>พนักงานที่โอน</label>
                         <div className="flex-1 flex gap-1.5">
-                          <input readOnly value={formData.transfer_staff_id} placeholder="เลือกพนักงาน..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('staff', true)} />
+                          <input readOnly value={formData.transfer_staff_id} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('staff', true)} />
                           <button onClick={() => setModal('staff', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-4"><label className={sideLabel}>ผู้อนุมัติ</label><input value={formData.approver_id} onChange={e => setFormData(p => ({ ...p, approver_id: e.target.value }))} className={classicInput} placeholder="รหัสผู้อนุมัติ" /></div>
-                      <div className="flex items-center gap-4"><label className={sideLabel}>ผู้ขนส่ง 1</label><input value={formData.carrier_id1} onChange={e => setFormData(p => ({ ...p, carrier_id1: e.target.value }))} className={classicInput} placeholder="ผู้ขนส่งสินค้า 1" /></div>
-                      <div className="flex items-center gap-4"><label className={sideLabel}>ผู้ขนส่ง 2</label><input value={formData.carrier_id2} onChange={e => setFormData(p => ({ ...p, carrier_id2: e.target.value }))} className={classicInput} placeholder="ผู้ขนส่งสินค้า 2" /></div>
+                      <div className="flex items-center gap-4"><label className={sideLabel}>ผู้อนุมัติ</label><input value={formData.approver_id} onChange={e => setFormData(p => ({ ...p, approver_id: e.target.value }))} className={classicInput} /></div>
+                      <div className="flex items-center gap-4"><label className={sideLabel}>ผู้ขนส่ง 1</label><input value={formData.carrier_id1} onChange={e => setFormData(p => ({ ...p, carrier_id1: e.target.value }))} className={classicInput} /></div>
+                      <div className="flex items-center gap-4"><label className={sideLabel}>ผู้ขนส่ง 2</label><input value={formData.carrier_id2} onChange={e => setFormData(p => ({ ...p, carrier_id2: e.target.value }))} className={classicInput} /></div>
                     </div>
                   </div>
                   <div className="mt-8 pt-6 border-t border-gray-50">
-                    <div className="flex items-start gap-4"><label className={`${sideLabel} pt-2.5`}>หมายเหตุ</label><textarea value={formData.remark} onChange={e => setFormData(p => ({ ...p, remark: e.target.value }))} rows={3} className={`${classicInput} resize-none`} placeholder="หมายเกตุเพิ่มเติม..." /></div>
+                    <div className="flex items-start gap-4"><label className={`${sideLabel} pt-2.5`}>หมายเหตุ</label><textarea value={formData.remark} onChange={e => setFormData(p => ({ ...p, remark: e.target.value }))} rows={3} className={`${classicInput} resize-none`} /></div>
                   </div>
                 </div>
               </div>

@@ -333,13 +333,13 @@ const StockRepairPage = () => {
                     {/* Action 2: Inquiry View */}
                     <button
                       onClick={() => setViewMode('inquiry')}
-                      className="text-left rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white px-5 py-5 hover:border-indigo-300 hover:shadow-md transition-all active:scale-[0.98] group"
+                      className="text-left rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white px-5 py-5 hover:border-gray-300 hover:shadow-md transition-all active:scale-[0.98] group"
                     >
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="p-2.5 bg-indigo-100 text-indigo-700 rounded-lg group-hover:bg-indigo-500 group-hover:text-white transition-colors shadow-inner border border-indigo-200 group-hover:border-indigo-600">
+                        <div className="p-2.5 bg-gray-100 text-gray-700 rounded-lg group-hover:bg-gray-500 group-hover:text-white transition-colors shadow-inner border border-gray-200 group-hover:border-gray-600">
                           <span className="font-black text-[12px]">?</span>
                         </div>
-                        <p className="font-black text-gray-800 text-[15px] group-hover:text-indigo-700 transition-colors">สอบถามประวัติซ่อม</p>
+                        <p className="font-black text-gray-800 text-[15px] group-hover:text-gray-700 transition-colors">สอบถามประวัติซ่อม</p>
                       </div>
                       <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
                     </button>
@@ -347,31 +347,33 @@ const StockRepairPage = () => {
                 </div>
              </section>
 
-             {/* Summary Row */}
+             {/* Summary Row - Unified Brand Theme */}
              <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <button 
                   onClick={() => setStatusFilter('all')}
-                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === 'all' ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-blue-100 hover:border-blue-300'}`}
+                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === 'all' ? 'border-accent-500 ring-2 ring-accent-500/20' : 'border-gray-100 hover:border-accent-300'}`}
                 >
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
+                  <div className="absolute top-0 right-0 w-24 h-24 bg-accent-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
                   <p className="text-sm font-bold text-gray-500 relative z-10">Total JOB Records</p>
-                  <p className="text-3xl font-black text-blue-600 mt-2 relative z-10">{items.length} <span className="text-base font-bold text-blue-400">รายการ</span></p>
+                  <p className="text-3xl font-black text-accent-600 mt-2 relative z-10">{items.length} <span className="text-base font-bold text-accent-400">รายการ</span></p>
                 </button>
                 
                 <button 
                   onClick={() => setStatusFilter('recorded')}
-                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center transition-all hover:shadow-md active:scale-95 ${statusFilter === 'recorded' ? 'border-green-500 ring-2 ring-green-500/20' : 'border-green-100 hover:border-green-300'}`}
+                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === 'recorded' ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-gray-100 hover:border-emerald-300'}`}
                 >
-                  <p className="text-sm font-bold text-gray-500">COMPLETED / เสร็จสิ้น</p>
-                  <p className="text-3xl font-black text-green-600 mt-2">{items.filter(i => i.current_status !== 'A').length} <span className="text-base font-bold text-green-400">รายการ</span></p>
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
+                  <p className="text-sm font-bold text-gray-500 relative z-10">COMPLETED / เสร็จสิ้น</p>
+                  <p className="text-3xl font-black text-emerald-600 mt-2 relative z-10">{items.filter(i => i.current_status !== 'A').length} <span className="text-base font-bold text-emerald-400">รายการ</span></p>
                 </button>
 
                 <button 
                   onClick={() => setStatusFilter('pending')}
-                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center transition-all hover:shadow-md active:scale-95 ${statusFilter === 'pending' ? 'border-accent-500 ring-2 ring-accent-500/20' : 'border-accent-100 hover:border-accent-300'}`}
+                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === 'pending' ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-gray-100 hover:border-amber-300'}`}
                 >
-                  <p className="text-sm font-bold text-gray-500">PROCESSING / กำลังทำ</p>
-                  <p className="text-3xl font-black text-accent-600 mt-2">{items.filter(i => i.current_status === 'A').length} <span className="text-base font-bold text-accent-400">รายการ</span></p>
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2 transition-all group-hover:scale-150" />
+                  <p className="text-sm font-bold text-gray-500 relative z-10">PROCESSING / กำลังทำ</p>
+                  <p className="text-3xl font-black text-amber-600 mt-2 relative z-10">{items.filter(i => i.current_status === 'A').length} <span className="text-base font-bold text-amber-400">รายการ</span></p>
                 </button>
              </section>
 

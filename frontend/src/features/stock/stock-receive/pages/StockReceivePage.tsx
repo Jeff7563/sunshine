@@ -366,11 +366,11 @@ const StockReceivePage = () => {
               </div>
             </section>
 
-            {/* Summary Row - Standardized Premium Style */}
+            {/* Summary Row - Unified Brand Theme */}
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                {[
-                 { label: 'รถทั้งหมดในสต็อก', value: totalVehicles, unit: 'คัน', color: 'blue', status: 'all', bg: 'bg-blue-50' },
-                 { label: 'ใบรับรถสะสม (ทั้งหมด)', value: items.length, unit: 'บิล', color: 'indigo', status: 'all', bg: 'bg-indigo-50' },
+                 { label: 'รถทั้งหมดในสต็อก', value: totalVehicles, unit: 'คัน', color: 'accent', status: 'all', bg: 'bg-accent-50' },
+                 { label: 'ใบรับรถสะสม (ทั้งหมด)', value: items.length, unit: 'บิล', color: 'slate', status: 'all', bg: 'bg-slate-50' },
                  { label: 'ยืนยันการรับแล้ว', value: items.filter(i => i.status === 'received').length, unit: 'บิล', color: 'emerald', status: 'received', bg: 'bg-emerald-50' },
                  { label: 'รอโอนย้าย/ตรวจสอบ', value: items.filter(i => i.status === 'pending').length, unit: 'บิล', color: 'amber', status: 'pending', bg: 'bg-amber-50' },
                ].map((card, i) => (
@@ -381,7 +381,7 @@ const StockReceivePage = () => {
                 >
                   <div className={`absolute top-0 right-0 w-20 h-20 ${card.bg} rounded-full blur-[40px] opacity-40 -translate-y-1/2 translate-x-1/2 transition-all group-hover:scale-150`} />
                   <p className="text-sm font-bold text-gray-500 relative z-10 mb-1">{card.label}</p>
-                  <p className={`text-3xl font-black text-${card.color}-600 tabular-nums relative z-10`}>
+                  <p className={`text-3xl font-black text-${card.color === 'accent' ? 'accent-600' : card.color === 'slate' ? 'gray-700' : `${card.color}-600`} tabular-nums relative z-10`}>
                     {card.value} 
                     <span className="text-base font-bold text-gray-300 ml-1">{card.unit}</span>
                   </p>

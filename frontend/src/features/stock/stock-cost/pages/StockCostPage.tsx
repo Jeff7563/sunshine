@@ -331,13 +331,13 @@ const StockCostPage = () => {
               </div>
             </section>
 
-            {/* Summary Row - Standardized Premium Style */}
+            {/* Summary Row - Unified Brand Theme */}
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                {[
-                 { label: 'ยอดเงินทุนสะสม (ล้าน)', value: (items.reduce((s,i) => s + (i.status === 'recorded' ? (Number(i.total_amount_inc_tax) || 0) : 0), 0) / 1000000).toFixed(2), unit: 'M', color: 'blue', status: 'all', bg: 'bg-blue-50' },
+                 { label: 'ยอดเงินทุนสะสม (ล้าน)', value: (items.reduce((s,i) => s + (i.status === 'recorded' ? (Number(i.total_amount_inc_tax) || 0) : 0), 0) / 1000000).toFixed(2), unit: 'M', color: 'accent', status: 'all', bg: 'bg-accent-50' },
                  { label: 'เอกสารค้างบันทึก', value: items.filter(i => i.status === 'pending').length, unit: 'บิล', color: 'amber', status: 'pending', bg: 'bg-amber-50' },
                  { label: 'บันทึกสำเร็จวันนี้', value: items.filter(i => i.status === 'recorded').length, unit: 'บิล', color: 'emerald', status: 'recorded', bg: 'bg-emerald-50' },
-                 { label: 'ยกเลิกรายการ', value: items.filter(i => i.status === 'cancelled').length, unit: 'บิล', color: 'rose', status: 'cancelled', bg: 'bg-rose-50' },
+                 { label: 'ยกเลิกรายการ', value: items.filter(i => i.status === 'cancelled').length, unit: 'บิล', color: 'slate', status: 'cancelled', bg: 'bg-slate-50' },
                ].map((card, i) => (
                 <button 
                   key={i} 
@@ -346,7 +346,7 @@ const StockCostPage = () => {
                 >
                   <div className={`absolute top-0 right-0 w-20 h-20 ${card.bg} rounded-full blur-[40px] opacity-40 -translate-y-1/2 translate-x-1/2 transition-all group-hover:scale-150`} />
                   <p className="text-sm font-bold text-gray-500 relative z-10 mb-1">{card.label}</p>
-                  <p className={`text-3xl font-black text-${card.color}-600 tabular-nums relative z-10`}>
+                  <p className={`text-3xl font-black text-${card.color === 'accent' ? 'accent-600' : card.color === 'slate' ? 'gray-700' : `${card.color}-600`} tabular-nums relative z-10`}>
                     {card.value} 
                     <span className="text-base font-bold text-gray-300 ml-1">{card.unit}</span>
                   </p>

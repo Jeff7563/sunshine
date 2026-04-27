@@ -27,10 +27,10 @@ const CostInformationForm = ({
   dueDate,
   editingId,
 }: CostInformationFormProps) => {
-  // 🎯 Premium Standard Styling (Matching Repair Module)
-  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-black text-gray-900 transition-all shadow-sm";
+  // 🎯 Premium Standard Styling
+  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-bold text-gray-900 transition-all shadow-sm";
   const requiredInput = `${classicInput}`;
-  const sideLabel = "w-[144px] shrink-0 text-right text-[13px] font-black text-gray-400 uppercase tracking-[0.05em]";
+  const sideLabel = "w-[144px] shrink-0 text-right text-sm font-bold text-gray-900 leading-tight";
   const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-all active:scale-95 shadow-sm";
 
   // Helper to format date to DD-MM-YYYY
@@ -83,14 +83,14 @@ const CostInformationForm = ({
               <div className="flex items-center gap-4">
                 <label className={sideLabel}>เลขใบรับสินค้า <span className="text-red-500">*</span></label>
                 <div className="flex-1 flex gap-1.5">
-                  <input type="text" value={formData.receive_ref_no || ''} onChange={(e) => setFormData(p => ({ ...p, receive_ref_no: e.target.value }))} className={`${requiredInput} text-indigo-600 uppercase font-mono`} placeholder="อ้างอิงใบรับรถ..." />
+                  <input type="text" value={formData.receive_ref_no || ''} onChange={(e) => setFormData(p => ({ ...p, receive_ref_no: e.target.value }))} className={`${requiredInput} text-indigo-600 uppercase font-mono`} />
                   <button type="button" onClick={handleLookupReceive} className={lookupBtn}><FaMagnifyingGlass size={14} className="text-gray-400" /></button>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
                 <label className={sideLabel}>เลขที่ใบส่งสินค้า</label>
-                <input type="text" value={formData.delivery_no || ''} onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))} className={classicInput} placeholder="เช่น DEL-0001" />
+                <input type="text" value={formData.delivery_no || ''} onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))} className={classicInput} />
               </div>
 
               <div className="flex items-center gap-4">
@@ -103,7 +103,7 @@ const CostInformationForm = ({
               <div className="flex items-center gap-4">
                 <label className={sideLabel}>สาขาที่รับสินค้า</label>
                 <div className="flex-1 flex gap-1.5">
-                  <input type="text" readOnly value={branches.find(b => b.id === formData.branch_id)?.branch_name || ''} className={`${classicInput} cursor-pointer bg-gray-50/50`} placeholder="เลือกสาขา..." onClick={setBranchModalOpen} />
+                  <input type="text" readOnly value={branches.find(b => b.id === formData.branch_id)?.branch_name || ''} className={`${classicInput} cursor-pointer bg-gray-50/50 caret-transparent`} onClick={setBranchModalOpen} />
                   <button type="button" onClick={setBranchModalOpen} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                 </div>
               </div>
@@ -111,7 +111,7 @@ const CostInformationForm = ({
               <div className="flex items-center gap-4">
                 <label className={sideLabel}>พนักงานผู้รับ</label>
                 <div className="flex-1 flex gap-1.5">
-                  <input type="text" readOnly value={formData.receiver_id || ''} className={`${classicInput} cursor-pointer bg-gray-50/50`} placeholder="เลือกพนักงาน..." onClick={setEmployeeModalOpen} />
+                  <input type="text" readOnly value={formData.receiver_id || ''} className={`${classicInput} cursor-pointer bg-gray-50/50 caret-transparent`} onClick={setEmployeeModalOpen} />
                   <button type="button" onClick={setEmployeeModalOpen} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                 </div>
               </div>
@@ -119,7 +119,7 @@ const CostInformationForm = ({
               <div className="flex items-center gap-4">
                 <label className={sideLabel}>บริษัทผู้จำหน่าย</label>
                 <div className="flex-1 flex gap-1.5">
-                  <input type="text" readOnly value={formData.supplier_id || ''} className={`${classicInput} font-mono cursor-pointer bg-gray-50/50`} placeholder="รหัสเจ้าหนี้..." onClick={setCreditorModalOpen} />
+                  <input type="text" readOnly value={formData.supplier_id || ''} className={`${classicInput} font-mono cursor-pointer bg-gray-50/50 caret-transparent`} onClick={setCreditorModalOpen} />
                   <button type="button" onClick={setCreditorModalOpen} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                 </div>
               </div>
@@ -162,7 +162,7 @@ const CostInformationForm = ({
 
             <div className="md:col-span-2 border-t border-gray-50 flex items-start gap-4 pt-8">
               <label className={`${sideLabel} mt-2`}>หมายเหตุ / Note</label>
-              <textarea value={formData.note || ''} onChange={(e) => setFormData(p => ({ ...p, note: e.target.value }))} rows={2} className={`${classicInput} resize-none min-h-[80px] py-4 bg-gray-50/30 focus:bg-white`} placeholder="ระบุรายละเอียดเพิ่มเติม..." />
+              <textarea value={formData.note || ''} onChange={(e) => setFormData(p => ({ ...p, note: e.target.value }))} rows={2} className={`${classicInput} resize-none min-h-[80px] py-4 bg-gray-50/30 focus:bg-white`} />
             </div>
           </div>
 
@@ -179,7 +179,7 @@ const CostInformationForm = ({
               <div className="space-y-6 relative z-10 flex-1">
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[11px] font-bold text-emerald-600 ml-1">เลขที่ใบกำกับ</label>
-                  <input type="text" value={formData.tax_invoice_no || ''} onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))} className={`${classicInput} border-emerald-100 font-mono text-emerald-700`} placeholder="ระบุเลขที่..." />
+                  <input type="text" value={formData.tax_invoice_no || ''} onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))} className={`${classicInput} border-emerald-100 font-mono text-emerald-700`} />
                 </div>
 
                 <div className="flex flex-col gap-1.5">

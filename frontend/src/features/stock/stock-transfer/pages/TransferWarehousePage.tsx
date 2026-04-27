@@ -46,9 +46,9 @@ const TransferWarehousePage = () => {
     navigate('/stock/transfer');
   };
 
-  const sideLabel = "w-40 text-right text-[13px] font-bold text-gray-600 tracking-tight shrink-0";
-  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-black text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all shadow-sm";
-  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-all active:scale-95 shadow-sm";
+  const sideLabel = "w-40 text-right text-sm font-bold text-gray-900 tracking-tight shrink-0";
+  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all shadow-sm";
+  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-200 flex items-center justify-center transition-all active:scale-95 shadow-sm";
 
   return (
     <div className="animate-in fade-in duration-500 relative min-h-0">
@@ -105,10 +105,10 @@ const TransferWarehousePage = () => {
               <div className="animate-in fade-in duration-300">
                 <div className="bg-white rounded-3xl p-10 border border-gray-100 shadow-xl shadow-gray-200/30">
                   <div className="flex items-center gap-3 mb-10 border-b border-gray-50 pb-6">
-                    <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100"><TbBuildingWarehouse size={28} /></div>
+                    <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shadow-sm"><TbBuildingWarehouse size={28} /></div>
                     <div>
-                      <h4 className="text-xl font-bold text-gray-800">บันทึกการโอนย้ายสินค้าระหว่างคลัง</h4>
-                      <p className="text-xs text-gray-400 mt-1">โอนย้ายรถระหว่างคลังภายในสาขาเดียวกัน</p>
+                      <h4 className="text-2xl font-black text-gray-800 tracking-tight">บันทึกการโอนย้ายสินค้าระหว่างคลัง</h4>
+                      <p className="text-xs font-bold text-gray-600 mt-1">โอนย้ายรถระหว่างคลังภายในสาขาเดียวกันเพื่อการจัดเก็บที่เหมาะสม</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-16 gap-y-6">
@@ -117,23 +117,23 @@ const TransferWarehousePage = () => {
                       <div className="flex items-center gap-4"><label className={sideLabel}>วันที่โอนย้าย</label><input type="date" value={formData.transfer_date} onChange={e => setFormData(p => ({ ...p, transfer_date: e.target.value }))} className={classicInput} /></div>
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>สาขา/ที่โอน <span className="text-red-500">*</span></label>
-                        <div className="flex-1 flex gap-1.5"><input readOnly value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('branch', true)} /><button onClick={() => setModal('branch', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button></div>
+                        <div className="flex-1 flex gap-1.5"><input readOnly value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('branch', true)} /><button onClick={() => setModal('branch', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button></div>
                       </div>
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>จ่ายจากคลัง</label>
-                        <div className="flex-1 flex gap-1.5"><input readOnly value={branchWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''} placeholder="เลือกคลังต้นทาง..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromWarehouse', true)} /><button onClick={() => setModal('fromWarehouse', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button></div>
+                        <div className="flex-1 flex gap-1.5"><input readOnly value={branchWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromWarehouse', true)} /><button onClick={() => setModal('fromWarehouse', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button></div>
                       </div>
                     </div>
                     <div className="space-y-6">
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>ไปยังคลัง <span className="text-red-500">*</span></label>
-                        <div className="flex-1 flex gap-1.5"><input readOnly value={branchWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} placeholder="เลือกคลังปลายทาง..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toWarehouse', true)} /><button onClick={() => setModal('toWarehouse', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button></div>
+                        <div className="flex-1 flex gap-1.5"><input readOnly value={branchWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toWarehouse', true)} /><button onClick={() => setModal('toWarehouse', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button></div>
                       </div>
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>ผู้ดำเนินการ</label>
-                        <div className="flex-1 flex gap-1.5"><input readOnly value={formData.transfer_staff_id} placeholder="เลือกพนักงาน..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('staff', true)} /><button onClick={() => setModal('staff', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button></div>
+                        <div className="flex-1 flex gap-1.5"><input readOnly value={formData.transfer_staff_id} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('staff', true)} /><button onClick={() => setModal('staff', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button></div>
                       </div>
-                      <div className="flex items-start gap-4"><label className={`${sideLabel} pt-2.5`}>หมายเหตุ</label><textarea value={formData.remark} onChange={e => setFormData(p => ({ ...p, remark: e.target.value }))} rows={3} className={`${classicInput} resize-none`} placeholder="หมายเหตุ..." /></div>
+                      <div className="flex items-start gap-4"><label className={`${sideLabel} pt-2.5`}>หมายเหตุ</label><textarea value={formData.remark} onChange={e => setFormData(p => ({ ...p, remark: e.target.value }))} rows={3} className={`${classicInput} resize-none`} /></div>
                     </div>
                   </div>
                 </div>

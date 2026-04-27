@@ -50,8 +50,8 @@ const TransferApprovalPage = () => {
     }
   };
 
-  const sideLabel = "w-40 text-right text-[13px] font-bold text-gray-600 tracking-tight shrink-0";
-  const readOnly = "w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm font-black text-gray-900 bg-gray-50 outline-none shadow-sm";
+  const sideLabel = "w-40 text-right text-sm font-bold text-gray-900 tracking-tight shrink-0";
+  const readOnly = "w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm font-bold text-gray-900 bg-gray-50 outline-none shadow-inner";
 
   return (
     <div className="animate-in fade-in duration-500 relative min-h-0">
@@ -89,8 +89,11 @@ const TransferApprovalPage = () => {
           <div className="flex-1 min-h-0 bg-transparent p-8 space-y-8">
             <div className="bg-white rounded-3xl p-10 border border-gray-100 shadow-xl shadow-gray-200/30">
               <div className="flex items-center gap-3 mb-10 border-b border-gray-50 pb-6">
-                <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl border border-amber-100"><TbShieldCheck size={28} /></div>
-                <div><h4 className="text-xl font-bold text-gray-800">ข้อมูลเอกสารอนุมัติโอนย้าย</h4><p className="text-xs text-gray-400 mt-1">ตรวจสอบข้อมูลแล้วกดอนุมัติหรือปฏิเสธ</p></div>
+                <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl border border-amber-100 shadow-sm transition-transform group-hover/container:scale-105"><TbShieldCheck size={28} /></div>
+                <div>
+                  <h4 className="text-2xl font-black text-gray-800 tracking-tight">ข้อมูลเอกสารอนุมัติโอนย้าย</h4>
+                  <p className="text-xs font-bold text-gray-600 mt-1">ตรวจสอบรายละเอียดเอกสารและรายการรถทั้งหมดก่อนดำเนินการอนุมัติ</p>
+                </div>
               </div>
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-16 gap-y-6">
                 <div className="space-y-6">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FaFloppyDisk, FaArrowLeft, FaXmark } from 'react-icons/fa6';
+import { FaFloppyDisk, FaArrowLeft, FaXmark, FaPlus } from 'react-icons/fa6';
 import { TbTruckReturn, TbUserCircle, TbCalendarSearch, TbCircleCheckFilled, TbCircle } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -53,9 +53,9 @@ const RecallHQPage = () => {
     setViewMode('dashboard');
   };
 
-  const sideLabel = "w-36 text-right text-[13px] font-bold text-gray-600 tracking-tight shrink-0";
-  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-black text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all shadow-sm";
-  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-all active:scale-95 shadow-sm";
+  const sideLabel = "w-36 text-right text-sm font-bold text-gray-900 tracking-tight shrink-0";
+  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all shadow-sm";
+  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-200 flex items-center justify-center transition-all active:scale-95 shadow-sm";
 
   const agingBadge = (days: number) => {
     if (days > 180) return <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-red-100 text-red-600">{days} วัน</span>;
@@ -113,7 +113,6 @@ const RecallHQPage = () => {
                   type="text" 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="ค้นหาเลขที่เรียกเก็บ..." 
                   className="bg-white border border-gray-200 rounded-xl px-4 py-2 text-sm font-bold w-64 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 transition-all pl-10 shadow-inner"
                 />
                 <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-indigo-500 transition-colors">🔍</div>
@@ -121,7 +120,7 @@ const RecallHQPage = () => {
           </div>
           <div className="min-h-[400px] flex flex-col items-center justify-center text-gray-400 gap-4 opacity-30">
              <TbTruckReturn size={64} />
-             <p className="font-black text-xl tracking-widest">ยังไม่พบข้อมูลประวัติล่าสุด</p>
+             <p className="font-bold text-xl tracking-widest text-gray-900">ยังไม่พบข้อมูลประวัติล่าสุด</p>
           </div>
         </section>
       </div>
@@ -142,7 +141,7 @@ const RecallHQPage = () => {
               onClick={() => setViewMode('dashboard')}
               className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm"
             >
-              <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-black text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
+              <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-bold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
             </button>
             <button 
               type="button" 
@@ -178,27 +177,27 @@ const RecallHQPage = () => {
                   </div>
                   <div className="flex items-center gap-4">
                     <label className={sideLabel}>ผู้ทำรายการ</label>
-                    <div className="flex-1 flex gap-1.5"><input readOnly value={form.created_by} placeholder="เลือกพนักงาน..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('staff', true)} /><button onClick={() => setModal('staff', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button></div>
+                    <div className="flex-1 flex gap-1.5"><input readOnly value={form.created_by} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('staff', true)} /><button onClick={() => setModal('staff', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button></div>
                   </div>
                 </div>
-                <div className="xl:col-span-2"><div className="flex items-start gap-4"><label className={`${sideLabel} pt-2.5`}>หมายเหตุ</label><textarea value={form.remark} onChange={e => setForm(p => ({ ...p, remark: e.target.value }))} rows={2} className={`${classicInput} resize-none`} placeholder="หมายเหตุ" /></div></div>
+                <div className="xl:col-span-2"><div className="flex items-start gap-4"><label className={`${sideLabel} pt-2.5`}>หมายเหตุ</label><textarea value={form.remark} onChange={e => setForm(p => ({ ...p, remark: e.target.value }))} rows={2} className={`${classicInput} resize-none`} /></div></div>
               </div>
             </div>
             <div className="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
               <div className="bg-[#0D7A74] px-8 py-4 flex items-center justify-between">
                 <h3 className="text-white font-black text-[13px] tracking-[0.1em] uppercase">รายการรถในสต็อก</h3>
-                {selectedIds.size > 0 && <button onClick={handleRemoveSelected} className="px-4 py-1.5 bg-white/20 text-white rounded-lg text-[11px] font-black hover:bg-white/30 transition-all flex items-center gap-2"><FaXmark size={10} /> ลบที่เลือก ({selectedIds.size})</button>}
+                {selectedIds.size > 0 && <button onClick={handleRemoveSelected} className="px-4 py-1.5 bg-white/20 text-white rounded-lg text-[11px] font-bold hover:bg-white/30 transition-all flex items-center gap-2"><FaXmark size={10} /> ลบที่เลือก ({selectedIds.size})</button>}
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
-                  <thead><tr className="bg-gray-50/80 text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100"><th className="px-6 py-5 w-14 text-center">เลือก</th><th className="px-4 py-5">เลขตัวถัง</th><th className="px-4 py-5">เลขเครื่อง</th><th className="px-4 py-5">ทะเบียน</th><th className="px-4 py-5">ยี่ห้อ</th><th className="px-4 py-5">รุ่น</th><th className="px-4 py-5">สี</th><th className="px-4 py-5">คลัง</th><th className="px-4 py-5 text-center">อายุ</th><th className="px-4 py-5 text-center">สถานะ</th></tr></thead>
+                  <thead><tr className="bg-gray-50/80 text-[11px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100"><th className="px-6 py-5 w-14 text-center">เลือก</th><th className="px-4 py-5">เลขตัวถัง</th><th className="px-4 py-5">เลขเครื่อง</th><th className="px-4 py-5">ทะเบียน</th><th className="px-4 py-5">ยี่ห้อ</th><th className="px-4 py-5">รุ่น</th><th className="px-4 py-5">สี</th><th className="px-4 py-5">คลัง</th><th className="px-4 py-5 text-center">อายุ</th><th className="px-4 py-5 text-center">สถานะ</th></tr></thead>
                   <tbody className="divide-y divide-gray-50">
                     {vehicles.map((v) => {
                       const isSelected = selectedIds.has(v.id);
                       return (
                         <tr key={v.id} className={`transition-all cursor-pointer ${isSelected ? 'bg-emerald-50/40' : 'hover:bg-slate-50/50'}`} onClick={() => toggleSelect(v.id)}>
                           <td className="px-6 py-4 text-center"><button type="button" className={`transition-all ${isSelected ? 'text-emerald-500' : 'text-gray-200 hover:text-gray-400'}`}>{isSelected ? <TbCircleCheckFilled size={22} /> : <TbCircle size={22} />}</button></td>
-                          <td className="px-4 py-4 font-mono text-xs font-black text-gray-900">{v.chassis_no}</td>
+                          <td className="px-4 py-4 font-mono text-xs font-bold text-gray-900">{v.chassis_no}</td>
                           <td className="px-4 py-4 font-mono text-xs text-gray-600">{v.engine_no}</td>
                           <td className="px-4 py-4 text-sm font-bold text-gray-700">{v.license_plate || '-'}</td>
                           <td className="px-4 py-4 text-sm font-bold text-gray-700">{v.brand_name}</td>

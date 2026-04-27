@@ -35,21 +35,21 @@ const CostVehicleForm = ({
     <div className="bg-transparent flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500 p-2">
       <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden transition-all shadow-sm">
         {/* Header Ribbon (Standardized Teal Ribbon) */}
-        <div className="bg-[#0D7A74] px-8 py-5 flex items-center justify-between">
+        <div className="bg-[#0D7A74] px-8 py-5 flex items-center justify-between group-hover/container:bg-[#0b6660] transition-colors">
            <div className="flex items-center gap-3">
-              <div className="p-2 bg-white/10 rounded-lg backdrop-blur-md">
+              <div className="p-2 bg-white/10 rounded-lg backdrop-blur-md shadow-inner border border-white/10">
                 <TbFileDescription className="text-white" size={20} />
               </div>
-              <h3 className="text-white font-black text-[13px] tracking-[0.1em] uppercase">รายการรถและราคาทุนรายคัน (Chassis List)</h3>
+              <h3 className="text-white font-black text-[13px] tracking-[0.1em] uppercase">รายการรถและราคาทุนรายคัน</h3>
            </div>
            <div className="flex items-center gap-4">
-             <div className="px-4 py-1.5 bg-white/10 rounded-xl backdrop-blur-md border border-white/10">
-               <span className="text-[10px] text-teal-100 font-black uppercase tracking-widest leading-none">VAT Rate</span>
-               <span className="ml-2 text-sm font-black text-white">{vatRate}%</span>
+             <div className="px-4 py-1.5 bg-white/10 rounded-xl backdrop-blur-md border border-white/10 flex items-center gap-2">
+               <span className="text-[10px] text-teal-100 font-bold uppercase tracking-widest leading-none">VAT Rate</span>
+               <span className="text-sm font-black text-white">{vatRate}%</span>
              </div>
-             <div className="px-4 py-1.5 bg-white/10 rounded-xl backdrop-blur-md border border-white/10">
-               <span className="text-[10px] text-teal-100 font-black uppercase tracking-widest leading-none">Count</span>
-               <span className="ml-2 text-sm font-black text-white">{vehicleList.length}</span>
+             <div className="px-4 py-1.5 bg-white/10 rounded-xl backdrop-blur-md border border-white/10 flex items-center gap-2">
+               <span className="text-[10px] text-teal-100 font-bold uppercase tracking-widest leading-none">Total Units</span>
+               <span className="text-sm font-black text-white">{vehicleList.length}</span>
              </div>
            </div>
         </div>
