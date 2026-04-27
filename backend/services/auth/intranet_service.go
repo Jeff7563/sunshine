@@ -2,6 +2,7 @@ package authservice
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -82,7 +83,7 @@ func (s *IntranetService) VerifyToken() (*IntranetAccountResponse, error) {
 	url := fmt.Sprintf("%s?token=%s", s.IntranetURL, s.Token)
 	resp, err := s.HTTPClient.Get(url)
 	if err != nil {
-		return nil, fmt.Errorf("failed to call intranet API: %v", err)
+		return nil, fmt.Errorf("failed to call intranet API: %s", sanitizedHTTPError(err))
 	}
 	defer resp.Body.Close()
 
@@ -112,7 +113,7 @@ func (s *IntranetService) VerifyTokenWithCustomToken(token string) (*IntranetAcc
 	url := fmt.Sprintf("%s?token=%s", s.IntranetURL, token)
 	resp, err := s.HTTPClient.Get(url)
 	if err != nil {
-		return nil, fmt.Errorf("failed to call intranet API: %v", err)
+		return nil, fmt.Errorf("failed to call intranet API: %s", sanitizedHTTPError(err))
 	}
 	defer resp.Body.Close()
 
@@ -175,7 +176,7 @@ func (s *IntranetService) verifyWithCredentialKeys(userKey, passKey, username, p
 	requestURL := fmt.Sprintf("%s?%s", s.IntranetURL, values.Encode())
 	resp, err := s.HTTPClient.Get(requestURL)
 	if err != nil {
-		return nil, fmt.Errorf("failed to call intranet API: %v", err)
+		return nil, fmt.Errorf("failed to call intranet API: %s", sanitizedHTTPError(err))
 	}
 	defer resp.Body.Close()
 
@@ -194,4 +195,12 @@ func (s *IntranetService) verifyWithCredentialKeys(userKey, passKey, username, p
 	}
 
 	return &result, nil
+}
+
+func sanitizedHTTPError(err error) string {
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) && urlErr != nil && urlErr.Err != nil {
+		return urlErr.Err.Error()
+	}
+	return err.Error()
 }
