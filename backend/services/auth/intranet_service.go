@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 )
 
@@ -127,9 +128,38 @@ func (s *IntranetService) VerifyUserCredentials(username, password string) (*Int
 		return nil, fmt.Errorf("username or password is empty")
 	}
 
-	// สร้าง request ไปยัง Intranet API ด้วย username/password
-	url := fmt.Sprintf("%s?acc_user=%s&acc_pass=%s", s.IntranetURL, username, password)
-	resp, err := http.Get(url)
+	// รองรับทั้ง key แบบเก่าและแบบใหม่ของ Intranet API
+	paramSets := []struct {
+		userKey string
+		passKey string
+	}{
+		{userKey: "accuser", passKey: "accpass"},
+		{userKey: "acc_user", passKey: "acc_pass"},
+	}
+
+	var lastErr error
+	for _, p := range paramSets {
+		result, err := s.verifyWithCredentialKeys(p.userKey, p.passKey, username, password)
+		if err == nil {
+			return result, nil
+		}
+		lastErr = err
+	}
+
+	if lastErr != nil {
+		return nil, lastErr
+	}
+
+	return nil, fmt.Errorf("intranet verification failed")
+}
+
+func (s *IntranetService) verifyWithCredentialKeys(userKey, passKey, username, password string) (*IntranetAccountResponse, error) {
+	values := url.Values{}
+	values.Set(userKey, username)
+	values.Set(passKey, password)
+
+	requestURL := fmt.Sprintf("%s?%s", s.IntranetURL, values.Encode())
+	resp, err := http.Get(requestURL)
 	if err != nil {
 		return nil, fmt.Errorf("failed to call intranet API: %v", err)
 	}
