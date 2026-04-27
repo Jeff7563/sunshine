@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -48,7 +49,8 @@ func (h *Handler) Login(c *gin.Context) {
 	intranet := authservice.NewIntranetService()
 	intranetAcc, err := intranet.VerifyUserCredentials(req.Username, req.Password)
 	if err != nil {
-		shared.RespondUnauthorized(c, "Login failed")
+		log.Printf("[AUTH] intranet verification failed for user %q: %v", req.Username, err)
+		shared.RespondUnauthorized(c, err.Error())
 		return
 	}
 

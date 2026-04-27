@@ -7,12 +7,14 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"time"
 )
 
 // IntranetService จัดการการเรียก Intranet API
 type IntranetService struct {
 	IntranetURL string
 	Token       string
+	HTTPClient  *http.Client
 }
 
 // NewIntranetService สร้าง IntranetService ใหม่
@@ -28,6 +30,7 @@ func NewIntranetService() *IntranetService {
 	return &IntranetService{
 		IntranetURL: "https://intra.ungkuiheng.com/intranet/api_intranet/api_acc.php",
 		Token:       token,
+		HTTPClient:  &http.Client{Timeout: 6 * time.Second},
 	}
 }
 
@@ -77,7 +80,7 @@ func (s *IntranetService) VerifyToken() (*IntranetAccountResponse, error) {
 
 	// สร้าง request ไปยัง Intranet API
 	url := fmt.Sprintf("%s?token=%s", s.IntranetURL, s.Token)
-	resp, err := http.Get(url)
+	resp, err := s.HTTPClient.Get(url)
 	if err != nil {
 		return nil, fmt.Errorf("failed to call intranet API: %v", err)
 	}
@@ -107,7 +110,7 @@ func (s *IntranetService) VerifyTokenWithCustomToken(token string) (*IntranetAcc
 	}
 
 	url := fmt.Sprintf("%s?token=%s", s.IntranetURL, token)
-	resp, err := http.Get(url)
+	resp, err := s.HTTPClient.Get(url)
 	if err != nil {
 		return nil, fmt.Errorf("failed to call intranet API: %v", err)
 	}
@@ -151,7 +154,7 @@ func (s *IntranetService) VerifyUserCredentials(username, password string) (*Int
 		if err == nil {
 			return result, nil
 		}
-		lastErr = err
+		lastErr = fmt.Errorf("%s/%s: %w", p.userKey, p.passKey, err)
 	}
 
 	if lastErr != nil {
@@ -170,7 +173,7 @@ func (s *IntranetService) verifyWithCredentialKeys(userKey, passKey, username, p
 	}
 
 	requestURL := fmt.Sprintf("%s?%s", s.IntranetURL, values.Encode())
-	resp, err := http.Get(requestURL)
+	resp, err := s.HTTPClient.Get(requestURL)
 	if err != nil {
 		return nil, fmt.Errorf("failed to call intranet API: %v", err)
 	}
