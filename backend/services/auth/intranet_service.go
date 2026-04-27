@@ -203,18 +203,17 @@ func (s *IntranetService) VerifyUserCredentials(username, password string) (*Int
 func (s *IntranetService) requestTokenByCredentials(username, password string) (*intranetGenResponse, error) {
 	var lastErr error
 	for _, genURL := range s.candidateGenURLs() {
-		genResp, err := s.requestTokenPOST(genURL, username, password)
-		if err == nil {
+		genResp, postErr := s.requestTokenPOST(genURL, username, password)
+		if postErr == nil {
 			return genResp, nil
 		}
-		lastErr = fmt.Errorf("%s (POST): %w", sanitizeURLForError(genURL), err)
 
 		// Fallback สำหรับ endpoint ที่รองรับเฉพาะ GET
-		genResp, err = s.requestTokenGET(genURL, username, password)
-		if err == nil {
+		genResp, getErr := s.requestTokenGET(genURL, username, password)
+		if getErr == nil {
 			return genResp, nil
 		}
-		lastErr = fmt.Errorf("%s (GET): %w", sanitizeURLForError(genURL), err)
+		lastErr = fmt.Errorf("%s (POST: %v, GET: %v)", sanitizeURLForError(genURL), postErr, getErr)
 	}
 
 	if lastErr != nil {
@@ -254,7 +253,7 @@ func (s *IntranetService) requestTokenGET(genURL, username, password string) (*i
 	values.Set("AccUser", username)
 	values.Set("AccPass", password)
 
-	requestURL := genURL
+	var requestURL string
 	if strings.Contains(genURL, "?") {
 		requestURL = genURL + "&" + values.Encode()
 	} else {
