@@ -173,27 +173,36 @@ const RepairInquiryView = ({ data, searchTerm, setSearchTerm, onLookup, onSelect
           </div>
 
           {/* Footer with Totals - Matching Premium Screenshot */}
-          <div className="px-8 py-5 bg-gray-100/50 flex items-center justify-between border-t border-gray-200">
+          <div className="px-8 py-6 bg-gray-100/80 flex items-center justify-between border-t border-gray-200">
             <div className="flex flex-col gap-2">
               <input type="file" ref={fileInputRef} className="hidden" accept=".xlsx, .xls" />
               <button 
                 onClick={handleImport}
-                className="flex items-center gap-2 text-teal-700 hover:text-teal-900 transition-colors text-xs font-bold group/import"
+                className="px-6 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-all active:scale-95 flex items-center gap-3 group/import font-bold text-sm"
               >
-                <TbFileImport className="w-5 h-5 group-hover/import:rotate-12 transition-transform" /> 
-                <span className="underline decoration-teal-300 underline-offset-4">Import ข้อมูลจาก Excel</span>
+                <TbFileImport className="w-5 h-5 group-hover/import:scale-110 transition-transform" /> 
+                Import ข้อมูลจาก Excel
               </button>
             </div>
             
-            <div className="flex items-center gap-2">
-              <div className="w-40 bg-gray-300/50 border border-gray-300 px-4 py-2 rounded text-right tabular-nums text-sm font-bold text-gray-600">
-                {totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            <div className="flex items-center gap-3">
+              <div className="flex flex-col items-end gap-1">
+                 <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest mr-1">ต้นทุนก่อนภาษี</span>
+                 <div className="w-48 bg-gray-200/50 border border-gray-300 px-5 py-2.5 rounded-xl text-right tabular-nums text-[15px] font-black text-gray-600 shadow-inner">
+                   {totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                 </div>
               </div>
-              <div className="w-40 bg-gray-300/50 border border-gray-300 px-4 py-2 rounded text-right tabular-nums text-sm font-bold text-gray-600">
-                {totals.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+              <div className="flex flex-col items-end gap-1">
+                 <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mr-1">ภาษีมูลค่าเพิ่ม</span>
+                 <div className="w-48 bg-indigo-50 border border-indigo-100 px-5 py-2.5 rounded-xl text-right tabular-nums text-[15px] font-black text-indigo-600 shadow-inner">
+                   {totals.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                 </div>
               </div>
-              <div className="w-40 bg-gray-400/50 border border-gray-400 px-4 py-2 rounded text-right tabular-nums text-sm font-black text-gray-800">
-                {totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+              <div className="flex flex-col items-end gap-1">
+                 <span className="text-[10px] font-black text-[#0D7A74] uppercase tracking-widest mr-1">ยอดเงินรวมสุทธิ</span>
+                 <div className="w-56 bg-white border-2 border-teal-500 px-5 py-2.5 rounded-xl text-right tabular-nums text-[18px] font-black text-gray-900">
+                   {totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                 </div>
               </div>
             </div>
           </div>

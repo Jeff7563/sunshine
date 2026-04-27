@@ -32,41 +32,40 @@ const CostVehicleForm = ({
   const thClass = "px-4 py-4 font-bold text-[13px] text-gray-500 border-b border-gray-200 bg-gray-50/80 tracking-tight cursor-default";
   
   return (
-    <div className="bg-transparent flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-2 duration-500 p-2">
-      
-      {/* Header Section */}
-      <div className="flex items-center justify-between mb-0 border-b border-gray-200 pb-5">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-accent-600 text-white rounded-xl shadow-lg shadow-accent-100">
-            <TbChevronRight size={22} />
-          </div>
-          <h4 className="text-lg font-bold text-gray-800 tracking-tight">รายการรถและรายละเอียดราคาต้นทุนรายคัน</h4>
+    <div className="bg-transparent flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500 p-2">
+      <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden transition-all shadow-sm">
+        {/* Header Ribbon (Standardized Teal Ribbon) */}
+        <div className="bg-[#0D7A74] px-8 py-5 flex items-center justify-between">
+           <div className="flex items-center gap-3">
+              <div className="p-2 bg-white/10 rounded-lg backdrop-blur-md">
+                <TbFileDescription className="text-white" size={20} />
+              </div>
+              <h3 className="text-white font-black text-[13px] tracking-[0.1em] uppercase">รายการรถและราคาทุนรายคัน (Chassis List)</h3>
+           </div>
+           <div className="flex items-center gap-4">
+             <div className="px-4 py-1.5 bg-white/10 rounded-xl backdrop-blur-md border border-white/10">
+               <span className="text-[10px] text-teal-100 font-black uppercase tracking-widest leading-none">VAT Rate</span>
+               <span className="ml-2 text-sm font-black text-white">{vatRate}%</span>
+             </div>
+             <div className="px-4 py-1.5 bg-white/10 rounded-xl backdrop-blur-md border border-white/10">
+               <span className="text-[10px] text-teal-100 font-black uppercase tracking-widest leading-none">Count</span>
+               <span className="ml-2 text-sm font-black text-white">{vehicleList.length}</span>
+             </div>
+           </div>
         </div>
-        <div className="flex items-center gap-3 px-4 py-2 bg-indigo-50 border border-indigo-100 rounded-2xl shadow-sm">
-           <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-widest">VAT Rate</span>
-           <span className="text-sm font-bold text-indigo-600">{vatRate}%</span>
-        </div>
-      </div>
 
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/30 overflow-hidden transition-all">
-        <div className="bg-gray-50/50 px-8 py-5 border-b border-gray-100 flex justify-between items-center">
-            <div className="flex items-center gap-3">
-              <span className="p-1 px-3 bg-indigo-500 text-white rounded-lg text-xs font-bold shadow-sm">{vehicleList.length} รายการ</span>
-              <h5 className="text-sm font-bold text-gray-700">รายการรถในระบบ (Chassis List)</h5>
-            </div>
-        </div>
-        <div className="overflow-x-auto">
+        {/* Table Body Area */}
+        <div className="overflow-x-auto min-h-[200px]">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr>
-                <th className={`${thClass} w-12 text-center`}>#</th>
-                <th className={`${thClass} text-left`}>ข้อมูลรถ / รุ่น</th>
-                <th className={`${thClass} text-center`}>สี / CC</th>
-                <th className={`${thClass} text-center`}>หมายเลขตัวถัง</th>
-                <th className={`${thClass} text-center`}>หมายเลขเครื่อง</th>
-                <th className={`${thClass} text-right text-accent-700`}>ต้นทุน (ก่อน VAT)</th>
-                <th className={`${thClass} text-right`}>VAT ({vatRate}%)</th>
-                <th className={`${thClass} text-right font-bold text-gray-800`}>ราคารวมภาษี</th>
+              <tr className="bg-gray-50/80 text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
+                <th className="px-8 py-5 w-20 text-center">No.</th>
+                <th className="px-8 py-5">ข้อมูลรถ / รุ่น</th>
+                <th className="px-8 py-5 text-center">สี / CC</th>
+                <th className="px-8 py-5 text-center">หมายเลขตัวถัง / เครื่อง</th>
+                <th className="px-8 py-5 text-right w-52 font-black text-[#0D7A74]">ต้นทุน (ก่อน VAT)</th>
+                <th className="px-8 py-5 text-right w-44">VAT ({vatRate}%)</th>
+                <th className="px-8 py-5 text-right w-52 text-indigo-600">ราคาทุนสุทธิ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -74,47 +73,45 @@ const CostVehicleForm = ({
                 const vatPerUnit = Math.round(((v.cost_price * vatRate) / 100) * 100) / 100;
                 const costWithVat = v.cost_price + vatPerUnit;
                 return (
-                  <tr key={idx} className="group hover:bg-indigo-50/30 transition-all duration-300">
-                    <td className="px-4 py-5 text-center text-xs font-bold text-gray-300">
-                      {idx + 1}
+                   <tr key={idx} className="group hover:bg-slate-50/50 transition-all duration-300">
+                    <td className="px-8 py-5 text-center text-[13px] font-black text-gray-300">
+                      {(idx + 1).toString().padStart(2, '0')}
                     </td>
-                    <td className="px-4 py-5">
+                    <td className="px-8 py-5">
                       <div className="flex flex-col">
-                        <span className="text-xs font-bold text-gray-800 tracking-tight">{v.brand}</span>
-                        <span className="text-[11px] font-bold text-gray-400 leading-tight mt-1">{v.model} {v.variant && <span className="opacity-60">/ {v.variant}</span>}</span>
+                        <span className="text-[14px] font-black text-gray-900 tracking-tight">{v.brand}</span>
+                        <span className="text-[12px] font-bold text-gray-400 leading-tight mt-1">{v.model}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-5 text-center">
-                      <div className="flex flex-col text-[11px] items-center gap-1">
-                        <span className="font-bold text-gray-600 bg-gray-100 px-2.5 py-0.5 rounded-full border border-gray-200">{v.color}</span>
-                        <span className="text-accent-600 font-bold tracking-tight">{v.cc} CC</span>
+                    <td className="px-8 py-5 text-center">
+                      <div className="flex flex-col text-[10px] items-center gap-1.5">
+                        <span className="font-black text-gray-500 bg-gray-50 px-3 py-1 rounded-lg border border-gray-100 uppercase tracking-tight">{v.color}</span>
+                        <span className="text-accent-600 font-black tracking-widest uppercase">{v.cc} CC</span>
                       </div>
                     </td>
-                    <td className="px-4 py-5 text-center font-mono font-bold text-indigo-600 text-sm tracking-tighter">
-                       {v.chassis_no}
+                    <td className="px-8 py-5 text-center">
+                       <div className="flex flex-col gap-1 items-center">
+                         <span className="font-mono font-black text-indigo-600 text-[13px] tracking-tight">{v.chassis_no}</span>
+                         <span className="font-mono text-[10px] text-gray-400 font-bold">{v.engine_no}</span>
+                       </div>
                     </td>
-                    <td className="px-4 py-5 text-center font-mono text-xs text-gray-400 font-bold">
-                       {v.engine_no}
-                    </td>
-                    <td className="px-4 py-5 text-right">
-                      <div className="inline-flex items-center gap-2 border border-gray-200 rounded-xl px-4 py-2.5 bg-gray-50/50 group-hover:bg-white group-hover:border-accent-400 transition-all shadow-inner focus-within:ring-4 focus-within:ring-accent-500/10 focus-within:border-accent-500">
-                        <span className="text-[10px] font-bold text-accent-300">฿</span>
+                    <td className="px-8 py-5 text-right">
+                      <div className="inline-flex items-center gap-2 border border-blue-50 rounded-xl px-4 py-2 bg-blue-50/50 focus-within:bg-white focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all shadow-inner">
+                        <span className="text-[10px] font-black text-blue-300">฿</span>
                         <input
                           type="number"
                           value={v.cost_price || ''}
                           onChange={(e) => handleVehicleCostChange(v.id, Number(e.target.value))}
-                          className="w-32 bg-transparent outline-none text-right text-sm font-bold text-accent-700"
+                          className="w-32 bg-transparent outline-none text-right font-black text-blue-700 placeholder:text-blue-200 tabular-nums"
                           placeholder="0.00"
                         />
                       </div>
                     </td>
-                    <td className="px-4 py-5 text-right">
-                      <span className="text-xs font-bold text-gray-400 tabular-nums">
-                        {vatPerUnit.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                      </span>
+                    <td className="px-8 py-5 text-right font-black text-gray-400 tabular-nums text-sm">
+                      {vatPerUnit.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="px-4 py-5 text-right pr-6">
-                      <span className="text-sm font-bold text-gray-900 tabular-nums">
+                    <td className="px-8 py-5 text-right pr-12">
+                      <span className="text-[16px] font-black text-gray-900 tabular-nums tracking-tighter">
                         {costWithVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                       </span>
                     </td>
@@ -124,58 +121,40 @@ const CostVehicleForm = ({
             </tbody>
           </table>
         </div>
-      </div>
 
-      {/* Financial Summary Section */}
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/30 overflow-hidden transition-all">
-          <div className="bg-gray-50/50 px-8 py-5 border-b border-gray-100 flex items-center gap-3">
-              <div className="p-2 bg-emerald-500 text-white rounded-xl shadow-lg shadow-emerald-100">
-                 <TbReceiptTax size={20} />
+        {/* 🛠️ Integrated Action Bar - Premium Layout */}
+        <div className="bg-gray-50/80 px-8 py-5 flex items-center justify-between border-t border-gray-100">
+           <div className="flex items-center gap-4">
+              <div className="p-2.5 bg-white border border-gray-200 rounded-xl text-emerald-500 shadow-sm">
+                <TbInfoCircle size={20} />
               </div>
-              <h5 className="text-sm font-bold text-gray-700">สรุปราคาต้นทุนสุทธิ (Financial Summary)</h5>
-          </div>
-          
-          <div className="p-10">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              {/* Left Side: Detail Totals */}
-              <div className="space-y-6 lg:pr-12 lg:border-r lg:border-gray-100">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-widest leading-none">มูลค่าก่อนภาษี (Goods Value)</span>
-                  <span className="text-2xl font-bold text-gray-700 tabular-nums">
-                    {amountBeforeTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center group/item hover:translate-x-1 transition-transform">
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-widest leading-none">ภาษีมูลค่าเพิ่ม (VAT {vatRate}%)</span>
-                  <span className="text-2xl font-bold text-emerald-600 tabular-nums">
-                    {vatAmountValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
-                <div className="pt-6 border-t border-gray-50">
-                  <p className="text-[11px] text-gray-400 font-bold italic flex items-center gap-2">
-                    <TbInfoCircle size={16} className="text-emerald-400" />
-                    * การคำนวณภาษีเป็นไปตามมาตรฐานสรรพากร (±0.03)
-                  </p>
-                </div>
+              <div className="flex flex-col select-none">
+                 <span className="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] leading-none mb-1">Standard Check</span>
+                 <p className="text-[11px] font-bold text-gray-300 italic tracking-tight">* ภาษีคำนวณตามมาตรฐานสรรพากร (±0.03)</p>
               </div>
+           </div>
 
-              {/* Right Side: High-Impact Grand Total */}
-              <div className="bg-gradient-to-br from-indigo-600 to-indigo-800 rounded-3xl p-10 border border-indigo-400 shadow-2xl shadow-indigo-200 relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-[80px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-                <div className="absolute -bottom-6 -left-6 opacity-10 group-hover:scale-110 transition-transform duration-700">
-                   <TbCurrencyBaht size={140} className="text-white" />
-                </div>
-                
-                <span className="text-[11px] font-bold text-indigo-200 uppercase tracking-[0.3em] block mb-6 relative z-10">ยอดรวมต้นทุนสุทธิ / GRAND TOTAL</span>
-                <div className="flex items-end justify-end gap-4 relative z-10">
-                   <span className="text-3xl font-bold text-indigo-300 mb-2">฿</span>
-                   <span className="text-5xl font-bold text-white tabular-nums tracking-tighter drop-shadow-lg">
-                     {totalAmountIncTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                   </span>
-                </div>
+           <div className="flex items-center gap-4">
+              <div className="flex flex-col items-end gap-1">
+                 <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest mr-1">ต้นทุนก่อนภาษี</span>
+                 <div className="w-36 bg-gray-50 border border-gray-100 px-4 py-1.5 rounded-xl text-right tabular-nums text-[13px] font-black text-gray-400 shadow-inner">
+                   {amountBeforeTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                 </div>
               </div>
-            </div>
-          </div>
+              <div className="flex flex-col items-end gap-1">
+                 <span className="text-[9px] font-black text-indigo-400 uppercase tracking-widest mr-1">ภาษีมูลค่าเพิ่ม</span>
+                 <div className="w-36 bg-indigo-50 border border-indigo-100 px-4 py-1.5 rounded-xl text-right tabular-nums text-[13px] font-black text-indigo-400 shadow-inner">
+                   {vatAmountValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                 </div>
+              </div>
+              <div className="flex flex-col items-end gap-1">
+                 <span className="text-[9px] font-black text-[#0D7A74] uppercase tracking-widest mr-1">ราคาทุนรวมสุทธิ</span>
+                 <div className="w-48 bg-white border-2 border-teal-500 px-4 py-1.5 rounded-xl text-right tabular-nums text-[16px] font-black text-gray-900 shadow-sm transition-all hover:scale-105 active:scale-100 cursor-default">
+                   {totalAmountIncTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                 </div>
+              </div>
+           </div>
+        </div>
       </div>
     </div>
   );

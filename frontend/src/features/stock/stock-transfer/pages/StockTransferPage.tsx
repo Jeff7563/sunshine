@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { FaFloppyDisk, FaArrowLeft, FaPlus } from 'react-icons/fa6';
+import { FaFloppyDisk, FaArrowLeft, FaPlus, FaBoxOpen } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription, TbUserCircle, TbCalendarSearch, TbTruckDelivery, TbBuildingWarehouse, TbPackageImport, TbShieldCheck } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -75,7 +75,11 @@ const StockTransferPage = () => {
               <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
                 <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-black text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
               </button>
-              <button type="button" className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
+              <button 
+                type="button" 
+                onClick={() => setViewMode('dashboard')}
+                className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl bg-white hover:bg-indigo-50 text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm"
+              >
                 <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-bold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
               </button>
             </div>
@@ -139,14 +143,14 @@ const StockTransferPage = () => {
                         <label className={sideLabel}>โอนจากสาขา <span className="text-red-500">*</span></label>
                         <div className="flex-1 flex gap-1.5">
                           <input readOnly value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''} placeholder="เลือกสาขาต้นทาง..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromBranch', true)} />
-                          <button onClick={() => setModal('fromBranch', true)} className={lookupBtn}>🔍</button>
+                          <button onClick={() => setModal('fromBranch', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>คลัง (สาขาโอน)</label>
                         <div className="flex-1 flex gap-1.5">
                           <input readOnly value={fromWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''} placeholder="เลือกคลัง..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromWarehouse', true)} />
-                          <button onClick={() => setModal('fromWarehouse', true)} className={lookupBtn}>🔍</button>
+                          <button onClick={() => setModal('fromWarehouse', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                         </div>
                       </div>
                       <div className="flex items-center gap-4"><label className={sideLabel}>อ้างอิงใบเรียกเก็บ</label><input value={formData.recall_no} onChange={e => setFormData(p => ({ ...p, recall_no: e.target.value }))} className={classicInput} placeholder="เลขที่เรียกเก็บ (ถ้ามี)" /></div>
@@ -156,21 +160,21 @@ const StockTransferPage = () => {
                         <label className={sideLabel}>โอนไปสาขา <span className="text-red-500">*</span></label>
                         <div className="flex-1 flex gap-1.5">
                           <input readOnly value={activeBranches.find(b => b.id === formData.to_branch_id)?.branch_name ?? ''} placeholder="เลือกสาขาปลายทาง..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toBranch', true)} />
-                          <button onClick={() => setModal('toBranch', true)} className={lookupBtn}>🔍</button>
+                          <button onClick={() => setModal('toBranch', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>คลัง (สาขารับ)</label>
                         <div className="flex-1 flex gap-1.5">
                           <input readOnly value={toWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} placeholder="เลือกคลัง..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toWarehouse', true)} />
-                          <button onClick={() => setModal('toWarehouse', true)} className={lookupBtn}>🔍</button>
+                          <button onClick={() => setModal('toWarehouse', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
                         <label className={sideLabel}>พนักงานที่โอน</label>
                         <div className="flex-1 flex gap-1.5">
                           <input readOnly value={formData.transfer_staff_id} placeholder="เลือกพนักงาน..." className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('staff', true)} />
-                          <button onClick={() => setModal('staff', true)} className={lookupBtn}>🔍</button>
+                          <button onClick={() => setModal('staff', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                         </div>
                       </div>
                       <div className="flex items-center gap-4"><label className={sideLabel}>ผู้อนุมัติ</label><input value={formData.approver_id} onChange={e => setFormData(p => ({ ...p, approver_id: e.target.value }))} className={classicInput} placeholder="รหัสผู้อนุมัติ" /></div>

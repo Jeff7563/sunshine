@@ -331,17 +331,25 @@ const StockCostPage = () => {
               </div>
             </section>
 
-            {/* Summary Row */}
+            {/* Summary Row - Standardized Premium Style */}
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                {[
-                 { label: 'ยอดเงินทุนสะสม (ล้าน)', value: (items.reduce((s,i) => s + (i.status === 'recorded' ? (Number(i.total_amount_inc_tax) || 0) : 0), 0) / 1000000).toFixed(2), unit: 'M', color: 'blue' },
-                 { label: 'เอกสารค้างบันทึก', value: items.filter(i => i.status === 'pending').length, unit: 'บิล', color: 'amber' },
-                 { label: 'บันทึกสำเร็จวันนี้', value: items.filter(i => i.status === 'recorded').length, unit: 'บิล', color: 'emerald' },
-                 { label: 'ยกเลิกรายการ', value: items.filter(i => i.status === 'cancelled').length, unit: 'บิล', color: 'rose' },
+                 { label: 'ยอดเงินทุนสะสม (ล้าน)', value: (items.reduce((s,i) => s + (i.status === 'recorded' ? (Number(i.total_amount_inc_tax) || 0) : 0), 0) / 1000000).toFixed(2), unit: 'M', color: 'blue', status: 'all', bg: 'bg-blue-50' },
+                 { label: 'เอกสารค้างบันทึก', value: items.filter(i => i.status === 'pending').length, unit: 'บิล', color: 'amber', status: 'pending', bg: 'bg-amber-50' },
+                 { label: 'บันทึกสำเร็จวันนี้', value: items.filter(i => i.status === 'recorded').length, unit: 'บิล', color: 'emerald', status: 'recorded', bg: 'bg-emerald-50' },
+                 { label: 'ยกเลิกรายการ', value: items.filter(i => i.status === 'cancelled').length, unit: 'บิล', color: 'rose', status: 'cancelled', bg: 'bg-rose-50' },
                ].map((card, i) => (
-                <button key={i} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm transition-all hover:border-indigo-100 text-center active:scale-95" onClick={() => setStatusFilter(card.color === 'emerald' ? 'recorded' : card.color === 'amber' ? 'pending' : 'all')}>
-                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">{card.label}</p>
-                  <p className={`text-3xl font-black text-${card.color}-600 tabular-nums`}>{card.value} <span className="text-sm font-bold text-gray-300">{card.unit}</span></p>
+                <button 
+                  key={i} 
+                  onClick={() => setStatusFilter(card.status as any)}
+                  className={`bg-white rounded-2xl p-6 border transition-all text-center active:scale-95 relative overflow-hidden group shadow-sm flex flex-col items-center justify-center ${statusFilter === card.status ? `border-${card.color}-500 ring-2 ring-${card.color}-500/20` : `border-gray-100 hover:border-${card.color}-300 hover:shadow-md`}`}
+                >
+                  <div className={`absolute top-0 right-0 w-20 h-20 ${card.bg} rounded-full blur-[40px] opacity-40 -translate-y-1/2 translate-x-1/2 transition-all group-hover:scale-150`} />
+                  <p className="text-sm font-bold text-gray-500 relative z-10 mb-1">{card.label}</p>
+                  <p className={`text-3xl font-black text-${card.color}-600 tabular-nums relative z-10`}>
+                    {card.value} 
+                    <span className="text-base font-bold text-gray-300 ml-1">{card.unit}</span>
+                  </p>
                 </button>
                ))}
             </section>

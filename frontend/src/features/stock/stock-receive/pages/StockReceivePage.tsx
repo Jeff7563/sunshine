@@ -318,66 +318,73 @@ const StockReceivePage = () => {
       default:
         return (
           <div className="space-y-6 animate-in fade-in duration-500 px-2">
-            {/* Dashboard Header Container */}
+            {/* 🧾 Dashboard Header Container - Refined to match Cost module */}
             <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-10 overflow-hidden relative">
               <div className="absolute top-0 right-0 w-96 h-96 bg-accent-50 rounded-full blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
               <div className="relative z-10">
-                <div className="flex items-center gap-4 mb-8">
-                  <div className="p-4 bg-accent-100 text-accent-700 rounded-2xl border border-accent-200 shadow-sm">
-                    <TbTruckDelivery size={32} />
-                  </div>
-                  <div>
-                    <h2 className="text-3xl font-black text-gray-800 tracking-tight">การจัดการสต็อกและบิลรับรถเข้าพอร์ต</h2>
-                    <p className="mt-1.5 text-sm font-medium text-gray-400">ระบบบันทึกเอกสารรับรถใหม่, ตรวจสอบสต็อกค้างรับ และประวัติการรับเข้าย้อนหลัง</p>
+                <div className="flex items-center justify-between mb-8">
+                  <div className="flex items-center gap-4">
+                    <div className="p-4 bg-accent-100 text-accent-700 rounded-2xl border border-accent-200 shadow-sm">
+                      <TbTruckDelivery size={32} />
+                    </div>
+                    <div>
+                      <h2 className="text-3xl font-black text-gray-800 tracking-tight">การจัดการสต็อกและบิลรับรถเข้าพอร์ต</h2>
+                      <p className="mt-1.5 text-sm font-medium text-gray-500">ระบบบันทึกเอกสารรับรถใหม่, ตรวจสอบสต็อกค้างรับ และประวัติการรับเข้าย้อนหลัง</p>
+                    </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <h3 className="text-sm font-bold text-gray-700 mb-5 px-1 uppercase tracking-widest">รายการบันทึกด่วน (Quick Actions)</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                   <button
                     onClick={() => { resetForm(); setIsRetroModalOpen(false); setIsFormOpen(true); setActiveTab('receive'); }}
-                    className="text-left rounded-2xl border border-accent-100 bg-white p-6 hover:border-accent-400 hover:shadow-xl hover:shadow-accent-100 transition-all active:scale-[0.97] group"
+                    className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group"
                   >
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className="p-3 bg-accent-50 text-accent-600 rounded-xl group-hover:bg-accent-600 group-hover:text-white transition-all">
-                        <FaBoxOpen size={20} />
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600">
+                        <FaBoxOpen size={18} />
                       </div>
-                      <p className="font-bold text-gray-800 text-lg group-hover:text-accent-700">บันทึกรับรถเข้าสต็อก</p>
+                      <p className="font-black text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกรับรถเข้าสต็อก</p>
                     </div>
-                    <p className="text-xs font-bold text-gray-400 leading-relaxed">ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์</p>
+                    <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600 transition-colors">ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์</p>
                   </button>
 
                   <button
                     onClick={() => { setIsFormOpen(false); setIsRetroModalOpen(true); }}
-                    className="text-left rounded-2xl border border-orange-100 bg-white p-6 hover:border-orange-400 hover:shadow-xl hover:shadow-orange-100 transition-all active:scale-[0.97] group"
+                    className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-5 py-5 hover:border-orange-400 hover:shadow-md transition-all active:scale-[0.98] group"
                   >
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className="p-3 bg-orange-50 text-orange-600 rounded-xl group-hover:bg-orange-500 group-hover:text-white transition-all">
-                        <TbReceiptTax size={20} />
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-all shadow-inner border border-orange-200 group-hover:border-orange-600">
+                        <TbReceiptTax size={18} />
                       </div>
-                      <p className="font-bold text-gray-800 text-lg group-hover:text-orange-700">ใบกำกับภาษีย้อนหลัง</p>
+                      <p className="font-black text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">ใบกำกับภาษีย้อนหลัง</p>
                     </div>
-                    <p className="text-xs font-bold text-gray-400 leading-relaxed">บันทึกข้อมูลภาษีซื้อย้อนหลังสำหรับรถที่รับเข้าคลังไปแล้ว</p>
+                    <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600 transition-colors">บันทึกข้อมูลภาษีซื้อย้อนหลังสำหรับรถที่รับเข้าคลังไปแล้ว</p>
                   </button>
                 </div>
               </div>
             </section>
 
-            {/* Summary Row */}
+            {/* Summary Row - Standardized Premium Style */}
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                {[
-                 { label: 'รถทั้งหมดในสต็อก', value: totalVehicles, unit: 'คัน', color: 'blue' },
-                 { label: 'ใบรับรถสะสม', value: items.length, unit: 'บิล', color: 'slate' },
-                 { label: 'ยืนยันการรับแล้ว', value: items.filter(i => i.status === 'received').length, unit: 'บิล', color: 'emerald' },
-                 { label: 'รอโอนย้าย/ตรวจสอบ', value: items.filter(i => i.status === 'pending').length, unit: 'บิล', color: 'amber' },
+                 { label: 'รถทั้งหมดในสต็อก', value: totalVehicles, unit: 'คัน', color: 'blue', status: 'all', bg: 'bg-blue-50' },
+                 { label: 'ใบรับรถสะสม (ทั้งหมด)', value: items.length, unit: 'บิล', color: 'indigo', status: 'all', bg: 'bg-indigo-50' },
+                 { label: 'ยืนยันการรับแล้ว', value: items.filter(i => i.status === 'received').length, unit: 'บิล', color: 'emerald', status: 'received', bg: 'bg-emerald-50' },
+                 { label: 'รอโอนย้าย/ตรวจสอบ', value: items.filter(i => i.status === 'pending').length, unit: 'บิล', color: 'amber', status: 'pending', bg: 'bg-amber-50' },
                ].map((card, i) => (
                 <button 
                   key={i}
-                  onClick={() => setStatusFilter(card.color === 'emerald' ? 'received' : card.color === 'amber' ? 'pending' : 'all')}
-                  className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm transition-all hover:shadow-md hover:border-indigo-100 text-center active:scale-95"
+                  onClick={() => setStatusFilter(card.status as any)}
+                  className={`bg-white rounded-2xl p-6 border transition-all text-center active:scale-95 relative overflow-hidden group shadow-sm flex flex-col items-center justify-center ${statusFilter === card.status ? `border-${card.color}-500 ring-2 ring-${card.color}-500/20` : `border-gray-100 hover:border-${card.color}-300 hover:shadow-md`}`}
                 >
-                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">{card.label}</p>
-                  <p className={`text-3xl font-black text-${card.color}-600 tabular-nums`}>{card.value} <span className="text-sm font-bold text-gray-300">{card.unit}</span></p>
+                  <div className={`absolute top-0 right-0 w-20 h-20 ${card.bg} rounded-full blur-[40px] opacity-40 -translate-y-1/2 translate-x-1/2 transition-all group-hover:scale-150`} />
+                  <p className="text-sm font-bold text-gray-500 relative z-10 mb-1">{card.label}</p>
+                  <p className={`text-3xl font-black text-${card.color}-600 tabular-nums relative z-10`}>
+                    {card.value} 
+                    <span className="text-base font-bold text-gray-300 ml-1">{card.unit}</span>
+                  </p>
                 </button>
                ))}
             </section>
@@ -385,9 +392,14 @@ const StockReceivePage = () => {
             {/* Main Table Container */}
             <section className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden p-8">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-                <div>
-                  <h3 className="text-xl font-black text-gray-800 tracking-tight">รายงานการรับสินค้า (Receive Logs)</h3>
-                  <p className="text-xs font-bold text-gray-400 mt-1">ประวัติการรับรถและเอกสารอ้างอิงทั้งหมดในระบบ</p>
+                <div className="flex items-center gap-3">
+                   <div className="p-2 bg-slate-50 border border-slate-100 rounded-lg text-slate-400">
+                      <TbFileDescription size={20} />
+                   </div>
+                   <div>
+                    <h3 className="text-xl font-black text-gray-800 tracking-tight">รายงานการรับสินค้า (Receive Logs)</h3>
+                    <p className="text-xs font-bold text-gray-400 mt-0.5">ประวัติการรับรถและเอกสารอ้างอิงทั้งหมดในระบบ</p>
+                   </div>
                 </div>
                 <div className="flex items-center gap-4">
                    <InquiryButton
