@@ -105,10 +105,10 @@ const ReceiveMainTable = ({
                     key={item.id}
                     onClick={() => setSelectedReceiveId(item.id)}
                     className={`group transition-all cursor-pointer ${
-                      selectedReceiveId === item.id ? 'bg-accent-50' : 'hover:bg-gray-50'
-                    } ${isCancelled ? 'opacity-60 bg-gray-50 border-l-4 border-red-300' : 'border-l-4 border-transparent'}`}
+                      selectedReceiveId === item.id ? 'bg-accent-50' : 'bg-white hover:bg-gray-50'
+                    } ${isCancelled ? 'opacity-60' : ''}`}
                   >
-                    <td className="px-6 py-4">
+                    <td className={`px-6 py-4 ${isCancelled ? 'border-l-4 border-red-400' : 'border-l-4 border-transparent'}`}>
                       <div className="font-bold text-gray-800">{item.receive_code}</div>
                       <div className="text-[10px] text-gray-400 mt-0.5">โดย: {item.created_by || 'system'}</div>
                       {item.invoice_no && (

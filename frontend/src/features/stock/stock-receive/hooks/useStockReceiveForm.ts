@@ -25,6 +25,7 @@ const emptyVehicleForm: ReceiveVehicleFormData = {
   type_code: '', cc: 0, year: currentYear, mileage: 0,
   tax_expire_date: '', storage_location: '',
   sell_price_vat: 0, inbound_grade: '', outbound_grade: '', source_from: 'พร้อมขาย', remark: '',
+  stock_status: 'In Stock',
   aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString().split('T')[0],
 };
 
@@ -39,10 +40,10 @@ export const useStockReceiveForm = () => {
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
-  const { user } = useAuth();
+  const { account } = useAuth();
   
-  const userName = user 
-    ? `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username || user.AccUser || 'ไม่ระบุ'
+  const userName = account 
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
     : 'ไม่ระบุ';
 
   // === State ===
@@ -51,6 +52,7 @@ export const useStockReceiveForm = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'received' | 'pending' | 'cancelled'>('all');
   const [receiveErrors, setReceiveErrors] = useState<ReceiveFormErrors>({});
 
   // Lookup Modals State
@@ -96,6 +98,19 @@ export const useStockReceiveForm = () => {
     }
   }, [formData.receive_date, vehicleForm.aging_days]);
 
+  // Logic: "เมื่อกรอกเกรดขาออก เปลี่ยนสถานะออโต้" (When outbound grade is filled, set status to Ready for Sale)
+  useEffect(() => {
+    if (vehicleForm.outbound_grade && vehicleForm.outbound_grade !== '') {
+      if (vehicleForm.stock_status !== 'Ready for Sale') {
+        setVehicleForm(prev => ({ ...prev, stock_status: 'Ready for Sale' }));
+      }
+    } else {
+      if (vehicleForm.stock_status !== 'In Stock') {
+        setVehicleForm(prev => ({ ...prev, stock_status: 'In Stock' }));
+      }
+    }
+  }, [vehicleForm.outbound_grade]);
+
   // === Handlers ===
   const validateForm = () => {
     const errors: ReceiveFormErrors = {};
@@ -113,6 +128,7 @@ export const useStockReceiveForm = () => {
     setEditingId(null);
     setEditingVehicleId(null);
     setReceiveErrors({});
+    setStatusFilter('all');
   };
 
   const handleEdit = (item: any) => {
@@ -216,12 +232,16 @@ export const useStockReceiveForm = () => {
     }
   };
 
-  const filteredItems = items.filter(i => 
-    i.receive_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (i.creditor_code || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (i.creditor_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (i.delivery_no || '').toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredItems = items.filter(i => {
+    const matchesSearch = i.receive_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (i.creditor_code || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (i.creditor_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (i.delivery_no || '').toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === 'all' || i.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
 
   return {
     // Data
@@ -236,6 +256,7 @@ export const useStockReceiveForm = () => {
     // UI State
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedReceiveId, setSelectedReceiveId, isFormOpen, setIsFormOpen,
+    statusFilter, setStatusFilter,
     modals, setModalOpen,
     // Form State
     formData, setFormData, vehicleList, setVehicleList,

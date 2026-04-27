@@ -145,12 +145,12 @@ const RetroactiveTaxInvoiceContent = () => {
   const allSelected = vehicles.length > 0 && vehicles.every(v => v.selected);
   const someSelected = vehicles.some(v => v.selected);
 
-  const labelCls = 'text-[11px] font-black text-gray-400 uppercase tracking-wider block mb-1.5 ml-1';
-  const inputCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-sm font-medium bg-white';
+  const labelCls = 'text-[11px] font-black text-gray-500 uppercase tracking-wider block mb-1.5 ml-1';
+  const inputCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-sm font-medium bg-white';
   const readonlyCls = 'w-full px-4 py-2.5 rounded-xl border-2 border-dashed text-sm font-bold flex items-center min-h-[42px]';
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="bg-transparent space-y-6">
       <RetroactiveSearch
         searchType={searchType}
         setSearchType={setSearchType}

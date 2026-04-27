@@ -52,25 +52,31 @@ import CreditorProfileSetup from './features/parameters/setup-company/creditor-p
 import NamePrefixSetup from './features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
 import CustomerGroupSetup from './features/parameters/setup-company/customer-groups/pages/CustomerGroupSetup';
 import CustomerGradeSetup from './features/parameters/setup-company/customer-grades/pages/CustomerGradeSetup';
+import { CompanySetupPage } from './features/parameters/setup-company';
 import BranchSetup from './features/parameters/setup-branch/pages/BranchSetup';
 import WarehouseSetup from './features/parameters/setup-warehouse/pages/WarehouseSetup';
 import { MenuManagement } from './features/menu';
 import { Administration } from './features/administration';
 import { AccountManagement } from './features/accounts';
+import DepartmentSetup from './features/parameters/setup-company/department/pages/department';
+import EmployeePage from './features/parameters/setup-company/employee/pages/EmployeePage';
 import {
   StockLayout,
   StockReceivePage,
   StockCostPage,
-  CostSummaryPage,
   StockRepairPage,
   RepairHistoryPage,
   StockTransferPage,
+  TransferWarehousePage,
+  TransferReceivingPage,
   TransferHistoryPage,
   TransferImportPage,
   TransferReportCheckPage,
   TransferReportAccountPage,
   StockInquiryPage,
   TransferApprovalPage,
+  VehicleEditDetailPage,
+  VehicleEditChassisPage,
   RecallHQPage,
   RetroactiveTaxInvoicePage,
   ReportReceiveCostPage,
@@ -81,11 +87,12 @@ import {
   ReportReceiveTransferPage,
   ReportTransferByChassisPage,
   ReportTransferWarehousePage,
+  StockReportHubPage,
 } from './features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from './features/inquiry';
 import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
-
+import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -129,10 +136,14 @@ function App() {
               <Route path="setup-company/name-prefixes" element={<NamePrefixSetup />} />
               <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
               <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
+              <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
+              <Route path="setup-company/departments" element={<DepartmentSetup />} />
+              <Route path="setup-company/employees" element={<EmployeePage />} />
               <Route path="setup-branch" element={<BranchSetup />} />
               <Route path="setup-warehouse" element={<WarehouseSetup />} />
               <Route path="setup-number" element={<NumberSetup />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
+              <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
@@ -147,14 +158,18 @@ function App() {
 
               <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
               <Route path="cost" element={<StockCostPage />} />
-              <Route path="cost/summary" element={<CostSummaryPage />} />
               <Route path="repair" element={<StockRepairPage />} />
               <Route path="repair/history" element={<RepairHistoryPage />} />
               <Route path="transfer" element={<StockTransferPage />} />
+              <Route path="transfer/warehouse" element={<TransferWarehousePage />} />
+              <Route path="transfer/receiving" element={<TransferReceivingPage />} />
               <Route path="transfer/history" element={<TransferHistoryPage />} />
               <Route path="transfer/import" element={<TransferImportPage />} />
               <Route path="transfer/approval" element={<TransferApprovalPage />} />
-              <Route path="recall" element={<RecallHQPage />} />
+              <Route path="vehicle-edit/detail" element={<VehicleEditDetailPage />} />
+              <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
+               <Route path="recall" element={<RecallHQPage />} />
+              <Route path="report" element={<StockReportHubPage />} />
               <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
               <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
               <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />

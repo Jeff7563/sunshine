@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { FaPlus, FaBoxOpen } from 'react-icons/fa6';
+import { TbInfoCircle } from 'react-icons/tb';
 import type { ReceiveVehicleFormData } from '../types';
 
 const currentYear = new Date().getFullYear();
@@ -27,15 +28,18 @@ const VehicleFormSections = ({
   onAddVehicle, onCancelEditVehicle
 }: Props) => {
   const classicInput = "w-full px-3 py-1.5 rounded-lg border border-gray-300 text-sm focus:border-primary-500 outline-none bg-white";
-  const classicLabel = "w-28 text-right text-xs font-bold text-gray-600";
+  const classicLabel = "w-32 text-right text-[13px] font-bold text-slate-700 tracking-tight";
   const lookupBtn = "px-2 bg-gray-200 border border-gray-300 rounded-lg hover:bg-gray-300 flex items-center justify-center";
 
   return (
-    <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm mt-4">
-      <div className="flex items-center justify-between mb-4 border-b border-gray-100 pb-2">
-        <h3 className="text-[13px] font-bold text-accent-700 flex items-center gap-2">
+    <div className="bg-white rounded-3xl p-8 border border-gray-200 shadow-xl shadow-gray-200/50 mt-4 relative overflow-hidden transition-all">
+      <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
+        <div className="p-2 bg-amber-50 text-amber-600 rounded-lg">
+          <TbInfoCircle size={20} />
+        </div>
+        <h4 className="text-sm font-bold text-amber-800 uppercase tracking-tight">
           {editingVehicleId ? 'แก้ไขรายการรถ' : 'บันทึกรายละเอียดรถเข้าสต็อก'}
-        </h3>
+        </h4>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -117,23 +121,86 @@ const VehicleFormSections = ({
             <input type="number" value={vehicleForm.mileage || ''} onChange={(e) => setVehicleForm(p => ({ ...p, mileage: Number(e.target.value) }))} className={`${classicInput} flex-1 text-right`} />
           </div>
           <div className="flex items-center gap-2">
+            <label className={classicLabel}>ระยะเวลาในสต็อก</label>
+            <div className={`${classicInput} flex-1 text-right bg-blue-50/50 font-bold text-blue-600 flex justify-end items-center gap-1`}>
+              {(() => {
+                const totalDays = vehicleForm.aging_days || 0;
+                const years = Math.floor(totalDays / 365);
+                const days = Math.floor(totalDays % 365);
+                const h = Math.floor(((totalDays % 365) - days) * 24);
+                const m = Math.floor(((((totalDays % 365) - days) * 24) - h) * 60);
+                return (
+                  <>
+                    {years > 0 && (
+                      <>
+                        <span>{years}</span> <span className="text-[10px] text-blue-400 font-normal">ปี</span>
+                      </>
+                    )}
+                    <span className="ml-1">{days}</span> <span className="text-[10px] text-blue-400 font-normal">วัน</span>
+                    <span className="ml-1">{h}</span> <span className="text-[10px] text-blue-400 font-normal">ชม.</span>
+                    <span className="ml-1">{m}</span> <span className="text-[10px] text-blue-400 font-normal">นาที</span>
+                  </>
+                );
+              })()}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
             <label className={classicLabel}>ราคาขายหน้าร้าน+VAT</label>
             <input type="number" value={vehicleForm.sell_price_vat || ''} onChange={(e) => setVehicleForm(p => ({ ...p, sell_price_vat: Number(e.target.value) }))} className={`${classicInput} flex-1 bg-green-50 text-right font-bold text-green-700`} />
           </div>
 
-          {/* Logic: Show ONLY if "รถมือสอง" is selected in Tab 1 */}
-          {condition === 'รถมือสอง' && (
-            <div className="grid grid-cols-2 gap-2 pl-[112px]">
+          {/* Grading & Source (Logic: Show ONLY if "รถมือสอง" is selected) */}
+          <div className="space-y-3">
+            {condition === 'รถมือสอง' && (
               <div className="flex items-center gap-2">
-                <label className="text-[10px] font-bold text-orange-500 whitespace-nowrap">เกรด(ขาเข้า)</label>
-                <select value={vehicleForm.inbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, inbound_grade: e.target.value }))} className="flex-1 border border-orange-200 rounded text-xs px-1 py-1 focus:border-orange-500 outline-none"><option value="">-</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
+                <label className={classicLabel}>เกรด</label>
+                <div className="flex-1 flex items-center gap-3">
+                  <div className="flex items-center gap-1.5 flex-1">
+                    <span className="text-[11px] font-bold text-gray-500 whitespace-nowrap">ขาเข้า</span>
+                    <select
+                      value={vehicleForm.inbound_grade}
+                      onChange={(e) => setVehicleForm((p) => ({ ...p, inbound_grade: e.target.value }))}
+                      className={`${classicInput} flex-1`}
+                    >
+                      <option value="">-</option>
+                      <option value="A+">A+</option>
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                    </select>
+                  </div>
+                  <div className="flex items-center gap-1.5 flex-1">
+                    <span className="text-[11px] font-bold text-gray-500 whitespace-nowrap">ขาออก</span>
+                    <select
+                      value={vehicleForm.outbound_grade}
+                      onChange={(e) => setVehicleForm((p) => ({ ...p, outbound_grade: e.target.value }))}
+                      className={`${classicInput} flex-1`}
+                    >
+                      <option value="">-</option>
+                      <option value="A+">A+</option>
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                    </select>
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <label className="text-[10px] font-bold text-orange-500 whitespace-nowrap">เกรด(ขาออก)</label>
-                <select value={vehicleForm.outbound_grade} onChange={(e) => setVehicleForm((p) => ({ ...p, outbound_grade: e.target.value }))} className="flex-1 border border-orange-200 rounded text-xs px-1 py-1 focus:border-orange-500 outline-none"><option value="">-</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
-              </div>
+            )}
+            <div className="flex items-center gap-2">
+              <label className={classicLabel}>สถานะ</label>
+              <select
+                value={vehicleForm.source_from}
+                onChange={(e) => setVehicleForm(p => ({ ...p, source_from: e.target.value }))}
+                className={`${classicInput} flex-1`}
+              >
+                <option value="พร้อมขาย">พร้อมขาย</option>
+                <option value="รับเทิร์น">รับเทิร์น</option>
+                <option value="ประมูล">ประมูล</option>
+                <option value="รับซื้อ">รับซื้อ</option>
+                <option value="รถคืน">รถคืน</option>
+              </select>
             </div>
-          )}
+          </div>
         </div>
       </div>
 

@@ -66,6 +66,16 @@ export const exportToExcel = (data: Partial<ReceiveVehicleItem>[], fileName: str
 };
 
 /**
+ * Generic Export to Excel
+ */
+export const exportRawToExcel = (data: any[], fileName: string = 'export.xlsx', sheetName: string = 'Data') => {
+  const worksheet = XLSX.utils.json_to_sheet(data);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+  XLSX.writeFile(workbook, fileName);
+};
+
+/**
  * Import data from Excel
  */
 export const importFromExcel = (file: File): Promise<Partial<ReceiveVehicleItem>[]> => {
