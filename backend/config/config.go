@@ -11,11 +11,10 @@ import (
 
 // Config เก็บค่าคอนฟิกต่างๆ ของแอปพลิเคชัน
 type Config struct {
-	DatabaseURL        string // URL สำหรับเชื่อมต่อฐานข้อมูลหลัก
-	AccountDatabaseURL string // URL สำหรับเชื่อมต่อฐานข้อมูล account/auth
-	RedisURL           string // URL สำหรับเชื่อมต่อ Redis สำหรับ session/token state
-	JWTSecret          string // Secret key สำหรับเซ็น JWT token
-	Port               string // Port ที่ server จะรัน
+	DatabaseURL string // URL สำหรับเชื่อมต่อฐานข้อมูลหลัก (PostgreSQL)
+	RedisURL    string // URL สำหรับเชื่อมต่อ Redis สำหรับ session/token state
+	JWTSecret   string // Secret key สำหรับเซ็น JWT token
+	Port        string // Port ที่ server จะรัน
 }
 
 // Load โหลดค่าคอนฟิกจากไฟล์ .env และตัวแปร environment
@@ -26,11 +25,10 @@ func Load() *Config {
 	}
 
 	return &Config{
-		DatabaseURL:        getEnv("DATABASE_URL", defaultDatabaseURL()),
-		AccountDatabaseURL: getEnv("ACCOUNT_DATABASE_URL", defaultAccountDatabaseURL()),
-		RedisURL:           getEnv("REDIS_URL", defaultRedisURL()),
-		JWTSecret:          getEnv("JWT_SECRET", "your-secret-key-min-32-characters-long!!"),
-		Port:               getEnv("PORT", "3008"),
+		DatabaseURL: getEnv("DATABASE_URL", defaultDatabaseURL()),
+		RedisURL:    getEnv("REDIS_URL", defaultRedisURL()),
+		JWTSecret:   getEnv("JWT_SECRET", "your-secret-key-min-32-characters-long!!"),
+		Port:        getEnv("PORT", "3008"),
 	}
 }
 
@@ -52,7 +50,7 @@ func loadDotEnv() bool {
 }
 
 func hasInjectedConfig() bool {
-	return os.Getenv("DATABASE_URL") != "" || os.Getenv("ACCOUNT_DATABASE_URL") != "" || os.Getenv("REDIS_URL") != ""
+	return os.Getenv("DATABASE_URL") != "" || os.Getenv("REDIS_URL") != ""
 }
 
 func defaultDatabaseURL() string {
@@ -61,14 +59,6 @@ func defaultDatabaseURL() string {
 	}
 
 	return "postgres://sun:sun@localhost:5432/sunshine?sslmode=disable"
-}
-
-func defaultAccountDatabaseURL() string {
-	if isRunningInDocker() {
-		return "sun:sun@tcp(sunshine-mysql:3306)/intranet"
-	}
-
-	return ""
 }
 
 func defaultRedisURL() string {

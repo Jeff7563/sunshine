@@ -1,45 +1,4 @@
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: sunshine-mysql
-    environment:
-      MYSQL_ROOT_PASSWORD: sun
-      MYSQL_DATABASE: intranet
-      MYSQL_USER: sun
-      MYSQL_PASSWORD: sun
-    ports:
-      - "3306:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
-      - ../mysql-init:/docker-entrypoint-initdb.d
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "sun", "-psun"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - sunshine
-
-  phpmyadmin:
-    image: phpmyadmin:latest
-    container_name: sunshine-phpmyadmin
-    environment:
-      PMA_HOST: mysql
-      PMA_PORT: 3306
-      PMA_USER: sun
-      PMA_PASSWORD: sun
-      PMA_ARBITRARY: 1
-      UPLOAD_LIMIT: 300M
-    ports:
-      - "8080:80"
-    volumes:
-      - ../phpmyadmin-config/config.user.inc.php:/etc/phpmyadmin/config.user.inc.php
-    depends_on:
-      mysql:
-        condition: service_healthy
-    networks:
-      - sunshine
-
   postgres:
     image: postgres:16
     container_name: sunshine-postgres
