@@ -87,6 +87,11 @@ export interface SalesOrderFormData {
   remark: string;
   commission : number;
   releaseNo : string;
+  approvalNo : string;
+  taxInvoiceNo : string;
+  taxInvoiceDate : string;
+  creditNoteAmount : number;
+  otherNotes: string;
 
 }
 

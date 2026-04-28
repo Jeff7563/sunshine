@@ -8,15 +8,12 @@ import { FaTimes } from 'react-icons/fa';
 import {
   TbReceipt2, TbUser, TbTool, TbCurrencyBaht,
   TbFileText, TbShield, TbReportMoney, TbGift,
+  TbPrinter,
 } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
-import Swal from 'sweetalert2';
 import { useSalesAgent } from '../hooks/useSalesAgent';
 import { LookupField, LookupModal, Pagination, SearchBar, InquiryButton } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
-import { usePagination } from '../../../stock/hooks/usePagination';
-import { useSetupBranch } from '../../../parameters';
-import type { SalesAccessoryItem } from '../type';
 
 // ─── Shared Styles ─────────────────────────────────────────────────────────────
 
@@ -25,18 +22,6 @@ const inputCls =
 const readOnlyCls =
   'w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-[15px] font-medium cursor-default select-none';
 const labelCls = 'text-sm font-bold text-gray-700 block mb-1';
-
-// ─── Empty Accessory ───────────────────────────────────────────────────────────
-
-const emptyAccessory: Omit<SalesAccessoryItem, 'id'> = {
-  code: '',
-  name: '',
-  is_gift: 'N',
-  quantity: 1,
-  unit_price: 0,
-  discount: 0,
-  source: 'internal',
-};
 
 // ─── Modal Wrapper ─────────────────────────────────────────────────────────────
 
@@ -167,187 +152,66 @@ const SalesAgentPage = () => {
     formData,
     setField,
     resetForm,
-    submitOrder,
-    items, addItem, updateItem, deleteItem, completeItem,
+    isFormOpen,
+    setIsFormOpen,
+    activeTab,
+    setActiveTab,
+    editingId,
+    searchTerm,
+    setSearchTerm,
+    selectedOrderId,
+    setSelectedOrderId,
+    openNew,
+    openEdit,
+    handleSave,
+    handleDelete,
+    handleComplete,
+    currentPage,
+    pageSize,
+    paginatedItems,
+    totalItems,
+    setCurrentPage,
+    setPageSize,
+    filteredItems,
+    paymentItems,
+    activeBranches,
+    importExcelRef,
+    handleExcelImportChange,
+    branchModalOpen,
+    setBranchModalOpen,
+    bookingModalOpen,
+    setBookingModalOpen,
+    quotationModalOpen,
+    setQuotationModalOpen,
+    customerModalOpen,
+    setCustomerModalOpen,
+    prefixModalOpen,
+    setPrefixModalOpen,
+    chassisModalOpen,
+    setChassisModalOpen,
+    licensePlateModalOpen,
+    setLicensePlateModalOpen,
+    paymentMethodModalOpen,
+    setPaymentMethodModalOpen,
+    salespersonModalOpen,
+    setSalespersonModalOpen,
+    salesActivityModalOpen,
+    setSalesActivityModalOpen,
+    referrerModalOpen,
+    setReferrerModalOpen,
+    inquiryRows,
+    branchLookupData,
+    bookingLookupData,
+    quotationLookupData,
+    customerLookupData,
+    prefixLookupData,
+    chassisLookupData,
+    licensePlateLookupData,
+    paymentMethodLookupData,
+    salespersonLookupData,
+    salesActivityLookupData,
+    referrerLookupData,
   } = useSalesAgent();
-
-  const { items: branches } = useSetupBranch();
-
-  const [isFormOpen, setIsFormOpen]     = useState(false);
-  const [activeTab, setActiveTab]       = useState<'customer' | 'accessories' | 'pricing' | 'activities' | 'payment'>('customer');
-  const [editingId, setEditingId]       = useState<number | null>(null);
-  const [searchTerm, setSearchTerm]     = useState('');
-  const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
-  const [newAcc, setNewAcc]             = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
-  const [branchModalOpen, setBranchModalOpen] = useState(false);
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [quotationModalOpen, setQuotationModalOpen] = useState(false);
-  const [customerModalOpen, setCustomerModalOpen] = useState(false);
-  const [prefixModalOpen, setPrefixModalOpen] = useState(false);
-  const [chassisModalOpen, setChassisModalOpen] = useState(false);
-  const [licensePlateModalOpen, setLicensePlateModalOpen] = useState(false);
-  const [paymentMethodModalOpen, setPaymentMethodModalOpen] = useState(false);
-  const [salespersonModalOpen, setSalespersonModalOpen] = useState(false);
-  const [salesActivityModalOpen, setSalesActivityModalOpen] = useState(false);
-  const [referrerModalOpen, setReferrerModalOpen] = useState(false);
-
-  const activeBranches = branches.filter((b) => b.is_active);
-  const accessories: SalesAccessoryItem[] = formData.accessories ?? [];
-
-  const filteredItems = (items as any[]).filter(
-    (item) =>
-      item.saleDocumentNo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.customerCode?.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
-
-  const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } =
-    usePagination(filteredItems);
-
-  const accessoryTotal = accessories.reduce(
-    (sum, a) => sum + (a.unit_price * a.quantity - a.discount), 0,
-  );
-
-  const paymentItems: any[] = formData.paymentItems ?? [
-    { id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 },
-  ];
-
-  // ── Handlers ──────────────────────────────────────────────────────────────
-
-  const fireOnTop = (title: string, text: string, icon: 'warning' | 'success') =>
-    Swal.fire({
-      title, text, icon,
-      didOpen: () => {
-        const container = Swal.getContainer();
-        if (container) container.style.zIndex = '12000';
-      },
-    });
-
-  const openNew = () => {
-    resetForm();
-    setEditingId(null);
-    setActiveTab('customer');
-    setIsFormOpen(true);
-  };
-
-  const openEdit = (id: number) => {
-    const item = (items as any[]).find((i: any) => i.id === id);
-    if (!item) return;
-    setEditingId(id);
-    // populate formData from item if hook supports it
-    setSelectedOrderId(id);
-    setActiveTab('customer');
-    setIsFormOpen(true);
-  };
-
-  const handleSave = () => {
-    if (!formData.contractDate) {
-      fireOnTop('ข้อมูลไม่ครบ', 'กรุณาระบุวันทำสัญญา', 'warning'); return;
-    }
-    if (!formData.firstName || !formData.lastName) {
-      fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ-นามสกุลลูกค้า', 'warning'); return;
-    }
-    const payload = submitOrder();
-    if (editingId && updateItem) {
-      updateItem(editingId, payload);
-      fireOnTop('สำเร็จ', 'แก้ไขรายการขายเอเยนต์', 'success');
-    } else if (addItem) {
-      addItem(payload);
-      fireOnTop('สำเร็จ', 'บันทึกรายการขายเอเยนต์เรียบร้อย', 'success');
-    } else {
-      fireOnTop('สำเร็จ', 'บันทึกรายการขายเอเยนต์เรียบร้อย (Mockup)', 'success');
-    }
-    setIsFormOpen(false);
-  };
-
-  const handleDelete = async (id: number) => {
-    const r = await Swal.fire({
-      title: 'ยืนยันการยกเลิก', text: 'ต้องการยกเลิกรายการขายเอเยนต์นี้?', icon: 'warning',
-      showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ยกเลิกรายการ', cancelButtonText: 'ไม่',
-    });
-    if (r.isConfirmed && deleteItem) { deleteItem(id); Swal.fire('ยกเลิกแล้ว', '', 'success'); }
-  };
-
-  const handleComplete = async (id: number) => {
-    const r = await Swal.fire({
-      title: 'ยืนยันการปิดการขาย', text: 'ต้องการปิดรายการขายเอเยนต์นี้?', icon: 'question',
-      showCancelButton: true, confirmButtonColor: '#10b981', cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ปิดการขาย', cancelButtonText: 'ยกเลิก',
-    });
-    if (r.isConfirmed && completeItem) { completeItem(id); Swal.fire('สำเร็จ', 'ปิดรายการขายเอเยนต์เรียบร้อย', 'success'); }
-  };
-
-  const addAccessory = (source: 'internal' | 'external') => {
-    if (!newAcc.code || !newAcc.name) {
-      fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกรหัสและชื่ออุปกรณ์', 'warning');
-      return;
-    }
-    setField('accessories', [...accessories, { ...newAcc, id: Date.now(), source }]);
-    setNewAcc({ ...emptyAccessory });
-  };
-
-  const removeAccessory = (id: number) =>
-    setField('accessories', accessories.filter((a) => a.id !== id));
-
-  const inquiryRows = filteredItems.map((item: any) => ({
-    ...item,
-    contract_date_display: formatDate(item.contractDate),
-    full_name: item.customerName,
-  }));
-
-  const branchLookupData = activeBranches.map((b: any) => ({
-    id: b.id,
-    branch_code: b.branch_code ?? `BR-${b.id}`,
-    branch_name: b.branch_name,
-  }));
-
-  const bookingLookupData = Array.from(
-    new Set((items as any[]).map((item: any) => item.bookingNo).filter(Boolean)),
-  ).map((bookingNo) => ({ bookingNo }));
-
-  const quotationLookupData = Array.from(
-    new Set((items as any[]).map((item: any) => item.quotationNo).filter(Boolean)),
-  ).map((quotationNo) => ({ quotationNo }));
-
-  const customerLookupData = Array.from(
-    new Map(
-      (items as any[])
-        .filter((item: any) => item.customerCode || item.customerName)
-        .map((item: any) => [
-          item.customerCode,
-          { customerCode: item.customerCode, customerName: item.customerName },
-        ]),
-    ).values(),
-  );
-
-  const prefixLookupData = Array.from(
-    new Set((items as any[]).map((item: any) => item.prefix).filter(Boolean)),
-  ).map((prefix) => ({ prefix }));
-
-  const chassisLookupData = Array.from(
-    new Set((items as any[]).map((item: any) => item.chassisNo).filter(Boolean)),
-  ).map((chassisNo) => ({ chassisNo }));
-
-  const licensePlateLookupData = Array.from(
-    new Set((items as any[]).map((item: any) => item.licensePlate).filter(Boolean)),
-  ).map((licensePlate) => ({ licensePlate }));
-
-  const paymentMethodLookupData = Array.from(
-    new Set((items as any[]).map((item: any) => item.paymentMethod).filter(Boolean)),
-  ).map((paymentMethod) => ({ paymentMethod }));
-
-  const salespersonLookupData = Array.from(
-    new Set((items as any[]).map((item: any) => item.salespersonId).filter(Boolean)),
-  ).map((salespersonId) => ({ salespersonId }));
-
-  const salesActivityLookupData = Array.from(
-    new Set((items as any[]).map((item: any) => item.salesActivity).filter(Boolean)),
-  ).map((salesActivity) => ({ salesActivity }));
-
-  const referrerLookupData = Array.from(
-    new Set((items as any[]).map((item: any) => item.referrer).filter(Boolean)),
-  ).map((referrer) => ({ referrer }));
 
   // ──────────────────────────────────────────────────────────────────────────
   return (
@@ -533,10 +397,8 @@ const SalesAgentPage = () => {
           <div className="flex border-b border-gray-200 bg-white px-2 pt-2 overflow-x-auto">
             {[
               { key: 'customer',    label: 'ผู้ซื้อสินค้า',         icon: <TbUser className="w-4 h-4 opacity-80" /> },
-              { key: 'accessories', label: 'อุปกรณ์ & ของแถม',         icon: <TbGift className="w-4 h-4 opacity-80" />, count: accessories.length },
-              { key: 'pricing',     label: 'ราคาสินค้า',               icon: <TbCurrencyBaht className="w-4 h-4 opacity-80" /> },
-              { key: 'activities',  label: 'กิจกรรม & ประกัน',         icon: <TbShield className="w-4 h-4 opacity-80" /> },
-              { key: 'payment',     label: 'สรุปรายการเก็บเงิน',       icon: <TbReportMoney className="w-4 h-4 opacity-80" />, count: paymentItems.length },
+              { key: 'payment',     label: 'รายการสินค้า',       icon: <TbReportMoney className="w-4 h-4 opacity-80" />, count: paymentItems.length },
+              { key: 'notes',    label: 'บันทึกเพิ่มเติม',       icon: <TbFileText className="w-4 h-4 opacity-80" /> },
             ].map((tab) => (
               <button
                 key={tab.key}
@@ -604,17 +466,18 @@ const SalesAgentPage = () => {
                           onClick={() => setBookingModalOpen(true)}
                         />
                       </Field>
-                      <Field label="เลขที่ใบอนุมัติ">
-                        <input className={inputCls} value={formData.creditApprovalNo ?? ''} onChange={(e) => setField('creditApprovalNo', e.target.value)} />
-                      </Field>
-                      <Field label="เลขที่ใบเสนอราคา">
+                      <Field label="รหัสลูกค้า">
                         <LookupField
                           label=""
-                          value={formData.quotationNo ?? ''}
-                          placeholder="เลือกใบเสนอราคา"
-                          onClick={() => setQuotationModalOpen(true)}
+                          value={formData.customerCode ?? ''}
+                          placeholder="เลือกลูกค้า"
+                          onClick={() => setCustomerModalOpen(true)}
                         />
-                      </Field>
+                        
+                          </Field>
+                      <Field label="เลขที่ใบอนุมัติ">
+                        <input className={inputCls} value={formData.approvalNo ?? ''} onChange={(e) => setField('approvalNo', e.target.value)} />
+                       </Field>
                     </div>
                   </div>
 
@@ -652,9 +515,9 @@ const SalesAgentPage = () => {
 
                   <div className="border-t border-dashed border-gray-200" />
 
-                  {/* กลุ่ม 3: ข้อมูลสินค้า */}
+                  {/* กลุ่ม 4: ข้อมูลกลุ่มรถ */}
                   <div>
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลสินค้า</p>
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลการเงิน</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
                     <Field label="รูปแบบการป้อนจำนวนเงิน">
                         <div className="flex items-center gap-6 h-[42px]">
@@ -706,377 +569,374 @@ const SalesAgentPage = () => {
 
                   <div className="border-t border-dashed border-gray-200" />
 
-                  {/* กลุ่ม 4: ตัวเลือกการขาย */}
-                  <div>
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ตัวเลือกการขาย</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
-                      <Field label="ประเภทการขาย">
-                        <div className="flex items-center gap-6 h-[42px]">
-                          {['cash', 'credit'].map((v) => (
-                            <label key={v} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                              <input type="radio" name="saleType" value={v} checked={formData.saleType === v} onChange={() => setField('saleType', v)} className="accent-gray-800" />
-                              {v === 'cash' ? 'เงินสด' : 'เครดิต'}
-                            </label>
-                          ))}
-                        </div>
-                      </Field>
-                      <Field label="รูปแบบการป้อนจำนวนเงิน">
-                        <div className="flex items-center gap-6 h-[42px]">
-                          {['include', 'exclude'].map((v) => (
-                            <label key={v} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                              <input type="radio" name="vatType" value={v} checked={formData.vatType === v} onChange={() => setField('vatType', v)} className="accent-gray-800" />
-                              {v === 'include' ? 'รวม VAT' : 'แยก VAT'}
-                            </label>
-                          ))}
-                        </div>
-                      </Field>
-                      <div className="flex gap-2 items-end">
-                        <div className="flex-1">
-                          <Field label="วิธีการชำระเงิน">
-                            <LookupField
-                              label=""
-                              value={formData.paymentMethod ?? ''}
-                              placeholder="เลือกวิธีการชำระเงิน"
-                              onClick={() => setPaymentMethodModalOpen(true)}
-                            />
-                          </Field>
-                        </div>
-                        <div className="w-20">
-                          <Field label="ที่อยู่พิมพ์">
-                            <input type="text" className={`${inputCls} text-center`} value={formData.printAddress ?? '1'} maxLength={1} onChange={(e) => setField('printAddress', e.target.value)} />
-                          </Field>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+              
 
                 </div>
               </CollapsibleSection>
             )}
 
-            {/* ── Tab 2: อุปกรณ์ & ของแถม ── */}
-            {activeTab === 'accessories' && (
-              <CollapsibleSection
-                title="รายละเอียดอุปกรณ์และของแถม"
-                subtitle="เพิ่มอุปกรณ์ภายในและภายนอก"
-                icon={<TbGift className="w-4 h-4" />}
-                badge={accessories.length > 0 ? `${accessories.length} รายการ` : undefined}
-                defaultOpen
-              >
-                <div className="bg-gray-50 rounded-xl p-4 mb-4">
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">เพิ่มรายการใหม่</p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                    <Field label="รหัสอุปกรณ์">
-                      <input type="text" value={newAcc.code} className={inputCls} placeholder="ACC-001" onChange={(e) => setNewAcc({ ...newAcc, code: e.target.value })} />
-                    </Field>
-                    <div className="sm:col-span-2">
-                      <Field label="ชื่ออุปกรณ์">
-                        <input type="text" value={newAcc.name} className={inputCls} placeholder="ชื่ออุปกรณ์" onChange={(e) => setNewAcc({ ...newAcc, name: e.target.value })} />
-                      </Field>
-                    </div>
-                    <Field label="สถานะของแถม">
-                      <select value={newAcc.is_gift} className={inputCls} onChange={(e) => setNewAcc({ ...newAcc, is_gift: e.target.value as 'Y' | 'N' | 'A' })}>
-                        <option value="N">N</option>
-                        <option value="Y">Y</option>
-                        <option value="A">A</option>
-                      </select>
-                    </Field>
-                    <Field label="จำนวน">
-                      <input type="number" value={newAcc.quantity} min={1} className={inputCls} onChange={(e) => setNewAcc({ ...newAcc, quantity: Number(e.target.value) })} />
-                    </Field>
-                    <Field label="ราคา/หน่วย">
-                      <input type="number" value={newAcc.unit_price} min={0} className={inputCls} onChange={(e) => setNewAcc({ ...newAcc, unit_price: Number(e.target.value) })} />
-                    </Field>
-                  </div>
-                  <div className="flex gap-2 mt-3">
-                    <button onClick={() => addAccessory('internal')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-xs font-bold rounded-lg hover:bg-gray-700 transition-colors">
-                      <FaPlus className="w-3 h-3" /> เพิ่มรายการภายใน
-                    </button>
-                    <button onClick={() => addAccessory('external')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-gray-700 text-xs font-bold rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
-                      <FaPlus className="w-3 h-3" /> เพิ่มรายการภายนอก
-                    </button>
-                  </div>
-                </div>
+            {/* ── Tab 2:  ── */}
+          {activeTab === 'payment' && (
+  <CollapsibleSection
+    title="รายการสินค้า"
+    subtitle="บันทึกตัวเลขถังและราคาขาย"
+    icon={<TbReportMoney className="w-4 h-4" />}
+    defaultOpen
+  >
+    <div className="flex justify-end gap-2 mb-3">
+      <input
+        ref={importExcelRef}
+        type="file"
+        accept=".xlsx,.xls"
+        className="hidden"
+        onChange={handleExcelImportChange}
+      />
+      <button
+        type="button"
+        onClick={() => importExcelRef.current?.click()}
+        className="inline-flex items-center gap-1.5 px-4 py-2 border border-gray-300 bg-white text-gray-700 text-xs font-bold rounded-lg hover:bg-gray-50 transition-colors"
+      >
+        <TbFileText className="w-3 h-3" /> Import File
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          setField('paymentItems', [
+            ...paymentItems,
+            {
+              id: Date.now(),
+              chassisNo: '',
+              productCode: '',
+              salePrice: 0,
+              productValue: 0,
+              vat: 0,
+              salePriceIncVat: 0,
+              vatRate: formData.vatRate ?? 7,
+              remark: '',
+              creditNote: '',
+            },
+          ])
+        }
+        className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-xs font-bold rounded-lg hover:bg-gray-700 transition-colors"
+      >
+        <FaPlus className="w-3 h-3" /> เพิ่มรายการ
+      </button>
+    </div>
 
-                {accessories.length === 0 ? (
-                  <div className="text-center py-8 text-gray-400">
-                    <TbTool className="w-8 h-8 mx-auto mb-2 text-gray-300" />
-                    <p className="text-xs">ยังไม่มีรายการอุปกรณ์</p>
+    <div className="overflow-x-auto rounded-xl border border-gray-200">
+      <table className="w-full text-sm" style={{ minWidth: '900px' }}>
+        <thead>
+          <tr className="bg-gray-50 border-b border-gray-200">
+            {[
+              'เลขตัวถัง',
+              'รหัสสินค้า',
+              'ราคาขาย',
+              'มูลค่าสินค้า',
+              'ภาษีมูลค่าเพิ่ม',
+              'ราคาขายรวมภาษี',
+              'อัตราภาษี (%)',
+              'หมายเหตุ',
+              'ใบลดหนี้',
+              '',
+            ].map((h) => (
+              <th
+                key={h}
+                className="px-3 py-3 text-left text-xs font-bold text-gray-400 tracking-wide uppercase whitespace-nowrap"
+              >
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-50">
+          {(formData.paymentItems ?? []).map((row: any, idx: number) => {
+            const vatRate = row.vatRate ?? formData.vatRate ?? 7;
+            const salePrice = Number(row.salePrice) || 0;
+            const productValue =
+              formData.vatType === 'include'
+                ? Math.round((salePrice / (1 + vatRate / 100)) * 100) / 100
+                : salePrice;
+            const vat = Math.round((productValue * vatRate) / 100 * 100) / 100;
+            const salePriceIncVat =
+              formData.vatType === 'include'
+                ? salePrice
+                : Math.round((salePrice + vat) * 100) / 100;
+
+            return (
+              <tr key={row.id} className="hover:bg-gray-50/60 group transition-colors">
+                {/* เลขตัวถัง */}
+                <td className="px-3 py-2">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    style={{ minWidth: '130px' }}
+                    placeholder="เลขตัวถัง..."
+                    value={row.chassisNo ?? ''}
+                    onChange={(e) =>
+                      setField(
+                        'paymentItems',
+                        (formData.paymentItems ?? []).map((item: any, i: number) =>
+                          i === idx ? { ...item, chassisNo: e.target.value } : item,
+                        ),
+                      )
+                    }
+                  />
+                </td>
+                {/* รหัสสินค้า */}
+                <td className="px-3 py-2">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    style={{ minWidth: '110px' }}
+                    placeholder="รหัสสินค้า..."
+                    value={row.productCode ?? ''}
+                    onChange={(e) =>
+                      setField(
+                        'paymentItems',
+                        (formData.paymentItems ?? []).map((item: any, i: number) =>
+                          i === idx ? { ...item, productCode: e.target.value } : item,
+                        ),
+                      )
+                    }
+                  />
+                </td>
+                {/* ราคาขาย */}
+                <td className="px-3 py-2">
+                  <input
+                    type="number"
+                    min={0}
+                    className={`${inputCls} text-right`}
+                    style={{ minWidth: '110px' }}
+                    value={row.salePrice ?? 0}
+                    onChange={(e) =>
+                      setField(
+                        'paymentItems',
+                        (formData.paymentItems ?? []).map((item: any, i: number) =>
+                          i === idx
+                            ? { ...item, salePrice: Number(e.target.value) || 0 }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                </td>
+                {/* มูลค่าสินค้า (คำนวณ) */}
+                <td className="px-3 py-2">
+                  <div
+                    className={`${readOnlyCls} text-right tabular-nums`}
+                    style={{ minWidth: '110px' }}
+                  >
+                    {productValue.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
+                </td>
+                {/* ภาษีมูลค่าเพิ่ม (คำนวณ) */}
+                <td className="px-3 py-2">
+                  <div
+                    className={`${readOnlyCls} text-right tabular-nums`}
+                    style={{ minWidth: '100px' }}
+                  >
+                    {vat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </div>
+                </td>
+                {/* ราคาขายรวมภาษี (คำนวณ) */}
+                <td className="px-3 py-2">
+                  <div
+                    className={`${readOnlyCls} text-right tabular-nums font-bold text-gray-700`}
+                    style={{ minWidth: '120px' }}
+                  >
+                    {salePriceIncVat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </div>
+                </td>
+                {/* อัตราภาษี */}
+                <td className="px-3 py-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    className={`${inputCls} text-right`}
+                    style={{ minWidth: '80px' }}
+                    value={row.vatRate ?? formData.vatRate ?? 7}
+                    onChange={(e) =>
+                      setField(
+                        'paymentItems',
+                        (formData.paymentItems ?? []).map((item: any, i: number) =>
+                          i === idx
+                            ? { ...item, vatRate: Number(e.target.value) || 0 }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                </td>
+                {/* หมายเหตุ */}
+                <td className="px-3 py-2">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    style={{ minWidth: '120px' }}
+                    placeholder="หมายเหตุ..."
+                    value={row.remark ?? ''}
+                    onChange={(e) =>
+                      setField(
+                        'paymentItems',
+                        (formData.paymentItems ?? []).map((item: any, i: number) =>
+                          i === idx ? { ...item, remark: e.target.value } : item,
+                        ),
+                      )
+                    }
+                  />
+                </td>
+                {/* ใบลดหนี้ */}
+                <td className="px-3 py-2">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    style={{ minWidth: '110px' }}
+                    placeholder="เลขที่ใบลดหนี้..."
+                    value={row.creditNote ?? ''}
+                    onChange={(e) =>
+                      setField(
+                        'paymentItems',
+                        (formData.paymentItems ?? []).map((item: any, i: number) =>
+                          i === idx ? { ...item, creditNote: e.target.value } : item,
+                        ),
+                      )
+                    }
+                  />
+                </td>
+                {/* ลบ */}
+                <td className="px-3 py-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setField(
+                        'paymentItems',
+                        (formData.paymentItems ?? []).filter((_: any, i: number) => i !== idx),
+                      )
+                    }
+                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
+                  >
+                    <FaTrash className="w-3.5 h-3.5" />
+                  </button>
+                </td>
+              </tr>
+            );
+          })
+          }
+        </tbody>
+      </table>
+    </div>
+
+    {/* ── Summary Footer ── */}
+    {(() => {
+      const rows: any[] = formData.paymentItems ?? [];
+      const totalSalePrice = rows.reduce((s, r) => s + (Number(r.salePrice) || 0), 0);
+      const vatRate = formData.vatRate ?? 7;
+      const totalProductValue =
+        formData.vatType === 'include'
+          ? Math.round((totalSalePrice / (1 + vatRate / 100)) * 100) / 100
+          : totalSalePrice;
+      const totalVat = Math.round(totalProductValue * vatRate / 100 * 100) / 100;
+      const totalIncVat =
+        formData.vatType === 'include'
+          ? totalSalePrice
+          : Math.round((totalSalePrice + totalVat) * 100) / 100;
+
+      const fmt = (n: number) =>
+        n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const summaryFields = [
+        { label: 'เลขที่ใบกำกับ',     value: formData.taxInvoiceNo ?? '-',         isInput: true,  field: 'taxInvoiceNo' },
+        { label: 'วันที่ใบกำกับ',      value: formData.taxInvoiceDate ?? '',         isInput: true,  field: 'taxInvoiceDate', type: 'date' },
+        { label: 'รวมราคาขาย',         value: `฿${fmt(totalSalePrice)}`,             isInput: false },
+        { label: 'มูลค่าสินค้า',       value: `฿${fmt(totalProductValue)}`,          isInput: false },
+        { label: 'ภาษีมูลค่าเพิ่ม',    value: `฿${fmt(totalVat)}`,                   isInput: false },
+        { label: 'ชำระแล้ว',           value: formData.paidAmount != null ? `฿${fmt(Number(formData.paidAmount))}` : '฿0.00', isInput: true, field: 'paidAmount', type: 'number' },
+      ];
+
+      return (
+        <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 px-5 py-4">
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">สรุปรายการ</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-5 gap-y-3">
+            {summaryFields.map((sf) => (
+              <div key={sf.label}>
+                <p className="text-xs font-bold text-gray-500 mb-1">{sf.label}</p>
+                {sf.isInput ? (
+                  <input
+                    type={sf.type ?? 'text'}
+                    className={inputCls}
+                    value={sf.value.startsWith('฿') ? String(formData[sf.field as keyof typeof formData] ?? '') : sf.value}
+                    placeholder={sf.label}
+                    onChange={(e) => setField(sf.field as any, sf.type === 'number' ? Number(e.target.value) || 0 : e.target.value)}
+                  />
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-gray-100">
-                          {['รหัส', 'ชื่ออุปกรณ์', 'ที่มา', 'ของแถม', 'จำนวน', 'ราคา/หน่วย', 'ส่วนลด', 'ยอดรวม', ''].map((h) => (
-                            <th key={h} className="px-3 py-2 text-left text-xs font-bold text-gray-400 tracking-wide uppercase whitespace-nowrap">{h}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-50">
-                        {accessories.map((acc) => {
-                          const total = acc.unit_price * acc.quantity - acc.discount;
-                          return (
-                            <tr key={acc.id} className="hover:bg-gray-50/50 group">
-                              <td className="px-3 py-2.5 text-xs font-mono text-gray-400">{acc.code}</td>
-                              <td className="px-3 py-2.5 text-sm text-gray-700">{acc.name}</td>
-                              <td className="px-3 py-2.5">
-                                <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold ${acc.source === 'internal' ? 'bg-gray-100 text-gray-600' : 'bg-gray-800 text-gray-100'}`}>
-                                  {acc.source === 'internal' ? 'ภายใน' : 'ภายนอก'}
-                                </span>
-                              </td>
-                              <td className="px-3 py-2.5">
-                                <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold ${acc.is_gift === 'Y' ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-50 text-gray-500'}`}>
-                                  {acc.is_gift}
-                                </span>
-                              </td>
-                              <td className="px-3 py-2.5 text-sm text-gray-600 tabular-nums text-center">{acc.quantity}</td>
-                              <td className="px-3 py-2.5 text-sm text-gray-600 tabular-nums text-right">{acc.unit_price.toLocaleString()}</td>
-                              <td className="px-3 py-2.5 text-sm text-red-400 tabular-nums text-right">{acc.discount > 0 ? `-${acc.discount.toLocaleString()}` : '—'}</td>
-                              <td className="px-3 py-2.5 text-sm font-bold text-gray-800 tabular-nums text-right">{total.toLocaleString()}</td>
-                              <td className="px-3 py-2.5">
-                                <button onClick={() => removeAccessory(acc.id)}
-                                  className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
-                                  <FaTrash className="w-3 h-3" />
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                      <tfoot>
-                        <tr className="border-t border-gray-200">
-                          <td colSpan={7} className="px-3 py-2.5 text-xs font-bold text-gray-500 text-right uppercase tracking-wide">รวมอุปกรณ์</td>
-                          <td className="px-3 py-2.5 text-sm font-black text-gray-800 tabular-nums text-right">฿{accessoryTotal.toLocaleString()}</td>
-                          <td />
-                        </tr>
-                      </tfoot>
-                    </table>
+                  <div className={`${readOnlyCls} text-right tabular-nums font-bold text-gray-700`}>
+                    {sf.value}
                   </div>
                 )}
-              </CollapsibleSection>
-            )}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    })()}
 
-            {/* ── Tab 3: ราคาสินค้า ── */}
-            {activeTab === 'pricing' && (
+    <p className="mt-3 text-xs text-gray-400 text-center">
+      ⚠️ โปรดตรวจสอบรายการที่ต้องเก็บเงินจากลูกค้าก่อนบันทึก หลังจากบันทึกการขายแล้วจะไม่สามารถแก้ไขได้
+    </p>
+  </CollapsibleSection>
+)}
+
+            {/* ── Tab 3: บันทึกเพิ่มเติม ── */}
+            {activeTab === 'notes' && (
               <CollapsibleSection
-                title="ราคาสินค้า"
-                subtitle="ราคา ส่วนลด เงินดาวน์ และราคาสุทธิ"
-                icon={<TbCurrencyBaht className="w-4 h-4" />}
+                title="บันทึกเพิ่มเติม"
+                subtitle="ข้อมูลเพิ่มเติมเกี่ยวกับการขาย เช่น บันทึกการติดต่อกับลูกค้า หรือหมายเหตุอื่นๆ"
+                icon={<TbFileText className="w-4 h-4" />}
                 defaultOpen
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4">
-                  <Field label="ราคาขายหน้าร้าน">
-                    <input type="number" min={0} className={inputCls} value={formData.vehiclePrice ?? 0} onChange={(e) => setField('vehiclePrice', Number(e.target.value) || 0)} />
-                  </Field>
-                  <Field label="ราคาขายรถ">
-                    <input type="number" min={0} className={inputCls} value={formData.vehiclePrice ?? 0} onChange={(e) => setField('vehiclePrice', Number(e.target.value) || 0)} />
-                  </Field>
-                  <Field label="ราคาขายจริงรวมอุปกรณ์">
-                    <input type="number" min={0} className={inputCls} value={(formData.vehiclePrice ?? 0) + accessoryTotal}
-                      onChange={(e) => {
-                        const val = Number(e.target.value) - accessoryTotal;
-                        setField('vehiclePrice', val > 0 ? val : 0);
-                      }} />
-                  </Field>
-                  <Field label="ส่วนลดเงินสด">
-                    <input type="number" min={0} className={inputCls} value={formData.cashDiscount ?? 0} onChange={(e) => setField('cashDiscount', Number(e.target.value) || 0)} />
-                  </Field>
-                  <Field label="เลขที่ใบกำกับ">
-                    <input className={inputCls} value={formData.invoiceNumber ?? ''} onChange={(e) => setField('invoiceNumber', e.target.value)} />
-                  </Field>
-                  <Field label="วันที่ใบกำกับ">
-                    <input type="date" className={inputCls} value={formData.invoiceDate ?? ''} onChange={(e) => setField('invoiceDate', e.target.value)} />
-                  </Field>
-                  <Field label="เครดิต (วัน)">
-                    <input type="number" min={0} className={inputCls} value={formData.creditTerm ?? 0} onChange={(e) => setField('creditTerm', Number(e.target.value) || 0)} />
-                  </Field>
-                  <Field label="วันครบกำหนดชำระ">
-                    <input type="date" className={inputCls} value={formData.dueDate ?? ''} onChange={(e) => setField('dueDate', e.target.value)} />
-                  </Field>
-                  <Field label="รหัสพนักงานขาย">
+                <div className="space-y-4">
+ <Field label="ยอดเงินตามใบลดหนี้">
+                        <input type="number" className={inputCls} value={formData.creditNoteAmount ?? 0} onChange={(e) => setField('creditNoteAmount', Number(e.target.value))} />
+                          </Field>
+
+                  <Field label="กิจกรรมการขาย">
                     <LookupField
                       label=""
-                      value={formData.salespersonId ?? ''}
-                      placeholder="เลือกพนักงานขาย"
-                      onClick={() => setSalespersonModalOpen(true)}
+                      value={formData.salesActivity ?? ''}
+                      placeholder="เลือกกิจกรรมการขาย"
+                      onClick={() => setSalesActivityModalOpen(true)}
                     />
                   </Field>
-                  <Field label="ค่าคอมพนักงานขาย">
-                    <input type="number" min={0} className={inputCls} value={formData.salespersonCommission ?? 0} onChange={(e) => setField('salespersonCommission', Number(e.target.value) || 0)} />
+                   <Field label="ผู้แนะนำการซื้อ">
+                    <LookupField
+                      label=""
+                      value={formData.referrer ?? ''}
+                      placeholder="เลือกผู้แนะนำการซื้อ"
+                      onClick={() => setReferrerModalOpen(true)}
+                    />
                   </Field>
-                  <Field label="เลขที่ใบปล่อยรถ">
-                    <input className={inputCls} value={formData.releaseDocumentNo ?? ''} onChange={(e) => setField('releaseDocumentNo', e.target.value)} />
-                  </Field>
-                  <Field label="วันที่ปล่อยรถ">
-                    <input type="date" className={inputCls} value={formData.releaseDate ?? ''} onChange={(e) => setField('releaseDate', e.target.value)} />
+
+                  <Field label="หมายเหตุอื่นๆ">
+                    <textarea
+                      className={`${inputCls} h-24 resize-none`}
+                      placeholder="หมายเหตุอื่นๆ..."
+                      value={formData.otherNotes ?? ''}
+                      onChange={(e) => setField('otherNotes', e.target.value)}
+                    />
                   </Field>
                 </div>
               </CollapsibleSection>
             )}
-
-            {/* ── Tab 4: กิจกรรม & ประกัน ── */}
-            {activeTab === 'activities' && (
-              <>
-                <CollapsibleSection
-                  title="กิจกรรมและเอกสาร"
-                  subtitle="กิจกรรมการขาย เลขที่เอกสาร และการรับเอกสาร"
-                  icon={<TbFileText className="w-4 h-4" />}
-                  defaultOpen
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
-                    <Field label="ค่าคอมบุคคลนอก">
-                      <input type="number" min={0} className={inputCls} value={formData.externalCommission ?? 0} onChange={(e) => setField('externalCommission', Number(e.target.value) || 0)} />
-                    </Field>
-                    <Field label="ค่าของแถม">
-                      <input type="number" min={0} className={inputCls} value={formData.giftValue ?? 0} onChange={(e) => setField('giftValue', Number(e.target.value) || 0)} />
-                    </Field>
-                    <Field label="ค่าใช้จ่ายอื่นๆ">
-                      <input type="number" min={0} className={inputCls} value={formData.otherExpenses ?? 0} onChange={(e) => setField('otherExpenses', Number(e.target.value) || 0)} />
-                    </Field>
-                    <Field label="เลขที่ใบลดหนี้">
-                      <input className={inputCls} value={formData.debitNoteNo ?? ''} onChange={(e) => setField('debitNoteNo', e.target.value)} />
-                    </Field>
-                    <Field label="จำนวนเงินใบลดหนี้">
-                      <input type="number" min={0} className={inputCls} value={formData.debitNoteAmount ?? 0} onChange={(e) => setField('debitNoteAmount', Number(e.target.value) || 0)} />
-                    </Field>
-                    <Field label="กิจกรรมการขาย">
-                      <LookupField
-                        label=""
-                        value={formData.salesActivity ?? ''}
-                        placeholder="เลือกกิจกรรมการขาย"
-                        onClick={() => setSalesActivityModalOpen(true)}
-                      />
-                    </Field>
-                    <Field label="ผู้แนะนำการซื้อ">
-                      <LookupField
-                        label=""
-                        value={formData.referrer ?? ''}
-                        placeholder="เลือกผู้แนะนำการซื้อ"
-                        onClick={() => setReferrerModalOpen(true)}
-                      />
-                    </Field>
-                    <Field label="หมายเหตุ">
-                      <input className={inputCls} value={formData.remark ?? ''} onChange={(e) => setField('remark', e.target.value)} />
-                    </Field>
-                  </div>
-                </CollapsibleSection>
-
-                <CollapsibleSection
-                  title="แถมประกันและ พ.ร.บ"
-                  subtitle="ค่าเบี้ยประกันและค่า พ.ร.บ ที่มอบให้ลูกค้า"
-                  icon={<TbShield className="w-4 h-4" />}
-                  defaultOpen
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4">
-                    <Field label="เลขที่ใบเบิก พ.ร.บ">
-                      <input className={inputCls} value={formData.prorateDocumentNo ?? ''} onChange={(e) => setField('prorateDocumentNo', e.target.value)} />
-                    </Field>
-                    <Field label="เลขที่กรมธรรม์">
-                      <input className={inputCls} value={formData.insurancePolicyNo ?? ''} onChange={(e) => setField('insurancePolicyNo', e.target.value)} />
-                    </Field>
-                    <Field label="ยอดเงินแถม พ.ร.บ">
-                      <input type="number" min={0} className={inputCls} value={formData.prorateAmount ?? 0} onChange={(e) => setField('prorateAmount', Number(e.target.value) || 0)} />
-                    </Field>
-                    <Field label="ต้นทุน พ.ร.บ">
-                      <input type="number" min={0} className={inputCls} value={formData.prorateCost ?? 0} onChange={(e) => setField('prorateCost', Number(e.target.value) || 0)} />
-                    </Field>
-                    <Field label="เลขที่ใบเบิกประกัน">
-                      <input className={inputCls} value={formData.insuranceDocumentNo ?? ''} onChange={(e) => setField('insuranceDocumentNo', e.target.value)} />
-                    </Field>
-                    <Field label="เลขที่กรมธรรม์ประกัน">
-                      <input className={inputCls} value={formData.insurancePolicyNo ?? ''} onChange={(e) => setField('insurancePolicyNo', e.target.value)} />
-                    </Field>
-                    <Field label="ยอดเงินแถมประกัน">
-                      <input type="number" min={0} className={inputCls} value={formData.insuranceAmount ?? 0} onChange={(e) => setField('insuranceAmount', Number(e.target.value) || 0)} />
-                    </Field>
-                    <Field label="ต้นทุนประกัน">
-                      <input type="number" min={0} className={inputCls} value={formData.insuranceCost ?? 0} onChange={(e) => setField('insuranceCost', Number(e.target.value) || 0)} />
-                    </Field>
-                  </div>
-                </CollapsibleSection>
-              </>
-            )}
-
-            {/* ── Tab 5: สรุปรายการเก็บเงิน ── */}
-          {activeTab === 'payment' && (
-                        <CollapsibleSection title="สรุปรายการเก็บเงิน" subtitle="ยอดรวมทั้งหมดและยอดที่ต้องชำระ" icon={<TbReportMoney className="w-4 h-4" />} defaultOpen>
-                          <div className="flex justify-end mb-3">
-                            <button
-                              type="button"
-                              onClick={() => setField('paymentItems', [...paymentItems, { id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 }])}
-                              className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-xs font-bold rounded-lg hover:bg-gray-700 transition-colors"
-                            >
-                              <FaPlus className="w-3 h-3" /> เพิ่มรายการ
-                            </button>
-                          </div>
-          
-                          <div className="overflow-x-auto rounded-xl border border-gray-200">
-                            <table className="w-full text-sm">
-                              <thead>
-                                <tr className="bg-gray-50 border-b border-gray-200">
-                                  {['ชำระค่า', 'รายการชำระ', 'มีภาษี', 'จำนวนเงิน', 'ส่วนลด', ''].map((h) => (
-                                    <th key={h} className="px-4 py-3 text-left text-xs font-bold text-gray-400 tracking-wide uppercase whitespace-nowrap">{h}</th>
-                                  ))}
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-gray-50">
-                                {(formData.paymentItems ?? []).map((row, idx) => (
-                                  <tr key={row.id} className="hover:bg-gray-50/60 group transition-colors">
-                                    <td className="px-4 py-2.5">
-                                      <input type="text" className={inputCls} placeholder="ชำระค่า..." value={row.paidBy}
-                                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) =>
-                                          i === idx ? { ...item, paidBy: e.target.value } : item
-                                        ))} />
-                                    </td>
-                                    <td className="px-4 py-2.5">
-                                      <input type="text" className={inputCls} placeholder="รายการ..." value={row.label}
-                                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) =>
-                                          i === idx ? { ...item, label: e.target.value } : item
-                                        ))} />
-                                    </td>
-                                    <td className="px-4 py-2.5 text-center">
-                                      <input type="checkbox" checked={row.hasTax} className="w-4 h-4 accent-gray-800 cursor-pointer"
-                                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) =>
-                                          i === idx ? { ...item, hasTax: e.target.checked } : item
-                                        ))} />
-                                    </td>
-                                    <td className="px-4 py-2.5">
-                                      <input type="number" min={0} className={`${inputCls} text-right`} value={row.amount}
-                                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) =>
-                                          i === idx ? { ...item, amount: Number(e.target.value) || 0 } : item
-                                        ))} />
-                                    </td>
-                                    <td className="px-4 py-2.5">
-                                      <input type="number" min={0} className={`${inputCls} text-right`} value={row.discount}
-                                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) =>
-                                          i === idx ? { ...item, discount: Number(e.target.value) || 0 } : item
-                                        ))} />
-                                    </td>
-                                    <td className="px-4 py-2.5">
-                                      <button type="button" onClick={() => setField('paymentItems', (formData.paymentItems ?? []).filter((_, i) => i !== idx))}
-                                        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
-                                        <FaTrash className="w-3.5 h-3.5" />
-                                      </button>
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
-                             <p className="mt-3 text-xs text-gray-400 text-center">
-                  ⚠️ โปรดตรวจสอบรายการที่ต้องเก็บเงินจากลูกค้าก่อนบันทึก หลังจากบันทึกการขายแล้วจะไม่สามารถแก้ไขได้
-                             </p>
-                        </CollapsibleSection>
-                      )}
 
           </div>
 
           {/* Bottom Action Bar */}
           <div className="bg-gray-100 px-6 py-4 border-t border-gray-200 flex flex-wrap gap-2 justify-between shrink-0">
             <div className="flex items-center gap-2">
+              <button type="button" className="w-10 h-10 border border-gray-300 rounded-lg hover:bg-white bg-gray-50 flex items-center justify-center transition-colors">
+                <TbPrinter className="text-gray-600 w-5 h-5"/>
+              </button>
               <button type="button" className="w-10 h-10 border border-gray-300 rounded-lg hover:bg-white bg-gray-50 flex items-center justify-center transition-colors">
                 <TbFileText className="text-gray-600 w-5 h-5" />
               </button>

@@ -81,6 +81,11 @@ import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from './features/sales';
 import { SalesFinancePage } from './features/sales/sales-finance';
 import { SalesAgentPage } from './features/sales/sales-agent';
+import {
+  SalesInstallmentCreditRequestPage,
+  SalesInstallmentCreditApprovalPage,
+  SalesInstallmentContractPage,
+} from './features/sales/sales-installment';
 
 function App() {
   return (
@@ -97,9 +102,9 @@ function App() {
           <Route 
             path="/" 
             element={
-             // <ProtectedRoute>
+           // <ProtectedRoute>
                 <MainLayout />
-           //   </ProtectedRoute>
+         // </ProtectedRoute>
             }
           >
             <Route index element={<Navigate to="/dashboard" replace />} />
@@ -169,6 +174,9 @@ function App() {
               <Route path="booking" element={<SalesBookingPage />} />
               <Route path="order" element={<SalesOrderPage />} />
               <Route path="finance" element={<SalesFinancePage />} />
+              <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
+              <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
+              <Route path="installment/contract" element={<SalesInstallmentContractPage />} />
               <Route path="agents" element={<SalesAgentPage />} />
               <Route path="history" element={<SalesHistoryPage />} />
             </Route>
