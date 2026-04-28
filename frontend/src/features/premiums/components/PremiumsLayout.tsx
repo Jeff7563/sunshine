@@ -39,11 +39,11 @@ const premiumMenuItems: NavMenuItem[] = [
     icon: TbPlus,
     path: '/premiums', // Default to dashboard where the views are
     children: [
-      { path: '/premiums/receive', label: 'รับสินค้าเข้า' },
-      { path: '/premiums/backlog', label: 'ตัดของแถมค้าง' },
-      { path: '/premiums?view=front-sale', label: 'ขายของหน้าร้าน' },
-      { path: '/premiums?view=depreciation', label: 'บันทึกค่าเสื่อม' },
-      { path: '/premiums/return-exchange', label: 'รับคืนสินค้า' },
+      { path: '/premiums/receive', label: 'รับสินค้าเข้า (GR)' },
+      { path: '/premiums/backlog', label: 'ตัดจ่ายของแถมค้าง' },
+      { path: '/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน' },
+      { path: '/premiums/withdrawal', label: 'เบิกสินค้า (Picking Slip)' },
+      { path: '/premiums/return-exchange', label: 'รับคืน/เปลี่ยนสินค้า' },
     ],
   },
   {
@@ -52,11 +52,10 @@ const premiumMenuItems: NavMenuItem[] = [
     icon: TbBox,
     path: '/premiums/warehouse-status',
     children: [
-      { path: '/premiums/warehouse-status', label: 'สถานะคลังสินค้า' },
-      { path: '/premiums/transfer', label: 'โอนย้ายของแถม' },
-      { path: '/premiums/in-transit', label: 'รายการระหว่างทาง' },
-      { path: '/premiums/adjustment', label: 'ปรับปรุงสต๊อกสินค้า' },
-      { path: '/premiums/withdrawal', label: 'เบิกสินค้า (Picking Slip)' },
+      { path: '/premiums/warehouse-status', label: 'สถานะคลังสินค้าทั้งหมด' },
+      { path: '/premiums/transfer', label: 'โอนย้ายของแถมระหว่างคลัง' },
+      { path: '/premiums/in-transit', label: 'รายการสินค้าระหว่างทาง' },
+      { path: '/premiums/adjustment', label: 'ปรับปรุงสต๊อก (Adjustment)' },
       { path: '/premiums/price-update', label: 'บันทึกราคาขายใหม่' },
     ],
   },

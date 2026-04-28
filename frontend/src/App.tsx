@@ -93,7 +93,7 @@ import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, V
 import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
-import ProtectedRoute from './features/auth/components/ProtectedRoute';
+// import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
   return (
@@ -110,9 +110,9 @@ function App() {
           <Route 
             path="/" 
             element={
-              <ProtectedRoute>
+             // <ProtectedRoute>
                 <MainLayout />
-              </ProtectedRoute>
+             // </ProtectedRoute>
             }
           >
             <Route index element={<Navigate to="/dashboard" replace />} />

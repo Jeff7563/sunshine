@@ -17,6 +17,7 @@ import {
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';   
+import ProductSalesPage from '../sales/ProductSalesPage';
 
 type GiftCategory = 'ของแถม' | 'อะไหล่';
 
@@ -34,13 +35,32 @@ interface GiftStockItem {
     isDiscontinued: boolean;
     recommendation: 'should_order' | 'stop_order' | 'normal';
     depreciationRate: number;
+    lastMovementDate: string;
 }
 
 const initialItems: GiftStockItem[] = [
-    { id: 1, code: 'GF-0001', name: 'หมวกกันน็อกเต็มใบ', category: 'ของแถม', stock: 4, pendingQty: 8, reservedQty: 3, unitPrice: 950, port: 'PORT-A', contractNo: 'CN-2604-1001', isDiscontinued: false, recommendation: 'should_order', depreciationRate: 10 },
-    { id: 2, code: 'GF-0002', name: 'เสื้อกันฝน', category: 'ของแถม', stock: 30, pendingQty: 2, reservedQty: 0, unitPrice: 180, port: 'PORT-A', contractNo: 'CN-2604-1002', isDiscontinued: false, recommendation: 'normal', depreciationRate: 5 },
-    { id: 3, code: 'SP-1201', name: 'ผ้าเบรกหน้า', category: 'อะไหล่', stock: 10, pendingQty: 5, reservedQty: 4, unitPrice: 420, port: 'PORT-B', contractNo: 'CN-2604-1003', isDiscontinued: true, recommendation: 'stop_order', depreciationRate: 20 },
-    { id: 4, code: 'SP-2340', name: 'แบตเตอรี่ 5A', category: 'อะไหล่', stock: 0, pendingQty: 7, reservedQty: 1, unitPrice: 1250, port: 'PORT-C', contractNo: 'CN-2604-1004', isDiscontinued: false, recommendation: 'should_order', depreciationRate: 15 },
+    { id: 1, code: 'GF-0001', name: 'หมวกกันน็อกเต็มใบ', category: 'ของแถม', stock: 4, pendingQty: 8, reservedQty: 3, unitPrice: 950, port: 'PORT-A', contractNo: 'CN-2604-1001', isDiscontinued: false, recommendation: 'should_order', depreciationRate: 10, lastMovementDate: '2024-04-28' },
+    { id: 2, code: 'GF-0002', name: 'เสื้อกันฝน', category: 'ของแถม', stock: 30, pendingQty: 2, reservedQty: 0, unitPrice: 180, port: 'PORT-A', contractNo: 'CN-2604-1002', isDiscontinued: false, recommendation: 'normal', depreciationRate: 5, lastMovementDate: '2024-04-25' },
+    { id: 3, code: 'SP-1201', name: 'ผ้าเบรกหน้า', category: 'อะไหล่', stock: 10, pendingQty: 5, reservedQty: 4, unitPrice: 420, port: 'PORT-B', contractNo: 'CN-2604-1003', isDiscontinued: true, recommendation: 'stop_order', depreciationRate: 20, lastMovementDate: '2023-12-15' },
+    { id: 4, code: 'SP-2340', name: 'แบตเตอรี่ 5A', category: 'อะไหล่', stock: 0, pendingQty: 7, reservedQty: 1, unitPrice: 1250, port: 'PORT-C', contractNo: 'CN-2604-1004', isDiscontinued: false, recommendation: 'should_order', depreciationRate: 15, lastMovementDate: '2024-04-10' },
+    { id: 5, code: 'SP-9999', name: 'โช้คอัพหลัง (ตกรุ่น)', category: 'อะไหล่', stock: 15, pendingQty: 0, reservedQty: 0, unitPrice: 2450, port: 'PORT-D', contractNo: 'CN-2604-1005', isDiscontinued: false, recommendation: 'normal', depreciationRate: 50, lastMovementDate: '2023-05-20' },
+];
+
+interface MovementRecord {
+    id: number;
+    date: string;
+    type: 'receive' | 'sale' | 'backlog' | 'return';
+    item: string;
+    qty: number;
+    user: string;
+}
+
+const mockMovements: MovementRecord[] = [
+    { id: 1, date: '2024-04-28 10:45', type: 'receive', item: 'หมวกกันน็อกเต็มใบ', qty: 20, user: 'รุ่งนภา' },
+    { id: 2, date: '2024-04-28 09:30', type: 'sale', item: 'เสื้อกันฝน', qty: -2, user: 'สมชาย' },
+    { id: 3, date: '2024-04-27 15:20', type: 'backlog', item: 'แบตเตอรี่ 5A', qty: -1, user: 'วิภาวี' },
+    { id: 4, date: '2024-04-27 14:10', type: 'return', item: 'ผ้าเบรกหน้า', qty: 1, user: 'รุ่งนภา' },
+    { id: 5, date: '2024-04-27 11:00', type: 'receive', item: 'น้ำมันเครื่อง 0.8L', qty: 48, user: 'สมชาย' },
 ];
 
 const GiftSpareStockPage = () => {
@@ -64,7 +84,6 @@ const GiftSpareStockPage = () => {
 
     // Form States
     const [cutForm, setCutForm] = useState({ itemCode: '', qty: 1, contractNo: '', port: '' });
-    const [saleForm, setSaleForm] = useState({ itemCode: '', qty: 1, sellPrice: 0 });
     const [depreciationForm, setDepreciationForm] = useState({ itemCode: '', qty: 1, rate: 0, reason: '' });
 
     const filteredItems = useMemo(() => {
@@ -200,6 +219,7 @@ const GiftSpareStockPage = () => {
                                     <th className="px-6 py-4 font-bold border-r border-gray-100 text-right">ค้าง</th>
                                     <th className="px-6 py-4 font-bold border-r border-gray-100 text-right">จอง</th>
                                     <th className="px-6 py-4 font-bold border-r border-gray-100 text-right">ราคา</th>
+                                    <th className="px-6 py-4 font-bold border-r border-gray-100 text-center">ล่าสุด</th>
                                     <th className="px-6 py-4 text-center font-bold">สถานะ</th>
                                 </tr>
                             </thead>
@@ -225,6 +245,9 @@ const GiftSpareStockPage = () => {
                                         <td className="px-6 py-4 text-right font-black text-red-500">{item.pendingQty}</td>
                                         <td className="px-6 py-4 text-right font-black text-gray-400">{item.reservedQty}</td>
                                         <td className="px-6 py-4 text-right font-black text-gray-800">{item.unitPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                                        <td className="px-6 py-4 text-center border-r border-gray-100">
+                                            <span className="text-[10px] font-bold text-gray-400">{item.lastMovementDate}</span>
+                                        </td>
                                         <td className="px-6 py-4 text-center">
                                             <div className="flex flex-col items-center gap-1.5">
                                                 {item.isDiscontinued && <span className="px-3 py-1 bg-red-50 text-red-600 border border-red-100 rounded-full text-[9px] font-black uppercase tracking-tighter shadow-sm">เลิกผลิต</span>}
@@ -257,8 +280,126 @@ const GiftSpareStockPage = () => {
                         </div>
                     </div>
                 </section>
+
+                {/* Small Reports Section: Movements & Alerts */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pb-10">
+                    {/* Activity Log / Movement Report */}
+                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+                        <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                            <h3 className="text-sm font-black text-gray-700 uppercase tracking-widest flex items-center gap-2">
+                                <TbHistory size={18} className="text-orange-600" /> การเคลื่อนไหวล่าสุด
+                            </h3>
+                            <button className="text-[10px] font-bold text-gray-400 hover:text-orange-600 uppercase tracking-widest">ดูประวัติทั้งหมด</button>
+                        </div>
+                        <div className="divide-y divide-gray-50 max-h-[400px] overflow-y-auto">
+                            {mockMovements.map((m) => (
+                                <div key={m.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-all group">
+                                    <div className="flex items-center gap-4">
+                                        <div className={`p-2 rounded-lg ${
+                                            m.type === 'receive' ? 'bg-emerald-50 text-emerald-600' :
+                                            m.type === 'sale' ? 'bg-orange-50 text-orange-600' :
+                                            m.type === 'backlog' ? 'bg-blue-50 text-blue-600' :
+                                            'bg-purple-50 text-purple-600'
+                                        }`}>
+                                            {m.type === 'receive' && <TbTruckDelivery size={18} />}
+                                            {m.type === 'sale' && <TbCurrencyDollar size={18} />}
+                                            {m.type === 'backlog' && <TbFileText size={18} />}
+                                            {m.type === 'return' && <TbArrowBackUp size={18} />}
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-bold text-gray-800">{m.item}</p>
+                                            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">
+                                                {m.type === 'receive' ? 'รับเข้า (GR)' : 
+                                                 m.type === 'sale' ? 'ขายหน้าร้าน' : 
+                                                 m.type === 'backlog' ? 'ตัดค้างของแถม' : 'รับคืน/เปลี่ยน'}
+                                                <span className="mx-2">•</span>
+                                                {m.date}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className={`text-base font-black ${m.qty > 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                                            {m.qty > 0 ? `+${m.qty}` : m.qty}
+                                        </p>
+                                        <p className="text-[10px] text-gray-300 font-bold uppercase tracking-widest leading-none">โดย: {m.user}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                     {/* Stock Alerts & Inactive Items */}
+                     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+                         <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                             <h3 className="text-sm font-black text-gray-700 uppercase tracking-widest flex items-center gap-2">
+                                 <TbBox size={18} className="text-rose-600" /> การแจ้งเตือน & วิเคราะห์สต๊อก
+                             </h3>
+                             <div className="flex gap-2">
+                                <span className="px-2 py-0.5 bg-rose-50 text-rose-600 text-[10px] font-black rounded-full border border-rose-100 uppercase tracking-tighter">Stock Alert</span>
+                                <span className="px-2 py-0.5 bg-amber-50 text-amber-600 text-[10px] font-black rounded-full border border-amber-100 uppercase tracking-tighter">Inactive</span>
+                             </div>
+                         </div>
+                         <div className="p-6 space-y-4">
+                             {/* Critical Alerts */}
+                             <div className="space-y-3">
+                                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">วิกฤต / สต๊อกต่ำ</p>
+                                 {[
+                                     { item: 'แบตเตอรี่ 5A', reason: 'สต๊อกหมด (0)', action: 'ติดตามใบสั่งซื้อ', color: 'rose' },
+                                     { item: 'หมวกกันน็อกเต็มใบ', reason: 'สต๊อกเหลือ 4 (ต่ำกว่าจุดสั่งซื้อ)', action: 'สั่งซื้อด่วน', color: 'rose' },
+                                 ].map((alert, i) => (
+                                     <div key={i} className="flex items-center justify-between p-3.5 bg-rose-50/30 rounded-xl border border-rose-100 group hover:border-rose-300 transition-all">
+                                         <div className="flex items-center gap-4">
+                                             <div className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+                                             <div>
+                                                 <p className="text-sm font-bold text-gray-800">{alert.item}</p>
+                                                 <p className="text-[10px] text-rose-600 font-black uppercase mt-0.5 leading-none">{alert.reason}</p>
+                                             </div>
+                                         </div>
+                                         <button className="px-3 py-1.5 bg-white border border-rose-200 text-[9px] font-black text-rose-600 rounded-lg hover:bg-rose-600 hover:text-white transition-all uppercase tracking-widest shadow-sm">
+                                             {alert.action}
+                                         </button>
+                                     </div>
+                                 ))}
+                             </div>
+ 
+                             {/* Inactive Items Alerts */}
+                             <div className="pt-4 space-y-3">
+                                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">สินค้าไม่เคลื่อนไหว (> 90 วัน)</p>
+                                 {[
+                                     { item: 'โช้คอัพหลัง (ตกรุ่น)', date: '2023-05-20', days: '344 วัน', action: 'ทำเรื่องตัดค่าเสื่อม', color: 'amber' },
+                                     { item: 'ผ้าเบรกหน้า', date: '2023-12-15', days: '135 วัน', action: 'จัดรายการโปรโมชัน', color: 'amber' },
+                                 ].map((alert, i) => (
+                                     <div key={i} className="flex items-center justify-between p-3.5 bg-amber-50/30 rounded-xl border border-amber-100 group hover:border-amber-300 transition-all">
+                                         <div className="flex items-center gap-4">
+                                             <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                             <div>
+                                                 <p className="text-sm font-bold text-gray-800">{alert.item}</p>
+                                                 <p className="text-[10px] text-amber-600 font-black uppercase mt-0.5 leading-none">นิ่งมาแล้ว {alert.days} (ล่าสุด: {alert.date})</p>
+                                             </div>
+                                         </div>
+                                         <button className="px-3 py-1.5 bg-white border border-amber-200 text-[9px] font-black text-amber-600 rounded-lg hover:bg-amber-600 hover:text-white transition-all uppercase tracking-widest shadow-sm">
+                                             {alert.action}
+                                         </button>
+                                     </div>
+                                 ))}
+                             </div>
+ 
+                             <div className="mt-4 p-4 bg-gray-900 rounded-xl text-white flex items-center justify-between shadow-xl shadow-gray-200">
+                                 <div>
+                                     <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest leading-none mb-1.5">Stock Optimization</p>
+                                     <p className="text-lg font-black text-orange-400">Dead Stock ฿45,200</p>
+                                 </div>
+                                 <button onClick={() => setView('depreciation')} className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all">จัดการสินค้า</button>
+                             </div>
+                         </div>
+                     </div>
+                </div>
             </div>
         );
+    }
+
+    if (view === 'front-sale') {
+        return <ProductSalesPage onBack={() => setView('dashboard')} />;
     }
 
     // --- SUB-VIEWS (Forms) ---
@@ -270,7 +411,6 @@ const GiftSpareStockPage = () => {
                     <div>
                         <h2 className="text-xl font-bold text-gray-800">
                             {view === 'cut-pending' && 'ตัดจ่ายของแถมค้าง'}
-                            {view === 'front-sale' && 'บันทึกขายของหน้าร้าน'}
                             {view === 'depreciation' && 'บันทึกค่าเสื่อมสภาพสินค้า'}
                         </h2>
                         <p className="text-xs text-gray-400 font-bold uppercase tracking-widest mt-0.5">Premium Inventory Transaction</p>
@@ -281,10 +421,10 @@ const GiftSpareStockPage = () => {
                     <button 
                         onClick={() => handleAction('บันทึกรายการ', () => {
                             // Example of using setItems to update stock
-                            const currentForm = view === 'cut-pending' ? cutForm : view === 'front-sale' ? saleForm : depreciationForm;
+                            const currentForm = view === 'cut-pending' ? cutForm : depreciationForm;
                             setItems(prev => prev.map(item => {
-                                if (item.code === currentForm.itemCode) {
-                                    return { ...item, stock: Math.max(0, item.stock - currentForm.qty) };
+                                if (item.code === (currentForm as any).itemCode) {
+                                    return { ...item, stock: Math.max(0, item.stock - (currentForm as any).qty) };
                                 }
                                 return item;
                             }));
@@ -303,14 +443,6 @@ const GiftSpareStockPage = () => {
                         <FormInput label="จำนวน" value={cutForm.qty} type="number" onChange={(e:any) => setCutForm({...cutForm, qty: parseInt(e.target.value)})} icon={TbPlus} />
                         <FormInput label="เลขที่สัญญา" value={cutForm.contractNo} onChange={(e:any) => setCutForm({...cutForm, contractNo: e.target.value})} icon={TbFileText} placeholder="อ้างอิงใบสัญญาขาย" />
                         <FormInput label="PORT" value={cutForm.port} onChange={(e:any) => setCutForm({...cutForm, port: e.target.value})} icon={TbHistory} placeholder="ระบุ PORT การจัดส่ง" />
-                    </div>
-                )}
-
-                {view === 'front-sale' && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                        <FormInput label="รหัสสินค้า" value={saleForm.itemCode} onChange={(e:any) => setSaleForm({...saleForm, itemCode: e.target.value})} icon={TbBox} />
-                        <FormInput label="จำนวนขาย" value={saleForm.qty} type="number" onChange={(e:any) => setSaleForm({...saleForm, qty: parseInt(e.target.value)})} icon={TbPlus} />
-                        <FormInput label="ราคาขาย (บาท)" value={saleForm.sellPrice} type="number" onChange={(e:any) => setSaleForm({...saleForm, sellPrice: parseFloat(e.target.value)})} icon={TbCurrencyDollar} />
                     </div>
                 )}
 

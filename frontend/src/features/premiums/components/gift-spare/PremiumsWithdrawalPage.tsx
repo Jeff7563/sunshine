@@ -16,6 +16,14 @@ import {
     TbDownload,
     TbHistory
 } from 'react-icons/tb';
+import { 
+    FaPlus, 
+    FaTrash, 
+    FaQuestionCircle, 
+    FaSave, 
+    FaTimes, 
+    FaSignOutAlt 
+} from 'react-icons/fa';
 import * as XLSX from 'xlsx';
 const PremiumsWithdrawalPage = () => {
     // Navigation State: 'list' or 'entry'
@@ -53,7 +61,7 @@ const PremiumsWithdrawalPage = () => {
         autoInvoice: false
     });
 
-    const [withdrawalItems, setWithdrawalItems] = useState([
+    const [withdrawalItems] = useState([
         { code: '16700-KWW-641', orderQty: 1, receiveQty: 1, net: 1, bo: 'N', free: 'N', unitPrice: 2000, disc1: 10, disc2: 0, disc3: 0, total: 1800, name: 'ชุดปั๊มน้ำมันเชื้อเพลิง110รุ่นกลาง' },
         { code: '17572-KWB-600', orderQty: 1, receiveQty: 1, net: 1, bo: 'N', free: 'N', unitPrice: 50, disc1: 10, disc2: 0, disc3: 0, total: 45, name: 'โอริงปั๊มน้ำมัน' },
     ]);
