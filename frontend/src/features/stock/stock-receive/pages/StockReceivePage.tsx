@@ -93,7 +93,7 @@ const StockReceivePage = () => {
     }
   };
 
-  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium placeholder:text-gray-300';
+  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-2 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium placeholder:text-gray-300';
   const labelClass = 'text-[13px] font-semibold text-gray-400 block mb-1 uppercase tracking-wide';
 
   const formatMetaDate = (dateStr?: string) => {
@@ -172,7 +172,7 @@ const StockReceivePage = () => {
                   />
                 </div>
 
-                <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50">
+                <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
                   <div className="flex items-center gap-3 group/meta">
                     <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors">
                       <TbUserCircle size={18} />
@@ -317,33 +317,31 @@ const StockReceivePage = () => {
 
       default:
         return (
-          <div className="space-y-6 animate-in fade-in duration-500 px-2">
+          <div className="space-y-6 animate-in fade-in duration-500">
             {/* 🧾 Dashboard Header Container - Refined to match Cost module */}
-            <section className="bg-white rounded-3xl border border-gray-100 p-10 overflow-hidden relative shadow-sm">
-              <div className="absolute top-0 right-0 w-96 h-96 bg-accent-50 rounded-full blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+            <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
 
               <div className="relative z-10">
-                <div className="flex items-center justify-between mb-8">
-                  <div className="flex items-center gap-4">
-                    <div className="p-4 bg-accent-100/50 text-accent-700 rounded-2xl border border-accent-200">
-                      <TbTruckDelivery size={32} />
-                    </div>
-                    <div>
-                      <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการสต็อกและบิลรับรถเข้าพอร์ต</h2>
-                      <p className="mt-1.5 text-sm font-medium text-gray-400">ระบบบันทึกเอกสารรับรถใหม่, ตรวจสอบสต็อกค้างรับ และประวัติการรับเข้าย้อนหลัง</p>
-                    </div>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm">
+                    <TbTruckDelivery size={28} />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการสต็อกและบิลรับรถเข้าพอร์ต</h2>
+                    <p className="mt-1 text-sm font-medium text-gray-500">ระบบบันทึกเอกสารรับรถใหม่, ตรวจสอบสต็อกค้างรับ และประวัติการรับเข้าย้อนหลัง</p>
                   </div>
                 </div>
 
-                <h3 className="text-[12px] font-semibold text-gray-400 mb-5 px-1 uppercase tracking-widest">รายการบันทึกด่วน (Quick Actions)</h3>
+                <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                   {/* Card 1: บันทึกรับรถ */}
                   <button
                     onClick={() => { resetForm(); setIsRetroModalOpen(false); setIsFormOpen(true); setActiveTab('receive'); }}
-                    className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50/50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm shadow-accent-100/20"
+                    className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm"
                   >
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="p-2.5 bg-accent-100/50 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors border border-accent-200 group-hover:border-accent-600">
+                      <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600">
                         <FaBoxOpen size={18} />
                       </div>
                       <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกรับรถเข้าสต็อก</p>
@@ -354,10 +352,10 @@ const StockReceivePage = () => {
                   {/* Card 2: ใบกำกับย้อนหลัง */}
                   <button
                     onClick={() => { setIsFormOpen(false); setIsRetroModalOpen(true); }}
-                    className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50/50 to-white px-5 py-5 hover:border-orange-400 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm shadow-orange-100/20"
+                    className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-5 py-5 hover:border-orange-400 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm"
                   >
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="p-2.5 bg-orange-100/50 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-all border border-orange-200 group-hover:border-orange-600">
+                      <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
                         <TbReceiptTax size={18} />
                       </div>
                       <p className="font-semibold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">ใบกำกับภาษีย้อนหลัง</p>
@@ -379,13 +377,13 @@ const StockReceivePage = () => {
                 <button
                   key={i}
                   onClick={() => setStatusFilter(card.status as any)}
-                  className={`bg-white rounded-2xl p-6 border transition-all text-center active:scale-95 relative overflow-hidden group flex flex-col items-center justify-center ${statusFilter === card.status ? `border-${card.color}-300 ring-4 ring-${card.color}-500/10` : `border-gray-100 hover:border-${card.color}-200`}`}
+                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === card.status ? `border-${card.color}-300 ring-2 ring-${card.color}-500/10` : `border-gray-100 hover:border-${card.color}-200`}`}
                 >
                   <div className={`absolute top-0 right-0 w-20 h-20 ${card.bg} rounded-full blur-[40px] opacity-40 -translate-y-1/2 translate-x-1/2 transition-all group-hover:scale-150`} />
-                  <p className="text-[13px] font-semibold text-gray-400 relative z-10 mb-2 uppercase tracking-widest">{card.label}</p>
-                  <p className={`text-4xl font-semibold text-${card.color === 'accent' ? 'accent-600' : card.color === 'slate' ? 'gray-700' : `${card.color}-600`} tabular-nums relative z-10 tracking-tight`}>
+                  <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">{card.label}</p>
+                  <p className={`text-3xl font-medium mt-2 text-${card.color === 'accent' ? 'accent-600' : card.color === 'slate' ? 'gray-700' : `${card.color}-600`} tabular-nums relative z-10 tracking-tight`}>
                     {card.value}
-                    <span className="text-[14px] font-semibold text-gray-300 ml-1.5 uppercase italic">{card.unit}</span>
+                    <span className="text-base font-medium text-gray-300 italic ml-1">{card.unit}</span>
                   </p>
                 </button>
               ))}

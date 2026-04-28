@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { FaFloppyDisk, FaArrowLeft, FaPlus } from 'react-icons/fa6';
-import { TbArrowsTransferDown, TbFileDescription, TbTruckDelivery, TbBuildingWarehouse, TbPackageImport, TbShieldCheck } from 'react-icons/tb';
+import { TbArrowsTransferDown, TbFileDescription, TbTruckDelivery, TbBuildingWarehouse, TbPackageImport, TbShieldCheck, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
@@ -64,7 +64,7 @@ const StockTransferPage = () => {
 
   const addToSelected = () => {
     const toAdd = activeSourceVehicles.filter(v => selectedIds.includes(v.id));
-    
+
     // 🚩 Recall Alert Logic
     const recallVehicles = toAdd.filter(v => (v as any).is_recall);
     if (recallVehicles.length > 0) {
@@ -197,6 +197,23 @@ const StockTransferPage = () => {
               <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
             </button>
           </div>
+          <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
+            <div className="flex items-center gap-3 group/meta">
+              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors shadow-sm"><TbUserCircle size={18} /></div>
+              <div className="flex flex-col">
+                <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
+                <span className="text-[12px] font-semibold text-gray-700">ไม่ระบุ</span>
+              </div>
+            </div>
+            <div className="w-px h-6 bg-gray-200" />
+            <div className="flex items-center gap-3 group/meta">
+              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors shadow-sm"><TbCalendarSearch size={18} /></div>
+              <div className="flex flex-col">
+                <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
+                <span className="text-[12px] font-semibold text-gray-700">-</span>
+              </div>
+            </div>
+          </div>
           <div className="flex items-center gap-3">
             <button onClick={handleSubmit} className="px-10 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 shadow-md border border-emerald-500"><FaFloppyDisk className="w-4 h-4" /> บันทึกใบโอนย้าย</button>
             <button onClick={() => setViewMode('dashboard')} className="px-6 py-2.5 bg-rose-50 text-rose-500 rounded-xl hover:bg-rose-500 hover:text-white text-[13px] font-semibold transition-all active:scale-95 border border-rose-100">ออก</button>
@@ -218,22 +235,6 @@ const StockTransferPage = () => {
         <div className="flex-1 min-h-0 overflow-auto bg-gray-50/30 p-6">
           {activeTab === 'header' ? (
             <div className="animate-in fade-in duration-500 max-w-full space-y-4">
-              <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex items-center justify-between">
-                <div className="flex items-center gap-10">
-                  <div className="flex items-center gap-3">
-                    <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">ผู้บันทึก</span>
-                    <span className="text-[13px] font-semibold text-gray-800 bg-gray-50 px-4 py-1.5 rounded-xl border border-gray-100 tracking-tight">Admin / System</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">วันที่บันทึก</span>
-                    <span className="text-[13px] font-semibold text-gray-800 bg-gray-50 px-4 py-1.5 rounded-xl border border-gray-100 tracking-tight">{today}</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 px-6 py-1.5 bg-indigo-50 text-indigo-600 rounded-2xl border border-indigo-100 italic font-semibold text-[11px] uppercase tracking-wider shadow-inner">
-                  Pending Verification
-                </div>
-              </div>
-
               <div className="bg-white rounded-3xl p-10 border border-gray-100 shadow-xl shadow-gray-200/20">
                 <div className="flex items-center gap-4 mb-10 pb-6 border-b border-gray-50">
                   <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 shadow-sm"><TbTruckDelivery size={32} /></div>
@@ -295,7 +296,7 @@ const StockTransferPage = () => {
                         <button onClick={() => setModal('toWarehouse', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button>
                       </div>
                     </div>
-                    
+
                     <div className="flex items-center gap-4">
                       <label className={sideLabel}>ผู้ขนส่ง</label>
                       <div className="flex-1 flex gap-2">
@@ -352,10 +353,10 @@ const StockTransferPage = () => {
                             {warehouses.find(w => w.id === v.from_warehouse_id)?.warehouse_name ?? `ID: ${v.from_warehouse_id}`}
                           </td>
                           <td className="px-5 py-3">
-                             <div className="flex flex-col">
-                               <span className="font-semibold text-gray-800 uppercase tracking-tight">{v.brand}</span>
-                               <span className="text-[12px] font-medium text-gray-500">{v.model_desc}</span>
-                             </div>
+                            <div className="flex flex-col">
+                              <span className="font-semibold text-gray-800 uppercase tracking-tight">{v.brand}</span>
+                              <span className="text-[12px] font-medium text-gray-500">{v.model_desc}</span>
+                            </div>
                           </td>
                           <td className="px-5 py-3 text-gray-500 font-medium text-[13px]">{v.color}</td>
                           <td className="px-5 py-3 text-[11px] font-semibold text-gray-400 uppercase tracking-widest">{v.type_code || '-'}</td>
@@ -416,13 +417,13 @@ const StockTransferPage = () => {
                             </div>
                           </td>
                           <td className="px-5 py-3 text-[12px] font-semibold text-indigo-400">
-                             {warehouses.find(w => w.id === v.from_warehouse_id)?.warehouse_name ?? `ID: ${v.from_warehouse_id}`}
+                            {warehouses.find(w => w.id === v.from_warehouse_id)?.warehouse_name ?? `ID: ${v.from_warehouse_id}`}
                           </td>
                           <td className="px-5 py-3">
-                             <div className="flex flex-col">
-                               <span className="font-semibold text-gray-900 uppercase tracking-tight">{v.brand}</span>
-                               <span className="text-[12px] font-medium text-gray-600">{v.model_desc}</span>
-                             </div>
+                            <div className="flex flex-col">
+                              <span className="font-semibold text-gray-900 uppercase tracking-tight">{v.brand}</span>
+                              <span className="text-[12px] font-medium text-gray-600">{v.model_desc}</span>
+                            </div>
                           </td>
                           <td className="px-5 py-3 font-medium text-gray-600 text-[13px]">{v.color}</td>
                           <td className="px-5 py-3 text-[11px] font-semibold text-indigo-400/60 uppercase tracking-widest">{v.type_code || '-'}</td>
@@ -490,7 +491,7 @@ const StockTransferPage = () => {
               <p className="mt-1 text-sm font-medium text-gray-500">บันทึกเอกสารโอนย้ายรถข้ามสาขา</p>
             </div>
           </div>
-          <h3 className="text-[12px] font-semibold text-gray-300 mb-4 px-1 uppercase tracking-widest font-mono">รายการบันทึกด่วน (Quick Actions)</h3>
+          <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             <button onClick={handleNew} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm">
               <div className="flex items-center gap-3 mb-3">

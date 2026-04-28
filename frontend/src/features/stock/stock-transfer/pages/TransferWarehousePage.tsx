@@ -60,7 +60,7 @@ const TransferWarehousePage = () => {
               <button onClick={() => navigate('/stock/transfer')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
               <PageHeader icon={TbBuildingWarehouse} title="บันทึกการโอนย้ายสินค้าระหว่างคลัง" breadcrumbs={[{ label: 'Transfer' }, { label: 'Warehouse', active: true }]} />
             </div>
-            
+
             <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
               <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
             </button>
@@ -70,95 +70,95 @@ const TransferWarehousePage = () => {
           </div>
 
           <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
-              <div className="flex items-center gap-3">
-                <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm"><TbUserCircle size={18} /></div>
-                <div className="flex flex-col">
-                  <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                  <span className="text-[12px] font-semibold text-gray-700">{formData.transfer_staff_id || '-'}</span>
-                </div>
-              </div>
-              <div className="w-px h-6 bg-gray-200" />
-              <div className="flex items-center gap-3">
-                <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm"><TbCalendarSearch size={18} /></div>
-                <div className="flex flex-col">
-                  <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่โอน</span>
-                  <span className="text-[12px] font-semibold text-gray-700">{formData.transfer_date}</span>
-                </div>
+            <div className="flex items-center gap-3 group/meta">
+              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors shadow-sm"><TbUserCircle size={18} /></div>
+              <div className="flex flex-col">
+                <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
+                <span className="text-[12px] font-semibold text-gray-700">ไม่ระบุ</span>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="hidden lg:flex flex-col items-end mr-4">
-                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Transfer No.</span>
-                <span className="text-[14px] font-semibold text-gray-700 tracking-tight leading-none mt-1">{formData.transfer_no || '--'}</span>
+            <div className="w-px h-6 bg-gray-200" />
+            <div className="flex items-center gap-3 group/meta">
+              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors shadow-sm"><TbCalendarSearch size={18} /></div>
+              <div className="flex flex-col">
+                <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
+                <span className="text-[12px] font-semibold text-gray-700">-</span>
               </div>
-              <div className="w-px h-6 bg-gray-200 mx-2" />
-              <button onClick={handleSubmit} className="px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500"><FaFloppyDisk className="w-4 h-4" /> บันทึก</button>
-              <button onClick={() => navigate('/stock/transfer')} className="px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-semibold text-rose-500 transition-all active:scale-95 shadow-sm">ออก</button>
             </div>
           </div>
-          <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
-            <button onClick={() => setActiveTab('header')} className={`flex items-center gap-3 px-10 py-4 text-sm font-semibold transition-all border-b-4 rounded-t-2xl ${activeTab === 'header' ? 'border-accent-500 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-400 hover:text-gray-600'}`}><TbBuildingWarehouse size={16} /> ข้อมูลการโอนย้าย</button>
-            <button onClick={() => setActiveTab('vehicles')} className={`flex items-center gap-3 px-10 py-4 text-sm font-semibold transition-all border-b-4 rounded-t-2xl ${activeTab === 'vehicles' ? 'border-emerald-500 text-emerald-700 bg-emerald-50/50' : 'border-transparent text-gray-400 hover:text-gray-600'}`}><TbFileDescription size={16} /> เลือกรถที่จะโอน {vehicles.length > 0 && <span className="bg-emerald-500 text-white text-[10px] font-semibold rounded-full w-5 h-5 flex items-center justify-center ml-2">{vehicles.length}</span>}</button>
-          </div>
-          <div className="flex-1 min-h-0 bg-transparent p-8">
-            {activeTab === 'header' ? (
-              <div className="animate-in fade-in duration-300">
-                <div className="bg-white rounded-3xl p-10 border border-gray-100 shadow-xl shadow-gray-200/30">
-                  <div className="flex items-center gap-3 mb-10 border-b border-gray-50 pb-6">
-                    <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shadow-sm"><TbBuildingWarehouse size={28} /></div>
-                    <div>
-                      <h4 className="text-2xl font-semibold text-gray-800 tracking-tight">บันทึกการโอนย้ายสินค้าระหว่างคลัง</h4>
-                      <p className="text-[13px] font-semibold text-gray-400 mt-1 uppercase tracking-widest font-mono opacity-60">Internal Warehouse Transfer Entry</p>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-16 gap-y-6">
-                    <div className="space-y-6">
-                      <div className="flex items-center gap-4"><label className={sideLabel}>เลขที่โอนย้าย <span className="text-red-500">*</span></label><div className="flex-1 bg-gray-50 border border-gray-200 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-400">{formData.transfer_no}</div></div>
-                      <div className="flex items-center gap-4"><label className={sideLabel}>วันที่โอนย้าย</label><input type="date" value={formData.transfer_date} onChange={e => setFormData(p => ({ ...p, transfer_date: e.target.value }))} className={classicInput} /></div>
-                      <div className="flex items-center gap-4">
-                        <label className={sideLabel}>สาขา/ที่โอน <span className="text-red-500">*</span></label>
-                        <div className="flex-1 flex gap-1.5"><input readOnly value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('branch', true)} /><button onClick={() => setModal('branch', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button></div>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <label className={sideLabel}>จ่ายจากคลัง</label>
-                        <div className="flex-1 flex gap-1.5"><input readOnly value={branchWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromWarehouse', true)} /><button onClick={() => setModal('fromWarehouse', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button></div>
-                      </div>
-                    </div>
-                    <div className="space-y-6">
-                      <div className="flex items-center gap-4">
-                        <label className={sideLabel}>ไปยังคลัง <span className="text-red-500">*</span></label>
-                        <div className="flex-1 flex gap-1.5"><input readOnly value={branchWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toWarehouse', true)} /><button onClick={() => setModal('toWarehouse', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button></div>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <label className={sideLabel}>ผู้ดำเนินการ</label>
-                        <div className="flex-1 flex gap-1.5"><input readOnly value={formData.transfer_staff_id} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('staff', true)} /><button onClick={() => setModal('staff', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button></div>
-                      </div>
-                      <div className="flex items-start gap-4"><label className={`${sideLabel} pt-2.5`}>หมายเหตุ</label><textarea value={formData.remark} onChange={e => setFormData(p => ({ ...p, remark: e.target.value }))} rows={3} className={`${classicInput} resize-none`} /></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="animate-in fade-in duration-300">
-                <div className="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
-                  <div className="bg-[#0D7A74] px-8 py-4 flex items-center justify-between"><h3 className="text-white font-semibold text-[13px] tracking-[0.1em] uppercase">เลือกรถที่จะโอนย้ายคลัง</h3></div>
-                  <div className="overflow-x-auto min-h-[300px]">
-                    <table className="w-full text-left border-collapse">
-                      <thead><tr className="bg-gray-50/80 text-[11px] font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100"><th className="px-6 py-5 w-12">#</th><th className="px-6 py-5">เลขตัวถัง</th><th className="px-6 py-5">ยี่ห้อ</th><th className="px-6 py-5">รุ่น</th><th className="px-6 py-5">สี</th><th className="px-6 py-5">แบบ</th><th className="px-6 py-5 text-center">CC</th><th className="px-6 py-5 text-center">ประเภท</th></tr></thead>
-                      <tbody>{vehicles.length === 0 ? (<tr><td colSpan={8} className="px-6 py-20 text-center text-gray-400 text-sm font-semibold italic">-- ยังไม่มีรถที่เลือก --</td></tr>) : vehicles.map((v, i) => (<tr key={v.id} className="hover:bg-slate-50/50 transition-all border-b border-gray-50"><td className="px-6 py-4 text-xs font-semibold text-gray-300">{i + 1}</td><td className="px-6 py-4 font-mono text-xs font-semibold text-gray-900">{v.chassis_no}</td><td className="px-6 py-4 text-sm font-semibold text-gray-700">{v.brand}</td><td className="px-6 py-4 text-sm font-semibold text-gray-700">{v.model_desc}</td><td className="px-6 py-4 text-sm font-semibold text-gray-700">{v.color}</td><td className="px-6 py-4 text-sm font-semibold text-gray-700">{v.type_code}</td><td className="px-6 py-4 text-center text-sm font-semibold">{v.engine_size}</td><td className="px-6 py-4 text-center text-xs font-semibold text-gray-500">{v.condition}</td></tr>))}</tbody>
-                    </table>
-                  </div>
-                  <div className="bg-gray-50/80 px-8 py-5 border-t border-gray-100"><span className="text-xs font-semibold text-gray-300 uppercase tracking-widest leading-none">รวม {vehicles.length} คัน</span></div>
-                </div>
-              </div>
-            )}
+          <div className="flex items-center gap-2">
+            <div className="hidden lg:flex flex-col items-end mr-4">
+              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Transfer No.</span>
+              <span className="text-[14px] font-semibold text-gray-700 tracking-tight leading-none mt-1">{formData.transfer_no || '--'}</span>
+            </div>
+            <div className="w-px h-6 bg-gray-200 mx-2" />
+            <button onClick={handleSubmit} className="px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500"><FaFloppyDisk className="w-4 h-4" /> บันทึก</button>
+            <button onClick={() => navigate('/stock/transfer')} className="px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-semibold text-rose-500 transition-all active:scale-95 shadow-sm">ออก</button>
           </div>
         </div>
-        <LookupModal open={modals.branch} title="เลือกสาขา" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { setFormData(p => ({ ...p, from_branch_id: b.id })); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
-        <LookupModal open={modals.fromWarehouse} title="เลือกคลังต้นทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { setFormData(p => ({ ...p, from_warehouse_id: w.id })); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
-        <LookupModal open={modals.toWarehouse} title="เลือกคลังปลายทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { setFormData(p => ({ ...p, to_warehouse_id: w.id })); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
-        <LookupModal open={modals.staff} title="เลือกพนักงาน" data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData(p => ({ ...p, transfer_staff_id: s.emp_code })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
+        <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
+          <button onClick={() => setActiveTab('header')} className={`flex items-center gap-3 px-10 py-4 text-sm font-semibold transition-all border-b-4 rounded-t-2xl ${activeTab === 'header' ? 'border-accent-500 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-400 hover:text-gray-600'}`}><TbBuildingWarehouse size={16} /> ข้อมูลการโอนย้าย</button>
+          <button onClick={() => setActiveTab('vehicles')} className={`flex items-center gap-3 px-10 py-4 text-sm font-semibold transition-all border-b-4 rounded-t-2xl ${activeTab === 'vehicles' ? 'border-emerald-500 text-emerald-700 bg-emerald-50/50' : 'border-transparent text-gray-400 hover:text-gray-600'}`}><TbFileDescription size={16} /> เลือกรถที่จะโอน {vehicles.length > 0 && <span className="bg-emerald-500 text-white text-[10px] font-semibold rounded-full w-5 h-5 flex items-center justify-center ml-2">{vehicles.length}</span>}</button>
+        </div>
+        <div className="flex-1 min-h-0 bg-transparent p-8">
+          {activeTab === 'header' ? (
+            <div className="animate-in fade-in duration-300">
+              <div className="bg-white rounded-3xl p-10 border border-gray-100 shadow-xl shadow-gray-200/30">
+                <div className="flex items-center gap-3 mb-10 border-b border-gray-50 pb-6">
+                  <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shadow-sm"><TbBuildingWarehouse size={28} /></div>
+                  <div>
+                    <h4 className="text-2xl font-semibold text-gray-800 tracking-tight">บันทึกการโอนย้ายสินค้าระหว่างคลัง</h4>
+                    <p className="text-[13px] font-semibold text-gray-400 mt-1 uppercase tracking-widest font-mono opacity-60">Internal Warehouse Transfer Entry</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-16 gap-y-6">
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-4"><label className={sideLabel}>เลขที่โอนย้าย <span className="text-red-500">*</span></label><div className="flex-1 bg-gray-50 border border-gray-200 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-400">{formData.transfer_no}</div></div>
+                    <div className="flex items-center gap-4"><label className={sideLabel}>วันที่โอนย้าย</label><input type="date" value={formData.transfer_date} onChange={e => setFormData(p => ({ ...p, transfer_date: e.target.value }))} className={classicInput} /></div>
+                    <div className="flex items-center gap-4">
+                      <label className={sideLabel}>สาขา/ที่โอน <span className="text-red-500">*</span></label>
+                      <div className="flex-1 flex gap-1.5"><input readOnly value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('branch', true)} /><button onClick={() => setModal('branch', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button></div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <label className={sideLabel}>จ่ายจากคลัง</label>
+                      <div className="flex-1 flex gap-1.5"><input readOnly value={branchWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromWarehouse', true)} /><button onClick={() => setModal('fromWarehouse', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button></div>
+                    </div>
+                  </div>
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-4">
+                      <label className={sideLabel}>ไปยังคลัง <span className="text-red-500">*</span></label>
+                      <div className="flex-1 flex gap-1.5"><input readOnly value={branchWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toWarehouse', true)} /><button onClick={() => setModal('toWarehouse', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button></div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <label className={sideLabel}>ผู้ดำเนินการ</label>
+                      <div className="flex-1 flex gap-1.5"><input readOnly value={formData.transfer_staff_id} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('staff', true)} /><button onClick={() => setModal('staff', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button></div>
+                    </div>
+                    <div className="flex items-start gap-4"><label className={`${sideLabel} pt-2.5`}>หมายเหตุ</label><textarea value={formData.remark} onChange={e => setFormData(p => ({ ...p, remark: e.target.value }))} rows={3} className={`${classicInput} resize-none`} /></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="animate-in fade-in duration-300">
+              <div className="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
+                <div className="bg-[#0D7A74] px-8 py-4 flex items-center justify-between"><h3 className="text-white font-semibold text-[13px] tracking-[0.1em] uppercase">เลือกรถที่จะโอนย้ายคลัง</h3></div>
+                <div className="overflow-x-auto min-h-[300px]">
+                  <table className="w-full text-left border-collapse">
+                    <thead><tr className="bg-gray-50/80 text-[11px] font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100"><th className="px-6 py-5 w-12">#</th><th className="px-6 py-5">เลขตัวถัง</th><th className="px-6 py-5">ยี่ห้อ</th><th className="px-6 py-5">รุ่น</th><th className="px-6 py-5">สี</th><th className="px-6 py-5">แบบ</th><th className="px-6 py-5 text-center">CC</th><th className="px-6 py-5 text-center">ประเภท</th></tr></thead>
+                    <tbody>{vehicles.length === 0 ? (<tr><td colSpan={8} className="px-6 py-20 text-center text-gray-400 text-sm font-semibold italic">-- ยังไม่มีรถที่เลือก --</td></tr>) : vehicles.map((v, i) => (<tr key={v.id} className="hover:bg-slate-50/50 transition-all border-b border-gray-50"><td className="px-6 py-4 text-xs font-semibold text-gray-300">{i + 1}</td><td className="px-6 py-4 font-mono text-xs font-semibold text-gray-900">{v.chassis_no}</td><td className="px-6 py-4 text-sm font-semibold text-gray-700">{v.brand}</td><td className="px-6 py-4 text-sm font-semibold text-gray-700">{v.model_desc}</td><td className="px-6 py-4 text-sm font-semibold text-gray-700">{v.color}</td><td className="px-6 py-4 text-sm font-semibold text-gray-700">{v.type_code}</td><td className="px-6 py-4 text-center text-sm font-semibold">{v.engine_size}</td><td className="px-6 py-4 text-center text-xs font-semibold text-gray-500">{v.condition}</td></tr>))}</tbody>
+                  </table>
+                </div>
+                <div className="bg-gray-50/80 px-8 py-5 border-t border-gray-100"><span className="text-xs font-semibold text-gray-300 uppercase tracking-widest leading-none">รวม {vehicles.length} คัน</span></div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
+      <LookupModal open={modals.branch} title="เลือกสาขา" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { setFormData(p => ({ ...p, from_branch_id: b.id })); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
+      <LookupModal open={modals.fromWarehouse} title="เลือกคลังต้นทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { setFormData(p => ({ ...p, from_warehouse_id: w.id })); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
+      <LookupModal open={modals.toWarehouse} title="เลือกคลังปลายทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { setFormData(p => ({ ...p, to_warehouse_id: w.id })); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
+      <LookupModal open={modals.staff} title="เลือกพนักงาน" data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData(p => ({ ...p, transfer_staff_id: s.emp_code })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
+    </div>
   );
 };
 

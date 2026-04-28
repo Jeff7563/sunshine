@@ -62,25 +62,29 @@ const RecallHQPage = () => {
   if (viewMode === 'dashboard') {
     return (
       <div className="space-y-8 animate-in fade-in duration-500 max-w-[1600px] mx-auto">
-        <section className="bg-white rounded-3xl border border-gray-100 p-10 relative overflow-hidden shadow-sm">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+        <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
           <div className="relative z-10">
-            <div className="flex items-center gap-4 mb-10">
-              <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-100 text-indigo-600 shadow-sm"><TbTruckReturn size={32} /></div>
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-3 bg-indigo-50 rounded-xl border border-indigo-100 text-indigo-600 shadow-sm">
+                <TbTruckReturn size={28} />
+              </div>
               <div>
                 <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">เรียกเก็บรถเข้าสำนักงานใหญ่</h2>
-                <p className="mt-1.5 text-[11px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Inventory Management / Branch Vehicle Recall</p>
+                <p className="mt-1 text-sm font-medium text-gray-500">Inventory Management / Branch Vehicle Recall</p>
               </div>
             </div>
-            <p className="text-[13px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
               {/* Card 1: เริ่มรายการใหม่ */}
-              <button onClick={handleNew} className="text-left rounded-2xl border border-indigo-100 bg-white p-8 hover:border-indigo-400 hover:shadow-md transition-all active:scale-[0.97] group">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="p-3 bg-white text-emerald-600 rounded-xl group-hover:bg-emerald-600 group-hover:text-white transition-all border border-emerald-100 shadow-inner"><FaPlus size={20} /></div>
-                  <p className="font-semibold text-gray-800 text-xl group-hover:text-emerald-700 transition-colors">เริ่มรายการใหม่</p>
+              <button onClick={handleNew} className="text-left rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white px-5 py-5 hover:border-emerald-300 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="p-2.5 bg-emerald-100 text-emerald-700 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-inner border border-emerald-200 group-hover:border-emerald-600">
+                    <FaPlus size={18} />
+                  </div>
+                  <p className="font-semibold text-gray-800 text-[15px] group-hover:text-emerald-700 transition-colors">เริ่มรายการใหม่</p>
                 </div>
-                <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600 transition-colors">กรอกข้อมูลเรียกเก็บรถจากสาขาต่างๆ กลับเข้าสู่สต็อกสำนักงานใหญ่</p>
+                <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500">กรอกข้อมูลเรียกเก็บรถจากสาขาต่างๆ กลับเข้าสู่สต็อกสำนักงานใหญ่</p>
               </button>
             </div>
           </div>

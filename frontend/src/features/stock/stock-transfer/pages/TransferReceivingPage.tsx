@@ -72,15 +72,21 @@ const TransferReceivingPage = () => {
             </button>
           </div>
           <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
-              <div className="flex items-center gap-3">
-                <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm"><TbUserCircle size={18} /></div>
-                <div className="flex flex-col"><span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้รับโอน</span><span className="text-[12px] font-semibold text-gray-700">{formData.receive_staff_id || '-'}</span></div>
+              <div className="flex items-center gap-3 group/meta">
+              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors shadow-sm"><TbUserCircle size={18} /></div>
+              <div className="flex flex-col">
+                <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
+                <span className="text-[12px] font-semibold text-gray-700">ไม่ระบุ</span>
               </div>
+            </div>
               <div className="w-px h-6 bg-gray-200" />
-              <div className="flex items-center gap-3">
-                <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm"><TbCalendarSearch size={18} /></div>
-                <div className="flex flex-col"><span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่รับ</span><span className="text-[12px] font-semibold text-gray-700">{formData.receive_date}</span></div>
+              <div className="flex items-center gap-3 group/meta">
+              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors shadow-sm"><TbCalendarSearch size={18} /></div>
+              <div className="flex flex-col">
+                <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
+                <span className="text-[12px] font-semibold text-gray-700">-</span>
               </div>
+            </div>
             </div>
             <div className="flex items-center gap-2">
               <button onClick={handleSubmit} className="px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500"><FaFloppyDisk className="w-4 h-4" /> บันทึก</button>

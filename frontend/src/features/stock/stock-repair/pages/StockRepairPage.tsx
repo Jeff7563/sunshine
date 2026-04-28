@@ -264,11 +264,11 @@ const StockRepairPage = () => {
                       <TbTools size={28} />
                     </div>
                     <div>
-                      <h2 className="text-2xl font-medium text-gray-800 tracking-tight">การจัดการต้นทุนและประวัติงานซ่อม</h2>
+                      <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการต้นทุนและประวัติงานซ่อม</h2>
                       <p className="mt-1 text-sm font-medium text-gray-500">ศูนย์กลางการบันทึกรายการซ่อม, เบิกอะไหล่รายคัน และตรวจสอบประวัติงานย้อนหลัง</p>
                     </div>
                   </div>
-                  <h3 className="text-[13px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
+                  <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                     {/* Card 1: บันทึกงานซ่อมใหม่ */}
                     <button onClick={handleNewRepair} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
