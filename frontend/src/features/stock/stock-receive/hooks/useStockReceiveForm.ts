@@ -22,9 +22,9 @@ const emptyReceiveForm: StockReceiveFormData = {
 };
 
 const emptyVehicleForm: ReceiveVehicleFormData = {
-  chassis_no: '', engine_no: '', license_plate: '', brand: '', model: '', sub_model: '', color: '',
+  chassis_no: '', engine_no: '', license_plate: '', brand: '', model_desc: '', sub_model: '', color: '',
   type_code: '', engine_size: 0, manufacture_year: currentYear, mileage: 0,
-  tax_expire_date: '', location: '',
+  Tax_Expire_Dat: '', location: '',
   sale_price_vat: 0, receive_condition: '', current_status: '', source_from: 'พร้อมขาย', remark: '',
   stock_status: 'In Stock',
   aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString().split('T')[0],

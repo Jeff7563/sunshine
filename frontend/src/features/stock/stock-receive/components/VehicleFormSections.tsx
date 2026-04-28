@@ -85,7 +85,7 @@ const VehicleFormSections = ({
           <div className="flex items-center gap-4">
             <label className={sideLabel}>รุ่นสินค้า <span className="text-rose-500">*</span></label>
             <div className="flex-1 flex gap-2">
-              <input type="text" readOnly value={vehicleForm.model} onClick={onOpenModelModal} className={`${requiredInput} cursor-pointer caret-transparent`} />
+              <input type="text" readOnly value={vehicleForm.model_desc} onClick={onOpenModelModal} className={`${requiredInput} cursor-pointer caret-transparent`} />
               <button type="button" onClick={onOpenModelModal} className={lookupBtn}><FaBoxOpen size={16} className="text-gray-400" /></button>
             </div>
           </div>
@@ -113,6 +113,14 @@ const VehicleFormSections = ({
               <option value="">เลือกปีผลิต...</option>
               {yearOptions.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
+          </div>
+          <div className="flex items-center gap-4">
+            <label className={sideLabel}>เลขไมล์</label>
+            <input type="number" value={vehicleForm.mileage || ''} onChange={(e) => setVehicleForm(p => ({ ...p, mileage: Number(e.target.value) }))} className={`${classicInput} text-right tabular-nums`} />
+          </div>
+          <div className="flex items-center gap-4">
+            <label className={sideLabel}>วันสิ้นสุดภาษี</label>
+            <input type="date" value={vehicleForm.Tax_Expire_Dat} onChange={(e) => setVehicleForm(p => ({ ...p, Tax_Expire_Dat: e.target.value }))} className={classicInput} />
           </div>
 
           <div className="flex flex-col gap-1.5">

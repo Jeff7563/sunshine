@@ -65,7 +65,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                   <td className="px-3 py-4">
                     <div className="flex flex-col min-w-[120px]">
                       <span className="font-semibold text-gray-900 text-[14px]">{v.brand}</span>
-                      <span className="text-[12px] font-semibold text-gray-500 leading-tight">{v.model} {v.sub_model}</span>
+                      <span className="text-[12px] font-semibold text-gray-500 leading-tight">{v.model_desc} {v.sub_model}</span>
                     </div>
                   </td>
                   <td className="px-3 py-4 text-center">
