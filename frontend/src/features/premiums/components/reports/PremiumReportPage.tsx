@@ -9,7 +9,7 @@ import {
     TbTrash, 
     TbPlus,
     TbFileDescription,
-    TbBox,
+    TbBox
 } from 'react-icons/tb';
 import { FaFilePdf, FaFileExcel } from 'react-icons/fa';
 

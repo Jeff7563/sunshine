@@ -196,10 +196,9 @@ function App() {
             </Route>
 
             {/* Mockup routes */}
-            <Route path="sales" element={<ProductSalesPage />} />
-            {/* Premiums Section */}
             <Route path="premiums" element={<PremiumsLayout />}>
               <Route index element={<GiftSpareStockPage />} />
+              <Route path="sales" element={<ProductSalesPage />} />
               <Route path="receive" element={<PremiumsReceivePage />} />
               <Route path="warehouse-status" element={<WarehouseStatusPage />} />
               <Route path="transfer" element={<WarehouseTransferPage />} />
