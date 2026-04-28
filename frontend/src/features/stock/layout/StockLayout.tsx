@@ -22,14 +22,14 @@ interface NavMenuItem {
 }
 
 const stockMenuItems: NavMenuItem[] = [
-  { id: 'receive',      label: 'รับสินค้าเข้าสต็อก',       icon: TbTruckDelivery,        path: '/stock/receive' },
-  { id: 'cost',         label: 'บันทึกต้นทุนสินค้ารับ',     icon: TbCurrencyBaht,         path: '/stock/cost' },
-  { id: 'repair',       label: 'บันทึกต้นทุนค่าซ่อมรถ',     icon: TbTools,                path: '/stock/repair' },
-  { id: 'transfer',     label: 'การโอนย้ายสต็อก',           icon: TbArrowsTransferDown,    path: '/stock/transfer' },
-  { id: 'recall',       label: 'เรียกคืนรถ / คืนรถ',      icon: TbTruckReturn,           path: '/stock/recall' },
-  { id: 'report',       label: 'รายงาน',                    icon: TbFileReport,            path: '/stock/report' },
-  { id: 'extras',       label: 'เพิ่มเติม',                  icon: TbGridDots,              path: '/stock/extras' },
-  { id: 'inquiry',      label: 'สอบถามสต็อก',               icon: TbSearch,                path: '/stock/inquiry' },
+  { id: 'receive', label: 'รับสินค้าเข้าสต็อก', icon: TbTruckDelivery, path: '/stock/receive' },
+  { id: 'cost', label: 'บันทึกต้นทุนสินค้ารับ', icon: TbCurrencyBaht, path: '/stock/cost' },
+  { id: 'repair', label: 'บันทึกต้นทุนค่าซ่อมรถ', icon: TbTools, path: '/stock/repair' },
+  { id: 'transfer', label: 'การโอนย้ายสต็อก', icon: TbArrowsTransferDown, path: '/stock/transfer' },
+  { id: 'recall', label: 'เรียกคืนรถ', icon: TbTruckReturn, path: '/stock/recall' },
+  { id: 'report', label: 'รายงาน', icon: TbFileReport, path: '/stock/report' },
+  { id: 'extras', label: 'เพิ่มเติม', icon: TbGridDots, path: '/stock/extras' },
+  { id: 'inquiry', label: 'สอบถามสต็อก', icon: TbSearch, path: '/stock/inquiry' },
 ];
 
 const StockLayout = () => {
