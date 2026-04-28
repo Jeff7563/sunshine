@@ -1,5 +1,4 @@
 import { FaMagnifyingGlass, FaListUl, FaRegFileExcel } from 'react-icons/fa6';
-import { TbMotorbike } from 'react-icons/tb';
 
 interface RetroactiveSearchProps {
   searchType: 'receive_id' | 'chassis_no';
@@ -9,6 +8,7 @@ interface RetroactiveSearchProps {
   onSearch: () => void;
   onLookup?: () => void;
   onImportExcel?: () => void;
+  inputCls?: string;
 }
 
 const RetroactiveSearch = ({

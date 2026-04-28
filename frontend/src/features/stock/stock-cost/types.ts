@@ -18,13 +18,13 @@ export interface CostVehicleItem {
 export interface StockCostItem {
   id: number;
   cost_code: string;               // เลขที่เอกสาร (Generated)
-  receive_code: string;            // อ้างอิงเลขใบรับสินค้า (receive_ref_no)
-  cost_date: string;               // วันที่ทำรายการ (record_date)
+  receive_ref_no: string;          // อ้างอิงเลขใบรับสินค้า (DB: receive_ref_no)
+  record_date: string;              // วันที่ทำรายการ (DB: record_date)
   branch_id: number;
   branch_name: string;
-  creditor_code: string;           // แหล่งที่มาของรถ (supplier_id/รหัสเจ้าหนี้)
+  supplier_id: string;             // แหล่งที่มาของรถ (DB: supplier_id / รหัสเจ้าหนี้)
   creditor_name: string;
-  receiver_code: string;           // พนักงานรับสินค้า (receiver_id)
+  receiver_id: string;             // พนักงานรับสินค้า (DB: receiver_id)
   delivery_no: string;              // เลขที่ใบส่งสินค้า
   delivery_date: string;            // วันที่ส่งของ
   payment_type: 1 | 2;             // ประเภทการขาย 1=เงินสด, 2=เครดิต
@@ -34,12 +34,12 @@ export interface StockCostItem {
   tax_invoice_date: string;         // วันที่ใบกำกับภาษี
   tax_received_date: string;        // วันที่รับใบกำกับภาษี
   vehicles: CostVehicleItem[];
-  goods_value: number;              // ราคาก่อนภาษี (amount_before_tax)
+  amount_before_tax: number;        // ราคาก่อนภาษี (DB: amount_before_tax)
   vat_rate: number;                 // อัตราภาษี 7, 0
-  vat_amount: number;               // ภาษี (vat)
-  net_total: number;                // ราคาต้นทุนรวมภาษี (total_amount_inc_tax)
+  vat_amount: number;               // ภาษี (DB: vat_amount)
+  total_amount_inc_tax: number;     // ราคาต้นทุนรวมภาษี (DB: total_amount_inc_tax)
   status: 'recorded' | 'pending' | 'cancelled';
-  note?: string;
+  note: string;
   created_by?: string;
   created_date?: string;
   cancel_reason?: string;
@@ -49,22 +49,28 @@ export interface StockCostItem {
 // === ฟอร์มบันทึกต้นทุน ===
 export interface StockCostFormData {
   cost_code: string;
-  receive_code: string;
-  cost_date: string;
+  receive_ref_no: string;
+  record_date: string;
   branch_id: number;
-  creditor_code: string;
+  supplier_id: string;
   creditor_name: string;
-  receiver_code: string;
+  receiver_id: string;
   delivery_no: string;
   delivery_date: string;
   payment_type: 1 | 2;
   credit_days: number;
+  due_date: string;
   tax_invoice_no: string;
   tax_invoice_date: string;
   tax_received_date: string;
   vat_rate: number;
   status: 'recorded' | 'pending' | 'cancelled';
   note: string;
+  amount_before_tax: number;
+  vat_amount: number;
+  total_amount_inc_tax: number;
+  created_by?: string;
+  created_date?: string;
 }
 
 export interface CostVehicleFormData {

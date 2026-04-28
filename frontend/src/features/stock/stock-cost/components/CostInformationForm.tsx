@@ -1,6 +1,5 @@
-import { FaMagnifyingGlass } from 'react-icons/fa6';
-import { TbCurrencyBaht, TbFileDescription, TbReceiptTax, TbUserCircle, TbTruckDelivery, TbInfoCircle, TbChevronRight } from 'react-icons/tb';
-import { LookupField } from '../../components';
+import { FaBoxOpen, FaMagnifyingGlass } from 'react-icons/fa6';
+import { TbInfoCircle, TbCalculator, TbReceiptTax } from 'react-icons/tb';
 import type { StockCostFormData } from '../types';
 
 interface CostInformationFormProps {
@@ -13,6 +12,7 @@ interface CostInformationFormProps {
   setEmployeeModalOpen: () => void;
   setCreditorModalOpen: () => void;
   dueDate: string;
+  editingId?: number | null;
 }
 
 const CostInformationForm = ({
@@ -24,287 +24,206 @@ const CostInformationForm = ({
   setEmployeeModalOpen,
   setCreditorModalOpen,
   dueDate,
+  editingId,
 }: CostInformationFormProps) => {
-  const inputClass = "w-full px-4 py-2 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-medium transition-all shadow-sm text-gray-700";
-  const requiredInput = `${inputClass} bg-amber-50/40 border-amber-200/60 focus:border-amber-500`;
-  const labelClass = "text-[14px] font-bold text-slate-700 tracking-tight ml-0.5 mb-1.5 block";
-  const containerClass = "bg-white/80 rounded-3xl p-8 border border-gray-100 shadow-xl shadow-gray-200/50 transition-all";
+  // 🎯 Easy to Read Styling (Horizontal Labels)
+  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-bold transition-all shadow-sm text-gray-800";
+  const requiredInput = `${classicInput}`;
+  const sideLabel = "w-[140px] shrink-0 text-right text-[14px] font-bold text-gray-800 tracking-tight";
+  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-all active:scale-95 shadow-sm";
+
+  // Helper to format date to DD-MM-YYYY
+  const formatDisplayDate = (dateStr: string) => {
+    if (!dateStr || dateStr === '-') return '-';
+    try {
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+      return dateStr;
+    } catch {
+      return dateStr;
+    }
+  };
 
   return (
-    <div className="bg-gray-50/50 p-8 flex flex-col gap-8 text-pretty shrink-0 min-h-full">
+    <div className="bg-transparent flex flex-col gap-6">
+      <div className="bg-white rounded-3xl p-10 border border-gray-100 shadow-xl shadow-gray-200/30 relative overflow-hidden transition-all">
+        {/* Header decoration */}
+        <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-
-        {/* Left Column: Primary Document Data */}
-        <div className="xl:col-span-7 space-y-6">
-          <div className="flex items-center gap-4 mb-4 underline-offset-8">
-            <div className="p-2.5 bg-accent-100/50 text-accent-600 rounded-xl shadow-inner">
-              <TbFileDescription size={24} />
-            </div>
-            <h4 className="text-xl font-bold text-slate-800 tracking-tight">ข้อมูลส่วนหัวเอกสาร</h4>
+        <div className="flex items-center gap-3 mb-10 border-b border-gray-50 pb-6 relative z-10">
+          <div className="p-3 bg-accent-100 text-accent-700 rounded-2xl shadow-sm border border-accent-200">
+            <TbCalculator size={28} />
           </div>
-
-          <div className={containerClass}>
-            <div className="space-y-6">
-              {/* Document Codes */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className={labelClass}>เลขที่รับต้นทุน</label>
-                  <input
-                    type="text"
-                    readOnly
-                    value={formData.cost_code}
-                    className={`${inputClass} bg-gray-50/50 text-accent-700 font-black border-dashed`}
-                    placeholder="Auto-generated..."
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>เลขใบรับสินค้ารถ<span className="text-red-500">*</span></label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={formData.receive_code}
-                      onChange={(e) => setFormData(p => ({ ...p, receive_code: e.target.value }))}
-                      className={`${requiredInput} pr-10 font-bold text-blue-600 border-blue-200 focus:border-blue-500`}
-                      placeholder="อ้างอิงใบรับรถ..."
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleLookupReceive()}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition-all active:scale-95"
-                    >
-                      <FaMagnifyingGlass size={12} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Branch and Employee */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                <div>
-                  <label className={labelClass}>สาขาที่รับสินค้า</label>
-                  <LookupField
-                    label="สาขา"
-                    value={branches.find(b => b.id === formData.branch_id)?.branch_name || ''}
-                    placeholder="เลือกสาขา..."
-                    onClick={setBranchModalOpen}
-                    customClass={`${inputClass} border-r-0 rounded-r-none`}
-                    hideLabel
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>พนักงานผู้รับรถ</label>
-                  <LookupField
-                    label="พนักงาน"
-                    value={formData.receiver_code}
-                    placeholder="เลือกพนักงาน..."
-                    onClick={setEmployeeModalOpen}
-                    customClass={`${inputClass} border-r-0 rounded-r-none`}
-                    hideLabel
-                  />
-                </div>
-              </div>
-
-              {/* Supplier Info */}
-              <div className="pt-2">
-                <label className={labelClass}>บริษัทผู้จำหน่าย</label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <LookupField
-                    label="เจ้าหนี้"
-                    value={formData.creditor_code}
-                    placeholder="รหัสเจ้าหนี้..."
-                    onClick={setCreditorModalOpen}
-                    customClass={`${inputClass} font-mono border-r-0 rounded-r-none`}
-                    hideLabel
-                  />
-                  <input
-                    type="text"
-                    readOnly
-                    value={formData.creditor_name}
-                    className={`${inputClass} bg-gray-50/50 text-gray-500 italic h-full`}
-                    placeholder="ชื่อบริษัท..."
-                  />
-                </div>
-              </div>
-
-              {/* Delivery Info - Crucial for DB completeness */}
-              <div className="pt-4 border-t border-gray-100">
-                <div className="flex items-center gap-2 mb-4 bg-gray-50 w-fit px-3 py-1 rounded-lg">
-                  <TbTruckDelivery size={16} className="text-gray-400" />
-                  <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">ข้อมูลการส่งสินค้า</span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label className={labelClass}>เลขที่ใบส่งสินค้า</label>
-                    <input
-                      type="text"
-                      value={formData.delivery_no}
-                      onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))}
-                      className={inputClass}
-                      placeholder="ระบุเลขที่ใบส่งสินค้า..."
-                    />
-                  </div>
-                  <div>
-                    <label className={labelClass}>วันที่ส่งของ</label>
-                    <input
-                      type="date"
-                      value={formData.delivery_date}
-                      onChange={(e) => setFormData(p => ({ ...p, delivery_date: e.target.value }))}
-                      className={inputClass}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Notes */}
-              <div className="pt-4 border-t border-gray-100">
-                <label className={labelClass}>หมายเหตุ</label>
-                <textarea
-                  value={formData.note}
-                  onChange={(e) => setFormData(p => ({ ...p, note: e.target.value }))}
-                  rows={2}
-                  className={`${inputClass} resize-none min-h-[60px]`}
-                  placeholder="ระบุรายละเอียดเพิ่มเติม..."
-                />
-              </div>
-            </div>
+          <div>
+            <h4 className="text-xl font-bold text-gray-800">บันทึกข้อมูลต้นทุนและภาษีซื้อมอเตอร์ไซค์</h4>
+            <p className="text-xs text-gray-400 mt-1">บันทึกรายละเอียดต้นทุนราคากลางและข้อมูลภาษีซื้อ</p>
           </div>
         </div>
 
-        {/* Right Column: Financial & Tax */}
-        <div className="xl:col-span-5 space-y-6">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="p-2.5 bg-blue-100/50 text-blue-600 rounded-xl shadow-inner">
-              <TbCurrencyBaht size={24} />
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-12 relative z-10">
+          {/* Main Document Section (8 cols) */}
+          <div className="xl:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
+            
+            <div className="space-y-6">
+              <div className="flex items-center gap-4">
+                <label className={sideLabel}>เลขที่รับต้นทุน</label>
+                <div className="flex-1 bg-gray-50 border border-gray-100 px-4 py-2.5 rounded-xl text-sm font-bold text-gray-400 shadow-inner">
+                   {formData.cost_code || 'Auto-generated'}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <label className={sideLabel}>วันที่ทำรายการ</label>
+                <input type="date" value={formData.record_date} onChange={(e) => setFormData(p => ({ ...p, record_date: e.target.value }))} className={classicInput} />
+              </div>
+
+              <div className="flex items-center gap-4">
+                <label className={sideLabel}>เลขใบรับสินค้า <span className="text-red-500">*</span></label>
+                <div className="flex-1 flex gap-1.5">
+                  <input type="text" value={formData.receive_ref_no || ''} onChange={(e) => setFormData(p => ({ ...p, receive_ref_no: e.target.value }))} className={`${requiredInput} text-indigo-600 uppercase font-mono`} placeholder="อ้างอิงใบรับรถ..." />
+                  <button type="button" onClick={handleLookupReceive} className={lookupBtn}><FaMagnifyingGlass size={14} className="text-gray-400" /></button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <label className={sideLabel}>เลขที่ใบส่งสินค้า</label>
+                <input type="text" value={formData.delivery_no || ''} onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))} className={classicInput} placeholder="เช่น DEL-0001" />
+              </div>
+
+              <div className="flex items-center gap-4">
+                <label className={sideLabel}>วันที่ส่งของ</label>
+                <input type="date" value={formData.delivery_date || ''} onChange={(e) => setFormData(p => ({ ...p, delivery_date: e.target.value }))} className={classicInput} />
+              </div>
             </div>
-            <h4 className="text-xl font-bold text-slate-800 tracking-tight">เงื่อนไขการเงิน</h4>
+
+            <div className="space-y-6">
+              <div className="flex items-center gap-4">
+                <label className={sideLabel}>สาขาที่รับสินค้า</label>
+                <div className="flex-1 flex gap-1.5">
+                  <input type="text" readOnly value={branches.find(b => b.id === formData.branch_id)?.branch_name || ''} className={`${classicInput} cursor-pointer bg-gray-50/50`} placeholder="เลือกสาขา..." onClick={setBranchModalOpen} />
+                  <button type="button" onClick={setBranchModalOpen} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <label className={sideLabel}>พนักงานผู้รับ</label>
+                <div className="flex-1 flex gap-1.5">
+                  <input type="text" readOnly value={formData.receiver_id || ''} className={`${classicInput} cursor-pointer bg-gray-50/50`} placeholder="เลือกพนักงาน..." onClick={setEmployeeModalOpen} />
+                  <button type="button" onClick={setEmployeeModalOpen} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <label className={sideLabel}>บริษัทผู้จำหน่าย</label>
+                <div className="flex-1 flex gap-1.5">
+                  <input type="text" readOnly value={formData.supplier_id || ''} className={`${classicInput} font-mono cursor-pointer bg-gray-50/50`} placeholder="รหัสเจ้าหนี้..." onClick={setCreditorModalOpen} />
+                  <button type="button" onClick={setCreditorModalOpen} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <label className={sideLabel}>ประเภทการจ่าย</label>
+                <div className="flex-1 flex p-1 bg-gray-50 border border-gray-200 rounded-2xl">
+                  {[
+                    { id: 1, label: 'เงินสด' },
+                    { id: 2, label: 'เครดิต' }
+                  ].map((type) => (
+                    <button
+                      key={type.id}
+                      type="button"
+                      onClick={() => setFormData(p => ({ ...p, payment_type: type.id as any }))}
+                      className={`flex-1 py-1.5 text-sm font-bold transition-all rounded-xl ${formData.payment_type === type.id
+                        ? 'bg-accent-600 text-white shadow-md'
+                        : 'text-gray-400 hover:text-gray-600'
+                        }`}
+                    >
+                      {type.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                 <div className="flex flex-col gap-1">
+                    <span className="text-[10px] font-bold text-gray-400 ml-1">เครดิต (วัน)</span>
+                    <input type="number" value={formData.credit_days || 0} onChange={(e) => setFormData(p => ({ ...p, credit_days: Number(e.target.value) }))} className={`${classicInput} ${formData.payment_type === 1 ? 'bg-gray-100/50 border-gray-100 text-gray-300' : ''}`} disabled={formData.payment_type === 1} />
+                 </div>
+                 <div className="flex flex-col gap-1">
+                    <span className="text-[10px] font-bold text-gray-400 ml-1 uppercase">Due Date</span>
+                    <div className="bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-2.5 h-[42px] flex items-center justify-center shadow-inner">
+                      <span className="text-sm font-bold text-indigo-700 font-mono">{formatDisplayDate(dueDate)}</span>
+                    </div>
+                 </div>
+              </div>
+            </div>
+
+            <div className="md:col-span-2 border-t border-gray-50 flex items-start gap-4 pt-8">
+              <label className={`${sideLabel} mt-2`}>หมายเหตุ / Note</label>
+              <textarea value={formData.note || ''} onChange={(e) => setFormData(p => ({ ...p, note: e.target.value }))} rows={2} className={`${classicInput} resize-none min-h-[80px] py-4 bg-gray-50/30 focus:bg-white`} placeholder="ระบุรายละเอียดเพิ่มเติม..." />
+            </div>
           </div>
 
-          <div className={containerClass}>
-            <div className="space-y-6">
-              {/* Record Date & Payment Type */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className={labelClass}>วันที่ทำรายการ</label>
-                  <input
-                    type="date"
-                    value={formData.cost_date}
-                    onChange={(e) => setFormData(p => ({ ...p, cost_date: e.target.value }))}
-                    className={inputClass}
-                  />
+          {/* Tax Information Column (4 cols) */}
+          <div className="xl:col-span-4">
+            <div className="h-full bg-emerald-50/30 rounded-3xl p-8 border border-emerald-100 shadow-sm relative overflow-hidden flex flex-col">
+              <div className="flex items-center gap-3 mb-8 border-b border-emerald-100 pb-5">
+                <div className="p-2.5 bg-emerald-500 text-white rounded-2xl shadow-lg shadow-emerald-100">
+                  <TbReceiptTax size={24} />
                 </div>
-                <div>
-                  <label className={labelClass}>ประเภทการจ่ายเงิน</label>
-                  <select
-                    value={formData.payment_type}
-                    onChange={(e) => setFormData(p => ({ ...p, payment_type: Number(e.target.value) as any }))}
-                    className={`${inputClass} bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%236b7280%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[right_0.75rem_center] bg-[length:1.25em_1.25em] appearance-none`}
-                  >
-                    <option value={1}>เงินสด</option>
-                    <option value={2}>เครดิต</option>
-                  </select>
-                </div>
+                <p className="text-lg font-bold text-emerald-900">ข้อมูลใบกำกับภาษี</p>
               </div>
 
-              {/* Credit Days and Due Date */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-end">
-                <div>
-                  <label className={labelClass}>เครดิต (จำนวนวัน)</label>
-                  <input
-                    type="number"
-                    value={formData.credit_days || 0}
-                    onChange={(e) => setFormData(p => ({ ...p, credit_days: Number(e.target.value) }))}
-                    className={`${inputClass} ${formData.payment_type === 1 ? 'bg-gray-100 opacity-50' : ''}`}
-                    disabled={formData.payment_type === 1}
-                  />
+              <div className="space-y-6 relative z-10 flex-1">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-bold text-emerald-600 ml-1">เลขที่ใบกำกับ</label>
+                  <input type="text" value={formData.tax_invoice_no || ''} onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))} className={`${classicInput} border-emerald-100 font-mono text-emerald-700`} placeholder="ระบุเลขที่..." />
                 </div>
-                <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-3 flex items-center justify-between shadow-inner">
-                  <div className="flex items-center gap-2">
-                    <TbUserCircle className="text-indigo-400" size={18} />
-                    <span className="text-[10px] font-black text-indigo-400 uppercase">ครบกำหนด</span>
-                  </div>
-                  <span className="text-sm font-black text-indigo-700">{dueDate || '-'}</span>
-                </div>
-              </div>
 
-              {/* Purchase Tax Section */}
-              <div className="pt-4 border-t border-gray-100">
-                <div className="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-5 relative overflow-hidden">
-                  <div className="absolute -right-4 -top-4 text-emerald-100/20 rotate-12 pointer-events-none">
-                    <TbReceiptTax size={100} />
-                  </div>
-
-                  <div className="flex items-center gap-3 mb-6 relative z-10 border-b border-emerald-100 pb-3">
-                    <div className="p-2 bg-emerald-600 text-white rounded-lg shadow-lg">
-                      <TbReceiptTax className="w-5 h-5" />
-                    </div>
-                    <span className="text-[14px] font-black text-emerald-900 tracking-tight uppercase tracking-widest">ข้อมูลภาษีซื้อ</span>
-                  </div>
-
-                  <div className="space-y-4 relative z-10">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-[10px] font-bold text-emerald-700 uppercase mb-1 block">เลขที่ใบกำกับภาษี</label>
-                        <input
-                          type="text"
-                          value={formData.tax_invoice_no}
-                          onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))}
-                          className={`${inputClass} border-emerald-200 font-mono`}
-                          placeholder="ระบุเลขที่..."
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-bold text-emerald-700 uppercase mb-1 block">Vat Rate (%)</label>
-                        <select
-                          value={formData.vat_rate}
-                          onChange={(e) => setFormData(p => ({ ...p, vat_rate: Number(e.target.value) }))}
-                          className={`${inputClass} border-emerald-200 font-bold bg-white text-emerald-700`}
-                        >
-                          <option value={7}>7%</option>
-                          <option value={0}>0%</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-bold text-emerald-700 uppercase mb-1 block">วันที่ในใบกำกับภาษี</label>
-                        <input
-                          type="date"
-                          value={formData.tax_invoice_date}
-                          onChange={(e) => setFormData(p => ({ ...p, tax_invoice_date: e.target.value }))}
-                          className={`${inputClass} border-emerald-200`}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-bold text-emerald-700 uppercase mb-1 block">วันที่ได้รับใบกำกับภาษี</label>
-                        <input
-                          type="date"
-                          value={formData.tax_received_date}
-                          onChange={(e) => setFormData(p => ({ ...p, tax_received_date: e.target.value }))}
-                          className={`${inputClass} border-emerald-200`}
-                        />
-                      </div>
-                    </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-bold text-emerald-600 ml-1">อัตราภาษี (VAT %)</label>
+                  <div className="flex p-1 bg-white border border-emerald-100 rounded-2xl shadow-inner">
+                    {[7, 0].map((rate) => (
+                      <button
+                        key={rate}
+                        type="button"
+                        onClick={() => setFormData(p => ({ ...p, vat_rate: rate }))}
+                        className={`flex-1 py-1.5 text-sm font-bold transition-all rounded-xl ${formData.vat_rate === rate
+                          ? 'bg-emerald-600 text-white shadow-md'
+                          : 'text-emerald-400 hover:text-emerald-600'
+                          }`}
+                      >
+                        {rate}%
+                      </button>
+                    ))}
                   </div>
                 </div>
-              </div>
 
-              {/* Document Status */}
-              <div className="pt-2">
-                <label className={labelClass}>สถานะเอกสาร</label>
-                <div className={`p-2 rounded-xl border flex items-center gap-3 transition-all ${formData.status === 'recorded' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' :
-                  formData.status === 'cancelled' ? 'bg-rose-50 border-rose-200 text-rose-700' :
-                    'bg-amber-50 border-amber-200 text-amber-700'
-                  }`}>
-                  <select
-                    value={formData.status}
-                    onChange={(e) => setFormData(p => ({ ...p, status: e.target.value as any }))}
-                    className="bg-transparent outline-none flex-1 font-black text-sm px-2 cursor-pointer uppercase"
-                  >
-                    <option value="pending">รอบันทึก</option>
-                    <option value="recorded">บันทึกแล้ว</option>
-                    <option value="cancelled">ยกเลิก</option>
-                  </select>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[11px] font-bold text-emerald-600 ml-1">วันที่ใบกำกับ</label>
+                    <input type="date" value={formData.tax_invoice_date || ''} onChange={(e) => setFormData(p => ({ ...p, tax_invoice_date: e.target.value }))} className={`${classicInput} border-emerald-100`} />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[11px] font-bold text-emerald-600 ml-1">วันที่ได้รับ</label>
+                    <input type="date" value={formData.tax_received_date || ''} onChange={(e) => setFormData(p => ({ ...p, tax_received_date: e.target.value }))} className={`${classicInput} border-emerald-100`} />
+                  </div>
+                </div>
+
+                <div className="pt-6 mt-2 border-t border-emerald-100 flex flex-col gap-2">
+                  <label className="text-[11px] font-bold text-emerald-500 uppercase tracking-widest ml-1">Document Status</label>
+                  <div className={`p-2.5 rounded-2xl border flex items-center transition-all ${formData.status === 'recorded' ? 'bg-emerald-100 border-emerald-300' : formData.status === 'cancelled' ? 'bg-rose-50 border-rose-100' : 'bg-amber-50 border-amber-100'}`}>
+                    <select
+                      value={formData.status || 'pending'}
+                      onChange={(e) => setFormData(p => ({ ...p, status: e.target.value as any }))}
+                      className="bg-transparent outline-none flex-1 font-bold text-xs px-2 cursor-pointer appearance-none text-center"
+                    >
+                      <option value="pending">🟡 รอบันทึกข้อมูล</option>
+                      <option value="recorded">🟢 บันทึกเรียบร้อย</option>
+                      <option value="cancelled">🔴 ยกเลิกรายการ</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>

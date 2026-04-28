@@ -8,22 +8,26 @@ import type { StockCostFormData, CostVehicleFormData, CostVehicleItem } from '..
 
 const emptyCostForm: StockCostFormData = {
   cost_code: '',
-  receive_code: '',
-  cost_date: new Date().toISOString().split('T')[0] ?? '',
+  receive_ref_no: '',
+  record_date: new Date().toISOString().split('T')[0] ?? '',
   branch_id: 0,
-  creditor_code: '',
+  supplier_id: '',
   creditor_name: '',
-  receiver_code: '',
+  receiver_id: '',
   delivery_no: '',
   delivery_date: '',
   payment_type: 2, // 2 = Credit (Default as per spec)
   credit_days: 0,
+  due_date: '',
   tax_invoice_no: '',
   tax_invoice_date: '',
   tax_received_date: '',
   vat_rate: 7,
   status: 'pending',
   note: '',
+  amount_before_tax: 0,
+  vat_amount: 0,
+  total_amount_inc_tax: 0,
 };
 
 export const useStockCostForm = () => {
@@ -60,13 +64,6 @@ export const useStockCostForm = () => {
   const [formData, setFormData] = useState<StockCostFormData>(() => ({ ...emptyCostForm, created_by: userName } as any));
   const [vehicleList, setVehicleList] = useState<CostVehicleItem[]>([]);
 
-  // === Effects ===
-  useEffect(() => {
-    if (userName !== 'system' && !editingId) {
-      setFormData(p => (p.created_by === 'system' ? { ...p, created_by: userName } : p) as any);
-    }
-  }, [userName, editingId]);
-
   // === Handlers ===
   const resetForm = () => {
     setFormData({ ...emptyCostForm, created_by: userName } as any);
@@ -76,7 +73,7 @@ export const useStockCostForm = () => {
   };
 
   const handleLookupReceive = (code?: string) => {
-    const searchCode = code || formData.receive_code.trim();
+    const searchCode = code || formData.receive_ref_no.trim();
     if (!searchCode) return;
     
     const found = receiveItems.find((r) => r.receive_code === searchCode);
@@ -87,9 +84,9 @@ export const useStockCostForm = () => {
 
     setFormData((p) => ({
       ...p,
-      receive_code: found.receive_code,
+      receive_ref_no: found.receive_code,
       branch_id: found.branch_id,
-      creditor_code: found.creditor_code,
+      supplier_id: found.creditor_code,
       creditor_name: found.creditor_name,
       delivery_no: found.delivery_no || '',
       delivery_date: found.delivery_date || '',
@@ -120,24 +117,29 @@ export const useStockCostForm = () => {
     setEditingId(item.id);
     setFormData({
       cost_code: item.cost_code,
-      receive_code: item.receive_code,
-      cost_date: item.cost_date,
+      receive_ref_no: item.receive_ref_no,
+      record_date: item.record_date,
       branch_id: item.branch_id,
-      creditor_code: item.creditor_code,
+      supplier_id: item.supplier_id,
       creditor_name: item.creditor_name,
-      receiver_code: item.receiver_code ?? '',
+      receiver_id: item.receiver_id ?? '',
       delivery_no: item.delivery_no ?? '',
       delivery_date: item.delivery_date ?? '',
       payment_type: item.payment_type || 2,
       credit_days: item.credit_days || 0,
+      due_date: item.due_date || '',
       tax_invoice_no: item.tax_invoice_no || '',
       tax_invoice_date: item.tax_invoice_date || '',
       tax_received_date: item.tax_received_date || '',
       vat_rate: item.vat_rate || 7,
       status: item.status,
       note: item.note ?? '',
-      created_by: item.created_by || 'system',
-      created_date: item.created_date || item.cost_date,
+      amount_before_tax: item.amount_before_tax || 0,
+      ...item,
+      created_by: item.created_by || userName || 'SYSADMIN',
+      created_date: item.created_date ? new Date(item.created_date).toISOString() : new Date().toISOString(),
+      updated_by: item.updated_by || userName || 'SYSADMIN',
+      updated_date: item.updated_date ? new Date(item.updated_date).toISOString() : new Date().toISOString(),
     } as any);
     setVehicleList([...item.vehicles]);
     setIsFormOpen(true);
@@ -159,7 +161,7 @@ export const useStockCostForm = () => {
   };
 
   const handleSave = () => {
-    if (!formData.cost_code || !formData.receive_code || !formData.branch_id) {
+    if (!formData.cost_code || !formData.receive_ref_no || !formData.branch_id) {
       void Swal.fire({ icon: 'warning', title: 'ข้อมูลไม่ครบ', text: 'กรุณากรอกข้อมูลหลักให้ครบถ้วน', confirmButtonColor: '#ff6200' });
       return;
     }
@@ -177,14 +179,10 @@ export const useStockCostForm = () => {
 
     const finalData = {
       ...formData,
-      record_date: formData.cost_date,
-      receive_ref_no: formData.receive_code,
-      supplier_id: formData.creditor_code,
-      receiver_id: formData.receiver_code,
       due_date: dueDate,
-      amount_before_tax: goodsValue,
-      vat_amount: vatAmount,
-      total_amount_inc_tax: netTotal,
+      amount_before_tax: amountBeforeTaxValue,
+      vat_amount: vatAmountValue,
+      total_amount_inc_tax: totalAmountIncTaxValue,
     };
 
     if (editingId) updateItem(editingId, finalData as any, vehicleFormList);
@@ -197,7 +195,7 @@ export const useStockCostForm = () => {
 
   const filteredItems = items.filter(i => {
     const matchesSearch = i.cost_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      i.receive_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      i.receive_ref_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
       i.creditor_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (i.tax_invoice_no || '').toLowerCase().includes(searchTerm.toLowerCase());
     
@@ -222,16 +220,27 @@ export const useStockCostForm = () => {
     { emp_code: 'EMP003', name: 'กนกวรรณ ขยันเรียน', position: 'เจ้าหน้าที่บัญชี' },
   ];
 
-  const goodsValue = vehicleList.reduce((sum, v) => sum + (Number(v.cost_price || 0) * Number(v.quantity || 1)), 0);
-  const vatAmount = (goodsValue * (formData.vat_rate || 0)) / 100;
-  const netTotal = goodsValue + vatAmount;
+  const amountBeforeTaxValue = vehicleList.reduce((sum, v) => sum + (Number(v.cost_price || 0) * Number(v.quantity || 1)), 0);
+  const vatAmountValue = (amountBeforeTaxValue * (formData.vat_rate || 0)) / 100;
+  const totalAmountIncTaxValue = amountBeforeTaxValue + vatAmountValue;
 
   const dueDate = (() => {
-    if (!formData.cost_date || !formData.credit_days) return formData.cost_date || '';
-    const d = new Date(formData.cost_date);
+    if (!formData.record_date || !formData.credit_days) return formData.record_date || '';
+    const d = new Date(formData.record_date);
     d.setDate(d.getDate() + Number(formData.credit_days));
     return d.toISOString().split('T')[0];
   })();
+
+  // Update formData when totals or dueDate changes
+  useEffect(() => {
+    setFormData(prev => ({
+      ...prev,
+      amount_before_tax: amountBeforeTaxValue,
+      vat_amount: vatAmountValue,
+      total_amount_inc_tax: totalAmountIncTaxValue,
+      due_date: dueDate
+    }));
+  }, [amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue, dueDate]);
 
   return {
     items, filteredItems, branches, receiveItems, creditorOptions, mockEmployees,
@@ -241,7 +250,7 @@ export const useStockCostForm = () => {
     modals, setModalOpen,
     formData, setFormData, vehicleList, setVehicleList,
     userName,
-    dueDate, goodsValue, vatAmount, netTotal,
+    dueDate, amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue,
     resetForm, handleEdit, handleDelete, handleSave, handleLookupReceive, requestCancel
   };
 };
