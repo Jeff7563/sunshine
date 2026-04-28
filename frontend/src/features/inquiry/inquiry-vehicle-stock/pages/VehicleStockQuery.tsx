@@ -1,69 +1,73 @@
 import { useState, useEffect } from 'react';
 import { FaHandPointRight, FaMagnifyingGlass } from 'react-icons/fa6';
-import { useInquiry } from '../../hooks/useInquiry';
 import type { InquiryResultItem } from '../../types';
 
 import LookupModal from '../../components/LookupModal';
 import ContentTabs from '../components/ContentTabs';
 import type { VehicleStockData, LookupColumn } from '../components/ContentTabs';
 import { mapToVehicleStockData } from '../utils/vehicleDataMapper';
+import { useVehicleStockInquiry } from '../hooks/useVehicleStockInquiry';
+import type { VehicleStockSearchType } from '../services/vehicleStockInquiryApi';
+
+const searchTypeOptions: { id: VehicleStockSearchType; label: string }[] = [
+    { id: 'chassis', label: 'เลขตัวถัง' },
+    { id: 'license', label: 'เลขทะเบียน' },
+    { id: 'ref', label: 'เลขที่อ้างอิง' },
+    { id: 'key', label: 'เลขกุญแจ' },
+];
+
+const getValueBySearchType = (vehicle: InquiryResultItem, searchType: VehicleStockSearchType): string => {
+    if (searchType === 'chassis') return vehicle.chassisNo || '';
+    if (searchType === 'license') return (vehicle as InquiryResultItem & { license?: string }).license || '';
+    if (searchType === 'ref') return vehicle.contractNo || '';
+    return vehicle.keyNo || '';
+};
 
 const VehicleStockQueryPage = () => {
-    const { results, loading, handleSearch, hasSearched } = useInquiry();
-    const [searchType] = useState('chassis');
+    const { results, loading, handleSearch, loadLookupData, hasSearched } = useVehicleStockInquiry();
+    const [searchType, setSearchType] = useState<VehicleStockSearchType>('chassis');
     const [searchValue, setSearchValue] = useState('');
     const [vehicleData, setVehicleData] = useState<VehicleStockData | null>(null);
     const [showLookupModal, setShowLookupModal] = useState(false);
     const [activeTab, setActiveTab] = useState('details');
 
     const handleSearchClick = async () => {
-        if (!searchValue.trim()) return;
+        const keyword = searchValue.trim();
+        if (!keyword) return;
 
-
-        switch (searchType) {
-            case 'chassis':
-                handleSearch({});
-                break;
-            case 'license':
-                handleSearch({});
-                break;
-            case 'ref':
-                handleSearch({});
-                break;
-            case 'key':
-                handleSearch({});
-                break;
-            default:
-                handleSearch({});
-        }
+        await handleSearch(searchType, keyword);
     };
 
-    const handleVehicleSelect = (item: any) => {
+    const handleVehicleSelect = (item: Record<string, unknown>) => {
         const vehicle = item as unknown as InquiryResultItem;
         const vehicleStockData = mapToVehicleStockData(vehicle);
         setVehicleData(vehicleStockData);
-        setSearchValue(vehicle.chassisNo || '');
+        setSearchValue(getValueBySearchType(vehicle, searchType));
         setShowLookupModal(false);
     };
 
-
     useEffect(() => {
-        if (results.length > 0 && searchValue) {
+        if (!hasSearched) {
+            return;
+        }
+
+        if (results.length > 0) {
             const foundVehicle = results[0];
             if (foundVehicle) {
                 const vehicleStockData = mapToVehicleStockData(foundVehicle);
                 setVehicleData(vehicleStockData);
             }
+            return;
         }
-    }, [results, searchValue]);
 
+        setVehicleData(null);
+    }, [results, hasSearched]);
 
     useEffect(() => {
         if (showLookupModal) {
-            handleSearch({});
+            loadLookupData();
         }
-    }, [showLookupModal]);
-
+    }, [showLookupModal, loadLookupData]);
 
     const vehicleLookupColumns: LookupColumn[] = [
         { key: 'chassisNo', label: 'เลขตัวถัง' },
@@ -91,6 +95,21 @@ const VehicleStockQueryPage = () => {
 
 
                     <div className="flex flex-col sm:flex-row gap-3">
+                        <div className="w-full sm:w-56">
+                            <label className="block text-sm font-semibold text-gray-600 mb-1.5">
+                                เงื่อนไขค้นหา
+                            </label>
+                            <select
+                                value={searchType}
+                                onChange={(e) => setSearchType(e.target.value as VehicleStockSearchType)}
+                                className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all"
+                            >
+                                {searchTypeOptions.map((option) => (
+                                    <option key={option.id} value={option.id}>{option.label}</option>
+                                ))}
+                            </select>
+                        </div>
+
                         <div className="flex-grow">
                             <label className="block text-sm font-semibold text-gray-600 mb-1.5">
                                 Value
