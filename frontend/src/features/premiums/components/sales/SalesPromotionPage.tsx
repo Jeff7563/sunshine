@@ -8,8 +8,8 @@ import {
   TbPlus, TbHistory, TbChartBar, 
   TbGift, TbDiscount, TbBuildingStore,
   TbCalendar, TbTrash, TbCheck,
-  TbArrowRight, TbFlame, TbCircleCheck, TbClock,
-  TbLayoutDashboard, TbListDetails, TbSettings,
+  TbArrowRight, TbCircleCheck, TbClock,
+  TbLayoutDashboard, TbListDetails,
   TbExternalLink, TbTarget, TbFilter
 } from 'react-icons/tb';
 

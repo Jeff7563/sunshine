@@ -124,12 +124,12 @@ const PremiumsReceivePage = () => {
                     {/* Header Section */}
                     <div className="bg-white p-4 border border-gray-200 rounded-lg shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-orange-600 flex items-center justify-center rounded-lg shadow-inner">
-                                <TbTruckDelivery className="text-white" size={28} />
+                            <div className="w-10 h-10 bg-orange-600 flex items-center justify-center rounded-lg shadow-inner">
+                                <TbTruckDelivery className="text-white" size={24} />
                             </div>
                             <div className="flex flex-col">
-                                <h1 className="text-xl font-bold text-gray-800 tracking-tight">บันทึกรับสินค้าเข้าสต็อก</h1>
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mt-0.5">จัดการรายการรับสินค้าและอะไหล่จากผู้จำหน่าย</p>
+                                <h1 className="text-lg font-bold text-gray-800 tracking-tight">บันทึกรับสินค้าเข้าสต็อก</h1>
+                                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mt-0.5">จัดการรายการรับสินค้าและอะไหล่จากผู้จำหน่าย</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2 w-full md:w-auto">
@@ -150,7 +150,7 @@ const PremiumsReceivePage = () => {
 
                     <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
                         <div className="px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4 border-b border-gray-100">
-                            <h3 className="font-bold text-gray-800 text-lg">รายการล่าสุด</h3>
+                            <h3 className="font-bold text-gray-800 text-base">รายการล่าสุด</h3>
                             <div className="relative w-full md:w-80">
                                 <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                                 <input 
@@ -423,7 +423,7 @@ const PremiumsReceivePage = () => {
                         <div className="relative w-full max-w-5xl bg-white rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
                             {/* Modal Header */}
                             <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-white">
-                                <h3 className="text-lg font-bold text-gray-800 tracking-tight">สอบถามใบรับรถเข้าสต็อก</h3>
+                                <h3 className="text-base font-bold text-gray-800 tracking-tight">สอบถามใบรับรถเข้าสต็อก</h3>
                                 <button onClick={() => setShowInquiryModal(false)} className="text-gray-400 hover:text-gray-600 transition-all">
                                     <TbX size={20} />
                                 </button>

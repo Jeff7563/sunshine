@@ -41,7 +41,7 @@ const premiumMenuItems: NavMenuItem[] = [
     children: [
       { path: '/premiums/receive', label: 'รับสินค้าเข้า (GR)' },
       { path: '/premiums/backlog', label: 'ตัดจ่ายของแถมค้าง' },
-      { path: '/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน' },
+      { path: '/premiums/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน' },
       { path: '/premiums/withdrawal', label: 'เบิกสินค้า (Picking Slip)' },
       { path: '/premiums/return-exchange', label: 'รับคืน/เปลี่ยนสินค้า' },
     ],

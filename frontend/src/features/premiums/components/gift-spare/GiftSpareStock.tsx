@@ -65,7 +65,7 @@ const mockMovements: MovementRecord[] = [
 
 const GiftSpareStockPage = () => {
     const navigate = useNavigate();
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const initialView = (searchParams.get('view') as any) || 'dashboard';
     const [view, setView] = useState<'dashboard' | 'cut-pending' | 'front-sale' | 'depreciation' | 'import'>(initialView);
     const [items, setItems] = useState<GiftStockItem[]>(initialItems);
@@ -210,49 +210,49 @@ const GiftSpareStockPage = () => {
 
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
-                            <thead className="bg-gray-50 text-gray-500 text-[11px] font-bold uppercase tracking-wider">
+                            <thead className="bg-gray-50 text-gray-600 text-xs font-black uppercase tracking-[0.1em] border-b border-gray-100">
                                 <tr>
-                                    <th className="px-6 py-4 font-bold border-r border-gray-100">รหัส</th>
-                                    <th className="px-6 py-4 font-bold border-r border-gray-100">รายการสินค้า</th>
-                                    <th className="px-6 py-4 font-bold border-r border-gray-100">ประเภท</th>
-                                    <th className="px-6 py-4 font-bold border-r border-gray-100 text-right">คงเหลือ</th>
-                                    <th className="px-6 py-4 font-bold border-r border-gray-100 text-right">ค้าง</th>
-                                    <th className="px-6 py-4 font-bold border-r border-gray-100 text-right">จอง</th>
-                                    <th className="px-6 py-4 font-bold border-r border-gray-100 text-right">ราคา</th>
-                                    <th className="px-6 py-4 font-bold border-r border-gray-100 text-center">ล่าสุด</th>
-                                    <th className="px-6 py-4 text-center font-bold">สถานะ</th>
+                                    <th className="px-6 py-5 border-r border-gray-100">รหัส</th>
+                                    <th className="px-6 py-5 border-r border-gray-100">รายการสินค้า</th>
+                                    <th className="px-6 py-5 border-r border-gray-100">ประเภท</th>
+                                    <th className="px-6 py-5 border-r border-gray-100 text-right">คงเหลือ</th>
+                                    <th className="px-6 py-5 border-r border-gray-100 text-right">ค้างจ่าย</th>
+                                    <th className="px-6 py-5 border-r border-gray-100 text-right">จอง</th>
+                                    <th className="px-6 py-5 border-r border-gray-100 text-right">ราคาหน่วย</th>
+                                    <th className="px-6 py-5 border-r border-gray-100 text-center">อัปเดตล่าสุด</th>
+                                    <th className="px-6 py-5 text-center">สถานะสต๊อก</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 text-sm font-medium">
                                 {filteredItems.map((item) => (
-                                    <tr key={item.id} className="hover:bg-orange-50/30 transition-all group cursor-pointer">
-                                        <td className="px-6 py-4 font-black text-orange-600 tracking-tighter group-hover:underline">{item.code}</td>
-                                        <td className="px-6 py-4">
+                                    <tr key={item.id} className="hover:bg-orange-50/50 transition-all group cursor-pointer border-b border-gray-50 last:border-0">
+                                        <td className="px-6 py-6 font-black text-orange-600 text-base group-hover:underline">{item.code}</td>
+                                        <td className="px-6 py-6">
                                             <div className="flex flex-col">
-                                                <span className="font-bold text-gray-800 text-base tracking-tight">{item.name}</span>
-                                                <div className="flex items-center gap-2 mt-1">
-                                                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200">Port: {item.port}</span>
-                                                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200">สัญญา: {item.contractNo}</span>
+                                                <span className="font-black text-gray-800 text-base tracking-tight leading-none mb-1.5">{item.name}</span>
+                                                <div className="flex items-center gap-3">
+                                                    <span className="text-[11px] font-black text-gray-500 uppercase tracking-tight bg-gray-100 px-2 py-1 rounded border border-gray-200">PORT: {item.port}</span>
+                                                    <span className="text-[11px] font-black text-gray-500 uppercase tracking-tight bg-gray-100 px-2 py-1 rounded border border-gray-200">สัญญา: {item.contractNo}</span>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4">
-                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase border shadow-sm ${item.category === 'ของแถม' ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
+                                        <td className="px-6 py-6">
+                                            <span className={`px-4 py-1.5 rounded-full text-[11px] font-black uppercase border shadow-sm ${item.category === 'ของแถม' ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
                                                 {item.category}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 text-right font-black text-gray-900 text-lg">{item.stock}</td>
-                                        <td className="px-6 py-4 text-right font-black text-red-500">{item.pendingQty}</td>
-                                        <td className="px-6 py-4 text-right font-black text-gray-400">{item.reservedQty}</td>
-                                        <td className="px-6 py-4 text-right font-black text-gray-800">{item.unitPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
-                                        <td className="px-6 py-4 text-center border-r border-gray-100">
-                                            <span className="text-[10px] font-bold text-gray-400">{item.lastMovementDate}</span>
+                                        <td className="px-6 py-6 text-right font-black text-gray-900 text-lg">{item.stock}</td>
+                                        <td className="px-6 py-6 text-right font-black text-red-500 text-base">{item.pendingQty}</td>
+                                        <td className="px-6 py-6 text-right font-black text-gray-400 text-base">{item.reservedQty}</td>
+                                        <td className="px-6 py-6 text-right font-black text-gray-800 text-lg">{item.unitPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                                        <td className="px-6 py-6 text-center border-r border-gray-100">
+                                            <span className="text-[11px] font-bold text-gray-400">{item.lastMovementDate}</span>
                                         </td>
-                                        <td className="px-6 py-4 text-center">
-                                            <div className="flex flex-col items-center gap-1.5">
-                                                {item.isDiscontinued && <span className="px-3 py-1 bg-red-50 text-red-600 border border-red-100 rounded-full text-[9px] font-black uppercase tracking-tighter shadow-sm">เลิกผลิต</span>}
-                                                {item.recommendation === 'should_order' && <span className="px-3 py-1 bg-green-50 text-green-600 border border-green-100 rounded-full text-[9px] font-black uppercase tracking-tighter shadow-sm">ควรเติมสต๊อก</span>}
-                                                {!item.isDiscontinued && item.recommendation === 'normal' && <span className="px-3 py-1 bg-gray-50 text-gray-400 border border-gray-100 rounded-full text-[9px] font-black uppercase tracking-tighter">ปกติ</span>}
+                                        <td className="px-6 py-6 text-center">
+                                            <div className="flex flex-col items-center gap-2">
+                                                {item.isDiscontinued && <span className="px-4 py-1.5 bg-red-50 text-red-600 border border-red-100 rounded-full text-[10px] font-black uppercase tracking-tight shadow-sm">เลิกผลิต</span>}
+                                                {item.recommendation === 'should_order' && <span className="px-4 py-1.5 bg-green-50 text-green-600 border border-green-100 rounded-full text-[10px] font-black uppercase tracking-tight shadow-sm">ควรเติมสต๊อก</span>}
+                                                {!item.isDiscontinued && item.recommendation === 'normal' && <span className="px-4 py-1.5 bg-gray-50 text-gray-400 border border-gray-100 rounded-full text-[10px] font-black uppercase tracking-tight">ปกติ</span>}
                                             </div>
                                         </td>
                                     </tr>
@@ -261,22 +261,34 @@ const GiftSpareStockPage = () => {
                         </table>
                     </div>
                     
-                    {/* Table Footer Summary */}
-                    <div className="bg-gray-800 px-6 py-4 flex items-center justify-between text-white text-sm">
-                        <div className="flex items-center gap-8">
-                            <div className="flex flex-col">
-                                <span className="text-[10px] font-bold text-gray-400 uppercase">รายการทั้งหมด</span>
-                                <span className="font-bold">{filteredItems.length} SKU</span>
+                    {/* Table Footer Summary - High Density & Premium */}
+                    {/* Table Footer Summary - Balanced Visibility */}
+                    <div className="bg-[#0f172a] px-10 py-6 flex items-center justify-between text-white border-t border-slate-800">
+                        <div className="flex items-center gap-12">
+                            <div className="flex flex-col gap-1">
+                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">รายการทั้งหมด</span>
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-3xl font-black tracking-tighter text-white">{filteredItems.length}</span>
+                                    <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">SKU</span>
+                                </div>
                             </div>
-                            <div className="w-px h-6 bg-gray-700" />
-                            <div className="flex flex-col">
-                                <span className="text-[10px] font-bold text-gray-400 uppercase">จำนวนสต๊อกรวม</span>
-                                <span className="font-bold">{filteredItems.reduce((s, i) => s + i.stock, 0)} ชิ้น</span>
+                            <div className="w-px h-10 bg-slate-800" />
+                            <div className="flex flex-col gap-1">
+                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">จำนวนสต๊อกรวม</span>
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-3xl font-black tracking-tighter text-orange-500">{filteredItems.reduce((s, i) => s + i.stock, 0)}</span>
+                                    <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">ชิ้น</span>
+                                </div>
                             </div>
                         </div>
-                        <div className="flex flex-col items-end">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase">มูลค่าสต๊อกรวม</span>
-                            <span className="text-xl font-bold text-orange-400">{filteredItems.reduce((s, i) => s + (i.stock * i.unitPrice), 0).toLocaleString()} ฿</span>
+                        <div className="flex flex-col items-end gap-1">
+                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">มูลค่าสต๊อกรวมทั้งหมด</span>
+                            <div className="flex items-baseline gap-2">
+                                <span className="text-4xl font-black text-orange-400 tracking-tighter">
+                                    {filteredItems.reduce((s, i) => s + (i.stock * i.unitPrice), 0).toLocaleString()}
+                                </span>
+                                <span className="text-lg font-black text-orange-600">฿</span>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -293,35 +305,35 @@ const GiftSpareStockPage = () => {
                         </div>
                         <div className="divide-y divide-gray-50 max-h-[400px] overflow-y-auto">
                             {mockMovements.map((m) => (
-                                <div key={m.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-all group">
-                                    <div className="flex items-center gap-4">
-                                        <div className={`p-2 rounded-lg ${
+                                <div key={m.id} className="px-6 py-5 flex items-center justify-between hover:bg-gray-50/50 transition-all group border-b border-gray-50 last:border-0">
+                                    <div className="flex items-center gap-5">
+                                        <div className={`p-3 rounded-xl shadow-sm ${
                                             m.type === 'receive' ? 'bg-emerald-50 text-emerald-600' :
                                             m.type === 'sale' ? 'bg-orange-50 text-orange-600' :
                                             m.type === 'backlog' ? 'bg-blue-50 text-blue-600' :
                                             'bg-purple-50 text-purple-600'
                                         }`}>
-                                            {m.type === 'receive' && <TbTruckDelivery size={18} />}
-                                            {m.type === 'sale' && <TbCurrencyDollar size={18} />}
-                                            {m.type === 'backlog' && <TbFileText size={18} />}
-                                            {m.type === 'return' && <TbArrowBackUp size={18} />}
+                                            {m.type === 'receive' && <TbTruckDelivery size={20} />}
+                                            {m.type === 'sale' && <TbCurrencyDollar size={20} />}
+                                            {m.type === 'backlog' && <TbFileText size={20} />}
+                                            {m.type === 'return' && <TbArrowBackUp size={20} />}
                                         </div>
                                         <div>
-                                            <p className="text-sm font-bold text-gray-800">{m.item}</p>
-                                            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">
+                                            <p className="text-base font-black text-gray-800 tracking-tight">{m.item}</p>
+                                            <p className="text-[11px] text-gray-400 font-black uppercase tracking-widest mt-1">
                                                 {m.type === 'receive' ? 'รับเข้า (GR)' : 
                                                  m.type === 'sale' ? 'ขายหน้าร้าน' : 
                                                  m.type === 'backlog' ? 'ตัดค้างของแถม' : 'รับคืน/เปลี่ยน'}
-                                                <span className="mx-2">•</span>
+                                                <span className="mx-2 text-gray-200">|</span>
                                                 {m.date}
                                             </p>
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <p className={`text-base font-black ${m.qty > 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                                        <p className={`text-xl font-black ${m.qty > 0 ? 'text-emerald-500' : 'text-rose-500'} tracking-tighter`}>
                                             {m.qty > 0 ? `+${m.qty}` : m.qty}
                                         </p>
-                                        <p className="text-[10px] text-gray-300 font-bold uppercase tracking-widest leading-none">โดย: {m.user}</p>
+                                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">โดย: {m.user}</p>
                                     </div>
                                 </div>
                             ))}
@@ -347,15 +359,15 @@ const GiftSpareStockPage = () => {
                                      { item: 'แบตเตอรี่ 5A', reason: 'สต๊อกหมด (0)', action: 'ติดตามใบสั่งซื้อ', color: 'rose' },
                                      { item: 'หมวกกันน็อกเต็มใบ', reason: 'สต๊อกเหลือ 4 (ต่ำกว่าจุดสั่งซื้อ)', action: 'สั่งซื้อด่วน', color: 'rose' },
                                  ].map((alert, i) => (
-                                     <div key={i} className="flex items-center justify-between p-3.5 bg-rose-50/30 rounded-xl border border-rose-100 group hover:border-rose-300 transition-all">
+                                     <div key={i} className="flex items-center justify-between p-4 bg-rose-50/40 rounded-2xl border border-rose-100 group hover:bg-rose-50 transition-all shadow-sm">
                                          <div className="flex items-center gap-4">
-                                             <div className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+                                             <div className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.6)]" />
                                              <div>
-                                                 <p className="text-sm font-bold text-gray-800">{alert.item}</p>
-                                                 <p className="text-[10px] text-rose-600 font-black uppercase mt-0.5 leading-none">{alert.reason}</p>
+                                                 <p className="text-base font-black text-gray-800 tracking-tight">{alert.item}</p>
+                                                 <p className="text-[11px] text-rose-600 font-black uppercase mt-1 tracking-tight">{alert.reason}</p>
                                              </div>
                                          </div>
-                                         <button className="px-3 py-1.5 bg-white border border-rose-200 text-[9px] font-black text-rose-600 rounded-lg hover:bg-rose-600 hover:text-white transition-all uppercase tracking-widest shadow-sm">
+                                         <button className="px-4 py-2 bg-rose-600 text-[10px] font-black text-white rounded-xl hover:bg-rose-700 transition-all uppercase tracking-widest shadow-md shadow-rose-200">
                                              {alert.action}
                                          </button>
                                      </div>
@@ -363,33 +375,41 @@ const GiftSpareStockPage = () => {
                              </div>
  
                              {/* Inactive Items Alerts */}
-                             <div className="pt-4 space-y-3">
-                                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">สินค้าไม่เคลื่อนไหว (> 90 วัน)</p>
+                             <div className="pt-6 space-y-3">
+                                 <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3">สินค้าไม่เคลื่อนไหว (&gt; 90 วัน)</p>
                                  {[
                                      { item: 'โช้คอัพหลัง (ตกรุ่น)', date: '2023-05-20', days: '344 วัน', action: 'ทำเรื่องตัดค่าเสื่อม', color: 'amber' },
                                      { item: 'ผ้าเบรกหน้า', date: '2023-12-15', days: '135 วัน', action: 'จัดรายการโปรโมชัน', color: 'amber' },
                                  ].map((alert, i) => (
-                                     <div key={i} className="flex items-center justify-between p-3.5 bg-amber-50/30 rounded-xl border border-amber-100 group hover:border-amber-300 transition-all">
+                                     <div key={i} className="flex items-center justify-between p-4 bg-amber-50/40 rounded-2xl border border-amber-100 group hover:bg-amber-50 transition-all shadow-sm">
                                          <div className="flex items-center gap-4">
-                                             <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                             <div className="w-2 h-2 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]" />
                                              <div>
-                                                 <p className="text-sm font-bold text-gray-800">{alert.item}</p>
-                                                 <p className="text-[10px] text-amber-600 font-black uppercase mt-0.5 leading-none">นิ่งมาแล้ว {alert.days} (ล่าสุด: {alert.date})</p>
+                                                 <p className="text-base font-black text-gray-800 tracking-tight">{alert.item}</p>
+                                                 <p className="text-[11px] text-amber-600 font-black uppercase mt-1 tracking-tight">นิ่งมาแล้ว {alert.days} <span className="mx-1 opacity-20">|</span> ล่าสุด: {alert.date}</p>
                                              </div>
                                          </div>
-                                         <button className="px-3 py-1.5 bg-white border border-amber-200 text-[9px] font-black text-amber-600 rounded-lg hover:bg-amber-600 hover:text-white transition-all uppercase tracking-widest shadow-sm">
+                                         <button className="px-4 py-2 bg-amber-500 text-[10px] font-black text-white rounded-xl hover:bg-amber-600 transition-all uppercase tracking-widest shadow-md shadow-amber-200">
                                              {alert.action}
                                          </button>
                                      </div>
                                  ))}
                              </div>
  
-                             <div className="mt-4 p-4 bg-gray-900 rounded-xl text-white flex items-center justify-between shadow-xl shadow-gray-200">
-                                 <div>
-                                     <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest leading-none mb-1.5">Stock Optimization</p>
-                                     <p className="text-lg font-black text-orange-400">Dead Stock ฿45,200</p>
+                             <div className="mt-8 p-6 bg-[#0f172a] rounded-3xl text-white flex items-center justify-between shadow-2xl shadow-slate-200 border border-slate-800 group overflow-hidden relative">
+                                 <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-orange-500/20 transition-all" />
+                                 <div className="flex items-center gap-6 relative z-10">
+                                     <div className="p-4 bg-slate-800 rounded-2xl text-orange-400 shadow-inner border border-slate-700">
+                                         <TbTrendingDown size={32} />
+                                     </div>
+                                     <div>
+                                         <p className="text-[11px] font-black text-slate-500 uppercase tracking-[0.25em] mb-1.5">Stock Optimization</p>
+                                         <p className="text-2xl font-black text-white tracking-tight">Dead Stock <span className="text-orange-500 ml-3 text-3xl italic">฿45,200</span></p>
+                                     </div>
                                  </div>
-                                 <button onClick={() => setView('depreciation')} className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all">จัดการสินค้า</button>
+                                 <button onClick={() => setView('depreciation')} className="px-8 py-3.5 bg-orange-600 hover:bg-orange-700 rounded-2xl text-xs font-black uppercase tracking-widest transition-all shadow-xl shadow-orange-900/40 active:scale-95 relative z-10">
+                                     จัดการสินค้า
+                                 </button>
                              </div>
                          </div>
                      </div>
@@ -399,7 +419,10 @@ const GiftSpareStockPage = () => {
     }
 
     if (view === 'front-sale') {
-        return <ProductSalesPage onBack={() => setView('dashboard')} />;
+        return <ProductSalesPage onBack={() => {
+            setSearchParams({});
+            setView('dashboard');
+        }} />;
     }
 
     // --- SUB-VIEWS (Forms) ---
@@ -407,7 +430,10 @@ const GiftSpareStockPage = () => {
         <div className="flex flex-col gap-6 animate-in slide-in-from-right-4 duration-500">
             <div className="flex items-center justify-between bg-white p-4 border border-gray-300 rounded shadow-sm">
                 <div className="flex items-center gap-4">
-                    <button onClick={() => setView('dashboard')} className="p-2 hover:bg-gray-100 rounded text-gray-500 transition-all"><TbArrowLeft size={24} /></button>
+                    <button onClick={() => {
+                        setSearchParams({});
+                        setView('dashboard');
+                    }} className="p-2 hover:bg-gray-100 rounded text-gray-500 transition-all"><TbArrowLeft size={24} /></button>
                     <div>
                         <h2 className="text-xl font-bold text-gray-800">
                             {view === 'cut-pending' && 'ตัดจ่ายของแถมค้าง'}
@@ -417,7 +443,10 @@ const GiftSpareStockPage = () => {
                     </div>
                 </div>
                 <div className="flex gap-2">
-                    <button onClick={() => setView('dashboard')} className="px-6 py-2 bg-white border border-gray-300 text-gray-500 rounded font-bold hover:bg-gray-50 text-sm">ยกเลิก</button>
+                    <button onClick={() => {
+                        setSearchParams({});
+                        setView('dashboard');
+                    }} className="px-6 py-2 bg-white border border-gray-300 text-gray-500 rounded font-bold hover:bg-gray-50 text-sm">ยกเลิก</button>
                     <button 
                         onClick={() => handleAction('บันทึกรายการ', () => {
                             // Example of using setItems to update stock
