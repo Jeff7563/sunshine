@@ -5,8 +5,8 @@ import type { StockReceiveFormData } from '../types';
 
 type BranchOption = { id: number; branch_name: string; };
 type WarehouseOption = { id: number; warehouse_name: string; };
-type CreditorOption = { creditor_code: string; creditor_name: string; };
-type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_code?: string; };
+type CreditorOption = { supplier_id: string; creditor_name: string; };
+type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; };
 
 type Props = {
   formData: StockReceiveFormData;
@@ -44,8 +44,8 @@ const ReceiveTabContent = ({
     }
   };
 
-  const hasCreditorMatch = !formData.creditor_code.trim() || creditorOptions.some(
-    (c) => c.creditor_code.toLowerCase() === formData.creditor_code.trim().toLowerCase()
+  const hasCreditorMatch = !formData.supplier_id.trim() || creditorOptions.some(
+    (c) => c.supplier_id.toLowerCase() === formData.supplier_id.trim().toLowerCase()
   );
 
   // 🎯 High-Contrast Premium Styling
@@ -89,8 +89,8 @@ const ReceiveTabContent = ({
               <div className="flex items-center gap-4 group/field text-sm md:text-base">
                 <label className={sideLabel}>เลขที่ใบรับ <span className="text-red-500">*</span></label>
                 <div className="flex-1 flex flex-col">
-                  <input type="text" value={formData.receive_code} onChange={(e) => { setFormData((p) => ({ ...p, receive_code: e.target.value })); onClearError('receive_code'); }} className={`${requiredInput} text-indigo-600 uppercase group-hover/field:border-accent-300 transition-colors`} />
-                  {errors.receive_code && <span className="text-[10px] text-red-500 mt-1 font-semibold uppercase tracking-widest">{errors.receive_code}</span>}
+                  <input type="text" value={formData.receive_id} onChange={(e) => { setFormData((p) => ({ ...p, receive_id: e.target.value })); onClearError('receive_id'); }} className={`${requiredInput} text-indigo-600 uppercase group-hover/field:border-accent-300 transition-colors`} />
+                  {errors.receive_id && <span className="text-[10px] text-red-500 mt-1 font-semibold uppercase tracking-widest">{errors.receive_id}</span>}
                 </div>
               </div>
               <div className="flex items-center gap-4 group/field text-sm md:text-base">
@@ -151,10 +151,10 @@ const ReceiveTabContent = ({
                 <label className={sideLabel}>รหัสเจ้าหนี้</label>
                 <div className="flex-1 flex flex-col">
                   <div className="flex gap-2">
-                    <input type="text" value={formData.creditor_code} onChange={(e) => {
+                    <input type="text" value={formData.supplier_id} onChange={(e) => {
                       const code = e.target.value;
-                      const matched = creditorOptions.find(c => c.creditor_code.toLowerCase() === code.trim().toLowerCase());
-                      setFormData(p => ({ ...p, creditor_code: code, creditor_name: matched?.creditor_name ?? p.creditor_name }));
+                      const matched = creditorOptions.find(c => c.supplier_id.toLowerCase() === code.trim().toLowerCase());
+                      setFormData(p => ({ ...p, supplier_id: code, creditor_name: matched?.creditor_name ?? p.creditor_name }));
                     }} className={`${classicInput} group-hover/field:border-accent-300 transition-colors uppercase`} />
                     <button type="button" onClick={onOpenCreditorModal} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                   </div>
@@ -164,6 +164,22 @@ const ReceiveTabContent = ({
               <div className="flex items-center gap-4 group/field">
                 <label className={sideLabel}>ผู้ผลิตรถ</label>
                 <input type="text" value={formData.creditor_name} onChange={(e) => setFormData((p) => ({ ...p, creditor_name: e.target.value }))} className={`${classicInput} flex-1 bg-white group-hover/field:border-accent-300 transition-colors`} />
+              </div>
+              <div className="flex items-center gap-4">
+                <label className={sideLabel}>ประเภทที่มา</label>
+                <div className="flex-1">
+                  <select
+                    value={formData.source_from || 'พร้อมขาย'}
+                    onChange={(e) => setFormData({ ...formData, source_from: e.target.value })}
+                    className={classicInput}
+                  >
+                    <option value="พร้อมขาย">พร้อมขาย</option>
+                    <option value="รับเทิร์น">รับเทิร์น</option>
+                    <option value="ประมูล">ประมูล</option>
+                    <option value="รับซื้อ">รับซื้อ</option>
+                    <option value="รถคืน">รถคืน</option>
+                  </select>
+                </div>
               </div>
               <div className="flex items-center gap-4 group/field">
                 <label className={sideLabel}>เลขใบส่งรถ</label>

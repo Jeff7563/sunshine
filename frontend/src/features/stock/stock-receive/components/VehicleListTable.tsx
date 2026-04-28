@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { FaTrash, FaPencil, FaAngleLeft, FaAngleRight } from 'react-icons/fa6';
 import type { ReceiveVehicleItem } from '../types';
 
@@ -70,8 +70,8 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                   </td>
                   <td className="px-3 py-4 text-center">
                     <div className="flex flex-col">
-                      <span className="font-semibold text-gray-500 text-[12px]">{v.cc ? `${v.cc}` : '-'}</span>
-                      <span className="text-[11px] font-semibold text-indigo-500 font-mono">{v.year || '-'}</span>
+                      <span className="font-semibold text-gray-500 text-[12px]">{v.engine_size ? `${v.engine_size}` : '-'}</span>
+                      <span className="text-[11px] font-semibold text-indigo-500 font-mono">{v.manufacture_year || '-'}</span>
                     </div>
                   </td>
                   <td className="px-3 py-4">
@@ -82,7 +82,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                   </td>
                   <td className="px-3 py-4 text-center">
                     <div className="flex flex-col gap-1 items-center">
-                      <span className="px-2 py-0.5 bg-gray-100 text-[11px] font-semibold text-gray-600 rounded-lg">{v.storage_location || '-'}</span>
+                      <span className="px-2 py-0.5 bg-gray-100 text-[11px] font-semibold text-gray-600 rounded-lg">{v.location || '-'}</span>
                       <span className="text-[10px] font-semibold text-gray-400 tabular-nums">{v.mileage?.toLocaleString() || 0} กม.</span>
                     </div>
                   </td>
@@ -96,6 +96,9 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                       }`}>
                         {v.stock_status || 'พร้อมขาย'}
                       </span>
+                      <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-bold border border-indigo-100 uppercase tracking-tighter">
+                        {v.source_from || 'พร้อมขาย'}
+                      </span>
                       <span className="text-[10px] font-semibold text-rose-500 bg-rose-50 px-2 rounded-lg">{v.aging_days || 0} วัน</span>
                     </div>
                   </td>
@@ -103,16 +106,16 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                     <div className="flex justify-center gap-2">
                        <div className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-xl border border-gray-100 text-[11px] font-semibold">
                           <span className="text-gray-300 uppercase scale-90">In</span>
-                          <span className="text-gray-600 font-mono">{v.inbound_grade || '-'}</span>
+                          <span className="text-gray-600 font-mono">{v.receive_condition || '-'}</span>
                        </div>
                        <div className="flex items-center gap-1 bg-indigo-50 px-2 py-1 rounded-xl border border-indigo-100 text-[11px] font-semibold">
                           <span className="text-indigo-300 uppercase scale-90">Out</span>
-                          <span className="text-indigo-600 font-mono">{v.outbound_grade || '-'}</span>
+                          <span className="text-indigo-600 font-mono">{v.current_status || '-'}</span>
                        </div>
                     </div>
                   </td>
                   <td className="px-3 py-4 text-right font-semibold text-emerald-600 text-[14px] tabular-nums tracking-tight">
-                    {((v.sell_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                    {((v.sale_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>
                   <td className="px-3 py-4 text-center">
                     <div className="flex justify-center gap-1.5">

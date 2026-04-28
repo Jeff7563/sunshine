@@ -68,7 +68,7 @@ const VehicleFormSections = ({
           <div className="flex items-center gap-4">
             <label className={sideLabel}>สถานที่เก็บ</label>
             <div className="flex-1 flex gap-2">
-              <input type="text" readOnly value={vehicleForm.storage_location} onClick={onOpenStorageModal} className={`${classicInput} cursor-pointer caret-transparent`} />
+              <input type="text" readOnly value={vehicleForm.location} onClick={onOpenStorageModal} className={`${classicInput} cursor-pointer caret-transparent`} />
               <button type="button" onClick={onOpenStorageModal} className={lookupBtn}><FaBoxOpen size={16} className="text-gray-400" /></button>
             </div>
           </div>
@@ -105,35 +105,52 @@ const VehicleFormSections = ({
         <div className="space-y-7">
           <div className="flex items-center gap-4">
             <label className={sideLabel}>ขนาด (CC)</label>
-            <input type="number" value={vehicleForm.cc || ''} onChange={(e) => setVehicleForm(p => ({ ...p, cc: Number(e.target.value) }))} className={`${classicInput} text-right font-mono`} />
+            <input type="number" value={vehicleForm.engine_size || ''} onChange={(e) => setVehicleForm(p => ({ ...p, engine_size: Number(e.target.value) }))} className={`${classicInput} text-right font-mono`} />
           </div>
           <div className="flex items-center gap-4">
             <label className={sideLabel}>ปีที่ผลิต</label>
-            <select value={vehicleForm.year || ''} onChange={(e) => setVehicleForm(p => ({ ...p, year: Number(e.target.value) }))} className={`${classicInput} cursor-pointer`}>
+            <select value={vehicleForm.manufacture_year || ''} onChange={(e) => setVehicleForm(p => ({ ...p, manufacture_year: Number(e.target.value) }))} className={`${classicInput} cursor-pointer`}>
               <option value="">เลือกปีผลิต...</option>
               {yearOptions.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
 
-          <div className="flex items-center gap-4">
-            <label className={sideLabel}>ราคาขาย+VAT</label>
-            <div className="flex-1 relative group/price">
-              <input type="number" value={vehicleForm.sell_price_vat || ''} onChange={(e) => setVehicleForm(p => ({ ...p, sell_price_vat: Number(e.target.value) }))}
-                className="w-full pl-4 pr-12 py-2.5 rounded-xl border border-emerald-100 text-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none bg-emerald-50/10 font-semibold text-emerald-700 transition-all text-right tabular-nums shadow-sm" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-emerald-400 opacity-50 uppercase tracking-widest">THB</span>
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-4">
+              <label className={sideLabel}>ราคาขาย+VAT</label>
+              <div className="flex-1 relative group/price">
+                <input type="number" value={vehicleForm.sale_price_vat || ''} onChange={(e) => setVehicleForm(p => ({ ...p, sale_price_vat: Number(e.target.value) }))}
+                  className="w-full pl-4 pr-12 py-2.5 rounded-xl border border-emerald-100 text-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none bg-emerald-50/10 font-semibold text-emerald-700 transition-all text-right tabular-nums shadow-sm" />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-emerald-400 opacity-50 uppercase tracking-widest">THB</span>
+              </div>
             </div>
+            {vehicleForm.sale_price_vat > 0 && (
+              <div className="flex justify-end gap-3 px-1">
+                <span className="text-[10px] font-medium text-gray-400 uppercase tracking-tight">
+                  Net: {(vehicleForm.sale_price_vat / 1.07).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+                <span className="text-[10px] font-medium text-emerald-500/70 uppercase tracking-tight">
+                  VAT(7%): {(vehicleForm.sale_price_vat - (vehicleForm.sale_price_vat / 1.07)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-4">
-            <label className={sideLabel}>สถานะสินค้า</label>
-            <select value={vehicleForm.source_from} onChange={(e) => setVehicleForm(p => ({ ...p, source_from: e.target.value }))}
-              className={`${classicInput} border-indigo-100 bg-indigo-50/20 text-indigo-700 cursor-pointer`}>
-              <option value="พร้อมขาย">พร้อมจำหน่าย</option>
-              <option value="รับเทิร์น">รับเทิร์น (Trade-in)</option>
-              <option value="ประมูล">รถประมูล (Auction)</option>
-              <option value="รับซื้อ">รับซื้อเข้า (Purchased)</option>
-              <option value="รถคืน">คืนสินค้า (Returned)</option>
-            </select>
+            <label className={sideLabel}>ประเภทที่มา</label>
+            <div className="flex-1">
+              <select
+                value={vehicleForm.source_from || 'พร้อมขาย'}
+                onChange={(e) => setVehicleForm(p => ({ ...p, source_from: e.target.value }))}
+                className={classicInput}
+              >
+                <option value="พร้อมขาย">พร้อมขาย</option>
+                <option value="รับเทิร์น">รับเทิร์น</option>
+                <option value="ประมูล">ประมูล</option>
+                <option value="รับซื้อ">รับซื้อ</option>
+                <option value="รถคืน">รถคืน</option>
+              </select>
+            </div>
           </div>
 
           {condition === 'รถมือสอง' && (
@@ -143,7 +160,7 @@ const VehicleFormSections = ({
                 <div className="flex-1 flex gap-3">
                   <div className="relative flex-1">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-gray-400 uppercase tracking-widest pointer-events-none z-10 w-8 text-center">IN</span>
-                    <select value={vehicleForm.inbound_grade || ''} onChange={(e) => setVehicleForm(p => ({ ...p, inbound_grade: e.target.value }))} className={`${classicInput} pl-10 text-center bg-gray-50 cursor-pointer appearance-none`}>
+                    <select value={vehicleForm.receive_condition || ''} onChange={(e) => setVehicleForm(p => ({ ...p, receive_condition: e.target.value }))} className={`${classicInput} pl-10 text-center bg-gray-50 cursor-pointer appearance-none`}>
                       <option value="">-</option>
                       <option value="A+">A+</option>
                       <option value="A">A</option>
@@ -153,7 +170,7 @@ const VehicleFormSections = ({
                   </div>
                   <div className="relative flex-1">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-indigo-400 uppercase tracking-widest pointer-events-none z-10 w-8 text-center">OUT</span>
-                    <select value={vehicleForm.outbound_grade || ''} onChange={(e) => setVehicleForm(p => ({ ...p, outbound_grade: e.target.value }))} className={`${classicInput} pl-10 text-center bg-indigo-50 text-indigo-700 border-indigo-100 cursor-pointer appearance-none`}>
+                    <select value={vehicleForm.current_status || ''} onChange={(e) => setVehicleForm(p => ({ ...p, current_status: e.target.value }))} className={`${classicInput} pl-10 text-center bg-indigo-50 text-indigo-700 border-indigo-100 cursor-pointer appearance-none`}>
                       <option value="">-</option>
                       <option value="A+">A+</option>
                       <option value="A">A</option>

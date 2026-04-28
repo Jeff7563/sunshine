@@ -1,4 +1,4 @@
-﻿import { FaListUl, FaPencil, FaTrash, FaBan, FaCheck } from 'react-icons/fa6';
+import { FaListUl, FaPencil, FaTrash, FaBan, FaCheck } from 'react-icons/fa6';
 import { TbAlertCircle } from 'react-icons/tb';
 import { Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
@@ -109,8 +109,18 @@ const ReceiveMainTable = ({
                     } ${isCancelled ? 'opacity-60' : ''}`}
                   >
                     <td className={`px-6 py-4 ${isCancelled ? 'border-l-4 border-red-400' : 'border-l-4 border-transparent'}`}>
-                      <div className="font-semibold text-gray-800">{item.receive_code}</div>
-                      <div className="text-[10px] text-gray-400 mt-0.5">โดย: {item.created_by || 'system'}</div>
+                      <div className="flex flex-col">
+                        <span className="font-semibold text-gray-800">{item.receive_id}</span>
+                        <div className="flex gap-1.5 mt-1">
+                          <span className="px-2 py-0.5 bg-gray-50 text-gray-500 rounded-lg text-[10px] font-bold border border-gray-100 uppercase tracking-tighter">
+                            {item.condition}
+                          </span>
+                          <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-bold border border-indigo-100 uppercase tracking-tight">
+                            {item.source_from || 'พร้อมขาย'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-[10px] text-gray-400 mt-1">โดย: {item.created_by || 'system'}</div>
                       {item.invoice_no && (
                         <div className="flex items-center gap-1 mt-1 text-[10px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded w-fit border border-blue-100">
                           INV: {item.invoice_no}
@@ -126,7 +136,7 @@ const ReceiveMainTable = ({
                     <td className="px-6 py-4 text-gray-600">{branchName}</td>
                     <td className="px-6 py-4 text-gray-600">
                       <div>
-                        <p className="font-medium uppercase">{item.creditor_code}</p>
+                        <p className="font-medium uppercase">{item.supplier_id}</p>
                         <p className="text-xs text-gray-400">{item.creditor_name}</p>
                       </div>
                     </td>

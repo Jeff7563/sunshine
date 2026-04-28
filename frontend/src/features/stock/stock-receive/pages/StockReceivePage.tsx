@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { FaArrowLeft, FaBoxOpen, FaFloppyDisk } from 'react-icons/fa6';
 import { TbTruckDelivery, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { InquiryButton, SearchBar, PageHeader } from '../../components';
@@ -75,8 +75,8 @@ const StockReceivePage = () => {
       sub_model: vehicle.sub_model ?? '',
       type_code: vehicle.type_code ?? '',
       tax_expire_date: vehicle.tax_expire_date ?? '',
-      inbound_grade: vehicle.inbound_grade ?? '',
-      outbound_grade: vehicle.outbound_grade ?? '',
+      receive_condition: vehicle.receive_condition ?? '',
+      current_status: vehicle.current_status ?? '',
       source_from: vehicle.source_from ?? '',
       remark: vehicle.remark ?? '',
       created_by: vehicle.created_by ?? userName,
@@ -153,7 +153,7 @@ const StockReceivePage = () => {
                   <InquiryButton
                     title="สอบถามใบรับรถเข้าสต็อก"
                     columns={[
-                      { key: 'receive_code', label: 'เลขที่ใบรับ' },
+                      { key: 'receive_id', label: 'เลขที่ใบรับ' },
                       { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
                       { key: 'receive_date_display', label: 'วันที่รับ' },
                       { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
@@ -198,8 +198,8 @@ const StockReceivePage = () => {
 
                 <div className="flex items-center gap-2">
                   <div className="hidden lg:flex flex-col items-end mr-4">
-                    <span className="text-[9px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">Receive Code</span>
-                    <span className="text-[14px] font-semibold text-gray-800 tracking-tight">{formData.receive_code || '--'}</span>
+                    <span className="text-[9px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">Receive ID</span>
+                    <span className="text-[14px] font-semibold text-gray-800 tracking-tight">{formData.receive_id || '--'}</span>
                   </div>
 
                   <div className="w-px h-6 bg-gray-200 mx-2"></div>
@@ -241,7 +241,7 @@ const StockReceivePage = () => {
                 <div className="flex-1" />
                 <div className="flex items-center pr-10">
                   <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-semibold text-amber-600 uppercase tracking-widest italic font-mono">
-                    {editingId ? `Edit / ${formData.receive_code}` : 'New Transaction'}
+                    {editingId ? `Edit / ${formData.receive_id}` : 'New Transaction'}
                   </span>
                 </div>
               </div>
@@ -405,7 +405,7 @@ const StockReceivePage = () => {
                   <InquiryButton
                     title="สอบถามใบรับรถเข้าสต็อก"
                     columns={[
-                      { key: 'receive_code', label: 'เลขที่ใบรับ' },
+                      { key: 'receive_id', label: 'เลขที่ใบรับ' },
                       { key: 'receive_date_display', label: 'วันที่รับ' },
                       { key: 'creditor_name', label: 'ผู้จำหน่าย' },
                       { key: 'chassis_no', label: 'เลขตัวถัง', width: '300px' },
@@ -442,7 +442,7 @@ const StockReceivePage = () => {
         warehouseModalOpen={modals.warehouse} onCloseWarehouse={() => setModalOpen('warehouse', false)}
         activeWarehouses={activeWarehouses} onSelectWarehouse={(row) => { setFormData((p) => ({ ...p, warehouse_id: Number(row.id) })); setModalOpen('warehouse', false); }}
         creditorOptions={creditorOptions} creditorModalOpen={modals.creditor} onCloseCreditor={() => setModalOpen('creditor', false)}
-        onSelectCreditor={(row) => { setFormData((p) => ({ ...p, creditor_code: String(row.creditor_code ?? ''), creditor_name: String(row.creditor_name ?? '') })); setModalOpen('creditor', false); }}
+        onSelectCreditor={(row) => { setFormData((p) => ({ ...p, supplier_id: String(row.creditor_code ?? row.supplier_id ?? ''), creditor_name: String(row.creditor_name ?? '') })); setModalOpen('creditor', false); }}
         brandModalOpen={modals.brand} onCloseBrand={() => setModalOpen('brand', false)} brands={brands}
         onSelectBrand={(row) => { setVehicleForm((p) => ({ ...p, brand: String(row.brand_name ?? row.brand_code ?? '') })); setModalOpen('brand', false); }}
         modelModalOpen={modals.model} onCloseModel={() => setModalOpen('model', false)} modelLookupData={modelLookupData}
