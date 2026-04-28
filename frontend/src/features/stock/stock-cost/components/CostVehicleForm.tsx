@@ -1,4 +1,4 @@
-﻿import { TbFileDescription, TbCurrencyBaht, TbReceiptTax, TbChevronRight, TbInfoCircle } from 'react-icons/tb';
+import { TbFileDescription, TbCurrencyBaht, TbReceiptTax, TbChevronRight, TbInfoCircle } from 'react-icons/tb';
 
 interface CostVehicleFormProps {
   vehicleList: any[];
@@ -76,7 +76,7 @@ const CostVehicleForm = ({
                    <tr key={idx} className="group hover:bg-gray-50/50 transition-all cursor-default">
                     <td className="px-8 py-4 text-center text-[10px] font-semibold text-gray-300">{(idx + 1).toString().padStart(2, '0')}</td>
                     <td className="px-4 py-4 text-sm font-semibold text-gray-700">{v.brand}</td>
-                    <td className="px-4 py-4 text-sm font-medium text-gray-500">{v.model}</td>
+                    <td className="px-4 py-4 text-sm font-medium text-gray-500">{v.model_desc}</td>
                     <td className="px-4 py-4 text-center">
                       <span className="text-[10px] font-semibold text-gray-400 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100 tracking-widest uppercase">{v.color}</span>
                     </td>
