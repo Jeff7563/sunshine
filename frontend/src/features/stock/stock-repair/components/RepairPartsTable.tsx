@@ -1,4 +1,4 @@
-﻿import { TbTrash, TbPlus, TbFileDescription, TbCircleCheckFilled, TbCircle } from 'react-icons/tb';
+import { TbTrash, TbPlus, TbFileDescription, TbCircleCheckFilled, TbCircle } from 'react-icons/tb';
 import { useState } from 'react';
 import type { RepairLineFormData } from '../types';
 
@@ -38,19 +38,21 @@ const RepairPartsTable = ({
     );
   };
 
-  const headerBg = "bg-gray-800"; // Replaced teal for a more neutral, premium V3 look
+  const headerBg = "bg-gradient-to-r from-[#0f172a] via-[#0f172a] to-[#1e1b4b]";
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="bg-white rounded-3xl border border-gray-200 shadow-xl shadow-gray-200/20 overflow-hidden">
-        {/* Header Ribbon */}
-        <div className={`${headerBg} px-8 py-5 flex items-center justify-between`}>
+      <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-slate-200/20 overflow-hidden">
+        {/* Header Ribbon - Theme Enhanced */}
+        <div className={`${headerBg} px-8 py-5 flex items-center justify-between border-b border-white/5`}>
           <div className="flex items-center gap-3">
-            <TbFileDescription className="text-gray-400" size={20} />
-            <h3 className="text-white font-semibold text-[13px] tracking-[0.15em] uppercase">รายการสินค้าและค่าแรง (Parts & Labor)</h3>
+            <div className="p-2 bg-white/5 rounded-lg border border-white/10">
+              <TbFileDescription className="text-indigo-400" size={20} />
+            </div>
+            <h3 className="text-white font-bold text-[14px] tracking-[0.1em] uppercase">รายการสินค้าและค่าแรง <span className="text-slate-500 font-medium ml-2 opacity-50">(Parts & Labor)</span></h3>
           </div>
-          <div className="px-3 py-1 bg-white/10 rounded-lg backdrop-blur-sm border border-white/5">
-            <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-widest whitespace-nowrap">Edit Mode</span>
+          <div className="px-4 py-1.5 bg-indigo-500/10 rounded-full border border-indigo-400/20 backdrop-blur-md">
+            <span className="text-[10px] text-indigo-300 font-bold uppercase tracking-[0.2em] whitespace-nowrap">Edit Mode</span>
           </div>
         </div>
 

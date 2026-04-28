@@ -134,21 +134,26 @@ const RecallHQPage = () => {
             </div>
           </div>
 
-          {/* Metadata Info Bar */}
-          <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50">
-            <div className="flex items-center gap-3">
-              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400"><TbUserCircle size={18} /></div>
+          <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
+            <div className="flex items-center gap-3 group/meta">
+              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors">
+                <TbUserCircle size={18} />
+              </div>
               <div className="flex flex-col">
-                <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้ทำรายการ</span>
-                <span className="text-[12px] font-medium text-gray-700">{form.created_by || '-'}</span>
+                <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
+                <span className="text-[12px] font-semibold text-gray-700">{form.created_by || 'ไม่ระบุ'}</span>
               </div>
             </div>
-            <div className="w-px h-6 bg-gray-200" />
-            <div className="flex items-center gap-3">
-              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400"><TbCalendarSearch size={18} /></div>
+
+            <div className="w-px h-6 bg-gray-200/50"></div>
+
+            <div className="flex items-center gap-3 group/meta">
+              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-blue-500 transition-colors">
+                <TbCalendarSearch size={18} />
+              </div>
               <div className="flex flex-col">
-                <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่เรียกเก็บ</span>
-                <span className="text-[12px] font-medium text-gray-700">{form.recall_date}</span>
+                <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
+                <span className="text-[12px] font-semibold text-gray-700">{form.recall_date || '-'}</span>
               </div>
             </div>
           </div>
