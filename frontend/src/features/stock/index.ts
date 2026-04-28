@@ -1,10 +1,10 @@
 // Stock module entry point - v2
 export { StockLayout } from './layout';
-export { StockExtrasDashboard } from './extras';
+export { StockExtrasDashboard, VehicleEditDetailPage, VehicleEditChassisPage, ReportCancelLogPage } from './extras';
 export { StockReceivePage, RetroactiveTaxInvoicePage } from './stock-receive';
 export { StockCostPage } from './stock-cost';
 export { StockRepairPage, RepairHistoryPage } from './stock-repair';
-export { StockTransferPage, TransferWarehousePage, TransferReceivingPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage, VehicleEditDetailPage, VehicleEditChassisPage } from './stock-transfer';
+export { StockTransferPage, TransferWarehousePage, TransferReceivingPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage } from './stock-transfer';
 export { 
   ReportReceiveTransferPage, 
   ReportTransferByChassisPage, 
@@ -13,7 +13,6 @@ export {
   ReportReceiveCostPage, 
   ReportInventoryPage, 
   ReportReceiveSummaryPage, 
-  ReportCancelLogPage,
   StockReportHubPage
 } from './stock-report';
 export { StockInquiryPage } from './stock-inquiry';

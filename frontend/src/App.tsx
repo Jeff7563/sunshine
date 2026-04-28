@@ -88,6 +88,7 @@ import {
   ReportTransferByChassisPage,
   ReportTransferWarehousePage,
   StockReportHubPage,
+  StockExtrasDashboard,
 } from './features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from './features/inquiry';
 import TabNavigation from './features/inquiry/layout/TabNavigation';
@@ -107,8 +108,8 @@ function App() {
           />
 
           {/* Protected Routes - ทุกหน้าที่อยู่ในนี้ต้อง Login ก่อน */}
-          <Route 
-            path="/" 
+          <Route
+            path="/"
             element={
               <ProtectedRoute>
                 <MainLayout />
@@ -168,7 +169,7 @@ function App() {
               <Route path="transfer/approval" element={<TransferApprovalPage />} />
               <Route path="vehicle-edit/detail" element={<VehicleEditDetailPage />} />
               <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
-               <Route path="recall" element={<RecallHQPage />} />
+              <Route path="recall" element={<RecallHQPage />} />
               <Route path="report" element={<StockReportHubPage />} />
               <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
               <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
@@ -180,9 +181,8 @@ function App() {
               <Route path="report/inventory" element={<ReportInventoryPage />} />
               <Route path="report/receive-summary" element={<ReportReceiveSummaryPage />} />
               <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
+              <Route path="extras" element={<StockExtrasDashboard />} />
               <Route path="inquiry" element={<StockInquiryPage />} />
-              {/* <Route path="warehouse" element={<StockWarehousePage />} /> */}
-              {/* <Route path="branch" element={<StockBranchPage />} /> */}
             </Route>
 
             {/* Inquiry */}
