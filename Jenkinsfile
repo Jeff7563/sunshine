@@ -127,7 +127,7 @@ pipeline {
                         echo "สร้าง Docker network: sunshine"
                         sh "docker network create sunshine 2>/dev/null || true"
                         
-                        echo "เริ่มทำงาน Infrastructure (PostgreSQL, MySQL, Redis)..."
+                        echo "เริ่มทำงาน Infrastructure (PostgreSQL, Redis)..."
                         withEnv(["REDIS_PASSWORD=${REDIS_PASSWORD}"]) {
                             sh "docker compose -f docker-compose.infra.yml up -d"
                         }
@@ -136,7 +136,6 @@ pipeline {
                         sh '''
                             for i in {1..30}; do
                                 docker exec sunshine-postgres pg_isready -U sun >/dev/null 2>&1 && \
-                                docker exec sunshine-mysql mysqladmin ping -h localhost -u sun -psun >/dev/null 2>&1 && \
                                 docker exec sunshine-redis redis-cli --no-auth-warning -a "${REDIS_PASSWORD}" ping >/dev/null 2>&1 && \
                                 echo "ฐานข้อมูลพร้อมแล้ว" && break
                                 echo "รอฐานข้อมูล... ($i/30)"
@@ -146,7 +145,6 @@ pipeline {
                         
                         echo "เชื่อมต่อ containers เข้ากับเครือข่าย sunshine"
                         sh "docker network connect sunshine sunshine-postgres 2>/dev/null || true"
-                        sh "docker network connect sunshine sunshine-mysql 2>/dev/null || true"
                         sh "docker network connect sunshine sunshine-redis 2>/dev/null || true"
                     }
                 }
@@ -198,7 +196,6 @@ pipeline {
                     echo "ตรวจสอบ network connectivity..."
                     sh """
                         docker exec sunshine-backend ping -c 2 sunshine-postgres || echo "Cannot reach PostgreSQL"
-                        docker exec sunshine-backend ping -c 2 sunshine-mysql || echo "Cannot reach MySQL"
                         docker exec sunshine-backend ping -c 2 sunshine-redis || echo "Cannot reach Redis"
                     """
                     

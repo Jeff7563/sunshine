@@ -45,16 +45,6 @@ func main() {
 		log.Fatalf("Failed to run AutoMigrate: %v", err)
 	}
 
-	// เชื่อมต่อฐานข้อมูลบัญชีผู้ใช้เพิ่มเติม (MySQL เดิมสำหรับ auth/login)
-	if cfg.AccountDatabaseURL != "" {
-		if err := database.ConnectAccount(cfg.AccountDatabaseURL); err != nil {
-			log.Fatalf("Failed to connect to account database: %v", err)
-		}
-		log.Println("Account/auth database is using the dedicated MySQL connection")
-	} else {
-		log.Println("ACCOUNT_DATABASE_URL is empty, account/auth will fallback to the main database")
-	}
-
 	// เชื่อมต่อ Redis ผ่าน Singleton Pattern เพื่อให้เซอร์วิสต่างๆ ใช้งานได้
 	log.Printf("Connecting to Redis at: %s", maskRedisPassword(cfg.RedisURL))
 	if err := database.ConnectRedis(cfg.RedisURL); err != nil {
@@ -71,6 +61,9 @@ func main() {
 
 	// ตั้งค่า Gin router สำหรับจัดการคำขอ HTTP
 	r := gin.Default()
+	if err := r.SetTrustedProxies(nil); err != nil {
+		log.Fatalf("Failed to configure trusted proxies: %v", err)
+	}
 
 	// เพิ่ม CORS middleware สำหรับให้ frontend เรียก API ได้
 	r.Use(middleware.CORSMiddleware())
