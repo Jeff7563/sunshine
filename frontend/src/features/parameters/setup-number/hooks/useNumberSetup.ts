@@ -15,6 +15,8 @@ import type {
 } from '../types';
 import { isValidDocumentCode, normalizeDocumentCode } from '../utils/validation';
 
+const STORAGE_KEY = 'setup-number-document-codes';
+
 const segmentColors: Record<'branch' | 'document' | 'year' | 'month' | 'running', SegmentColorClass> = {
   branch: 'bg-blue-100 text-blue-700 border-blue-300',
   document: 'bg-orange-100 text-orangeUKH border-orange-300',
@@ -31,11 +33,140 @@ const initialFormatConfig: FormatConfig = {
   includeMonth: true,
 };
 
+const cloneDocumentCodesByTab = (source: DocumentCodesByTab): DocumentCodesByTab =>
+  (Object.keys(source) as TabId[]).reduce((acc, tabId) => {
+    acc[tabId] = source[tabId].map((item) => ({ ...item }));
+    return acc;
+  }, {} as DocumentCodesByTab);
+
+const cloneDocumentCodes = (source: DocumentCode[]): DocumentCode[] =>
+  source.map((item) => ({ ...item }));
+
+const isSameDocumentCodes = (left: DocumentCode[], right: DocumentCode[]): boolean => {
+  if (left.length !== right.length) {
+    return false;
+  }
+
+  return left.every((item, index) => {
+    const rightItem = right[index];
+    return (
+      item.id === rightItem.id &&
+      item.label === rightItem.label &&
+      item.code === rightItem.code &&
+      item.run === rightItem.run
+    );
+  });
+};
+
+const getTabLabel = (tabId: TabId): string =>
+  tabs.find((tab) => tab.id === tabId)?.label ?? tabId;
+
+const getInitialDocumentCodesByTab = (): DocumentCodesByTab => {
+  const fallbackData = cloneDocumentCodesByTab(INITIAL_DOCUMENT_CODES);
+
+  if (typeof window === 'undefined') {
+    return fallbackData;
+  }
+
+  try {
+    const storedRaw = window.localStorage.getItem(STORAGE_KEY);
+    if (!storedRaw) {
+      return fallbackData;
+    }
+
+    const storedParsed: unknown = JSON.parse(storedRaw);
+    if (!storedParsed || typeof storedParsed !== 'object') {
+      return fallbackData;
+    }
+
+    const storedRecord = storedParsed as Record<string, unknown>;
+    const mergedData = cloneDocumentCodesByTab(INITIAL_DOCUMENT_CODES);
+
+    for (const tabId of Object.keys(mergedData) as TabId[]) {
+      const storedTabItems = storedRecord[tabId];
+      if (!Array.isArray(storedTabItems)) {
+        continue;
+      }
+
+      const normalizedItems: DocumentCode[] = storedTabItems
+        .map((raw) => {
+          if (!raw || typeof raw !== 'object') {
+            return null;
+          }
+
+          const rawItem = raw as Record<string, unknown>;
+          if (
+            typeof rawItem.id !== 'number' ||
+            typeof rawItem.label !== 'string' ||
+            typeof rawItem.code !== 'string' ||
+            typeof rawItem.run !== 'boolean'
+          ) {
+            return null;
+          }
+
+          return {
+            id: rawItem.id,
+            label: rawItem.label,
+            code: normalizeDocumentCode(rawItem.code),
+            run: rawItem.run,
+          };
+        })
+        .filter((item): item is DocumentCode => item !== null);
+
+      if (normalizedItems.length > 0) {
+        mergedData[tabId] = normalizedItems;
+      }
+    }
+
+    return mergedData;
+  } catch {
+    return fallbackData;
+  }
+};
+
+const findCrossCategoryDuplicate = (
+  currentTab: TabId,
+  currentTabItems: DocumentCode[],
+  codesByTab: DocumentCodesByTab,
+): { code: string; duplicatedWith: string } | null => {
+  const currentTabCodes = new Set(
+    currentTabItems
+      .map((item) => normalizeDocumentCode(item.code))
+      .filter((code) => isValidDocumentCode(code)),
+  );
+
+  for (const tabId of Object.keys(codesByTab) as TabId[]) {
+    if (tabId === currentTab) {
+      continue;
+    }
+
+    for (const item of codesByTab[tabId]) {
+      const normalizedCode = normalizeDocumentCode(item.code);
+      if (isValidDocumentCode(normalizedCode) && currentTabCodes.has(normalizedCode)) {
+        return {
+          code: normalizedCode,
+          duplicatedWith: getTabLabel(tabId),
+        };
+      }
+    }
+  }
+
+  return null;
+};
+
 export const useNumberSetup = () => {
-  const [activeTab, setActiveTab] = useState<TabId>('tax');
-  const [documentCodesByTab, setDocumentCodesByTab] =
-    useState<DocumentCodesByTab>(INITIAL_DOCUMENT_CODES);
+  const [activeTab, setActiveTabState] = useState<TabId>('tax');
+  const [savedDocumentCodesByTab, setSavedDocumentCodesByTab] =
+    useState<DocumentCodesByTab>(() => getInitialDocumentCodesByTab());
+  const [activeDraftDocumentCodes, setActiveDraftDocumentCodes] = useState<DocumentCode[]>(() =>
+    cloneDocumentCodes(getInitialDocumentCodesByTab().tax),
+  );
   const [formatConfig, setFormatConfig] = useState<FormatConfig>(initialFormatConfig);
+
+  const setActiveTab = (nextTab: TabId): void => {
+    setActiveTabState(nextTab);
+    setActiveDraftDocumentCodes(cloneDocumentCodes(savedDocumentCodesByTab[nextTab]));
+  };
 
   const activeTabLabel = useMemo(
     () => tabs.find((tab) => tab.id === activeTab)?.label ?? '',
@@ -43,28 +174,31 @@ export const useNumberSetup = () => {
   );
 
   const activeDocumentCodes = useMemo(
-    (): DocumentCode[] => documentCodesByTab[activeTab],
-    [activeTab, documentCodesByTab],
+    (): DocumentCode[] => activeDraftDocumentCodes,
+    [activeDraftDocumentCodes],
+  );
+
+  const hasUnsavedChanges = useMemo(
+    () => !isSameDocumentCodes(activeDraftDocumentCodes, savedDocumentCodesByTab[activeTab]),
+    [activeDraftDocumentCodes, savedDocumentCodesByTab, activeTab],
   );
 
   const handleCodeChange = (id: number, newCode: string): void => {
     const normalizedCode = normalizeDocumentCode(newCode);
 
-    setDocumentCodesByTab((prev) => ({
-      ...prev,
-      [activeTab]: prev[activeTab].map((item) =>
+    setActiveDraftDocumentCodes((prev) =>
+      prev.map((item) =>
         item.id === id ? { ...item, code: normalizedCode } : item,
       ),
-    }));
+    );
   };
 
   const toggleRun = (id: number): void => {
-    setDocumentCodesByTab((prev) => ({
-      ...prev,
-      [activeTab]: prev[activeTab].map((item) =>
+    setActiveDraftDocumentCodes((prev) =>
+      prev.map((item) =>
         item.id === id ? { ...item, run: !item.run } : item,
       ),
-    }));
+    );
   };
 
   const updateFormatConfig = <K extends keyof FormatConfig>(
@@ -87,7 +221,51 @@ export const useNumberSetup = () => {
       return `กรุณากรอกรหัสเอกสารของหมวด ${activeTabLabel} ให้ครบ 2 ตัวอักษรภาษาอังกฤษ (A-Z)`;
     }
 
+    const duplicatedCode = findCrossCategoryDuplicate(
+      activeTab,
+      activeDocumentCodes,
+      savedDocumentCodesByTab,
+    );
+    if (duplicatedCode) {
+      return `รหัสเอกสาร ${duplicatedCode.code} ซ้ำกับหมวด ${duplicatedCode.duplicatedWith} กรุณาเปลี่ยนรหัสไม่ให้ซ้ำข้ามหมวด`;
+    }
+
     return null;
+  };
+
+  const saveActiveTab = (): { ok: boolean; errorMessage?: string } => {
+    if (typeof window === 'undefined') {
+      return {
+        ok: false,
+        errorMessage: 'ไม่สามารถบันทึกข้อมูลในสภาพแวดล้อมนี้ได้',
+      };
+    }
+
+    try {
+      const storedRaw = window.localStorage.getItem(STORAGE_KEY);
+      const storedParsed: unknown = storedRaw ? JSON.parse(storedRaw) : {};
+      const storedRecord =
+        storedParsed && typeof storedParsed === 'object'
+          ? (storedParsed as Record<string, unknown>)
+          : {};
+
+      const nextStored = {
+        ...storedRecord,
+        [activeTab]: activeDocumentCodes,
+      };
+
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextStored));
+      setSavedDocumentCodesByTab((prev) => ({
+        ...prev,
+        [activeTab]: cloneDocumentCodes(activeDocumentCodes),
+      }));
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        errorMessage: 'เกิดข้อผิดพลาดระหว่างบันทึกข้อมูล กรุณาลองใหม่อีกครั้ง',
+      };
+    }
   };
 
   const segments = useMemo((): Segment[] => {
@@ -141,7 +319,9 @@ export const useNumberSetup = () => {
     updateFormatConfig,
     handleCodeChange,
     toggleRun,
+    hasUnsavedChanges,
     getValidationMessage,
+    saveActiveTab,
     segments,
   };
 };

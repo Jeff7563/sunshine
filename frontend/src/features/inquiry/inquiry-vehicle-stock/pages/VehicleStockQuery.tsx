@@ -1,136 +1,77 @@
-import { useState, useEffect } from 'react';
-import { FaHandPointRight, FaMagnifyingGlass } from 'react-icons/fa6';
-import { useInquiry } from '../../hooks/useInquiry';
-import type { InquiryResultItem } from '../../types';
+import { useState, useEffect, useCallback } from 'react';
+import { FaMagnifyingGlass } from 'react-icons/fa6';
+import type { VehicleInquiryResultItem, VehicleStockData, VehicleStockSearchType } from '../types';
 
-import LookupModal from '../../components/LookupModal';
+import SearchBar from '../components/SearchBar';
 import ContentTabs from '../components/ContentTabs';
-import type { VehicleStockData, LookupColumn } from '../components/ContentTabs';
 import { mapToVehicleStockData } from '../utils/vehicleDataMapper';
+import { useVehicleStockInquiry } from '../hooks/useVehicleStockInquiry';
+
+const getValueBySearchType = (vehicle: VehicleInquiryResultItem, searchType: VehicleStockSearchType): string => {
+    if (searchType === 'chassis') return vehicle.chassisNo || '';
+    if (searchType === 'license') return vehicle.license || '';
+    if (searchType === 'ref') return vehicle.contractNo || '';
+    return vehicle.keyNo || '';
+};
 
 const VehicleStockQueryPage = () => {
-    const { results, loading, handleSearch, hasSearched } = useInquiry();
-    const [searchType] = useState('chassis');
+    const { results, loading, handleSearch, loadLookupData, hasSearched } = useVehicleStockInquiry();
+    const [searchType, setSearchType] = useState<VehicleStockSearchType>('chassis');
     const [searchValue, setSearchValue] = useState('');
     const [vehicleData, setVehicleData] = useState<VehicleStockData | null>(null);
     const [showLookupModal, setShowLookupModal] = useState(false);
     const [activeTab, setActiveTab] = useState('details');
 
-    const handleSearchClick = async () => {
-        if (!searchValue.trim()) return;
+    const handleSearchClick = useCallback(async () => {
+        const keyword = searchValue.trim();
+        if (!keyword) return;
+        await handleSearch(searchType, keyword);
+    }, [searchValue, searchType, handleSearch]);
 
-
-        switch (searchType) {
-            case 'chassis':
-                handleSearch({});
-                break;
-            case 'license':
-                handleSearch({});
-                break;
-            case 'ref':
-                handleSearch({});
-                break;
-            case 'key':
-                handleSearch({});
-                break;
-            default:
-                handleSearch({});
-        }
-    };
-
-    const handleVehicleSelect = (item: any) => {
-        const vehicle = item as unknown as InquiryResultItem;
-        const vehicleStockData = mapToVehicleStockData(vehicle);
-        setVehicleData(vehicleStockData);
-        setSearchValue(vehicle.chassisNo || '');
+    const handleVehicleSelect = useCallback((item: Record<string, unknown>) => {
+        const vehicle = item as unknown as VehicleInquiryResultItem;
+        setVehicleData(mapToVehicleStockData(vehicle));
+        setSearchValue(getValueBySearchType(vehicle, searchType));
         setShowLookupModal(false);
-    };
-
+    }, [searchType]);
 
     useEffect(() => {
-        if (results.length > 0 && searchValue) {
+        if (!hasSearched) {
+            return;
+        }
+
+        if (results.length > 0) {
             const foundVehicle = results[0];
             if (foundVehicle) {
-                const vehicleStockData = mapToVehicleStockData(foundVehicle);
-                setVehicleData(vehicleStockData);
+                setVehicleData(mapToVehicleStockData(foundVehicle));
             }
+            return;
         }
-    }, [results, searchValue]);
 
+        setVehicleData(null);
+    }, [results, hasSearched]);
 
     useEffect(() => {
         if (showLookupModal) {
-            handleSearch({});
+            loadLookupData();
         }
-    }, [showLookupModal]);
-
-
-    const vehicleLookupColumns: LookupColumn[] = [
-        { key: 'chassisNo', label: 'เลขตัวถัง' },
-        { key: 'engineNo', label: 'เลขเครื่อง' },
-        { key: 'license', label: 'เลขทะเบียน' },
-        { key: 'keyNo', label: 'เลขกุญแจ' },
-        { key: 'status', label: 'สถานะการขาย' },
-        { key: 'reservationNo', label: 'เลขที่จอง' },
-        { key: 'contractNo', label: 'เลขที่อ้างอิง' },
-        { key: 'brand', label: 'ยี่ห้อ' },
-        { key: 'model', label: 'รุ่นรถ' },
-        { key: 'style', label: 'แบบ' },
-        { key: 'color', label: 'สี' },
-        { key: 'cc', label: 'ขนาด' },
-        { key: 'countLocation', label: 'สาขา' },
-        { key: 'warehouse', label: 'คลังที่เก็บ' },
-    ];
+    }, [showLookupModal, loadLookupData]);
 
     return (
         <div className="min-h-screen bg-gray-50 font-sans text-gray-900 p-4 md:p-8">
             <div className="max-w-6xl mx-auto space-y-6">
 
-                {/* Search Bar */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-
-
-                    <div className="flex flex-col sm:flex-row gap-3">
-                        <div className="flex-grow">
-                            <label className="block text-sm font-semibold text-gray-600 mb-1.5">
-                                Value
-                            </label>
-                            <div className="flex w-full group">
-                                <input
-                                    type="text"
-                                    placeholder="ระบุค่าที่ต้องการค้นหา..."
-                                    value={searchValue}
-                                    onChange={(e) => setSearchValue(e.target.value)}
-                                    className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all"
-                                />
-
-                                <button
-                                    type="button"
-                                    onClick={() => setShowLookupModal(true)}
-                                    className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
-                                >
-                                    <FaHandPointRight className="w-4 h-4" />
-                                </button>
-                            </div>
-                        </div>
-                        <button
-                            onClick={handleSearchClick}
-                            disabled={loading}
-                            className="px-8 py-3 bg-orangeUKH text-white rounded-xl font-semibold hover:opacity-90 shadow-lg shadow-orangeUKH/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
-                        >
-                            {loading ? 'กำลังค้นหา...' : 'ค้นหาข้อมูล'}
-                        </button>
-                    </div>
-                </div>
-
-                {/* Lookup Modal */}
-                <LookupModal
-                    open={showLookupModal}
-                    title="ค้นหาข้อมูลรถ"
-                    columns={vehicleLookupColumns}
-                    data={results}
-                    onSelect={handleVehicleSelect}
-                    onClose={() => setShowLookupModal(false)}
+                <SearchBar
+                    searchType={searchType}
+                    setSearchType={setSearchType}
+                    searchValue={searchValue}
+                    setSearchValue={setSearchValue}
+                    loading={loading}
+                    onSearch={handleSearchClick}
+                    showLookupModal={showLookupModal}
+                    setShowLookupModal={setShowLookupModal}
+                    results={results}
+                    onVehicleSelect={handleVehicleSelect}
                 />
 
                 {/* No Results State */}
@@ -146,7 +87,6 @@ const VehicleStockQueryPage = () => {
                     </div>
                 )}
 
-                {/* Data Display Content */}
                 {vehicleData && (
                     <ContentTabs
                         vehicleData={vehicleData}

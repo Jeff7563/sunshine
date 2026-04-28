@@ -1,5 +1,6 @@
 import type { InquiryResultItem } from '../../types';
-import type { VehicleStockData } from '../components/ContentTabs';
+import type { VehicleStockData, VehicleStockDetail } from '../types';
+import { VEHICLE_STATUS_LABELS } from '../constants';
 
 /**
  * Map InquiryResultItem to VehicleStockData
@@ -19,11 +20,10 @@ export const mapToVehicleStockData = (vehicle: InquiryResultItem): VehicleStockD
         model: vehicle.model || '',
         color: vehicle.color || '',
         year: '', // Year may need to be fetched or derived from other fields
-        status: vehicle.status === 'N' ? 'พร้อมขาย' : vehicle.status === 'O' ? 'จองแล้ว' : vehicle.status || 'ไม่ระบุ',
+        status: VEHICLE_STATUS_LABELS[vehicle.status] ?? vehicle.status ?? 'ไม่ระบุ',
         price: '0.00', // Pricing may need to be fetched from a separate API
         tax: '0.00', // Tax may need to be fetched from a separate API
         totalCost: '0.00', // Total cost may need to be fetched from a separate API
-        // Additional fields from InquiryResultItem
         contractNo: vehicle.contractNo,
         engineNo: vehicle.engineNo,
         keyNo: vehicle.keyNo,
@@ -34,30 +34,9 @@ export const mapToVehicleStockData = (vehicle: InquiryResultItem): VehicleStockD
     };
 };
 
-/**
- * Extended interface for vehicle details that may include additional data
- * from other API calls (customer info, pricing, etc.)
- */
-export interface VehicleStockDetail extends VehicleStockData {
-    customerCode?: string;
-    purchaseDate?: string;
-    documentNo?: string;
-    supplierName?: string;
-    invoiceNo?: string;
-    deliveryNo?: string;
-    transferNotifyNo?: string;
-    transferNotifyDate?: string;
-    stockDays?: number;
-}
-
-/**
- * Map InquiryResultItem to extended VehicleStockDetail
- */
 export const mapToVehicleStockDetail = (vehicle: InquiryResultItem): VehicleStockDetail => {
-    const baseData = mapToVehicleStockData(vehicle);
-
     return {
-        ...baseData,
+        ...mapToVehicleStockData(vehicle),
         transferNotifyNo: vehicle.transferNotifyNo,
         transferNotifyDate: vehicle.transferNotifyDate,
         stockDays: vehicle.stockDays,
