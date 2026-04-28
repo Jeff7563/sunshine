@@ -1,15 +1,14 @@
 import type { InquiryResultItem } from '../../types';
-import { inquiryApi } from '../../inquiry-by-conditions/services/inquiryApi';
+import { mockVehicleInventory } from '../../mocks/vehicleInventory.mocks';
+import type { VehicleStockSearchType } from '../types';
 
-export type VehicleStockSearchType = 'chassis' | 'license' | 'ref' | 'key';
-
-const getSearchValueByType = (item: InquiryResultItem, searchType: VehicleStockSearchType): string => {
+const getSearchValueByType = (item: InquiryResultItem & { license?: string }, searchType: VehicleStockSearchType): string => {
   if (searchType === 'chassis') {
     return item.chassisNo ?? '';
   }
 
   if (searchType === 'license') {
-    return (item as InquiryResultItem & { license?: string }).license ?? '';
+    return item.license ?? '';
   }
 
   if (searchType === 'ref') {
@@ -31,15 +30,16 @@ export const vehicleStockInquiryApi = {
       return [];
     }
 
-    const allVehicles = await inquiryApi.search({});
+    await new Promise(resolve => setTimeout(resolve, 300));
 
-    return allVehicles.filter((item) => {
+    return mockVehicleInventory.filter((item) => {
       const fieldValue = getSearchValueByType(item, searchType);
       return containsMatch(fieldValue, normalizedKeyword);
     });
   },
 
   getLookupData: async (): Promise<InquiryResultItem[]> => {
-    return inquiryApi.search({});
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return [...mockVehicleInventory];
   },
 };
