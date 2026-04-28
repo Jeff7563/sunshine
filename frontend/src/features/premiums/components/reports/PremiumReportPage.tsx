@@ -1,23 +1,22 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { 
     TbFileAnalytics, 
-    TbDownload, 
     TbSearch, 
     TbFilter, 
     TbFileText, 
-    TbUserCheck, 
     TbLockOpen, 
     TbEdit, 
     TbTrash, 
     TbPlus,
-    TbFileDescription
+    TbFileDescription,
+    TbBox,
 } from 'react-icons/tb';
 import { FaFilePdf, FaFileExcel } from 'react-icons/fa';
 
 interface ReportPageProps {
     title: string;
     description: string;
-    type?: 'general' | 'sales' | 'non-moving' | 'receive' | 'transfer';
+    type?: 'general' | 'sales' | 'non-moving' | 'receive' | 'transfer' | 'stock-balance';
 }
 
 interface AuditRecord {
@@ -40,6 +39,15 @@ const PremiumReportPage = ({ title, description, type = 'general' }: ReportPageP
 
     // Mock audit data adjusted based on type
     const mockAuditData: AuditRecord[] = useMemo(() => {
+        if (type === 'stock-balance') {
+            return [
+                { id: 301, date: '2024-04-24', operator: '-', action: 'add', target: 'IT00001', details: 'แบตเตอรี่สำรองไฟ', location: '01', amount: 13, daysIdle: 0 },
+                { id: 302, date: '2024-04-24', operator: '-', action: 'add', target: 'IT00002', details: 'สายแลน', location: '01', amount: 2, daysIdle: 0 },
+                { id: 303, date: '2024-04-24', operator: '-', action: 'add', target: 'IT00003', details: 'หัวแลน', location: '01', amount: 0, daysIdle: 0 },
+                { id: 304, date: '2024-04-24', operator: '-', action: 'add', target: 'IT00003/A', details: 'ตัวต่อหัวแลน', location: '01', amount: 0, daysIdle: 0 },
+                { id: 305, date: '2024-04-24', operator: '-', action: 'add', target: 'IT00004', details: 'หมึกสีดำ EPSON T664', location: '01', amount: 3, daysIdle: 0 },
+            ];
+        }
         if (type === 'non-moving') {
             return [
                 { id: 101, date: '-', operator: '-', action: 'edit', target: 'GF-0010', details: 'หมวกกันน็อก (เก่า)', location: 'คลังของแถม', lastActive: '2024-02-15', daysIdle: 69 },
@@ -136,43 +144,117 @@ const PremiumReportPage = ({ title, description, type = 'general' }: ReportPageP
 
             {/* Filter Section */}
             <section className="rounded-[32px] border border-gray-100 bg-white p-8 shadow-sm">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div className="relative">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="ค้นหาชื่อรายการ, รหัส หรือผู้ทำรายการ..."
-                            className="w-full pl-12 pr-4 py-4 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-orange-500 transition-all outline-none font-bold text-gray-700"
-                        />
+                {type === 'stock-balance' ? (
+                    <div className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div className="space-y-2">
+                                <label className="text-xs font-black text-gray-400 uppercase ml-1">สาขา</label>
+                                <input type="text" placeholder="ระบุรหัสสาขา..." className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white outline-none font-bold text-gray-700" />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-xs font-black text-gray-400 uppercase ml-1">กลุ่มสินค้า</label>
+                                <input type="text" placeholder="ระบุกลุ่มสินค้า..." className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white outline-none font-bold text-gray-700" />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-xs font-black text-gray-400 uppercase ml-1">ณ เดือน</label>
+                                <div className="flex gap-2">
+                                    <input type="number" placeholder="MM" className="w-1/2 px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white outline-none font-bold text-gray-700" />
+                                    <input type="number" placeholder="YYYY" className="w-1/2 px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white outline-none font-bold text-gray-700" />
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-xs font-black text-gray-400 uppercase ml-1">สถานที่เก็บ</label>
+                                <input type="text" placeholder="ระบุสถานที่เก็บ..." className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white outline-none font-bold text-gray-700" />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div className="space-y-2">
+                                <label className="text-xs font-black text-gray-400 uppercase ml-1">จากรหัสสินค้า</label>
+                                <input type="text" placeholder="เริ่มต้น..." className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white outline-none font-bold text-gray-700" />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-xs font-black text-gray-400 uppercase ml-1">ถึงรหัสสินค้า</label>
+                                <input type="text" placeholder="สิ้นสุด..." className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white outline-none font-bold text-gray-700" />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-xs font-black text-gray-400 uppercase ml-1">Vendor</label>
+                                <input type="text" placeholder="ระบุรหัส Vendor..." className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white outline-none font-bold text-gray-700" />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-xs font-black text-gray-400 uppercase ml-1">รุ่น / ยี่ห้อ</label>
+                                <input type="text" placeholder="ระบุรุ่น/ยี่ห้อ..." className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 focus:bg-white outline-none font-bold text-gray-700" />
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap items-end justify-between gap-6 pt-4 border-t border-gray-50">
+                            <div className="flex gap-8">
+                                <div className="space-y-3">
+                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">ต้องการรายงานเฉพาะ</p>
+                                    <div className="flex flex-wrap gap-4">
+                                        {['ทั้งหมด', 'Stock > 0', 'Stock < 0', 'Stock = 0'].map(opt => (
+                                            <label key={opt} className="flex items-center gap-2 cursor-pointer group">
+                                                <input type="radio" name="reportType" className="w-4 h-4 text-orange-600 border-gray-300 focus:ring-orange-500" />
+                                                <span className="text-sm font-bold text-gray-600 group-hover:text-gray-900">{opt}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="space-y-3 border-l border-gray-100 pl-8">
+                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">เรียงลำดับข้อมูล</p>
+                                    <div className="flex flex-wrap gap-4">
+                                        {['รหัสสินค้า', 'กลุ่มสินค้า', 'ที่เก็บสินค้า'].map(opt => (
+                                            <label key={opt} className="flex items-center gap-2 cursor-pointer group">
+                                                <input type="radio" name="sortBy" className="w-4 h-4 text-orange-600 border-gray-300 focus:ring-orange-500" />
+                                                <span className="text-sm font-bold text-gray-600 group-hover:text-gray-900">{opt}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                            <button className="flex items-center justify-center gap-3 px-10 py-4 bg-orange-600 text-white rounded-2xl font-black text-base hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 group">
+                                <TbFilter size={20} className="group-hover:rotate-12 transition-transform" />
+                                ประมวลผลรายงาน
+                            </button>
+                        </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                        <input
-                            type="date"
-                            value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
-                            className="w-full px-4 py-4 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-primary-500 outline-none font-bold text-gray-700"
-                        />
-                        <span className="text-gray-400 font-black text-sm">TO</span>
-                        <input
-                            type="date"
-                            value={endDate}
-                            onChange={(e) => setEndDate(e.target.value)}
-                            className="w-full px-4 py-4 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-primary-500 outline-none font-bold text-gray-700"
-                        />
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div className="relative">
+                            <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                            <input
+                                type="text"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="ค้นหาชื่อรายการ, รหัส หรือผู้ทำรายการ..."
+                                className="w-full pl-12 pr-4 py-4 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-orange-500 transition-all outline-none font-bold text-gray-700"
+                            />
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <input
+                                type="date"
+                                value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)}
+                                className="w-full px-4 py-4 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-primary-500 outline-none font-bold text-gray-700"
+                            />
+                            <span className="text-gray-400 font-black text-sm">TO</span>
+                            <input
+                                type="date"
+                                value={endDate}
+                                onChange={(e) => setEndDate(e.target.value)}
+                                className="w-full px-4 py-4 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-primary-500 outline-none font-bold text-gray-700"
+                            />
+                        </div>
+                        <select className="px-6 py-4 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-primary-500 outline-none font-bold text-gray-700 appearance-none">
+                            <option value="">ทั้งหมด (คลัง/สาขา)</option>
+                            <option value="main">คลังหลัก</option>
+                            <option value="gift">คลังของแถม</option>
+                            <option value="spare">คลังอะไหล่</option>
+                        </select>
+                        <button className="flex items-center justify-center gap-3 px-6 py-4 bg-gray-900 text-white rounded-2xl font-black text-base hover:bg-black transition-all shadow-xl shadow-gray-200 group">
+                            <TbFilter size={20} className="group-hover:rotate-12 transition-transform" />
+                            ประมวลผลรายงาน
+                        </button>
                     </div>
-                    <select className="px-6 py-4 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-primary-500 outline-none font-bold text-gray-700 appearance-none">
-                        <option value="">ทั้งหมด (คลัง/สาขา)</option>
-                        <option value="main">คลังหลัก</option>
-                        <option value="gift">คลังของแถม</option>
-                        <option value="spare">คลังอะไหล่</option>
-                    </select>
-                    <button className="flex items-center justify-center gap-3 px-6 py-4 bg-gray-900 text-white rounded-2xl font-black text-base hover:bg-black transition-all shadow-xl shadow-gray-200 group">
-                        <TbFilter size={20} className="group-hover:rotate-12 transition-transform" />
-                        ประมวลผลรายงาน
-                    </button>
-                </div>
+                )}
             </section>
 
             {/* Table Section */}
@@ -180,7 +262,9 @@ const PremiumReportPage = ({ title, description, type = 'general' }: ReportPageP
                 <div className="p-8 border-b border-gray-50 bg-gray-50/30 flex justify-between items-center">
                     <h3 className="text-lg font-black text-gray-800 flex items-center gap-3">
                         <TbFileDescription size={24} className="text-primary-600" />
-                        {type === 'non-moving' ? 'รายการสินค้าที่ไม่มีการเคลื่อนไหว (Aging Report)' : 'รายละเอียดประวัติการทำรายการ (Audit Trail)'}
+                        {type === 'non-moving' ? 'รายการสินค้าที่ไม่มีการเคลื่อนไหว (Aging Report)' : 
+                         type === 'stock-balance' ? 'รายการสินค้าคงเหลือแยกตามคลัง (Stock Balance)' :
+                         'รายละเอียดประวัติการทำรายการ (Audit Trail)'}
                     </h3>
                     <span className="px-4 py-1.5 bg-primary-100 text-primary-700 rounded-full text-xs font-black uppercase">
                         {mockAuditData.length} รายการพบ
@@ -191,23 +275,31 @@ const PremiumReportPage = ({ title, description, type = 'general' }: ReportPageP
                         <thead className="bg-gray-50/50 text-gray-400 border-b border-gray-100">
                             <tr>
                                 <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2px]">
-                                    {type === 'non-moving' ? 'รหัสสินค้า (SKU)' : 'วัน-เวลา'}
+                                    {type === 'non-moving' || type === 'stock-balance' ? 'รหัสสินค้า (SKU)' : 'วัน-เวลา'}
                                 </th>
                                 <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2px]">
-                                    {type === 'non-moving' ? 'ชื่อรายการ' : 'ผู้จัดการ / ผู้แก้ไข'}
+                                    {type === 'non-moving' || type === 'stock-balance' ? 'ชื่อรายการ' : 'ผู้จัดการ / ผู้แก้ไข'}
                                 </th>
                                 <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2px]">ประเภท</th>
                                 <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2px]">
-                                    {type === 'non-moving' ? 'การเคลื่อนไหวล่าสุด' : 'เป้าหมาย (SKU)'}
+                                    {type === 'non-moving' ? 'การเคลื่อนไหวล่าสุด' : 
+                                     type === 'stock-balance' ? 'รุ่น / กลุ่ม' :
+                                     'เป้าหมาย (SKU)'}
                                 </th>
                                 <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2px]">
-                                    {type === 'non-moving' ? 'คลังที่เก็บอยู่' : 'รายละเอียดการเปลี่ยนแปลง'}
+                                    {type === 'non-moving' ? 'คลังที่เก็บอยู่' : 
+                                     type === 'stock-balance' ? 'หน่วยนับ' :
+                                     'รายละเอียดการเปลี่ยนแปลง'}
                                 </th>
                                 <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2px] text-right">
-                                    {type === 'non-moving' ? 'จำนวนวันที่นิ่ง (Idle)' : 'จำนวน'}
+                                    {type === 'non-moving' ? 'จำนวนวันที่นิ่ง (Idle)' : 
+                                     type === 'stock-balance' ? 'ยอดคงเหลือ (Balance)' :
+                                     'จำนวน'}
                                 </th>
                                 <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2px]">
-                                    {type === 'sales' ? 'ขายออกจากคลัง' : 'คลัง'}
+                                    {type === 'sales' ? 'ขายออกจากคลัง' : 
+                                     type === 'stock-balance' ? 'รหัสสาขา' :
+                                     'คลัง'}
                                 </th>
                             </tr>
                         </thead>
@@ -215,10 +307,10 @@ const PremiumReportPage = ({ title, description, type = 'general' }: ReportPageP
                             {mockAuditData.map((record) => (
                                 <tr key={record.id} className="hover:bg-primary-50/30 transition-all group">
                                     <td className="px-8 py-6 text-sm font-bold text-gray-400 group-hover:text-gray-600">
-                                        {type === 'non-moving' ? <span className="text-primary-600 font-black">{record.target}</span> : record.date}
+                                        {type === 'non-moving' || type === 'stock-balance' ? <span className="text-primary-600 font-black">{record.target}</span> : record.date}
                                     </td>
                                     <td className="px-8 py-6">
-                                        {type === 'non-moving' ? (
+                                        {type === 'non-moving' || type === 'stock-balance' ? (
                                             <span className="text-base font-black text-gray-700">{record.details}</span>
                                         ) : (
                                             <div className="flex items-center gap-3">
@@ -231,10 +323,14 @@ const PremiumReportPage = ({ title, description, type = 'general' }: ReportPageP
                                     </td>
                                     <td className="px-8 py-6">{getActionBadge(record.action)}</td>
                                     <td className="px-8 py-6 font-black text-primary-600">
-                                        {type === 'non-moving' ? record.lastActive : record.target}
+                                        {type === 'non-moving' ? record.lastActive : 
+                                         type === 'stock-balance' ? (record.id % 2 === 0 ? 'DP / เครื่องสำรองไฟ' : 'DP / -') :
+                                         record.target}
                                     </td>
                                     <td className="px-8 py-6 text-sm font-bold text-gray-500 leading-relaxed max-w-xs">
-                                        {type === 'non-moving' ? record.location : record.details}
+                                        {type === 'non-moving' ? record.location : 
+                                         type === 'stock-balance' ? (record.id % 2 === 0 ? 'กล่อง' : 'ก้อน') :
+                                         record.details}
                                     </td>
                                     <td className="px-8 py-6 text-right">
                                         {type === 'non-moving' ? (
@@ -243,7 +339,7 @@ const PremiumReportPage = ({ title, description, type = 'general' }: ReportPageP
                                             </span>
                                         ) : (
                                             record.amount !== undefined ? (
-                                                <span className={`text-lg font-black ${record.amount > 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                                                <span className={`text-xl font-black ${record.amount > 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                                                     {record.amount > 0 ? `+${record.amount}` : record.amount}
                                                 </span>
                                             ) : (

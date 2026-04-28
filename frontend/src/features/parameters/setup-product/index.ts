@@ -13,23 +13,23 @@ export { ConditionsSetup } from './product-conditions';
 export { GradesSetup } from './product-grades';
 export { StatusSetup } from './product-status';
 
-// Export shared components
-export { default as TabNavigation } from '../layout/TabNavigation';
+// Export shared UI primitives (internal to setup-product)
 export { default as FormInput } from './shared/components/FormInput';
 export { default as FormSection } from './shared/components/FormSection';
 export { default as SearchableDropdown } from './shared/components/SearchableDropdown';
+export { default as ModelLookup } from './shared/components/ModelLookup';
+export { default as StatusBadge } from './shared/components/StatusBadge';
+export { default as ActionButtons } from './shared/components/ActionButtons';
+export { default as SetupPageHeader } from './shared/components/SetupPageHeader';
+export { default as SetupAddButton } from './shared/components/SetupAddButton';
+export { default as SetupFormActions } from './shared/components/SetupFormActions';
+export { default as SetupTableSection } from './shared/components/SetupTableSection';
 
-// Export mock data
-export {
-  MOCK_BRANDS,
-  MOCK_MODELS,
-  MOCK_STYLES,
-  MOCK_COLORS,
-  MOCK_SIZES,
-  MOCK_CONDITIONS,
-  MOCK_GRADES,
-  MOCK_STATUS,
-} from './shared/mockData';
+// Export shared hook
+export { useSetupCrud } from './shared/hooks/useSetupCrud';
+
+// NOTE: TabNavigation is owned by parameters/layout — import it directly from there,
+// not via this feature barrel, to avoid cross-feature coupling.
 
 // Export types
 export type { BrandItem, BrandFormData } from './product-brand/type';
@@ -41,3 +41,4 @@ export type { PriceItem, PriceFormData } from './product-price/type';
 export type { ConditionItem, ConditionFormData } from './product-conditions/type';
 export type { GradeItem, GradeFormData } from './product-grades/type';
 export type { StatusItem, StatusFormData } from './product-status/type';
+

@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import {
   FALLBACK_BRANCH_CODE,
   FALLBACK_DOCUMENT_CODE,
-  initialDocumentCodesByTab,
   tabs,
 } from '../constants/numberSetup.constants';
+import { INITIAL_DOCUMENT_CODES } from '../mocks/documentCodes.mocks';
 import type {
   DocumentCode,
   DocumentCodesByTab,
@@ -34,7 +34,7 @@ const initialFormatConfig: FormatConfig = {
 export const useNumberSetup = () => {
   const [activeTab, setActiveTab] = useState<TabId>('tax');
   const [documentCodesByTab, setDocumentCodesByTab] =
-    useState<DocumentCodesByTab>(initialDocumentCodesByTab);
+    useState<DocumentCodesByTab>(INITIAL_DOCUMENT_CODES);
   const [formatConfig, setFormatConfig] = useState<FormatConfig>(initialFormatConfig);
 
   const activeTabLabel = useMemo(

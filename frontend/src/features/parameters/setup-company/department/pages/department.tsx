@@ -10,29 +10,15 @@ import { useDepartment } from '../hooks';
 import { departmentApi } from '../services/departmentApi';
 import type { DepartmentResult } from '../hooks';
 import IsActive from '../../../shared/components/IsActive';
-
-const ORG_TYPE_OPTIONS = ['สำนักงานใหญ่', 'สาขา'];
-
-interface DepartmentFormData {
-  deptName: string;
-  orgType: string;
-  remark: string;
-  isActive: boolean;
-}
-
-const defaultFormData: DepartmentFormData = {
-  deptName: '',
-  orgType: 'สำนักงานใหญ่',
-  remark: '',
-  isActive: true,
-};
+import type { DepartmentFormData } from '../types';
+import { DEPT_INITIAL_FORM, ORG_TYPE_OPTIONS } from '../types';
 
 const DepartmentPage = () => {
   const { data, loading, error } = useDepartment();
   const [items, setItems] = useState<DepartmentResult[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<DepartmentFormData>(defaultFormData);
+  const [formData, setFormData] = useState<DepartmentFormData>(DEPT_INITIAL_FORM);
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredItems = useMemo(
@@ -46,7 +32,7 @@ const DepartmentPage = () => {
   );
 
   useEffect(() => {
-    if (data && data.length > 0) {
+    if (data) {
       setItems(data);
     }
   }, [data]);
@@ -67,22 +53,30 @@ const DepartmentPage = () => {
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
-    if (editingId !== null) {
-      const updated = await departmentApi.updateDepartment(editingId, formData);
-      setItems((prev) => prev.map((item) => (item.deptId === editingId ? updated : item)));
-    } else {
-      const created = await departmentApi.createDepartment(formData);
-      setItems((prev) => [...prev, created]);
+    try {
+      if (editingId !== null) {
+        const updated = await departmentApi.updateDepartment(editingId, formData);
+        setItems((prev) => prev.map((item) => (item.deptId === editingId ? updated : item)));
+      } else {
+        const created = await departmentApi.createDepartment(formData);
+        setItems((prev) => [...prev, created]);
+      }
+
+      Swal.fire({
+        icon: 'success',
+        title: editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+        text: editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+        confirmButtonColor: '#f97316',
+      });
+      resetForm();
+    } catch {
+      Swal.fire({
+        icon: 'error',
+        title: 'เกิดข้อผิดพลาด',
+        text: 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง',
+        confirmButtonColor: '#f97316',
+      });
     }
-
-    Swal.fire({
-      icon: 'success',
-      title: editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      text: editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-      confirmButtonColor: '#f97316',
-    });
-
-    resetForm();
   };
 
   const handleEdit = (item: DepartmentResult) => {
@@ -122,7 +116,7 @@ const DepartmentPage = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(DEPT_INITIAL_FORM);
     setEditingId(null);
     setShowForm(false);
   };

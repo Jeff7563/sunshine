@@ -1,4 +1,5 @@
 import type { WarehouseFormData } from '../types';
+import type { BranchItem } from '../../setup-branch/types';
 
 const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
 
@@ -29,6 +30,11 @@ export const warehouseApi = {
   delete: async (id: number) => {
     const res = await fetch(`${API_URL}/stock/warehouses/${id}`, { method: 'DELETE', headers: getHeaders() });
     if (!res.ok) throw new Error('Failed to delete warehouse');
+    return res.json();
+  },
+  getBranches: async (): Promise<BranchItem[]> => {
+    const res = await fetch(`${API_URL}/stock/branches`, { headers: getHeaders() });
+    if (!res.ok) throw new Error('Failed to fetch branches');
     return res.json();
   },
 };

@@ -10,30 +10,15 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import IsActive from '../../../shared/components/IsActive';
+import type { ProductTypeItem, ProductTypeFormData } from '../type';
+import { PRODUCT_TYPE_MOCK_DATA, PRODUCT_TYPE_INITIAL_FORM } from '../mocks/productType.mocks';
 
 export interface ProductSetupProps {
-  categoryLabel: string;
+  // Reserved for future use — currently no external props required
 }
 
-interface ParameterItem {
-  id: number;
-  code: string;
-  name: string;
-  note?: string;
-  isActive?: boolean;
-}
-
-// Mock data - 5 items
-const initialData: ParameterItem[] = [
-  { id: 1, code: 'CAT-001', name: 'อุปกรณ์ไอที', note: 'หมายเหตุสำหรับอุปกรณ์ไอที', isActive: true },
-  { id: 2, code: 'CAT-002', name: 'เฟอร์นิเจอร์', note: 'หมายเหตุสำหรับเฟอร์นิเจอร์', isActive: true },
-  { id: 3, code: 'CAT-003', name: 'เครื่องแต่งกาย', note: 'หมายเหตุสำหรับเครื่องแต่งกาย', isActive: true },
-  { id: 4, code: 'CAT-004', name: 'อุปกรณ์กีฬา', note: 'หมายเหตุสำหรับอุปกรณ์กีฬา', isActive: false },
-  { id: 5, code: 'CAT-005', name: 'เครื่องใช้ไฟฟ้า', note: 'หมายเหตุสำหรับเครื่องใช้ไฟฟ้า', isActive: true },
-];
-
-const ProductSetup = ({ }: ProductSetupProps) => {
-  const [items, setItems] = useState<ParameterItem[]>(initialData);
+const ProductSetup = () => {
+  const [items, setItems] = useState<ProductTypeItem[]>(PRODUCT_TYPE_MOCK_DATA);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -54,16 +39,18 @@ const ProductSetup = ({ }: ProductSetupProps) => {
     resetDeps: [searchTerm],
   });
 
-  // Form state
-  const [formData, setFormData] = useState({
-    code: '',
-    name: '',
-    note: '',
-    isActive: true,
-  });
+  const [formData, setFormData] = useState<ProductTypeFormData>(PRODUCT_TYPE_INITIAL_FORM);
 
   const handleSubmit = () => {
-    if (!formData.code || !formData.name) return;
+    if (!formData.code || !formData.name) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'ข้อมูลไม่ครบถ้วน',
+        text: 'กรุณากรอกรหัส และชื่อรายการ',
+        confirmButtonColor: '#f97316',
+      });
+      return;
+    }
 
     if (editingId) {
       setItems((prev) =>
@@ -76,7 +63,7 @@ const ProductSetup = ({ }: ProductSetupProps) => {
       );
       setEditingId(null);
     } else {
-      const newItem: ParameterItem = {
+      const newItem: ProductTypeItem = {
         id: Math.max(...items.map((i) => i.id), 0) + 1,
         code: formData.code,
         name: formData.name,
@@ -96,7 +83,7 @@ const ProductSetup = ({ }: ProductSetupProps) => {
     resetForm();
   };
 
-  const handleEdit = (item: ParameterItem) => {
+  const handleEdit = (item: ProductTypeItem) => {
     setEditingId(item.id);
     setFormData({
       code: item.code,
@@ -131,7 +118,7 @@ const ProductSetup = ({ }: ProductSetupProps) => {
   };
 
   const resetForm = () => {
-    setFormData({ code: '', name: '', note: '', isActive: true });
+    setFormData(PRODUCT_TYPE_INITIAL_FORM);
     setEditingId(null);
     setShowForm(false);
   };

@@ -94,7 +94,7 @@ import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, V
 import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
-import ProtectedRoute from './features/auth/components/ProtectedRoute';
+// import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
   return (
@@ -111,16 +111,16 @@ function App() {
           <Route
             path="/"
             element={
-              <ProtectedRoute>
+              // <ProtectedRoute>
                 <MainLayout />
-              </ProtectedRoute>
+              // </ProtectedRoute>
             }
           >
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="motorcycles" element={<MotorcycleList />} />
             <Route path="parameters" element={<ParametersPage />}>
-              <Route path="setup-product/product-type" element={<ProductSetup categoryLabel="ประเภทสินค้า" />} />
+              <Route path="setup-product/product-type" element={<ProductSetup />} />
               <Route path="setup-product/brand" element={<BrandSetup />} />
               <Route path="setup-product/model" element={<ModelSetup />} />
               <Route path="setup-product/sub-model" element={<SubModelSetup />} />
