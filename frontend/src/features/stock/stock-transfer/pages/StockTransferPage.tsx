@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { FaFloppyDisk, FaArrowLeft, FaPlus } from 'react-icons/fa6';
+import { FaFloppyDisk, FaArrowLeft, FaPlus, FaBoxOpen } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription, TbTruckDelivery, TbBuildingWarehouse, TbPackageImport, TbShieldCheck, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -13,7 +13,7 @@ const today = new Date().toISOString().split('T')[0] ?? '';
 const emptyForm: TransferBranchFormData = {
   transfer_date: today, transfer_no: '', recall_no: '',
   from_branch_id: 0, from_warehouse_id: 0, to_branch_id: 0, to_warehouse_id: 0,
-  transfer_staff_id: '', approver_id: '', approved_date: '',
+  transfer_staff_id: '', receiver_staff_id: '', approver_id: '', approved_date: '',
   carrier_id1: '', carrier_id2: '', remark: '',
 };
 
@@ -40,7 +40,7 @@ const StockTransferPage = () => {
   }, [activeSourceVehicles, stockSearchTerm]);
 
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
-  const [modals, setModals] = useState({ fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false, staff: false, recall: false });
+  const [modals, setModals] = useState({ fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false, staff: false, receiver: false, approver: false, recall: false });
   const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
 
   // --- 💡 Handle selection logic ---
@@ -146,31 +146,32 @@ const StockTransferPage = () => {
 
   const handleSubmit = () => {
     if (!formData.transfer_no || !formData.from_branch_id || !formData.to_branch_id) {
-      void Swal.fire({ icon: 'warning', title: 'กรุณากรอกข้อมูลให้ครบ', confirmButtonColor: '#10b981' });
+      void Swal.fire({ icon: 'warning', title: 'กรุณากรอกข้อมูลให้ครบ', text: 'กรุณาระบุเลขที่โอน สาขาต้นทาง และสาขาปลายทาง', confirmButtonColor: '#10b981' });
       return;
     }
 
-    // 🚩 Phase 2: Recall Validation Logic
-    const hasPendingRecall = formData.from_branch_id === 1; // Mock
-    if (!formData.recall_no && hasPendingRecall) {
+    if (vehicles.length === 0) {
+      void Swal.fire({ icon: 'warning', title: 'ไม่มีรายการรถ', text: 'กรุณาเลือกรถที่ต้องการโอนย้ายอย่างน้อย 1 คัน', confirmButtonColor: '#10b981' });
+      return;
+    }
+
+    // 🚩 Phase 3: CheckRecallBeforeSave Logic
+    // ตรวจเช็คว่ามีรถคันไหนที่ติดสถานะ Recall (is_recall) ในรายการรอโอน
+    const hasRecallVehicle = vehicles.some(v => (v as any).is_recall);
+
+    if (hasRecallVehicle && !formData.recall_no) {
       void Swal.fire({
-        icon: 'info',
-        title: 'ตรวจพบรายการเรียกเก็บ (Recall) ตกค้าง',
-        text: 'สาขานี้มีรายการรถที่ต้องทำการ Recall ค้างอยู่ คุณต้องการโอนย้ายโดยไม่ระบุเลขที่ Recall ใช่หรือไม่?',
-        showCancelButton: true,
-        confirmButtonText: 'ใช่, ดำเนินการต่อ',
-        cancelButtonText: 'กลับไปตรวจสอบ',
-        confirmButtonColor: '#10b981',
-        cancelButtonColor: '#f43f5e',
-      }).then((result) => {
-        if (result.isConfirmed) {
-          executeSubmit();
-        }
+        icon: 'error',
+        title: 'ไม่สามารถโอนย้ายได้',
+        text: 'ตรวจพบรถที่รอโอนบางคันติดสถานะเรียกเก็บ (Recall) กรุณาระบุ "เลขที่อ้างอิง Recall" ก่อนทำการบันทึก',
+        confirmButtonColor: '#e11d48',
       });
+      setActiveTab('header'); // ตีกลับหน้าแรกเพื่อให้กรอกเลข Recall
       return;
     }
 
-    executeSubmit();
+    void Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', showConfirmButton: false, timer: 1500 });
+    setViewMode('dashboard');
   };
 
   const executeSubmit = () => {
@@ -244,7 +245,8 @@ const StockTransferPage = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-12 gap-y-8 mt-6">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-16 gap-y-8 mt-6">
+                  {/* Left Side: Document Metadata & Staff */}
                   <div className="space-y-6">
                     <div className="flex items-center gap-4">
                       <label className={sideLabel}>เลขที่โอนย้าย <span className="text-rose-500">*</span></label>
@@ -255,56 +257,72 @@ const StockTransferPage = () => {
                       <input type="date" value={formData.transfer_date} onChange={e => setFormData(p => ({ ...p, transfer_date: e.target.value }))} className={classicInput} />
                     </div>
                     <div className="flex items-center gap-4">
-                      <label className={sideLabel}>อ้างอิงใบเรียกเก็บ (Recall)</label>
+                      <label className={sideLabel}>พนักงานโอน</label>
                       <div className="flex-1 flex gap-1.5">
-                        <input value={formData.recall_no} onChange={e => setFormData(p => ({ ...p, recall_no: e.target.value }))} className={`${classicInput} font-mono`} placeholder="ถ้ามี..." />
-                        <button onClick={() => setModal('recall', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button>
+                        <input readOnly value={formData.transfer_staff_id} onClick={() => setModal('staff', true)} className={`${classicInput} cursor-pointer caret-transparent`} placeholder="คลิกเพื่อเลือก..." />
+                        <button onClick={() => setModal('staff', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
-                      <label className={sideLabel}>พนักงานโอน</label>
-                      <input value={formData.transfer_staff_id} onChange={e => setFormData(p => ({ ...p, transfer_staff_id: e.target.value }))} className={classicInput} placeholder="ชื่อคนทำรายการ..." />
+                      <label className={sideLabel}>พนักงานรับโอน</label>
+                      <div className="flex-1 flex gap-1.5">
+                        <input readOnly value={formData.receiver_staff_id} onClick={() => setModal('receiver', true)} className={`${classicInput} cursor-pointer caret-transparent`} placeholder="พนักงานปลายทาง..." />
+                        <button onClick={() => setModal('receiver', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <label className={sideLabel}>ผู้อนุมัติโอน</label>
+                      <div className="flex-1 flex gap-1.5">
+                        <input readOnly value={formData.approver_id} onClick={() => setModal('approver', true)} className={`${classicInput} cursor-pointer caret-transparent`} placeholder="เลือกผู้อนุมัติ..." />
+                        <button onClick={() => setModal('approver', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+                      </div>
                     </div>
                   </div>
 
+                  {/* Right Side: Logistics & Routing */}
                   <div className="space-y-6">
                     <div className="flex items-center gap-4">
                       <label className={sideLabel}>โอนจากสาขา <span className="text-rose-500">*</span></label>
                       <div className="flex-1 flex gap-1.5">
-                        <input readOnly value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromBranch', true)} placeholder="เลือกสาขาโอนออก..." />
-                        <button onClick={() => setModal('fromBranch', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button>
+                        <input readOnly value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromBranch', true)} placeholder="ต้นทาง..." />
+                        <button onClick={() => setModal('fromBranch', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
                       <label className={sideLabel}>คลังที่ส่งออก</label>
                       <div className="flex-1 flex gap-1.5">
-                        <input readOnly value={fromWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromWarehouse', true)} placeholder="เลือกคลังรับ..." />
-                        <button onClick={() => setModal('fromWarehouse', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button>
+                        <input readOnly value={fromWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('fromWarehouse', true)} placeholder="เลือกคลัง..." />
+                        <button onClick={() => setModal('fromWarehouse', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
                       <label className={sideLabel}>โอนไปสาขา <span className="text-rose-500">*</span></label>
                       <div className="flex-1 flex gap-1.5">
-                        <input readOnly value={activeBranches.find(b => b.id === formData.to_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toBranch', true)} placeholder="คลิกเพื่อเลือกสาขาปลายทาง..." />
-                        <button onClick={() => setModal('toBranch', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button>
+                        <input readOnly value={activeBranches.find(b => b.id === formData.to_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toBranch', true)} placeholder="ปลายทาง..." />
+                        <button onClick={() => setModal('toBranch', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
                       <label className={sideLabel}>คลังที่รับรถ</label>
                       <div className="flex-1 flex gap-1.5">
-                        <input readOnly value={toWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toWarehouse', true)} placeholder="คลิกเพื่อเลือกคลังปลายทาง..." />
-                        <button onClick={() => setModal('toWarehouse', true)} className={lookupBtn}><FaPlus size={14} className="text-gray-400" /></button>
+                        <input readOnly value={toWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer caret-transparent`} onClick={() => setModal('toWarehouse', true)} placeholder="เลือกคลัง..." />
+                        <button onClick={() => setModal('toWarehouse', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
                       </div>
                     </div>
-
+                    <div className="flex items-center gap-4">
+                      <label className={sideLabel}>ใบอ้างอิง Recall</label>
+                      <div className="flex-1 flex gap-1.5">
+                        <input value={formData.recall_no} onChange={e => setFormData(p => ({ ...p, recall_no: e.target.value }))} className={`${classicInput} font-mono`} placeholder="ถ้ามี..." />
+                        <button onClick={() => setModal('recall', true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+                      </div>
+                    </div>
                     <div className="flex items-center gap-4">
                       <label className={sideLabel}>ผู้ขนส่ง</label>
-                      <div className="flex-1 flex gap-2">
-                        <input value={formData.carrier_id1} onChange={e => setFormData(p => ({ ...p, carrier_id1: e.target.value }))} className={classicInput} placeholder="ผู้ขนส่ง 1..." />
-                        <input value={formData.carrier_id2} onChange={e => setFormData(p => ({ ...p, carrier_id2: e.target.value }))} className={classicInput} placeholder="ผู้ขนส่ง 2..." />
+                      <div className="flex-1 flex gap-3">
+                        <input value={formData.carrier_id1} onChange={e => setFormData(p => ({ ...p, carrier_id1: e.target.value }))} className={classicInput} placeholder="สาย 1..." />
+                        <input value={formData.carrier_id2} onChange={e => setFormData(p => ({ ...p, carrier_id2: e.target.value }))} className={classicInput} placeholder="สาย 2..." />
                       </div>
                     </div>
-
                   </div>
                 </div>
               </div>
@@ -473,7 +491,18 @@ const StockTransferPage = () => {
         <LookupModal open={modals.fromWarehouse} title="เลือกคลังต้นทาง" data={fromWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { setFormData(p => ({ ...p, from_warehouse_id: w.id })); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
         <LookupModal open={modals.toBranch} title="เลือกสาขาปลายทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { setFormData(p => ({ ...p, to_branch_id: b.id, to_warehouse_id: 0 })); setModal('toBranch', false); }} onClose={() => setModal('toBranch', false)} />
         <LookupModal open={modals.toWarehouse} title="เลือกคลังปลายทาง" data={toWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { setFormData(p => ({ ...p, to_warehouse_id: w.id })); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
-        <LookupModal open={modals.staff} title="เลือกพนักงาน" data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData(p => ({ ...p, transfer_staff_id: s.emp_code })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
+        <LookupModal open={modals.staff} title="เลือกพนักงานส่งโอน" data={[
+          { id: 1, emp_code: 'ES001', name: 'นายสมชาย ใจดี' },
+          { id: 2, emp_code: 'ES002', name: 'นางสาวแก้ว ตาหวาน' },
+        ]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData(p => ({ ...p, transfer_staff_id: s.emp_code })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
+        <LookupModal open={modals.receiver} title="เลือกพนักงานรับโอน (ปลายทาง)" data={[
+          { id: 1, emp_code: 'ER001', name: 'นายมานะ ขยันงาน' },
+          { id: 2, emp_code: 'ER002', name: 'นางสาวมณี รักเรียน' },
+        ]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData(p => ({ ...p, receiver_staff_id: s.emp_code })); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
+        <LookupModal open={modals.approver} title="เลือกผู้อนุมัติการโอน" data={[
+          { id: 1, emp_code: 'APP001', name: 'ผู้จัดการ ประหยัด' },
+          { id: 2, emp_code: 'APP002', name: 'หัวหน้า สมพร' },
+        ]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData(p => ({ ...p, approver_id: s.emp_code })); setModal('approver', false); }} onClose={() => setModal('approver', false)} />
       </div>
     );
   }

@@ -12,6 +12,7 @@ export interface TransferBranchFormData {
   to_branch_id: number;
   to_warehouse_id: number;
   transfer_staff_id: string;
+  receiver_staff_id: string;
   approver_id: string;
   approved_date: string;
   carrier_id1: string;
