@@ -10,16 +10,7 @@ import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
 import type { ConditionItem, ConditionFormData } from '../type';
-
-const initialData: ConditionItem[] = [
-  { id: 1, condCode: 'CON-001', condName: 'ยานยนต์ใหม่',        note: 'สภาพยานยนต์ใหม่เอี่ยมออกจากโรงงาน',    isActive: true },
-  { id: 2, condCode: 'CON-002', condName: 'สภาพดีมาก',          note: 'ใช้งานน้อย สภาพใกล้เคียงใหม่',           isActive: true },
-  { id: 3, condCode: 'CON-003', condName: 'สภาพดี',              note: 'ใช้งานปกติ ไม่มีรอยสำคัญ',              isActive: true },
-  { id: 4, condCode: 'CON-004', condName: 'สภาพพอใช้',           note: 'มีรอยการใช้งานบ้าง ยังใช้งานได้ดี',     isActive: true },
-  { id: 5, condCode: 'CON-005', condName: 'สภาพต้องซ่อมแซม',    note: 'ต้องการการซ่อมแซมก่อนใช้งาน',          isActive: false },
-];
-
-const INITIAL_FORM: ConditionFormData = { condCode: '', condName: '', note: '', isActive: true };
+import { CONDITION_MOCK_DATA, CONDITION_INITIAL_FORM } from '../mocks/conditions.mocks';
 
 const ConditionsSetup = () => {
   const {
@@ -29,8 +20,8 @@ const ConditionsSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<ConditionItem, ConditionFormData>({
-    initialData,
-    initialForm: INITIAL_FORM,
+    initialData: CONDITION_MOCK_DATA,
+    initialForm: CONDITION_INITIAL_FORM,
     searchFields: ['condCode', 'condName', 'note'],
     toFormData: (item) => ({
       condCode: item.condCode,
@@ -86,7 +77,7 @@ const ConditionsSetup = () => {
         tableHeader={
           <tr>
             <th className="px-6 py-4 font-bold">รหัสสภาพ</th>
-            <th className="px-6 py-4 font-bold">ชื่อสภาพพาหนะ</th>
+            <th className="px-6 py-4 font-bold">ชื่อสภาพสินค้า</th>
             <th className="px-6 py-4 font-bold">หมายเหตุ</th>
             <th className="px-6 py-4 font-bold text-center">สถานะ</th>
             <th className="px-4 py-3 text-center font-semibold">จัดการ</th>

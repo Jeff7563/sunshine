@@ -7,26 +7,12 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import type { NamePrefix, NamePrefixFormData } from '../type';
-
-const initialData: NamePrefix[] = [
-  { id: 1, prefixCode: '01', prefixName: 'นาย' },
-  { id: 2, prefixCode: '02', prefixName: 'นาง' },
-  { id: 3, prefixCode: '03', prefixName: 'นางสาว' },
-  { id: 4, prefixCode: '04', prefixName: 'ดร.' },
-  { id: 5, prefixCode: '05', prefixName: 'ผศ.' },
-  { id: 6, prefixCode: '06', prefixName: 'รศ.' },
-  { id: 7, prefixCode: '07', prefixName: 'ศ.' },
-];
-
-const defaultFormData: NamePrefixFormData = {
-  prefixCode: '',
-  prefixName: '',
-};
+import { NAME_PREFIX_MOCK_DATA, NAME_PREFIX_INITIAL_FORM } from '../mocks/namePrefix.mocks';
 
 const NamePrefixSetup = () => {
-  const [items, setItems] = useState<NamePrefix[]>(initialData);
+  const [items, setItems] = useState<NamePrefix[]>(NAME_PREFIX_MOCK_DATA);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<NamePrefixFormData>(defaultFormData);
+  const [formData, setFormData] = useState<NamePrefixFormData>(NAME_PREFIX_INITIAL_FORM);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -57,7 +43,7 @@ const NamePrefixSetup = () => {
       );
       setEditingId(null);
     } else {
-      const newItem: NamePrefix = { id: Date.now(), ...formData };
+      const newItem: NamePrefix = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
       setItems((prev) => [...prev, newItem]);
     }
 
@@ -102,7 +88,7 @@ const NamePrefixSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(NAME_PREFIX_INITIAL_FORM);
     setEditingId(null);
     setShowForm(false);
   };

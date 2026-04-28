@@ -12,54 +12,12 @@ import { Pagination, usePagination } from '../../../../../shared';
 import type { ModelItem, ModelFormData } from '../type';
 import IsActive from '../../../shared/components/IsActive';
 
+import { MAIN_MODEL_MOCK_DATA } from '../mocks/model.mocks';
+
 const brandLookupData = MOCK_BRANDS.map((brand) => ({ value: brand }));
 
-// Mock data - 5 model items (main models only)
-const initialData: ModelItem[] = [
-  {
-    id: 1,
-    modelCode: 'MDL-001',
-    modelName: 'CB150R',
-    brand: 'Honda',
-    note: 'รถจักรยานยนต์แนวสปอร์ต',
-    isActive: true,
-  },
-  {
-    id: 2,
-    modelCode: 'MDL-002',
-    modelName: 'NMAX',
-    brand: 'Yamaha',
-    note: 'รถจักรยานยนต์สกู๊ตเตอร์',
-    isActive: true,
-  },
-  {
-    id: 3,
-    modelCode: 'MDL-003',
-    modelName: 'Ninja 300',
-    brand: 'Kawasaki',
-    note: 'รถจักรยานยนต์แนวสปอร์ต',
-    isActive: true,
-  },
-  {
-    id: 4,
-    modelCode: 'MDL-004',
-    modelName: 'GSX-R150',
-    brand: 'Suzuki',
-    note: 'รถจักรยานยนต์แนวสปอร์ต',
-    isActive: false,
-  },
-  {
-    id: 5,
-    modelCode: 'MDL-005',
-    modelName: 'Monster',
-    brand: 'Ducati',
-    note: 'รถจักรยานยนต์แนวเน็กเก็ด',
-    isActive: true,
-  },
-];
-
 const ModelSetup = () => {
-  const [items, setItems] = useState<ModelItem[]>(initialData);
+  const [items, setItems] = useState<ModelItem[]>(MAIN_MODEL_MOCK_DATA);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');

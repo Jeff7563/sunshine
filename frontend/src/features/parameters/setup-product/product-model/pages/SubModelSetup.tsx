@@ -13,26 +13,9 @@ import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
 import type { ModelItem, ModelFormData } from '../type';
 
+import { MAIN_MODEL_MOCK_DATA, SUB_MODEL_MOCK_DATA, MODEL_INITIAL_FORM } from '../mocks/model.mocks';
+
 const brandLookupData = MOCK_BRANDS.map((brand) => ({ value: brand }));
-
-const mainModels: ModelItem[] = [
-  { id: 1, modelCode: 'MDL-001', modelName: 'CB150R',    brand: 'Honda',    note: 'รถจักรยานยนต์แนวสปอร์ต',   isActive: true },
-  { id: 2, modelCode: 'MDL-002', modelName: 'NMAX',      brand: 'Yamaha',   note: 'รถจักรยานยนต์สกู๊ตเตอร์', isActive: true },
-  { id: 3, modelCode: 'MDL-003', modelName: 'Ninja 300', brand: 'Kawasaki', note: 'รถจักรยานยนต์แนวสปอร์ต',   isActive: true },
-  { id: 4, modelCode: 'MDL-004', modelName: 'GSX-R150',  brand: 'Suzuki',   note: 'รถจักรยานยนต์แนวสปอร์ต',   isActive: false },
-  { id: 5, modelCode: 'MDL-005', modelName: 'Monster',   brand: 'Ducati',   note: 'รถจักรยานยนต์แนวเน็กเก็ด', isActive: true },
-];
-
-const initialData: ModelItem[] = [
-  { id: 1, modelCode: 'SUB-001-1', modelName: 'CB150R Standard',      brand: 'Honda',    note: 'รุ่นมาตรฐาน',       isActive: true,  parentModel: mainModels[0] },
-  { id: 2, modelCode: 'SUB-001-2', modelName: 'CB150R Black Edition', brand: 'Honda',    note: 'รุ่น Black Edition', isActive: true,  parentModel: mainModels[0] },
-  { id: 3, modelCode: 'SUB-002-1', modelName: 'NMAX 155',             brand: 'Yamaha',   note: 'รุ่น 155cc',         isActive: true,  parentModel: mainModels[1] },
-  { id: 4, modelCode: 'SUB-003-1', modelName: 'Ninja 300 ABS',        brand: 'Kawasaki', note: 'รุ่น ABS',           isActive: true,  parentModel: mainModels[2] },
-];
-
-const INITIAL_FORM: ModelFormData = {
-  modelCode: '', modelName: '', brand: '', note: '', isActive: true, parentModel: null,
-};
 
 const SubModelSetup = () => {
   const {
@@ -42,8 +25,8 @@ const SubModelSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<ModelItem, ModelFormData>({
-    initialData,
-    initialForm: INITIAL_FORM,
+    initialData: SUB_MODEL_MOCK_DATA,
+    initialForm: MODEL_INITIAL_FORM,
     searchFields: ['modelCode', 'modelName', 'brand', 'note'],
     toFormData: (item) => ({
       modelCode: item.modelCode,
@@ -102,7 +85,7 @@ const SubModelSetup = () => {
             <ModelLookup
               label="รุ่นสินค้าหลัก" placeholder="เลือกรุ่นสินค้าหลัก..." modalTitle="เลือกรุ่นสินค้าหลัก" required
               displayFormat={(item) => `${item.modelName} (${item.modelCode})`}
-              data={mainModels as unknown as Record<string, unknown>[]}
+              data={MAIN_MODEL_MOCK_DATA as unknown as Record<string, unknown>[]}
               columns={[
                 { key: 'modelCode', label: 'รหัสรุ่น', width: '30%' },
                 { key: 'modelName', label: 'ชื่อรุ่น', width: '40%' },

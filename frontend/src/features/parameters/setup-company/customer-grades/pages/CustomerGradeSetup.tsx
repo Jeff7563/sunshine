@@ -7,26 +7,12 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import type { CustomerGrade, CustomerGradeFormData } from '../type';
-
-const initialData: CustomerGrade[] = [
-  { id: 1, grade: 'A', details: 'ลูกค้าระดับดีเยี่ยม', shouldGrantCredit: true, remarks: 'ให้เครดิตสูงสุด' },
-  { id: 2, grade: 'B', details: 'ลูกค้าระดับดี', shouldGrantCredit: true, remarks: 'ให้เครดิตปานกลาง' },
-  { id: 3, grade: 'C', details: 'ลูกค้าระดับปกติ', shouldGrantCredit: true, remarks: 'ให้เครดิตต่ำ' },
-  { id: 4, grade: 'D', details: 'ลูกค้ามีความเสี่ยง', shouldGrantCredit: false, remarks: 'ไม่ให้เครดิต' },
-  { id: 5, grade: 'F', details: 'ลูกค้าแย่มาก', shouldGrantCredit: false, remarks: 'ติดบัญชีดำ' },
-];
-
-const defaultFormData: CustomerGradeFormData = {
-  grade: '',
-  details: '',
-  shouldGrantCredit: true,
-  remarks: '',
-};
+import { CUSTOMER_GRADE_MOCK_DATA, CUSTOMER_GRADE_INITIAL_FORM } from '../mocks/customerGrade.mocks';
 
 const CustomerGradeSetup = () => {
-  const [items, setItems] = useState<CustomerGrade[]>(initialData);
+  const [items, setItems] = useState<CustomerGrade[]>(CUSTOMER_GRADE_MOCK_DATA);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CustomerGradeFormData>(defaultFormData);
+  const [formData, setFormData] = useState<CustomerGradeFormData>(CUSTOMER_GRADE_INITIAL_FORM);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -57,7 +43,7 @@ const CustomerGradeSetup = () => {
       );
       setEditingId(null);
     } else {
-      const newItem: CustomerGrade = { id: Date.now(), ...formData };
+      const newItem: CustomerGrade = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
       setItems((prev) => [...prev, newItem]);
     }
 
@@ -102,7 +88,7 @@ const CustomerGradeSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(CUSTOMER_GRADE_INITIAL_FORM);
     setEditingId(null);
     setShowForm(false);
   };

@@ -1,7 +1,8 @@
-import { useState, useMemo } from 'react';
+﻿import { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { usePagination } from '../../../../../shared';
+import { SWAL_COLORS } from '../../../shared/constants/swalConfig';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -66,7 +67,7 @@ export function useSetupCrud<T extends { id: number; isActive?: boolean }, F ext
           icon: 'warning',
           title: 'ข้อมูลไม่ครบถ้วน',
           text: error,
-          confirmButtonColor: '#f97316',
+          confirmButtonColor: SWAL_COLORS.confirm,
         });
         return;
       }
@@ -88,7 +89,7 @@ export function useSetupCrud<T extends { id: number; isActive?: boolean }, F ext
         editingId !== null
           ? `${entityLabel}ถูกอัพเดตเรียบร้อยแล้ว`
           : `${entityLabel}ถูกบันทึกเรียบร้อยแล้ว`,
-      confirmButtonColor: '#f97316',
+      confirmButtonColor: SWAL_COLORS.confirm,
     });
 
     resetForm();
@@ -107,8 +108,8 @@ export function useSetupCrud<T extends { id: number; isActive?: boolean }, F ext
       text: deleteConfirmText,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#6b7280',
+      confirmButtonColor: SWAL_COLORS.danger,
+      cancelButtonColor: SWAL_COLORS.neutral,
       confirmButtonText: 'ลบ',
       cancelButtonText: 'ยกเลิก',
     }).then((result) => {
@@ -118,7 +119,7 @@ export function useSetupCrud<T extends { id: number; isActive?: boolean }, F ext
           icon: 'success',
           title: 'ลบสำเร็จ',
           text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-          confirmButtonColor: '#f97316',
+          confirmButtonColor: SWAL_COLORS.confirm,
         });
       }
     });

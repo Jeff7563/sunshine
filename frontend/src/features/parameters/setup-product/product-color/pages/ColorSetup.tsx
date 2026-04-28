@@ -10,16 +10,7 @@ import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
 import type { ColorItem, ColorFormData } from '../type';
-
-const initialData: ColorItem[] = [
-  { id: 1, colorName: 'สีแดง',  note: 'สีแดงเข้มดูโดดเด่น',   isActive: true },
-  { id: 2, colorName: 'สีดำ',   note: 'สีดำคลาสสิก',          isActive: true },
-  { id: 3, colorName: 'สีขาว',  note: 'สีขาวสะอาดตา',         isActive: true },
-  { id: 4, colorName: 'สีฟ้า',  note: 'สีฟ้าสดใส',            isActive: false },
-  { id: 5, colorName: 'สีเขียว', note: 'สีเขียวสบายตา',       isActive: true },
-];
-
-const INITIAL_FORM: ColorFormData = { colorName: '', note: '', isActive: true };
+import { COLOR_MOCK_DATA, COLOR_INITIAL_FORM } from '../mocks/color.mocks';
 
 const ColorSetup = () => {
   const {
@@ -29,8 +20,8 @@ const ColorSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<ColorItem, ColorFormData>({
-    initialData,
-    initialForm: INITIAL_FORM,
+    initialData: COLOR_MOCK_DATA,
+    initialForm: COLOR_INITIAL_FORM,
     searchFields: ['colorName', 'note'],
     toFormData: (item) => ({
       colorName: item.colorName,

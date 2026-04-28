@@ -10,16 +10,7 @@ import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
 import type { SizeItem, SizeFormData } from '../type';
-
-const initialData: SizeItem[] = [
-  { id: 1, size: '110',  note: 'รถจักรยานยนต์ขนาดเล็ก',       isActive: true },
-  { id: 2, size: '125',  note: 'รถจักรยานยนต์ขนาดกลางเล็ก',   isActive: true },
-  { id: 3, size: '150',  note: 'รถจักรยานยนต์ขนาดกลาง',       isActive: true },
-  { id: 4, size: '250',  note: 'รถจักรยานยนต์ขนาดกลางใหญ่',   isActive: false },
-  { id: 5, size: '500',  note: 'รถจักรยานยนต์ขนาดใหญ่',       isActive: true },
-];
-
-const INITIAL_FORM: SizeFormData = { size: '', note: '', isActive: true };
+import { SIZE_MOCK_DATA, SIZE_INITIAL_FORM } from '../mocks/size.mocks';
 
 const SizeSetup = () => {
   const {
@@ -29,8 +20,8 @@ const SizeSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<SizeItem, SizeFormData>({
-    initialData,
-    initialForm: INITIAL_FORM,
+    initialData: SIZE_MOCK_DATA,
+    initialForm: SIZE_INITIAL_FORM,
     searchFields: ['size', 'note'],
     toFormData: (item) => ({
       size: item.size,

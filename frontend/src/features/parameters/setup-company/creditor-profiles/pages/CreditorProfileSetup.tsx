@@ -9,64 +9,12 @@ import TransferButton from '../../shared/components/TransferButton';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import type { CreditorProfile, CreditorProfileFormData } from '../type';
-
-const initialData: CreditorProfile[] = [
-  {
-    id: 1,
-    creditorType: 'legal-entity',
-    creditorCode: 'CRD001',
-    creditorName: 'บริษัท ซัพพลายเออร์ ไทย จำกัด',
-    address: 'เขตวัฒนา กรุงเทพมหานคร 10110',
-    phone: '02-111-2222',
-    email: 'info@supplierthai.com',
-    creditDays: 30,
-    discount: 2.0,
-    accountCode: 'ACCT-SUP-001',
-    debtorAccountCode: 'DEBT-SUP-001',
-    taxId: '1112223334445',
-    organizationType: 'head-office',
-    defaultPaymentMethod: 'credit',
-  },
-  {
-    id: 2,
-    creditorType: 'individual',
-    creditorCode: 'CRD002',
-    creditorName: 'สมชาย ใจดี',
-    address: '222 หมู่ 1 ตำบลหนองประ อำเภอเมือง จังหวัดนนทบุรี 11000',
-    phone: '089-123-4567',
-    email: 'somchai@example.com',
-    creditDays: 15,
-    discount: 1.5,
-    accountCode: 'ACCT-IND-002',
-    debtorAccountCode: 'DEBT-IND-002',
-    taxId: '1234567890123',
-    organizationType: 'branch',
-    branch: 'สาขาปทุมธานี',
-    defaultPaymentMethod: 'cash',
-  },
-];
-
-const defaultFormData: CreditorProfileFormData = {
-  creditorType: 'individual',
-  creditorCode: '',
-  creditorName: '',
-  address: '',
-  phone: '',
-  email: '',
-  creditDays: 0,
-  discount: 0,
-  accountCode: '',
-  debtorAccountCode: '',
-  taxId: '',
-  organizationType: 'head-office',
-  branch: '',
-  defaultPaymentMethod: 'cash',
-};
+import { CREDITOR_PROFILE_MOCK_DATA, CREDITOR_PROFILE_INITIAL_FORM } from '../mocks/creditorProfile.mocks';
 
 const CreditorProfileSetup = () => {
-  const [items, setItems] = useState<CreditorProfile[]>(initialData);
+  const [items, setItems] = useState<CreditorProfile[]>(CREDITOR_PROFILE_MOCK_DATA);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CreditorProfileFormData>(defaultFormData);
+  const [formData, setFormData] = useState<CreditorProfileFormData>(CREDITOR_PROFILE_INITIAL_FORM);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -97,7 +45,7 @@ const CreditorProfileSetup = () => {
       );
       setEditingId(null);
     } else {
-      const newItem: CreditorProfile = { id: Date.now(), ...formData };
+      const newItem: CreditorProfile = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
       setItems((prev) => [...prev, newItem]);
     }
 
@@ -142,7 +90,7 @@ const CreditorProfileSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(CREDITOR_PROFILE_INITIAL_FORM);
     setEditingId(null);
     setShowForm(false);
   };

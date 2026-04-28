@@ -3,6 +3,12 @@ import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
 import ModelLookup from '../../shared/components/ModelLookup';
 import { MOCK_BRANDS, MOCK_MODELS, MOCK_STYLES, MOCK_COLORS, MOCK_SIZES } from '../../shared/mockData';
+
+const brandLookupData = MOCK_BRANDS.map((v) => ({ value: v }));
+const modelLookupData = MOCK_MODELS.map((v) => ({ value: v }));
+const styleLookupData = MOCK_STYLES.map((v) => ({ value: v }));
+const colorLookupData = MOCK_COLORS.map((v) => ({ value: v }));
+const sizeLookupData  = MOCK_SIZES.map((v) => ({ value: v }));
 import IsActive from '../../../shared/components/IsActive';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
@@ -12,25 +18,7 @@ import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
 import type { PriceItem, PriceFormData } from '../type';
-
-const brandLookupData = MOCK_BRANDS.map((value) => ({ value }));
-const modelLookupData = MOCK_MODELS.map((value) => ({ value }));
-const styleLookupData = MOCK_STYLES.map((value) => ({ value }));
-const colorLookupData = MOCK_COLORS.map((value) => ({ value }));
-const sizeLookupData  = MOCK_SIZES.map((value) => ({ value }));
-
-const initialData: PriceItem[] = [
-  { id: 1, productStatus: 'new', brand: 'Honda',    model: 'CB150R',    style: 'Sport',   details: 'รุ่นปี 2024', color: 'Red',   size: '150', costPrice: 45000,  retailPrice: 65000,  note: 'ยอดนิยม', isActive: true },
-  { id: 2, productStatus: 'new', brand: 'Yamaha',   model: 'NMAX',      style: 'Scooter', details: 'รุ่นปี 2024', color: 'Black', size: '155', costPrice: 50000,  retailPrice: 75000,  note: '',        isActive: true },
-  { id: 3, productStatus: 'new', brand: 'Kawasaki', model: 'Ninja 300', style: 'Sport',   details: 'รุ่นปี 2024', color: 'Green', size: '300', costPrice: 120000, retailPrice: 150000, note: '',        isActive: true },
-  { id: 4, productStatus: 'old', brand: 'Suzuki',   model: 'GSX-R150',  style: 'Sport',   details: 'รุ่นปี 2023', color: 'Blue',  size: '150', costPrice: 40000,  retailPrice: 55000,  note: 'รุ่นเก่า', isActive: false },
-  { id: 5, productStatus: 'new', brand: 'Honda',    model: 'PCX',       style: 'Scooter', details: 'รุ่นปี 2024', color: 'White', size: '160', costPrice: 55000,  retailPrice: 80000,  note: '',        isActive: true },
-];
-
-const INITIAL_FORM: PriceFormData = {
-  productStatus: 'new', brand: '', model: '', style: '', details: '',
-  color: '', size: '', costPrice: 0, retailPrice: 0, note: '', isActive: true,
-};
+import { PRICE_MOCK_DATA, PRICE_INITIAL_FORM } from '../mocks/price.mocks';
 
 const formatPrice = (price: number) => new Intl.NumberFormat('th-TH').format(price);
 
@@ -42,8 +30,8 @@ const PriceSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<PriceItem, PriceFormData>({
-    initialData,
-    initialForm: INITIAL_FORM,
+    initialData: PRICE_MOCK_DATA,
+    initialForm: PRICE_INITIAL_FORM,
     searchFields: ['brand', 'model', 'style', 'color', 'size', 'details', 'note'],
     toFormData: (item) => ({
       productStatus: item.productStatus,
