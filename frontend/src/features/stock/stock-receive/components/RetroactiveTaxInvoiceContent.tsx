@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockReceive } from '../hooks/useStockReceive';
@@ -145,9 +145,9 @@ const RetroactiveTaxInvoiceContent = () => {
   const allSelected = vehicles.length > 0 && vehicles.every(v => v.selected);
   const someSelected = vehicles.some(v => v.selected);
 
-  const labelCls = 'text-[11px] font-black text-gray-500 uppercase tracking-wider block mb-1.5 ml-1';
+  const labelCls = 'text-[11px] font-semibold text-gray-500 uppercase tracking-wider block mb-1.5 ml-1';
   const inputCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-sm font-medium bg-white';
-  const readonlyCls = 'w-full px-4 py-2.5 rounded-xl border-2 border-dashed text-sm font-bold flex items-center min-h-[42px]';
+  const readonlyCls = 'w-full px-4 py-2.5 rounded-xl border-2 border-dashed text-sm font-semibold flex items-center min-h-[42px]';
 
   return (
     <div className="bg-transparent space-y-6">
@@ -165,7 +165,7 @@ const RetroactiveTaxInvoiceContent = () => {
         <section className="bg-blue-50/30 border border-blue-100 rounded-2xl p-5">
            <div className="flex items-center gap-2 mb-4">
              <TbReceipt className="text-blue-500" />
-             <h4 className="text-sm font-black text-blue-900 uppercase tracking-wide">ข้อมูลการรับเข้าที่เลือก</h4>
+             <h4 className="text-sm font-semibold text-blue-900 uppercase tracking-wide">ข้อมูลการรับเข้าที่เลือก</h4>
            </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>

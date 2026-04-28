@@ -1,4 +1,4 @@
-import { FaMagnifyingGlass, FaListUl, FaRegFileExcel } from 'react-icons/fa6';
+﻿import { FaMagnifyingGlass, FaListUl, FaRegFileExcel } from 'react-icons/fa6';
 
 interface RetroactiveSearchProps {
   searchType: 'receive_id' | 'chassis_no';
@@ -25,7 +25,7 @@ const RetroactiveSearch = ({
       <div className="p-6 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Left: Title & Subtitle */}
         <div className="flex flex-col gap-1">
-          <h3 className="font-bold flex items-center gap-2 text-gray-700">
+          <h3 className="font-semibold flex items-center gap-2 text-gray-700">
             <FaListUl className="text-accent-500 w-4 h-4" />
             ค้นหาเอกสารรับเข้า
           </h3>
@@ -37,7 +37,7 @@ const RetroactiveSearch = ({
           <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-xl">
             <button
               onClick={() => setSearchType('receive_id')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-black transition-all ${
+              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 searchType === 'receive_id'
                   ? 'bg-white text-accent-600 shadow-sm'
                   : 'text-gray-400 hover:text-gray-600'
@@ -47,7 +47,7 @@ const RetroactiveSearch = ({
             </button>
             <button
               onClick={() => setSearchType('chassis_no')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-black transition-all ${
+              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 searchType === 'chassis_no'
                   ? 'bg-white text-accent-600 shadow-sm'
                   : 'text-gray-400 hover:text-gray-600'
@@ -93,7 +93,7 @@ const RetroactiveSearch = ({
               <div className="h-8 w-px bg-gray-200 hidden md:block mx-1"></div>
               <button 
                 onClick={onImportExcel}
-                className="bg-green-50 text-green-700 px-4 py-2 rounded-xl text-sm font-bold border border-green-200 hover:bg-green-100 transition-all flex items-center gap-2"
+                className="bg-green-50 text-green-700 px-4 py-2 rounded-xl text-sm font-semibold border border-green-200 hover:bg-green-100 transition-all flex items-center gap-2"
               >
                 <FaRegFileExcel className="w-4 h-4" /> Import Excel
               </button>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { FaFloppyDisk, FaBoxOpen } from 'react-icons/fa6';
-import { TbReplace, TbUserCircle, TbCalendarSearch, TbPlus, TbDatabaseImport, TbNotes, TbLayoutColumns } from 'react-icons/tb';
+import { FaBoxOpen } from 'react-icons/fa6';
+import { TbReplace, TbUserCircle, TbCalendarSearch, TbPlus, TbDatabaseImport, TbNotes } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { PageHeader, LookupModal } from '../../components';
 import type { VehicleEditChassisFormData } from '../types';
@@ -27,8 +27,8 @@ const VehicleEditChassisPage = () => {
     handleNew();
   };
 
-  const sideLabel = "w-40 text-right text-[13px] font-bold text-gray-500 tracking-tight shrink-0";
-  const classicInput = "w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-sm font-bold text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all";
+  const sideLabel = "w-40 text-right text-[13px] font-semibold text-gray-400 tracking-tight shrink-0";
+  const classicInput = "w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-sm font-semibold text-gray-700 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all";
   const lookupBtn = "px-4 bg-gray-50 border border-gray-200 rounded-2xl hover:bg-white hover:text-indigo-600 hover:border-indigo-300 flex items-center justify-center transition-all active:scale-95 text-gray-400 group";
 
   return (
@@ -40,7 +40,7 @@ const VehicleEditChassisPage = () => {
             <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
                <PageHeader icon={TbReplace} title="แก้ไขเลขตัวถัง (FChgChassis)" breadcrumbs={[{ label: 'เพิ่มเติม' }, { label: 'แก้ไขหมายเลขตัวถัง', active: true }]} />
             </div>
-            <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-emerald-100 rounded-xl bg-emerald-50 text-[13px] font-bold text-emerald-700 flex items-center gap-2 transition-all active:scale-95">
+            <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-emerald-100 rounded-xl bg-emerald-50 text-[13px] font-semibold text-emerald-700 flex items-center gap-2 transition-all active:scale-95">
                <TbPlus size={18} /> เริ่มรายการใหม่
             </button>
           </div>
@@ -50,22 +50,22 @@ const VehicleEditChassisPage = () => {
                 <div className="flex items-center gap-3">
                    <div className="p-2 bg-indigo-50 text-indigo-500 rounded-xl border border-indigo-100"><TbUserCircle size={20} /></div>
                    <div className="flex flex-col">
-                      <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-1">ผู้บันทึกแก้ไข</span>
-                      <span className="text-[13px] font-bold text-gray-700">Admin_System</span>
+                      <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-1">ผู้บันทึกแก้ไข</span>
+                      <span className="text-[13px] font-semibold text-gray-700">Admin_System</span>
                    </div>
                 </div>
                 <div className="flex items-center gap-3">
                    <div className="p-2 bg-amber-50 text-amber-500 rounded-xl border border-amber-100"><TbCalendarSearch size={20} /></div>
                    <div className="flex flex-col">
-                      <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-1">วันที่บันทึก</span>
-                      <span className="text-[13px] font-bold text-gray-700 font-mono">28/04/2026</span>
+                      <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-1">วันที่บันทึก</span>
+                      <span className="text-[13px] font-semibold text-gray-700 font-mono">28/04/2026</span>
                    </div>
                 </div>
              </div>
           </div>
 
           <div className="flex items-center gap-2">
-             <button onClick={handleSubmit} className="px-10 py-3.5 bg-indigo-600 text-white rounded-[24px] hover:bg-indigo-700 text-[15px] font-bold flex items-center gap-3 transition-all active:scale-95 shadow-indigo-100 uppercase tracking-tight">
+             <button onClick={handleSubmit} className="px-10 py-3.5 bg-indigo-600 text-white rounded-[24px] hover:bg-indigo-700 text-[15px] font-bold flex items-center gap-3 transition-all active:scale-95 shadow-lg shadow-indigo-200/50 uppercase tracking-wide">
                 <TbDatabaseImport size={20} /> ยืนยันการแก้ไข
              </button>
           </div>
@@ -90,14 +90,14 @@ const VehicleEditChassisPage = () => {
                       {/* Section: Main Chassis Swap */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-blue-50/20 p-8 rounded-[32px] border border-blue-50">
                          <div className="space-y-4">
-                            <label className="text-[11px] font-bold text-blue-900/40 uppercase tracking-widest ml-1">เลขตัวถังเดิม (Current)</label>
+                            <label className="text-[12px] font-semibold text-blue-900/40 uppercase tracking-widest ml-1">เลขตัวถังเดิม (Current)</label>
                             <div className="flex gap-2">
                                <input readOnly value={formData.chassis_no_old} placeholder="เลือกเลขตัวถัง..." className={`${classicInput} cursor-pointer caret-transparent font-mono border-blue-100 bg-white`} onClick={() => setModal('chassis', true)} />
                                <button onClick={() => setModal('chassis', true)} className={lookupBtn}><FaBoxOpen size={14} /></button>
                             </div>
                          </div>
                          <div className="space-y-4">
-                            <label className="text-[11px] font-bold text-emerald-900/40 uppercase tracking-widest ml-1">เลขตัวถังใหม่ (New)</label>
+                            <label className="text-[12px] font-semibold text-emerald-900/40 uppercase tracking-widest ml-1">เลขตัวถังใหม่ (New)</label>
                             <input value={formData.chassis_no_new} onChange={e => setFormData(p => ({ ...p, chassis_no_new: e.target.value }))} className={`${classicInput} font-mono border-emerald-100`} placeholder="ระบุเลขที่ต้องการเปลี่ยน..." />
                          </div>
                       </div>
@@ -110,7 +110,7 @@ const VehicleEditChassisPage = () => {
                          </div>
                          <div className="flex items-center gap-4">
                             <label className={sideLabel}>เลขที่สัญญา</label>
-                            <input value={formData.contract_no} onChange={e => setFormData(p => ({ ...p, contract_no: e.target.value }))} className={`${classicInput} font-mono font-bold`} />
+                            <input value={formData.contract_no} onChange={e => setFormData(p => ({ ...p, contract_no: e.target.value }))} className={`${classicInput} font-mono font-semibold text-emerald-600`} />
                          </div>
                          <div className="flex items-center gap-4">
                             <label className={sideLabel}>รหัสลูกค้า</label>
@@ -118,7 +118,7 @@ const VehicleEditChassisPage = () => {
                          </div>
                          <div className="flex items-center gap-4">
                             <label className={sideLabel}>เลขใบกำกับภาษี</label>
-                            <input value={formData.tax_invoice_no} onChange={e => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))} className={`${classicInput} font-mono font-bold`} />
+                            <input value={formData.tax_invoice_no} onChange={e => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))} className={`${classicInput} font-mono font-semibold text-gray-500`} />
                          </div>
                       </div>
 
@@ -126,10 +126,10 @@ const VehicleEditChassisPage = () => {
 
                       {/* Section: Audit Trail */}
                       <div className="px-4">
-                         <label className="text-[12px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-3 block">
+                         <label className="text-[13px] font-semibold text-gray-400 uppercase tracking-widest ml-1 mb-3 block italic">
                             <TbNotes className="inline mr-1" /> ระบุเหตุผลการแก้ไข (Audit Remark)
                          </label>
-                         <textarea rows={3} className={`${classicInput} resize-none font-medium text-gray-600 bg-gray-50/50 leading-relaxed`} placeholder="กรุณาระบุรายละเอียดและสาเหตุในการเปลี่ยนเลขตัวถังครั้งนี้..." />
+                         <textarea rows={3} className={`${classicInput} resize-none font-medium text-[13px] text-gray-500 bg-gray-50/50 leading-relaxed`} placeholder="กรุณาระบุรายละเอียดและสาเหตุในการเปลี่ยนเลขตัวถังครั้งนี้..." />
                       </div>
                    </div>
                 </div>

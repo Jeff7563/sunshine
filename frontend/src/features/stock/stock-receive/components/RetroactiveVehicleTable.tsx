@@ -1,4 +1,4 @@
-import { FaFloppyDisk } from 'react-icons/fa6';
+﻿import { FaFloppyDisk } from 'react-icons/fa6';
 
 export interface InvoiceVehicle {
   id: number;
@@ -31,12 +31,12 @@ const RetroactiveVehicleTable = ({
     <section className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
       <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h3 className="font-bold text-gray-700 text-sm">รายการรถ ({vehicles.length} คัน)</h3>
+          <h3 className="font-semibold text-gray-700 text-sm">รายการรถ ({vehicles.length} คัน)</h3>
           <p className="text-xs text-gray-400 mt-0.5">แก้ไขข้อมูลใบกำกับรายคันได้โดยตรงในตาราง</p>
         </div>
         <button
           onClick={onSave}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md shadow-emerald-200 transition-all"
+          className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md shadow-emerald-200 transition-all"
         >
           <FaFloppyDisk className="w-3 h-3" />
           บันทึกข้อมูล
@@ -55,11 +55,11 @@ const RetroactiveVehicleTable = ({
                   className="rounded accent-accent-500 cursor-pointer"
                 />
               </th>
-              <th className="px-4 py-3 font-bold whitespace-nowrap">เลขตัวถัง</th>
-              <th className="px-4 py-3 font-bold whitespace-nowrap">รุ่น</th>
-              <th className="px-4 py-3 font-bold whitespace-nowrap min-w-[180px]">เลขที่ใบกำกับภาษี</th>
-              <th className="px-4 py-3 font-bold whitespace-nowrap min-w-[160px]">วันที่ใบกำกับ</th>
-              <th className="px-4 py-3 font-bold whitespace-nowrap min-w-[220px]">ผู้ออกใบกำกับ</th>
+              <th className="px-4 py-3 font-semibold whitespace-nowrap">เลขตัวถัง</th>
+              <th className="px-4 py-3 font-semibold whitespace-nowrap">รุ่น</th>
+              <th className="px-4 py-3 font-semibold whitespace-nowrap min-w-[180px]">เลขที่ใบกำกับภาษี</th>
+              <th className="px-4 py-3 font-semibold whitespace-nowrap min-w-[160px]">วันที่ใบกำกับ</th>
+              <th className="px-4 py-3 font-semibold whitespace-nowrap min-w-[220px]">ผู้ออกใบกำกับ</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">

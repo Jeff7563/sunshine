@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { useStockReceive } from '../hooks/useStockReceive';
@@ -163,7 +163,7 @@ const RetroactiveTaxInvoicePage = () => {
 
   // ── Styles ───────────────────────────────────────────────
   const inputCls = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:border-accent-400 focus:ring-2 focus:ring-accent-100 outline-none transition-all';
-  const labelCls = 'text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-1 block';
+  const labelCls = 'text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1 block';
   const readonlyCls = 'w-full rounded-xl border border-gray-100 bg-gray-50 px-3 py-2 text-sm text-gray-700 font-medium';
 
   const allSelected = vehicles.length > 0 && vehicles.every((v) => v.selected);
@@ -201,36 +201,36 @@ const RetroactiveTaxInvoicePage = () => {
               <TbReceipt size={24} />
             </div>
             <div>
-               <h3 className="text-xl font-bold text-gray-800 tracking-tight">ข้อมูลเอกสารรับเข้า</h3>
-               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">Source Document Information</p>
+               <h3 className="text-xl font-semibold text-gray-800 tracking-tight">ข้อมูลเอกสารรับเข้า</h3>
+               <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mt-0.5">Source Document Information</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
             <div className="group/field">
-              <label className="text-[11px] font-black text-indigo-900/40 uppercase tracking-widest mb-2 block ml-1">
+              <label className="text-[11px] font-semibold text-indigo-900/40 uppercase tracking-widest mb-2 block ml-1">
                 <TbHash className="inline w-3.5 h-3.5 mr-1" />
                 เลขที่รับเข้า
               </label>
-              <div className="truncate w-full rounded-2xl border border-indigo-100 bg-indigo-50/30 px-5 py-3 text-sm text-indigo-700 font-black tracking-tight font-mono outline-none shadow-inner group-hover/field:bg-indigo-50 transition-all">
+              <div className="truncate w-full rounded-2xl border border-indigo-100 bg-indigo-50/30 px-5 py-3 text-sm text-indigo-700 font-semibold tracking-tight font-mono outline-none shadow-inner group-hover/field:bg-indigo-50 transition-all">
                 {receiveDoc.receive_id}
               </div>
             </div>
             <div className="group/field">
-              <label className="text-[11px] font-black text-indigo-900/40 uppercase tracking-widest mb-2 block ml-1">
+              <label className="text-[11px] font-semibold text-indigo-900/40 uppercase tracking-widest mb-2 block ml-1">
                 <TbCalendar className="inline w-3.5 h-3.5 mr-1" />
                 วันที่รับรถเข้าระบบ
               </label>
-              <div className="truncate w-full rounded-2xl border border-indigo-100 bg-indigo-50/30 px-5 py-3 text-sm text-indigo-700 font-black tracking-tight outline-none shadow-inner group-hover/field:bg-indigo-50 transition-all">
+              <div className="truncate w-full rounded-2xl border border-indigo-100 bg-indigo-50/30 px-5 py-3 text-sm text-indigo-700 font-semibold tracking-tight outline-none shadow-inner group-hover/field:bg-indigo-50 transition-all">
                 {receiveDoc.receive_date}
               </div>
             </div>
             <div className="group/field">
-              <label className="text-[11px] font-black text-indigo-900/40 uppercase tracking-widest mb-2 block ml-1">
+              <label className="text-[11px] font-semibold text-indigo-900/40 uppercase tracking-widest mb-2 block ml-1">
                 <TbUser className="inline w-3.5 h-3.5 mr-1" />
                 ผู้ออกใบกำกับ (เจ้าหนี้)
               </label>
-              <div className="truncate w-full rounded-2xl border border-indigo-100 bg-indigo-50/30 px-5 py-3 text-sm text-indigo-700 font-black tracking-tight outline-none shadow-inner group-hover/field:bg-indigo-50 transition-all">
+              <div className="truncate w-full rounded-2xl border border-indigo-100 bg-indigo-50/30 px-5 py-3 text-sm text-indigo-700 font-semibold tracking-tight outline-none shadow-inner group-hover/field:bg-indigo-50 transition-all">
                 {receiveDoc.invoice_issuer_name || '-'}
               </div>
             </div>
@@ -248,8 +248,8 @@ const RetroactiveTaxInvoicePage = () => {
           someSelected={someSelected}
           totalVehicles={vehicles.length}
           selectedCount={vehicles.filter((v) => v.selected).length}
-          labelCls="text-[11px] font-black text-emerald-900/40 uppercase tracking-widest mb-2 block ml-1"
-          inputCls="w-full rounded-2xl border border-emerald-100 bg-white px-5 py-3 text-sm font-bold text-gray-800 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all shadow-sm"
+          labelCls="text-[11px] font-semibold text-emerald-900/40 uppercase tracking-widest mb-2 block ml-1"
+          inputCls="w-full rounded-2xl border border-emerald-100 bg-white px-5 py-3 text-sm font-semibold text-gray-800 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all shadow-sm"
         />
       )}
 
@@ -271,8 +271,8 @@ const RetroactiveTaxInvoicePage = () => {
           <div className="w-24 h-24 bg-gray-50 rounded-[32px] flex items-center justify-center mx-auto mb-6 border border-gray-100 shadow-inner">
             <TbFileInvoice className="w-12 h-12 text-gray-300" />
           </div>
-          <h4 className="text-xl font-bold text-gray-400">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</h4>
-          <p className="text-sm font-bold text-gray-300 mt-2 uppercase tracking-widest">ทดลองค้นหาด้วยเลขที่ใบรับ หรือเลขตัวถังรถ</p>
+          <h4 className="text-xl font-semibold text-gray-400">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</h4>
+          <p className="text-sm font-semibold text-gray-300 mt-2 uppercase tracking-widest">ทดลองค้นหาด้วยเลขที่ใบรับ หรือเลขตัวถังรถ</p>
         </div>
       )}
 

@@ -86,9 +86,9 @@ const StockReportHubPage = () => {
               <TbHistory size={28} />
             </div>
             <div>
-              <h1 className="text-3xl font-black text-gray-800 tracking-tight">รายงานระบบสต็อกสินค้า</h1>
+              <h1 className="text-3xl font-semibold text-gray-800 tracking-tight">รายงานระบบสต็อกสินค้า</h1>
               <p className="text-gray-500 font-medium mt-1">
-                เลือกดูรายงานที่คุณต้องการตรวจสอบข้อมูลย้อนหลังหรือสรุปยอด
+                เลือกดูรายงานที่คุณต้องการตรวจสอบข้อมูลย้อนหลังหรือสรุปยอดรายวัน
               </p>
             </div>
           </div>
@@ -126,7 +126,7 @@ const StockReportHubPage = () => {
               </div>
 
               <div className="relative z-10 w-full">
-                <h3 className="text-lg font-black text-gray-800 mb-1.5 transition-colors group-hover:text-accent-700">
+                <h3 className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-accent-700">
                   {report.title}
                 </h3>
                 <p className="text-sm font-medium text-gray-500 leading-relaxed">
@@ -134,8 +134,8 @@ const StockReportHubPage = () => {
                 </p>
               </div>
 
-              <div className="mt-auto w-full pt-4 border-t border-gray-50 flex items-center justify-between text-xs font-bold text-gray-400 group-hover:text-accent-600 transition-colors uppercase tracking-widest">
-                <span>View Report</span>
+              <div className="mt-auto w-full pt-4 border-t border-gray-50 flex items-center justify-between text-[11px] font-bold text-gray-400 group-hover:text-accent-600 transition-colors uppercase tracking-[0.1em]">
+                <span>เรียกดูรายงาน</span>
                 <TbArrowsTransferDown className="opacity-0 group-hover:opacity-100 -rotate-90 transition-all translate-x-4 group-hover:translate-x-0" />
               </div>
             </Link>

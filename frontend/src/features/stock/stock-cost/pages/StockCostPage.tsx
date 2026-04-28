@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+﻿import { useState, useMemo, useEffect } from 'react';
 import { FaPlus, FaFloppyDisk, FaArrowLeft } from 'react-icons/fa6';
 import { TbCurrencyBaht, TbReceiptTax, TbFileDescription, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { 
@@ -90,11 +90,11 @@ const StockCostPage = () => {
   const statusBadge = (status: string) => {
     switch (status) {
       case 'recorded':
-        return <span className="px-2.5 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-lg text-[11px] font-bold uppercase tracking-wider">บันทึกต้นทุนแล้ว</span>;
+        return <span className="px-2.5 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-lg text-[11px] font-semibold uppercase tracking-wider">บันทึกต้นทุนแล้ว</span>;
       case 'pending':
-        return <span className="px-2.5 py-1 bg-amber-50 text-amber-600 border border-amber-100 rounded-lg text-[11px] font-bold uppercase tracking-wider">รอดำเนินการ</span>;
+        return <span className="px-2.5 py-1 bg-amber-50 text-amber-600 border border-amber-100 rounded-lg text-[11px] font-semibold uppercase tracking-wider">รอดำเนินการ</span>;
       case 'cancelled':
-        return <span className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-100 rounded-lg text-[11px] font-bold uppercase tracking-wider">ยกเลิกรายการ</span>;
+        return <span className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-100 rounded-lg text-[11px] font-semibold uppercase tracking-wider">ยกเลิกรายการ</span>;
       default:
         return null;
     }
@@ -130,9 +130,9 @@ const StockCostPage = () => {
                    <button 
                     type="button" 
                     onClick={() => { resetForm(); setActiveTab('cost'); }} 
-                    className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
+                    className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
                   >
-                    <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-black text-[10px] text-blue-700">+</div> เริ่มรายการใหม่
+                    <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700">+</div> เริ่มรายการใหม่
                   </button>
 
                   <InquiryButton
@@ -145,8 +145,8 @@ const StockCostPage = () => {
                     data={items}
                     onSelect={handleEdit}
                     customTrigger={(onClick) => (
-                      <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95">
-                        <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-bold text-[10px] text-indigo-500">?</div> สอบถาม
+                      <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95">
+                        <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500">?</div> สอบถาม
                       </button>
                     )}
                   />
@@ -159,8 +159,8 @@ const StockCostPage = () => {
                       <TbUserCircle size={18} />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                      <span className="text-[12px] font-black text-gray-700">{formData.receiver_id || '-'}</span>
+                      <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
+                      <span className="text-[12px] font-semibold text-gray-700">{formData.receiver_id || '-'}</span>
                     </div>
                   </div>
                   
@@ -171,23 +171,23 @@ const StockCostPage = () => {
                       <TbCalendarSearch size={18} />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                      <span className="text-[12px] font-black text-gray-700">{formData.record_date || '-'}</span>
+                      <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
+                      <span className="text-[12px] font-semibold text-gray-700">{formData.record_date || '-'}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <div className="hidden lg:flex flex-col items-end mr-4">
-                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none">Cost Number</span>
-                    <span className="text-sm font-black text-gray-700 tracking-tight">{formData.cost_code || '--'}</span>
+                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Cost Number</span>
+                    <span className="text-[14px] font-semibold text-gray-700 tracking-tight leading-none mt-1">{formData.cost_code || '--'}</span>
                   </div>
                   
                   <div className="w-px h-6 bg-gray-200 mx-2"></div>
-                  <button type="button" onClick={handleSave} className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-bold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500">
+                  <button type="button" onClick={handleSave} className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500">
                     <FaFloppyDisk className="w-4 h-4" /> บันทึกข้อมูล
                   </button>
-                  <button type="button" onClick={() => setIsFormOpen(false)} className="whitespace-nowrap px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-black text-rose-500 transition-all active:scale-95">
+                  <button type="button" onClick={() => setIsFormOpen(false)} className="whitespace-nowrap px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-semibold text-rose-500 transition-all active:scale-95">
                     ออก
                   </button>
                 </div>
@@ -198,7 +198,7 @@ const StockCostPage = () => {
                 <button 
                   type="button"
                   onClick={() => setActiveTab('cost')}
-                  className={`flex items-center gap-3 px-10 py-4 text-sm font-bold transition-all border-b-4 rounded-t-2xl ${activeTab === 'cost' ? 'border-accent-500 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
+                  className={`flex items-center gap-3 px-10 py-4 text-sm font-semibold transition-all border-b-4 rounded-t-2xl ${activeTab === 'cost' ? 'border-accent-500 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
                 >
                   <div className={`p-1.5 rounded-lg border transition-colors ${activeTab === 'cost' ? 'bg-white border-accent-100 text-accent-500' : 'bg-gray-50 border-gray-100 text-gray-400'}`}>
                     <TbCurrencyBaht size={16} />
@@ -208,21 +208,21 @@ const StockCostPage = () => {
                 <button 
                   type="button"
                   onClick={() => setActiveTab('vehicles')}
-                  className={`flex items-center gap-3 px-10 py-4 text-sm font-bold transition-all border-b-4 rounded-t-2xl ${activeTab === 'vehicles' ? 'border-indigo-500 text-indigo-700 bg-indigo-50/50' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
+                  className={`flex items-center gap-3 px-10 py-4 text-sm font-semibold transition-all border-b-4 rounded-t-2xl ${activeTab === 'vehicles' ? 'border-indigo-500 text-indigo-700 bg-indigo-50/50' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
                 >
                   <div className={`p-1.5 rounded-lg border transition-colors ${activeTab === 'vehicles' ? 'bg-white border-indigo-100 text-indigo-500' : 'bg-gray-50 border-gray-100 text-gray-400'}`}>
                     <TbFileDescription size={16} />
                   </div>
                   รายการเลขถังรถ
                   {vehicleList.length > 0 && (
-                    <span className="bg-indigo-500 text-white text-[10px] font-black rounded-full w-5 h-5 flex items-center justify-center ml-2 animate-pulse">
+                    <span className="bg-indigo-500 text-white text-[10px] font-semibold rounded-full w-5 h-5 flex items-center justify-center ml-2">
                       {vehicleList.length}
                     </span>
                   )}
                 </button>
                 <div className="flex-1" />
                 <div className="flex items-center pr-10">
-                   <span className="px-3 py-1 bg-amber-50 border border-amber-200 rounded-lg text-[10px] font-bold text-amber-600 uppercase tracking-widest">
+                   <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-semibold text-amber-600 uppercase tracking-widest leading-none">
                     {editingId ? `Edit / ${formData.cost_code}` : 'New Transaction'}
                    </span>
                 </div>
@@ -307,17 +307,18 @@ const StockCostPage = () => {
                   <div className="flex items-center gap-3">
                     <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600"><TbCurrencyBaht size={28} /></div>
                     <div>
-                      <h2 className="text-2xl font-black text-gray-800 tracking-tight">ระบบบันทึกต้นทุนและจัดการพอร์ตภาษีซื้อ</h2>
+                      <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">ระบบบันทึกต้นทุนและจัดการพอร์ตภาษีซื้อ</h2>
                       <p className="mt-1 text-sm font-medium text-gray-500">ควบคุมเม็ดเงินต้นทุนราคากลาง, ข้อมูลใบกำกับภาษี และออกรายงานภาษีซื้อส่งสรรพากร</p>
                     </div>
                   </div>
                 </div>
-                <h3 className="text-sm font-bold text-gray-700 mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
+                <h3 className="text-[13px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                  <button onClick={() => { resetForm(); setIsFormOpen(true); setActiveTab('cost'); }} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 transition-all active:scale-[0.98] group">
+                  {/* Card 1: บันทึกต้นทุนใหม่ */}
+                  <button onClick={() => { resetForm(); setIsFormOpen(true); setActiveTab('cost'); }} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors border border-accent-200 group-hover:border-accent-600"><FaPlus size={18} /></div>
-                      <p className="font-black text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกต้นทุนใหม่</p>
+                      <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกต้นทุนใหม่</p>
                     </div>
                     <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ลงรายละเอียดราคาทุนรายคัน อ้างอิงจากใบรับสินค้า</p>
                   </button>
@@ -339,10 +340,10 @@ const StockCostPage = () => {
                   className={`bg-white rounded-2xl p-6 border transition-all text-center active:scale-95 relative overflow-hidden group flex flex-col items-center justify-center ${statusFilter === card.status ? `border-${card.color}-500 ring-2 ring-${card.color}-500/20` : `border-gray-100 hover:border-${card.color}-300`}`}
                 >
                   <div className={`absolute top-0 right-0 w-20 h-20 ${card.bg} rounded-full blur-[40px] opacity-40 -translate-y-1/2 translate-x-1/2 transition-all group-hover:scale-150`} />
-                  <p className="text-sm font-bold text-gray-500 relative z-10 mb-1">{card.label}</p>
-                  <p className={`text-3xl font-black text-${card.color === 'accent' ? 'accent-600' : card.color === 'slate' ? 'gray-700' : `${card.color}-600`} tabular-nums relative z-10`}>
+                  <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest relative z-10 mb-2">{card.label}</p>
+                  <p className={`text-3xl font-semibold text-${card.color === 'accent' ? 'accent-600' : card.color === 'slate' ? 'gray-700' : `${card.color}-600`} tabular-nums relative z-10`}>
                     {card.value} 
-                    <span className="text-base font-bold text-gray-300 ml-1">{card.unit}</span>
+                    <span className="text-base font-semibold text-gray-300/50 ml-1 italic">{card.unit}</span>
                   </p>
                 </button>
                ))}
@@ -356,8 +357,8 @@ const StockCostPage = () => {
                       <TbFileDescription size={20} />
                    </div>
                    <div>
-                    <h3 className="text-xl font-black text-gray-800 tracking-tight">บันทึกข้อมูลต้นทุนสินค้ารับ (Cost Logs)</h3>
-                    <p className="text-xs font-bold text-gray-400 mt-0.5">ประวัติรายการต้นทุนรายคันและเลขที่อ้างอิงใบกำกับภาษี</p>
+                    <h3 className="text-xl font-semibold text-gray-800 tracking-tight">บันทึกข้อมูลต้นทุนสินค้ารับ (Cost Logs)</h3>
+                    <p className="text-xs font-semibold text-gray-400 mt-0.5">ประวัติรายการต้นทุนรายคันและเลขที่อ้างอิงใบกำกับภาษี</p>
                    </div>
                 </div>
                 <div className="flex items-center gap-4">

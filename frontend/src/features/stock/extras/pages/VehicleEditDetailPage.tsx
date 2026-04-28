@@ -33,9 +33,9 @@ const VehicleEditDetailPage = () => {
     handleNew();
   };
 
-  const sideLabel = "w-40 text-right text-[13px] font-bold text-gray-500 tracking-tight shrink-0";
-  const classicInput = "w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-sm font-bold text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all";
-  const readOnlyInput = "w-full px-4 py-2.5 rounded-2xl border border-gray-100 text-sm font-bold text-gray-400 bg-gray-50/50 outline-none cursor-default";
+  const sideLabel = "w-40 text-right text-[13px] font-semibold text-gray-400 tracking-tight shrink-0";
+  const classicInput = "w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-sm font-semibold text-gray-700 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all";
+  const readOnlyInput = "w-full px-4 py-2.5 rounded-2xl border border-gray-100 text-sm font-semibold text-gray-400 bg-gray-50/50 outline-none cursor-default";
   const lookupBtn = "px-4 bg-gray-50 border border-gray-200 rounded-2xl hover:bg-white hover:text-indigo-600 hover:border-indigo-300 flex items-center justify-center transition-all active:scale-95 text-gray-400 group";
 
   const grades = [
@@ -53,7 +53,7 @@ const VehicleEditDetailPage = () => {
           <div className="flex items-center gap-4">
             <PageHeader icon={TbEdit} title="แก้ไขรายละเอียดรถ (FChgEngno)" breadcrumbs={[{ label: 'เพิ่มเติม' }, { label: 'แก้ไขข้อมูลรถ', active: true }]} />
             <div className="w-px h-8 bg-gray-100 mx-2" />
-            <button type="button" onClick={handleNew} className="px-4 py-2 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-xl font-bold text-[13px] flex items-center gap-2 hover:bg-emerald-100 transition-all active:scale-95">
+            <button type="button" onClick={handleNew} className="px-4 py-2 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-xl font-semibold text-[13px] flex items-center gap-2 hover:bg-emerald-100 transition-all active:scale-95">
                <TbPlus size={18} /> รายการใหม่
             </button>
           </div>
@@ -62,15 +62,15 @@ const VehicleEditDetailPage = () => {
              <div className="hidden lg:flex items-center gap-6 px-6 py-2.5 bg-gray-50 border border-gray-100 rounded-2xl">
                 <div className="flex items-center gap-3">
                    <TbUserCircle size={18} className="text-gray-400" />
-                   <div className="flex flex-col"><span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">ผู้บันทึก</span><span className="text-[12px] font-bold text-gray-700">Admin_System</span></div>
+                   <div className="flex flex-col"><span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">ผู้บันทึก</span><span className="text-[12px] font-semibold text-gray-700">Admin_System</span></div>
                 </div>
                 <div className="w-px h-6 bg-gray-200" />
                 <div className="flex items-center gap-3">
                    <TbCalendarSearch size={18} className="text-gray-400" />
-                   <div className="flex flex-col"><span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">วันที่</span><span className="text-[12px] font-bold text-gray-700 font-mono">28/04/2026</span></div>
+                   <div className="flex flex-col"><span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">วันที่แก้ไข</span><span className="text-[12px] font-semibold text-gray-700 font-mono">28/04/2026</span></div>
                 </div>
              </div>
-             <button onClick={handleSubmit} className="px-10 py-3.5 bg-indigo-600 text-white rounded-[24px] hover:bg-indigo-700 text-[15px] font-bold flex items-center gap-3 transition-all active:scale-95 shadow-indigo-100 uppercase tracking-tight">
+             <button onClick={handleSubmit} className="px-10 py-3.5 bg-indigo-600 text-white rounded-[24px] hover:bg-indigo-700 text-[15px] font-bold flex items-center gap-3 transition-all active:scale-95 shadow-lg shadow-indigo-200/50 uppercase tracking-wide">
                 <TbDatabaseImport size={20} /> บันทึกการแก้ไข
              </button>
           </div>
@@ -192,11 +192,11 @@ const VehicleEditDetailPage = () => {
                            { key: 'grade_out' as const, label: 'เกรด (ขาออก)' }
                         ].map(g => (
                            <div key={g.key} className="flex items-center gap-4">
-                              <span className="text-[12px] font-bold text-gray-400 uppercase tracking-widest">{g.label}</span>
-                              <div className="bg-gray-50 p-1 rounded-2xl flex items-center gap-1 border border-gray-200">
+                              <span className="text-[12px] font-semibold text-gray-400 uppercase tracking-widest">{g.label}</span>
+                              <div className="bg-gray-50 p-1.5 rounded-2xl flex items-center gap-1 border border-gray-200">
                                  {grades.map(gr => (
                                     <button key={gr.id} type="button" onClick={() => setFormData(p => ({ ...p, [g.key]: gr.id }))}
-                                       className={`w-10 h-10 flex items-center justify-center rounded-xl text-[13px] font-black transition-all ${formData[g.key] === gr.id ? `${gr.color} text-white` : 'text-gray-300 hover:text-gray-500'}`}>
+                                       className={`w-10 h-10 flex items-center justify-center rounded-xl text-[13px] font-bold transition-all ${formData[g.key] === gr.id ? `${gr.color} text-white shadow-lg` : 'text-gray-300 hover:text-gray-500'}`}>
                                        {gr.id}
                                     </button>
                                  ))}
@@ -205,9 +205,9 @@ const VehicleEditDetailPage = () => {
                         ))}
                      </div>
 
-                     <div className="bg-indigo-50/50 border border-indigo-100 rounded-2xl px-6 py-4 flex items-center gap-6">
-                        <div className="p-2 bg-white rounded-lg text-indigo-500"><TbInfoCircle size={18} /></div>
-                        <p className="text-[11px] font-bold text-indigo-600 tracking-wide flex gap-4">
+                     <div className="bg-indigo-50/30 border border-indigo-100 rounded-2xl px-6 py-4 flex items-center gap-6">
+                        <div className="p-2 bg-white rounded-xl text-indigo-500 border border-indigo-50 shadow-sm"><TbInfoCircle size={18} /></div>
+                        <p className="text-[12px] font-semibold text-indigo-600 tracking-wide flex gap-5">
                            <span>C:ขายสด</span>
                            <span>A:ส่งเอเย่นต์</span>
                            <span>F:ส่งไฟแนนซ์</span>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbShieldCheck, TbUserCircle, TbCalendarSearch, TbCheck, TbX } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
@@ -50,8 +50,8 @@ const TransferApprovalPage = () => {
     }
   };
 
-  const sideLabel = "w-40 text-right text-sm font-bold text-gray-900 tracking-tight shrink-0";
-  const readOnly = "w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm font-bold text-gray-900 bg-gray-50 outline-none shadow-inner";
+  const sideLabel = "w-[120px] shrink-0 text-right text-[13px] font-semibold text-gray-700 leading-tight";
+  const readOnly = "w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm font-semibold text-gray-900 bg-gray-50 outline-none shadow-inner";
 
   return (
     <div className="animate-in fade-in duration-500 relative min-h-0">
@@ -62,28 +62,28 @@ const TransferApprovalPage = () => {
               <button onClick={() => navigate('/stock/transfer')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
               <PageHeader icon={TbShieldCheck} title="อนุมัติโอนย้าย" breadcrumbs={[{ label: 'Transfer' }, { label: 'Approval', active: true }]} />
             </div>
-            <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
-              <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-black text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
+            <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
+              <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
             </button>
-            <button type="button" className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
-              <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-bold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
+            <button type="button" className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
+              <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
             </button>
           </div>
             <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
               <div className="flex items-center gap-3">
                 <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm"><TbUserCircle size={18} /></div>
-                <div className="flex flex-col"><span className="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none mb-0.5">Approval No.</span><span className="text-[12px] font-black text-gray-700">{formData.approval_no || '-'}</span></div>
+                <div className="flex flex-col"><span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">Approval No.</span><span className="text-[12px] font-semibold text-gray-700">{formData.approval_no || '-'}</span></div>
               </div>
               <div className="w-px h-6 bg-gray-200" />
               <div className="flex items-center gap-3">
                 <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm"><TbCalendarSearch size={18} /></div>
-                <div className="flex flex-col"><span className="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none mb-0.5">Transfer No.</span><span className="text-[12px] font-black text-gray-700">{formData.transfer_no || '-'}</span></div>
+                <div className="flex flex-col"><span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">Transfer No.</span><span className="text-[12px] font-semibold text-gray-700">{formData.transfer_no || '-'}</span></div>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={handleApprove} className="px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-bold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500"><TbCheck size={18} /> อนุมัติ</button>
-              <button onClick={handleReject} className="px-6 py-2.5 border border-red-200 rounded-xl bg-red-50 text-[13px] font-black text-red-500 hover:bg-red-500 hover:text-white transition-all active:scale-95 flex items-center gap-2"><TbX size={18} /> ปฏิเสธ</button>
-              <button onClick={() => navigate('/stock/transfer')} className="px-6 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-[13px] font-black text-gray-500 hover:bg-gray-200 transition-all active:scale-95 shadow-sm">ออก</button>
+              <button onClick={handleApprove} className="px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500"><TbCheck size={18} /> อนุมัติ</button>
+              <button onClick={handleReject} className="px-6 py-2.5 border border-red-200 rounded-xl bg-red-50 text-[13px] font-semibold text-red-500 hover:bg-red-500 hover:text-white transition-all active:scale-95 flex items-center gap-2"><TbX size={18} /> ปฏิเสธ</button>
+              <button onClick={() => navigate('/stock/transfer')} className="px-6 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-[13px] font-semibold text-gray-500 hover:bg-gray-200 transition-all active:scale-95 shadow-sm">ออก</button>
             </div>
           </div>
           <div className="flex-1 min-h-0 bg-transparent p-8 space-y-8">
@@ -91,8 +91,8 @@ const TransferApprovalPage = () => {
               <div className="flex items-center gap-3 mb-10 border-b border-gray-50 pb-6">
                 <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl border border-amber-100 shadow-sm transition-transform group-hover/container:scale-105"><TbShieldCheck size={28} /></div>
                 <div>
-                  <h4 className="text-2xl font-black text-gray-800 tracking-tight">ข้อมูลเอกสารอนุมัติโอนย้าย</h4>
-                  <p className="text-xs font-bold text-gray-600 mt-1">ตรวจสอบรายละเอียดเอกสารและรายการรถทั้งหมดก่อนดำเนินการอนุมัติ</p>
+                  <h4 className="text-2xl font-semibold text-gray-800 tracking-tight">ข้อมูลเอกสารอนุมัติโอนย้าย</h4>
+                  <p className="text-[13px] font-semibold text-gray-400 mt-1 uppercase tracking-widest font-mono opacity-60">Vehicle Transfer Approval Document</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-16 gap-y-6">
@@ -111,14 +111,14 @@ const TransferApprovalPage = () => {
               </div>
             </div>
             <div className="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
-              <div className="bg-[#0D7A74] px-8 py-4 flex items-center justify-between"><h3 className="text-white font-black text-[13px] tracking-[0.1em] uppercase">รายการรถในเอกสาร</h3></div>
+              <div className="bg-[#0D7A74] px-8 py-4 flex items-center justify-between"><h3 className="text-white font-semibold text-[13px] tracking-[0.1em] uppercase">รายการรถในเอกสาร</h3></div>
               <div className="overflow-x-auto min-h-[200px]">
                 <table className="w-full text-left border-collapse text-sm">
-                  <thead><tr className="bg-gray-50/80 text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100"><th className="px-6 py-5 w-12">#</th><th className="px-6 py-5">เลขตัวถัง</th><th className="px-6 py-5">เลขเครื่อง</th><th className="px-6 py-5">ยี่ห้อ</th><th className="px-6 py-5">รุ่น</th><th className="px-6 py-5">สี</th><th className="px-6 py-5 text-center">สถานะโอน</th><th className="px-6 py-5 text-center">สถานะอนุมัติ</th></tr></thead>
-                  <tbody>{vehicles.length === 0 ? (<tr><td colSpan={8} className="px-6 py-16 text-center text-gray-400 font-bold">-- ยังไม่มีรายการรถ --</td></tr>) : vehicles.map((v, i) => (<tr key={v.id} className="hover:bg-slate-50/50 transition-all border-b border-gray-50"><td className="px-6 py-4 text-xs font-black text-gray-300">{i + 1}</td><td className="px-6 py-4 font-mono text-xs font-black text-gray-900">{v.chassis_no}</td><td className="px-6 py-4 font-mono text-xs text-gray-600">{v.engine_no}</td><td className="px-6 py-4 font-bold text-gray-700">{v.brand}</td><td className="px-6 py-4 font-bold text-gray-700">{v.model_desc}</td><td className="px-6 py-4 font-bold text-gray-700">{v.color}</td><td className="px-6 py-4 text-center"><span className={`px-2.5 py-1 rounded-full text-[10px] font-black ${v.transfer_status === 'PS' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{v.transfer_status === 'PS' ? 'พร้อมขาย' : v.transfer_status}</span></td><td className="px-6 py-4 text-center"><span className={`px-2.5 py-1 rounded-full text-[10px] font-black ${v.approved_status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : v.approved_status === 'Rejected' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'}`}>{v.approved_status}</span></td></tr>))}</tbody>
+                  <thead><tr className="bg-gray-50/80 text-[11px] font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100"><th className="px-6 py-5 w-12">#</th><th className="px-6 py-5">เลขตัวถัง</th><th className="px-6 py-5">เลขเครื่อง</th><th className="px-6 py-5">ยี่ห้อ</th><th className="px-6 py-5">รุ่น</th><th className="px-6 py-5">สี</th><th className="px-6 py-5 text-center">สถานะโอน</th><th className="px-6 py-5 text-center">สถานะอนุมัติ</th></tr></thead>
+                  <tbody>{vehicles.length === 0 ? (<tr><td colSpan={8} className="px-6 py-16 text-center text-gray-400 font-semibold italic">-- ยังไม่มีรายการรถ --</td></tr>) : vehicles.map((v, i) => (<tr key={v.id} className="hover:bg-slate-50/50 transition-all border-b border-gray-50"><td className="px-6 py-4 text-xs font-semibold text-gray-300">{i + 1}</td><td className="px-6 py-4 font-mono text-xs font-semibold text-gray-900">{v.chassis_no}</td><td className="px-6 py-4 font-mono text-xs text-gray-600">{v.engine_no}</td><td className="px-6 py-4 font-semibold text-gray-700">{v.brand}</td><td className="px-6 py-4 font-semibold text-gray-700">{v.model_desc}</td><td className="px-6 py-4 font-semibold text-gray-700">{v.color}</td><td className="px-6 py-4 text-center"><span className={`px-2.5 py-1 rounded-full text-[10px] font-semibold ${v.transfer_status === 'PS' ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-gray-100 text-gray-500 border border-gray-200'}`}>{v.transfer_status === 'PS' ? 'พร้อมขาย' : v.transfer_status}</span></td><td className="px-6 py-4 text-center"><span className={`px-2.5 py-1 rounded-full text-[10px] font-semibold ${v.approved_status === 'Approved' ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : v.approved_status === 'Rejected' ? 'bg-red-100 text-red-600 border border-red-200' : 'bg-amber-100 text-amber-600 border border-amber-200'}`}>{v.approved_status}</span></td></tr>))}</tbody>
                 </table>
               </div>
-              <div className="bg-gray-50/80 px-8 py-5 border-t border-gray-100"><span className="text-xs font-black text-gray-300 uppercase tracking-widest">รวม {vehicles.length} คัน</span></div>
+              <div className="bg-gray-50/80 px-8 py-5 border-t border-gray-100"><span className="text-xs font-semibold text-gray-300 uppercase tracking-widest leading-none">รวม {vehicles.length} คัน</span></div>
             </div>
           </div>
         </div>
@@ -127,3 +127,4 @@ const TransferApprovalPage = () => {
 };
 
 export default TransferApprovalPage;
+
