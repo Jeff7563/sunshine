@@ -7,9 +7,12 @@ services:
     container_name: sunshine-backend
     environment:
       DATABASE_URL: postgres://sun:sun@sunshine-postgres:5432/sunshine?sslmode=disable
-      ACCOUNT_DATABASE_URL: sun:sun@tcp(sunshine-mysql:3306)/intranet
       REDIS_URL: redis://:${REDIS_PASSWORD:-sun}@sunshine-redis:6379/0
       JWT_SECRET: LOT7c5XBaoLE5+e1NeXhpPJyUHExKILlhNk3Nc3iJtM=
+      intranet_token: ${intranet_token:-}
+      INTRANET_API_URL: ${INTRANET_API_URL:-https://intra.ungkuiheng.com/intranet/api_intranet/api_acc.php}
+      INTRANET_GEN_URL: ${INTRANET_GEN_URL:-https://intra.ungkuiheng.com/intranet/api_intranet/gen.php}
+      INTRANET_GEN_URLS: ${INTRANET_GEN_URLS:-https://intra.ungkuiheng.com/intranet/api_intranet/gen.php,http://intra.ungkuiheng.com/intranet/api_intranet/gen.php}
       PORT: 3008
     ports:
       - "3008:3008"

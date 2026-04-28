@@ -22,9 +22,10 @@ export const authAPI = {
         data: response.data,
       };
     } catch (error: any) {
+      const backendError = error?.response?.data?.error;
       return {
         success: false,
-        error: error.message || 'Login failed',
+        error: backendError || error.message || 'Login failed',
       };
     }
   },

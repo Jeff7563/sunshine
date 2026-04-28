@@ -61,6 +61,9 @@ func main() {
 
 	// ตั้งค่า Gin router สำหรับจัดการคำขอ HTTP
 	r := gin.Default()
+	if err := r.SetTrustedProxies(nil); err != nil {
+		log.Fatalf("Failed to configure trusted proxies: %v", err)
+	}
 
 	// เพิ่ม CORS middleware สำหรับให้ frontend เรียก API ได้
 	r.Use(middleware.CORSMiddleware())
