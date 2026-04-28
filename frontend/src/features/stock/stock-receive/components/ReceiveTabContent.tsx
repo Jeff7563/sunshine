@@ -1,4 +1,4 @@
-﻿import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { FaBoxOpen } from 'react-icons/fa6';
 import { TbReceiptTax, TbTruckDelivery } from 'react-icons/tb';
 import type { StockReceiveFormData } from '../types';
@@ -144,7 +144,7 @@ const ReceiveTabContent = ({
                 </div>
               </div>
               <div className="flex items-center gap-4 group/field">
-                <label className={sideLabel}>วันที่รับกำกับ</label>
+                <label className={sideLabel}>วันที่ส่งของ</label>
                 <input type="date" value={formData.delivery_date} onChange={(e) => setFormData((p) => ({ ...p, delivery_date: e.target.value }))} className={`${classicInput} group-hover/field:border-accent-300 transition-colors`} />
               </div>
               <div className="flex items-center gap-4 group/field">

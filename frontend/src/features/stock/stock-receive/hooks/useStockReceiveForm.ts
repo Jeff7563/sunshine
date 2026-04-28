@@ -115,7 +115,27 @@ export const useStockReceiveForm = () => {
   const validateForm = () => {
     const errors: ReceiveFormErrors = {};
     if (!formData.branch_id) errors.branch_id = 'กรุณาเลือกสาขาที่รับสินค้า';
-    if (!formData.receive_date) errors.receive_date = 'กรุณาระบุวันรับ';
+    
+    if (!formData.receive_date) {
+      errors.receive_date = 'กรุณาระบุวันรับ';
+    } else {
+      // Validation: Check not backdated more than 3 days
+      const receiveDate = new Date(formData.receive_date);
+      receiveDate.setHours(0, 0, 0, 0);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      const diffTime = today.getTime() - receiveDate.getTime();
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      
+      if (diffDays > 3) {
+        errors.receive_date = 'ไม่อนุญาตให้รับรถย้อนหลังเกิน 3 วัน';
+      }
+      if (diffTime < 0) {
+        errors.receive_date = 'ไม่อนุญาตให้บันทึกรับรถล่วงหน้า';
+      }
+    }
+
     if (!formData.receive_code.trim()) errors.receive_code = 'กรุณาระบุเลขรับ';
     setReceiveErrors(errors);
     return Object.keys(errors).length === 0;
