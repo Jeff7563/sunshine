@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายงานการรับสินค้า</title>
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 8mm 4mm 8mm 4mm;
+        }
+        
+        body {
+            font-family: 'Kanit', sans-serif;
+            font-size: 10pt;
+            margin: 0;
+            padding: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        
+        .header-right {
+            text-align: right;
+            font-size: 8pt;
+            margin-bottom: 10px;
+        }
+        
+        .company-name {
+            text-align: center;
+            font-size: 14pt;
+            font-weight: bold;
+            margin: 5px 0 2px 0;
+        }
+        
+        .report-title {
+            text-align: center;
+            font-size: 12pt;
+            font-weight: bold;
+            margin: 2px 0;
+        }
+        
+        .date-info {
+            font-size: 9pt;
+            margin: 2px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2px;
+            font-size: 8pt;
+        }
+        
+        th {
+            background-color: #f0f0f0;
+            border-top: 1px solid #000 !important;
+            border-bottom: 1px solid #000 !important;
+            padding: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        td {
+            padding: 4px;
+        }
+        
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .text-right { text-align: right; }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="header-right">
+        <div>STRe50,51</div>
+        <div>หน้าที่ 1</div>
+    </div>
+    
+    <div class="company-name">{{.CompanyName}}</div>
+    
+    <div class="report-title">{{.ReportTitle}}</div>
+    
+    <div class="date-info">
+        <div>จากวันที่ {{.FromDate}} ถึงวันที่ {{.ToDate}}</div>
+    </div>
+    
+    <div class="date-info">
+        <div>วันที่พิมพ์รายงาน {{.PrintTime}}</div>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>สาขา</th>
+                <th>รหัสสินค้า</th>
+                <th>ชื่อสินค้า</th>
+                <th>เลขที่ PO</th>
+                <th>เลขที่ใบรับ</th>
+                <th>วันที่รับ</th>
+                <th>เลขที่ส่งของ</th>
+                <th>วันที่ส่ง</th>
+                <th>เลขที่ใบกำกับ</th>
+                <th>วันที่ใบกำกับ</th>
+                <th>จำนวน</th>
+                <th>ราคาทุน/หน่วย</th>
+                <th>ราคาขาย/หน่วย</th>
+                <th>จำนวนลด</th>
+                <th>รวมราคาสุทธิ</th>
+                <th>รหัสกลุ่ม</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Data}}
+            <tr>
+                <td class="text-left">{{.Branch}}</td>
+                <td class="text-left">{{.ProductCode}}</td>
+                <td class="text-left">{{.ProductName}}</td>
+                <td class="text-left">{{.PONumber}}</td>
+                <td class="text-center">{{.ReceiptNumber}}</td>
+                <td class="text-center">{{.ReceiptDate}}</td>
+                <td class="text-center">{{.DeliveryNumber}}</td>
+                <td class="text-center">{{.DeliveryDate}}</td>
+                <td class="text-center">{{.InvoiceNumber}}</td>
+                <td class="text-right">{{.Quantity}}</td>
+                <td class="text-right">{{.CostPrice}}</td>
+                <td class="text-right">{{.SellPrice}}</td>
+                <td class="text-right">{{.Discount}}</td>
+                <td class="text-right">{{.TotalPrice}}</td>
+                <td class="text-center">{{.GroupCode}}</td>
+                <td class="text-center"></td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</body>
+</html>
