@@ -65,6 +65,13 @@ const BranchTransferPage = () => {
         note: ''
     });
 
+    // Manual Entry State
+    const [manualEntry, setManualEntry] = useState({
+        code: '',
+        name: '',
+        price: ''
+    });
+
     const [selectedItems, setSelectedItems] = useState<TransferVehicleItem[]>([]);
     const [availableItems] = useState<TransferVehicleItem[]>([
         { id: 101, chassis_no: 'PRM-BK-001', engine_no: 'ENG-001', brand: 'HONDA', model: 'หมวกกันน็อก', color: 'ดำ', cc: 0, type: 'GIFT' },
@@ -80,6 +87,35 @@ const BranchTransferPage = () => {
 
     const handleRemoveVehicle = (id: number) => {
         setSelectedItems(selectedItems.filter(v => v.id !== id));
+    };
+
+    const handleAddManualItem = () => {
+        if (!manualEntry.code || !manualEntry.name) {
+            void Swal.fire('คำเตือน', 'กรุณาระบุรหัสสินค้าและชื่อสินค้า', 'warning');
+            return;
+        }
+
+        const newItem: TransferVehicleItem = {
+            id: Date.now(), // Generate a unique ID
+            chassis_no: manualEntry.code,
+            engine_no: 'MANUAL-' + Date.now(),
+            brand: 'MANUAL',
+            model: manualEntry.name,
+            color: '-',
+            cc: 0,
+            type: 'MANUAL'
+        };
+
+        setSelectedItems([...selectedItems, newItem]);
+        setManualEntry({ code: '', name: '', price: '' }); // Reset form
+        void Swal.fire({
+            title: 'เพิ่มรายการแล้ว',
+            icon: 'success',
+            toast: true,
+            position: 'top-end',
+            timer: 2000,
+            showConfirmButton: false
+        });
     };
 
     const submitRecord = () => {
@@ -303,7 +339,51 @@ const BranchTransferPage = () => {
                             </div>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
+                        <div className="flex flex-col gap-6 h-full">
+                            {/* Manual Entry Form */}
+                            <div className="bg-gray-900 p-6 rounded-xl shadow-xl flex flex-wrap items-end gap-4 animate-in slide-in-from-top duration-500">
+                                <div className="flex-1 min-w-[200px] space-y-1.5">
+                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">รหัสสินค้า / เลขตัวถัง</label>
+                                    <div className="relative group">
+                                        <TbBox className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-orange-500 transition-colors" />
+                                        <input 
+                                            type="text"
+                                            value={manualEntry.code}
+                                            onChange={(e) => setManualEntry({ ...manualEntry, code: e.target.value })}
+                                            className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-white outline-none focus:border-orange-500 transition-all"
+                                            placeholder="ระบุรหัส..."
+                                        />
+                                    </div>
+                                </div>
+                                <div className="flex-[1.5] min-w-[250px] space-y-1.5">
+                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">ชื่อรายการสินค้า</label>
+                                    <input 
+                                        type="text"
+                                        value={manualEntry.name}
+                                        onChange={(e) => setManualEntry({ ...manualEntry, name: e.target.value })}
+                                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-white outline-none focus:border-orange-500 transition-all"
+                                        placeholder="ระบุชื่อสินค้า..."
+                                    />
+                                </div>
+                                <div className="flex-1 min-w-[150px] space-y-1.5">
+                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">ราคาโอน</label>
+                                    <input 
+                                        type="number"
+                                        value={manualEntry.price}
+                                        onChange={(e) => setManualEntry({ ...manualEntry, price: e.target.value })}
+                                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-orange-500 outline-none focus:border-orange-500 transition-all text-right"
+                                        placeholder="0.00"
+                                    />
+                                </div>
+                                <button 
+                                    onClick={handleAddManualItem}
+                                    className="flex items-center gap-2 px-6 py-2.5 bg-orange-600 text-white rounded-lg font-black text-sm hover:bg-orange-700 transition-all active:scale-95 shadow-lg shadow-orange-600/20"
+                                >
+                                    <TbPlus size={20} /> เพิ่มรายการ
+                                </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-1 min-h-0">
                             {/* Available Items */}
                             <div className="flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white shadow-sm">
                                 <div className="px-4 py-3 bg-gray-100 border-b border-gray-200 flex justify-between items-center">
@@ -385,6 +465,7 @@ const BranchTransferPage = () => {
                                                         )
                                                     ))}
                                                 </div>
+                            </div>
                             </div>
                         </div>
                     )}

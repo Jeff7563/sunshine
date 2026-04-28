@@ -456,30 +456,48 @@ const PremiumsReceivePage = () => {
                                 {/* Data Table */}
                                 <div className="border border-gray-200 rounded-lg overflow-hidden min-h-[300px]">
                                     <table className="w-full text-left">
-                                        <thead className="bg-white border-b border-gray-200 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                                        <thead className="bg-gray-100 border-b border-gray-200 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                                             <tr>
-                                                <th className="px-4 py-3 border-r border-gray-100">เลขที่ใบรับ</th>
-                                                <th className="px-4 py-3 border-r border-gray-100">วันที่รับ</th>
-                                                <th className="px-4 py-3 border-r border-gray-100">ผู้จำหน่าย</th>
-                                                <th className="px-4 py-3">เลขตัวถัง</th>
+                                                <th className="px-4 py-3 border-r border-gray-200">เลขที่ใบรับ</th>
+                                                <th className="px-4 py-3 border-r border-gray-200">วันที่รับ</th>
+                                                <th className="px-4 py-3 border-r border-gray-200">ผู้จำหน่าย</th>
+                                                <th className="px-4 py-3 border-r border-gray-200">รหัสสินค้า</th>
+                                                <th className="px-4 py-3 border-r border-gray-200 text-center">จำนวน</th>
+                                                <th className="px-4 py-3 border-r border-gray-200 text-center">คลัง</th>
+                                                <th className="px-4 py-3 border-r border-gray-200 text-center">เลขที่ P/O</th>
+                                                <th className="px-4 py-3 border-r border-gray-200 text-center">พนักงานรับ</th>
+                                                <th className="px-4 py-3 text-center">สถานะ</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr>
-                                                <td colSpan={4} className="px-4 py-20 text-center">
-                                                    <div className="flex flex-col items-center gap-2 text-gray-400">
-                                                        <FaQuestionCircle size={40} className="opacity-20" />
-                                                        <p className="text-sm font-bold">กรุณาพิมพ์คำค้นหาแล้วกดปุ่ม "ค้นหา" เพื่อแสดงข้อมูล</p>
-                                                    </div>
-                                                </td>
-                                            </tr>
+                                            {records.map((r, index) => (
+                                                <tr key={index} className="hover:bg-orange-50/50 border-b border-gray-50 transition-colors cursor-pointer group" onDoubleClick={() => setShowInquiryModal(false)}>
+                                                    <td className="px-4 py-3 font-bold text-orange-600 border-r border-gray-50">{r.receiveNo || r.docNo}</td>
+                                                    <td className="px-4 py-3 text-gray-600 border-r border-gray-50">{r.receiveDate}</td>
+                                                    <td className="px-4 py-3 text-gray-600 border-r border-gray-50 font-bold">{r.supplier || r.supplierName}</td>
+                                                    <td className="px-4 py-3 text-gray-500 border-r border-gray-50">{r.productCode || '-'}</td>
+                                                    <td className="px-4 py-3 text-center border-r border-gray-50 font-black">{r.qty}</td>
+                                                    <td className="px-4 py-3 text-center border-r border-gray-50">
+                                                        <span className="px-2 py-0.5 bg-gray-100 text-gray-500 rounded text-[10px] font-bold border border-gray-200">
+                                                            {r.warehouse || 'RT'}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-center border-r border-gray-50 font-bold text-gray-500">{r.poNo || '-'}</td>
+                                                    <td className="px-4 py-3 text-center border-r border-gray-50 text-[10px] font-black text-gray-400">{r.employee || 'SP137'}</td>
+                                                    <td className="px-4 py-3 text-center">
+                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${r.status === 'เรียบร้อย' ? 'bg-green-50 text-green-600 border-green-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
+                                                            {r.status || 'รอดำเนินการ'}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
                                         </tbody>
                                     </table>
                                 </div>
 
                                 {/* Footer Controls */}
                                 <div className="flex justify-between items-center pt-2">
-                                    <span className="text-[11px] font-bold text-gray-400">0 รายการ — ดับเบิลคลิกเพื่อเลือก</span>
+                                    <span className="text-[11px] font-bold text-gray-400">{records.length} รายการ — ดับเบิลคลิกเพื่อเลือก</span>
                                     <div className="flex gap-3">
                                         <button 
                                             onClick={() => setShowInquiryModal(false)}
