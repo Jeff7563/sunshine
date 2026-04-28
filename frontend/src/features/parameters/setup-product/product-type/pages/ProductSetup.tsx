@@ -12,7 +12,7 @@ import { Pagination, usePagination } from '../../../../../shared';
 import IsActive from '../../../shared/components/IsActive';
 
 export interface ProductSetupProps {
-  categoryLabel: string;
+  // Reserved for future use — currently no external props required
 }
 
 interface ParameterItem {
@@ -32,7 +32,7 @@ const initialData: ParameterItem[] = [
   { id: 5, code: 'CAT-005', name: 'เครื่องใช้ไฟฟ้า', note: 'หมายเหตุสำหรับเครื่องใช้ไฟฟ้า', isActive: true },
 ];
 
-const ProductSetup = ({ }: ProductSetupProps) => {
+const ProductSetup = () => {
   const [items, setItems] = useState<ParameterItem[]>(initialData);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -63,7 +63,15 @@ const ProductSetup = ({ }: ProductSetupProps) => {
   });
 
   const handleSubmit = () => {
-    if (!formData.code || !formData.name) return;
+    if (!formData.code || !formData.name) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'ข้อมูลไม่ครบถ้วน',
+        text: 'กรุณากรอกรหัส และชื่อรายการ',
+        confirmButtonColor: '#f97316',
+      });
+      return;
+    }
 
     if (editingId) {
       setItems((prev) =>

@@ -1,44 +1,29 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 
-export interface ModelLookupColumn {
-  key: string;
+export interface ModelLookupColumn<T = Record<string, unknown>> {
+  key: keyof T & string;
   label: string;
   width?: string;
 }
 
-export interface ModelLookupProps {
-  /** ข้อความที่แสดงใน input ตอนยังไม่เลือก */
+export interface ModelLookupProps<T extends Record<string, unknown> = Record<string, unknown>> {
   placeholder?: string;
-  /** Label ของ input */
   label?: string;
-  /** ข้อความที่แสดงหลังจากเลือกแล้ว (เช่น {modelName} - {modelCode}) */
-  displayFormat?: (item: any) => string;
-  /** column key ที่จะใช้เป็นค่าที่เก็บ */
-  valueKey?: string;
-  /** ชื่อ modal */
+  displayFormat?: (item: T) => string;
   modalTitle?: string;
-  /** ข้อมูลที่จะแสดงใน modal */
-  data: any[];
-  /** คอลัมน์ที่จะแสดงใน modal */
-  columns: ModelLookupColumn[];
-  /** ค่าที่เลือกอยู่ (item ทั้งตัว) */
-  value?: any;
-  /** callback เมื่อเลือกข้อมูล */
-  onSelect: (item: any) => void;
-  /** callback เมื่อกดปุ่มล้าง */
+  data: T[];
+  columns: ModelLookupColumn<T>[];
+  value?: T | null;
+  onSelect: (item: T) => void;
   onClear?: () => void;
-  /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */
-  lazy?: boolean;
-  /** จำเป็นต้องเลือกหรือไม่ */
   required?: boolean;
 }
 
-const ModelLookup = ({
+function ModelLookup<T extends Record<string, unknown>>({
   placeholder = 'เลือกข้อมูล...',
   label,
-  displayFormat = (item) => String(item.modelName || ''),
-  // valueKey = 'id',
+  displayFormat = (item) => String(Object.values(item)[0] ?? ''),
   modalTitle = 'เลือกข้อมูล',
   data,
   columns,
@@ -46,13 +31,21 @@ const ModelLookup = ({
   onSelect,
   onClear,
   required = false,
-}: ModelLookupProps) => {
+}: ModelLookupProps<T>) {
   const [open, setOpen] = useState(false);
-  const [searchColumn, setSearchColumn] = useState(columns[0]?.key ?? '');
+  const [searchColumn, setSearchColumn] = useState<string>(columns[0]?.key ?? '');
   const [searchText, setSearchText] = useState('');
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Focus the search input whenever the modal opens
+  useEffect(() => {
+    if (open) {
+      searchInputRef.current?.focus();
+    }
+  }, [open]);
 
   const filtered = useMemo(() => {
     if (!searchText) return data;
@@ -71,43 +64,30 @@ const ModelLookup = ({
     return filtered.slice(start, start + pageSize);
   }, [filtered, safePage, pageSize]);
 
-  const handleSearch = () => {
-    setSelectedIdx(null);
-    setCurrentPage(1);
-  };
-
   const handleOpen = () => {
     setOpen(true);
     setSearchText('');
     setSelectedIdx(null);
     setSearchColumn(columns[0]?.key ?? '');
     setCurrentPage(1);
-    // Focus on search input after modal opens
-    setTimeout(() => {
-      const searchInput = document.getElementById('model-lookup-search');
-      searchInput?.focus();
-    }, 100);
   };
 
-  const handleClose = () => {
-    setOpen(false);
-  };
+  const handleClose = () => setOpen(false);
 
-  const handleSelect = (item: any) => {
+  const handleSelect = (item: T) => {
     onSelect(item);
     handleClose();
   };
 
-  const handleClear = () => {
-    if (onClear) {
-      onClear();
-    }
-  };
-
   const handleRowDoubleClick = (idx: number) => {
     const row = paginatedData[idx];
-    if (row) {
-      handleSelect(row);
+    if (row) handleSelect(row);
+  };
+
+  const handleConfirm = () => {
+    if (selectedIdx !== null) {
+      const row = paginatedData[selectedIdx];
+      if (row) handleSelect(row);
     }
   };
 
@@ -134,7 +114,8 @@ const ModelLookup = ({
 
         {value && onClear && (
           <button
-            onClick={handleClear}
+            type="button"
+            onClick={onClear}
             className="absolute right-12 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
           >
             <FaXmark className="w-4 h-4" />
@@ -173,27 +154,19 @@ const ModelLookup = ({
                 </select>
                 <div className="relative flex-1">
                   <input
-                    id="model-lookup-search"
+                    ref={searchInputRef}
                     type="text"
                     value={searchText}
-                    onChange={(e) => { setSearchText(e.target.value); setSelectedIdx(null); }}
+                    onChange={(e) => {
+                      setSearchText(e.target.value);
+                      setSelectedIdx(null);
+                      setCurrentPage(1);
+                    }}
                     placeholder="พิมพ์คำค้นหา..."
                     className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-orange-200 focus:border-orange-400 outline-none transition-all"
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        handleSearch();
-                      }
-                    }}
                   />
                   <FaMagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-3.5 h-3.5" />
                 </div>
-                <button
-                  onClick={handleSearch}
-                  className="px-4 py-2 rounded-lg bg-orange-500 text-white text-sm font-bold hover:bg-orange-600 transition-all flex items-center gap-1.5 shadow-sm"
-                >
-                  <FaMagnifyingGlass className="w-3 h-3" />
-                  ค้นหา
-                </button>
               </div>
             </div>
 
@@ -283,17 +256,15 @@ const ModelLookup = ({
               </div>
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={handleClose}
                   className="px-6 py-2 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all"
                 >
                   ยกเลิก
                 </button>
                 <button
-                  onClick={() => {
-                    if (selectedIdx !== null) {
-                      handleSelect(paginatedData[selectedIdx]);
-                    }
-                  }}
+                  type="button"
+                  onClick={handleConfirm}
                   disabled={selectedIdx === null}
                   className="bg-gradient-to-r from-orange-400 to-orange-500 text-white px-6 py-2 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
@@ -306,6 +277,6 @@ const ModelLookup = ({
       )}
     </div>
   );
-};
+}
 
 export default ModelLookup;

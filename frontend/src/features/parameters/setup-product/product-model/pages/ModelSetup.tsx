@@ -7,6 +7,7 @@ import FormInput from '../../shared/components/FormInput';
 import ModelLookup from '../../shared/components/ModelLookup';
 import { MOCK_BRANDS } from '../../shared/mockData';
 import SearchFilter from '../../../shared/components/SearchFilter';
+import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import type { ModelItem, ModelFormData } from '../type';
 import IsActive from '../../../shared/components/IsActive';
@@ -63,19 +64,15 @@ const ModelSetup = () => {
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const filteredItems = useMemo(() => {
-    if (!searchTerm) return items;
-
-    const term = searchTerm.toLowerCase();
-    return items.filter((item) => {
-      return (
-        String(item.modelCode || '').toLowerCase().includes(term) ||
-        String(item.modelName || '').toLowerCase().includes(term) ||
-        String(item.brand || '').toLowerCase().includes(term) ||
-        String(item.note || '').toLowerCase().includes(term)
-      );
-    });
-  }, [items, searchTerm]);
+  const filteredItems = useMemo(
+    () =>
+      filterItems({
+        items,
+        searchTerm,
+        searchFields: ['modelCode', 'modelName', 'brand', 'note'],
+      }),
+    [items, searchTerm]
+  );
 
   const pagination = usePagination({
     items: filteredItems,
