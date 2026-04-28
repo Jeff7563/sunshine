@@ -45,7 +45,7 @@ const VehicleEditDetailPage = () => {
         <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm relative">
           <div className="flex-1 flex items-center gap-3">
             <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
-              <PageHeader icon={TbEdit} title="แก้ไขรายละเอียดรถ" breadcrumbs={[{ label: 'Vehicle' }, { label: 'Edit Detail', active: true }]} />
+              <PageHeader icon={TbEdit} title="แก้ไขรายละเอียดรถ" breadcrumbs={[{ label: 'จัดการข้อมูลรถ' }, { label: 'แก้ไขรายละเอียดรถ', active: true }]} />
             </div>
             <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
               <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-black text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่

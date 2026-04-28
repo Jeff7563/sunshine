@@ -1,5 +1,6 @@
-// Stock module entry point
+// Stock module entry point - v2
 export { StockLayout } from './layout';
+export { StockExtrasDashboard } from './extras';
 export { StockReceivePage, RetroactiveTaxInvoicePage } from './stock-receive';
 export { StockCostPage } from './stock-cost';
 export { StockRepairPage, RepairHistoryPage } from './stock-repair';

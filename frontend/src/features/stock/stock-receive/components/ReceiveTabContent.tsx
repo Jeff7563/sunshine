@@ -144,6 +144,10 @@ const ReceiveTabContent = ({
                 </div>
               </div>
               <div className="flex items-center gap-4 group/field">
+                <label className={sideLabel}>วันที่รับกำกับ</label>
+                <input type="date" value={formData.delivery_date} onChange={(e) => setFormData((p) => ({ ...p, delivery_date: e.target.value }))} className={`${classicInput} group-hover/field:border-accent-300 transition-colors`} />
+              </div>
+              <div className="flex items-center gap-4 group/field">
                 <label className={sideLabel}>รหัสเจ้าหนี้</label>
                 <div className="flex-1 flex flex-col">
                   <div className="flex gap-2">

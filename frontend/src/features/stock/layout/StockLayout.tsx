@@ -6,8 +6,11 @@ import {
   TbArrowsTransferDown,
   TbSearch,
   TbPackage,
-  TbReportAnalytics,
   TbTruckReturn,
+  TbSettings,
+  TbClipboardText,
+  TbFileReport,
+  TbGridDots,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
@@ -19,25 +22,29 @@ interface NavMenuItem {
 }
 
 const stockMenuItems: NavMenuItem[] = [
-  { id: 'receive',   label: 'รับสินค้าเข้าสต็อก',       icon: TbTruckDelivery,        path: '/stock/receive' },
-  { id: 'cost',      label: 'บันทึกต้นทุนสินค้ารับ',     icon: TbCurrencyBaht,         path: '/stock/cost' },
-  { id: 'repair',    label: 'บันทึกต้นทุนค่าซ่อมรถ',     icon: TbTools,                path: '/stock/repair' },
-  { id: 'transfer',  label: 'การโอนย้ายสต็อก',           icon: TbArrowsTransferDown,    path: '/stock/transfer' },
-  { id: 'recall',    label: 'เรียกรถ / คืนรถ',           icon: TbTruckReturn,           path: '/stock/recall' },
-  { id: 'report',    label: 'รายงาน',                    icon: TbReportAnalytics,       path: '/stock/report' },
-  { id: 'inquiry',   label: 'สอบถามสต็อก',               icon: TbSearch,                path: '/stock/inquiry' },
+  { id: 'receive',      label: 'รับสินค้าเข้าสต็อก',       icon: TbTruckDelivery,        path: '/stock/receive' },
+  { id: 'cost',         label: 'บันทึกต้นทุนสินค้ารับ',     icon: TbCurrencyBaht,         path: '/stock/cost' },
+  { id: 'repair',       label: 'บันทึกต้นทุนค่าซ่อมรถ',     icon: TbTools,                path: '/stock/repair' },
+  { id: 'transfer',     label: 'การโอนย้ายสต็อก',           icon: TbArrowsTransferDown,    path: '/stock/transfer' },
+  { id: 'recall',       label: 'เรียกคืนรถ / คืนรถ',      icon: TbTruckReturn,           path: '/stock/recall' },
+  { id: 'report',       label: 'รายงาน',                    icon: TbFileReport,            path: '/stock/report' },
+  { id: 'extras',       label: 'เพิ่มเติม',                  icon: TbGridDots,              path: '/stock/extras' },
+  { id: 'inquiry',      label: 'สอบถามสต็อก',               icon: TbSearch,                path: '/stock/inquiry' },
 ];
 
 const StockLayout = () => {
   const location = useLocation();
 
-  const isActive = (item: NavMenuItem) => {
+  const activeItem = stockMenuItems.find(item => {
     if (item.id === 'transfer') return location.pathname.startsWith('/stock/transfer');
     if (item.id === 'repair') return location.pathname.startsWith('/stock/repair');
     if (item.id === 'recall') return location.pathname.startsWith('/stock/recall');
-    if (item.id === 'report') return location.pathname.startsWith('/stock/report');
+    if (item.id === 'report') return location.pathname.startsWith('/stock/report') && !location.pathname.includes('cancel-log');
+    if (item.id === 'extras') return location.pathname.startsWith('/stock/extras') || location.pathname.startsWith('/stock/vehicle-edit') || location.pathname.includes('cancel-log');
     return location.pathname === item.path;
-  };
+  });
+
+  const isActive = (item: NavMenuItem) => activeItem?.id === item.id;
 
   return (
     <div className="space-y-6">
@@ -47,7 +54,9 @@ const StockLayout = () => {
           {/* Brand */}
           <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-accent-50 to-accent-50 rounded-l-2xl">
             <TbPackage className="w-5 h-5 text-accent-500" />
-            <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">รับสินค้าเข้าสต็อก</h3>
+            <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">
+              {activeItem?.label || 'ระบบจัดการสต็อก'}
+            </h3>
           </div>
 
           {/* Menu Items — All direct links, no dropdowns */}

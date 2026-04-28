@@ -193,36 +193,44 @@ const RetroactiveTaxInvoicePage = () => {
 
       {/* ── 2. Receive Document Info ── */}
       {receiveDoc && (
-        <section className="rounded-2xl border border-blue-100 bg-blue-50/40 p-5 shadow-sm">
-          <div className="flex items-center gap-2 mb-4">
-            <TbReceipt className="w-4 h-4 text-blue-500" />
-            <h3 className="text-sm font-bold text-blue-700">ข้อมูลเอกสารรับเข้า</h3>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <section className="animate-in slide-in-from-top-4 duration-500 rounded-[32px] border border-gray-100 bg-white p-8 shadow-xl shadow-indigo-500/5 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
+          
+          <div className="flex items-center gap-4 mb-8 pb-4 border-b border-gray-50">
+            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl border border-indigo-100 shadow-sm">
+              <TbReceipt size={24} />
+            </div>
             <div>
-              <label className={`${labelCls} text-blue-600`}>
-                <TbHash className="inline w-3 h-3 mr-0.5" />
+               <h3 className="text-xl font-bold text-gray-800 tracking-tight">ข้อมูลเอกสารรับเข้า</h3>
+               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">Source Document Information</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
+            <div className="group/field">
+              <label className="text-[11px] font-black text-indigo-900/40 uppercase tracking-widest mb-2 block ml-1">
+                <TbHash className="inline w-3.5 h-3.5 mr-1" />
                 เลขที่รับเข้า
               </label>
-              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800 font-mono`}>
+              <div className="truncate w-full rounded-2xl border border-indigo-100 bg-indigo-50/30 px-5 py-3 text-sm text-indigo-700 font-black tracking-tight font-mono outline-none shadow-inner group-hover/field:bg-indigo-50 transition-all">
                 {receiveDoc.receive_id}
               </div>
             </div>
-            <div>
-              <label className={`${labelCls} text-blue-600`}>
-                <TbCalendar className="inline w-3 h-3 mr-0.5" />
+            <div className="group/field">
+              <label className="text-[11px] font-black text-indigo-900/40 uppercase tracking-widest mb-2 block ml-1">
+                <TbCalendar className="inline w-3.5 h-3.5 mr-1" />
                 วันที่รับรถเข้าระบบ
               </label>
-              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800`}>
+              <div className="truncate w-full rounded-2xl border border-indigo-100 bg-indigo-50/30 px-5 py-3 text-sm text-indigo-700 font-black tracking-tight outline-none shadow-inner group-hover/field:bg-indigo-50 transition-all">
                 {receiveDoc.receive_date}
               </div>
             </div>
-            <div>
-              <label className={`${labelCls} text-blue-600`}>
-                <TbUser className="inline w-3 h-3 mr-0.5" />
-                ผู้ออกใบกำกับ (ค่าเดิมจากเจ้าหนี้)
+            <div className="group/field">
+              <label className="text-[11px] font-black text-indigo-900/40 uppercase tracking-widest mb-2 block ml-1">
+                <TbUser className="inline w-3.5 h-3.5 mr-1" />
+                ผู้ออกใบกำกับ (เจ้าหนี้)
               </label>
-              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800`}>
+              <div className="truncate w-full rounded-2xl border border-indigo-100 bg-indigo-50/30 px-5 py-3 text-sm text-indigo-700 font-black tracking-tight outline-none shadow-inner group-hover/field:bg-indigo-50 transition-all">
                 {receiveDoc.invoice_issuer_name || '-'}
               </div>
             </div>
@@ -240,8 +248,8 @@ const RetroactiveTaxInvoicePage = () => {
           someSelected={someSelected}
           totalVehicles={vehicles.length}
           selectedCount={vehicles.filter((v) => v.selected).length}
-          labelCls={labelCls}
-          inputCls={inputCls}
+          labelCls="text-[11px] font-black text-emerald-900/40 uppercase tracking-widest mb-2 block ml-1"
+          inputCls="w-full rounded-2xl border border-emerald-100 bg-white px-5 py-3 text-sm font-bold text-gray-800 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all shadow-sm"
         />
       )}
 
@@ -259,10 +267,12 @@ const RetroactiveTaxInvoicePage = () => {
 
       {/* Empty State */}
       {vehicles.length === 0 && (
-        <div className="rounded-2xl border-2 border-dashed border-gray-200 bg-white p-12 text-center">
-          <TbFileInvoice className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-400 font-medium">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</p>
-          <p className="text-xs text-gray-300 mt-1">ทดลองค้นหาด้วยเลขที่ใบรับ เช่น RCV-2026-0001 หรือเลขตัวถังรถ</p>
+        <div className="animate-in zoom-in duration-700 rounded-[40px] border-2 border-dashed border-gray-200 bg-white py-24 text-center mt-10">
+          <div className="w-24 h-24 bg-gray-50 rounded-[32px] flex items-center justify-center mx-auto mb-6 border border-gray-100 shadow-inner">
+            <TbFileInvoice className="w-12 h-12 text-gray-300" />
+          </div>
+          <h4 className="text-xl font-bold text-gray-400">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</h4>
+          <p className="text-sm font-bold text-gray-300 mt-2 uppercase tracking-widest">ทดลองค้นหาด้วยเลขที่ใบรับ หรือเลขตัวถังรถ</p>
         </div>
       )}
 

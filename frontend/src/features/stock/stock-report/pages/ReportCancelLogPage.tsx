@@ -34,7 +34,7 @@ const ReportCancelLogPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={TbReportAnalytics} title="รายงานการยกเลิกเกี่ยวกับสต๊อกรถ" breadcrumbs={[{ label: 'รับสินค้าเข้าสต็อก' }, { label: 'รายงาน' }, { label: 'ยกเลิกเอกสาร', active: true }]} />
+      <PageHeader icon={TbReportAnalytics} title="รายงานการยกเลิกเกี่ยวกับสต๊อกรถ" breadcrumbs={[{ label: 'ตรวจสอบระบบ' }, { label: 'ตารางเก็บการยกเลิก', active: true }]} />
 
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-6">
         <h3 className="font-bold text-gray-700 flex items-center gap-2"><TbFileDescription className="w-4 h-4 text-indigo-500" />เงื่อนไขการออกรายงาน</h3>

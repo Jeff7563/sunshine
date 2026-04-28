@@ -38,7 +38,7 @@ const VehicleEditChassisPage = () => {
         <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm relative">
           <div className="flex-1 flex items-center gap-3">
             <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
-              <PageHeader icon={TbReplace} title="แก้ไขเลขตัวถัง" breadcrumbs={[{ label: 'Vehicle' }, { label: 'Edit Chassis', active: true }]} />
+              <PageHeader icon={TbReplace} title="แก้ไขเลขตัวถัง" breadcrumbs={[{ label: 'จัดการข้อมูลรถ' }, { label: 'แก้ไขหมายเลขตัวถัง', active: true }]} />
             </div>
             <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-bold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
               <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-black text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
@@ -109,6 +109,13 @@ const VehicleEditChassisPage = () => {
                     <div className="flex items-center gap-4">
                       <label className={sideLabel}>เลขใบกำกับภาษี</label>
                       <input value={formData.tax_invoice_no} onChange={e => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))} className={`${classicInput} font-mono`} placeholder="เลขใบกำกับภาษี" />
+                    </div>
+
+                    <div className="h-px bg-gray-100 my-2" />
+
+                    <div className="flex flex-col gap-2">
+                       <label className="text-[13px] font-bold text-gray-700 ml-1 uppercase tracking-tight">ระบุเหตุผลการแก้ไข (Audit Remark) <span className="text-red-500">*</span></label>
+                       <textarea rows={2} className={`${classicInput} resize-none font-medium text-gray-600 bg-gray-50/30`} placeholder="กรุณาระบุเหตุผลการเปลี่ยนเลขตัวถังเพื่อการตรวจสอบ..." />
                     </div>
                   </div>
                 </div>
