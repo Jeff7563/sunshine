@@ -1,16 +1,14 @@
 import type { ConditionItem, ConditionFormData } from '../types';
 
 export const CONDITION_MOCK_DATA: ConditionItem[] = [
-  { id: 1, condCode: 'CON-001', condName: 'ยานยนต์ใหม่',      note: 'สภาพยานยนต์ใหม่เอี่ยมออกจากโรงงาน', isActive: true  },
-  { id: 2, condCode: 'CON-002', condName: 'สภาพดีมาก',        note: 'ใช้งานน้อย สภาพใกล้เคียงใหม่',       isActive: true  },
-  { id: 3, condCode: 'CON-003', condName: 'สภาพดี',           note: 'ใช้งานปกติ ไม่มีรอยสำคัญ',           isActive: true  },
-  { id: 4, condCode: 'CON-004', condName: 'สภาพพอใช้',        note: 'มีรอยการใช้งานบ้าง ยังใช้งานได้ดี',  isActive: true  },
-  { id: 5, condCode: 'CON-005', condName: 'สภาพต้องซ่อมแซม', note: 'ต้องการการซ่อมแซมก่อนใช้งาน',        isActive: false },
+  { cond_id: 1, cond_name: 'ยานยนต์ใหม่',      isActive: true,  is_active: true  },
+  { cond_id: 2, cond_name: 'สภาพดีมาก',        isActive: true,  is_active: true  },
+  { cond_id: 3, cond_name: 'สภาพดี',           isActive: true,  is_active: true  },
+  { cond_id: 4, cond_name: 'สภาพพอใช้',        isActive: true,  is_active: true  },
+  { cond_id: 5, cond_name: 'สภาพต้องซ่อมแซม', isActive: false, is_active: false },
 ];
 
 export const CONDITION_INITIAL_FORM: ConditionFormData = {
-  condCode: '',
-  condName: '',
-  note: '',
-  isActive: true,
+  cond_name: '',
+  is_active: true,
 };

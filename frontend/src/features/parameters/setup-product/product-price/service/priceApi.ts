@@ -17,33 +17,30 @@ const getHeaders = (): HeadersInit => {
 };
 
 const mapPriceFromApi = (item: PriceApiResponse): PriceItem => ({
-	id: item.price_config_id,
-	// Backend currently stores condition via cond_id; map basic status fallback for UI.
-	productStatus: item.cond_id > 0 ? 'new' : 'old',
-	brand: item.brand?.brand_name || `Brand #${item.brand_id}`,
-	model: item.model?.model_name || `Model #${item.model_id}`,
-	style: item.design?.pattern_name || item.design?.design_name || `Style #${item.design_id}`,
-	details: '',
-	color: item.color?.color_name || `Color #${item.color_id}`,
-	size: String(item.size?.size_name || item.size?.engine_size_name || item.size?.cc || item.size_id),
-	costPrice: Number(item.cost_exclude_vat || 0),
-	retailPrice: Number(item.sale_include_vat || 0),
-	note: item.remark ?? '',
+	price_config_id: item.price_config_id,
+	cond_name: item.condition?.cond_name || `Condition #${item.cond_id}`,
+	brand_id: item.brand_id,
+	model_id: item.model_id,
+	design_id: item.design_id,
+	color_id: item.color_id,
+	size_id: item.size_id,
+	cost_exclude_vat: Number(item.cost_exclude_vat || 0),
+	sale_include_vat: Number(item.sale_include_vat || 0),
+	remark: item.remark ?? '',
 	isActive: true,
-	carPreviewUrl: '',
+	is_active: true,
 });
 
 const mapPayloadToApi = (form: PriceFormData, ids: PriceApiCreateIds): PriceApiPayload => ({
-	cond_id: ids.condId,
+	cond_name: form.cond_name,
 	brand_id: ids.brandId,
 	model_id: ids.modelId,
-	sub_model_id: ids.subModelId ?? 0,
-	design_id: ids.designId ?? 0,
+	design_id: ids.designId,
 	color_id: ids.colorId,
 	size_id: ids.sizeId,
-	cost_exclude_vat: form.costPrice,
-	sale_include_vat: form.retailPrice,
-	remark: form.note,
+	cost_exclude_vat: form.cost_exclude_vat,
+	sale_include_vat: form.sale_include_vat,
+	remark: form.remark,
 });
 
 const parseError = async (res: Response, fallbackMessage: string) => {

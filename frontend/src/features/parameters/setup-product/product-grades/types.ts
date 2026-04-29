@@ -1,35 +1,26 @@
 export interface GradeItem {
-  id: number;
-  gradeCode: string;
-  gradeName: string;
-  vehicleDirection: 'inbound' | 'outbound';
-  description?: string;
+  grade_id: number;
+  grade_name: string;
+  grade_description?: string;
   isActive?: boolean;
+  is_active?: boolean;
 }
 
 export interface GradeFormData {
-  gradeCode: string;
-  gradeName: string;
-  vehicleDirection: 'inbound' | 'outbound';
-  description: string;
-  isActive: boolean;
+  grade_name: string;
+  grade_description: string;
+  is_active: boolean;
 }
 
 export interface GradeApiResponse {
-  group_id: number;
-  group_name: string;
-  account_code?: string;
-  discount_limit?: number;
-  purchase_discount?: number;
+  grade_id: number;
+  grade_name: string;
+  grade_description?: string;
   is_active: boolean;
-  category_id: number;
 }
 
 export interface GradeApiPayload {
-  group_name: string;
-  account_code: string;
-  discount_limit: number;
-  purchase_discount: number;
-  category_id: number;
+  grade_name: string;
+  grade_description: string;
   is_active: boolean;
 }

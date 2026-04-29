@@ -1,43 +1,29 @@
 export interface StyleItem {
-  id: number;
-  brand: string;
-  model: string;
-  styleName: string;
-  stylePreviewUrl?: string;
-  backgroundPreviewUrl?: string;
-  details?: string;
-  note?: string;
-  isActive?: boolean;
+  design_id: number;
+  brand_name: string;
+  model_name: string;
+  description?: string;
+  is_active: boolean;
 }
 
 export interface StyleFormData {
-  brand: string;
-  model: string;
-  styleName: string;
-  details: string;
-  note: string;
-  stylePreviewUrl: string;
-  backgroundPreviewUrl: string;
-  isActive: boolean;
+  brand_name: string;
+  model_name: string;
+  description: string;
+  is_active: boolean;
 }
 
 export interface StyleApiResponse {
   design_id: number;
-  brand_id: number;
-  model_id: number;
+  brand_name: string;
+  model_name: string;
   description?: string;
   is_active: boolean;
-  brand?: {
-    brand_name?: string;
-  };
-  model?: {
-    model_name?: string;
-  };
 }
 
 export interface StyleApiPayload {
-  brand_id: number;
-  model_id: number;
+  brand_name: string;
+  model_name: string;
   description: string;
   is_active: boolean;
 }

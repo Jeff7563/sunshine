@@ -22,15 +22,21 @@ const StatusSetup = () => {
   } = useSetupCrud<StatusItem, StatusFormData>({
     initialData: STATUS_MOCK_DATA,
     initialForm: STATUS_INITIAL_FORM,
-    searchFields: ['statusCode', 'statusName', 'note'],
+    idField: 'status_id',
+    searchFields: ['status_id', 'status_name', 'warehouse_id'],
     toFormData: (item) => ({
-      statusCode: item.statusCode,
-      statusName: item.statusName,
-      note: item.note ?? '',
-      isActive: item.isActive !== false,
+      status_name: item.status_name,
+      warehouse_id: item.warehouse_id,
+      is_active: item.is_active ?? item.isActive !== false,
     }),
-    toItem: (form, id) => ({ id, statusCode: form.statusCode, statusName: form.statusName, note: form.note, isActive: form.isActive }),
-    validate: (form) => (!form.statusCode || !form.statusName ? 'กรุณากรอกรหัสและชื่อสถานะ' : null),
+    toItem: (form, id) => ({
+      status_id: id,
+      status_name: form.status_name,
+      warehouse_id: form.warehouse_id,
+      isActive: form.is_active,
+      is_active: form.is_active,
+    }),
+    validate: (form) => (!form.status_name || !form.warehouse_id ? 'กรุณากรอกชื่อสถานะ และ Warehouse ID' : null),
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสถานะนี้?',
     entityLabel: 'สถานะสินค้า',
   });
@@ -45,26 +51,18 @@ const StatusSetup = () => {
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
-              label="รหัสสถานะ" placeholder="เช่น STS-001" required
-              value={formData.statusCode}
-              onChange={(v) => updateField('statusCode', v as string)}
+              label="ชื่อสถานะ" placeholder="เช่น พร้อมจำหน่าย" required
+              value={formData.status_name}
+              onChange={(v) => updateField('status_name', v as string)}
             />
             <FormInput
-              label="ชื่อสถานะ" placeholder="เช่น พร้อมจำหน่าย" required
-              value={formData.statusName}
-              onChange={(v) => updateField('statusName', v as string)}
+              label="Warehouse ID" placeholder="เช่น 1" required type="number"
+              value={formData.warehouse_id}
+              onChange={(v) => updateField('warehouse_id', Number(v))}
             />
-            <div className="lg:col-span-3">
-              <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุรายละเอียดเพิ่มเติม..."
-                value={formData.note} type="textarea" rows={2}
-                onChange={(v) => updateField('note', v as string)}
-              />
-            </div>
           </div>
           <div className="mt-4">
-            <IsActive value={formData.isActive} onChange={(v) => updateField('isActive', v)} />
+            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
           </div>
           <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
         </FormSection>
@@ -72,26 +70,26 @@ const StatusSetup = () => {
 
       <SetupTableSection
         searchTerm={searchTerm} onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหารหัส, ชื่อสถานะ..."
+        searchPlaceholder="ค้นหา status_id, ชื่อสถานะ, warehouse_id..."
         pagination={pagination} colSpan={5}
         tableHeader={
           <tr>
-            <th className="px-6 py-4 font-bold">รหัสสถานะ</th>
+            <th className="px-6 py-4 font-bold">Status ID</th>
             <th className="px-6 py-4 font-bold">ชื่อสถานะ</th>
-            <th className="px-6 py-4 font-bold">หมายเหตุ</th>
+            <th className="px-6 py-4 font-bold">Warehouse ID</th>
             <th className="px-6 py-4 font-bold text-center">สถานะ</th>
             <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
           </tr>
         }
       >
         {(pagination.pagedItems as StatusItem[]).map((item) => (
-          <tr key={item.id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-6 py-4 text-gray-600 font-mono text-sm">{item.statusCode}</td>
-            <td className="px-6 py-4 text-gray-600 font-medium">{item.statusName}</td>
-            <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.note || '-'}</td>
-            <td className="px-6 py-4 text-center"><StatusBadge isActive={item.isActive} /></td>
+          <tr key={item.status_id} className="hover:bg-orange-50/30 transition-all">
+            <td className="px-6 py-4 text-gray-600 font-mono text-sm">{item.status_id}</td>
+            <td className="px-6 py-4 text-gray-600 font-medium">{item.status_name}</td>
+            <td className="px-6 py-4 text-gray-600">{item.warehouse_id}</td>
+            <td className="px-6 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
             <td className="px-4 py-4 text-center">
-              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.id)} />
+              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.status_id)} />
             </td>
           </tr>
         ))}

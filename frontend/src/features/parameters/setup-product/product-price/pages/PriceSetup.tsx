@@ -1,14 +1,6 @@
-﻿import { FaMoneyBillWave } from 'react-icons/fa6';
+import { FaMoneyBillWave } from 'react-icons/fa6';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import ModelLookup from '../../shared/components/ModelLookup';
-import { MOCK_BRANDS, MOCK_MODELS, MOCK_STYLES, MOCK_COLORS, MOCK_SIZES } from '../../shared/mockData';
-
-const brandLookupData = MOCK_BRANDS.map((v) => ({ value: v }));
-const modelLookupData = MOCK_MODELS.map((v) => ({ value: v }));
-const styleLookupData = MOCK_STYLES.map((v) => ({ value: v }));
-const colorLookupData = MOCK_COLORS.map((v) => ({ value: v }));
-const sizeLookupData  = MOCK_SIZES.map((v) => ({ value: v }));
 import IsActive from '../../../shared/components/IsActive';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
@@ -24,44 +16,51 @@ const formatPrice = (price: number) => new Intl.NumberFormat('th-TH').format(pri
 
 const PriceSetup = () => {
   const {
-    editingId, showForm, setShowForm,
-    searchTerm, setSearchTerm,
-    formData, updateField,
+    editingId,
+    showForm,
+    setShowForm,
+    searchTerm,
+    setSearchTerm,
+    formData,
+    updateField,
     pagination,
-    handleSubmit, handleEdit, handleDelete, resetForm,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
   } = useSetupCrud<PriceItem, PriceFormData>({
     initialData: PRICE_MOCK_DATA,
     initialForm: PRICE_INITIAL_FORM,
-    searchFields: ['brand', 'model', 'style', 'color', 'size', 'details', 'note'],
+    idField: 'price_config_id',
+    searchFields: ['price_config_id', 'cond_name', 'brand_id', 'model_id', 'design_id', 'color_id', 'size_id', 'remark'],
     toFormData: (item) => ({
-      productStatus: item.productStatus,
-      brand: item.brand,
-      model: item.model,
-      style: item.style,
-      details: item.details ?? '',
-      color: item.color,
-      size: item.size,
-      costPrice: item.costPrice,
-      retailPrice: item.retailPrice,
-      note: item.note ?? '',
-      isActive: item.isActive !== false,
+      cond_name: item.cond_name,
+      brand_id: item.brand_id,
+      model_id: item.model_id,
+      design_id: item.design_id,
+      color_id: item.color_id,
+      size_id: item.size_id,
+      cost_exclude_vat: item.cost_exclude_vat,
+      sale_include_vat: item.sale_include_vat,
+      remark: item.remark ?? '',
+      is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({
-      id,
-      productStatus: form.productStatus,
-      brand: form.brand,
-      model: form.model,
-      style: form.style,
-      details: form.details,
-      color: form.color,
-      size: form.size,
-      costPrice: form.costPrice,
-      retailPrice: form.retailPrice,
-      note: form.note,
-      isActive: form.isActive,
+      price_config_id: id,
+      cond_name: form.cond_name,
+      brand_id: form.brand_id,
+      model_id: form.model_id,
+      design_id: form.design_id,
+      color_id: form.color_id,
+      size_id: form.size_id,
+      cost_exclude_vat: form.cost_exclude_vat,
+      sale_include_vat: form.sale_include_vat,
+      remark: form.remark,
+      isActive: form.is_active,
+      is_active: form.is_active,
     }),
     validate: (form) => (
-      !form.brand || !form.model || !form.style || !form.color || !form.size || !form.costPrice || !form.retailPrice
+      !form.cond_name || !form.brand_id || !form.model_id || !form.design_id || !form.color_id || !form.size_id || !form.cost_exclude_vat || !form.sale_include_vat
         ? 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด'
         : null
     ),
@@ -77,167 +76,63 @@ const PriceSetup = () => {
 
       {(showForm || editingId !== null) && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-            {/* Basic Info */}
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-              <h4 className="text-sm font-semibold mb-3">ข้อมูลทั่วไป</h4>
-              <div className="flex items-center gap-4 mb-3">
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="radio" name="productStatus" value="new"
-                    checked={formData.productStatus === 'new'}
-                    onChange={() => updateField('productStatus', 'new')}
-                    className="w-4 h-4 text-blue-600 focus:ring-blue-500"
-                  />
-                  <span className="text-sm text-gray-700">ใหม่</span>
-                </label>
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="radio" name="productStatus" value="old"
-                    checked={formData.productStatus === 'old'}
-                    onChange={() => updateField('productStatus', 'old')}
-                    className="w-4 h-4 text-blue-600 focus:ring-blue-500"
-                  />
-                  <span className="text-sm text-gray-700">เก่า</span>
-                </label>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <ModelLookup
-                  label="ยี่ห้อ" placeholder="เลือกยี่ห้อ..." modalTitle="เลือกยี่ห้อ" required
-                  displayFormat={(item) => String(item?.value || '')}
-                  data={brandLookupData} columns={[{ key: 'value', label: 'ยี่ห้อ' }]}
-                  value={brandLookupData.find((item) => item.value === formData.brand)}
-                  onSelect={(item) => updateField('brand', item.value)}
-                  onClear={() => updateField('brand', '')}
-                />
-                <ModelLookup
-                  label="รุ่น" placeholder="เลือกรุ่น..." modalTitle="เลือกรุ่น" required
-                  displayFormat={(item) => String(item?.value || '')}
-                  data={modelLookupData} columns={[{ key: 'value', label: 'รุ่น' }]}
-                  value={modelLookupData.find((item) => item.value === formData.model)}
-                  onSelect={(item) => updateField('model', item.value)}
-                  onClear={() => updateField('model', '')}
-                />
-                <ModelLookup
-                  label="แบบ" placeholder="เลือกแบบ..." modalTitle="เลือกแบบ" required
-                  displayFormat={(item) => String(item?.value || '')}
-                  data={styleLookupData} columns={[{ key: 'value', label: 'แบบ' }]}
-                  value={styleLookupData.find((item) => item.value === formData.style)}
-                  onSelect={(item) => updateField('style', item.value)}
-                  onClear={() => updateField('style', '')}
-                />
-              </div>
-            </div>
-
-            {/* Details & Specs */}
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-              <h4 className="text-sm font-semibold mb-3">สเปค / รายละเอียด</h4>
-              <FormInput
-                label="รายละเอียด" placeholder="ระบุรายละเอียดเพิ่มเติม..."
-                value={formData.details} type="textarea" rows={2}
-                onChange={(v) => updateField('details', v as string)}
-              />
-              <div className="grid grid-cols-2 gap-3 mt-3">
-                <ModelLookup
-                  label="สี" placeholder="เลือกสี..." modalTitle="เลือกสี" required
-                  displayFormat={(item) => String(item?.value || '')}
-                  data={colorLookupData} columns={[{ key: 'value', label: 'สี' }]}
-                  value={colorLookupData.find((item) => item.value === formData.color)}
-                  onSelect={(item) => updateField('color', item.value)}
-                  onClear={() => updateField('color', '')}
-                />
-                <ModelLookup
-                  label="ขนาด (ซีซี)" placeholder="เลือกขนาด..." modalTitle="เลือกขนาด (ซีซี)" required
-                  displayFormat={(item) => String(item?.value || '')}
-                  data={sizeLookupData} columns={[{ key: 'value', label: 'ขนาด (ซีซี)' }]}
-                  value={sizeLookupData.find((item) => item.value === formData.size)}
-                  onSelect={(item) => updateField('size', item.value)}
-                  onClear={() => updateField('size', '')}
-                />
-              </div>
-            </div>
-
-            {/* Pricing */}
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-              <h4 className="text-sm font-semibold mb-3">ราคา</h4>
-              <div className="grid grid-cols-2 gap-3">
-                <FormInput
-                  label="ราคาต้นทุนไม่รวมภาษี" placeholder="0.00" required
-                  value={formData.costPrice} type="number"
-                  onChange={(v) => updateField('costPrice', v as number)}
-                />
-                <FormInput
-                  label="ราคาขายหน้าร้านรวมภาษี" placeholder="0.00" required
-                  value={formData.retailPrice} type="number"
-                  onChange={(v) => updateField('retailPrice', v as number)}
-                />
-              </div>
-            </div>
-
-            {/* Notes */}
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-              <h4 className="text-sm font-semibold mb-3">หมายเหตุ</h4>
-              <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับราคานี้..."
-                value={formData.note} type="textarea" rows={2}
-                onChange={(v) => updateField('note', v as string)}
-              />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <FormInput label="Condition Name" placeholder="เช่น ยานยนต์ใหม่" value={formData.cond_name} onChange={(v) => updateField('cond_name', v as string)} required />
+            <FormInput label="Brand ID" type="number" value={formData.brand_id} onChange={(v) => updateField('brand_id', Number(v))} required />
+            <FormInput label="Model ID" type="number" value={formData.model_id} onChange={(v) => updateField('model_id', Number(v))} required />
+            <FormInput label="Design ID" type="number" value={formData.design_id} onChange={(v) => updateField('design_id', Number(v))} required />
+            <FormInput label="Color ID" type="number" value={formData.color_id} onChange={(v) => updateField('color_id', Number(v))} required />
+            <FormInput label="Size ID" type="number" value={formData.size_id} onChange={(v) => updateField('size_id', Number(v))} required />
+            <FormInput label="Cost Exclude VAT" type="number" value={formData.cost_exclude_vat} onChange={(v) => updateField('cost_exclude_vat', Number(v))} required />
+            <FormInput label="Sale Include VAT" type="number" value={formData.sale_include_vat} onChange={(v) => updateField('sale_include_vat', Number(v))} required />
+            <div className="md:col-span-2 lg:col-span-3">
+              <FormInput label="Remark" placeholder="หมายเหตุ" value={formData.remark} type="textarea" rows={2} onChange={(v) => updateField('remark', v as string)} />
             </div>
           </div>
 
           <div className="mt-4">
-            <IsActive value={formData.isActive} onChange={(v) => updateField('isActive', v)} />
+            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
           </div>
           <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
         </FormSection>
       )}
 
       <SetupTableSection
-        searchTerm={searchTerm} onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหายี่ห้อ, รุ่น, สไตล์, สี, ขนาด..."
-        pagination={pagination} colSpan={11}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="ค้นหา price_config_id, condition, brand, model..."
+        pagination={pagination}
+        colSpan={11}
         tableHeader={
           <tr>
-            <th className="px-4 py-4 font-bold">สถานะ</th>
-            <th className="px-4 py-4 font-bold">ยี่ห้อ</th>
-            <th className="px-4 py-4 font-bold">รุ่น</th>
-            <th className="px-4 py-4 font-bold">แบบ</th>
-            <th className="px-4 py-4 font-bold">สี</th>
-            <th className="px-4 py-4 font-bold">ขนาด</th>
-            <th className="px-4 py-4 font-bold">ต้นทุน</th>
-            <th className="px-4 py-4 font-bold">ขายหน้าร้าน</th>
-            <th className="px-4 py-4 font-bold">รูป</th>
+            <th className="px-4 py-4 font-bold">Price Config ID</th>
+            <th className="px-4 py-4 font-bold">Condition</th>
+            <th className="px-4 py-4 font-bold">Brand ID</th>
+            <th className="px-4 py-4 font-bold">Model ID</th>
+            <th className="px-4 py-4 font-bold">Design ID</th>
+            <th className="px-4 py-4 font-bold">Color ID</th>
+            <th className="px-4 py-4 font-bold">Size ID</th>
+            <th className="px-4 py-4 font-bold">Cost Ex VAT</th>
+            <th className="px-4 py-4 font-bold">Sale Inc VAT</th>
             <th className="px-4 py-4 font-bold text-center">การใช้งาน</th>
             <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
           </tr>
         }
       >
         {(pagination.pagedItems as PriceItem[]).map((item) => (
-          <tr key={item.id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-4 py-4">
-              <span className={`px-3 py-1 rounded-full text-xs font-bold ${item.productStatus === 'new' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500'}`}>
-                {item.productStatus === 'new' ? 'ใหม่' : 'เก่า'}
-              </span>
-            </td>
-            <td className="px-4 py-4 text-gray-600 font-medium">{item.brand}</td>
-            <td className="px-4 py-4 text-gray-600">{item.model}</td>
-            <td className="px-4 py-4 text-gray-600">{item.style}</td>
-            <td className="px-4 py-4 text-gray-600">{item.color}</td>
-            <td className="px-4 py-4 text-gray-600">{item.size}</td>
-            <td className="px-4 py-4 text-gray-600">{formatPrice(item.costPrice)}</td>
-            <td className="px-4 py-4 text-gray-600 font-medium">{formatPrice(item.retailPrice)}</td>
-            <td className="px-4 py-4">
-              {item.carPreviewUrl ? (
-                <img src={item.carPreviewUrl} alt="Car" className="w-12 h-12 object-cover rounded-lg" />
-              ) : (
-                <span className="text-gray-400 text-xs">ไม่มีรูป</span>
-              )}
-            </td>
-            <td className="px-4 py-4 text-center"><StatusBadge isActive={item.isActive} /></td>
+          <tr key={item.price_config_id} className="hover:bg-orange-50/30 transition-all">
+            <td className="px-4 py-4 text-gray-700 font-medium">{item.price_config_id}</td>
+            <td className="px-4 py-4 text-gray-600">{item.cond_name}</td>
+            <td className="px-4 py-4 text-gray-600">{item.brand_id}</td>
+            <td className="px-4 py-4 text-gray-600">{item.model_id}</td>
+            <td className="px-4 py-4 text-gray-600">{item.design_id}</td>
+            <td className="px-4 py-4 text-gray-600">{item.color_id}</td>
+            <td className="px-4 py-4 text-gray-600">{item.size_id}</td>
+            <td className="px-4 py-4 text-gray-600">{formatPrice(item.cost_exclude_vat)}</td>
+            <td className="px-4 py-4 text-gray-700 font-medium">{formatPrice(item.sale_include_vat)}</td>
+            <td className="px-4 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
             <td className="px-4 py-4 text-center">
-              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.id)} />
+              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.price_config_id)} />
             </td>
           </tr>
         ))}

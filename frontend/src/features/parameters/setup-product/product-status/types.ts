@@ -1,29 +1,26 @@
 export interface StatusItem {
-  id: number;
-  statusCode: string;
-  statusName: string;
-  note?: string;
+  status_id: number;
+  status_name: string;
+  warehouse_id: number;
   isActive?: boolean;
+  is_active?: boolean;
 }
 
 export interface StatusFormData {
-  statusCode: string;
-  statusName: string;
-  note: string;
-  isActive: boolean;
+  status_name: string;
+  warehouse_id: number;
+  is_active: boolean;
 }
 
 export interface StatusApiResponse {
   status_id: number;
-  status_code?: string;
   status_name: string;
-  remark?: string;
+  warehouse_id: number;
   is_active: boolean;
 }
 
 export interface StatusApiPayload {
-  status_code: string;
   status_name: string;
-  remark: string;
+  warehouse_id: number;
   is_active: boolean;
 }

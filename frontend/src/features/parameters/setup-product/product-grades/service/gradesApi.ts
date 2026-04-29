@@ -16,24 +16,17 @@ const getHeaders = (): HeadersInit => {
 };
 
 const mapGradeFromApi = (item: GradeApiResponse): GradeItem => ({
-	id: item.group_id,
-	gradeCode: item.account_code || `GRD-${item.group_id}`,
-	gradeName: item.group_name,
-	// Backend group schema does not include vehicle direction yet.
-	vehicleDirection: 'inbound',
-	// Backend group schema does not include description/remark for groups.
-	description: '',
+	grade_id: item.grade_id,
+	grade_name: item.grade_name,
+	grade_description: item.grade_description ?? '',
 	isActive: item.is_active,
+	is_active: item.is_active,
 });
 
-const mapPayloadToApi = (form: GradeFormData, categoryId: number): GradeApiPayload => ({
-	group_name: form.gradeName,
-	account_code: form.gradeCode,
-	// UI grade form does not manage discount fields; send neutral defaults.
-	discount_limit: 0,
-	purchase_discount: 0,
-	category_id: categoryId,
-	is_active: form.isActive,
+const mapPayloadToApi = (form: GradeFormData): GradeApiPayload => ({
+	grade_name: form.grade_name,
+	grade_description: form.grade_description,
+	is_active: form.is_active,
 });
 
 const parseError = async (res: Response, fallbackMessage: string) => {

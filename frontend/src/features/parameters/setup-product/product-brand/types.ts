@@ -1,29 +1,27 @@
 export interface BrandItem {
   id: number;
-  brandCode: string;
-  brandName: string;
-  note?: string;
+  brand_id: number;
+  brand_name: string;
+  remark?: string;
   isActive?: boolean;
+  is_active?: boolean;
 }
 
 export interface BrandFormData {
-  brandCode: string;
-  brandName: string;
-  note: string;
-  isActive: boolean;
+  brand_name: string;
+  remark: string;
+  is_active: boolean;
 }
 
 export interface BrandApiResponse {
   brand_id: number;
-  category_id: number;
-  brand_code: string;
   brand_name: string;
+  remark?: string;
   is_active: boolean;
 }
 
 export interface BrandApiPayload {
-  category_id: number;
-  brand_code: string;
   brand_name: string;
+  remark: string;
   is_active: boolean;
 }

@@ -16,22 +16,18 @@ const getHeaders = (): HeadersInit => {
 };
 
 const mapStyleFromApi = (item: StyleApiResponse): StyleItem => ({
-	id: item.design_id,
-	brand: item.brand?.brand_name || `Brand #${item.brand_id}`,
-	model: item.model?.model_name || `Model #${item.model_id}`,
-	styleName: `Style #${item.design_id}`,
-	stylePreviewUrl: '',
-	backgroundPreviewUrl: '',
-	details: item.description ?? '',
-	note: '',
-	isActive: item.is_active,
+	design_id: item.design_id,
+	brand_name: item.brand_name,
+	model_name: item.model_name,
+	description: item.description ?? '',
+	is_active: item.is_active,
 });
 
-const mapPayloadToApi = (form: StyleFormData, brandId: number, modelId: number): StyleApiPayload => ({
-	brand_id: brandId,
-	model_id: modelId,
-	description: form.details,
-	is_active: form.isActive,
+const mapPayloadToApi = (form: StyleFormData): StyleApiPayload => ({
+	brand_name: form.brand_name,
+	model_name: form.model_name,
+	description: form.description,
+	is_active: form.is_active,
 });
 
 const parseError = async (res: Response, fallbackMessage: string) => {
@@ -71,8 +67,8 @@ export const styleApi = {
 		return mapStyleFromApi(data);
 	},
 
-	create: async (form: StyleFormData, brandId: number, modelId: number): Promise<StyleItem> => {
-		const payload = mapPayloadToApi(form, brandId, modelId);
+	create: async (form: StyleFormData): Promise<StyleItem> => {
+		const payload = mapPayloadToApi(form);
 		const res = await fetch(`${API_URL}/products/styles`, {
 			method: 'POST',
 			headers: getHeaders(),
@@ -86,8 +82,8 @@ export const styleApi = {
 		return mapStyleFromApi(data);
 	},
 
-	update: async (id: number, form: StyleFormData, brandId: number, modelId: number): Promise<StyleItem> => {
-		const payload = mapPayloadToApi(form, brandId, modelId);
+	update: async (id: number, form: StyleFormData): Promise<StyleItem> => {
+		const payload = mapPayloadToApi(form);
 		const res = await fetch(`${API_URL}/products/styles/${id}`, {
 			method: 'PUT',
 			headers: getHeaders(),

@@ -1,40 +1,63 @@
-export interface ModelItem {
-  id: number;
-  modelCode: string;
-  modelName: string;
-  brand: string;
-  note?: string;
+export interface ProductModelItem {
+  model_id: number;
+  model_name: string;
+  secondary_modal_name?: string;
+  brand_id: number;
+  brand_name?: string;
+  remark?: string;
+  modal_year?: number;
   isActive?: boolean;
-  parentModel?: ModelItem | null;
+  is_active?: boolean;
 }
 
-export interface ModelFormData {
-  modelCode: string;
-  modelName: string;
-  brand: string;
-  note: string;
-  isActive: boolean;
-  parentModel?: ModelItem | null;
+export interface ProductModelFormData {
+  model_name: string;
+  secondary_modal_name: string;
+  brand_id: number;
+  remark: string;
+  modal_year: number;
+  is_active: boolean;
 }
+
+export interface SubModelItem {
+  sub_model_id: number;
+  sub_model_name: string;
+  model_id: number;
+  model_name?: string;
+  remark?: string;
+  isActive?: boolean;
+  is_active?: boolean;
+}
+
+export interface SubModelFormData {
+  sub_model_name: string;
+  model_id: number;
+  remark: string;
+  is_active: boolean;
+}
+
+export type ModelItem = ProductModelItem;
+export type ModelFormData = ProductModelFormData;
 
 export interface ModelApiResponse {
   model_id: number;
   model_name: string;
+  secondary_modal_name?: string;
   brand_id: number;
-  model_year?: number;
+  modal_year?: number;
   remark?: string;
   is_active: boolean;
   brand?: {
     brand_id?: number;
     brand_name?: string;
-    brand_code?: string;
   };
 }
 
 export interface ModelApiPayload {
   model_name: string;
+  secondary_modal_name: string;
   brand_id: number;
-  model_year: number;
+  modal_year: number;
   remark: string;
   is_active: boolean;
 }

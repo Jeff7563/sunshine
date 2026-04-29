@@ -28,7 +28,7 @@ const ProductSetup = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ['code', 'name', 'note'],
+        searchFields: ['category_name', 'remark'],
       }),
     [items, searchTerm]
   );
@@ -42,11 +42,11 @@ const ProductSetup = () => {
   const [formData, setFormData] = useState<ProductTypeFormData>(PRODUCT_TYPE_INITIAL_FORM);
 
   const handleSubmit = () => {
-    if (!formData.code || !formData.name) {
+    if (!formData.category_name) {
       Swal.fire({
         icon: 'warning',
         title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอกรหัส และชื่อรายการ',
+        text: 'กรุณากรอกชื่อประเภทสินค้า',
         confirmButtonColor: '#f97316',
       });
       return;
@@ -55,20 +55,18 @@ const ProductSetup = () => {
     if (editingId) {
       setItems((prev) =>
         prev.map((item) =>
-          item.id === editingId
-            ? { ...item, code: formData.code, name: formData.name, note: formData.note, isActive: formData.isActive }
-
+          item.category_id === editingId
+            ? { ...item, category_name: formData.category_name, remark: formData.remark, is_active: formData.is_active }
             : item
         )
       );
       setEditingId(null);
     } else {
       const newItem: ProductTypeItem = {
-        id: Math.max(...items.map((i) => i.id), 0) + 1,
-        code: formData.code,
-        name: formData.name,
-        note: formData.note,
-        isActive: formData.isActive,
+        category_id: Math.max(...items.map((i) => i.category_id), 0) + 1,
+        category_name: formData.category_name,
+        remark: formData.remark,
+        is_active: formData.is_active,
       };
       setItems((prev) => [...prev, newItem]);
     }
@@ -84,12 +82,11 @@ const ProductSetup = () => {
   };
 
   const handleEdit = (item: ProductTypeItem) => {
-    setEditingId(item.id);
+    setEditingId(item.category_id);
     setFormData({
-      code: item.code,
-      name: item.name,
-      note: item.note || '',
-      isActive: item.isActive !== false,
+      category_name: item.category_name,
+      remark: item.remark || '',
+      is_active: item.is_active !== false,
     });
     setShowForm(true);
   };
@@ -106,7 +103,7 @@ const ProductSetup = () => {
       cancelButtonText: 'ยกเลิก',
     }).then((result) => {
       if (result.isConfirmed) {
-        setItems((prev) => prev.filter((item) => item.id !== id));
+        setItems((prev) => prev.filter((item) => item.category_id !== id));
         Swal.fire({
           icon: 'success',
           title: 'ลบสำเร็จ',
@@ -160,20 +157,6 @@ const ProductSetup = () => {
         </div>
         <div className="p-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Code */}
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">
-                รหัสประเภทสินค้า <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={formData.code}
-                onChange={(e) => setFormData((prev) => ({ ...prev, code: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orangeUKH focus:ring-4 focus:ring-orangeUKH/10 outline-none transition-all"
-                placeholder="เช่น CAT-001"
-              />
-            </div>
-
             {/* Name */}
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600">
@@ -181,22 +164,22 @@ const ProductSetup = () => {
               </label>
               <input
                 type="text"
-                value={formData.name}
-                onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                value={formData.category_name}
+                onChange={(e) => setFormData((prev) => ({ ...prev, category_name: e.target.value }))}
                 className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orangeUKH focus:ring-4 focus:ring-orangeUKH/10 outline-none transition-all"
                 placeholder="เช่น เครื่องใช้ไฟฟ้า"
               />
             </div>
 
-            {/* Note */}
+            {/* Remark */}
             <div className="space-y-2 lg:col-span-3">
               <label className="text-sm font-semibold text-gray-600">
                 หมายเหตุ / รายละเอียดเพิ่มเติม
               </label>
               <textarea
                 rows={2}
-                value={formData.note}
-                onChange={(e) => setFormData((prev) => ({ ...prev, note: e.target.value }))}
+                value={formData.remark}
+                onChange={(e) => setFormData((prev) => ({ ...prev, remark: e.target.value }))}
                 className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orangeUKH focus:ring-4 focus:ring-orangeUKH/10 outline-none transition-all resize-none"
                 placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับประเภทสินค้านี้..."
               />
@@ -205,7 +188,7 @@ const ProductSetup = () => {
 
           {/* Status Toggle */}
           <div className='mt-4'>
-            <IsActive value={formData.isActive} onChange={(v) => setFormData((prev) => ({ ...prev, isActive: v }))} />
+            <IsActive value={formData.is_active} onChange={(v) => setFormData((prev) => ({ ...prev, is_active: v }))} />
           </div>
 
           <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
@@ -246,7 +229,6 @@ const ProductSetup = () => {
           <table className="w-full text-left">
             <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
               <tr>
-                <th className="px-6 py-4 font-bold">รหัส</th>
                 <th className="px-6 py-4 font-bold">ชื่อประเภทสินค้า</th>
                 <th className="px-6 py-4 font-bold">หมายเหตุ</th>
                 <th className="px-6 py-4 font-bold text-center">สถานะ</th>
@@ -256,21 +238,20 @@ const ProductSetup = () => {
             <tbody className="divide-y divide-gray-100 text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={4} className="px-6 py-8 text-center text-gray-400">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
               ) : (
                 pagination.pagedItems.map((item) => (
-                  <tr key={item.id} className=" transition-all group">
-                    <td className="px-6 py-4 font-medium text-gray-900">{item.code}</td>
-                    <td className="px-6 py-4 text-gray-600 font-medium">{item.name}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.note}</td>
+                  <tr key={item.category_id} className=" transition-all group">
+                    <td className="px-6 py-4 text-gray-600 font-medium">{item.category_name}</td>
+                    <td className="px-6 py-4 text-gray-600">{item.remark}</td>
                     <td className="px-6 py-4 text-center">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        item.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                        item.is_active !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
                       }`}>
-                        {item.isActive !== false ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                        {item.is_active !== false ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
                       </span>
                     </td>
                     <td className="px-4 py-4 text-center">
@@ -283,7 +264,7 @@ const ProductSetup = () => {
                           <TbEdit className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => handleDelete(item.id)}
+                          onClick={() => handleDelete(item.category_id)}
                           className="p-2 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
                           title="ลบ"
                         >

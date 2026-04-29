@@ -16,18 +16,17 @@ const getHeaders = (): HeadersInit => {
 };
 
 const mapStatusFromApi = (item: StatusApiResponse): StatusItem => ({
-	id: item.status_id,
-	statusCode: item.status_code || `STS-${item.status_id}`,
-	statusName: item.status_name,
-	note: item.remark ?? '',
+	status_id: item.status_id,
+	status_name: item.status_name,
+	warehouse_id: item.warehouse_id,
 	isActive: item.is_active,
+	is_active: item.is_active,
 });
 
 const mapPayloadToApi = (form: StatusFormData): StatusApiPayload => ({
-	status_code: form.statusCode,
-	status_name: form.statusName,
-	remark: form.note,
-	is_active: form.isActive,
+	status_name: form.status_name,
+	warehouse_id: form.warehouse_id,
+	is_active: form.is_active,
 });
 
 const parseError = async (res: Response, fallbackMessage: string) => {

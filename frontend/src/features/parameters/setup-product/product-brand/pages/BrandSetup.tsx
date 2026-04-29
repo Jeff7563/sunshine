@@ -31,22 +31,22 @@ const BrandSetup = () => {
   } = useSetupCrud<BrandItem, BrandFormData>({
     initialData: BRAND_MOCK_DATA,
     initialForm: BRAND_INITIAL_FORM,
-    searchFields: ['brandCode', 'brandName', 'note'],
+    searchFields: ['brand_id', 'brand_name', 'remark'],
     toFormData: (item) => ({
-      brandCode: item.brandCode,
-      brandName: item.brandName,
-      note: item.note ?? '',
-      isActive: item.isActive !== false,
+      brand_name: item.brand_name,
+      remark: item.remark ?? '',
+      is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({
       id,
-      brandCode: form.brandCode,
-      brandName: form.brandName,
-      note: form.note,
-      isActive: form.isActive,
+      brand_id: id,
+      brand_name: form.brand_name,
+      remark: form.remark,
+      isActive: form.is_active,
+      is_active: form.is_active,
     }),
     validate: (form) => {
-      if (!form.brandCode || !form.brandName) return 'กรุณากรอกรหัสยี่ห้อ และชื่อยี่ห้อสินค้า';
+      if (!form.brand_name) return 'กรุณากรอกชื่อยี่ห้อสินค้า';
       return null;
     },
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบยี่ห้อสินค้านี้?',
@@ -74,25 +74,18 @@ const BrandSetup = () => {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormInput
-              label="รหัสยี่ห้อสินค้า"
-              placeholder="เช่น BRD-001"
-              value={formData.brandCode}
-              onChange={(v) => updateField('brandCode', v as string)}
-              required
-            />
-            <FormInput
               label="ชื่อยี่ห้อสินค้า"
               placeholder="เช่น Honda"
-              value={formData.brandName}
-              onChange={(v) => updateField('brandName', v as string)}
+              value={formData.brand_name}
+              onChange={(v) => updateField('brand_name', v as string)}
               required
             />
             <div className="md:col-span-2">
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                 placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับยี่ห้อสินค้านี้..."
-                value={formData.note}
-                onChange={(v) => updateField('note', v as string)}
+                value={formData.remark}
+                onChange={(v) => updateField('remark', v as string)}
                 type="textarea"
                 rows={2}
               />
@@ -101,8 +94,8 @@ const BrandSetup = () => {
 
           <div className="mt-4">
             <IsActive
-              value={formData.isActive}
-              onChange={(v) => updateField('isActive', v)}
+              value={formData.is_active}
+              onChange={(v) => updateField('is_active', v)}
             />
           </div>
 
@@ -118,12 +111,12 @@ const BrandSetup = () => {
       <SetupTableSection
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหารหัส, ชื่อยี่ห้อ, หมายเหตุ..."
+        searchPlaceholder="ค้นหา Brand ID, ชื่อยี่ห้อ, หมายเหตุ..."
         pagination={pagination}
         colSpan={5}
         tableHeader={
           <tr>
-            <th className="px-6 py-4 font-bold">รหัสยี่ห้อ</th>
+            <th className="px-6 py-4 font-bold">Brand ID</th>
             <th className="px-6 py-4 font-bold">ชื่อยี่ห้อสินค้า</th>
             <th className="px-6 py-4 font-bold">หมายเหตุ</th>
             <th className="px-6 py-4 font-bold text-center">สถานะ</th>
@@ -132,12 +125,12 @@ const BrandSetup = () => {
         }
       >
         {(pagination.pagedItems as BrandItem[]).map((item) => (
-          <tr key={item.id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-6 py-4 font-medium text-gray-900">{item.brandCode}</td>
-            <td className="px-6 py-4 text-gray-600 font-medium">{item.brandName}</td>
-            <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.note || '-'}</td>
+          <tr key={item.brand_id} className="hover:bg-orange-50/30 transition-all">
+            <td className="px-6 py-4 font-medium text-gray-900">{item.brand_id}</td>
+            <td className="px-6 py-4 text-gray-600 font-medium">{item.brand_name}</td>
+            <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.remark || '-'}</td>
             <td className="px-6 py-4 text-center">
-              <StatusBadge isActive={item.isActive} />
+              <StatusBadge isActive={item.is_active} />
             </td>
             <td className="px-4 py-4 text-center">
               <ActionButtons

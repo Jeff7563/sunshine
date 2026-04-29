@@ -1,25 +1,37 @@
-import type { ModelItem, ModelFormData } from '../types';
+import type {
+  ModelItem,
+  ModelFormData,
+  SubModelItem,
+  SubModelFormData,
+} from '../types';
 
 export const MAIN_MODEL_MOCK_DATA: ModelItem[] = [
-  { id: 1, modelCode: 'MDL-001', modelName: 'CB150R',    brand: 'Honda',    note: 'รถจักรยานยนต์แนวสปอร์ต',   isActive: true  },
-  { id: 2, modelCode: 'MDL-002', modelName: 'NMAX',      brand: 'Yamaha',   note: 'รถจักรยานยนต์สกู๊ตเตอร์', isActive: true  },
-  { id: 3, modelCode: 'MDL-003', modelName: 'Ninja 300', brand: 'Kawasaki', note: 'รถจักรยานยนต์แนวสปอร์ต',   isActive: true  },
-  { id: 4, modelCode: 'MDL-004', modelName: 'GSX-R150',  brand: 'Suzuki',   note: 'รถจักรยานยนต์แนวสปอร์ต',   isActive: false },
-  { id: 5, modelCode: 'MDL-005', modelName: 'Monster',   brand: 'Ducati',   note: 'รถจักรยานยนต์แนวเน็กเก็ด', isActive: true  },
+  { model_id: 1, model_name: 'CB150R', secondary_modal_name: 'CB150R Streetfire', brand_id: 1, brand_name: 'Honda', remark: 'รถจักรยานยนต์แนวสปอร์ต', modal_year: 2024, isActive: true, is_active: true },
+  { model_id: 2, model_name: 'NMAX', secondary_modal_name: 'NMAX Connected', brand_id: 2, brand_name: 'Yamaha', remark: 'รถจักรยานยนต์สกู๊ตเตอร์', modal_year: 2023, isActive: true, is_active: true },
+  { model_id: 3, model_name: 'Ninja 300', secondary_modal_name: 'Ninja 300 ABS', brand_id: 3, brand_name: 'Kawasaki', remark: 'รถจักรยานยนต์แนวสปอร์ต', modal_year: 2022, isActive: true, is_active: true },
+  { model_id: 4, model_name: 'GSX-R150', secondary_modal_name: 'GSX-R150 MotoGP', brand_id: 4, brand_name: 'Suzuki', remark: 'รถจักรยานยนต์แนวสปอร์ต', modal_year: 2021, isActive: false, is_active: false },
+  { model_id: 5, model_name: 'Monster', secondary_modal_name: 'Monster 937', brand_id: 5, brand_name: 'Ducati', remark: 'รถจักรยานยนต์แนวเน็กเก็ด', modal_year: 2024, isActive: true, is_active: true },
 ];
 
-export const SUB_MODEL_MOCK_DATA: ModelItem[] = [
-  { id: 1, modelCode: 'SUB-001-1', modelName: 'CB150R Standard',      brand: 'Honda',    note: 'รุ่นมาตรฐาน',       isActive: true, parentModel: MAIN_MODEL_MOCK_DATA[0] },
-  { id: 2, modelCode: 'SUB-001-2', modelName: 'CB150R Black Edition', brand: 'Honda',    note: 'รุ่น Black Edition', isActive: true, parentModel: MAIN_MODEL_MOCK_DATA[0] },
-  { id: 3, modelCode: 'SUB-002-1', modelName: 'NMAX 155',             brand: 'Yamaha',   note: 'รุ่น 155cc',         isActive: true, parentModel: MAIN_MODEL_MOCK_DATA[1] },
-  { id: 4, modelCode: 'SUB-003-1', modelName: 'Ninja 300 ABS',        brand: 'Kawasaki', note: 'รุ่น ABS',           isActive: true, parentModel: MAIN_MODEL_MOCK_DATA[2] },
+export const SUB_MODEL_MOCK_DATA: SubModelItem[] = [
+  { sub_model_id: 1, sub_model_name: 'CB150R Standard', model_id: 1, model_name: 'CB150R', remark: 'รุ่นมาตรฐาน', isActive: true, is_active: true },
+  { sub_model_id: 2, sub_model_name: 'CB150R Black Edition', model_id: 1, model_name: 'CB150R', remark: 'รุ่น Black Edition', isActive: true, is_active: true },
+  { sub_model_id: 3, sub_model_name: 'NMAX 155', model_id: 2, model_name: 'NMAX', remark: 'รุ่น 155cc', isActive: true, is_active: true },
+  { sub_model_id: 4, sub_model_name: 'Ninja 300 ABS', model_id: 3, model_name: 'Ninja 300', remark: 'รุ่น ABS', isActive: true, is_active: true },
 ];
 
 export const MODEL_INITIAL_FORM: ModelFormData = {
-  modelCode: '',
-  modelName: '',
-  brand: '',
-  note: '',
-  isActive: true,
-  parentModel: null,
+  model_name: '',
+  secondary_modal_name: '',
+  brand_id: 0,
+  remark: '',
+  modal_year: new Date().getFullYear(),
+  is_active: true,
+};
+
+export const SUB_MODEL_INITIAL_FORM: SubModelFormData = {
+  sub_model_name: '',
+  model_id: 0,
+  remark: '',
+  is_active: true,
 };

@@ -1,31 +1,29 @@
 export interface PriceItem {
-  id: number;
-  productStatus: 'new' | 'old';
-  brand: string;
-  model: string;
-  style: string;
-  details?: string;
-  color: string;
-  size: string;
-  costPrice: number;
-  retailPrice: number;
-  note?: string;
+  price_config_id: number;
+  cond_name: string;
+  brand_id: number;
+  model_id: number;
+  design_id: number;
+  color_id: number;
+  size_id: number;
+  cost_exclude_vat: number;
+  sale_include_vat: number;
+  remark?: string;
   isActive?: boolean;
-  carPreviewUrl?: string;
+  is_active?: boolean;
 }
 
 export interface PriceFormData {
-  productStatus: 'new' | 'old';
-  brand: string;
-  model: string;
-  style: string;
-  details: string;
-  color: string;
-  size: string;
-  costPrice: number;
-  retailPrice: number;
-  note: string;
-  isActive: boolean;
+  cond_name: string;
+  brand_id: number;
+  model_id: number;
+  design_id: number;
+  color_id: number;
+  size_id: number;
+  cost_exclude_vat: number;
+  sale_include_vat: number;
+  remark: string;
+  is_active: boolean;
 }
 
 export interface PriceApiResponse {
@@ -49,10 +47,9 @@ export interface PriceApiResponse {
 }
 
 export interface PriceApiPayload {
-  cond_id: number;
+  cond_name: string;
   brand_id: number;
   model_id: number;
-  sub_model_id: number;
   design_id: number;
   color_id: number;
   size_id: number;
@@ -62,11 +59,9 @@ export interface PriceApiPayload {
 }
 
 export interface PriceApiCreateIds {
-  condId: number;
   brandId: number;
   modelId: number;
-  subModelId?: number;
-  designId?: number;
+  designId: number;
   colorId: number;
   sizeId: number;
 }

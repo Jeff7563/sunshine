@@ -17,16 +17,17 @@ const getHeaders = (): HeadersInit => {
 
 const mapColorFromApi = (item: ColorApiResponse): ColorItem => ({
 	id: item.color_id,
-	colorName: item.color_name,
-	colorPreviewUrl: '',
-	note: item.remark ?? '',
+	color_id: item.color_id,
+	color_name: item.color_name,
+	remark: item.remark ?? '',
 	isActive: item.is_active,
+	is_active: item.is_active,
 });
 
 const mapPayloadToApi = (form: ColorFormData): ColorApiPayload => ({
-	color_name: form.colorName,
-	remark: form.note,
-	is_active: form.isActive,
+	color_name: form.color_name,
+	remark: form.remark,
+	is_active: form.is_active,
 });
 
 const parseError = async (res: Response, fallbackMessage: string) => {

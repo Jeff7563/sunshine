@@ -16,17 +16,16 @@ const getHeaders = (): HeadersInit => {
 };
 
 const mapTypeFromApi = (item: ProductTypeApiResponse): ProductTypeItem => ({
-	id: item.category_id,
-	code: `CAT-${item.category_id}`,
-	name: item.category_name,
-	note: item.remark ?? '',
-	isActive: item.is_active,
+	category_id: item.category_id,
+	category_name: item.category_name,
+	remark: item.remark ?? '',
+	is_active: item.is_active,
 });
 
 const mapPayloadToApi = (form: ProductTypeFormData): ProductTypeApiPayload => ({
-	category_name: form.name,
-	remark: form.note,
-	is_active: form.isActive,
+	category_name: form.category_name,
+	remark: form.remark,
+	is_active: form.is_active,
 });
 
 const parseError = async (res: Response, fallbackMessage: string) => {

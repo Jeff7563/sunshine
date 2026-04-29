@@ -11,17 +11,14 @@ const getHeaders = (): HeadersInit => {
 };
 
 const mapSizeFromApi = (item: SizeApiResponse): SizeItem => ({
-	id: item.size_id,
-	size: item.size_name,
-	note: item.remark ?? '',
-	isActive: item.is_active,
+	size_id: item.size_id,
+	size_cc: item.size_cc,
+	remark: item.remark ?? '',
 });
 
 const mapPayloadToApi = (form: SizeFormData): SizeApiPayload => ({
-	size_name: form.size,
-	is_active: form.isActive,
-	// Engine size schema currently has no remark field; keep optional for compatibility.
-	remark: form.note || undefined,
+	size_cc: form.size_cc,
+	remark: form.remark,
 });
 
 const parseError = async (res: Response, fallbackMessage: string) => {

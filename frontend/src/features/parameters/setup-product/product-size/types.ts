@@ -1,25 +1,21 @@
 export interface SizeItem {
-  id: number;
-  size: string;
-  note?: string;
-  isActive?: boolean;
+  size_id: number;
+  size_cc: string;
+  remark?: string;
 }
 
 export interface SizeFormData {
-  size: string;
-  note: string;
-  isActive: boolean;
+  size_cc: string;
+  remark: string;
 }
 
 export interface SizeApiResponse {
   size_id: number;
-  size_name: string;
-  is_active: boolean;
+  size_cc: string;
   remark?: string;
 }
 
 export interface SizeApiPayload {
-  size_name: string;
-  is_active: boolean;
-  remark?: string;
+  size_cc: string;
+  remark: string;
 }

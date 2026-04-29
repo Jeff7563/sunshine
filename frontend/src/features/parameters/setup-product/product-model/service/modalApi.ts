@@ -16,22 +16,24 @@ const getHeaders = (): HeadersInit => {
 };
 
 const mapModelFromApi = (item: ModelApiResponse): ModelItem => ({
-	id: item.model_id,
-	modelCode: `MDL-${item.model_id}`,
-	modelName: item.model_name,
-	brand: item.brand?.brand_name || `Brand #${item.brand_id}`,
-	note: item.remark ?? '',
+	model_id: item.model_id,
+	model_name: item.model_name,
+	secondary_modal_name: item.secondary_modal_name ?? '',
+	brand_id: item.brand_id,
+	brand_name: item.brand?.brand_name,
+	remark: item.remark ?? '',
+	modal_year: item.modal_year,
 	isActive: item.is_active,
-	parentModel: null,
+	is_active: item.is_active,
 });
 
 const mapPayloadToApi = (form: ModelFormData, brandId: number): ModelApiPayload => ({
-	model_name: form.modelName,
+	model_name: form.model_name,
+	secondary_modal_name: form.secondary_modal_name,
 	brand_id: brandId,
-	// UI model form does not manage model year yet.
-	model_year: new Date().getFullYear(),
-	remark: form.note,
-	is_active: form.isActive,
+	modal_year: form.modal_year,
+	remark: form.remark,
+	is_active: form.is_active,
 });
 
 const parseError = async (res: Response, fallbackMessage: string) => {

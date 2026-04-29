@@ -16,18 +16,15 @@ const getHeaders = (): HeadersInit => {
 };
 
 const mapConditionFromApi = (item: ConditionApiResponse): ConditionItem => ({
-	id: item.cond_id,
-	condCode: item.cond_code ?? `COND-${item.cond_id}`,
-	condName: item.cond_name,
-	note: item.remark ?? '',
+	cond_id: item.cond_id,
+	cond_name: item.cond_name,
 	isActive: item.is_active,
+	is_active: item.is_active,
 });
 
 const mapPayloadToApi = (form: ConditionFormData): ConditionApiPayload => ({
-	cond_code: form.condCode,
-	cond_name: form.condName,
-	remark: form.note,
-	is_active: form.isActive,
+	cond_name: form.cond_name,
+	is_active: form.is_active,
 });
 
 const parseError = async (res: Response, fallbackMessage: string) => {

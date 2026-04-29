@@ -17,17 +17,17 @@ const getHeaders = (): HeadersInit => {
 
 const mapBrandFromApi = (item: BrandApiResponse): BrandItem => ({
 	id: item.brand_id,
-	brandCode: item.brand_code,
-	brandName: item.brand_name,
-	note: '',
+	brand_id: item.brand_id,
+	brand_name: item.brand_name,
+	remark: item.remark ?? '',
 	isActive: item.is_active,
+	is_active: item.is_active,
 });
 
-const mapPayloadToApi = (form: BrandFormData, categoryId: number): BrandApiPayload => ({
-	category_id: categoryId,
-	brand_code: form.brandCode,
-	brand_name: form.brandName,
-	is_active: form.isActive,
+const mapPayloadToApi = (form: BrandFormData, _categoryId: number): BrandApiPayload => ({
+	brand_name: form.brand_name,
+	remark: form.remark,
+	is_active: form.is_active,
 });
 
 const parseError = async (res: Response, fallbackMessage: string) => {

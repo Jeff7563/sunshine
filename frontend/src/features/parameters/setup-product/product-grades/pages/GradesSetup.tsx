@@ -1,5 +1,4 @@
-﻿import { useState, useCallback } from 'react';
-import { FaLayerGroup, FaListUl } from 'react-icons/fa6';
+﻿import { FaLayerGroup, FaListUl } from 'react-icons/fa6';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
@@ -15,13 +14,6 @@ import type { GradeItem, GradeFormData } from '../types';
 import { GRADE_MOCK_DATA, GRADE_INITIAL_FORM } from '../mocks/grades.mocks';
 
 const GradesSetup = () => {
-  const [vehicleDirectionFilter, setVehicleDirectionFilter] = useState<'all' | 'inbound' | 'outbound'>('all');
-
-  const extraFilter = useCallback((items: GradeItem[]) => {
-    if (vehicleDirectionFilter === 'all') return items;
-    return items.filter((i) => i.vehicleDirection === vehicleDirectionFilter);
-  }, [vehicleDirectionFilter]);
-
   const {
     editingId, showForm, setShowForm,
     searchTerm, setSearchTerm,
@@ -31,25 +23,22 @@ const GradesSetup = () => {
   } = useSetupCrud<GradeItem, GradeFormData>({
     initialData: GRADE_MOCK_DATA,
     initialForm: GRADE_INITIAL_FORM,
-    searchFields: ['gradeCode', 'gradeName', 'description'],
-    extraFilter,
+    searchFields: ['grade_name', 'grade_description'],
+    idField: 'grade_id',
     toFormData: (item) => ({
-      gradeCode: item.gradeCode,
-      gradeName: item.gradeName,
-      vehicleDirection: item.vehicleDirection || 'inbound',
-      description: item.description ?? '',
-      isActive: item.isActive !== false,
+      grade_name: item.grade_name,
+      grade_description: item.grade_description ?? '',
+      is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({
-      id,
-      gradeCode: form.gradeCode,
-      gradeName: form.gradeName,
-      vehicleDirection: form.vehicleDirection,
-      description: form.description,
-      isActive: form.isActive,
+      grade_id: id,
+      grade_name: form.grade_name,
+      grade_description: form.grade_description,
+      isActive: form.is_active,
+      is_active: form.is_active,
     }),
-    validate: (form) => (!form.gradeCode || !form.gradeName ? 'กรุณากรอกรหัสเกรดและชื่อเกรด' : null),
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบเกรดพาหนะนี้?',
+    validate: (form) => (!form.grade_name ? 'กรุณากรอกชื่อเกรด' : null),
+    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบเกรดสินค้านี้?',
     entityLabel: 'เกรดสินค้า',
   });
 
@@ -61,52 +50,23 @@ const GradesSetup = () => {
 
       {(showForm || editingId !== null) && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
-          <div className="md:col-span-2 space-y-1.5 mb-4">
-            <label className="block text-sm font-medium text-gray-700">ประเภทรถ</label>
-            <div className="flex items-center gap-8">
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input
-                  type="radio" name="vehicleDirection" value="inbound"
-                  checked={formData.vehicleDirection === 'inbound'}
-                  onChange={() => updateField('vehicleDirection', 'inbound')}
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                />
-                <span className="text-sm text-gray-700">รถขาเข้า</span>
-              </label>
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input
-                  type="radio" name="vehicleDirection" value="outbound"
-                  checked={formData.vehicleDirection === 'outbound'}
-                  onChange={() => updateField('vehicleDirection', 'outbound')}
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                />
-                <span className="text-sm text-gray-700">รถขาออก</span>
-              </label>
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="รหัสเกรดพาหนะ" placeholder="เช่น GRD-001" required
-              value={formData.gradeCode}
-              onChange={(v) => updateField('gradeCode', v as string)}
-            />
-            <FormInput
-              label="ชื่อเกรดพาหนะ" placeholder="เช่น เกรด A" required
-              value={formData.gradeName}
-              onChange={(v) => updateField('gradeName', v as string)}
+              label="ชื่อเกรดสินค้า" placeholder="เช่น เกรด A" required
+              value={formData.grade_name}
+              onChange={(v) => updateField('grade_name', v as string)}
             />
             <div className="md:col-span-2">
               <FormInput
                 label="รายละเอียด / คำอธิบาย"
-                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับเกรดพาหนะนี้..."
-                value={formData.description} type="textarea" rows={2}
-                onChange={(v) => updateField('description', v as string)}
+                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับเกรดสินค้านี้..."
+                value={formData.grade_description} type="textarea" rows={2}
+                onChange={(v) => updateField('grade_description', v as string)}
               />
             </div>
           </div>
           <div className="mt-4">
-            <IsActive value={formData.isActive} onChange={(v) => updateField('isActive', v)} />
+            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
           </div>
           <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
         </FormSection>
@@ -119,19 +79,8 @@ const GradesSetup = () => {
             <FaListUl className="text-orangeUKH w-4 h-4" />
             รายการข้อมูลที่บันทึกแล้ว
           </h3>
-          <div className="flex items-center gap-3">
-            <select
-              value={vehicleDirectionFilter}
-              onChange={(e) => setVehicleDirectionFilter(e.target.value as 'all' | 'inbound' | 'outbound')}
-              className="h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orangeUKH/30"
-            >
-              <option value="all">ทั้งหมด</option>
-              <option value="inbound">รถขาเข้า</option>
-              <option value="outbound">รถขาออก</option>
-            </select>
-            <div className="w-80">
-              <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหารหัส, ชื่อเกรด, รายละเอียด..." />
-            </div>
+          <div className="w-80">
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาชื่อเกรด, รายละเอียด..." />
           </div>
         </div>
 
@@ -139,9 +88,8 @@ const GradesSetup = () => {
           <table className="w-full text-left">
             <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
               <tr>
-                <th className="px-6 py-4 font-bold">รหัสเกรด</th>
-                <th className="px-6 py-4 font-bold">ชื่อเกรดพาหนะ</th>
-                <th className="px-6 py-4 font-bold">ประเภทรถ</th>
+                <th className="px-6 py-4 font-bold">Grade ID</th>
+                <th className="px-6 py-4 font-bold">ชื่อเกรดสินค้า</th>
                 <th className="px-6 py-4 font-bold">รายละเอียด</th>
                 <th className="px-6 py-4 font-bold text-center">สถานะ</th>
                 <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
@@ -151,23 +99,18 @@ const GradesSetup = () => {
               {filteredItems.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-8 text-center text-gray-400">
-                    {searchTerm || vehicleDirectionFilter !== 'all' ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+                    {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
               ) : (
                 (pagination.pagedItems as GradeItem[]).map((item) => (
-                  <tr key={item.id} className="hover:bg-orange-50/30 transition-all">
-                    <td className="px-6 py-4 font-medium text-gray-900">{item.gradeCode}</td>
-                    <td className="px-6 py-4 text-gray-600 font-medium">{item.gradeName}</td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.vehicleDirection === 'inbound' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'}`}>
-                        {item.vehicleDirection === 'inbound' ? 'รถขาเข้า' : 'รถขาออก'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.description || '-'}</td>
-                    <td className="px-6 py-4 text-center"><StatusBadge isActive={item.isActive} /></td>
+                  <tr key={item.grade_id} className="hover:bg-orange-50/30 transition-all">
+                    <td className="px-6 py-4 font-medium text-gray-900">{item.grade_id}</td>
+                    <td className="px-6 py-4 text-gray-600 font-medium">{item.grade_name}</td>
+                    <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.grade_description || '-'}</td>
+                    <td className="px-6 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
                     <td className="px-4 py-4 text-center">
-                      <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.id)} />
+                      <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.grade_id)} />
                     </td>
                   </tr>
                 ))
