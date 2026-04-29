@@ -13,6 +13,9 @@ export {
   ReportReceiveCostPage, 
   ReportInventoryPage, 
   ReportReceiveSummaryPage, 
+  ReportReceiveExcelPage,
+  ReportInventoryExcelPage,
+  ReportTransferExcelPage,
   StockReportHubPage
 } from './stock-report';
 export { StockInquiryPage } from './stock-inquiry';

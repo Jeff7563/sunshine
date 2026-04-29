@@ -124,6 +124,6 @@ export const Alert = {
     return Swal.fire({
       ...DEFAULT_OPTIONS,
       ...options,
-    });
+    } as any);
   },
 };

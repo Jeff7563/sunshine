@@ -89,6 +89,9 @@ import {
   ReportTransferWarehousePage,
   StockReportHubPage,
   StockExtrasDashboard,
+  ReportReceiveExcelPage,
+  ReportInventoryExcelPage,
+  ReportTransferExcelPage,
 } from './features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from './features/inquiry';
 import TabNavigation from './features/inquiry/layout/TabNavigation';
@@ -179,7 +182,10 @@ function App() {
               <Route path="report/in-transit" element={<ReportInTransitPage />} />
               <Route path="report/receive-cost" element={<ReportReceiveCostPage />} />
               <Route path="report/inventory" element={<ReportInventoryPage />} />
+              <Route path="report/inventory-excel" element={<ReportInventoryExcelPage />} />
               <Route path="report/receive-summary" element={<ReportReceiveSummaryPage />} />
+              <Route path="report/receive-excel" element={<ReportReceiveExcelPage />} />
+              <Route path="report/transfer-excel" element={<ReportTransferExcelPage />} />
               <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
               <Route path="extras" element={<StockExtrasDashboard />} />
               <Route path="inquiry" element={<StockInquiryPage />} />

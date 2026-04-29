@@ -1,90 +1,188 @@
 import { useState } from 'react';
-import { FaPrint, FaFileExcel } from 'react-icons/fa6';
-import { TbReportAnalytics, TbFileDescription } from 'react-icons/tb';
+import { FaArrowLeft } from 'react-icons/fa6';
+import { TbReportAnalytics, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, LookupField, PageHeader } from '../../components';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { LookupModal } from '../../components';
+
+type PrintType = 'horizontal' | 'vertical';
 
 const ReportInTransitPage = () => {
   const { items } = useStockTransfer();
-  const { items: branches } = useStockBranch();
+  const auth = useAuth();
+  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ (Administrator)';
 
-  const [filters, setFilters] = useState({ from_branch_id: 0, to_branch_id: 0 });
-  const [branchModalType, setBranchModalType] = useState<'from' | 'to' | null>(null);
-
-  const activeBranches = branches.filter((b) => b.is_active);
-
-  const inTransitItems = items.filter((item) => {
-    if (item.current_status !== 'pending') return false;
-    if (filters.from_branch_id && item.from_branch_id !== filters.from_branch_id) return false;
-    if (filters.to_branch_id && item.to_branch_id !== filters.to_branch_id) return false;
-    return true;
+  const [filters, setFilters] = useState({
+    from_branch_id: '', from_branch_name: '',
+    to_branch_id: '', to_branch_name: '',
+    date_from: '',
+    date_to: '',
   });
 
-  return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <PageHeader icon={TbReportAnalytics} title="รายงานสินค้าระหว่างทาง (In-Transit)" breadcrumbs={[{ label: 'Inventory' }, { label: 'Reports' }, { label: 'In-Transit', active: true }]} />
+  const [printType, setPrintType] = useState<PrintType>('horizontal');
 
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 space-y-8">
-        <h3 className="text-[11px] font-bold text-gray-400 flex items-center gap-2 uppercase tracking-widest leading-none"><TbFileDescription className="w-4 h-4 text-accent-500" />เงื่อนไขการตรวจสอบ (Transit Filters)</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div><LookupField label="จากต้นทาง" value={activeBranches.find((b) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ทั้งหมด --" onClick={() => setBranchModalType('from')} /></div>
-          <div><LookupField label="ไปปลายทาง" value={activeBranches.find((b) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทั้งหมด --" onClick={() => setBranchModalType('to')} /></div>
-          <div className="flex items-end gap-3 pb-0.5 md:col-span-2">
-            <button onClick={() => window.print()} className="bg-emerald-600 text-white px-6 py-2.5 rounded-xl text-[13px] font-semibold shadow-md hover:bg-emerald-700 transition-all flex items-center gap-2 active:scale-95 border border-emerald-500"><FaPrint className="w-3.5 h-3.5" /> พิมพ์รายงาน</button>
-            <button className="px-6 py-2.5 rounded-xl text-[13px] font-semibold bg-white text-gray-400 border border-gray-200 hover:text-green-600 hover:border-green-200 hover:bg-green-50 transition-all flex items-center gap-2 active:scale-95"><FaFileExcel className="w-3.5 h-3.5" /> Excel</button>
+  const [modals, setModals] = useState({
+    from_branch: false, to_branch: false,
+  });
+  const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
+
+  const inTransitVehicles = items
+    .flatMap((item) => item.vehicles.map((v) => ({
+      ...v,
+      transfer_no: item.transfer_code,
+      transfer_date: item.transfer_date,
+      from_branch_name: item.from_branch_name,
+      to_branch_name: item.to_branch_name,
+      status: item.status,
+    })))
+    .filter((v) => {
+      if (filters.date_from && v.transfer_date < filters.date_from) return false;
+      if (filters.date_to && v.transfer_date > filters.date_to) return false;
+      if (filters.from_branch_name && !v.from_branch_name.includes(filters.from_branch_name)) return false;
+      if (filters.to_branch_name && !v.to_branch_name.includes(filters.to_branch_name)) return false;
+      return true;
+    });
+
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-slate-100 text-[14px] font-bold text-slate-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
+  const labelCls = 'text-[12px] font-bold text-slate-400 uppercase tracking-widest';
+  const radioCls = 'flex items-center gap-2 cursor-pointer select-none text-[13px] font-bold text-slate-700';
+
+  const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
+    <div className="space-y-2">
+      <label className={labelCls}>{label}</label>
+      <div className="relative">
+        <input readOnly value={value} placeholder="-- ทั้งหมด --" onClick={onClick} className={`${inputCls} cursor-pointer pr-10`} />
+        <TbCopy size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300" />
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="animate-in fade-in duration-500 flex flex-col h-full bg-white overflow-hidden">
+      {/* Top Bar */}
+      <div className="shrink-0 px-8 py-4 border-b border-slate-100 flex items-center justify-between gap-4 bg-white">
+        <div className="flex items-center gap-3">
+          <button className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-100 transition-all active:scale-95"><FaArrowLeft size={15} /></button>
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-indigo-600 text-white rounded-xl"><TbReportAnalytics size={20} /></div>
+            <h1 className="text-[18px] font-bold text-slate-900 tracking-tight">รายงาน Stock Intransit</h1>
           </div>
         </div>
-      </section>
-
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="px-8 py-5 border-b border-gray-50 flex items-center justify-between bg-gray-50/20">
-          <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest leading-none">รายการสินค้าระหว่างทาง</h3>
-          <span className="text-[10px] font-bold text-amber-500 bg-amber-50 px-3 py-1 rounded-lg border border-amber-100 uppercase tracking-widest">{inTransitItems.length} คันอยู่ระหว่างเดินทาง</span>
+        <div className="flex items-center gap-2">
+          <button className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95"><TbDownload size={16} /> Export</button>
+          <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95"><TbPrinter size={16} /> Print</button>
+          <button className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 transition-all active:scale-95"><TbPlayerPlay size={16} /> ประมวลผลหน้าจอ</button>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50/30 text-gray-400 text-[10px] font-bold uppercase tracking-widest border-b">
-              <tr>
-                <th className="px-8 py-5">เลขที่โอน</th>
-                <th className="px-4 py-5 font-bold">วันที่โอน</th>
-                <th className="px-4 py-5 font-bold">ต้นทาง</th>
-                <th className="px-4 py-5 font-bold">ปลายทาง</th>
-                <th className="px-4 py-5 font-bold">ยี่ห้อ / รุ่น</th>
-                <th className="px-4 py-5 font-bold">สี</th>
-                <th className="px-4 py-5 font-bold">เลขตัวถัง</th>
-                <th className="px-8 py-5 font-bold text-center">สถานะ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {inTransitItems.length === 0 ? (
-                <tr><td colSpan={8} className="px-4 py-12 text-center text-gray-300 font-semibold italic">ไม่พบสินค้าระหว่างทางในขณะนี้</td></tr>
-              ) : (
-                inTransitItems.map((v, idx) => (
-                  <tr key={`${v.transfer_no}-${idx}`} className="hover:bg-gray-50/50 transition-colors cursor-default">
-                    <td className="px-8 py-4 font-mono text-xs font-semibold text-gray-900 leading-tight">{v.transfer_no}</td>
-                    <td className="px-4 py-4 text-gray-700 font-medium text-sm">{v.transfer_date}</td>
-                    <td className="px-4 py-4 text-gray-700 font-semibold text-sm">{v.from_branch_name}</td>
-                    <td className="px-4 py-4 text-indigo-600 font-semibold text-sm">{v.to_branch_name}</td>
-                    <td className="px-4 py-4"><span className="text-sm font-semibold text-gray-800">{v.brand} {v.model}</span></td>
-                    <td className="px-4 py-4 text-gray-400 font-bold uppercase text-[10px] tracking-widest">{v.color}</td>
-                    <td className="px-4 py-4 font-mono text-xs text-gray-400 italic">{v.chassis_no}</td>
-                    <td className="px-8 py-4 text-center">
-                       <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-100 uppercase tracking-widest">In-Transit</span>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      </div>
 
-      <LookupModal open={!!branchModalType} title="เลือกสาขา" columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={activeBranches as any[]} onClose={() => setBranchModalType(null)} onSelect={(b) => { 
-        if (branchModalType === 'from') setFilters((p) => ({ ...p, from_branch_id: Number(b.id) }));
-        else setFilters((p) => ({ ...p, to_branch_id: Number(b.id) }));
-        setBranchModalType(null); 
-      }} />
+      {/* Main Content */}
+      <div className="flex-1 flex gap-0 overflow-hidden">
+        {/* Left: Form */}
+        <div className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-slate-100">
+          
+          <div className="grid grid-cols-2 gap-5">
+            {/* Row 1 */}
+            <LookupInput label="จากสาขา" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
+            <LookupInput label="ให้สาขา" value={filters.to_branch_name} onClick={() => setModal('to_branch', true)} />
+
+            {/* Row 2 */}
+            <div className="space-y-2"><label className={labelCls}>จากวันที่</label><input type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
+            <div className="space-y-2"><label className={labelCls}>ถึงวันที่</label><input type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
+          </div>
+
+          <p className="text-[11px] font-bold text-slate-400 italic">**การเลือก ค่าเริ่มต้นไม่ต้องมีวันที่</p>
+
+
+
+          {/* Result Table */}
+          {inTransitVehicles.length > 0 && (
+            <section className="bg-white rounded-[24px] border border-slate-100 overflow-hidden mt-4">
+              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
+                <span className="text-[13px] font-bold text-slate-700">ผลลัพธ์รายการสินค้าระหว่างทาง</span>
+                <span className="px-3 py-1 bg-amber-50 text-amber-600 border border-amber-100 rounded-lg text-[12px] font-bold">{inTransitVehicles.length} คันกำลังเดินทาง</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-50/50 text-slate-400 text-[11px] font-bold uppercase tracking-widest border-b border-slate-100">
+                    <tr>
+                      <th className="px-5 py-4">#</th>
+                      <th className="px-5 py-4">เลขที่โอน</th>
+                      <th className="px-5 py-4">วันที่โอน</th>
+                      <th className="px-5 py-4">ต้นทาง</th>
+                      <th className="px-5 py-4">ปลายทาง</th>
+                      <th className="px-5 py-4">ยี่ห้อ / รุ่น</th>
+                      <th className="px-5 py-4">สี</th>
+                      <th className="px-5 py-4">เลขตัวถัง</th>
+                      <th className="px-5 py-4 text-center">สถานะ</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {inTransitVehicles.map((v, i) => (
+                      <tr key={`${v.transfer_no}-${v.chassis_no}-${i}`} className="hover:bg-amber-50/20 transition-colors">
+                        <td className="px-5 py-3.5 text-[11px] font-bold text-slate-300">{i + 1}</td>
+                        <td className="px-5 py-3.5 font-mono text-[12px] font-bold text-indigo-700">{v.transfer_no}</td>
+                        <td className="px-5 py-3.5 text-[13px] font-bold text-slate-600">{v.transfer_date}</td>
+                        <td className="px-5 py-3.5 text-[13px] font-bold text-slate-700">{v.from_branch_name}</td>
+                        <td className="px-5 py-3.5 text-[13px] font-bold text-slate-700">{v.to_branch_name}</td>
+                        <td className="px-5 py-3.5 text-[13px] font-bold text-slate-800">{v.brand} {v.model}</td>
+                        <td className="px-5 py-3.5 text-[11px] font-bold text-slate-400 uppercase tracking-widest">{v.color}</td>
+                        <td className="px-5 py-3.5 font-mono text-[12px] font-bold text-slate-800">{v.chassis_no}</td>
+                        <td className="px-5 py-3.5 text-center">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-100 uppercase tracking-widest">In-Transit</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-slate-50 border-t border-slate-100">
+                    <tr>
+                      <td colSpan={9} className="px-5 py-3.5 text-right text-[13px] font-bold text-slate-500">รวมทั้งหมด {inTransitVehicles.length} รายการ</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Right: Filter Panel */}
+        <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-slate-100">
+          <div className="flex items-center gap-2"><TbFilter size={18} className="text-slate-400" /><h3 className="text-[14px] font-bold text-slate-700">ตัวกรองข้อมูล</h3></div>
+          
+          {/* การวางแนว */}
+          <div className="space-y-2">
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">การวางแนวพิมพ์</label>
+            <div className="space-y-1.5">
+              {[
+                { val: 'horizontal', label: 'แนวนอน (Horizontal)' },
+                { val: 'vertical', label: 'แนวตั้ง (Vertical)' }
+              ].map(({ val, label }) => (
+                <button key={val} onClick={() => setPrintType(val as PrintType)} className={`w-full text-left px-4 py-3 rounded-xl text-[14px] font-bold transition-all ${printType === val ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>{label}</button>
+              ))}
+            </div>
+          </div>
+          
+          <div className="bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-1">
+            <div className="flex items-center gap-2 text-emerald-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
+            <p className="text-[13px] font-bold text-emerald-800">{userName}</p>
+          </div>
+          
+          {inTransitVehicles.length > 0 && (
+            <div className="space-y-2">
+              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">สรุปผล</label>
+              <div className="bg-amber-50 rounded-2xl border border-amber-100 p-4 space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-[12px] font-bold text-amber-700">จำนวนรถระหว่างทาง</span>
+                  <span className="text-[16px] font-bold text-amber-600">{inTransitVehicles.length} คัน</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Lookup Modals */}
+      <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }]} data={[]} onClose={() => setModal('from_branch', false)} onSelect={(b) => { setFilters(p => ({ ...p, from_branch_id: String(b.code), from_branch_name: String(b.name) })); setModal('from_branch', false); }} />
+      <LookupModal open={modals.to_branch} title="เลือกสาขาปลายทาง" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }]} data={[]} onClose={() => setModal('to_branch', false)} onSelect={(b) => { setFilters(p => ({ ...p, to_branch_id: String(b.code), to_branch_name: String(b.name) })); setModal('to_branch', false); }} />
     </div>
   );
 };
