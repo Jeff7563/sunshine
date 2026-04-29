@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaFloppyDisk, FaArrowLeft, FaXmark, FaPlus } from 'react-icons/fa6';
 import { TbTruckReturn, TbUserCircle, TbCalendarSearch, TbCircleCheckFilled, TbCircle } from 'react-icons/tb';
 import Swal from 'sweetalert2';
@@ -8,11 +9,26 @@ import type { RecallVehicle, RecallFormData } from '../../stock-transfer/types';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
+const formatMetaDate = (dateStr?: string) => {
+  if (!dateStr) return '-';
+  try {
+    const date = new Date(dateStr);
+    return date.toLocaleString('th-TH', { 
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  } catch { return dateStr; }
+};
+
 const mockVehicles: RecallVehicle[] = [
   { id: 1, chassis_no: 'MLHKF1107R5100001', engine_no: 'KF11E-1100001', license_plate: 'กข 1234', brand_name: 'HONDA', model_name: 'Wave 110i', color_name: 'แดง-ดำ', warehouse_id: 'W01', warehouse_name: 'คลังกลาง', transfer_no: '', aging_days: 45, stock_status: 'พร้อมขาย', status: 'มี', status_date: '2026-03-01' },
 ];
 
 const RecallHQPage = () => {
+  const auth = useAuth();
+  const account = auth?.account;
+  const userName = (account as any)?.display_name || (account as any)?.username || 'User';
+
   const [viewMode, setViewMode] = useState<'dashboard' | 'form'>('dashboard');
   const [searchTerm, setSearchTerm] = useState('');
   const [isNew, setIsNew] = useState(true);
@@ -141,7 +157,7 @@ const RecallHQPage = () => {
               </div>
               <div className="flex flex-col">
                 <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                <span className="text-[12px] font-semibold text-gray-700">{form.created_by || 'ไม่ระบุ'}</span>
+                <span className="text-[12px] font-semibold text-gray-700">{form.created_by || userName || '-'}</span>
               </div>
             </div>
 
@@ -153,7 +169,7 @@ const RecallHQPage = () => {
               </div>
               <div className="flex flex-col">
                 <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                <span className="text-[12px] font-semibold text-gray-700">{form.recall_date || '-'}</span>
+                <span className="text-[12px] font-semibold text-gray-700">{formatMetaDate(form.recall_date) || '-'}</span>
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useAuth } from '../../auth/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaFloppyDisk, FaArrowLeft, FaBoxOpen, FaPlus } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';

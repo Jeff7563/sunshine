@@ -1,4 +1,5 @@
-﻿import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaPlus, FaFloppyDisk, FaArrowLeft } from 'react-icons/fa6';
 import { TbCurrencyBaht, TbReceiptTax, TbFileDescription, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import {
@@ -15,7 +16,22 @@ import PurchaseTaxReportView from '../components/PurchaseTaxReportView';
 import { useStockCostForm } from '../hooks/useStockCostForm';
 import type { PurchaseTaxReportFilter } from '../types';
 
+const formatMetaDate = (dateStr?: string) => {
+  if (!dateStr) return '-';
+  try {
+    const date = new Date(dateStr);
+    return date.toLocaleString('th-TH', { 
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  } catch { return dateStr; }
+};
+
 const StockCostPage = () => {
+  const auth = useAuth();
+  const account = auth?.account;
+  const userName = (account as any)?.display_name || (account as any)?.username || 'User';
+
   const {
     items,
     formData,
@@ -152,27 +168,26 @@ const StockCostPage = () => {
                   />
                 </div>
 
-                {/* Metadata Info Bar (Standardized with Repair Style) */}
                 <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
                   <div className="flex items-center gap-3 group/meta">
                     <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors">
                       <TbUserCircle size={18} />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                      <span className="text-[12px] font-semibold text-gray-700">{formData.receiver_id || '-'}</span>
+                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
+                      <span className="text-[12px] font-semibold text-gray-700">{formData.created_by || userName || '-'}</span>
                     </div>
                   </div>
 
-                  <div className="w-px h-6 bg-gray-200"></div>
+                  <div className="w-px h-6 bg-gray-200/50"></div>
 
                   <div className="flex items-center gap-3 group/meta">
                     <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-blue-500 transition-colors">
                       <TbCalendarSearch size={18} />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                      <span className="text-[12px] font-semibold text-gray-700">{formData.record_date || '-'}</span>
+                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
+                      <span className="text-[12px] font-semibold text-gray-700">{formatMetaDate(formData.created_date) || '-'}</span>
                     </div>
                   </div>
                 </div>

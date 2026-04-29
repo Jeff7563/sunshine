@@ -3,7 +3,7 @@ import Swal from 'sweetalert2';
 import { useStockCost } from '../hooks/useStockCost';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
-import { useAuth } from '../../../auth/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
 const emptyCostForm: StockCostFormData = {

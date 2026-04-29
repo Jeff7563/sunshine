@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { FaFloppyDisk, FaArrowLeft, FaPlus, FaBoxOpen } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription, TbTruckDelivery, TbBuildingWarehouse, TbPackageImport, TbShieldCheck, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../auth/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import Swal from 'sweetalert2';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';

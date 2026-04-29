@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaArrowLeft, FaBoxOpen } from 'react-icons/fa6';
 import { TbShieldCheck, TbUserCircle, TbCalendarSearch, TbCheck, TbX, TbFileDescription } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
@@ -16,8 +17,23 @@ const emptyForm: TransferApprovalItem = {
   vehicles: [], created_by: '', created_date: today
 };
 
+const formatMetaDate = (dateStr?: string) => {
+  if (!dateStr) return '-';
+  try {
+    const date = new Date(dateStr);
+    return date.toLocaleString('th-TH', { 
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  } catch { return dateStr; }
+};
+
 const TransferApprovalPage = () => {
   const navigate = useNavigate();
+  const auth = useAuth();
+  const account = auth?.account;
+  const userName = (account as any)?.display_name || (account as any)?.username || 'User';
+
   const [formData, setFormData] = useState<TransferApprovalItem>({ ...emptyForm });
   const [vehicles, setVehicles] = useState<TransferApprovalVehicle[]>([]);
   const [viewMode, setViewMode] = useState<'list' | 'form'>('list');
@@ -152,7 +168,30 @@ const TransferApprovalPage = () => {
           <button onClick={() => setViewMode('list')} className="p-2.5 bg-slate-50 hover:bg-slate-200 text-slate-500 rounded-xl transition-all active:scale-90 border border-slate-100 shadow-inner"><FaArrowLeft size={16} /></button>
           <PageHeader icon={TbShieldCheck} title="อนุมัติการโอนย้ายรถยนต์" breadcrumbs={[{ label: 'Transfer' }, { label: 'Approval List', onClick: () => setViewMode('list') }, { label: 'Review Details', active: true }]} />
         </div>
-        
+
+        <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
+          <div className="flex items-center gap-3 group/meta">
+            <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors">
+              <TbUserCircle size={18} />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้ทำรายการ</span>
+              <span className="text-[12px] font-semibold text-gray-700">{formData.created_by || userName || '-'}</span>
+            </div>
+          </div>
+
+          <div className="w-px h-6 bg-gray-200/50"></div>
+
+          <div className="flex items-center gap-3 group/meta">
+            <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-blue-500 transition-colors">
+              <TbCalendarSearch size={18} />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่ทำรายการ</span>
+              <span className="text-[12px] font-semibold text-gray-700">{formatMetaDate(formData.created_date) || '-'}</span>
+            </div>
+          </div>
+        </div>
         <div className="flex items-center gap-3">
           <button onClick={handleApprove} className="px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-bold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500 shadow-md shadow-emerald-500/20"><TbCheck size={18} /> อนุมัติข้อมูล</button>
           <button onClick={handleReject} className="px-6 py-2.5 border border-rose-100 rounded-xl bg-rose-50 text-[13px] font-bold text-rose-500 hover:bg-rose-500 hover:text-white transition-all active:scale-95 flex items-center gap-2 shadow-sm shadow-rose-100/50"><TbX size={18} /> ปฏิเสธรายการ</button>

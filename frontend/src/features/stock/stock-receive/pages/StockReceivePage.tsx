@@ -98,11 +98,13 @@ const StockReceivePage = () => {
 
   const formatMetaDate = (dateStr?: string) => {
     if (!dateStr) return '-';
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    const datePart = d.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    const timePart = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
-    return `${datePart} ${timePart}`;
+    try {
+      const date = new Date(dateStr);
+      return date.toLocaleString('th-TH', { 
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    } catch { return dateStr; }
   };
 
   useEffect(() => {

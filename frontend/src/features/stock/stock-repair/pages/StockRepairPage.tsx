@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useAuth } from '../../auth/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaPlus, FaFloppyDisk, FaArrowLeft } from 'react-icons/fa6';
 import { TbTools, TbUserCircle, TbCalendarSearch, TbSearch } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
