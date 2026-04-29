@@ -7,8 +7,7 @@ import {
   SearchBar,
   InquiryButton,
   PageHeader,
-  ScrollToTop,
-  NewButton
+  ScrollToTop
 } from '../../components';
 import CostMainTable from '../components/CostMainTable';
 import CostInformationForm from '../components/CostInformationForm';
@@ -165,7 +164,14 @@ const StockCostPage = () => {
                     />
                   </div>
 
-                  <NewButton onClick={() => handleNew(false)} />
+                  <button
+                    type="button"
+                    onClick={() => handleNew(false)}
+                    className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
+                  >
+                    <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700">+</div> เริ่มรายการใหม่
+                  </button>
+
                   <InquiryButton
                     title="สอบถามเอกสารต้นทุน"
                     columns={[
@@ -175,6 +181,11 @@ const StockCostPage = () => {
                     ]}
                     data={items}
                     onSelect={handleEdit}
+                    customTrigger={(onClick) => (
+                      <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95">
+                        <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500">?</div> สอบถาม
+                      </button>
+                    )}
                   />
                 </div>
 

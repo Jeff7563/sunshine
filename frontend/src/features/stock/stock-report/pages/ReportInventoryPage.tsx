@@ -5,7 +5,7 @@ import { FaArrowLeft } from 'react-icons/fa6';
 import { TbReportAnalytics, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, ScrollToTop } from '../../components';
+import { LookupModal, PageHeader, ScrollToTop } from '../../components';
 import { useRef } from 'react';
 
 type SortOrder = 'by_model_type_color' | 'by_chassis' | 'by_receive_date' | 'by_product_group';
@@ -100,8 +100,7 @@ const ReportInventoryPage = () => {
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/stock/report')} className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-100 transition-all active:scale-95"><FaArrowLeft size={15} /></button>
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-indigo-600 text-white rounded-xl"><TbReportAnalytics size={20} /></div>
-            <h1 className="text-[18px] font-bold text-slate-900 tracking-tight">รายงานสินค้าคงเหลือ(รถ) เพื่อเช็คสต๊อค</h1>
+            <PageHeader icon={TbReportAnalytics} title="รายงานสินค้าคงเหลือ(รถ) เพื่อเช็คสต๊อค" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Inventory', active: true }]} />
           </div>
         </div>
         <div className="flex items-center gap-2">

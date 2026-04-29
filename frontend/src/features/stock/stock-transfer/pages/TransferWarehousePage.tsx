@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, PageHeader } from '../../components';
+import { InquiryButton, LookupModal, PageHeader, ScrollToTop } from '../../components';
 import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../types';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
@@ -147,20 +147,32 @@ const TransferWarehousePage = () => {
           <div className="flex-1 flex items-center gap-3">
             <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
               <button onClick={() => navigate('/stock/transfer')} className="p-2.5 bg-slate-50 hover:bg-slate-200 text-slate-500 rounded-xl transition-all active:scale-90 border border-slate-100"><FaArrowLeft size={16} /></button>
-              <PageHeader icon={TbBuildingWarehouse} title="บันทึกการโอนย้ายสินค้าระหว่างคลัง" breadcrumbs={[{ label: 'Transfer' }, { label: 'Warehouse', active: true }]} />
+              <PageHeader icon={TbBuildingWarehouse} title="บันทึกการโอนย้ายสินค้าระหว่างคลัง" breadcrumbs={[{ label: 'Stock' }, { label: 'Transfer' }, { label: 'Warehouse', active: true }]} />
             </div>
 
-            <button type="button" onClick={() => handleNew(false)} className="whitespace-nowrap px-5 py-2.5 border border-indigo-200 rounded-xl bg-indigo-50/50 hover:bg-indigo-100 text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95">
-              <FaPlus className="w-3.5 h-3.5" /> เริ่มรายการใหม่
+            <button type="button" onClick={() => handleNew(false)} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
+              <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
             </button>
-            <button type="button" className="whitespace-nowrap px-5 py-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 bg-white text-[13px] font-bold text-slate-600 flex items-center gap-2 transition-all active:scale-95 group">
-              <TbCalendarSearch className="w-5 h-5 text-slate-400 group-hover:text-indigo-500 transition-colors" /> สอบถาม
-            </button>
+            <InquiryButton
+              title="สอบถามการโอนย้ายคลัง"
+              columns={[
+                { key: 'transfer_no', label: 'เลขที่โอน' },
+                { key: 'transfer_date', label: 'วันที่' },
+                { key: 'from_warehouse_name', label: 'คลังต้นทาง' },
+              ]}
+              data={[]}
+              onSelect={() => {}}
+              customTrigger={(onClick) => (
+                <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
+                  <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
+                </button>
+              )}
+            />
           </div>
 
-          <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-slate-50/30 rounded-2xl border border-slate-100/50">
+          <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
             <div className="flex items-center gap-3 group/meta">
-              <div className="p-1.5 bg-white rounded-lg border border-slate-100 text-slate-400 group-hover/meta:text-indigo-500 transition-colors">
+              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-indigo-500 transition-colors">
                 <TbUserCircle size={18} />
               </div>
               <div className="flex flex-col">
@@ -170,7 +182,7 @@ const TransferWarehousePage = () => {
             </div>
             <div className="w-px h-6 bg-gray-200/50"></div>
             <div className="flex items-center gap-3 group/meta">
-              <div className="p-1.5 bg-white rounded-lg border border-slate-100 text-slate-400 group-hover/meta:text-blue-500 transition-colors">
+              <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-blue-500 transition-colors">
                 <TbCalendarSearch size={18} />
               </div>
               <div className="flex flex-col">
@@ -411,6 +423,7 @@ const TransferWarehousePage = () => {
       <LookupModal open={modals.fromWarehouse} title="เลือกคลังต้นทาง" lazy data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { setFormData(p => ({ ...p, from_warehouse_id: w.id })); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
       <LookupModal open={modals.toWarehouse} title="เลือกคลังปลายทาง" lazy data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { setFormData(p => ({ ...p, to_warehouse_id: w.id })); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
       <LookupModal open={modals.staff} title="เข้าพนักงานผู้โอน" lazy data={[{ id: 1, emp_code: 'ES001', name: 'นายสมชาย' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData(p => ({ ...p, transfer_staff_id: s.emp_code })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
+      <ScrollToTop />
     </div>
   );
 };

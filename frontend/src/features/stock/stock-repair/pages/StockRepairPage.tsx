@@ -4,7 +4,7 @@ import { FaPlus, FaFloppyDisk, FaArrowLeft } from 'react-icons/fa6';
 import { TbTools, TbUserCircle, TbCalendarSearch, TbSearch } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop, NewButton } from '../../components';
+import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop } from '../../components';
 import { usePagination } from '../../hooks/usePagination';
 import type { StockRepairFormData, RepairLineFormData } from '../types';
 import { Alert } from '@/utils/sweetalert';
@@ -168,12 +168,23 @@ const StockRepairPage = () => {
                       </button>
                       <PageHeader icon={TbTools} title="บันทึกต้นทุนซ่อม" breadcrumbs={[{ label: 'Repair' }, { label: 'Form', active: true }]} />
                    </div>
-                   <NewButton onClick={() => handleNew(false)} />
+                   <button 
+                    type="button" 
+                    onClick={() => handleNew(false)} 
+                    className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
+                  >
+                    <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
+                  </button>
                    <InquiryButton
                      title="สอบถามรายการซ่อม (Repair Inquiry)"
                      columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
                      data={items}
                      onSelect={handleEdit}
+                     customTrigger={(onClick) => (
+                       <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95">
+                         <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
+                       </button>
+                     )}
                    />
                 </div>
 

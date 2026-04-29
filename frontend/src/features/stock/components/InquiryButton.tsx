@@ -24,9 +24,9 @@ const InquiryButton = ({ title, columns, data, onSelect, lazy = true, selectedRo
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95"
+          className="px-5 py-2 rounded-lg text-sm font-semibold border-2 border-blue-200 text-blue-600 bg-blue-50 hover:bg-blue-100 hover:border-blue-300 transition-all flex items-center gap-2 shadow-sm"
         >
-          <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div>
+          <TbSearch className="w-4 h-4" />
           สอบถาม
         </button>
       )}
