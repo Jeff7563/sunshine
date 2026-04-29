@@ -10,11 +10,11 @@ import { useCompanySetup } from '../hooks/useCompanySetup';
 import type { CompanyProfileItem, CompanySetupFormData } from '../types';
 
 const defaultFormData: CompanySetupFormData = {
-  licenseKey: '',
-  companyName: '',
-  addressLine: '',
-  phoneNumber: '',
-  taxId: '',
+  license_key: '',
+  company_name: '',
+  address_line: '',
+  phone_number: '',
+  tax_id: '',
   email: '',
 };
 
@@ -22,7 +22,7 @@ const SetupCompanyPage = () => {
   const { data, loading, error } = useCompanySetup();
   const [items, setItems] = useState<CompanyProfileItem[]>([]);
   const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<CompanySetupFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -31,7 +31,7 @@ const SetupCompanyPage = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ['licenseKey', 'companyName', 'phoneNumber', 'taxId'],
+        searchFields: ['license_key', 'company_name', 'phone_number', 'tax_id'],
       }),
     [items, searchTerm]
   );
@@ -44,12 +44,11 @@ const SetupCompanyPage = () => {
 
       return [
         {
-          id: data.companyId,
-          licenseKey: data.licenseKey,
-          companyName: data.companyName,
-          addressLine: data.addressLine,
-          phoneNumber: data.phoneNumber,
-          taxId: data.taxId,
+          license_key: data.license_key,
+          company_name: data.company_name,
+          address_line: data.address_line,
+          phone_number: data.phone_number,
+          tax_id: data.tax_id,
           email: data.email,
         },
       ];
@@ -57,7 +56,7 @@ const SetupCompanyPage = () => {
   }, [data]);
 
   const validateForm = () => {
-    if (!formData.licenseKey || !formData.companyName || !formData.phoneNumber) {
+    if (!formData.license_key || !formData.company_name || !formData.phone_number) {
       Swal.fire({
         icon: 'warning',
         title: 'ข้อมูลไม่ครบถ้วน',
@@ -74,10 +73,9 @@ const SetupCompanyPage = () => {
     if (!validateForm()) return;
 
     if (editingId !== null) {
-      setItems((prev) => prev.map((item) => (item.id === editingId ? { ...item, ...formData } : item)));
+      setItems((prev) => prev.map((item) => (item.license_key === editingId ? { ...item, ...formData } : item)));
     } else {
       const newItem: CompanyProfileItem = {
-        id: Date.now(),
         ...formData,
       };
       setItems((prev) => [...prev, newItem]);
@@ -94,20 +92,20 @@ const SetupCompanyPage = () => {
   };
 
   const handleEdit = (item: CompanyProfileItem) => {
-    setEditingId(item.id);
+    setEditingId(item.license_key);
     setFormData({
-      licenseKey: item.licenseKey,
-      companyName: item.companyName,
-      addressLine: item.addressLine,
-      phoneNumber: item.phoneNumber,
-      taxId: item.taxId,
+      license_key: item.license_key,
+      company_name: item.company_name,
+      address_line: item.address_line,
+      phone_number: item.phone_number,
+      tax_id: item.tax_id,
       email: item.email,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleDelete = (id: number) => {
+  const handleDelete = (licenseKey: string) => {
     Swal.fire({
       title: 'ยืนยันการลบ',
       text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
@@ -119,7 +117,7 @@ const SetupCompanyPage = () => {
       cancelButtonText: 'ยกเลิก',
     }).then((result) => {
       if (result.isConfirmed) {
-        setItems((prev) => prev.filter((item) => item.id !== id));
+        setItems((prev) => prev.filter((item) => item.license_key !== licenseKey));
         Swal.fire({
           icon: 'success',
           title: 'ลบสำเร็จ',
@@ -160,23 +158,23 @@ const SetupCompanyPage = () => {
               <FormInput
                 label="License Key"
                 placeholder="ระบุ License Key"
-                value={formData.licenseKey}
-                onChange={(value) => setFormData({ ...formData, licenseKey: String(value) })}
+                value={formData.license_key}
+                onChange={(value) => setFormData({ ...formData, license_key: String(value) })}
                 required
               />
               <FormInput
                 label="ชื่อบริษัท"
                 placeholder="ระบุชื่อบริษัท"
-                value={formData.companyName}
-                onChange={(value) => setFormData({ ...formData, companyName: String(value) })}
+                value={formData.company_name}
+                onChange={(value) => setFormData({ ...formData, company_name: String(value) })}
                 required
               />
               <FormInput
                 label="เบอร์โทรศัพท์"
                 placeholder="ระบุเบอร์โทรศัพท์"
                 type="tel"
-                value={formData.phoneNumber}
-                onChange={(value) => setFormData({ ...formData, phoneNumber: String(value) })}
+                value={formData.phone_number}
+                onChange={(value) => setFormData({ ...formData, phone_number: String(value) })}
                 required
               />
               <div className="md:col-span-2 lg:col-span-3">
@@ -185,15 +183,15 @@ const SetupCompanyPage = () => {
                   placeholder="ระบุที่อยู่บริษัท"
                   type="textarea"
                   rows={3}
-                  value={formData.addressLine}
-                  onChange={(value) => setFormData({ ...formData, addressLine: String(value) })}
+                  value={formData.address_line}
+                  onChange={(value) => setFormData({ ...formData, address_line: String(value) })}
                 />
               </div>
               <FormInput
                 label="เลขประจำตัวผู้เสียภาษี"
                 placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
-                value={formData.taxId}
-                onChange={(value) => setFormData({ ...formData, taxId: String(value) })}
+                value={formData.tax_id}
+                onChange={(value) => setFormData({ ...formData, tax_id: String(value) })}
               />
               <FormInput
                 label="E-mail"
@@ -282,11 +280,11 @@ const SetupCompanyPage = () => {
                   </tr>
                 ) : (
                   filteredItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.licenseKey}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.companyName}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.phoneNumber}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.taxId || '-'}</td>
+                    <tr key={item.license_key} className="hover:bg-gray-50/70 transition-colors">
+                      <td className="px-4 py-4 text-sm text-gray-700">{item.license_key}</td>
+                      <td className="px-4 py-4 text-sm text-gray-700">{item.company_name}</td>
+                      <td className="px-4 py-4 text-sm text-gray-700">{item.phone_number}</td>
+                      <td className="px-4 py-4 text-sm text-gray-700">{item.tax_id || '-'}</td>
                       <td className="px-4 py-4 text-sm text-gray-700">{item.email || '-'}</td>
                       <td className="px-4 py-4">
                         <div className="flex items-center justify-center gap-2">
@@ -298,7 +296,7 @@ const SetupCompanyPage = () => {
                             <TbEdit className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(item.id)}
+                            onClick={() => handleDelete(item.license_key)}
                             className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
                             title="ลบ"
                           >

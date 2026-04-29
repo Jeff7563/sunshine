@@ -1,48 +1,52 @@
 import type { VendorCompany, VendorCompanyFormData } from '../types';
+import { VENDOR_COMPANY_MOCK_DATA } from '../mocks/vendorCompany.mock';
 
-let mockVendorCompanies: VendorCompany[] = [
-  {
-    id: 1,
-    vendorId: 'VND001',
-    vendorName: 'บริษัท ตัวอย่าง ซัพพลาย จำกัด',
-    address: '123 ถนนสุขุมวิท กรุงเทพมหานคร 10110',
-    phoneNo: '02-111-2222',
-    email: 'info@example-supply.co.th',
-    creditTermDays: 30,
-    vendorType: 'goods',
-    accountCode: 'AP-001',
-    customerRefId: 'CUST-REF-001',
-    taxId: '1234567890123',
-    orgType: 'head-office',
-    branchNo: '',
-    defaultPaymentMethod: 'transfer',
-    remark: '',
-    isActive: true,
-  },
-];
+const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
 
-const getNextId = () => mockVendorCompanies.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+const getHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
+
+// Keep imported mock data available for local development fallback when needed.
+void VENDOR_COMPANY_MOCK_DATA;
 
 export const vendorCompanyApi = {
   getAll: async (): Promise<VendorCompany[]> => {
-    return new Promise((resolve) => setTimeout(() => resolve([...mockVendorCompanies]), 300));
+    const res = await fetch(`${API_URL}/company/vendors`, { headers: getHeaders() });
+    if (!res.ok) throw new Error('Failed to fetch vendors');
+    return res.json();
   },
 
   create: async (payload: VendorCompanyFormData): Promise<VendorCompany> => {
-    const created: VendorCompany = { id: getNextId(), ...payload };
-    mockVendorCompanies = [...mockVendorCompanies, created];
-    return new Promise((resolve) => setTimeout(() => resolve(created), 300));
+    const res = await fetch(`${API_URL}/company/vendors`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('Failed to create vendor');
+    return res.json();
   },
 
   update: async (id: number, payload: VendorCompanyFormData): Promise<VendorCompany> => {
-    mockVendorCompanies = mockVendorCompanies.map((item) => (item.id === id ? { id, ...payload } : item));
-
-    const updated = mockVendorCompanies.find((item) => item.id === id)!;
-    return new Promise((resolve) => setTimeout(() => resolve(updated), 300));
+    const res = await fetch(`${API_URL}/company/vendors/${id}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('Failed to update vendor');
+    return res.json();
   },
 
-  delete: async (id: number): Promise<void> => {
-    mockVendorCompanies = mockVendorCompanies.filter((item) => item.id !== id);
-    return new Promise((resolve) => setTimeout(() => resolve(), 250));
+  delete: async (id: number) => {
+    const res = await fetch(`${API_URL}/company/vendors/${id}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    });
+    if (!res.ok) throw new Error('Failed to delete vendor');
+    return res.json();
   },
 };

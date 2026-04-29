@@ -1,23 +1,23 @@
 export interface DepartmentFormData {
-  deptName: string;
-  orgType: string;
+  dept_name: string;
+  org_type: string;
   remark: string;
-  isActive: boolean;
+  is_active: boolean;
 }
 
 export interface DepartmentResult {
-  deptId: number;
-  deptName: string;
-  orgType: string;
+  dept_id: number;
+  dept_name: string;
+  org_type: string;
   remark: string;
-  isActive: boolean;
+  is_active: boolean;
 }
 
 export const DEPT_INITIAL_FORM: DepartmentFormData = {
-  deptName: '',
-  orgType: 'สำนักงานใหญ่',
+  dept_name: '',
+  org_type: 'สำนักงานใหญ่',
   remark: '',
-  isActive: true,
+  is_active: true,
 };
 
 export const ORG_TYPE_OPTIONS = ['สำนักงานใหญ่', 'สาขา'] as const;

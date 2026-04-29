@@ -1,28 +1,26 @@
 export interface CompanySetupResult {
-  companyId: number;
-  licenseKey: string;
-  companyName: string;
-  addressLine: string;
-  phoneNumber: string;
-  taxId: string;
+  license_key: string;
+  company_name: string;
+  address_line: string;
+  phone_number: string;
+  tax_id: string;
   email: string;
 }
 
 export interface CompanyProfileItem {
-  id: number;
-  licenseKey: string;
-  companyName: string;
-  addressLine: string;
-  phoneNumber: string;
-  taxId: string;
+  license_key: string;
+  company_name: string;
+  address_line: string;
+  phone_number: string;
+  tax_id: string;
   email: string;
 }
 
 export interface CompanySetupFormData {
-  licenseKey: string;
-  companyName: string;
-  addressLine: string;
-  phoneNumber: string;
-  taxId: string;
+  license_key: string;
+  company_name: string;
+  address_line: string;
+  phone_number: string;
+  tax_id: string;
   email: string;
 }

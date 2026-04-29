@@ -11,7 +11,7 @@ export const useDepartment = () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await departmentApi.getDepartments();
+      const result = await departmentApi.getAll();
       setData(result);
     } catch (err) {
       console.error('Error fetching departments:', err);

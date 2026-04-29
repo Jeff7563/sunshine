@@ -11,7 +11,7 @@ export const useEmployee = () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await employeeApi.getEmployees();
+      const result = await employeeApi.getAll();
       setData(result);
     } catch (err) {
       console.error('Error fetching employees:', err);
