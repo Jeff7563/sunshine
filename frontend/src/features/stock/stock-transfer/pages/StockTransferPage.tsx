@@ -204,31 +204,26 @@ const StockTransferPage = () => {
     setViewMode('dashboard');
   };
 
-  const executeSubmit = () => {
-    void Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', timer: 1500, showConfirmButton: false });
-    setViewMode('dashboard');
-  };
-
   const sideLabel = "w-[120px] shrink-0 text-right text-[13px] font-semibold text-gray-700 leading-tight";
-  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all shadow-sm";
-  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-200 flex items-center justify-center transition-all active:scale-95 shadow-sm";
+  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all";
+  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-200 flex items-center justify-center transition-all active:scale-95";
 
   if (viewMode === 'form') {
     return (
       <div className="animate-in slide-in-from-bottom-4 duration-500 h-full flex flex-col bg-white">
         {/* Header Section */}
-        <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm relative">
+        <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative">
           <div className="flex-1 flex items-center gap-3">
             <button onClick={() => setViewMode('dashboard')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
             <PageHeader icon={TbArrowsTransferDown} title="บันทึกการโอนย้ายรถออกจากสาขา" breadcrumbs={[{ label: 'Transfer' }, { label: 'Between Branch', active: true }]} />
-            <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95 ml-4 shadow-sm">
-              <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
+            <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95 ml-4">
+              <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700">+</div> เริ่มรายการใหม่
             </button>
-            <button type="button" onClick={() => setModal('recall', true)} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl bg-white hover:bg-indigo-50 text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 border-dashed shadow-sm">
-              <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
+            <button type="button" onClick={() => setModal('recall', true)} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl bg-white hover:bg-indigo-50 text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 border-dashed">
+              <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500">?</div> สอบถาม
             </button>
           </div>
-          <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
+          <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50">
             <div className="flex items-center gap-3 group/meta">
               <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors">
                 <TbUserCircle size={18} />
@@ -252,7 +247,7 @@ const StockTransferPage = () => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <button onClick={handleSubmit} className="px-10 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 shadow-md border border-emerald-500"><FaFloppyDisk className="w-4 h-4" /> บันทึกใบโอนย้าย</button>
+            <button onClick={handleSubmit} className="px-10 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500"><FaFloppyDisk className="w-4 h-4" /> บันทึกใบโอนย้าย</button>
             <button onClick={() => setViewMode('dashboard')} className="px-6 py-2.5 bg-rose-50 text-rose-500 rounded-xl hover:bg-rose-500 hover:text-white text-[13px] font-semibold transition-all active:scale-95 border border-rose-100">ออก</button>
           </div>
         </div>
@@ -272,9 +267,9 @@ const StockTransferPage = () => {
     <div className="flex-1 min-h-0 overflow-auto bg-gray-50/30 p-6">
       {activeTab === 'header' ? (
         <div className="animate-in fade-in duration-500 max-w-full space-y-4">
-          <div className="bg-white rounded-3xl p-10 border border-gray-100 shadow-xl shadow-gray-200/20">
+          <div className="bg-white rounded-3xl p-10 border border-gray-100">
             <div className="flex items-center gap-4 mb-10 pb-6 border-b border-gray-50">
-              <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 shadow-sm"><TbTruckDelivery size={32} /></div>
+              <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100"><TbTruckDelivery size={32} /></div>
               <div>
                 <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">รายละเอียดใบโอนย้ายรถ</h2>
                 <p className="text-[12px] font-semibold text-gray-400 mt-1 uppercase tracking-widest leading-none">Vehicle Transfer Entry Header</p>
@@ -359,7 +354,7 @@ const StockTransferPage = () => {
             {/* 🛡️ Approval & Remark Section (Bottom Row) */}
             <div className="mt-10 pt-8 border-t border-gray-100 grid grid-cols-1 lg:grid-cols-2 gap-10">
               {/* Left Column: Approval (High Contrast) */}
-              <div className="bg-indigo-50/50 p-7 rounded-[2.5rem] border border-indigo-100 shadow-sm relative overflow-hidden group/approval">
+              <div className="bg-indigo-50/50 p-7 rounded-[2.5rem] border border-indigo-100 relative overflow-hidden group/approval">
                 <div className="absolute top-0 right-0 p-4 opacity-5 group-hover/approval:opacity-10 transition-opacity">
                   <TbShieldCheck size={80} className="text-indigo-600" />
                 </div>
@@ -373,7 +368,7 @@ const StockTransferPage = () => {
                   <div className="space-y-2">
                     <label className="text-[11px] font-bold text-indigo-400 uppercase ml-1 tracking-wider">ผู้อนุมัติโอนย้าย</label>
                     <div className="flex gap-1.5">
-                      <input readOnly value={formData.approver_id} className={`${classicInput} border-indigo-200 focus:border-indigo-500 bg-white shadow-sm`} onClick={() => setModal('approver', true)} placeholder="คลิกเพื่อเลือก..." />
+                      <input readOnly value={formData.approver_id} className={`${classicInput} border-indigo-200 focus:border-indigo-500 bg-white`} onClick={() => setModal('approver', true)} placeholder="คลิกเพื่อเลือก..." />
                       <button onClick={() => setModal('approver', true)} className={`${lookupBtn} border-indigo-200 bg-white hover:bg-indigo-50`}><FaBoxOpen size={14} className="text-indigo-400" /></button>
                     </div>
                   </div>
@@ -402,7 +397,7 @@ const StockTransferPage = () => {
         </div>
       ) : (
         <div className="animate-in fade-in duration-500 h-full flex flex-col gap-4">
-          <div className="flex-1 flex flex-col min-h-0 bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm group/top">
+          <div className="flex-1 flex flex-col min-h-0 bg-white rounded-3xl border border-gray-100 overflow-hidden group/top">
             <div className="bg-[#0D7A74] px-6 py-4 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3 text-white">
                 <TbBuildingWarehouse size={20} />
@@ -470,11 +465,11 @@ const StockTransferPage = () => {
           </div>
 
           <div className="flex items-center justify-center gap-6 py-4 shrink-0">
-            <button onClick={addToSelected} disabled={selectedIds.length === 0} className="flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-30 transition-all active:scale-90 shadow-lg shadow-emerald-500/10"><FaArrowLeft className="-rotate-90" size={20} /></button>
-            <button onClick={moveBackSelected} disabled={selectedIdsRight.length === 0} className="flex items-center justify-center w-14 h-14 rounded-2xl bg-rose-500 text-white hover:bg-rose-600 disabled:opacity-30 transition-all active:scale-90 shadow-lg shadow-rose-500/10"><FaArrowLeft className="rotate-90" size={20} /></button>
+            <button onClick={addToSelected} disabled={selectedIds.length === 0} className="flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-30 transition-all active:scale-90"><FaArrowLeft className="-rotate-90" size={20} /></button>
+            <button onClick={moveBackSelected} disabled={selectedIdsRight.length === 0} className="flex items-center justify-center w-14 h-14 rounded-2xl bg-rose-500 text-white hover:bg-rose-600 disabled:opacity-30 transition-all active:scale-90"><FaArrowLeft className="rotate-90" size={20} /></button>
           </div>
 
-          <div className="flex-1 flex flex-col min-h-0 bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm group/bottom shrink-0 mb-4">
+          <div className="flex-1 flex flex-col min-h-0 bg-white rounded-3xl border border-gray-100 overflow-hidden group/bottom shrink-0 mb-4">
             <div className="bg-indigo-600 px-6 py-4 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3 text-white">
                 <TbArrowsTransferDown size={20} />
@@ -509,7 +504,7 @@ const StockTransferPage = () => {
                   ) : vehicles.map((v) => (
                     <tr key={v.id} onClick={() => toggleSelectVehicle(v.id, 'selected')} className={`group cursor-pointer hover:bg-indigo-50/30 transition-all ${selectedIdsRight.includes(v.id) ? 'bg-indigo-50' : ''}`}>
                       <td className="px-6 py-3 text-center">
-                        <div className={`w-5 h-5 mx-auto rounded border-2 flex items-center justify-center transition-all ${selectedIdsRight.includes(v.id) ? 'bg-indigo-600 border-indigo-600 scale-110 shadow-sm' : 'border-gray-200 bg-white group-hover:border-indigo-300'}`}>
+                        <div className={`w-5 h-5 mx-auto rounded border-2 flex items-center justify-center transition-all ${selectedIdsRight.includes(v.id) ? 'bg-indigo-600 border-indigo-600 scale-110' : 'border-gray-200 bg-white group-hover:border-indigo-300'}`}>
                           {selectedIdsRight.includes(v.id) && <div className="w-1.5 h-1.5 bg-white rounded-full animate-in zoom-in" />}
                         </div>
                       </td>
@@ -593,11 +588,11 @@ const StockTransferPage = () => {
 // ========== Dashboard ==========
 return (
   <div className="space-y-6 animate-in fade-in duration-500">
-    <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 relative overflow-hidden">
+    <section className="bg-white rounded-2xl border border-gray-100 p-6 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm"><TbArrowsTransferDown size={28} /></div>
+          <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600"><TbArrowsTransferDown size={28} /></div>
           <div>
             <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">บันทึกการโอนย้ายรถออกจากสาขา</h2>
             <p className="mt-1 text-sm font-medium text-gray-500">บันทึกเอกสารโอนย้ายรถข้ามสาขา</p>
@@ -605,30 +600,30 @@ return (
         </div>
         <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <button onClick={handleNew} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm">
+          <button onClick={handleNew} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
             <div className="flex items-center gap-3 mb-3">
-              <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600"><FaPlus size={18} /></div>
+              <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors border border-accent-200 group-hover:border-accent-600"><FaPlus size={18} /></div>
               <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">สร้างใบโอนย้ายใหม่</p>
             </div>
             <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500">เปิดเอกสารบันทึกการโอนย้ายรถข้ามไปสาขาอื่น</p>
           </button>
-          <button onClick={() => navigate('/stock/transfer/warehouse')} className="text-left rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white px-5 py-5 hover:border-blue-300 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm">
+          <button onClick={() => navigate('/stock/transfer/warehouse')} className="text-left rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white px-5 py-5 hover:border-blue-300 hover:shadow-md transition-all active:scale-[0.98] group">
             <div className="flex items-center gap-3 mb-3">
-              <div className="p-2.5 bg-blue-100 text-blue-700 rounded-lg group-hover:bg-blue-500 group-hover:text-white transition-colors shadow-inner border border-blue-200 group-hover:border-blue-600"><TbBuildingWarehouse size={18} /></div>
+              <div className="p-2.5 bg-blue-100 text-blue-700 rounded-lg group-hover:bg-blue-500 group-hover:text-white transition-colors border border-blue-200 group-hover:border-blue-600"><TbBuildingWarehouse size={18} /></div>
               <p className="font-semibold text-gray-800 text-[15px] group-hover:text-blue-700 transition-colors">สร้างใบโอนคลังใหม่</p>
             </div>
             <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500">โอนย้ายรถระหว่างคลังภายในสาขาเดียวกัน</p>
           </button>
-          <button onClick={() => navigate('/stock/transfer/receiving')} className="text-left rounded-xl border border-purple-100 bg-gradient-to-br from-purple-50 to-white px-5 py-5 hover:border-purple-300 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm">
+          <button onClick={() => navigate('/stock/transfer/receiving')} className="text-left rounded-xl border border-purple-100 bg-gradient-to-br from-purple-50 to-white px-5 py-5 hover:border-purple-300 hover:shadow-md transition-all active:scale-[0.98] group">
             <div className="flex items-center gap-3 mb-3">
-              <div className="p-2.5 bg-purple-100 text-purple-700 rounded-lg group-hover:bg-purple-500 group-hover:text-white transition-colors shadow-inner border border-purple-200 group-hover:border-purple-600"><TbPackageImport size={18} /></div>
+              <div className="p-2.5 bg-purple-100 text-purple-700 rounded-lg group-hover:bg-purple-500 group-hover:text-white transition-colors border border-purple-200 group-hover:border-purple-600"><TbPackageImport size={18} /></div>
               <p className="font-semibold text-gray-800 text-[15px] group-hover:text-purple-700 transition-colors">บันทึกรับโอนย้ายเริ่มใหม่</p>
             </div>
             <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500">บันทึกรับรถที่โอนย้ายมาจากสาขาอื่นเข้าคลัง</p>
           </button>
-          <button onClick={() => navigate('/stock/transfer/approval')} className="text-left rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white px-5 py-5 hover:border-amber-300 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm">
+          <button onClick={() => navigate('/stock/transfer/approval')} className="text-left rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white px-5 py-5 hover:border-amber-300 hover:shadow-md transition-all active:scale-[0.98] group">
             <div className="flex items-center gap-3 mb-3">
-              <div className="p-2.5 bg-amber-100 text-amber-700 rounded-lg group-hover:bg-amber-500 group-hover:text-white transition-colors shadow-inner border border-amber-200 group-hover:border-amber-600"><TbShieldCheck size={18} /></div>
+              <div className="p-2.5 bg-amber-100 text-amber-700 rounded-lg group-hover:bg-amber-500 group-hover:text-white transition-colors border border-amber-200 group-hover:border-amber-600"><TbShieldCheck size={18} /></div>
               <p className="font-semibold text-gray-800 text-[15px] group-hover:text-amber-700 transition-colors">เปิดเอกสารอนุมัติ</p>
             </div>
             <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500">ตรวจสอบและอนุมัติเอกสารโอนย้ายทั้งหมด</p>
@@ -638,7 +633,7 @@ return (
     </section>
 
     {/* Data Table */}
-    <section className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-6">
+    <section className="bg-white rounded-2xl border border-gray-100 overflow-hidden p-6">
       <div className="flex items-center justify-between gap-4 mb-6">
         <h3 className="text-lg font-semibold text-gray-800">รายการโอนย้ายทั้งหมด</h3>
         <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่โอน..." />

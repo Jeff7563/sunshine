@@ -18,6 +18,8 @@ export interface TransferBranchFormData {
   carrier_id1: string;
   carrier_id2: string;
   remark: string;
+  created_by?: string;
+  created_date?: string;
 }
 
 export interface TransferBranchVehicle {
@@ -85,7 +87,11 @@ export interface TransferReceivingFormData {
   to_warehouse_id: number;
   sender_staff_id: string;
   receive_staff_id: string;
+  receiver_staff_id?: string; // Compatibility with both naming conventions
   approver_id: string;
+  created_by?: string;
+  created_date?: string;
+  remark?: string;
 }
 
 export interface TransferReceivingVehicle {
