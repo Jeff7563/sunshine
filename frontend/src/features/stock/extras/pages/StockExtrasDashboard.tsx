@@ -31,17 +31,17 @@ const StockExtrasDashboard = () => {
 
   return (
     <div className="animate-in fade-in duration-500 space-y-8">
-      <PageHeader 
-        icon={TbLayoutDashboard} 
-        title="เมนูเพิ่มเติม" 
-        breadcrumbs={[{ label: 'สต็อกสินค้า' }, { label: 'เพิ่มเติม', active: true }]} 
+      <PageHeader
+        icon={TbLayoutDashboard}
+        title="เมนูเพิ่มเติม"
+        breadcrumbs={[{ label: 'สต็อกสินค้า' }, { label: 'เพิ่มเติม', active: true }]}
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {actions.map((section, idx) => (
           <div key={idx} className={`bg-white rounded-[40px] border border-gray-100 p-10 shadow-xl shadow-gray-200/20 relative overflow-hidden transition-all ${section.hover}`}>
             <div className="absolute top-0 right-0 w-48 h-48 bg-gray-50 rounded-full blur-3xl opacity-30 -translate-y-1/2 translate-x-1/2" />
-            
+
             <div className="relative z-10">
               <div className="flex items-center gap-5 mb-8">
                 <div className={`p-4 rounded-3xl border shadow-sm ${section.color}`}>
@@ -77,19 +77,6 @@ const StockExtrasDashboard = () => {
             </div>
           </div>
         ))}
-      </div>
-
-      <div className="rounded-[40px] bg-gradient-to-br from-indigo-600 to-indigo-800 p-12 text-white shadow-xl shadow-indigo-500/20 relative overflow-hidden">
-        <div className="absolute bottom-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl opacity-20 translate-y-1/2 translate-x-1/2" />
-        <div className="relative z-10 flex items-center justify-between">
-          <div>
-            <h4 className="text-2xl font-bold tracking-tight">ต้องการความช่วยเหลือ?</h4>
-            <p className="text-indigo-100/70 mt-2 font-medium">หากพบปัญหาการใช้งาน หรือต้องการฟีเจอร์เพิ่มเติม ติดต่อทีมพัฒนาระบบเพื่อขอรับการดูแล</p>
-          </div>
-          <button className="px-8 py-4 bg-white text-indigo-700 rounded-2xl font-black shadow-lg hover:shadow-xl hover:scale-105 transition-all">
-            แจ้งปัญหาการใช้งาน
-          </button>
-        </div>
       </div>
     </div>
   );

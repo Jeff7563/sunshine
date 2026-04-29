@@ -8,14 +8,14 @@ let nextVehicleId = 10;
 const MOCK_DATA: StockReceiveItem[] = [
   {
     id: 1,
-    receive_code: 'RCV-2026-0001',
+    receive_id: 'RCV-2026-0001',
     receive_date: '2026-04-15',
     delivery_date: '2026-04-14',
     branch_id: 1,
     branch_name: 'สาขาเมืองเชียงใหม่',
     warehouse_id: 1,
     warehouse_name: 'คลังหลัก',
-    creditor_code: 'CRD-001',
+    supplier_id: 'CRD-001',
     creditor_name: 'บริษัท ดาวสว่าง จำกัด',
     delivery_no: 'DEL-001',
     condition: 'รถใหม่',
@@ -34,11 +34,11 @@ const MOCK_DATA: StockReceiveItem[] = [
         sub_model: '',
         color: 'สีดำ',
         type_code: '',
-        cc: 150,
-        year: 2024,
+        engine_size: 150,
+        manufacture_year: 2024,
         mileage: 0,
-        storage_location: 'ชั้น 1 ตรง A',
-        sell_price_vat: 0,
+        location: 'ชั้น 1 ตรง A',
+        sale_price_vat: 0,
       }
     ],
   },
@@ -96,9 +96,9 @@ export const useStockReceive = () => {
     }));
   }, [setItems, account]);
 
-  const updateInvoices = useCallback((receiveCode: string, vehiclesWithInvoices: any[], batchHeader?: { invoice_no?: string; invoice_date?: string; invoice_issuer_name?: string }) => {
+  const updateInvoices = useCallback((receiveId: string, vehiclesWithInvoices: any[], batchHeader?: { invoice_no?: string; invoice_date?: string; invoice_issuer_name?: string }) => {
     setItems((prev) => prev.map((item) => {
-      if (item.receive_code !== receiveCode) return item;
+      if (item.receive_id !== receiveId) return item;
       
       const updatedVehicles = item.vehicles.map((v) => {
         const update = vehiclesWithInvoices.find((uv) => uv.id === v.id);

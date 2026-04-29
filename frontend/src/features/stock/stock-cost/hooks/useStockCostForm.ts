@@ -98,7 +98,7 @@ export const useStockCostForm = () => {
         chassis_no: v.chassis_no,
         engine_no: v.engine_no,
         brand: v.brand,
-        model: v.model,
+        model: v.model_desc,
         variant: (v as any).variant ?? '',
         product_type: (v as any).product_type ?? '',
         color: v.color,
@@ -225,8 +225,10 @@ export const useStockCostForm = () => {
   const totalAmountIncTaxValue = amountBeforeTaxValue + vatAmountValue;
 
   const dueDate = (() => {
-    if (!formData.record_date || !formData.credit_days) return formData.record_date || '';
-    const d = new Date(formData.record_date);
+    // นับจากวันที่ใบส่งของ (delivery_date) ตามความต้องการในภาพ DB
+    const startDate = formData.delivery_date || formData.record_date;
+    if (!startDate || !formData.credit_days) return startDate || '';
+    const d = new Date(startDate);
     d.setDate(d.getDate() + Number(formData.credit_days));
     return d.toISOString().split('T')[0];
   })();

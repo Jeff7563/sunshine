@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+﻿import { useMemo, useRef } from 'react';
 import { FaMagnifyingGlass, FaArrowLeft } from 'react-icons/fa6';
 import { TbTruckDelivery, TbCalendarSearch, TbFileDescription, TbFileImport } from 'react-icons/tb';
 import type { StockRepairItem } from '../types';
@@ -26,143 +26,96 @@ const RepairInquiryView = ({ data, searchTerm, setSearchTerm, onLookup, onSelect
     return filteredData.reduce((acc, curr) => {
       const subtotal = curr.repair_items.reduce((sum, item) => sum + (item.quantity * item.unit_cost), 0);
       const vat = Math.round(subtotal * (curr.vat_rate / 100) * 100) / 100;
-      return {
-        cost: acc.cost + subtotal,
-        vat: acc.vat + vat,
-        total: acc.total + (subtotal + vat)
-      };
+      return { cost: acc.cost + subtotal, vat: acc.vat + vat, total: acc.total + (subtotal + vat) };
     }, { cost: 0, vat: 0, total: 0 });
   }, [filteredData]);
 
-  const handleImport = () => {
-    fileInputRef.current?.click();
-  };
+  const handleImport = () => fileInputRef.current?.click();
 
   return (
     <div className="flex flex-col h-full animate-in slide-in-from-bottom-4 duration-500">
-      
-      {/* Sticky Header - Standard Pattern */}
-      <div className="bg-white px-8 py-5 border-b border-gray-100 flex items-center justify-between shadow-sm relative z-20">
-        <div className="flex items-center gap-4">
-          <button 
-            onClick={onBack}
-            className="p-2.5 hover:bg-gray-100 text-gray-400 rounded-xl transition-all active:scale-90 border border-transparent hover:border-gray-200"
-          >
-            <FaArrowLeft size={18} />
+      {/* Premium Navigation Header */}
+      <div className="bg-white px-8 py-6 border-b border-gray-100 flex items-center justify-between shadow-sm relative z-20">
+        <div className="flex items-center gap-5">
+          <button onClick={onBack} className="p-3 hover:bg-gray-50 text-gray-400 rounded-2xl transition-all active:scale-95 border border-gray-100 shadow-sm">
+            <FaArrowLeft size={16} />
           </button>
-          <div className="flex items-center gap-3">
-             <div className="p-2 bg-teal-50 text-teal-600 rounded-xl border border-teal-100 shadow-sm">
-                <TbCalendarSearch size={22} />
+          <div className="flex items-center gap-4">
+             <div className="p-3 bg-accent-50 text-accent-500 rounded-2xl border border-accent-100 shadow-inner">
+                <TbCalendarSearch size={24} />
              </div>
              <div>
-                <h3 className="text-xl font-black text-gray-800 tracking-tight">สอบถามรายการซ่อมแต่ละคัน</h3>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-0.5">Repair Inquiry / Individual Vehicle History</p>
+                <h3 className="text-xl font-semibold text-gray-800 tracking-tight">ประวัติรายการซ่อมรายคัน</h3>
+                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-[0.2em] mt-0.5">Individual Vehicle Service History Inquiry</p>
              </div>
           </div>
         </div>
-        
-        <div className="flex items-center gap-4">
-           <button 
-             onClick={onBack}
-             className="px-6 py-2 border border-gray-200 rounded-xl hover:bg-rose-50 hover:text-rose-600 hover:border-rose-100 bg-white text-[13px] font-bold text-gray-600 transition-all active:scale-95 shadow-sm"
-           >
-             Close (ปิดหน้าต่าง)
-           </button>
-        </div>
+        <button onClick={onBack} className="px-6 py-2.5 bg-gray-50 text-gray-500 rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-all text-[13px] font-semibold border border-gray-200">
+          ยกเลิกรายการ
+        </button>
       </div>
 
-      <div className="flex-1 min-h-0 px-8 py-8 bg-gray-50/10">
-        {/* Search Bar section */}
-        <section className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 overflow-hidden relative group/search">
-           <div className="absolute top-0 right-0 w-32 h-32 bg-teal-50 rounded-full blur-3xl opacity-30 -translate-y-1/2 translate-x-1/2" />
+      <div className="flex-1 min-h-0 px-8 py-8 bg-gray-50/20">
+        {/* Search Criteria Section */}
+        <section className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-8 mb-8 overflow-hidden relative group">
+           <div className="absolute top-0 right-0 w-48 h-48 bg-accent-50 rounded-full blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
            
-           <div className="flex flex-col gap-1 relative z-10">
-              <h4 className="font-bold text-gray-700 flex items-center gap-2">
-                <TbTruckDelivery className="text-teal-600" size={18} />
-                ระบุหมายเลขตัวถัง
+           <div className="flex flex-col gap-1.5 relative z-10">
+              <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-widest flex items-center gap-3">
+                <TbTruckDelivery className="text-accent-500" size={20} />
+                ระบุหมายเลขตัวถัง (Search Criteria)
               </h4>
-              <p className="text-xs text-gray-400">ค้นหาประวัติการซ่อมและเบิกอะไหล่รายคันเพื่อตรวจสอบต้นทุนสะสม</p>
+              <p className="text-sm font-medium text-gray-500 leading-relaxed max-w-lg">ระบุเลขตัวถังหรือเลขที่ JOB เพื่อประมวลผลประวัติงานเริ่มและเบิกอะไหล่ทั้งหมด</p>
            </div>
 
-           <div className="flex items-center gap-2 bg-gray-50 p-2 rounded-2xl border border-gray-200 relative z-10">
+           <div className="flex items-center gap-3 bg-gray-50 p-2.5 rounded-2xl border border-gray-100 relative z-10 shadow-inner">
               <div className="relative group/input">
-                <TbTruckDelivery className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/input:text-teal-500 transition-colors" size={18} />
-                <input 
-                  type="text" 
-                  value={searchTerm} 
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="คีย์เลขตัวถัง..." 
-                  className="bg-white pl-11 pr-12 py-2.5 rounded-xl text-sm w-96 outline-none border border-gray-100 focus:border-teal-400 focus:ring-4 focus:ring-teal-500/10 transition-all font-mono font-bold"
-                />
-                <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                  <button 
-                    onClick={onLookup}
-                    className="w-9 h-9 bg-[#0D7A74] text-white rounded-xl flex items-center justify-center hover:bg-[#0A625D] transition-all shadow-lg active:scale-90"
-                  >
-                    <FaMagnifyingGlass className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                <TbTruckDelivery className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/input:text-accent-500 transition-colors" size={20} />
+                <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="คีย์ตัวเลขเพื่อค้นหา..." 
+                  className="bg-white pl-12 pr-12 py-3 rounded-xl text-sm w-[400px] outline-none border border-gray-100 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 transition-all font-mono font-semibold text-gray-700 shadow-sm" />
+                <button onClick={onLookup} className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 bg-accent-600 text-white rounded-lg flex items-center justify-center hover:bg-accent-700 transition-all shadow-md active:scale-90">
+                  <FaMagnifyingGlass size={14} />
+                </button>
               </div>
            </div>
         </section>
 
-        {/* Table Content */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
-          <div className="overflow-x-auto custom-scrollbar">
-            <table className="w-full text-left border-collapse text-xs min-w-[1240px]">
+        {/* Detailed Table section */}
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/40 overflow-hidden flex flex-col">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
               <thead>
-                <tr className="bg-[#0D7A74] text-[10px] font-black text-white uppercase tracking-[0.15em]">
-                  <th className="px-6 py-4 text-center w-12 border-r border-white/10"></th>
-                  <th className="px-6 py-4 border-r border-white/10">เลขที่ใบ JOB</th>
-                  <th className="px-6 py-4 border-r border-white/10">วันที่ JOB</th>
-                  <th className="px-6 py-4 text-center border-r border-white/10">รหัสสาขา</th>
-                  <th className="px-6 py-4 border-r border-white/10">หมายเลขตัวถัง</th>
-                  <th className="px-6 py-4 text-right border-r border-white/10 bg-black/10">มูลค่าต้นทุน</th>
-                  <th className="px-6 py-4 text-right border-r border-white/10 bg-black/10">ภาษี</th>
-                  <th className="px-6 py-4 text-right border-r border-white/10 bg-black/10">ยอดรวมภาษี</th>
-                  <th className="px-6 py-4 text-center border-r border-white/10">รหัสพนักงาน</th>
-                  <th className="px-6 py-4 text-center border-r border-white/10">รหัสช่างซ่อม</th>
-                  <th className="px-6 py-4 text-center">ผู้ยกเลิก</th>
+                <tr className="bg-gray-800 text-[10px] font-semibold text-gray-400 uppercase tracking-[0.15em] border-b border-gray-700">
+                  <th className="px-8 py-5">Job ID</th>
+                  <th className="px-4 py-5 uppercase">Date</th>
+                  <th className="px-4 py-5 text-center uppercase">Branch</th>
+                  <th className="px-4 py-5 uppercase">CHASSIS Number</th>
+                  <th className="px-4 py-5 text-right uppercase bg-black/5">Cost Amount</th>
+                  <th className="px-4 py-5 text-right uppercase bg-black/5">VAT (7%)</th>
+                  <th className="px-4 py-5 text-right uppercase bg-black/5">Grand Total</th>
+                  <th className="px-8 py-5 text-center uppercase tracking-normal">Staff / Cancelled</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 bg-white">
+              <tbody className="divide-y divide-gray-50 bg-white">
                 {filteredData.length === 0 ? (
-                  <tr>
-                    <td colSpan={11} className="py-32 text-center">
-                      <div className="flex flex-col items-center gap-4 opacity-20">
-                        <TbFileDescription size={48} />
-                        <p className="text-base font-bold">ยังไม่พบข้อมูลประวัติการซ่อม</p>
-                      </div>
-                    </td>
-                  </tr>
+                  <tr><td colSpan={8} className="py-24 text-center"><div className="flex flex-col items-center gap-4 opacity-10"><TbFileDescription size={64} /><p className="text-lg font-semibold italic">ไม่พบข้อมูลตามเงื่อนไขที่ระบุ</p></div></td></tr>
                 ) : (
-                  filteredData.map((item, idx) => {
+                  filteredData.map((item) => {
                     const subtotal = item.repair_items.reduce((sum, ri) => sum + (ri.quantity * ri.unit_cost), 0);
-                    const vat = Math.round(subtotal * (item.vat_rate / 100) * 100) / 100;
-                    const total = subtotal + vat;
-
+                    const total = subtotal * 1.07;
                     return (
-                      <tr 
-                        key={item.id} 
-                        className="hover:bg-teal-50/50 transition-all cursor-pointer group/row"
-                        onClick={() => onSelect?.(item)}
-                      >
-                        <td className="px-6 py-3 text-center border-r border-gray-50">
-                           <div className="w-1.5 h-3 bg-teal-600 rounded-full mx-auto self-center opacity-0 group-hover/row:opacity-100 transition-opacity" />
-                        </td>
-                        <td className="px-6 py-3 font-bold text-gray-700 border-r border-gray-50">{item.job_no}</td>
-                        <td className="px-6 py-3 text-gray-500 font-medium border-r border-gray-50">{item.record_date}</td>
-                        <td className="px-6 py-3 text-center text-gray-400 border-r border-gray-50">{item.branch_id}</td>
-                        <td className="px-6 py-3 font-bold text-teal-800 font-mono border-r border-gray-50">{item.chassis_no}</td>
-                        <td className="px-6 py-3 text-right font-medium text-gray-600 tabular-nums border-r border-gray-50 bg-gray-50/30 group-hover/row:bg-teal-50/30 transition-colors">{subtotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
-                        <td className="px-6 py-3 text-right font-medium text-gray-600 tabular-nums border-r border-gray-50 bg-gray-50/30 group-hover/row:bg-teal-50/30 transition-colors">{vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
-                        <td className="px-6 py-3 text-right font-bold text-gray-800 tabular-nums border-r border-gray-50 bg-gray-50/30 group-hover/row:bg-teal-50/30 transition-colors">{total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
-                        <td className="px-6 py-3 text-center text-gray-400 border-r border-gray-50">{item.staff_id || '-'}</td>
-                        <td className="px-6 py-3 text-center text-gray-400 border-r border-gray-50">{item.mechanic_id || '-'}</td>
-                        <td className="px-6 py-3 text-center">
+                      <tr key={item.id} className="hover:bg-accent-50/20 transition-all cursor-pointer group" onClick={() => onSelect?.(item)}>
+                        <td className="px-8 py-4 font-semibold text-gray-800 text-[13px]">{item.job_no}</td>
+                        <td className="px-4 py-4 text-gray-500 font-medium text-xs">{item.record_date}</td>
+                        <td className="px-4 py-4 text-center text-[11px] font-semibold text-gray-300">{item.branch_id}</td>
+                        <td className="px-4 py-4 font-mono text-xs font-semibold text-gray-400 tracking-tight group-hover:text-accent-600 transition-colors">{item.chassis_no}</td>
+                        <td className="px-4 py-4 text-right font-medium text-gray-600 tabular-nums text-sm bg-gray-50/30">{subtotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                        <td className="px-4 py-4 text-right font-medium text-gray-400 tabular-nums text-xs bg-gray-50/30">{ (subtotal * 0.07).toLocaleString('th-TH', { minimumFractionDigits: 2 }) }</td>
+                        <td className="px-4 py-4 text-right font-semibold text-emerald-600 tabular-nums text-sm bg-emerald-50/20">{total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                        <td className="px-8 py-4 text-center">
                           {item.cancelled_by ? (
-                            <span className="text-[10px] font-black px-2 py-0.5 bg-rose-100 text-rose-600 rounded">{item.cancelled_by}</span>
-                          ) : <span className="text-gray-200">--</span>}
+                            <span className="text-[10px] font-semibold px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg border border-rose-100 uppercase tracking-widest">{item.cancelled_by}</span>
+                          ) : <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-[0.2em]">{item.staff_id}</span>}
                         </td>
                       </tr>
                     );
@@ -172,35 +125,34 @@ const RepairInquiryView = ({ data, searchTerm, setSearchTerm, onLookup, onSelect
             </table>
           </div>
 
-          {/* Footer with Totals - Matching Premium Screenshot */}
-          <div className="px-8 py-6 bg-gray-100/80 flex items-center justify-between border-t border-gray-200">
+          {/* Luxury Footer with Totals */}
+          <div className="px-8 py-8 bg-gray-50/50 flex flex-col xl:flex-row items-center justify-between border-t border-gray-100 gap-8">
             <div className="flex flex-col gap-2">
               <input type="file" ref={fileInputRef} className="hidden" accept=".xlsx, .xls" />
               <button 
                 onClick={handleImport}
-                className="px-6 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-all active:scale-95 flex items-center gap-3 group/import font-bold text-sm"
+                className="px-8 py-3.5 bg-emerald-600 text-white rounded-2xl hover:bg-emerald-700 transition-all active:scale-95 flex items-center gap-3 font-semibold text-sm shadow-xl shadow-emerald-500/20 border border-emerald-500"
               >
-                <TbFileImport className="w-5 h-5 group-hover/import:scale-110 transition-transform" /> 
-                Import ข้อมูลจาก Excel
+                <TbFileImport size={20} /> Import External History (Excel)
               </button>
             </div>
             
-            <div className="flex items-center gap-3">
-              <div className="flex flex-col items-end gap-1">
-                 <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest mr-1">ต้นทุนก่อนภาษี</span>
-                 <div className="w-48 bg-gray-200/50 border border-gray-300 px-5 py-2.5 rounded-xl text-right tabular-nums text-[15px] font-black text-gray-600 shadow-inner">
+            <div className="flex flex-wrap items-center justify-end gap-6 text-right">
+              <div className="flex flex-col items-end gap-1.5">
+                 <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mr-1">Cost Subtotal</span>
+                 <div className="px-5 py-2.5 bg-white border border-gray-200 rounded-2xl text-right tabular-nums text-sm font-semibold text-gray-500 shadow-inner min-w-[160px]">
                    {totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                  </div>
               </div>
-              <div className="flex flex-col items-end gap-1">
-                 <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mr-1">ภาษีมูลค่าเพิ่ม</span>
-                 <div className="w-48 bg-indigo-50 border border-indigo-100 px-5 py-2.5 rounded-xl text-right tabular-nums text-[15px] font-black text-indigo-600 shadow-inner">
+              <div className="flex flex-col items-end gap-1.5">
+                 <span className="text-[10px] font-semibold text-indigo-400 uppercase tracking-widest mr-1">VAT Accumulation</span>
+                 <div className="px-5 py-2.5 bg-indigo-50/50 border border-indigo-100 rounded-2xl text-right tabular-nums text-sm font-semibold text-indigo-600 shadow-inner min-w-[160px]">
                    {totals.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                  </div>
               </div>
-              <div className="flex flex-col items-end gap-1">
-                 <span className="text-[10px] font-black text-[#0D7A74] uppercase tracking-widest mr-1">ยอดเงินรวมสุทธิ</span>
-                 <div className="w-56 bg-white border-2 border-teal-500 px-5 py-2.5 rounded-xl text-right tabular-nums text-[18px] font-black text-gray-900">
+              <div className="flex flex-col items-end gap-1.5">
+                 <span className="text-[10px] font-semibold text-accent-700 uppercase tracking-widest mr-1">Grand Total Sum</span>
+                 <div className="px-6 py-2.5 bg-white border-2 border-accent-500 rounded-2xl text-right tabular-nums text-xl font-semibold text-gray-900 shadow-lg min-w-[200px] ring-8 ring-accent-500/5">
                    {totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                  </div>
               </div>

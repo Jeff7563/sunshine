@@ -1,4 +1,4 @@
-import {
+﻿import {
   FaChevronLeft,
   FaChevronRight,
   FaFloppyDisk,
@@ -48,7 +48,7 @@ const TransferVehicleSelection = ({
         {/* LEFT: Available Vehicles */}
         <div className="border border-gray-200 rounded-xl overflow-hidden">
           <div className="bg-accent-50 px-4 py-3 border-b border-accent-100">
-            <h4 className="text-sm font-bold text-accent-700">
+            <h4 className="text-sm font-semibold text-accent-700">
               รายการรถในคลังต้นทาง ({availableVehicles.length} คัน)
             </h4>
           </div>
@@ -63,11 +63,11 @@ const TransferVehicleSelection = ({
                       className="rounded"
                     />
                   </th>
-                  <th className="px-3 py-2 font-bold">เลขตัวถัง</th>
-                  <th className="px-3 py-2 font-bold">ยี่ห้อ</th>
-                  <th className="px-3 py-2 font-bold">รุ่น</th>
-                  <th className="px-3 py-2 font-bold">แบบ</th>
-                  <th className="px-3 py-2 font-bold">สี</th>
+                  <th className="px-3 py-2 font-semibold">เลขตัวถัง</th>
+                  <th className="px-3 py-2 font-semibold">ยี่ห้อ</th>
+                  <th className="px-3 py-2 font-semibold">รุ่น</th>
+                  <th className="px-3 py-2 font-semibold">แบบ</th>
+                  <th className="px-3 py-2 font-semibold">สี</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -128,7 +128,7 @@ const TransferVehicleSelection = ({
         {/* RIGHT: Selected Vehicles */}
         <div className="border border-green-200 rounded-xl overflow-hidden">
           <div className="bg-green-50 px-4 py-3 border-b border-green-100">
-            <h4 className="text-sm font-bold text-green-700">
+            <h4 className="text-sm font-semibold text-green-700">
               รายการที่เลือกโอน ({selectedVehicles.length} คัน)
             </h4>
           </div>
@@ -143,11 +143,11 @@ const TransferVehicleSelection = ({
                       className="rounded"
                     />
                   </th>
-                  <th className="px-3 py-2 font-bold">เลขตัวถัง</th>
-                  <th className="px-3 py-2 font-bold">ยี่ห้อ</th>
-                  <th className="px-3 py-2 font-bold">รุ่น</th>
-                  <th className="px-3 py-2 font-bold">แบบ</th>
-                  <th className="px-3 py-2 font-bold">สี</th>
+                  <th className="px-3 py-2 font-semibold">เลขตัวถัง</th>
+                  <th className="px-3 py-2 font-semibold">ยี่ห้อ</th>
+                  <th className="px-3 py-2 font-semibold">รุ่น</th>
+                  <th className="px-3 py-2 font-semibold">แบบ</th>
+                  <th className="px-3 py-2 font-semibold">สี</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -191,28 +191,28 @@ const TransferVehicleSelection = ({
       <div className="flex items-center justify-between border-t pt-6">
         <button
           onClick={onBack}
-          className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all"
+          className="px-6 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all"
         >
           ← กลับไปข้อมูลการโอนย้าย
         </button>
         <div className="flex gap-3">
           <button
             onClick={onCancel}
-            className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all flex items-center gap-2"
+            className="px-6 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all flex items-center gap-2"
           >
             <FaXmark className="w-3 h-3" />
             ยกเลิก
           </button>
           <button
             onClick={onPrint}
-            className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all flex items-center gap-2"
+            className="px-6 py-2.5 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all flex items-center gap-2"
           >
             <FaPrint className="w-3 h-3" />
             พิมพ์ใบโอนย้าย
           </button>
           <button
             onClick={onSubmit}
-            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2"
+            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-semibold shadow-md hover:opacity-90 transition-all flex items-center gap-2"
           >
             <FaFloppyDisk className="w-3 h-3" />
             {isEditing ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}

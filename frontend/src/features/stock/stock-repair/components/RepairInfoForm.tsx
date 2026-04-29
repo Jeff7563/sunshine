@@ -1,4 +1,4 @@
-import { TbReceiptTax, TbTruckDelivery, TbUserCircle, TbCalendarStats } from 'react-icons/tb';
+﻿import { TbReceiptTax, TbTruckDelivery, TbUserCircle, TbCalendarStats } from 'react-icons/tb';
 import { FaBoxOpen } from 'react-icons/fa6';
 import type { StockRepairFormData } from '../types';
 
@@ -22,9 +22,9 @@ const RepairInfoForm = ({
   setChassisModalOpen
 }: RepairInfoFormProps) => {
   // 🎯 High-Contrast Premium Styling
-  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-bold text-gray-900 transition-all shadow-sm";
-  const requiredInput = "w-full px-4 py-2.5 rounded-xl border border-indigo-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-indigo-50/20 font-bold text-gray-900 transition-all shadow-sm";
-  const sideLabel = "w-[120px] shrink-0 text-right text-sm font-bold text-gray-900 leading-tight";
+  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm";
+  const requiredInput = "w-full px-4 py-2.5 rounded-xl border border-indigo-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-indigo-50/20 font-semibold text-gray-900 transition-all shadow-sm";
+  const sideLabel = "w-[120px] shrink-0 text-right text-sm font-semibold text-gray-900 leading-tight";
   const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-all active:scale-95 shadow-sm";
 
   const grades = [
@@ -45,8 +45,8 @@ const RepairInfoForm = ({
             <TbTruckDelivery size={28} />
           </div>
           <div>
-            <h4 className="text-xl font-black text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ (Repair JOB)</h4>
-            <p className="text-[11px] font-bold text-gray-600 uppercase tracking-[0.2em] mt-1">กรอกรายละเอียดเพื่อเปิด JOB งานซ่อมและบันทึกต้นทุนแฝง</p>
+            <h4 className="text-xl font-semibold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ (Repair JOB)</h4>
+            <p className="text-[11px] font-semibold text-gray-600 uppercase tracking-[0.2em] mt-1">กรอกรายละเอียดเพื่อเปิด JOB งานซ่อมและบันทึกต้นทุนแฝง</p>
           </div>
         </div>
 
@@ -56,7 +56,7 @@ const RepairInfoForm = ({
           <div className="xl:col-span-5 space-y-6">
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>เลขที่ JOB <span className="text-red-500">*</span></label>
-              <div className="flex-1 bg-gray-50 border border-gray-100 px-5 py-3 rounded-xl text-sm font-bold text-gray-400 italic shadow-inner">
+              <div className="flex-1 bg-gray-50 border border-gray-100 px-5 py-3 rounded-xl text-sm font-semibold text-gray-400 italic shadow-inner">
                 {formData.job_no || 'SYSTEM GENERATED'}
               </div>
             </div>
@@ -115,7 +115,7 @@ const RepairInfoForm = ({
                     key={g.id}
                     type="button"
                     onClick={() => setFormData({ ...formData, current_status: g.id as any })}
-                    className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 ${formData.current_status === g.id ? `${g.color} text-white shadow-lg scale-[1.05]` : 'text-gray-400 hover:text-gray-600'}`}
+                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${formData.current_status === g.id ? `${g.color} text-white shadow-lg scale-[1.05]` : 'text-gray-400 hover:text-gray-600'}`}
                   >
                     {g.label}
                   </button>
@@ -131,7 +131,7 @@ const RepairInfoForm = ({
           <div className="space-y-6">
             <div className="flex items-center gap-4 mb-4 border-l-4 border-indigo-400 pl-4">
               <TbUserCircle className="text-indigo-500" size={24} />
-              <h5 className="font-black text-gray-800 tracking-tight">ข้อมูลผู้รับผิดชอบ (Personnel)</h5>
+              <h5 className="font-semibold text-gray-800 tracking-tight">ข้อมูลผู้รับผิดชอบ (Personnel)</h5>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>ผู้บันทึก</label>
@@ -153,7 +153,7 @@ const RepairInfoForm = ({
           <div className="space-y-6">
             <div className="flex items-center gap-4 mb-4 border-l-4 border-emerald-400 pl-4">
               <TbReceiptTax className="text-emerald-500" size={24} />
-              <h5 className="font-black text-gray-800 tracking-tight">การตั้งค่าภาษี (VAT Settings)</h5>
+              <h5 className="font-semibold text-gray-800 tracking-tight">การตั้งค่าภาษี (VAT Settings)</h5>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>อัตรา VAT (%)</label>
@@ -161,14 +161,14 @@ const RepairInfoForm = ({
                 <button
                   type="button"
                   onClick={() => setFormData({ ...formData, vat_rate: 0 })}
-                  className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all ${formData.vat_rate === 0 ? 'bg-white text-emerald-700 shadow-md border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all ${formData.vat_rate === 0 ? 'bg-white text-emerald-700 shadow-md border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}
                 >
                   Non-VAT (0%)
                 </button>
                 <button
                   type="button"
                   onClick={() => setFormData({ ...formData, vat_rate: 7 })}
-                  className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all ${formData.vat_rate === 7 ? 'bg-white text-emerald-700 shadow-md border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all ${formData.vat_rate === 7 ? 'bg-white text-emerald-700 shadow-md border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}
                 >
                   VAT 7%
                 </button>

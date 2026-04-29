@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Modal } from '../../components';
 import { TbReceiptTax, TbDownload, TbPrinter, TbCalendarSearch, TbFilter, TbSortAscending } from 'react-icons/tb';
 import type { PurchaseTaxReportFilter } from '../types';
@@ -23,7 +23,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
   });
 
   const inputClass = "w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white font-medium transition-all shadow-sm";
-  const labelClass = "text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 block ml-1";
+  const labelClass = "text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-1.5 block ml-1";
 
   const handlePreview = () => {
     onViewReport(filter);
@@ -47,8 +47,8 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
               <TbReceiptTax size={32} />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-gray-800 tracking-tight">รายงานภาษีซื้อประจำงวด</h3>
-              <p className="text-xs font-bold text-gray-500 mt-0.5 italic">ระบุเงื่อนไขเพื่อส่งออกรายงานภาษีซื้อแยกตามสาขาและเจ้าหนี้</p>
+              <h3 className="text-xl font-semibold text-gray-800 tracking-tight">รายงานภาษีซื้อประจำงวด</h3>
+              <p className="text-xs font-semibold text-gray-500 mt-0.5 italic">ระบุเงื่อนไขเพื่อส่งออกรายงานภาษีซื้อแยกตามสาขาและเจ้าหนี้</p>
             </div>
           </div>
         </div>
@@ -60,7 +60,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
             <div className="flex items-center gap-2 mb-2 text-indigo-600">
               <TbCalendarSearch size={18} />
-              <span className="text-xs font-bold uppercase tracking-wider">ช่วงวันที่ (Date Range)</span>
+              <span className="text-xs font-semibold uppercase tracking-wider">ช่วงวันที่ (Date Range)</span>
             </div>
             <div className="space-y-4">
               <div>
@@ -88,7 +88,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
             <div className="flex items-center gap-2 mb-2 text-blue-600">
               <TbFilter size={18} />
-              <span className="text-xs font-bold uppercase tracking-wider">เงื่อนไขการกรอง (Filters)</span>
+              <span className="text-xs font-semibold uppercase tracking-wider">เงื่อนไขการกรอง (Filters)</span>
             </div>
             <div className="space-y-4">
               <div>
@@ -125,7 +125,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
         <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
           <div className="flex items-center gap-2 mb-4 text-emerald-600 border-b border-gray-50 pb-2">
             <TbSortAscending size={18} />
-            <span className="text-xs font-bold uppercase tracking-wider">รูปแบบและการจัดเรียง (Options)</span>
+            <span className="text-xs font-semibold uppercase tracking-wider">รูปแบบและการจัดเรียง (Options)</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
@@ -173,7 +173,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
           <button 
             type="button"
             onClick={onClose}
-            className="px-6 py-3 border border-gray-200 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-all active:scale-95 shadow-sm"
+            className="px-6 py-3 border border-gray-200 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-all active:scale-95 shadow-sm"
           >
             ยกเลิก
           </button>
@@ -182,7 +182,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
             <button 
               type="button"
               onClick={handlePreview}
-              className="px-6 py-3 bg-white border border-indigo-200 text-indigo-700 rounded-xl text-sm font-bold hover:bg-indigo-50 transition-all active:scale-95 flex items-center gap-2 shadow-sm"
+              className="px-6 py-3 bg-white border border-indigo-200 text-indigo-700 rounded-xl text-sm font-semibold hover:bg-indigo-50 transition-all active:scale-95 flex items-center gap-2 shadow-sm"
             >
               <TbPrinter size={18} />
               ดูตัวอย่างรายงาน
@@ -190,7 +190,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
             <button 
               type="button"
               onClick={handleExport}
-              className="px-8 py-3 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition-all active:scale-95 flex items-center gap-2 shadow-lg shadow-indigo-200 tracking-tight"
+              className="px-8 py-3 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-all active:scale-95 flex items-center gap-2 shadow-lg shadow-indigo-200 tracking-tight"
             >
               <TbDownload size={18} />
               ส่งออก Excel

@@ -22,14 +22,14 @@ interface NavMenuItem {
 }
 
 const stockMenuItems: NavMenuItem[] = [
-  { id: 'receive',      label: 'รับสินค้าเข้าสต็อก',       icon: TbTruckDelivery,        path: '/stock/receive' },
-  { id: 'cost',         label: 'บันทึกต้นทุนสินค้ารับ',     icon: TbCurrencyBaht,         path: '/stock/cost' },
-  { id: 'repair',       label: 'บันทึกต้นทุนค่าซ่อมรถ',     icon: TbTools,                path: '/stock/repair' },
-  { id: 'transfer',     label: 'การโอนย้ายสต็อก',           icon: TbArrowsTransferDown,    path: '/stock/transfer' },
-  { id: 'recall',       label: 'เรียกคืนรถ / คืนรถ',      icon: TbTruckReturn,           path: '/stock/recall' },
-  { id: 'report',       label: 'รายงาน',                    icon: TbFileReport,            path: '/stock/report' },
-  { id: 'extras',       label: 'เพิ่มเติม',                  icon: TbGridDots,              path: '/stock/extras' },
-  { id: 'inquiry',      label: 'สอบถามสต็อก',               icon: TbSearch,                path: '/stock/inquiry' },
+  { id: 'receive', label: 'รับสินค้าเข้าสต็อก', icon: TbTruckDelivery, path: '/stock/receive' },
+  { id: 'cost', label: 'บันทึกต้นทุนสินค้ารับ', icon: TbCurrencyBaht, path: '/stock/cost' },
+  { id: 'repair', label: 'บันทึกต้นทุนค่าซ่อมรถ', icon: TbTools, path: '/stock/repair' },
+  { id: 'transfer', label: 'การโอนย้ายสต็อก', icon: TbArrowsTransferDown, path: '/stock/transfer' },
+  { id: 'recall', label: 'เรียกคืนรถ', icon: TbTruckReturn, path: '/stock/recall' },
+  { id: 'report', label: 'รายงาน', icon: TbFileReport, path: '/stock/report' },
+  { id: 'extras', label: 'เพิ่มเติม', icon: TbGridDots, path: '/stock/extras' },
+  { id: 'inquiry', label: 'สอบถามสต็อก', icon: TbSearch, path: '/stock/inquiry' },
 ];
 
 const StockLayout = () => {
@@ -52,9 +52,9 @@ const StockLayout = () => {
       <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40]">
         <div className="flex items-center">
           {/* Brand */}
-          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-accent-50 to-accent-50 rounded-l-2xl">
+          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-accent-50/50 to-accent-50/10 rounded-l-2xl">
             <TbPackage className="w-5 h-5 text-accent-500" />
-            <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">
+            <h3 className="font-semibold text-gray-800 text-sm whitespace-nowrap tracking-wide">
               {activeItem?.label || 'ระบบจัดการสต็อก'}
             </h3>
           </div>
@@ -73,10 +73,10 @@ const StockLayout = () => {
                         window.dispatchEvent(new CustomEvent('pathname-click', { detail: { path: item.path } }));
                       }
                     }}
-                    className={`flex items-center gap-1.5 px-3 py-3 transition-all duration-200 text-sm font-medium whitespace-nowrap group relative
-                      ${active ? 'text-accent-700' : 'text-gray-500 hover:text-gray-900'}`}
+                    className={`flex items-center gap-1.5 px-3 py-3 transition-all duration-200 text-[13.5px] font-semibold whitespace-nowrap group relative
+                      ${active ? 'text-accent-700' : 'text-gray-400 hover:text-gray-900'}`}
                   >
-                    <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-accent-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                    <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-accent-500' : 'text-gray-300 group-hover:text-gray-500'}`} />
                     <span>{item.label}</span>
                     {active && (
                       <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-accent-400 rounded-full" />

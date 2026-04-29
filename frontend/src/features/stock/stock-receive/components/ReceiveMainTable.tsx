@@ -68,7 +68,7 @@ const ReceiveMainTable = ({
   return (
     <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       <div className="p-6 border-b border-gray-50 flex items-center justify-between">
-        <h3 className="font-bold flex items-center gap-2 text-gray-700">
+        <h3 className="font-semibold flex items-center gap-2 text-gray-700">
           <FaListUl className="text-accent-500 w-4 h-4" />รายการใบรับรถเข้า
         </h3>
       </div>
@@ -76,15 +76,15 @@ const ReceiveMainTable = ({
         <table className="w-full text-left">
           <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
             <tr>
-              <th className="px-6 py-4 font-bold">เลขที่รับ / ใบกำกับ</th>
-              <th className="px-6 py-4 font-bold">วันที่รับ</th>
-              <th className="px-6 py-4 font-bold">สาขา</th>
-              <th className="px-6 py-4 font-bold">เจ้าหนี้</th>
-              <th className="px-6 py-4 font-bold">เลขที่ใบส่ง</th>
-              <th className="px-6 py-4 font-bold">คลัง</th>
-              <th className="px-6 py-4 font-bold text-center">จำนวนคัน</th>
-              <th className="px-6 py-4 font-bold text-center">สถานะ</th>
-              <th className="px-6 py-4 font-bold text-right">เครื่องมือ</th>
+              <th className="px-6 py-4 font-semibold">เลขที่รับ / ใบกำกับ</th>
+              <th className="px-6 py-4 font-semibold">วันที่รับ</th>
+              <th className="px-6 py-4 font-semibold">สาขา</th>
+              <th className="px-6 py-4 font-semibold">เจ้าหนี้</th>
+              <th className="px-6 py-4 font-semibold">เลขที่ใบส่ง</th>
+              <th className="px-6 py-4 font-semibold">คลัง</th>
+              <th className="px-6 py-4 font-semibold text-center">จำนวนคัน</th>
+              <th className="px-6 py-4 font-semibold text-center">สถานะ</th>
+              <th className="px-6 py-4 font-semibold text-right">เครื่องมือ</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 text-sm">
@@ -109,15 +109,25 @@ const ReceiveMainTable = ({
                     } ${isCancelled ? 'opacity-60' : ''}`}
                   >
                     <td className={`px-6 py-4 ${isCancelled ? 'border-l-4 border-red-400' : 'border-l-4 border-transparent'}`}>
-                      <div className="font-bold text-gray-800">{item.receive_code}</div>
-                      <div className="text-[10px] text-gray-400 mt-0.5">โดย: {item.created_by || 'system'}</div>
+                      <div className="flex flex-col">
+                        <span className="font-semibold text-gray-800">{item.receive_id}</span>
+                        <div className="flex gap-1.5 mt-1">
+                          <span className="px-2 py-0.5 bg-gray-50 text-gray-500 rounded-lg text-[10px] font-bold border border-gray-100 uppercase tracking-tighter">
+                            {item.condition}
+                          </span>
+                          <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-bold border border-indigo-100 uppercase tracking-tight">
+                            {item.source_from || 'พร้อมขาย'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-[10px] text-gray-400 mt-1">โดย: {item.created_by || 'system'}</div>
                       {item.invoice_no && (
-                        <div className="flex items-center gap-1 mt-1 text-[10px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded w-fit border border-blue-100">
+                        <div className="flex items-center gap-1 mt-1 text-[10px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded w-fit border border-blue-100">
                           INV: {item.invoice_no}
                         </div>
                       )}
                       {item.cancel_reason && (
-                        <div className="mt-1 text-[10px] text-red-500 font-bold bg-red-50 px-1.5 py-0.5 rounded border border-red-100 inline-block">
+                        <div className="mt-1 text-[10px] text-red-500 font-semibold bg-red-50 px-1.5 py-0.5 rounded border border-red-100 inline-block">
                           ยกเลิก: {item.cancel_reason} ({item.cancelled_by})
                         </div>
                       )}
@@ -126,14 +136,14 @@ const ReceiveMainTable = ({
                     <td className="px-6 py-4 text-gray-600">{branchName}</td>
                     <td className="px-6 py-4 text-gray-600">
                       <div>
-                        <p className="font-medium uppercase">{item.creditor_code}</p>
+                        <p className="font-medium uppercase">{item.supplier_id}</p>
                         <p className="text-xs text-gray-400">{item.creditor_name}</p>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-gray-500 text-xs">{item.delivery_no || '-'}</td>
                     <td className="px-6 py-4 text-gray-600">{warehouseName}</td>
                     <td className="px-6 py-4 text-center">
-                      <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-bold">
+                      <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-semibold">
                         {item.vehicles.length} คัน
                       </span>
                     </td>

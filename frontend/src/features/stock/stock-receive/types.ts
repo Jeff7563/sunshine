@@ -7,20 +7,20 @@ export interface ReceiveVehicleItem {
   engine_no: string;
   license_plate: string;
   brand: string;
-  model: string;
+  model_desc: string;
   sub_model: string;
   color: string;
   type_code: string;
-  cc: number;
-  year: number;
+  engine_size: number;
+  manufacture_year: number;
   mileage: number;
-  tax_expire_date?: string;
-  storage_location: string;
-  sell_price_vat: number;
+  Tax_Expire_Dat?: string;
+  location: string;
+  sale_price_vat: number;
   stock_status?: StockStatus;
   aging_days?: number;
-  inbound_grade?: string | null;
-  outbound_grade?: string | null;
+  receive_condition?: string | null;
+  current_status?: string | null;
   invoice_no?: string;
   invoice_date?: string;
   invoice_issuer_name?: string;
@@ -33,11 +33,11 @@ export interface ReceiveVehicleItem {
 // === ใบรับรถเข้าสต็อก (Tab เลขที่รับรถ) ===
 export interface StockReceiveItem {
   id: number;
-  receive_code: string;
+  receive_id: string;
   receive_date: string;
   branch_id: number;
   branch_name: string;
-  creditor_code: string;
+  supplier_id: string;
   creditor_name: string;
   delivery_no: string;
   delivery_date: string;
@@ -47,6 +47,7 @@ export interface StockReceiveItem {
   invoice_date?: string;
   invoice_issuer_name?: string;
   condition: string;
+  source_from?: string;
   status: 'pending' | 'received' | 'cancelled';
   remark?: string;
   created_by?: string;
@@ -58,10 +59,10 @@ export interface StockReceiveItem {
 
 // === ฟอร์ม Tab เลขที่รับรถ ===
 export interface StockReceiveFormData {
-  receive_code: string;
+  receive_id: string;
   receive_date: string;
   branch_id: number;
-  creditor_code: string;
+  supplier_id: string;
   creditor_name: string;
   delivery_no: string;
   delivery_date: string;
@@ -70,6 +71,7 @@ export interface StockReceiveFormData {
   invoice_date: string;
   invoice_issuer_name: string;
   condition: string;
+  source_from?: string;
   status: 'pending' | 'received' | 'cancelled';
   remark: string;
   created_by?: string;
@@ -82,18 +84,18 @@ export interface ReceiveVehicleFormData {
   engine_no: string;
   license_plate: string;
   brand: string;
-  model: string;
+  model_desc: string;
   sub_model: string;
   color: string;
   type_code: string;
-  cc: number;
-  year: number;
+  engine_size: number;
+  manufacture_year: number;
   mileage: number;
-  tax_expire_date: string;
-  storage_location: string;
-  sell_price_vat: number;
-  inbound_grade: string;
-  outbound_grade: string;
+  Tax_Expire_Dat: string;
+  location: string;
+  sale_price_vat: number;
+  receive_condition: string;
+  current_status: string;
   invoice_no?: string;
   invoice_date?: string;
   invoice_issuer_name?: string;
