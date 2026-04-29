@@ -1,52 +1,48 @@
-import type { EmployeeResult } from '../hooks/useEmployee';
+import type { EmployeeFormData, EmployeeResult } from '../types';
 
-let mockEmployees: EmployeeResult[] = [
-  {
-    empId: 1,
-    joinedDate: '2024-01-15',
-    employeeCode: 'EMP001',
-    firstName: 'สมชาย',
-    lastName: 'ใจดี',
-    nickName: 'ชาย',
-    deptId: 1,
-    branchId: 1,
-    username: 'somchai',
-    password: '',
-    roleId: 2,
-    isActive: true,
-    closedDate: '',
-    remark: '',
-  },
-];
+const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
 
-let nextId = 2;
+const getHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
 
 export const employeeApi = {
-  getEmployees: async (): Promise<EmployeeResult[]> => {
-    // TODO: Replace with actual API call
-    // return apiClient.get('/employees');
-    return new Promise((resolve) => setTimeout(() => resolve([...mockEmployees]), 400));
+  getAll: async (): Promise<EmployeeResult[]> => {
+    const res = await fetch(`${API_URL}/company/employees`, { headers: getHeaders() });
+    if (!res.ok) throw new Error('Failed to fetch employees');
+    return res.json();
   },
 
-  createEmployee: async (
-    payload: Omit<EmployeeResult, 'empId'>
-  ): Promise<EmployeeResult> => {
-    const newItem: EmployeeResult = { empId: nextId++, ...payload };
-    mockEmployees = [...mockEmployees, newItem];
-    return new Promise((resolve) => setTimeout(() => resolve(newItem), 400));
+  create: async (data: EmployeeFormData): Promise<EmployeeResult> => {
+    const res = await fetch(`${API_URL}/company/employees`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to create employee');
+    return res.json();
   },
 
-  updateEmployee: async (
-    id: number,
-    payload: Omit<EmployeeResult, 'empId'>
-  ): Promise<EmployeeResult> => {
-    mockEmployees = mockEmployees.map((e) => (e.empId === id ? { empId: id, ...payload } : e));
-    const updated = mockEmployees.find((e) => e.empId === id)!;
-    return new Promise((resolve) => setTimeout(() => resolve(updated), 400));
+  update: async (employeeCode: string, data: EmployeeFormData): Promise<EmployeeResult> => {
+    const res = await fetch(`${API_URL}/company/employees/${employeeCode}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to update employee');
+    return res.json();
   },
 
-  deleteEmployee: async (id: number): Promise<void> => {
-    mockEmployees = mockEmployees.filter((e) => e.empId !== id);
-    return new Promise((resolve) => setTimeout(() => resolve(), 300));
+  delete: async (employeeCode: string) => {
+    const res = await fetch(`${API_URL}/company/employees/${employeeCode}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    });
+    if (!res.ok) throw new Error('Failed to delete employee');
+    return res.json();
   },
 };

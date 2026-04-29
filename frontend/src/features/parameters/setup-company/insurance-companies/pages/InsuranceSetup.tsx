@@ -8,7 +8,7 @@ import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio
 import TransferButton from '../../shared/components/TransferButton';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { InsuranceCompany, InsuranceCompanyFormData } from '../type';
+import type { InsuranceCompany, InsuranceCompanyFormData } from '../types';
 import { BiUser } from 'react-icons/bi';
 
 const initialData: InsuranceCompany[] = [

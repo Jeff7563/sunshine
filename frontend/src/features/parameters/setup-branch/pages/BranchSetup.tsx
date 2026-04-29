@@ -94,7 +94,7 @@ const BranchSetup = () => {
   };
 
   const handleEdit = (item: typeof items[0]) => {
-    setEditingId(item.id);
+    setEditingId(item.branch_id);
     setFormData({
       branch_code: item.branch_code,
       branch_name: item.branch_name,
@@ -322,7 +322,7 @@ const BranchSetup = () => {
                 </tr>
               ) : (
                 filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
+                <tr key={item.branch_id} className="hover:bg-gray-50/50 transition-colors">
                   <td className="px-4 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{item.branch_code}</td>
                   <td className="px-4 py-4 text-sm text-gray-700 whitespace-nowrap">{item.branch_name}</td>
                   <td className="px-4 py-4 text-sm text-gray-600 max-w-[12rem] truncate">{item.address || '-'}</td>
@@ -348,7 +348,7 @@ const BranchSetup = () => {
                         <TbEdit className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(item.id)}
+                        onClick={() => handleDelete(item.branch_id)}
                         className="p-2 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
                         title="ลบ"
                       >

@@ -1,20 +1,16 @@
-import type { StyleItem, StyleFormData } from '../type';
+import type { StyleItem, StyleFormData } from '../types';
 
 export const STYLE_MOCK_DATA: StyleItem[] = [
-  { id: 1, brand: 'Honda',  model: 'CB150R',   styleName: 'Sport Black',   details: 'สไตล์สปอร์ตสีดำ',        note: '', stylePreviewUrl: '', backgroundPreviewUrl: '', isActive: true  },
-  { id: 2, brand: 'Honda',  model: 'PCX160',   styleName: 'City Silver',   details: 'สไตล์ซิตี้สีเงิน',       note: '', stylePreviewUrl: '', backgroundPreviewUrl: '', isActive: true  },
-  { id: 3, brand: 'Yamaha', model: 'NMAX 155', styleName: 'Urban Blue',    details: 'สไตล์เออร์แบนสีน้ำเงิน', note: '', stylePreviewUrl: '', backgroundPreviewUrl: '', isActive: true  },
-  { id: 4, brand: 'Yamaha', model: 'YZF-R3',   styleName: 'Racing Red',    details: 'สไตล์แข่งสีแดง',         note: '', stylePreviewUrl: '', backgroundPreviewUrl: '', isActive: true  },
-  { id: 5, brand: 'Suzuki', model: 'GSX-R150', styleName: 'Classic White', details: 'สไตล์คลาสสิกสีขาว',     note: '', stylePreviewUrl: '', backgroundPreviewUrl: '', isActive: false },
+  { design_id: 1, brand_name: 'Honda',  model_name: 'CB150R',   description: 'สไตล์สปอร์ตสีดำ',        is_active: true  },
+  { design_id: 2, brand_name: 'Honda',  model_name: 'PCX160',   description: 'สไตล์ซิตี้สีเงิน',       is_active: true  },
+  { design_id: 3, brand_name: 'Yamaha', model_name: 'NMAX 155', description: 'สไตล์เออร์แบนสีน้ำเงิน', is_active: true  },
+  { design_id: 4, brand_name: 'Yamaha', model_name: 'YZF-R3',   description: 'สไตล์แข่งสีแดง',         is_active: true  },
+  { design_id: 5, brand_name: 'Suzuki', model_name: 'GSX-R150', description: 'สไตล์คลาสสิกสีขาว',     is_active: false },
 ];
 
 export const STYLE_INITIAL_FORM: StyleFormData = {
-  brand: '',
-  model: '',
-  styleName: '',
-  details: '',
-  note: '',
-  stylePreviewUrl: '',
-  backgroundPreviewUrl: '',
-  isActive: true,
+  brand_name: '',
+  model_name: '',
+  description: '',
+  is_active: true,
 };

@@ -6,7 +6,7 @@ import { SWAL_COLORS } from '../../../shared/constants/swalConfig';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-interface UseSetupCrudOptions<T extends { id: number }, F extends object> {
+interface UseSetupCrudOptions<T extends object, F extends object> {
   /** Initial dataset (mock or API data) */
   initialData: T[];
   /** Empty form state used for "add new" and after reset */
@@ -25,11 +25,13 @@ interface UseSetupCrudOptions<T extends { id: number }, F extends object> {
   deleteConfirmText?: string;
   /** Human-readable label used in toast messages */
   entityLabel?: string;
+  /** Primary key field name on T (defaults to 'id') */
+  idField?: keyof T;
 }
 
 // ─── Hook ────────────────────────────────────────────────────────────────────
 
-export function useSetupCrud<T extends { id: number; isActive?: boolean }, F extends object>({
+export function useSetupCrud<T extends object, F extends object>({
   initialData,
   initialForm,
   searchFields,
@@ -39,7 +41,9 @@ export function useSetupCrud<T extends { id: number; isActive?: boolean }, F ext
   extraFilter,
   deleteConfirmText = 'คุณแน่ใจหรือไม่ที่จะลบรายการนี้?',
   entityLabel = 'ข้อมูล',
+  idField = 'id' as keyof T,
 }: UseSetupCrudOptions<T, F>) {
+  const getId = (item: T): number => (item as Record<string, unknown>)[idField as string] as number;
   const [items, setItems] = useState<T[]>(initialData);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -75,10 +79,10 @@ export function useSetupCrud<T extends { id: number; isActive?: boolean }, F ext
 
     if (editingId !== null) {
       setItems((prev) =>
-        prev.map((item) => (item.id === editingId ? toItem(formData, editingId) : item))
+        prev.map((item) => (getId(item) === editingId ? toItem(formData, editingId) : item))
       );
     } else {
-      const newId = items.reduce((max, i) => Math.max(max, i.id), 0) + 1;
+      const newId = items.reduce((max, i) => Math.max(max, getId(i)), 0) + 1;
       setItems((prev) => [...prev, toItem(formData, newId)]);
     }
 
@@ -96,7 +100,7 @@ export function useSetupCrud<T extends { id: number; isActive?: boolean }, F ext
   };
 
   const handleEdit = (item: T) => {
-    setEditingId(item.id);
+    setEditingId(getId(item));
     setFormData(toFormData(item));
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -114,7 +118,7 @@ export function useSetupCrud<T extends { id: number; isActive?: boolean }, F ext
       cancelButtonText: 'ยกเลิก',
     }).then((result) => {
       if (result.isConfirmed) {
-        setItems((prev) => prev.filter((item) => item.id !== id));
+        setItems((prev) => prev.filter((item) => getId(item) !== id));
         Swal.fire({
           icon: 'success',
           title: 'ลบสำเร็จ',

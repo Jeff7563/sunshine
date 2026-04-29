@@ -49,6 +49,10 @@ const isSameDocumentCodes = (left: DocumentCode[], right: DocumentCode[]): boole
 
   return left.every((item, index) => {
     const rightItem = right[index];
+    if (!rightItem) {
+      return false;
+    }
+
     return (
       item.id === rightItem.id &&
       item.label === rightItem.label &&
@@ -124,16 +128,40 @@ const getInitialDocumentCodesByTab = (): DocumentCodesByTab => {
   }
 };
 
+const findSameCategoryDuplicate = (
+  currentTabItems: DocumentCode[],
+): string[] => {
+  const validCodes = currentTabItems.filter((item) => isValidDocumentCode(item.code));
+  const codeCountMap = new Map<string, number>();
+  const duplicates: string[] = [];
+
+  for (const item of validCodes) {
+    const normalizedCode = normalizeDocumentCode(item.code);
+    const count = codeCountMap.get(normalizedCode) || 0;
+    codeCountMap.set(normalizedCode, count + 1);
+  }
+
+  for (const [code, count] of codeCountMap.entries()) {
+    if (count > 1 && !duplicates.includes(code)) {
+      duplicates.push(code);
+    }
+  }
+
+  return duplicates;
+};
+
 const findCrossCategoryDuplicate = (
   currentTab: TabId,
   currentTabItems: DocumentCode[],
   codesByTab: DocumentCodesByTab,
-): { code: string; duplicatedWith: string } | null => {
+): string[] => {
   const currentTabCodes = new Set(
     currentTabItems
       .map((item) => normalizeDocumentCode(item.code))
       .filter((code) => isValidDocumentCode(code)),
   );
+
+  const duplicates: string[] = [];
 
   for (const tabId of Object.keys(codesByTab) as TabId[]) {
     if (tabId === currentTab) {
@@ -142,16 +170,17 @@ const findCrossCategoryDuplicate = (
 
     for (const item of codesByTab[tabId]) {
       const normalizedCode = normalizeDocumentCode(item.code);
-      if (isValidDocumentCode(normalizedCode) && currentTabCodes.has(normalizedCode)) {
-        return {
-          code: normalizedCode,
-          duplicatedWith: getTabLabel(tabId),
-        };
+      if (
+        isValidDocumentCode(normalizedCode) &&
+        currentTabCodes.has(normalizedCode) &&
+        !duplicates.includes(`${normalizedCode}(${getTabLabel(tabId)})`)
+      ) {
+        duplicates.push(`${normalizedCode}(${getTabLabel(tabId)})`);
       }
     }
   }
 
-  return null;
+  return duplicates;
 };
 
 export const useNumberSetup = () => {
@@ -221,13 +250,18 @@ export const useNumberSetup = () => {
       return `กรุณากรอกรหัสเอกสารของหมวด ${activeTabLabel} ให้ครบ 2 ตัวอักษรภาษาอังกฤษ (A-Z)`;
     }
 
-    const duplicatedCode = findCrossCategoryDuplicate(
+    const sameCategoryDuplicates = findSameCategoryDuplicate(activeDocumentCodes);
+    if (sameCategoryDuplicates.length > 0) {
+      return `รหัสเอกสาร ${sameCategoryDuplicates.join(', ')} ซ้ำกันในหมวด ${activeTabLabel} กรุณาเปลี่ยนรหัสไม่ให้ซ้ำกัน`;
+    }
+
+    const crossCategoryDuplicates = findCrossCategoryDuplicate(
       activeTab,
       activeDocumentCodes,
       savedDocumentCodesByTab,
     );
-    if (duplicatedCode) {
-      return `รหัสเอกสาร ${duplicatedCode.code} ซ้ำกับหมวด ${duplicatedCode.duplicatedWith} กรุณาเปลี่ยนรหัสไม่ให้ซ้ำข้ามหมวด`;
+    if (crossCategoryDuplicates.length > 0) {
+      return `รหัสเอกสาร ${crossCategoryDuplicates.join(', ')} ซ้ำกับหมวดอื่น กรุณาเปลี่ยนรหัสไม่ให้ซ้ำข้ามหมวด`;
     }
 
     return null;

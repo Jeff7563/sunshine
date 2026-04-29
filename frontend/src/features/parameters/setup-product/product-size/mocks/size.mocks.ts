@@ -1,15 +1,14 @@
-import type { SizeItem, SizeFormData } from '../type';
+import type { SizeItem, SizeFormData } from '../types';
 
 export const SIZE_MOCK_DATA: SizeItem[] = [
-  { id: 1, size: '110', note: 'รถจักรยานยนต์ขนาดเล็ก',     isActive: true  },
-  { id: 2, size: '125', note: 'รถจักรยานยนต์ขนาดกลางเล็ก', isActive: true  },
-  { id: 3, size: '150', note: 'รถจักรยานยนต์ขนาดกลาง',     isActive: true  },
-  { id: 4, size: '250', note: 'รถจักรยานยนต์ขนาดกลางใหญ่', isActive: false },
-  { id: 5, size: '500', note: 'รถจักรยานยนต์ขนาดใหญ่',     isActive: true  },
+  { size_id: 1, size_cc: '110', remark: 'รถจักรยานยนต์ขนาดเล็ก' },
+  { size_id: 2, size_cc: '125', remark: 'รถจักรยานยนต์ขนาดกลางเล็ก' },
+  { size_id: 3, size_cc: '150', remark: 'รถจักรยานยนต์ขนาดกลาง' },
+  { size_id: 4, size_cc: '250', remark: 'รถจักรยานยนต์ขนาดกลางใหญ่' },
+  { size_id: 5, size_cc: '500', remark: 'รถจักรยานยนต์ขนาดใหญ่' },
 ];
 
 export const SIZE_INITIAL_FORM: SizeFormData = {
-  size: '',
-  note: '',
-  isActive: true,
+  size_cc: '',
+  remark: '',
 };

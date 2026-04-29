@@ -1,16 +1,15 @@
-import type { StatusItem, StatusFormData } from '../type';
+import type { StatusItem, StatusFormData } from '../types';
 
 export const STATUS_MOCK_DATA: StatusItem[] = [
-  { id: 1, statusCode: 'STS-001', statusName: 'พร้อมจำหน่าย',       note: 'พาหนะพร้อมสำหรับการจำหน่าย', isActive: true  },
-  { id: 2, statusCode: 'STS-002', statusName: 'อยู่ระหว่างซ่อมแซม', note: 'พาหนะอยู่ระหว่างการซ่อมแซม', isActive: true  },
-  { id: 3, statusCode: 'STS-003', statusName: 'อยู่ระหว่างตรวจสอบ', note: 'พาหนะอยู่ระหว่างการตรวจสอบ', isActive: true  },
-  { id: 4, statusCode: 'STS-004', statusName: 'ขายแล้ว',             note: 'พาหนะขายแล้วจำหน่าย',        isActive: true  },
-  { id: 5, statusCode: 'STS-005', statusName: 'ตัดออก',              note: 'พาหนะตัดออกจากระบบ',         isActive: false },
+  { status_id: 1, status_name: 'พร้อมจำหน่าย', warehouse_id: 1, isActive: true, is_active: true },
+  { status_id: 2, status_name: 'อยู่ระหว่างซ่อมแซม', warehouse_id: 1, isActive: true, is_active: true },
+  { status_id: 3, status_name: 'อยู่ระหว่างตรวจสอบ', warehouse_id: 2, isActive: true, is_active: true },
+  { status_id: 4, status_name: 'ขายแล้ว', warehouse_id: 2, isActive: true, is_active: true },
+  { status_id: 5, status_name: 'ตัดออก', warehouse_id: 3, isActive: false, is_active: false },
 ];
 
 export const STATUS_INITIAL_FORM: StatusFormData = {
-  statusCode: '',
-  statusName: '',
-  note: '',
-  isActive: true,
+  status_name: '',
+  warehouse_id: 0,
+  is_active: true,
 };

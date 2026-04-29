@@ -1,4 +1,4 @@
-import type { NamePrefix, NamePrefixFormData } from '../type';
+import type { NamePrefix, NamePrefixFormData } from '../types';
 
 export const NAME_PREFIX_MOCK_DATA: NamePrefix[] = [
   { id: 1, prefixCode: '01', prefixName: 'นาย'    },

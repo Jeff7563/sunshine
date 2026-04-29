@@ -1,8 +1,4 @@
 /**
- * หน้า "โอนย้ายของแถม (คลัง)"
- * ทำหน้าที่จัดการการโอนย้ายสินค้าของแถมและอะไหล่ระหว่างคลังสินค้าหรือสาขาต่างๆ
- */
-/**
  * หน้า "บันทึกใบโอนย้ายคลังสินค้า" (Warehouse Transfer)
  * ทำหน้าที่:
  * 1. บันทึกการโอนย้ายสินค้าพรีเมียม/อะไหล่ ระหว่างคลังสินค้าภายในบริษัท
@@ -11,22 +7,27 @@
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import WarehouseTransferModal from './transfer/WarehouseTransfer';
+import { TbArrowsLeftRight } from 'react-icons/tb';
+import WarehouseTransferModal from './WarehouseTransfer';
 import Swal from 'sweetalert2';
 import type { StockTransferFormData } from '../../stock/stock-transfer/types';
 
 const WarehouseTransferPage = () => {
     const navigate = useNavigate();
     const [form, setForm] = useState<StockTransferFormData>({
-        transfer_code: 'TR-' + Date.now(),
+        transfer_no: 'TR-' + Date.now(),
         transfer_date: new Date().toISOString().split('T')[0] ?? '',
-        approver: '',
+        recall_no: '',
         from_branch_id: 0,
         from_warehouse_id: 0,
         to_branch_id: 0,
         to_warehouse_id: 0,
-        status: 'pending',
-        note: '',
+        transfer_staff_id: '',
+        approver_id: '',
+        approved_date: '',
+        carrier_id1: '',
+        carrier_id2: '',
+        remark: '',
     });
 
     const [selectedVehicles, setSelectedVehicles] = useState<any[]>([]);
@@ -63,22 +64,22 @@ const WarehouseTransferPage = () => {
 
     const handleSubmit = () => {
         if (selectedVehicles.length === 0) {
-            void Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเลือกรายการที่ต้องการโอนย้าย', 'warning');
+            void Swal.fire({ title: 'ข้อมูลไม่ครบ', text: 'กรุณาเลือกรายการที่ต้องการโอนย้าย', icon: 'warning', confirmButtonColor: '#ea580c' });
             return;
         }
-        void Swal.fire('สำเร็จ', 'บันทึกรายการโอนย้ายเรียบร้อย', 'success');
+        void Swal.fire({ title: 'สำเร็จ', text: 'บันทึกรายการโอนย้ายเรียบร้อย', icon: 'success', confirmButtonColor: '#ea580c' });
         setSelectedVehicles([]);
     };
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 min-h-[500px]">
-             <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-6">
-                <div className="p-3 bg-primary-50 rounded-xl text-primary-600">
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-10 min-h-[600px] animate-in slide-in-from-bottom-8 duration-700">
+             <div className="flex items-center gap-5 mb-10 border-b border-gray-50 pb-8">
+                <div className="p-4 bg-orange-50 rounded-2xl text-orange-600 shadow-inner">
+                    <TbArrowsLeftRight size={32} />
                 </div>
                 <div>
-                    <h2 className="text-2xl font-black text-gray-800">โอนย้ายของแถม (คลัง)</h2>
-                    <p className="text-sm text-gray-500">บันทึกการโอนย้ายของแถมระหว่างคลังสินค้าหรือสาขา</p>
+                    <h2 className="text-3xl font-black text-gray-800 tracking-tight leading-none">โอนย้ายของแถม (คลัง)</h2>
+                    <p className="text-sm text-gray-400 font-bold uppercase tracking-widest mt-2">Internal Warehouse Transfer Management</p>
                 </div>
             </div>
 

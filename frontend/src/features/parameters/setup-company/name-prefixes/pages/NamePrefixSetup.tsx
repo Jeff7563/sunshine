@@ -6,7 +6,7 @@ import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { NamePrefix, NamePrefixFormData } from '../type';
+import type { NamePrefix, NamePrefixFormData } from '../types';
 import { NAME_PREFIX_MOCK_DATA, NAME_PREFIX_INITIAL_FORM } from '../mocks/namePrefix.mocks';
 
 const NamePrefixSetup = () => {

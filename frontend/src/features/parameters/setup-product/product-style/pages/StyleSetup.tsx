@@ -9,7 +9,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import type { StyleItem, StyleFormData } from '../type';
+import type { StyleItem, StyleFormData } from '../types';
 import { STYLE_MOCK_DATA, STYLE_INITIAL_FORM } from '../mocks/style.mocks';
 
 const StyleSetup = () => {
@@ -22,29 +22,22 @@ const StyleSetup = () => {
   } = useSetupCrud<StyleItem, StyleFormData>({
     initialData: STYLE_MOCK_DATA,
     initialForm: STYLE_INITIAL_FORM,
-    searchFields: ['brand', 'model', 'styleName', 'details', 'note'],
+    searchFields: ['brand_name', 'model_name', 'description'],
+    idField: 'design_id',
     toFormData: (item) => ({
-      brand: item.brand,
-      model: item.model,
-      styleName: item.styleName,
-      details: item.details ?? '',
-      note: item.note ?? '',
-      stylePreviewUrl: item.stylePreviewUrl ?? '',
-      backgroundPreviewUrl: item.backgroundPreviewUrl ?? '',
-      isActive: item.isActive !== false,
+      brand_name: item.brand_name,
+      model_name: item.model_name,
+      description: item.description ?? '',
+      is_active: item.is_active !== false,
     }),
     toItem: (form, id) => ({
-      id,
-      brand: form.brand,
-      model: form.model,
-      styleName: form.styleName,
-      details: form.details,
-      note: form.note,
-      stylePreviewUrl: form.stylePreviewUrl,
-      backgroundPreviewUrl: form.backgroundPreviewUrl,
-      isActive: form.isActive,
+      design_id: id,
+      brand_name: form.brand_name,
+      model_name: form.model_name,
+      description: form.description,
+      is_active: form.is_active,
     }),
-    validate: (form) => (!form.brand || !form.model || !form.styleName ? 'กรุณากรอกยี่ห้อ, รุ่น และชื่อสไตล์' : null),
+    validate: (form) => (!form.brand_name || !form.model_name ? 'กรุณากรอกยี่ห้อและรุ่น' : null),
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสไตล์นี้?',
     entityLabel: 'สไตล์สินค้า',
   });
@@ -60,48 +53,25 @@ const StyleSetup = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
               label="ยี่ห้อ" placeholder="เช่น Honda" required
-              value={formData.brand}
-              onChange={(v) => updateField('brand', v as string)}
+              value={formData.brand_name}
+              onChange={(v) => updateField('brand_name', v as string)}
             />
             <FormInput
               label="รุ่น" placeholder="เช่น CB150R" required
-              value={formData.model}
-              onChange={(v) => updateField('model', v as string)}
-            />
-            <FormInput
-              label="ชื่อสไตล์" placeholder="เช่น Sport Black" required
-              value={formData.styleName}
-              onChange={(v) => updateField('styleName', v as string)}
-            />
-            <FormInput
-              label="รายละเอียด"
-              placeholder="อธิบายสไตล์..."
-              value={formData.details}
-              onChange={(v) => updateField('details', v as string)}
-            />
-            <FormInput
-              label="URL รูปตัวอย่างสไตล์"
-              placeholder="https://..."
-              value={formData.stylePreviewUrl}
-              onChange={(v) => updateField('stylePreviewUrl', v as string)}
-            />
-            <FormInput
-              label="URL รูปพื้นหลัง"
-              placeholder="https://..."
-              value={formData.backgroundPreviewUrl}
-              onChange={(v) => updateField('backgroundPreviewUrl', v as string)}
+              value={formData.model_name}
+              onChange={(v) => updateField('model_name', v as string)}
             />
             <div className="lg:col-span-3">
               <FormInput
-                label="หมายเหตุ"
-                placeholder="ระบุรายละเอียดเพิ่มเติม..."
-                value={formData.note} type="textarea" rows={2}
-                onChange={(v) => updateField('note', v as string)}
+                label="รายละเอียด"
+                placeholder="อธิบายรูปแบบสินค้า..."
+                value={formData.description} type="textarea" rows={2}
+                onChange={(v) => updateField('description', v as string)}
               />
             </div>
           </div>
           <div className="mt-4">
-            <IsActive value={formData.isActive} onChange={(v) => updateField('isActive', v)} />
+            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
           </div>
           <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
         </FormSection>
@@ -109,40 +79,26 @@ const StyleSetup = () => {
 
       <SetupTableSection
         searchTerm={searchTerm} onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหายี่ห้อ, รุ่น, สไตล์..."
-        pagination={pagination} colSpan={8}
+        searchPlaceholder="ค้นหายี่ห้อ, รุ่น, รายละเอียด..."
+        pagination={pagination} colSpan={5}
         tableHeader={
           <tr>
             <th className="px-6 py-4 font-bold">ยี่ห้อ</th>
             <th className="px-6 py-4 font-bold">รุ่น</th>
-            <th className="px-6 py-4 font-bold">ชื่อสไตล์</th>
             <th className="px-6 py-4 font-bold">รายละเอียด</th>
-            <th className="px-6 py-4 font-bold text-center">รูปสไตล์</th>
-            <th className="px-6 py-4 font-bold text-center">รูปพื้นหลัง</th>
             <th className="px-6 py-4 font-bold text-center">สถานะ</th>
             <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
           </tr>
         }
       >
         {(pagination.pagedItems as StyleItem[]).map((item) => (
-          <tr key={item.id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-6 py-4 text-gray-600 font-medium">{item.brand}</td>
-            <td className="px-6 py-4 text-gray-600">{item.model}</td>
-            <td className="px-6 py-4 text-gray-600 font-medium">{item.styleName}</td>
-            <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.details || '-'}</td>
-            <td className="px-6 py-4 text-center">
-              {item.stylePreviewUrl
-                ? <img src={item.stylePreviewUrl} alt="style" className="h-10 w-16 object-cover rounded mx-auto" />
-                : <span className="text-gray-400 text-xs">ไม่มีรูป</span>}
-            </td>
-            <td className="px-6 py-4 text-center">
-              {item.backgroundPreviewUrl
-                ? <img src={item.backgroundPreviewUrl} alt="bg" className="h-10 w-16 object-cover rounded mx-auto" />
-                : <span className="text-gray-400 text-xs">ไม่มีรูป</span>}
-            </td>
-            <td className="px-6 py-4 text-center"><StatusBadge isActive={item.isActive} /></td>
+          <tr key={item.design_id} className="hover:bg-orange-50/30 transition-all">
+            <td className="px-6 py-4 text-gray-600 font-medium">{item.brand_name}</td>
+            <td className="px-6 py-4 text-gray-600">{item.model_name}</td>
+            <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.description || '-'}</td>
+            <td className="px-6 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
             <td className="px-4 py-4 text-center">
-              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.id)} />
+              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.design_id)} />
             </td>
           </tr>
         ))}

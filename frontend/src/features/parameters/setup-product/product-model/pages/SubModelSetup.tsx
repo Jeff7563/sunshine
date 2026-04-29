@@ -1,9 +1,8 @@
-﻿import { FaSitemap } from 'react-icons/fa6';
+import { FaSitemap } from 'react-icons/fa6';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
 import ModelLookup from '../../shared/components/ModelLookup';
 import IsActive from '../../../shared/components/IsActive';
-import { MOCK_BRANDS } from '../../shared/mockData';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
@@ -11,45 +10,48 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import type { ModelItem, ModelFormData } from '../type';
-
-import { MAIN_MODEL_MOCK_DATA, SUB_MODEL_MOCK_DATA, MODEL_INITIAL_FORM } from '../mocks/model.mocks';
-
-const brandLookupData = MOCK_BRANDS.map((brand) => ({ value: brand }));
+import type { SubModelItem, SubModelFormData } from '../types';
+import {
+  MAIN_MODEL_MOCK_DATA,
+  SUB_MODEL_MOCK_DATA,
+  SUB_MODEL_INITIAL_FORM,
+} from '../mocks/model.mocks';
 
 const SubModelSetup = () => {
   const {
-    editingId, showForm, setShowForm,
-    searchTerm, setSearchTerm,
-    formData, updateField,
+    editingId,
+    showForm,
+    setShowForm,
+    searchTerm,
+    setSearchTerm,
+    formData,
+    updateField,
     pagination,
-    handleSubmit, handleEdit, handleDelete, resetForm,
-  } = useSetupCrud<ModelItem, ModelFormData>({
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+  } = useSetupCrud<SubModelItem, SubModelFormData>({
     initialData: SUB_MODEL_MOCK_DATA,
-    initialForm: MODEL_INITIAL_FORM,
-    searchFields: ['modelCode', 'modelName', 'brand', 'note'],
+    initialForm: SUB_MODEL_INITIAL_FORM,
+    idField: 'sub_model_id',
+    searchFields: ['sub_model_id', 'sub_model_name', 'model_id', 'remark'],
     toFormData: (item) => ({
-      modelCode: item.modelCode,
-      modelName: item.modelName,
-      brand: item.brand,
-      note: item.note ?? '',
-      isActive: item.isActive !== false,
-      parentModel: item.parentModel || null,
+      sub_model_name: item.sub_model_name,
+      model_id: item.model_id,
+      remark: item.remark ?? '',
+      is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({
-      id,
-      modelCode: form.modelCode,
-      modelName: form.modelName,
-      brand: form.brand,
-      note: form.note,
-      isActive: form.isActive,
-      parentModel: form.parentModel,
+      sub_model_id: id,
+      sub_model_name: form.sub_model_name,
+      model_id: form.model_id,
+      model_name: MAIN_MODEL_MOCK_DATA.find((m) => m.model_id === form.model_id)?.model_name,
+      remark: form.remark,
+      isActive: form.is_active,
+      is_active: form.is_active,
     }),
-    validate: (form) => (
-      !form.modelCode || !form.modelName || !form.brand || !form.parentModel
-        ? 'กรุณากรอกรหัส, ชื่อรุ่น, ยี่ห้อ และเลือกรุ่นสินค้าหลัก'
-        : null
-    ),
+    validate: (form) => (!form.sub_model_name || !form.model_id ? 'กรุณากรอกชื่อรุ่นย่อย และเลือกรุ่นหลัก' : null),
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบรุ่นสินค้าย่อยนี้?',
     entityLabel: 'รุ่นสินค้าย่อย',
   });
@@ -62,89 +64,74 @@ const SubModelSetup = () => {
 
       {(showForm || editingId !== null) && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="รหัสรุ่นสินค้าย่อย" placeholder="เช่น SUB-001-1" required
-              value={formData.modelCode}
-              onChange={(v) => updateField('modelCode', v as string)}
-            />
-            <FormInput
-              label="ชื่อรุ่นสินค้าย่อย" placeholder="เช่น CB150R Standard" required
-              value={formData.modelName}
-              onChange={(v) => updateField('modelName', v as string)}
+              label="ชื่อรุ่นสินค้าย่อย"
+              placeholder="เช่น CB150R Standard"
+              value={formData.sub_model_name}
+              onChange={(v) => updateField('sub_model_name', v as string)}
+              required
             />
             <ModelLookup
-              label="ยี่ห้อสินค้า" placeholder="เลือกยี่ห้อ..." modalTitle="เลือกยี่ห้อสินค้า" required
-              displayFormat={(item) => String(item?.value || '')}
-              data={brandLookupData}
-              columns={[{ key: 'value', label: 'ยี่ห้อ' }]}
-              value={brandLookupData.find((item) => item.value === formData.brand)}
-              onSelect={(item) => updateField('brand', item.value)}
-              onClear={() => updateField('brand', '')}
-            />
-            <ModelLookup
-              label="รุ่นสินค้าหลัก" placeholder="เลือกรุ่นสินค้าหลัก..." modalTitle="เลือกรุ่นสินค้าหลัก" required
-              displayFormat={(item) => `${item.modelName} (${item.modelCode})`}
+              label="รุ่นสินค้าหลัก"
+              placeholder="เลือกรุ่นสินค้าหลัก..."
+              modalTitle="เลือกรุ่นสินค้าหลัก"
+              required
+              displayFormat={(item) => `${String(item.model_name)} (ID: ${String(item.model_id)})`}
               data={MAIN_MODEL_MOCK_DATA as unknown as Record<string, unknown>[]}
               columns={[
-                { key: 'modelCode', label: 'รหัสรุ่น', width: '30%' },
-                { key: 'modelName', label: 'ชื่อรุ่น', width: '40%' },
-                { key: 'brand', label: 'ยี่ห้อ', width: '30%' },
+                { key: 'model_id', label: 'Model ID', width: '25%' },
+                { key: 'model_name', label: 'Model Name', width: '45%' },
+                { key: 'brand_id', label: 'Brand ID', width: '30%' },
               ]}
-              value={formData.parentModel as unknown as Record<string, unknown> | null}
-              onSelect={(item) => updateField('parentModel', item as unknown as ModelItem)}
-              onClear={() => updateField('parentModel', null)}
+              value={(MAIN_MODEL_MOCK_DATA.find((m) => m.model_id === formData.model_id) || null) as unknown as Record<string, unknown> | null}
+              onSelect={(item) => updateField('model_id', Number((item as Record<string, unknown>).model_id) as number)}
+              onClear={() => updateField('model_id', 0)}
             />
-            <div className="lg:col-span-3">
+            <div className="md:col-span-2">
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                 placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับรุ่นสินค้าย่อยนี้..."
-                value={formData.note} type="textarea" rows={2}
-                onChange={(v) => updateField('note', v as string)}
+                value={formData.remark}
+                type="textarea"
+                rows={2}
+                onChange={(v) => updateField('remark', v as string)}
               />
             </div>
           </div>
           <div className="mt-4">
-            <IsActive value={formData.isActive} onChange={(v) => updateField('isActive', v)} />
+            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
           </div>
           <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
         </FormSection>
       )}
 
       <SetupTableSection
-        searchTerm={searchTerm} onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหารหัส, ชื่อรุ่น, ยี่ห้อ, หมายเหตุ..."
-        pagination={pagination} colSpan={7}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="ค้นหา sub_model_id, ชื่อรุ่นย่อย, model_id..."
+        pagination={pagination}
+        colSpan={6}
         tableHeader={
           <tr>
-            <th className="px-6 py-4 font-bold">รหัสรุ่น</th>
-            <th className="px-6 py-4 font-bold">ชื่อรุ่นสินค้าย่อย</th>
-            <th className="px-6 py-4 font-bold">รุ่นสินค้าหลัก</th>
-            <th className="px-6 py-4 font-bold">ยี่ห้อ</th>
-            <th className="px-6 py-4 font-bold">หมายเหตุ</th>
+            <th className="px-6 py-4 font-bold">Sub Model ID</th>
+            <th className="px-6 py-4 font-bold">Sub Model Name</th>
+            <th className="px-6 py-4 font-bold">Model ID</th>
+            <th className="px-6 py-4 font-bold">Remark</th>
             <th className="px-6 py-4 font-bold text-center">สถานะ</th>
             <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
           </tr>
         }
       >
-        {(pagination.pagedItems as ModelItem[]).map((item) => (
-          <tr key={item.id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-6 py-4 font-medium text-gray-900">{item.modelCode}</td>
-            <td className="px-6 py-4 text-gray-600 font-medium">{item.modelName}</td>
-            <td className="px-6 py-4 text-gray-600">
-              {item.parentModel ? (
-                <span className="bg-orange-50 px-2 py-0.5 rounded text-xs font-medium text-orange-600">
-                  {item.parentModel.modelName}
-                </span>
-              ) : (
-                <span className="text-gray-400">-</span>
-              )}
-            </td>
-            <td className="px-6 py-4 text-gray-600">{item.brand}</td>
-            <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.note || '-'}</td>
-            <td className="px-6 py-4 text-center"><StatusBadge isActive={item.isActive} /></td>
+        {(pagination.pagedItems as SubModelItem[]).map((item) => (
+          <tr key={item.sub_model_id} className="hover:bg-orange-50/30 transition-all">
+            <td className="px-6 py-4 font-medium text-gray-900">{item.sub_model_id}</td>
+            <td className="px-6 py-4 text-gray-600 font-medium">{item.sub_model_name}</td>
+            <td className="px-6 py-4 text-gray-600">{item.model_id}</td>
+            <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.remark || '-'}</td>
+            <td className="px-6 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
             <td className="px-4 py-4 text-center">
-              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.id)} />
+              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.sub_model_id)} />
             </td>
           </tr>
         ))}

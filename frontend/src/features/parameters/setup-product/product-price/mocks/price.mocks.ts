@@ -1,23 +1,22 @@
-import type { PriceItem, PriceFormData } from '../type';
+import type { PriceItem, PriceFormData } from '../types';
 
 export const PRICE_MOCK_DATA: PriceItem[] = [
-  { id: 1, productStatus: 'new', brand: 'Honda',    model: 'CB150R',    style: 'Sport',   details: 'รุ่นปี 2024', color: 'Red',   size: '150', costPrice: 45000,  retailPrice: 65000,  note: 'ยอดนิยม', isActive: true  },
-  { id: 2, productStatus: 'new', brand: 'Yamaha',   model: 'NMAX',      style: 'Scooter', details: 'รุ่นปี 2024', color: 'Black', size: '155', costPrice: 50000,  retailPrice: 75000,  note: '',        isActive: true  },
-  { id: 3, productStatus: 'new', brand: 'Kawasaki', model: 'Ninja 300', style: 'Sport',   details: 'รุ่นปี 2024', color: 'Green', size: '300', costPrice: 120000, retailPrice: 150000, note: '',        isActive: true  },
-  { id: 4, productStatus: 'old', brand: 'Suzuki',   model: 'GSX-R150',  style: 'Sport',   details: 'รุ่นปี 2023', color: 'Blue',  size: '150', costPrice: 40000,  retailPrice: 55000,  note: 'รุ่นเก่า', isActive: false },
-  { id: 5, productStatus: 'new', brand: 'Honda',    model: 'PCX',       style: 'Scooter', details: 'รุ่นปี 2024', color: 'White', size: '160', costPrice: 55000,  retailPrice: 80000,  note: '',        isActive: true  },
+  { price_config_id: 1, cond_name: 'ยานยนต์ใหม่', brand_id: 1, model_id: 1, design_id: 1, color_id: 1, size_id: 3, cost_exclude_vat: 45000, sale_include_vat: 65000, remark: 'ยอดนิยม', isActive: true, is_active: true },
+  { price_config_id: 2, cond_name: 'ยานยนต์ใหม่', brand_id: 2, model_id: 2, design_id: 2, color_id: 2, size_id: 4, cost_exclude_vat: 50000, sale_include_vat: 75000, remark: '', isActive: true, is_active: true },
+  { price_config_id: 3, cond_name: 'ยานยนต์ใหม่', brand_id: 3, model_id: 3, design_id: 1, color_id: 7, size_id: 5, cost_exclude_vat: 120000, sale_include_vat: 150000, remark: '', isActive: true, is_active: true },
+  { price_config_id: 4, cond_name: 'สภาพดี', brand_id: 4, model_id: 4, design_id: 1, color_id: 4, size_id: 3, cost_exclude_vat: 40000, sale_include_vat: 55000, remark: 'รุ่นเก่า', isActive: false, is_active: false },
+  { price_config_id: 5, cond_name: 'ยานยนต์ใหม่', brand_id: 1, model_id: 5, design_id: 2, color_id: 3, size_id: 4, cost_exclude_vat: 55000, sale_include_vat: 80000, remark: '', isActive: true, is_active: true },
 ];
 
 export const PRICE_INITIAL_FORM: PriceFormData = {
-  productStatus: 'new',
-  brand: '',
-  model: '',
-  style: '',
-  details: '',
-  color: '',
-  size: '',
-  costPrice: 0,
-  retailPrice: 0,
-  note: '',
-  isActive: true,
+  cond_name: '',
+  brand_id: 0,
+  model_id: 0,
+  design_id: 0,
+  color_id: 0,
+  size_id: 0,
+  cost_exclude_vat: 0,
+  sale_include_vat: 0,
+  remark: '',
+  is_active: true,
 };

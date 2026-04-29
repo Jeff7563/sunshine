@@ -6,7 +6,7 @@ import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { CustomerGroup, CustomerGroupFormData } from '../type';
+import type { CustomerGroup, CustomerGroupFormData } from '../types';
 import { CUSTOMER_GROUP_MOCK_DATA, CUSTOMER_GROUP_INITIAL_FORM } from '../mocks/customerGroup.mocks';
 
 const CustomerGroupSetup = () => {

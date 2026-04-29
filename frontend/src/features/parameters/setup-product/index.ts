@@ -32,13 +32,14 @@ export { useSetupCrud } from './shared/hooks/useSetupCrud';
 // not via this feature barrel, to avoid cross-feature coupling.
 
 // Export types
-export type { BrandItem, BrandFormData } from './product-brand/type';
-export type { ModelItem, ModelFormData } from './product-model/type';
-export type { StyleItem, StyleFormData } from './product-style/type';
-export type { ColorItem, ColorFormData } from './product-color/type';
-export type { SizeItem, SizeFormData } from './product-size/type';
-export type { PriceItem, PriceFormData } from './product-price/type';
-export type { ConditionItem, ConditionFormData } from './product-conditions/type';
-export type { GradeItem, GradeFormData } from './product-grades/type';
-export type { StatusItem, StatusFormData } from './product-status/type';
+export type { BrandItem, BrandFormData } from './product-brand/types';
+export type { ModelItem, ModelFormData } from './product-model/types';
+export type { StyleItem, StyleFormData } from './product-style/types';
+export type { ColorItem, ColorFormData } from './product-color/types';
+export type { SizeItem, SizeFormData } from './product-size/types';
+export type { PriceItem, PriceFormData } from './product-price/types';
+export type { ConditionItem, ConditionFormData } from './product-conditions/types';
+export type { GradeItem, GradeFormData } from './product-grades/types';
+export type { StatusItem, StatusFormData } from './product-status/types';
+export type { ProductTypeItem, ProductTypeFormData } from './product-type/types';
 
