@@ -43,8 +43,8 @@ const ReportInTransitPage = () => {
       return true;
     });
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-slate-100 text-[14px] font-bold text-slate-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
-  const labelCls = 'text-[12px] font-bold text-slate-400 uppercase tracking-widest';
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-slate-200 text-[14px] font-semibold text-slate-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
+  const labelCls = 'text-[13px] font-semibold text-slate-700 leading-tight';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="space-y-2">

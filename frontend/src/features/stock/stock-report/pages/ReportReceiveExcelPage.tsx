@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbReportAnalytics, TbFilter, TbUser, TbCopy, TbTableExport } from 'react-icons/tb';
+import { TbFilter, TbUser, TbCopy, TbTableExport } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal } from '../../components';
@@ -31,22 +31,22 @@ const ReportReceiveExcelPage = () => {
   const allVehicles = items.flatMap(item => item.vehicles.map(v => ({
     ...v,
     receive_date: item.receive_date,
-    receive_code: item.receive_code,
+    receive_id: item.receive_id,
   }))).filter(v => {
     if (filters.date_from && v.receive_date < filters.date_from) return false;
     if (filters.date_to && v.receive_date > filters.date_to) return false;
     if (filters.brand_name && !v.brand?.toLowerCase().includes(filters.brand_name.toLowerCase())) return false;
-    if (filters.model_name && !v.model?.toLowerCase().includes(filters.model_name.toLowerCase())) return false;
+    if (filters.model_name && !v.model_desc?.toLowerCase().includes(filters.model_name.toLowerCase())) return false;
     if (filters.color_name && !v.color?.toLowerCase().includes(filters.color_name.toLowerCase())) return false;
     if (filters.engine_size_min && parseFloat(filters.engine_size_min) > 0) {
-      const sizeMatch = v.model?.match(/\d+/);
+      const sizeMatch = v.model_desc?.match(/\d+/);
       if (sizeMatch && parseInt(sizeMatch[0]) < parseInt(filters.engine_size_min)) return false;
     }
     return true;
   });
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-slate-100 text-[14px] font-bold text-slate-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
-  const labelCls = 'text-[12px] font-bold text-slate-400 uppercase tracking-widest';
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-slate-200 text-[14px] font-semibold text-slate-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
+  const labelCls = 'text-[13px] font-semibold text-slate-700 leading-tight';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="space-y-2">

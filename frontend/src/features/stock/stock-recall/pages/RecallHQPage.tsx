@@ -33,7 +33,7 @@ const RecallHQPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isNew, setIsNew] = useState(true);
   const [form, setForm] = useState<RecallFormData>({ recall_no: '', recall_date: today, from_branch_id: '', created_by: '', remark: '' });
-  const [vehicles, setVehicles] = useState<RecallVehicle[]>([...mockVehicles]);
+  const [vehicles] = useState<RecallVehicle[]>([...mockVehicles]);
   const [whFilter, setWhFilter] = useState('all');
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [modals, setModals] = useState({ branch: false, staff: false, void: false });
@@ -207,32 +207,32 @@ const RecallHQPage = () => {
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {/* Recall No */}
               <div className="space-y-2">
-                <label className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">เลขที่เรียกกลับ <span className="text-rose-500">*</span></label>
+                <label className="text-[13px] font-semibold text-gray-700 leading-tight">เลขที่เรียกกลับ <span className="text-rose-500">*</span></label>
                 <input
                   value={form.recall_no}
                   onChange={e => setForm(p => ({ ...p, recall_no: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all"
                 />
               </div>
               {/* Recall Date */}
               <div className="space-y-2">
-                <label className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">วันที่เรียกเก็บ</label>
+                <label className="text-[13px] font-semibold text-gray-700 leading-tight">วันที่เรียกเก็บ</label>
                 <input
                   type="date"
                   value={form.recall_date}
                   onChange={e => setForm(p => ({ ...p, recall_date: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all"
                 />
               </div>
               {/* From Branch */}
               <div className="space-y-2">
-                <label className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">สาขาที่รถอยู่</label>
+                <label className="text-[13px] font-semibold text-gray-700 leading-tight">สาขาที่รถอยู่</label>
                 <div className="flex gap-1.5">
                   <input
                     readOnly
                     value={form.from_branch_id}
                     placeholder="เลือกสาขาที่บันทึกรถ..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 outline-none bg-white cursor-pointer caret-transparent"
+                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 outline-none bg-white cursor-pointer caret-transparent"
                     onClick={() => setModal('branch', true)}
                   />
                   <button onClick={() => setModal('branch', true)} className="px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-accent-50 hover:border-accent-200 flex items-center justify-center transition-all active:scale-95">
@@ -242,13 +242,13 @@ const RecallHQPage = () => {
               </div>
               {/* Staff */}
               <div className="space-y-2">
-                <label className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">ผู้ทำรายการ</label>
+                <label className="text-[13px] font-semibold text-gray-700 leading-tight">ผู้ทำรายการ</label>
                 <div className="flex gap-1.5">
                   <input
                     readOnly
                     value={form.created_by}
                     placeholder="ระบุพนักงานผู้ทำรายการ..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 outline-none bg-white cursor-pointer caret-transparent"
+                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 outline-none bg-white cursor-pointer caret-transparent"
                     onClick={() => setModal('staff', true)}
                   />
                   <button onClick={() => setModal('staff', true)} className="px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-accent-50 hover:border-accent-200 flex items-center justify-center transition-all active:scale-95">
@@ -258,12 +258,12 @@ const RecallHQPage = () => {
               </div>
               {/* Remark */}
               <div className="space-y-2 md:col-span-2">
-                <label className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">หมายเหตุ</label>
+                <label className="text-[13px] font-semibold text-gray-700 leading-tight">หมายเหตุ</label>
                 <textarea
                   value={form.remark}
                   onChange={e => setForm(p => ({ ...p, remark: e.target.value }))}
                   rows={2}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all resize-none"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white transition-all resize-none"
                   placeholder="ระบุรายละเอียดเพิ่มเติม..."
                 />
               </div>

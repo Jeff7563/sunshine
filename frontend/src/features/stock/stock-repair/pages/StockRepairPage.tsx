@@ -11,6 +11,7 @@ import { Alert } from '@/utils/sweetalert';
 import RepairInfoForm from '../components/RepairInfoForm';
 import RepairPartsTable from '../components/RepairPartsTable';
 import RepairMainTable from '../components/RepairMainTable';
+import RepairInquiryView from '../components/RepairInquiryView';
 
 const emptyForm: StockRepairFormData = {
   job_no: '', chassis_no: '', brand: '', model_desc: '', sub_model: '', color: '',
@@ -43,7 +44,7 @@ const StockRepairPage = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending'>('all');
   const [activeTab, setActiveTab] = useState<'info' | 'parts'>('info');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [viewMode, setViewMode] = useState<'dashboard' | 'repair_form'>('dashboard');
+  const [viewMode, setViewMode] = useState<'dashboard' | 'repair_form' | 'inquiry'>('dashboard');
   
   const [modals, setModals] = useState({
     branch: false,
@@ -272,6 +273,9 @@ const StockRepairPage = () => {
           </div>
         );
 
+      case 'inquiry':
+        return <RepairInquiryView onBack={() => setViewMode('dashboard')} />;
+
       default:
         return (
           <div className="space-y-6 animate-in fade-in duration-500">
@@ -300,24 +304,16 @@ const StockRepairPage = () => {
                       <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">เปิด JOB ใหม่และระบุรายการอะไหล่ที่ใช้สำหรับรถแต่ละคัน</p>
                     </button>
 
-                     {/* Card 2: สอบถามประวัติซ่อม (Lookup Modal) */}
-                     <InquiryButton
-                       title="สอบถามรายการซ่อม (Repair Inquiry)"
-                       columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
-                       data={items}
-                       onSelect={handleEdit}
-                       customTrigger={(onClick) => (
-                         <button onClick={onClick} className="text-left rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white px-5 py-5 hover:border-gray-300 hover:shadow-md transition-all active:scale-[0.98] group">
-                           <div className="flex items-center gap-3 mb-3">
-                             <div className="p-2.5 bg-gray-100 text-gray-700 rounded-lg group-hover:bg-gray-500 group-hover:text-white transition-colors shadow-inner border border-gray-200 group-hover:border-gray-600">
-                               <TbSearch size={18} />
-                             </div>
-                             <p className="font-semibold text-gray-800 text-[15px] group-hover:text-gray-700 transition-colors">สอบถามประวัติซ่อม</p>
-                           </div>
-                           <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
-                         </button>
-                       )}
-                     />
+                     {/* Card 2: สอบถามประวัติซ่อม (Repair Inquiry Page) */}
+                     <button onClick={() => setViewMode('inquiry')} className="text-left rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white px-5 py-5 hover:border-gray-300 hover:shadow-md transition-all active:scale-[0.98] group">
+                       <div className="flex items-center gap-3 mb-3">
+                         <div className="p-2.5 bg-gray-100 text-gray-700 rounded-lg group-hover:bg-gray-500 group-hover:text-white transition-colors shadow-inner border border-gray-200 group-hover:border-gray-600">
+                           <TbSearch size={18} />
+                         </div>
+                         <p className="font-semibold text-gray-800 text-[15px] group-hover:text-gray-700 transition-colors">สอบถามประวัติซ่อม</p>
+                       </div>
+                       <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
+                     </button>
                   </div>
                 </div>
              </section>
