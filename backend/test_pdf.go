@@ -20,5 +20,23 @@ func main() {
 	// Report Sum PD
 	pdftem.ExportReportSumPdExample()
 
+	// Improve Product Balance Report
+	pdftem.ExportImproveProductBalanceExample()
+
+	// Product Transfer Report
+	pdftem.ExportProductTransferExample()
+
+	// Back Order Report
+	pdftem.ExportBackOrderExample()
+
+	// Supplier Return Report
+	pdftem.ExportSupplierReturnExample()
+
+	// Customer Return Report
+	pdftem.ExportCustomerReturnExample()
+
+	// Promotional Items Report
+	pdftem.ExportPromotionalItemsExample()
+
 	fmt.Println("\nAll reports generated successfully!")
 }
