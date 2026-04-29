@@ -46,7 +46,7 @@ const ReportInventoryPage = () => {
       aging_days: Math.floor((new Date(filters.date_as_of || new Date()).getTime() - new Date(item.receive_date).getTime()) / (1000 * 60 * 60 * 24)),
     })))
     .filter((v) => {
-      if (v.receive_date > filters.date_as_of) return false;
+      if (v.receive_date > (filters.date_as_of || '')) return false;
       if (filters.brand && !v.brand?.toLowerCase().includes(filters.brand.toLowerCase())) return false;
       if (filters.model && !v.model_desc?.toLowerCase().includes(filters.model.toLowerCase())) return false;
       if (filters.color && !v.color?.toLowerCase().includes(filters.color.toLowerCase())) return false;
@@ -63,7 +63,6 @@ const ReportInventoryPage = () => {
 
   const inputCls = 'w-full px-4 py-3 rounded-xl border border-slate-100 text-[14px] font-bold text-slate-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
   const labelCls = 'text-[12px] font-bold text-slate-400 uppercase tracking-widest';
-  const radioCls = 'flex items-center gap-2 cursor-pointer select-none text-[13px] font-bold text-slate-700';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="space-y-2">

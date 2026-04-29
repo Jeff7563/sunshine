@@ -49,7 +49,6 @@ const ReportReceiveTransferPage = () => {
 
   const inputCls = 'w-full px-4 py-3 rounded-xl border border-slate-100 text-[14px] font-bold text-slate-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
   const labelCls = 'text-[12px] font-bold text-slate-400 uppercase tracking-widest';
-  const radioCls = 'flex items-center gap-2 cursor-pointer select-none text-[13px] font-bold text-slate-700';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="space-y-2">
@@ -83,7 +82,7 @@ const ReportReceiveTransferPage = () => {
       <div className="flex-1 flex gap-0 overflow-hidden">
         {/* Left: Form */}
         <div className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-slate-100">
-          
+
           <div className="grid grid-cols-2 gap-5">
             {/* Row 1 */}
             <LookupInput label="โอนจากสาขา" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
@@ -100,14 +99,6 @@ const ReportReceiveTransferPage = () => {
             {/* Row 4 */}
             <LookupInput label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
           </div>
-
-          {/* Buttons Row */}
-          <div className="flex gap-4 justify-center items-center pt-8 mt-8 border-t border-slate-50">
-            <button onClick={() => window.print()} className="flex items-center justify-center gap-2 px-10 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[14px] font-bold border border-indigo-700 transition-all active:scale-95 shadow-sm shadow-indigo-600/20"><TbPrinter size={18} /> Print</button>
-            <button className="flex items-center justify-center gap-2 px-10 py-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[14px] font-bold border border-orange-600 transition-all active:scale-95 shadow-sm shadow-orange-500/20"><TbPlayerPlay size={18} /> Screen</button>
-            <button className="flex items-center justify-center gap-2 px-10 py-3.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-[14px] font-bold border border-rose-200 transition-all active:scale-95">Close</button>
-          </div>
-
           {/* Result Table */}
           {allVehicles.length > 0 && (
             <section className="bg-white rounded-[24px] border border-slate-100 overflow-hidden mt-4">
@@ -183,12 +174,12 @@ const ReportReceiveTransferPage = () => {
               ))}
             </div>
           </div>
-          
+
           <div className="bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-1">
             <div className="flex items-center gap-2 text-emerald-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
             <p className="text-[13px] font-bold text-emerald-800">{userName}</p>
           </div>
-          
+
           {allVehicles.length > 0 && (
             <div className="space-y-2">
               <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">สรุปผล</label>

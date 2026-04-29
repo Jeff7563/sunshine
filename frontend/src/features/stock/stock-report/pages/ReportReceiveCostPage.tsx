@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbReportAnalytics, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal } from '../../components';
 import { formatDate } from '../../utils/formatDate';
@@ -58,7 +57,6 @@ const ReportReceiveCostPage = () => {
   const totalCost = allVehicles.reduce((s, v) => s + (v.cost_price ?? 0), 0);
   const inputCls = 'w-full px-4 py-3 rounded-xl border border-slate-100 text-[14px] font-bold text-slate-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
   const labelCls = 'text-[12px] font-bold text-slate-400 uppercase tracking-widest';
-  const radioCls = 'flex items-center gap-2 cursor-pointer select-none text-[13px] font-bold text-slate-700';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="space-y-2">
