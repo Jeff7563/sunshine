@@ -1,6 +1,4 @@
 import { FaCar, FaFileLines, FaDollarSign, FaFilter, FaWrench, FaClipboardList } from 'react-icons/fa6';
-import DataField from '../../components/DataField';
-import DocRow from '../../components/DocRow';
 import type { VehicleStockData } from '../types';
 import { mockRepairData } from '../mocks/repairHistory.mocks';
 
@@ -10,7 +8,58 @@ interface ContentTabsProps {
     setActiveTab: (tab: string) => void;
 }
 
+interface DataFieldProps {
+    label: string;
+    value: string | number;
+    highlight?: boolean;
+    badge?: 'success' | 'info' | 'warning' | 'error' | 'default';
+}
+
+interface DocRowProps {
+    label: string;
+    value: string | number;
+}
+
 const CANCELLED_STATUS = 'ยกเลิก';
+
+const DataField = ({ label, value, highlight, badge }: DataFieldProps) => {
+    const getBadgeColor = (badgeType: DataFieldProps['badge']) => {
+        switch (badgeType) {
+            case 'success':
+                return 'bg-green-100 text-green-700';
+            case 'info':
+                return 'bg-blue-100 text-blue-700';
+            case 'warning':
+                return 'bg-yellow-100 text-yellow-700';
+            case 'error':
+                return 'bg-red-100 text-red-700';
+            default:
+                return 'bg-gray-100 text-gray-700';
+        }
+    };
+
+    return (
+        <div className="space-y-1">
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{label}</p>
+            {badge ? (
+                <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${getBadgeColor(badge)}`}>
+                    {value || '-'}
+                </span>
+            ) : (
+                <p className={`text-sm md:text-base font-medium ${highlight ? 'text-orangeUKH font-bold' : 'text-gray-700'}`}>
+                    {value || '-'}
+                </p>
+            )}
+        </div>
+    );
+};
+
+const DocRow = ({ label, value }: DocRowProps) => (
+    <div className="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
+        <span className="text-gray-500">{label}</span>
+        <span className="font-semibold text-gray-800">{value || '-'}</span>
+    </div>
+);
 
 const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps) => {
     const activeRepairs = mockRepairData.filter(r => r.status !== CANCELLED_STATUS);
