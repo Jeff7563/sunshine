@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ScrollToTop } from '../../components';
 import { TbSearch } from 'react-icons/tb';
 import { useStockInquiry } from '../hooks/useStockInquiry';
 import { PageHeader, SearchBar, Pagination } from '../../components';
@@ -125,6 +126,7 @@ const StockInquiryPage = () => {
           onPageSizeChange={setPageSize}
         />
       </section>
+      <ScrollToTop />
     </div>
   );
 };

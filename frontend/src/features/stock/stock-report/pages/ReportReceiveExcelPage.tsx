@@ -1,11 +1,16 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbCopy, TbTableExport } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal } from '../../components';
+import { LookupModal, ScrollToTop } from '../../components';
+import { useRef } from 'react';
 
 const ReportReceiveExcelPage = () => {
+  const navigate = useNavigate();
+  const scrollRef = useRef<HTMLDivElement>(null);
   const { items } = useStockReceive();
   const auth = useAuth();
   const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ (Administrator)';
@@ -63,7 +68,7 @@ const ReportReceiveExcelPage = () => {
       {/* Top Bar */}
       <div className="shrink-0 px-8 py-4 border-b border-slate-100 flex items-center justify-between gap-4 bg-white">
         <div className="flex items-center gap-3">
-          <button className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-100 transition-all active:scale-95"><FaArrowLeft size={15} /></button>
+          <button onClick={() => navigate('/stock/report')} className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-100 transition-all active:scale-95"><FaArrowLeft size={15} /></button>
           <div className="flex items-center gap-3">
             <div className="p-2 bg-emerald-600 text-white rounded-xl"><TbTableExport size={20} /></div>
             <h1 className="text-[18px] font-bold text-slate-900 tracking-tight">รายงานการรับสินค้า (Excel)</h1>
@@ -74,7 +79,7 @@ const ReportReceiveExcelPage = () => {
       {/* Main Content */}
       <div className="flex-1 flex gap-0 overflow-hidden">
         {/* Left: Form */}
-        <div className="flex-1 overflow-y-auto p-8 border-r border-slate-100 flex flex-col">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 border-r border-slate-100 flex flex-col">
           
           <div className="grid grid-cols-2 gap-5 flex-1 content-start">
             <LookupInput label="สถานที่รับรถ" value={filters.receive_status_name} onClick={() => setModal('receive_status', true)} />
@@ -95,8 +100,8 @@ const ReportReceiveExcelPage = () => {
 
           {/* Options Row / Buttons */}
           <div className="flex gap-4 justify-center items-center pt-8 mt-8 border-t border-slate-50">
-            <button className="flex items-center justify-center gap-2 px-10 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[14px] font-bold border border-emerald-700 transition-all active:scale-95 shadow-sm shadow-emerald-600/20"><TbTableExport size={18} /> Export Excel</button>
-            <button className="flex items-center justify-center gap-2 px-10 py-3.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-[14px] font-bold border border-rose-200 transition-all active:scale-95">Close</button>
+            <button onClick={() => exportRawToExcel(allVehicles, 'ReceiveExcelReport.xlsx')} className="flex items-center justify-center gap-2 px-10 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[14px] font-bold border border-emerald-700 transition-all active:scale-95 shadow-sm shadow-emerald-600/20"><TbTableExport size={18} /> Export Excel</button>
+            <button onClick={() => navigate('/stock/report')} className="flex items-center justify-center gap-2 px-10 py-3.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-[14px] font-bold border border-rose-200 transition-all active:scale-95">Close</button>
           </div>
         </div>
 
@@ -128,6 +133,7 @@ const ReportReceiveExcelPage = () => {
       <LookupModal open={modals.model} title="เลือกรุ่น" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'รุ่น' }]} data={[]} onClose={() => setModal('model', false)} onSelect={(m) => { setFilters(p => ({ ...p, model: String(m.code), model_name: String(m.name) })); setModal('model', false); }} />
       <LookupModal open={modals.type_code} title="เลือกแบบ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'แบบ' }]} data={[]} onClose={() => setModal('type_code', false)} onSelect={(t) => { setFilters(p => ({ ...p, type_code: String(t.code), type_code_name: String(t.name) })); setModal('type_code', false); }} />
       <LookupModal open={modals.color} title="เลือกสี" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สี' }]} data={[]} onClose={() => setModal('color', false)} onSelect={(c) => { setFilters(p => ({ ...p, color: String(c.code), color_name: String(c.name) })); setModal('color', false); }} />
+      <ScrollToTop containerRef={scrollRef} />
     </div>
   );
 };

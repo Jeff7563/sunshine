@@ -6,7 +6,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, PageHeader, SearchBar } from '../../components';
+import { LookupModal, PageHeader, SearchBar, ScrollToTop, NewButton, InquiryButton } from '../../components';
 import type { TransferBranchFormData, TransferBranchVehicle } from '../types';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
@@ -227,12 +227,30 @@ const StockTransferPage = () => {
           <div className="flex-1 flex items-center gap-3">
             <button onClick={() => setViewMode('dashboard')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
             <PageHeader icon={TbArrowsTransferDown} title="บันทึกการโอนย้ายรถออกจากสาขา" breadcrumbs={[{ label: 'Transfer' }, { label: 'Between Branch', active: true }]} />
-            <button type="button" onClick={() => handleNew(false)} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95 ml-4">
-              <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700">+</div> เริ่มรายการใหม่
-            </button>
-            <button type="button" onClick={() => setModal('recall', true)} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl bg-white hover:bg-indigo-50 text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 border-dashed">
-              <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500">?</div> สอบถาม
-            </button>
+            <NewButton onClick={() => handleNew(false)} className="ml-4" />
+            <InquiryButton
+              title="สอบถามใบเรียกเก็บ/โอนย้าย (Recall Inquiry)"
+              data={[
+                { id: 1, recall_no: 'RECALL-240401', recall_date: '2024-04-01', from_warehouse: 'คลังหน้าร้าน', status: 'Pending' },
+                { id: 2, recall_no: 'RECALL-240415', recall_date: '2024-04-15', from_warehouse: 'คลังใหญ่', status: 'Approved' },
+                { id: 3, recall_no: 'RECALL-240420', recall_date: '2024-04-20', from_warehouse: 'คลังพักรถ', status: 'Pending' },
+              ]}
+              columns={[
+                { key: 'recall_no', label: 'เลขที่ใบเรียกเก็บ' },
+                { key: 'recall_date', label: 'วันที่' },
+                { key: 'from_warehouse', label: 'คลังต้นทาง' },
+                { key: 'status', label: 'สถานะ' },
+              ]}
+              onSelect={r => {
+                setFormData(p => ({ ...p, recall_no: r.recall_no, from_warehouse_id: 1 }));
+                const recallVehicles: TransferBranchVehicle[] = [
+                  { id: 901, from_warehouse_id: 1, brand: 'Honda', model_desc: 'PCX 160cc (Recall)', color: 'White', type_code: 'Standard', engine_size: '156.9', chassis_no: 'RECALL-PCX-001', condition: 'รถใหม่', transfer_status: 'N' },
+                  { id: 902, from_warehouse_id: 1, brand: 'Yamaha', model_desc: 'NMAX 155 (Recall)', color: 'Grey', type_code: 'Connected', engine_size: '155.0', chassis_no: 'RECALL-NMAX-002', condition: 'มือสอง', transfer_status: 'N' },
+                ];
+                setVehicles(prev => [...prev, ...recallVehicles]);
+                setActiveTab('vehicles');
+              }}
+            />
           </div>
           <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50">
             <div className="flex items-center gap-3 group/meta">
@@ -692,6 +710,7 @@ return (
         </table>
       </div>
     </section>
+    <ScrollToTop />
   </div>
 );
 };

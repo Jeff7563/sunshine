@@ -4,7 +4,7 @@ import { FaPlus, FaFloppyDisk, FaArrowLeft } from 'react-icons/fa6';
 import { TbTools, TbUserCircle, TbCalendarSearch, TbSearch } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, InquiryButton, SearchBar, PageHeader } from '../../components';
+import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop, NewButton } from '../../components';
 import { usePagination } from '../../hooks/usePagination';
 import type { StockRepairFormData, RepairLineFormData } from '../types';
 import { Alert } from '@/utils/sweetalert';
@@ -168,13 +168,7 @@ const StockRepairPage = () => {
                       </button>
                       <PageHeader icon={TbTools} title="บันทึกต้นทุนซ่อม" breadcrumbs={[{ label: 'Repair' }, { label: 'Form', active: true }]} />
                    </div>
-                   <button 
-                    type="button" 
-                    onClick={() => handleNew(false)} 
-                    className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-medium text-blue-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm"
-                  >
-                    <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
-                  </button>
+                   <NewButton onClick={() => handleNew(false)} />
                    <InquiryButton
                      title="สอบถามรายการซ่อม (Repair Inquiry)"
                      columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
@@ -374,6 +368,7 @@ const StockRepairPage = () => {
       <LookupModal open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }]} onSelect={v => { setFormData({ ...formData, ...v }); setModalOpen('chassis', false); }} onClose={() => setModalOpen('chassis', false)} />
       <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData({ ...formData, staff_id: s.emp_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
       <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={m => { setFormData({ ...formData, mechanic_id: m.emp_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
+      <ScrollToTop />
     </div>
   );
 };

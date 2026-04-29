@@ -1,11 +1,16 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbCopy, TbTableExport } from 'react-icons/tb';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal } from '../../components';
+import { LookupModal, ScrollToTop } from '../../components';
+import { useRef } from 'react';
 
 const ReportTransferExcelPage = () => {
+  const navigate = useNavigate();
+  const scrollRef = useRef<HTMLDivElement>(null);
   const { items } = useStockTransfer();
   const auth = useAuth();
   const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ (Administrator)';
@@ -59,7 +64,7 @@ const ReportTransferExcelPage = () => {
       {/* Top Bar */}
       <div className="shrink-0 px-8 py-4 border-b border-slate-100 flex items-center justify-between gap-4 bg-white">
         <div className="flex items-center gap-3">
-          <button className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-100 transition-all active:scale-95"><FaArrowLeft size={15} /></button>
+          <button onClick={() => navigate('/stock/report')} className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-100 transition-all active:scale-95"><FaArrowLeft size={15} /></button>
           <div className="flex items-center gap-3">
             <div className="p-2 bg-emerald-600 text-white rounded-xl"><TbTableExport size={20} /></div>
             <h1 className="text-[18px] font-bold text-slate-900 tracking-tight">รายงานโอนย้ายรถ (Excel)</h1>
@@ -70,7 +75,7 @@ const ReportTransferExcelPage = () => {
       {/* Main Content */}
       <div className="flex-1 flex gap-0 overflow-hidden">
         {/* Left: Form */}
-        <div className="flex-1 overflow-y-auto p-8 border-r border-slate-100 flex flex-col">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 border-r border-slate-100 flex flex-col">
           
           <div className="grid grid-cols-2 gap-5 flex-1 content-start">
             <LookupInput label="จากเลขที่ใบโอนย้าย" value={filters.transfer_no_name} onClick={() => setModal('transfer_no', true)} />
@@ -91,8 +96,8 @@ const ReportTransferExcelPage = () => {
 
           {/* Options Row / Buttons */}
           <div className="flex gap-4 justify-center items-center pt-8 mt-8 border-t border-slate-50">
-            <button className="flex items-center justify-center gap-2 px-10 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[14px] font-bold border border-emerald-700 transition-all active:scale-95 shadow-sm shadow-emerald-600/20"><TbTableExport size={18} /> Export Excel</button>
-            <button className="flex items-center justify-center gap-2 px-10 py-3.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-[14px] font-bold border border-rose-200 transition-all active:scale-95">Close</button>
+            <button onClick={() => exportRawToExcel(filteredTransfers, 'TransferExcelReport.xlsx')} className="flex items-center justify-center gap-2 px-10 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[14px] font-bold border border-emerald-700 transition-all active:scale-95 shadow-sm shadow-emerald-600/20"><TbTableExport size={18} /> Export Excel</button>
+            <button onClick={() => navigate('/stock/report')} className="flex items-center justify-center gap-2 px-10 py-3.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-[14px] font-bold border border-rose-200 transition-all active:scale-95">Close</button>
           </div>
         </div>
 
@@ -125,6 +130,7 @@ const ReportTransferExcelPage = () => {
       <LookupModal open={modals.to_warehouse} title="เลือกคลังปลายทาง" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อคลัง' }]} data={[]} onClose={() => setModal('to_warehouse', false)} onSelect={(w) => { setFilters(p => ({ ...p, to_warehouse: String(w.code), to_warehouse_name: String(w.name) })); setModal('to_warehouse', false); }} />
       <LookupModal open={modals.receiver} title="เลือกผู้รับสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อพนักงาน' }]} data={[]} onClose={() => setModal('receiver', false)} onSelect={(u) => { setFilters(p => ({ ...p, receiver: String(u.code), receiver_name: String(u.name) })); setModal('receiver', false); }} />
       <LookupModal open={modals.approver} title="เลือกผู้อนุมัติ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อพนักงาน' }]} data={[]} onClose={() => setModal('approver', false)} onSelect={(u) => { setFilters(p => ({ ...p, approver: String(u.code), approver_name: String(u.name) })); setModal('approver', false); }} />
+      <ScrollToTop containerRef={scrollRef} />
     </div>
   );
 };

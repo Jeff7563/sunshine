@@ -1,13 +1,19 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbReportAnalytics, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal } from '../../components';
+import { LookupModal, ScrollToTop } from '../../components';
+import { useRef } from 'react';
 
 type PrintType = 'horizontal' | 'vertical';
 
 const ReportInTransitPage = () => {
+  const navigate = useNavigate();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [processedData, setProcessedData] = useState<any[]>([]);
   const { items } = useStockTransfer();
   const auth = useAuth();
   const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ (Administrator)';
@@ -61,23 +67,23 @@ const ReportInTransitPage = () => {
       {/* Top Bar */}
       <div className="shrink-0 px-8 py-4 border-b border-slate-100 flex items-center justify-between gap-4 bg-white">
         <div className="flex items-center gap-3">
-          <button className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-100 transition-all active:scale-95"><FaArrowLeft size={15} /></button>
+          <button onClick={() => navigate('/stock/report')} className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-100 transition-all active:scale-95"><FaArrowLeft size={15} /></button>
           <div className="flex items-center gap-3">
             <div className="p-2 bg-indigo-600 text-white rounded-xl"><TbReportAnalytics size={20} /></div>
             <h1 className="text-[18px] font-bold text-slate-900 tracking-tight">รายงาน Stock Intransit</h1>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95"><TbDownload size={16} /> Export</button>
+          <button onClick={() => exportRawToExcel(inTransitVehicles, 'InTransitReport.xlsx')} className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95"><TbDownload size={16} /> Export</button>
           <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95"><TbPrinter size={16} /> Print</button>
-          <button className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 transition-all active:scale-95"><TbPlayerPlay size={16} /> ประมวลผลหน้าจอ</button>
+          <button onClick={() => setProcessedData(inTransitVehicles)} className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 transition-all active:scale-95"><TbPlayerPlay size={16} /> ประมวลผลหน้าจอ</button>
         </div>
       </div>
 
       {/* Main Content */}
       <div className="flex-1 flex gap-0 overflow-hidden">
         {/* Left: Form */}
-        <div className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-slate-100">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-slate-100">
           
           <div className="grid grid-cols-2 gap-5">
             {/* Row 1 */}
@@ -94,11 +100,11 @@ const ReportInTransitPage = () => {
 
 
           {/* Result Table */}
-          {inTransitVehicles.length > 0 && (
-            <section className="bg-white rounded-[24px] border border-slate-100 overflow-hidden mt-4">
+          {processedData.length > 0 && (
+            <section className="bg-white rounded-[24px] border border-slate-100 overflow-hidden mt-4 print-section">
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
                 <span className="text-[13px] font-bold text-slate-700">ผลลัพธ์รายการสินค้าระหว่างทาง</span>
-                <span className="px-3 py-1 bg-amber-50 text-amber-600 border border-amber-100 rounded-lg text-[12px] font-bold">{inTransitVehicles.length} คันกำลังเดินทาง</span>
+                <span className="px-3 py-1 bg-amber-50 text-amber-600 border border-amber-100 rounded-lg text-[12px] font-bold">{processedData.length} คันกำลังเดินทาง</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
@@ -116,7 +122,7 @@ const ReportInTransitPage = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-50">
-                    {inTransitVehicles.map((v, i) => (
+                    {processedData.map((v, i) => (
                       <tr key={`${v.transfer_no}-${v.chassis_no}-${i}`} className="hover:bg-amber-50/20 transition-colors">
                         <td className="px-5 py-3.5 text-[11px] font-bold text-slate-300">{i + 1}</td>
                         <td className="px-5 py-3.5 font-mono text-[12px] font-bold text-indigo-700">{v.transfer_no}</td>
@@ -134,7 +140,7 @@ const ReportInTransitPage = () => {
                   </tbody>
                   <tfoot className="bg-slate-50 border-t border-slate-100">
                     <tr>
-                      <td colSpan={9} className="px-5 py-3.5 text-right text-[13px] font-bold text-slate-500">รวมทั้งหมด {inTransitVehicles.length} รายการ</td>
+                      <td colSpan={9} className="px-5 py-3.5 text-right text-[13px] font-bold text-slate-500">รวมทั้งหมด {processedData.length} รายการ</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -165,13 +171,13 @@ const ReportInTransitPage = () => {
             <p className="text-[13px] font-bold text-emerald-800">{userName}</p>
           </div>
           
-          {inTransitVehicles.length > 0 && (
+          {processedData.length > 0 && (
             <div className="space-y-2">
               <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">สรุปผล</label>
               <div className="bg-amber-50 rounded-2xl border border-amber-100 p-4 space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-[12px] font-bold text-amber-700">จำนวนรถระหว่างทาง</span>
-                  <span className="text-[16px] font-bold text-amber-600">{inTransitVehicles.length} คัน</span>
+                  <span className="text-[16px] font-bold text-amber-600">{processedData.length} คัน</span>
                 </div>
               </div>
             </div>
@@ -182,6 +188,7 @@ const ReportInTransitPage = () => {
       {/* Lookup Modals */}
       <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }]} data={[]} onClose={() => setModal('from_branch', false)} onSelect={(b) => { setFilters(p => ({ ...p, from_branch_id: String(b.code), from_branch_name: String(b.name) })); setModal('from_branch', false); }} />
       <LookupModal open={modals.to_branch} title="เลือกสาขาปลายทาง" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }]} data={[]} onClose={() => setModal('to_branch', false)} onSelect={(b) => { setFilters(p => ({ ...p, to_branch_id: String(b.code), to_branch_name: String(b.name) })); setModal('to_branch', false); }} />
+      <ScrollToTop containerRef={scrollRef} />
     </div>
   );
 };

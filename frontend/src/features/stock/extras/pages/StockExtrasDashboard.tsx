@@ -1,6 +1,6 @@
 import { TbSettings, TbClipboardText, TbEdit, TbExchange, TbLayoutDashboard } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
-import { PageHeader } from '../../components';
+import { PageHeader, ScrollToTop } from '../../components';
 
 const StockExtrasDashboard = () => {
   const navigate = useNavigate();
@@ -78,6 +78,7 @@ const StockExtrasDashboard = () => {
           </div>
         ))}
       </div>
+      <ScrollToTop />
     </div>
   );
 };

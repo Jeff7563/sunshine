@@ -1,14 +1,20 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbReportAnalytics, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal } from '../../components';
+import { LookupModal, ScrollToTop } from '../../components';
+import { useRef } from 'react';
 
 type StockStatusFilter = 'all' | 'new' | 'used';
 type PrintType = 'horizontal' | 'vertical';
 
 const ReportReceiveSummaryPage = () => {
+  const navigate = useNavigate();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [processedData, setProcessedData] = useState<any[]>([]);
   const { items } = useStockReceive();
   const auth = useAuth();
   const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ (Administrator)';
@@ -99,23 +105,23 @@ const ReportReceiveSummaryPage = () => {
       {/* Top Bar */}
       <div className="shrink-0 px-8 py-4 border-b border-slate-100 flex items-center justify-between gap-4 bg-white">
         <div className="flex items-center gap-3">
-          <button className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-100 transition-all active:scale-95"><FaArrowLeft size={15} /></button>
+          <button onClick={() => navigate('/stock/report')} className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-100 transition-all active:scale-95"><FaArrowLeft size={15} /></button>
           <div className="flex items-center gap-3">
             <div className="p-2 bg-indigo-600 text-white rounded-xl"><TbReportAnalytics size={20} /></div>
             <h1 className="text-[18px] font-bold text-slate-900 tracking-tight">รายงานสรุปการรับสินค้า</h1>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95"><TbDownload size={16} /> Export</button>
+          <button onClick={() => exportRawToExcel(summaryRows, 'ReceiveSummaryReport.xlsx')} className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95"><TbDownload size={16} /> Export</button>
           <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95"><TbPrinter size={16} /> Print</button>
-          <button className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 transition-all active:scale-95"><TbPlayerPlay size={16} /> ประมวลผลหน้าจอ</button>
+          <button onClick={() => setProcessedData(summaryRows)} className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 transition-all active:scale-95"><TbPlayerPlay size={16} /> ประมวลผลหน้าจอ</button>
         </div>
       </div>
 
       {/* Main Content */}
       <div className="flex-1 flex gap-0 overflow-hidden">
         {/* Left: Form */}
-        <div className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-slate-100">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-slate-100">
 
           <div className="grid grid-cols-2 gap-5">
             {/* Row 1 */}
@@ -149,11 +155,11 @@ const ReportReceiveSummaryPage = () => {
 
 
           {/* Result Table */}
-          {summaryRows.length > 0 && (
-            <section className="bg-white rounded-[24px] border border-slate-100 overflow-hidden mt-4">
+          {processedData.length > 0 && (
+            <section className="bg-white rounded-[24px] border border-slate-100 overflow-hidden mt-4 print-section">
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
                 <span className="text-[13px] font-bold text-slate-700">ผลลัพธ์รายงาน (ตามเจ้าหนี้)</span>
-                <span className="px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-lg text-[12px] font-bold">{summaryRows.length} เจ้าหนี้ | {grandCount} คัน</span>
+                <span className="px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-lg text-[12px] font-bold">{processedData.length} เจ้าหนี้ | {processedData.reduce((s, r) => s + r.count, 0)} คัน</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -166,7 +172,7 @@ const ReportReceiveSummaryPage = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-50">
-                    {summaryRows.map((row) => (
+                    {processedData.map((row) => (
                       <tr key={row.creditor_code} className="hover:bg-slate-50/50 transition-colors">
                         <td className="px-5 py-3.5 font-mono text-[12px] font-bold text-indigo-700">{row.creditor_code}</td>
                         <td className="px-5 py-3.5 text-[13px] font-bold text-slate-700">{row.creditor_name}</td>
@@ -178,8 +184,8 @@ const ReportReceiveSummaryPage = () => {
                   <tfoot className="bg-slate-50 border-t border-slate-100">
                     <tr>
                       <td colSpan={2} className="px-5 py-3.5 text-right text-[13px] font-bold text-slate-500">รวมทั้งหมด</td>
-                      <td className="px-5 py-3.5 text-center font-bold text-slate-900">{grandCount}</td>
-                      <td className="px-5 py-3.5 text-right text-[14px] font-bold text-indigo-700 tabular-nums">{grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                      <td className="px-5 py-3.5 text-center font-bold text-slate-900">{processedData.reduce((s, r) => s + r.count, 0)}</td>
+                      <td className="px-5 py-3.5 text-right text-[14px] font-bold text-indigo-700 tabular-nums">{processedData.reduce((s, r) => s + r.total, 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -251,6 +257,8 @@ const ReportReceiveSummaryPage = () => {
       <LookupModal open={modals.color} title="เลือกสี" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสี' }]} data={[]} onClose={() => setModal('color', false)} onSelect={(c) => { setFilters(p => ({ ...p, color: String(c.code), color_name: String(c.name) })); setModal('color', false); }} />
       <LookupModal open={modals.storage_status} title="เลือกสถานที่เก็บ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สถานะ' }]} data={[]} onClose={() => setModal('storage_status', false)} onSelect={(s) => { setFilters(p => ({ ...p, storage_status: String(s.code), storage_status_name: String(s.name) })); setModal('storage_status', false); }} />
       <LookupModal open={modals.warehouse} title="เลือกคลังที่รับรถ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อคลัง' }]} data={[]} onClose={() => setModal('warehouse', false)} onSelect={(w) => { setFilters(p => ({ ...p, warehouse_id: String(w.code), warehouse_name: String(w.name) })); setModal('warehouse', false); }} />
+      
+      <ScrollToTop containerRef={scrollRef} />
     </div>
   );
 };
