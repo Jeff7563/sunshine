@@ -1,29 +1,7 @@
-export interface PriceItem {
-  id: number;
-  productStatus: 'new' | 'old';
-  brand: string;
-  model: string;
-  style: string;
-  details?: string;
-  color: string;
-  size: string;
-  costPrice: number;
-  retailPrice: number;
-  note?: string;
-  isActive?: boolean;
-  carPreviewUrl?: string;
-}
-
-export interface PriceFormData {
-  productStatus: 'new' | 'old';
-  brand: string;
-  model: string;
-  style: string;
-  details: string;
-  color: string;
-  size: string;
-  costPrice: number;
-  retailPrice: number;
-  note: string;
-  isActive: boolean;
-}
+export type {
+  PriceApiCreateIds,
+  PriceApiPayload,
+  PriceApiResponse,
+  PriceFormData,
+  PriceItem,
+} from './types';

@@ -10,7 +10,7 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
 import IsActive from '../../../shared/components/IsActive';
-import type { ProductTypeItem, ProductTypeFormData } from '../type';
+import type { ProductTypeItem, ProductTypeFormData } from '../types';
 import { PRODUCT_TYPE_MOCK_DATA, PRODUCT_TYPE_INITIAL_FORM } from '../mocks/productType.mocks';
 
 export interface ProductSetupProps {

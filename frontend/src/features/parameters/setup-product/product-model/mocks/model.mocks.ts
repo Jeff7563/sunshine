@@ -1,4 +1,4 @@
-import type { ModelItem, ModelFormData } from '../type';
+import type { ModelItem, ModelFormData } from '../types';
 
 export const MAIN_MODEL_MOCK_DATA: ModelItem[] = [
   { id: 1, modelCode: 'MDL-001', modelName: 'CB150R',    brand: 'Honda',    note: 'รถจักรยานยนต์แนวสปอร์ต',   isActive: true  },

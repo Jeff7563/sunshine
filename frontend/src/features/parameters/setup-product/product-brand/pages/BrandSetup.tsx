@@ -9,7 +9,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import type { BrandItem, BrandFormData } from '../type';
+import type { BrandItem, BrandFormData } from '../types';
 import { BRAND_MOCK_DATA, BRAND_INITIAL_FORM } from '../mocks/brand.mocks';
 
 // ─── Component ────────────────────────────────────────────────────────────────

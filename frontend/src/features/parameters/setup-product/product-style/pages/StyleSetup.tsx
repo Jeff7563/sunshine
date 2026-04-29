@@ -9,7 +9,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import type { StyleItem, StyleFormData } from '../type';
+import type { StyleItem, StyleFormData } from '../types';
 import { STYLE_MOCK_DATA, STYLE_INITIAL_FORM } from '../mocks/style.mocks';
 
 const StyleSetup = () => {

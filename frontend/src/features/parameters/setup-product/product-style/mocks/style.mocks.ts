@@ -1,4 +1,4 @@
-import type { StyleItem, StyleFormData } from '../type';
+import type { StyleItem, StyleFormData } from '../types';
 
 export const STYLE_MOCK_DATA: StyleItem[] = [
   { id: 1, brand: 'Honda',  model: 'CB150R',   styleName: 'Sport Black',   details: 'สไตล์สปอร์ตสีดำ',        note: '', stylePreviewUrl: '', backgroundPreviewUrl: '', isActive: true  },

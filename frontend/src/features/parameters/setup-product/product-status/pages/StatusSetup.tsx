@@ -9,7 +9,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import type { StatusItem, StatusFormData } from '../type';
+import type { StatusItem, StatusFormData } from '../types';
 import { STATUS_MOCK_DATA, STATUS_INITIAL_FORM } from '../mocks/status.mocks';
 
 const StatusSetup = () => {

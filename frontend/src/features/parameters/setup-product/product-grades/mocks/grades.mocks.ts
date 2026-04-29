@@ -1,4 +1,4 @@
-import type { GradeItem, GradeFormData } from '../type';
+import type { GradeItem, GradeFormData } from '../types';
 
 export const GRADE_MOCK_DATA: GradeItem[] = [
   { id: 1, gradeCode: 'GRD-001', gradeName: 'เกรด A', vehicleDirection: 'inbound',  description: 'พาหนะมีคุณภาพดีเยี่ยม',  isActive: true  },

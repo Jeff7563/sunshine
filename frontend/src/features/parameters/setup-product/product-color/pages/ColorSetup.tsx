@@ -9,7 +9,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import type { ColorItem, ColorFormData } from '../type';
+import type { ColorItem, ColorFormData } from '../types';
 import { COLOR_MOCK_DATA, COLOR_INITIAL_FORM } from '../mocks/color.mocks';
 
 const ColorSetup = () => {

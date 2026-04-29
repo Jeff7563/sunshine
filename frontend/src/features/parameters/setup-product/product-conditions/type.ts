@@ -1,14 +1,6 @@
-export interface ConditionItem {
-  id: number;
-  condCode: string;
-  condName: string;
-  note?: string;
-  isActive?: boolean;
-}
-
-export interface ConditionFormData {
-  condCode: string;
-  condName: string;
-  note: string;
-  isActive: boolean;
-}
+export type {
+  ConditionApiPayload,
+  ConditionApiResponse,
+  ConditionFormData,
+  ConditionItem,
+} from './types';

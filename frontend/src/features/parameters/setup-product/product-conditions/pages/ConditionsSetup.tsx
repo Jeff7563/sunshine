@@ -9,7 +9,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import type { ConditionItem, ConditionFormData } from '../type';
+import type { ConditionItem, ConditionFormData } from '../types';
 import { CONDITION_MOCK_DATA, CONDITION_INITIAL_FORM } from '../mocks/conditions.mocks';
 
 const ConditionsSetup = () => {

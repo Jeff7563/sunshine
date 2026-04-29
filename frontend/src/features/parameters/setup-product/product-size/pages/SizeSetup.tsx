@@ -9,7 +9,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import type { SizeItem, SizeFormData } from '../type';
+import type { SizeItem, SizeFormData } from '../types';
 import { SIZE_MOCK_DATA, SIZE_INITIAL_FORM } from '../mocks/size.mocks';
 
 const SizeSetup = () => {

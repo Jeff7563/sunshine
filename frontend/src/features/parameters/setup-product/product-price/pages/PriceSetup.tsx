@@ -17,7 +17,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import type { PriceItem, PriceFormData } from '../type';
+import type { PriceItem, PriceFormData } from '../types';
 import { PRICE_MOCK_DATA, PRICE_INITIAL_FORM } from '../mocks/price.mocks';
 
 const formatPrice = (price: number) => new Intl.NumberFormat('th-TH').format(price);

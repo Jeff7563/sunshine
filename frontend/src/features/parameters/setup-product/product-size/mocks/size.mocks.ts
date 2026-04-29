@@ -1,4 +1,4 @@
-import type { SizeItem, SizeFormData } from '../type';
+import type { SizeItem, SizeFormData } from '../types';
 
 export const SIZE_MOCK_DATA: SizeItem[] = [
   { id: 1, size: '110', note: 'รถจักรยานยนต์ขนาดเล็ก',     isActive: true  },

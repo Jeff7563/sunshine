@@ -9,7 +9,7 @@ import { MOCK_BRANDS } from '../../shared/mockData';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { Pagination, usePagination } from '../../../../../shared';
-import type { ModelItem, ModelFormData } from '../type';
+import type { ModelItem, ModelFormData } from '../types';
 import IsActive from '../../../shared/components/IsActive';
 
 import { MAIN_MODEL_MOCK_DATA } from '../mocks/model.mocks';

@@ -1,4 +1,4 @@
-import type { StatusItem, StatusFormData } from '../type';
+import type { StatusItem, StatusFormData } from '../types';
 
 export const STATUS_MOCK_DATA: StatusItem[] = [
   { id: 1, statusCode: 'STS-001', statusName: 'พร้อมจำหน่าย',       note: 'พาหนะพร้อมสำหรับการจำหน่าย', isActive: true  },

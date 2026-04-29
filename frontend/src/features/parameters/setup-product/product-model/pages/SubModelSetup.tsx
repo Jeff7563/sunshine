@@ -11,7 +11,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import type { ModelItem, ModelFormData } from '../type';
+import type { ModelItem, ModelFormData } from '../types';
 
 import { MAIN_MODEL_MOCK_DATA, SUB_MODEL_MOCK_DATA, MODEL_INITIAL_FORM } from '../mocks/model.mocks';
 

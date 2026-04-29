@@ -11,7 +11,7 @@ import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import type { GradeItem, GradeFormData } from '../type';
+import type { GradeItem, GradeFormData } from '../types';
 import { GRADE_MOCK_DATA, GRADE_INITIAL_FORM } from '../mocks/grades.mocks';
 
 const GradesSetup = () => {

@@ -1,4 +1,4 @@
-import type { BrandItem, BrandFormData } from '../type';
+import type { BrandItem, BrandFormData } from '../types';
 
 export const BRAND_MOCK_DATA: BrandItem[] = [
   { id: 1, brandCode: 'BRD-001', brandName: 'Honda',    note: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', isActive: true  },

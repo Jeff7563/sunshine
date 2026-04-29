@@ -1,4 +1,4 @@
-import type { PriceItem, PriceFormData } from '../type';
+import type { PriceItem, PriceFormData } from '../types';
 
 export const PRICE_MOCK_DATA: PriceItem[] = [
   { id: 1, productStatus: 'new', brand: 'Honda',    model: 'CB150R',    style: 'Sport',   details: 'รุ่นปี 2024', color: 'Red',   size: '150', costPrice: 45000,  retailPrice: 65000,  note: 'ยอดนิยม', isActive: true  },

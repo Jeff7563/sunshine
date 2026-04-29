@@ -1,4 +1,4 @@
-import type { ConditionItem, ConditionFormData } from '../type';
+import type { ConditionItem, ConditionFormData } from '../types';
 
 export const CONDITION_MOCK_DATA: ConditionItem[] = [
   { id: 1, condCode: 'CON-001', condName: 'ยานยนต์ใหม่',      note: 'สภาพยานยนต์ใหม่เอี่ยมออกจากโรงงาน', isActive: true  },

@@ -1,4 +1,4 @@
-import type { ProductTypeItem, ProductTypeFormData } from '../type';
+import type { ProductTypeItem, ProductTypeFormData } from '../types';
 
 export const PRODUCT_TYPE_MOCK_DATA: ProductTypeItem[] = [
   { id: 1, code: 'CAT-001', name: 'อุปกรณ์ไอที',     note: 'หมายเหตุสำหรับอุปกรณ์ไอที',      isActive: true  },

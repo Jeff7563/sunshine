@@ -1,4 +1,4 @@
-import type { ColorItem, ColorFormData } from '../type';
+import type { ColorItem, ColorFormData } from '../types';
 
 export const COLOR_MOCK_DATA: ColorItem[] = [
   { id: 1, colorName: 'สีแดง',   note: 'สีแดงเข้มดูโดดเด่น', isActive: true  },
