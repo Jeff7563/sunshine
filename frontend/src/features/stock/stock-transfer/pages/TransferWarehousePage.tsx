@@ -79,12 +79,31 @@ const TransferWarehousePage = () => {
     }
   };
 
-  const handleNew = () => {
-    setFormData({ ...emptyForm, transfer_no: `TRW-${today.replace(/-/g, '').slice(2)}-001` });
-    setVehicles([]);
-    setSelectedIds([]);
-    setSelectedIdsRight([]);
-    setActiveTab('header');
+  const handleNew = (isQuickAction = false) => {
+    const reset = () => {
+      setFormData({ ...emptyForm, transfer_no: `TRW-${today.replace(/-/g, '').slice(2)}-001` });
+      setVehicles([]);
+      setSelectedIds([]);
+      setSelectedIdsRight([]);
+      setActiveTab('header');
+    };
+
+    if (isQuickAction) {
+      reset();
+      return;
+    }
+
+    void Swal.fire({
+      title: 'เริ่มรายการใหม่?',
+      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'ใช่, เริ่มใหม่',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#4f46e5'
+    }).then((result) => {
+      if (result.isConfirmed) reset();
+    });
   };
 
   const toggleSelectVehicle = (id: number, side: 'source' | 'selected') => {
@@ -139,7 +158,7 @@ const TransferWarehousePage = () => {
               <PageHeader icon={TbBuildingWarehouse} title="บันทึกการโอนย้ายสินค้าระหว่างคลัง" breadcrumbs={[{ label: 'Transfer' }, { label: 'Warehouse', active: true }]} />
             </div>
 
-            <button type="button" onClick={handleNew} className="whitespace-nowrap px-5 py-2.5 border border-indigo-200 rounded-xl bg-indigo-50/50 hover:bg-indigo-100 text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95">
+            <button type="button" onClick={() => handleNew(false)} className="whitespace-nowrap px-5 py-2.5 border border-indigo-200 rounded-xl bg-indigo-50/50 hover:bg-indigo-100 text-[13px] font-bold text-indigo-700 flex items-center gap-2 transition-all active:scale-95">
               <FaPlus className="w-3.5 h-3.5" /> เริ่มรายการใหม่
             </button>
             <button type="button" className="whitespace-nowrap px-5 py-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 bg-white text-[13px] font-bold text-slate-600 flex items-center gap-2 transition-all active:scale-95 group">

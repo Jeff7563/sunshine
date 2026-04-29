@@ -86,8 +86,7 @@ export interface TransferReceivingFormData {
   receiving_branch_id: number;
   to_warehouse_id: number;
   sender_staff_id: string;
-  receive_staff_id: string;
-  receiver_staff_id?: string; // Compatibility with both naming conventions
+  receiver_staff_id: string;
   approver_id: string;
   created_by?: string;
   created_date?: string;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { FaFloppyDisk, FaArrowLeft, FaPlus, FaBoxOpen, FaXmark } from 'react-icons/fa6';
-import { TbPackageImport, TbFileDescription, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
+import { TbPackageImport, TbFileDescription, TbUserCircle, TbCalendarSearch, TbTrash } from 'react-icons/tb';
+import { FaFloppyDisk, FaArrowLeft, FaPlus, FaBoxOpen, FaXmark, FaMagnifyingGlass } from 'react-icons/fa6';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
@@ -14,7 +14,7 @@ const today = new Date().toISOString().split('T')[0] ?? '';
 const emptyForm: TransferReceivingFormData = {
   transfer_date: '', transfer_no: '', receive_date: today,
   dispatch_branch_id: 0, receiving_branch_id: 0, to_warehouse_id: 0,
-  sender_staff_id: '', receive_staff_id: '', approver_id: '',
+  sender_staff_id: '', receiver_staff_id: '', approver_id: '',
   created_by: '', created_date: '',
 };
 
@@ -47,14 +47,35 @@ const TransferReceivingPage = () => {
   const activeBranches = branches.filter(b => b.is_active);
   const activeWarehouses = warehouses.filter(w => w.is_active);
 
+  const handleSearch = () => {
+    void Swal.fire({
+      title: 'ค้นหารายการ',
+      text: 'ระบบค้นหาใบโอนย้ายอยู่ระหว่างพัฒนาการเชื่อมต่อ API',
+      icon: 'info',
+      confirmButtonColor: '#059669'
+    });
+  };
+
   const handleNew = () => {
-    setFormData({ ...emptyForm, transfer_no: `TRR-${today.replace(/-/g, '').slice(2)}-001` });
-    // Mock incoming vehicles
-    setVehicles([
-      { id: 201, brand: 'Honda', model_desc: 'PCX160', color: 'Grey', type_code: 'Standard', engine_size: '156.9', chassis_no: 'MLH-KF12-99001', engine_no: 'KF12E-10001', transfer_status: 'PS', aging_days: 12 },
-      { id: 202, brand: 'Yamaha', model_desc: 'XMAX', color: 'Black', type_code: 'Connected', engine_size: '292.0', chassis_no: 'YMH-SG45-88002', engine_no: 'SG45E-20002', transfer_status: 'PS', aging_days: 205 },
-    ]);
-    setActiveTab('header');
+    void Swal.fire({
+      title: 'เริ่มรายการใหม่?',
+      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'ใช่, เริ่มใหม่',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#4f46e5'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        setFormData({ ...emptyForm });
+        setVehicles([]);
+        setActiveTab('header');
+      }
+    });
+  };
+
+  const handleDelete = (id: number) => {
+    setVehicles(prev => prev.filter(v => v.id !== id));
   };
 
   const handleSubmit = () => {
@@ -66,7 +87,7 @@ const TransferReceivingPage = () => {
     navigate('/stock/transfer');
   };
 
-  const sideLabel = "w-[130px] shrink-0 text-right text-[13.5px] font-bold text-slate-600 leading-tight";
+  const sideLabel = "w-[120px] xl:w-[150px] shrink-0 text-right text-[13px] xl:text-[13.5px] font-bold text-slate-600 leading-tight";
   const classicInput = "w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none bg-white transition-all group-hover/field:border-emerald-300";
   const lookupBtn = "px-3 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 transition-all active:scale-95";
 
@@ -80,7 +101,7 @@ const TransferReceivingPage = () => {
     <div className="animate-in fade-in duration-500 relative min-h-0">
       <div className="flex flex-col h-full bg-white">
         {/* Header Navigation */}
-        <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-6 xl:px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative overflow-hidden">
+        <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-4 xl:px-8 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-4 shrink-0 relative overflow-hidden max-w-full">
           <div className="flex-1 flex items-center gap-3 min-w-0">
             <div className="flex-1 flex items-center gap-2 pr-4 border-r border-gray-100 min-w-0">
               <button onClick={() => navigate('/stock/transfer')} className="p-2.5 bg-slate-50 hover:bg-slate-200 text-slate-500 rounded-xl transition-all active:scale-90 border border-slate-100 shrink-0"><FaArrowLeft size={16} /></button>
@@ -91,7 +112,8 @@ const TransferReceivingPage = () => {
               </div>
             </div>
             <div className="hidden sm:flex items-center gap-3">
-              <button type="button" onClick={handleNew} className="whitespace-nowrap px-5 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 text-[13px] font-bold flex items-center gap-2 transition-all active:scale-95 border border-indigo-500"><FaPlus className="w-3.5 h-3.5" /> รายการใหม่</button>
+              <button type="button" onClick={handleNew} className="whitespace-nowrap px-5 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 text-[13px] font-bold flex items-center gap-2 transition-all active:scale-95 border border-indigo-500 shadow-sm"><FaPlus className="w-3.5 h-3.5" /> รายการใหม่</button>
+              <button type="button" onClick={handleSearch} className="whitespace-nowrap px-5 py-2.5 bg-white text-amber-600 rounded-xl hover:bg-amber-50 text-[13px] font-bold flex items-center gap-2 transition-all active:scale-95 border border-amber-200 shadow-sm"><FaMagnifyingGlass className="w-3.5 h-3.5" /> สอบถาม</button>
             </div>
           </div>
 
@@ -131,7 +153,7 @@ const TransferReceivingPage = () => {
         <div className="flex-1 min-h-0 bg-slate-50/30 overflow-auto">
           {activeTab === 'header' ? (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 p-8">
-              <div className="bg-white rounded-[40px] p-12 border border-slate-100 relative group/container">
+              <div className="bg-white rounded-[40px] p-12 border border-slate-100 relative overflow-hidden group/container">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-50/50 rounded-full blur-[100px] opacity-30 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
                 <div className="flex items-center gap-4 mb-12 border-b border-slate-50 pb-8">
@@ -142,7 +164,7 @@ const TransferReceivingPage = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-12 2xl:gap-x-20 gap-y-8">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-12 gap-y-8">
                   <div className="space-y-7">
                     <div className="flex items-center gap-4 group/field"><label className={sideLabel}>วันที่โอนย้าย</label><input type="date" value={formData.transfer_date} onChange={e => setFormData(p => ({ ...p, transfer_date: e.target.value }))} className={classicInput} /></div>
                     <div className="flex items-center gap-4 group/field"><label className={sideLabel}>เลขที่ใบโอนย้าย <span className="text-red-500">*</span></label><input value={formData.transfer_no} onChange={e => setFormData(p => ({ ...p, transfer_no: e.target.value }))} className={`${classicInput} font-mono tracking-tight bg-slate-50/50`} placeholder="เอกสารอ้างอิงต้นทาง..." /></div>
@@ -236,7 +258,7 @@ const TransferReceivingPage = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
-                       {vehicles.length === 0 ? (
+                      {vehicles.length === 0 ? (
                         <tr><td colSpan={10} className="px-8 py-24 text-center text-slate-300 font-bold italic tracking-tight uppercase">-- ไม่พบข้อมูลรถที่จะรับเข้า --</td></tr>
                       ) : vehicles.map((v) => (
                         <tr key={v.id} className="group hover:bg-emerald-50/30 transition-all border-b border-slate-100 last:border-0">
@@ -257,7 +279,13 @@ const TransferReceivingPage = () => {
                           </td>
                           <td className="px-6 py-5 text-center">{agingBadge(v.aging_days)}</td>
                           <td className="px-6 py-5 text-center">
-                            <button onClick={() => { }} className="p-2 text-slate-300 hover:text-rose-500 transition-colors"><FaXmark size={18} /></button>
+                            <button
+                              onClick={() => handleDelete(v.id)}
+                              className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all active:scale-90"
+                              title="ลบรายการ"
+                            >
+                              <TbTrash size={18} />
+                            </button>
                           </td>
                         </tr>
                       ))}

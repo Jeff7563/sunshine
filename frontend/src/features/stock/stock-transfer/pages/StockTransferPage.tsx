@@ -167,11 +167,30 @@ const StockTransferPage = () => {
     (i.to_branch_name || '').toLowerCase().includes(searchTerm.toLowerCase())
   ), [savedItems, searchTerm]);
 
-  const handleNew = () => {
-    setFormData({ ...emptyForm, transfer_no: `TRB-${today.replace(/-/g, '').slice(2)}-001` });
-    setVehicles([]);
-    setActiveTab('header');
-    setViewMode('form');
+  const handleNew = (isQuickAction = false) => {
+    const reset = () => {
+      setFormData({ ...emptyForm, transfer_no: `TRB-${today.replace(/-/g, '').slice(2)}-001` });
+      setVehicles([]);
+      setActiveTab('header');
+      setViewMode('form');
+    };
+
+    if (isQuickAction) {
+      reset();
+      return;
+    }
+
+    void Swal.fire({
+      title: 'เริ่มรายการใหม่?',
+      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'ใช่, เริ่มใหม่',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#4f46e5'
+    }).then((result) => {
+      if (result.isConfirmed) reset();
+    });
   };
 
   const handleSubmit = () => {
@@ -216,7 +235,7 @@ const StockTransferPage = () => {
           <div className="flex-1 flex items-center gap-3">
             <button onClick={() => setViewMode('dashboard')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
             <PageHeader icon={TbArrowsTransferDown} title="บันทึกการโอนย้ายรถออกจากสาขา" breadcrumbs={[{ label: 'Transfer' }, { label: 'Between Branch', active: true }]} />
-            <button type="button" onClick={handleNew} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95 ml-4">
+            <button type="button" onClick={() => handleNew(false)} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95 ml-4">
               <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700">+</div> เริ่มรายการใหม่
             </button>
             <button type="button" onClick={() => setModal('recall', true)} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl bg-white hover:bg-indigo-50 text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95 border-dashed">
@@ -600,7 +619,7 @@ return (
         </div>
         <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <button onClick={handleNew} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
+          <button onClick={() => handleNew(true)} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
             <div className="flex items-center gap-3 mb-3">
               <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors border border-accent-200 group-hover:border-accent-600"><FaPlus size={18} /></div>
               <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">สร้างใบโอนย้ายใหม่</p>

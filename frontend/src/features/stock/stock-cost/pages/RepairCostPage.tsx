@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { FaPlus, FaFloppyDisk, FaTrash } from 'react-icons/fa6';
 import { TbFileDescription, TbCurrencyBaht, TbMotorbike, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
@@ -50,12 +50,32 @@ const RepairCostPage = () => {
   const netTotal = goodsValue + vatAmount;
 
   // === Handlers ===
-  const handleNewRepair = () => {
-    setFormData({ ...emptyRepairForm, job_no: `JOB-${new Date().getTime().toString().slice(-6)}` });
-    setPartList([]);
-    setEditingId(null);
-    setIsFormOpen(true);
-    setActiveTab('info');
+  const handleNewRepairEntry = (isQuickAction = false) => {
+    const reset = () => {
+      setFormData({ ...emptyRepairForm, job_no: `JOB-${new Date().getTime().toString().slice(-6)}` });
+      setPartList([]);
+      setEditingId(null);
+      setIsFormOpen(true);
+      setActiveTab('info');
+    };
+
+    if (isQuickAction) {
+      reset();
+      return;
+    }
+
+    void Swal.fire({
+      title: 'เริ่มรายการใหม่?',
+      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'ใช่, เริ่มใหม่',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#4f46e5',
+      allowOutsideClick: false
+    }).then((result) => {
+      if (result.isConfirmed) reset();
+    });
   };
 
   const handleEdit = (item: typeof items[0]) => {
@@ -98,8 +118,8 @@ const RepairCostPage = () => {
         <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลซ JOB, เลขตัวถัง..." />
         <div className="flex items-center gap-3">
           <InquiryButton title="สอบถามงานซ่อม" columns={[{ key: 'job_no', label: 'เลขที่ JOB' }, { key: 'chassis_no', label: 'เลขตัวถัง' }]} data={items} onSelect={handleEdit} />
-          <button onClick={handleNewRepair} className="bg-accent-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm hover:bg-accent-700 transition-all active:scale-95 border border-accent-500">
-            <FaPlus className="w-3.5 h-3.5" /> บันทึกงานซ่อมใหม่
+          <button onClick={() => handleNewRepairEntry(false)} className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95">
+            <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700">+</div> เริ่มรายการใหม่
           </button>
         </div>
       </div>
@@ -257,7 +277,6 @@ const RepairCostPage = () => {
                 <th className="px-6 py-4 text-center">สถานะงาน</th>
                 <th className="px-6 py-4"></th>
               </tr>
-            </thead>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {filteredItems.map(item => (

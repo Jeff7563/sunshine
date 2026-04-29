@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Swal from 'sweetalert2';
 import { FaArrowLeft, FaBoxOpen, FaFloppyDisk } from 'react-icons/fa6';
 import { TbTruckDelivery, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { InquiryButton, SearchBar, PageHeader } from '../../components';
@@ -24,6 +25,32 @@ const StockReceivePage = () => {
     resetForm, handleEdit: originalHandleEdit, handleDelete, handleCancelRequest, handleSave, handleImportExcel, handleExportExcel,
     validateForm, userName
   } = useStockReceiveForm();
+
+  const handleNew = (isQuickAction = false) => {
+    const reset = () => {
+      resetForm();
+      setActiveTab('receive');
+      setIsFormOpen(true);
+      setIsRetroModalOpen(false);
+    };
+
+    if (isQuickAction) {
+      reset();
+      return;
+    }
+
+    void Swal.fire({
+      title: 'เริ่มรายการใหม่?',
+      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'ใช่, เริ่มใหม่',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#4f46e5'
+    }).then((result) => {
+      if (result.isConfirmed) reset();
+    });
+  };
 
   const handleEdit = (row: any) => {
     setIsRetroModalOpen(false);
@@ -146,7 +173,7 @@ const StockReceivePage = () => {
 
                   <button
                     type="button"
-                    onClick={() => { resetForm(); setActiveTab('receive'); }}
+                    onClick={() => handleNew(false)}
                     className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
                   >
                     <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
@@ -339,7 +366,7 @@ const StockReceivePage = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                   {/* Card 1: บันทึกรับรถ */}
                   <button
-                    onClick={() => { resetForm(); setIsRetroModalOpen(false); setIsFormOpen(true); setActiveTab('receive'); }}
+                    onClick={() => handleNew(true)}
                     className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm"
                   >
                     <div className="flex items-center gap-3 mb-3">

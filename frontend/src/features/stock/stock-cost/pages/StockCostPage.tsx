@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import Swal from 'sweetalert2';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaPlus, FaFloppyDisk, FaArrowLeft } from 'react-icons/fa6';
 import { TbCurrencyBaht, TbReceiptTax, TbFileDescription, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
@@ -59,6 +60,33 @@ const StockCostPage = () => {
     vatAmountValue,
     totalAmountIncTaxValue,
   } = useStockCostForm();
+
+  const handleNew = (isQuickAction = false) => {
+    const reset = () => {
+      resetForm();
+      setActiveTab('cost');
+      setIsFormOpen(true);
+      setReportView(false);
+      setReportFilters(null);
+    };
+
+    if (isQuickAction) {
+      reset();
+      return;
+    }
+
+    void Swal.fire({
+      title: 'เริ่มรายการใหม่?',
+      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'ใช่, เริ่มใหม่',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#4f46e5'
+    }).then((result) => {
+      if (result.isConfirmed) reset();
+    });
+  };
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending'>('all');
@@ -145,7 +173,7 @@ const StockCostPage = () => {
 
                   <button
                     type="button"
-                    onClick={() => { resetForm(); setActiveTab('cost'); }}
+                    onClick={() => handleNew(false)}
                     className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
                   >
                     <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700">+</div> เริ่มรายการใหม่
@@ -330,7 +358,7 @@ const StockCostPage = () => {
                 <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                   {/* Card 1: บันทึกต้นทุนใหม่ */}
-                  <button onClick={() => { resetForm(); setIsFormOpen(true); setActiveTab('cost'); }} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
+                  <button onClick={() => handleNew(true)} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors border border-accent-200 group-hover:border-accent-600"><FaPlus size={18} /></div>
                       <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกต้นทุนใหม่</p>
