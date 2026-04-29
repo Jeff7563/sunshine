@@ -1,13 +1,6 @@
 import { useState, useEffect } from 'react';
 import { departmentApi } from '../services/departmentApi';
-
-export interface DepartmentResult {
-  deptId: number;
-  deptName: string;
-  orgType: string;
-  remark: string;
-  isActive: boolean;
-}
+import type { DepartmentResult } from '../types';
 
 export const useDepartment = () => {
   const [data, setData] = useState<DepartmentResult[]>([]);

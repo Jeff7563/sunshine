@@ -7,25 +7,7 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { useCompanySetup } from '../hooks/useCompanySetup';
-
-interface CompanyProfileItem {
-  id: number;
-  licenseKey: string;
-  companyName: string;
-  addressLine: string;
-  phoneNumber: string;
-  taxId: string;
-  email: string;
-}
-
-interface CompanySetupFormData {
-  licenseKey: string;
-  companyName: string;
-  addressLine: string;
-  phoneNumber: string;
-  taxId: string;
-  email: string;
-}
+import type { CompanyProfileItem, CompanySetupFormData } from '../types';
 
 const defaultFormData: CompanySetupFormData = {
   licenseKey: '',

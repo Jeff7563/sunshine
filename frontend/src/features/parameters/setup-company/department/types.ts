@@ -5,6 +5,14 @@ export interface DepartmentFormData {
   isActive: boolean;
 }
 
+export interface DepartmentResult {
+  deptId: number;
+  deptName: string;
+  orgType: string;
+  remark: string;
+  isActive: boolean;
+}
+
 export const DEPT_INITIAL_FORM: DepartmentFormData = {
   deptName: '',
   orgType: 'สำนักงานใหญ่',

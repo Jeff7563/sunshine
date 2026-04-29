@@ -1,4 +1,4 @@
-import type { CustomerGroup, CustomerGroupFormData } from '../type';
+import type { CustomerGroup, CustomerGroupFormData } from '../types';
 
 export const CUSTOMER_GROUP_MOCK_DATA: CustomerGroup[] = [
   { id: 1, groupCode: 'G001', groupName: 'ลูกค้ารายย่อย',    discount: 0    },

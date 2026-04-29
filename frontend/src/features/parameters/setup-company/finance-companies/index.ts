@@ -1,2 +1,3 @@
 export { default as FinanceSetup } from './pages/FinanceSetup';
-export type { FinanceCompany, FinanceCompanyFormData } from './type';
+export { financeCompanyApi } from './services/financeCompanyApi';
+export type { FinanceCompany, FinanceCompanyFormData } from './types';

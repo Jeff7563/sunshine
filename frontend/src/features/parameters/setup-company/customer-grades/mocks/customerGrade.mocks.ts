@@ -1,4 +1,4 @@
-import type { CustomerGrade, CustomerGradeFormData } from '../type';
+import type { CustomerGrade, CustomerGradeFormData } from '../types';
 
 export const CUSTOMER_GRADE_MOCK_DATA: CustomerGrade[] = [
   { id: 1, grade: 'A', details: 'ลูกค้าระดับดีเยี่ยม', shouldGrantCredit: true,  remarks: 'ให้เครดิตสูงสุด' },

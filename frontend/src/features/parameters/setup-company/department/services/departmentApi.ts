@@ -1,4 +1,4 @@
-import type { DepartmentResult } from '../hooks/useDepartment';
+import type { DepartmentResult } from '../types';
 
 let mockDepartments: DepartmentResult[] = [
   {

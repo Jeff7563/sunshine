@@ -1,4 +1,4 @@
-import type { CompanySetupResult } from '../hooks/useCompanySetup';
+import type { CompanySetupResult } from '../types';
 
 let mockCompanyData: CompanySetupResult = {
   companyId: 1,

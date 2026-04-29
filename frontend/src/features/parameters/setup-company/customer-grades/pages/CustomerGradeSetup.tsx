@@ -6,7 +6,7 @@ import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { CustomerGrade, CustomerGradeFormData } from '../type';
+import type { CustomerGrade, CustomerGradeFormData } from '../types';
 import { CUSTOMER_GRADE_MOCK_DATA, CUSTOMER_GRADE_INITIAL_FORM } from '../mocks/customerGrade.mocks';
 
 const CustomerGradeSetup = () => {

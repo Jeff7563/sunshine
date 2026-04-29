@@ -1,4 +1,4 @@
-import type { CreditorProfile, CreditorProfileFormData } from '../type';
+import type { CreditorProfile, CreditorProfileFormData } from '../types';
 
 export const CREDITOR_PROFILE_MOCK_DATA: CreditorProfile[] = [
   {

@@ -1,3 +1,6 @@
+export type OrganizationType = 'head-office' | 'branch';
+export type CommissionCalculationMethod = 'installment-years' | 'fix-years';
+
 export interface FinanceCompany {
   id: number;
   financeCode: string;
@@ -8,9 +11,9 @@ export interface FinanceCompany {
   financeCommission: number;
   debtorAccountCode: string;
   taxId: string;
-  organizationType: 'head-office' | 'branch';
+  organizationType: OrganizationType;
   branch?: string;
-  commissionCalculationMethod: 'installment-years' | 'fix-years';
+  commissionCalculationMethod: CommissionCalculationMethod;
   fixYears?: number;
 }
 
@@ -23,8 +26,8 @@ export interface FinanceCompanyFormData {
   financeCommission: number;
   debtorAccountCode: string;
   taxId: string;
-  organizationType: 'head-office' | 'branch';
+  organizationType: OrganizationType;
   branch?: string;
-  commissionCalculationMethod: 'installment-years' | 'fix-years';
+  commissionCalculationMethod: CommissionCalculationMethod;
   fixYears?: number;
 }

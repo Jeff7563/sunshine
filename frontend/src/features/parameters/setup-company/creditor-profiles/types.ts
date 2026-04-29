@@ -1,6 +1,10 @@
+export type CreditorType = 'individual' | 'legal-entity';
+export type OrganizationType = 'head-office' | 'branch';
+export type DefaultPaymentMethod = 'cash' | 'credit' | 'advance';
+
 export interface CreditorProfile {
   id: number;
-  creditorType: 'individual' | 'legal-entity';
+  creditorType: CreditorType;
   creditorCode: string;
   creditorName: string;
   address: string;
@@ -11,13 +15,13 @@ export interface CreditorProfile {
   accountCode: string;
   debtorAccountCode: string;
   taxId: string;
-  organizationType: 'head-office' | 'branch';
+  organizationType: OrganizationType;
   branch?: string;
-  defaultPaymentMethod: 'cash' | 'credit' | 'advance';
+  defaultPaymentMethod: DefaultPaymentMethod;
 }
 
 export interface CreditorProfileFormData {
-  creditorType: 'individual' | 'legal-entity';
+  creditorType: CreditorType;
   creditorCode: string;
   creditorName: string;
   address: string;
@@ -28,7 +32,7 @@ export interface CreditorProfileFormData {
   accountCode: string;
   debtorAccountCode: string;
   taxId: string;
-  organizationType: 'head-office' | 'branch';
+  organizationType: OrganizationType;
   branch?: string;
-  defaultPaymentMethod: 'cash' | 'credit' | 'advance';
+  defaultPaymentMethod: DefaultPaymentMethod;
 }

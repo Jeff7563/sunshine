@@ -8,7 +8,7 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { useEmployee } from '../hooks';
 import { employeeApi } from '../services/employeeApi';
-import type { EmployeeResult } from '../hooks';
+import type { EmployeeFormData, EmployeeResult } from '../types';
 import IsActive from '../../../shared/components/IsActive';
 
 const ROLE_OPTIONS = [
@@ -16,22 +16,6 @@ const ROLE_OPTIONS = [
   { value: 2, label: 'Manager - เปลี่ยนสาขา' },
   { value: 3, label: 'Staff' },
 ];
-
-interface EmployeeFormData {
-  joinedDate: string;
-  employeeCode: string;
-  firstName: string;
-  lastName: string;
-  nickName: string;
-  deptId: number | '';
-  branchId: number | '';
-  username: string;
-  password: string;
-  roleId: number | '';
-  isActive: boolean;
-  closedDate: string;
-  remark: string;
-}
 
 const defaultFormData: EmployeeFormData = {
   joinedDate: '',

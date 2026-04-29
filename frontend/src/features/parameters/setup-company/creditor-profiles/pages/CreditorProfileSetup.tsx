@@ -8,7 +8,7 @@ import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio
 import TransferButton from '../../shared/components/TransferButton';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { CreditorProfile, CreditorProfileFormData } from '../type';
+import type { CreditorProfile, CreditorProfileFormData } from '../types';
 import { CREDITOR_PROFILE_MOCK_DATA, CREDITOR_PROFILE_INITIAL_FORM } from '../mocks/creditorProfile.mocks';
 
 const CreditorProfileSetup = () => {

@@ -1,4 +1,4 @@
-import type { EmployeeResult } from '../hooks/useEmployee';
+import type { EmployeeResult } from '../types';
 
 let mockEmployees: EmployeeResult[] = [
   {

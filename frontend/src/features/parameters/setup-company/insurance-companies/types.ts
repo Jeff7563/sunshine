@@ -1,3 +1,5 @@
+export type OrganizationType = 'head-office' | 'branch';
+
 export interface InsuranceCompany {
   id: number;
   companyCode: string;
@@ -6,7 +8,7 @@ export interface InsuranceCompany {
   address2: string;
   phone: string;
   taxId: string;
-  organizationType: 'head-office' | 'branch';
+  organizationType: OrganizationType;
   branch?: string;
   insuranceCommission: number;
   compulsoryInsuranceCommission: number;
@@ -21,7 +23,7 @@ export interface InsuranceCompanyFormData {
   address2: string;
   phone: string;
   taxId: string;
-  organizationType: 'head-office' | 'branch';
+  organizationType: OrganizationType;
   branch?: string;
   insuranceCommission: number;
   compulsoryInsuranceCommission: number;

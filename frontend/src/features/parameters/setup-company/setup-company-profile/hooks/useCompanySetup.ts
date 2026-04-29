@@ -1,15 +1,6 @@
 import { useState, useEffect } from 'react';
 import { companySetupApi } from '../services/companySetupApi';
-
-export interface CompanySetupResult {
-  companyId: number;
-  licenseKey: string;
-  companyName: string;
-  addressLine: string;
-  phoneNumber: string;
-  taxId: string;
-  email: string;
-}
+import type { CompanySetupResult } from '../types';
 
 export const useCompanySetup = () => {
   const [data, setData] = useState<CompanySetupResult | null>(null);
