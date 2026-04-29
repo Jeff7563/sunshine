@@ -1,4 +1,4 @@
-﻿import { TbReceiptTax, TbTruckDelivery, TbUserCircle, TbCalendarStats } from 'react-icons/tb';
+import { TbReceiptTax, TbTruckDelivery, TbUserCircle, TbCalendarStats } from 'react-icons/tb';
 import { FaBoxOpen } from 'react-icons/fa6';
 import type { StockRepairFormData } from '../types';
 
@@ -39,7 +39,7 @@ const RepairInfoForm = ({
       <div className="bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30 relative overflow-hidden transition-all group/container">
         {/* Decorative background element */}
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-accent-50 rounded-full blur-[100px] opacity-20 pointer-events-none group-hover/container:opacity-30 transition-opacity" />
-        
+
         <div className="flex items-center gap-4 mb-10 border-b border-gray-50 pb-6 relative z-10">
           <div className="p-3 bg-orange-50 text-orange-600 rounded-2xl border border-orange-100 shadow-sm transition-transform group-hover/container:scale-110">
             <TbTruckDelivery size={28} />
@@ -92,11 +92,10 @@ const RepairInfoForm = ({
               <input type="text" value={formData.brand} onChange={e => setFormData({ ...formData, brand: e.target.value })} className={`${classicInput} group-hover/field:border-accent-300 transition-colors uppercase`} />
             </div>
             <div className="flex items-center gap-4 group/field">
-              <label className={sideLabel}>รุ่น / แบบ</label>
-              <div className="flex-1 flex gap-2">
-                <input type="text" value={formData.model} onChange={e => setFormData({ ...formData, model: e.target.value })} className={`${classicInput} flex-1 group-hover/field:border-accent-300 transition-colors`} />
-                <input type="text" value={formData.sub_model} onChange={e => setFormData({ ...formData, sub_model: e.target.value })} className={`${classicInput} flex-1 group-hover/field:border-accent-300 transition-colors`} />
-              </div>
+              <label className={sideLabel}>รุ่น</label>
+              <input type="text" value={formData.model_desc} onChange={e => setFormData({ ...formData, model_desc: e.target.value })} className={`${classicInput} flex-1 group-hover/field:border-accent-300 transition-colors`} />
+              <label className="text-sm font-semibold text-gray-900 shrink-0 px-2">แบบ</label>
+              <input type="text" value={formData.sub_model} onChange={e => setFormData({ ...formData, sub_model: e.target.value })} className={`${classicInput} flex-1 group-hover/field:border-accent-300 transition-colors`} />
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>สีตัวรถ</label>
@@ -106,7 +105,7 @@ const RepairInfoForm = ({
               <label className={sideLabel}>ทะเบียนรถ</label>
               <input type="text" value={formData.license_plate} onChange={e => setFormData({ ...formData, license_plate: e.target.value })} className={`${classicInput} group-hover/field:border-accent-300 transition-colors uppercase tracking-tight`} />
             </div>
-            
+
             <div className="flex items-center gap-4 pt-2">
               <label className={sideLabel}>เกรดรถ (ขาออก)</label>
               <div className="flex-1 bg-gray-50 p-1 rounded-2xl flex items-center gap-1 border border-gray-100 shadow-inner">

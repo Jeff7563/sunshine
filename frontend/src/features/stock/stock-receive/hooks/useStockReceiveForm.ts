@@ -176,9 +176,9 @@ export const useStockReceiveForm = () => {
     setEditingId(item.id);
     setFormData({
       receive_id: item.receive_id, receive_date: item.receive_date,
-      branch_id: item.branch_id, supplier_id: item.supplier_id,
-      creditor_name: item.creditor_name, delivery_no: item.delivery_no,
-      delivery_date: item.delivery_date, warehouse_id: item.warehouse_id,
+      branch_id: item.branch_id || 0, supplier_id: item.supplier_id || '',
+      creditor_name: item.creditor_name || '', delivery_no: item.delivery_no || '',
+      delivery_date: item.delivery_date || '', warehouse_id: item.warehouse_id || 0,
       invoice_no: item.invoice_no ?? '', invoice_date: item.invoice_date ?? '',
       invoice_issuer_name: item.invoice_issuer_name ?? '',
       condition: item.condition,

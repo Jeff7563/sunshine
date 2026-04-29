@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useAuth } from '../../auth/hooks/useAuth';
 import { FaPlus, FaFloppyDisk, FaArrowLeft } from 'react-icons/fa6';
 import { TbTools, TbUserCircle, TbCalendarSearch, TbSearch } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
@@ -13,13 +14,29 @@ import RepairMainTable from '../components/RepairMainTable';
 import RepairInquiryView from '../components/RepairInquiryView';
 
 const emptyForm: StockRepairFormData = {
-  job_no: '', chassis_no: '', brand: '', model: '', sub_model: '', color: '',
+  job_no: '', chassis_no: '', brand: '', model_desc: '', sub_model: '', color: '',
   license_plate: '', branch_id: 0, staff_id: '', mechanic_id: '',
   record_date: new Date().toISOString().split('T')[0] ?? '',
   vat_rate: 7, current_status: 'A',
+  created_by: '', created_date: '',
+};
+
+const formatMetaDate = (dateStr?: string) => {
+  if (!dateStr) return '-';
+  try {
+    const date = new Date(dateStr);
+    return date.toLocaleString('th-TH', { 
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  } catch { return dateStr; }
 };
 
 const StockRepairPage = () => {
+  const auth = useAuth();
+  const account = auth?.account;
+  const userName = (account as any)?.display_name || (account as any)?.username || 'User';
+
   const { items, addItem, updateItem, deleteItem, requestCancel } = useStockRepair();
   const { items: branches } = useStockBranch();
 
@@ -48,7 +65,7 @@ const StockRepairPage = () => {
   const mockVehicles = [{
     chassis_no: 'MRHGB2120NY000001',
     brand: 'Honda',
-    model: 'PCX160',
+    model_desc: 'PCX160',
     sub_model: 'Standard',
     color: 'ขาว Pearl',
     license_plate: '1กข-1234'
@@ -159,18 +176,18 @@ const StockRepairPage = () => {
                       <TbUserCircle size={18} />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                      <span className="text-[12px] font-medium text-gray-700">{formData.staff_id || '-'}</span>
+                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
+                      <span className="text-[12px] font-semibold text-gray-700">{formData.created_by || userName || '-'}</span>
                     </div>
                   </div>
-                  <div className="w-px h-6 bg-gray-200"></div>
+                  <div className="w-px h-6 bg-gray-200/50"></div>
                   <div className="flex items-center gap-3 group/meta">
                     <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-blue-500 transition-colors shadow-sm">
                       <TbCalendarSearch size={18} />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                      <span className="text-[12px] font-medium text-gray-700">{formData.record_date || '-'}</span>
+                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
+                      <span className="text-[12px] font-semibold text-gray-700">{formatMetaDate(formData.created_date) || '-'}</span>
                     </div>
                   </div>
                 </div>
@@ -348,7 +365,7 @@ const StockRepairPage = () => {
     <div className="relative min-h-0">
       {renderContent()}
       <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { setFormData({ ...formData, branch_id: b.id }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
-      <LookupModal open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model', label: 'รุ่นรถ' }]} onSelect={v => { if (viewMode === 'inquiry') setInquirySearchTerm(v.chassis_no); else setFormData({ ...formData, ...v }); setModalOpen('chassis', false); }} onClose={() => setModalOpen('chassis', false)} />
+      <LookupModal open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }]} onSelect={v => { if (viewMode === 'inquiry') setInquirySearchTerm(v.chassis_no); else setFormData({ ...formData, ...v }); setModalOpen('chassis', false); }} onClose={() => setModalOpen('chassis', false)} />
       <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData({ ...formData, staff_id: s.emp_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
       <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={m => { setFormData({ ...formData, mechanic_id: m.emp_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
     </div>

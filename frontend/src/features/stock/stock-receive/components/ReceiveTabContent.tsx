@@ -44,8 +44,8 @@ const ReceiveTabContent = ({
     }
   };
 
-  const hasCreditorMatch = !formData.supplier_id.trim() || creditorOptions.some(
-    (c) => c.supplier_id.toLowerCase() === formData.supplier_id.trim().toLowerCase()
+  const hasCreditorMatch = !(formData.supplier_id || '').trim() || creditorOptions.some(
+    (c) => (c.supplier_id || '').toLowerCase() === (formData.supplier_id || '').trim().toLowerCase()
   );
 
   // 🎯 High-Contrast Premium Styling
@@ -144,7 +144,7 @@ const ReceiveTabContent = ({
                 <div className="flex gap-2">
                   <input type="text" value={formData.supplier_id} onChange={(e) => {
                     const code = e.target.value;
-                    const matched = creditorOptions.find(c => c.supplier_id.toLowerCase() === code.trim().toLowerCase());
+                    const matched = creditorOptions.find(c => (c.supplier_id || '').toLowerCase() === (code || '').trim().toLowerCase());
                     setFormData(p => ({ ...p, supplier_id: code, creditor_name: matched?.creditor_name ?? p.creditor_name }));
                   }} className={`${classicInput} group-hover/field:border-accent-300 transition-colors uppercase`} />
                   <button type="button" onClick={onOpenCreditorModal} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>

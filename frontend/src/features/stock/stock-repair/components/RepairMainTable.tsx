@@ -1,4 +1,4 @@
-﻿import { TbEdit, TbTrash, TbCalendar } from 'react-icons/tb';
+import { TbEdit, TbTrash, TbCalendar } from 'react-icons/tb';
 import { Pagination } from '../../components';
 
 interface RepairMainTableProps {
@@ -68,7 +68,7 @@ const RepairMainTable = ({
                     <td className="px-6 py-5">
                       <div className="flex flex-col">
                         <span className="font-semibold text-gray-700 text-xs tracking-tight">{item.chassis_no}</span>
-                        <span className="text-[10px] font-medium text-gray-400 mt-1 uppercase tracking-wider">{item.brand} {item.model} • {item.license_plate || 'N/A'}</span>
+                        <span className="text-[10px] font-medium text-gray-400 mt-1 uppercase tracking-wider">{item.brand} {item.model_desc} • {item.license_plate || 'N/A'}</span>
                       </div>
                     </td>
                     <td className="px-6 py-5">

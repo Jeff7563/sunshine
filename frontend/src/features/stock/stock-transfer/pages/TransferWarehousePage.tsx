@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import { useAuth } from '../../auth/hooks/useAuth';
 import { FaFloppyDisk, FaArrowLeft, FaBoxOpen, FaPlus } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
@@ -14,10 +15,26 @@ const emptyForm: TransferWarehouseFormData = {
   transfer_date: today, transfer_no: '',
   from_branch_id: 0, from_warehouse_id: 0, to_warehouse_id: 0,
   transfer_staff_id: '', remark: '',
+  created_by: '', created_date: '',
+};
+
+const formatMetaDate = (dateStr?: string) => {
+  if (!dateStr) return '-';
+  try {
+    const date = new Date(dateStr);
+    return date.toLocaleString('th-TH', { 
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  } catch { return dateStr; }
 };
 
 const TransferWarehousePage = () => {
   const navigate = useNavigate();
+  const auth = useAuth();
+  const account = auth?.account;
+  const userName = (account as any)?.display_name || (account as any)?.username || 'User';
+
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
 
@@ -114,18 +131,22 @@ const TransferWarehousePage = () => {
 
           <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-slate-50/30 rounded-2xl border border-slate-100/50 shadow-inner">
             <div className="flex items-center gap-3 group/meta">
-              <div className="p-2 bg-white rounded-lg border border-slate-100 text-slate-400 group-hover/meta:text-indigo-500 transition-colors shadow-sm"><TbUserCircle size={18} /></div>
+              <div className="p-1.5 bg-white rounded-lg border border-slate-100 text-slate-400 group-hover/meta:text-indigo-500 transition-colors shadow-sm">
+                <TbUserCircle size={18} />
+              </div>
               <div className="flex flex-col">
-                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                <span className="text-[12px] font-bold text-slate-700 tracking-tight">{formData.transfer_staff_id || '-'}</span>
+                <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
+                <span className="text-[12px] font-semibold text-gray-700">{formData.created_by || userName || '-'}</span>
               </div>
             </div>
-            <div className="w-px h-6 bg-slate-200" />
+            <div className="w-px h-6 bg-gray-200/50"></div>
             <div className="flex items-center gap-3 group/meta">
-              <div className="p-2 bg-white rounded-lg border border-slate-100 text-slate-400 group-hover/meta:text-indigo-500 transition-colors shadow-sm"><TbCalendarSearch size={18} /></div>
+              <div className="p-1.5 bg-white rounded-lg border border-slate-100 text-slate-400 group-hover/meta:text-blue-500 transition-colors shadow-sm">
+                <TbCalendarSearch size={18} />
+              </div>
               <div className="flex flex-col">
-                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                <span className="text-[12px] font-bold text-slate-700 tracking-tight">{formData.transfer_date}</span>
+                <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
+                <span className="text-[12px] font-semibold text-gray-700">{formatMetaDate(formData.created_date) || '-'}</span>
               </div>
             </div>
           </div>

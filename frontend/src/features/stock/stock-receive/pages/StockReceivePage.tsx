@@ -48,10 +48,10 @@ const StockReceivePage = () => {
   const creditorOptions = Array.from(
     new Map(
       filteredItems
-        .filter((i) => i.creditor_code || i.creditor_name)
+        .filter((i) => i.supplier_id || i.creditor_name)
         .map((i) => [
-          `${i.creditor_code}-${i.creditor_name}`,
-          { creditor_code: i.creditor_code, creditor_name: i.creditor_name },
+          `${i.supplier_id}-${i.creditor_name}`,
+          { supplier_id: i.supplier_id, creditor_name: i.creditor_name },
         ])
     ).values()
   );

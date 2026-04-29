@@ -62,7 +62,7 @@ const RepairPartsTable = ({
             <thead className="bg-gray-50/50 text-[10px] font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100">
               <tr>
                 <th className="px-8 py-5 w-20 text-center">Sel</th>
-                <th className="px-8 py-5">รายละเอียดอะไหล่ / งานซ่อม</th>
+                <th className="px-8 py-5">รายการสินค้า</th>
                 <th className="px-8 py-5 text-center w-36">จำนวน</th>
                 <th className="px-8 py-5 text-right w-48 font-semibold text-gray-400">ราคาต่อหน่วย</th>
                 <th className="px-8 py-5 text-right w-52 font-semibold text-accent-600">ราคาทุนรวม</th>
@@ -137,22 +137,22 @@ const RepairPartsTable = ({
 
           <div className="flex flex-wrap items-center justify-end gap-6">
             <div className="flex flex-col items-end gap-1">
-               <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Net Amount</span>
-               <div className="px-4 py-2 bg-white rounded-xl border border-gray-200 text-right tabular-nums text-sm font-semibold text-gray-500 shadow-inner min-w-[140px]">
-                 {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-               </div>
+              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Net Amount</span>
+              <div className="px-4 py-2 bg-white rounded-xl border border-gray-200 text-right tabular-nums text-sm font-semibold text-gray-500 shadow-inner min-w-[140px]">
+                {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+              </div>
             </div>
             <div className="flex flex-col items-end gap-1">
-               <span className="text-[10px] font-semibold text-indigo-400 uppercase tracking-widest leading-none">VAT (7%)</span>
-               <div className="px-4 py-2 bg-indigo-50/50 rounded-xl border border-indigo-100 text-right tabular-nums text-sm font-semibold text-indigo-600 shadow-inner min-w-[140px]">
-                 {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-               </div>
+              <span className="text-[10px] font-semibold text-indigo-400 uppercase tracking-widest leading-none">VAT (7%)</span>
+              <div className="px-4 py-2 bg-indigo-50/50 rounded-xl border border-indigo-100 text-right tabular-nums text-sm font-semibold text-indigo-600 shadow-inner min-w-[140px]">
+                {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+              </div>
             </div>
             <div className="flex flex-col items-end gap-1">
-               <span className="text-[10px] font-semibold text-accent-700 uppercase tracking-widest leading-none">Grand Total</span>
-               <div className="px-5 py-2 bg-white rounded-xl border-2 border-accent-500 text-right tabular-nums text-[16px] font-semibold text-gray-900 shadow-md min-w-[160px] ring-4 ring-accent-500/5">
-                 {totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-               </div>
+              <span className="text-[10px] font-semibold text-accent-700 uppercase tracking-widest leading-none">Grand Total</span>
+              <div className="px-5 py-2 bg-white rounded-xl border-2 border-accent-500 text-right tabular-nums text-[16px] font-semibold text-gray-900 shadow-md min-w-[160px] ring-4 ring-accent-500/5">
+                {totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+              </div>
             </div>
           </div>
         </div>

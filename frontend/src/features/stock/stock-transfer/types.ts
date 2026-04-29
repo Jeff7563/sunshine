@@ -51,6 +51,8 @@ export interface TransferWarehouseFormData {
   to_warehouse_id: number;
   transfer_staff_id: string;
   remark: string;
+  created_by?: string;
+  created_date?: string;
 }
 
 export interface TransferWarehouseVehicle {
