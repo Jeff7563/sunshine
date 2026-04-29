@@ -236,6 +236,11 @@ const ReportReceiveSummaryPage = () => {
                 </div>
                 <div className="w-full h-px bg-slate-100" />
                 <div className="flex justify-between items-center">
+                  <span className="text-[12px] font-bold text-slate-400">จำนวนรถรวม</span>
+                  <span className="text-[14px] font-bold text-indigo-600">{grandCount} คัน</span>
+                </div>
+                <div className="w-full h-px bg-slate-100" />
+                <div className="flex justify-between items-center">
                   <span className="text-[12px] font-bold text-slate-400">รวมราคาทุน</span>
                   <span className="text-[13px] font-bold text-indigo-700 tabular-nums">
                     {grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}

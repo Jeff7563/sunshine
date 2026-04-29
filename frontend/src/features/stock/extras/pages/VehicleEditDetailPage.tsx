@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FaFloppyDisk, FaBoxOpen } from 'react-icons/fa6';
-import { TbEdit, TbUserCircle, TbCalendarSearch, TbPlus, TbSettingsCode, TbLayoutColumns, TbInfoCircle } from 'react-icons/tb';
+import { TbEdit, TbPlus, TbSettingsCode, TbLayoutColumns } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal } from '../../components';
 import type { VehicleEditDetailFormData } from '../types';
@@ -22,13 +22,11 @@ const VehicleEditDetailPage = () => {
       grade_out: 'B',
       sale_type: 'C'
    });
-   const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
    const [modals, setModals] = useState({ chassis: false, brand: false, model: false, type: false, color: false, receiver: false });
    const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
 
    const handleNew = () => {
       setFormData({ ...emptyForm, status: 'N', grade_in: 'A', grade_out: 'B', sale_type: 'C' });
-      setSelectedVehicle(null);
    };
 
    const handleSubmit = () => {
@@ -40,7 +38,6 @@ const VehicleEditDetailPage = () => {
       handleNew();
    };
 
-   // 🚩 Optimized Typography (Bold instead of Black for readability)
    const sideLabel = "w-36 text-right text-[13px] font-bold text-slate-700 tracking-tight shrink-0";
    const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold text-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all";
    const readOnlyInput = "w-full px-4 py-2.5 rounded-xl border border-gray-100 text-[14px] font-bold text-slate-500 bg-gray-50/50 outline-none cursor-default";
@@ -173,7 +170,7 @@ const VehicleEditDetailPage = () => {
             </div>
 
             {/* Lookup Modals */}
-            <LookupModal open={modals.chassis} title="ค้นหาและเลือกใบรับรถ" data={[{ id: 1, chassis_no: 'MLH-PCX-2401', brand: 'Honda', model: 'PCX 160cc', color: 'White', status: 'N', warehouse_name: 'คลังหลัก (HQ)' }]} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model', label: 'รุ่นรถ' }, { key: 'status', label: 'สถานะ' }]} onSelect={(v: any) => { setFormData(p => ({ ...p, chassis_no: v.chassis_no, brand: v.brand || '', model: v.model || '', color: v.color || '', engine_no: v.engine_no || '' })); setSelectedVehicle(v); setModal('chassis', false); }} onClose={() => setModal('chassis', false)} />
+            <LookupModal open={modals.chassis} title="ค้นหาและเลือกใบรับรถ" data={[{ id: 1, chassis_no: 'MLH-PCX-2401', brand: 'Honda', model: 'PCX 160cc', color: 'White', status: 'N', warehouse_name: 'คลังหลัก (HQ)' }]} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model', label: 'รุ่นรถ' }, { key: 'status', label: 'สถานะ' }]} onSelect={(v: any) => { setFormData(p => ({ ...p, chassis_no: v.chassis_no, brand: v.brand || '', model: v.model || '', color: v.color || '', engine_no: v.engine_no || '' })); setModal('chassis', false); }} onClose={() => setModal('chassis', false)} />
             <LookupModal open={modals.brand} title="เลือกยี่ห้อรถ" data={[]} columns={[{ key: 'name', label: 'ยี่ห้อ' }]} onSelect={(v: any) => { setFormData(p => ({ ...p, brand: v.name })); setModal('brand', false); }} onClose={() => setModal('brand', false)} />
             <LookupModal open={modals.model} title="เลือกรุ่นรถ" data={[]} columns={[{ key: 'name', label: 'รุ่น' }]} onSelect={(v: any) => { setFormData(p => ({ ...p, model: v.name })); setModal('model', false); }} onClose={() => setModal('model', false)} />
             <LookupModal open={modals.color} title="เลือกสีรถ" data={[]} columns={[{ key: 'name', label: 'สี' }]} onSelect={(v: any) => { setFormData(p => ({ ...p, color: v.name })); setModal('color', false); }} onClose={() => setModal('color', false)} />
