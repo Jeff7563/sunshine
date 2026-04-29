@@ -43,6 +43,7 @@ const salesMenuItems: NavMenuItem[] = [
     },
 
     { path: '/sales/agents', label: 'บันทึกการขายส่งเอเย่นต์' },
+    { path: '/sales/edit-installment', label: 'บันทึกแก้ไขสัญญาเช่าซื้อ' },
   ],
 },
   {
