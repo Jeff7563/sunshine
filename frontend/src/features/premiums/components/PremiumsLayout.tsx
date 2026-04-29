@@ -35,12 +35,11 @@ const premiumMenuItems: NavMenuItem[] = [
   },
   {
     id: 'quick-record',
-    label: 'บันทึกด่วน',
+    label: 'จัดการของแถม',
     icon: TbPlus,
     path: '/premiums', // Default to dashboard where the views are
     children: [
       { path: '/premiums/receive', label: 'รับสินค้าเข้า (GR)' },
-      { path: '/premiums/backlog', label: 'ตัดจ่ายของแถมค้าง' },
       { path: '/premiums/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน' },
       { path: '/premiums/withdrawal', label: 'เบิกสินค้า (Picking Slip)' },
       { path: '/premiums/return-exchange', label: 'รับคืน/เปลี่ยนสินค้า' },
@@ -52,6 +51,7 @@ const premiumMenuItems: NavMenuItem[] = [
     icon: TbBox,
     path: '/premiums/warehouse-status',
     children: [
+      { path: '/premiums/backlog', label: 'บันทึกจ่ายค้างของแถม' },
       { path: '/premiums/warehouse-status', label: 'สถานะคลังสินค้าทั้งหมด' },
       { path: '/premiums/transfer', label: 'โอนย้ายของแถมระหว่างคลัง' },
       { path: '/premiums/in-transit', label: 'รายการสินค้าระหว่างทาง' },
