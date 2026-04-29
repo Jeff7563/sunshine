@@ -2,7 +2,7 @@ import { useState, useMemo, useRef } from 'react';
 import { FaListUl, FaRegFileExcel, FaFloppyDisk } from 'react-icons/fa6';
 import { TbTools, TbFileCheck, TbCurrencyBaht, TbMotorbike, TbHistory } from 'react-icons/tb';
 import * as XLSX from 'xlsx';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { PageHeader, Pagination, LookupModal } from '../../components';
 import { formatDate } from '../../utils/formatDate';
@@ -47,8 +47,8 @@ const RepairHistoryPage = () => {
           };
         });
         setItems((prev: StockRepairItem[]) => [...prev, ...importedItems]);
-        void Swal.fire({ icon: 'success', title: 'สำเร็จ', text: `นำเข้า ${importedItems.length} รายการ`, timer: 1500, showConfirmButton: false });
-      } catch (error) { void Swal.fire('ข้อผิดพลาด', 'รูปแบบไฟล์ไม่ถูกต้อง', 'error'); }
+        Alert.toast(`นำเข้า ${importedItems.length} รายการ`, 'success');
+      } catch (error) { Alert.error('ข้อผิดพลาด', 'รูปแบบไฟล์ไม่ถูกต้อง'); }
     };
     reader.readAsBinaryString(file);
     e.target.value = '';

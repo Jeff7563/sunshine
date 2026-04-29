@@ -1,0 +1,129 @@
+import Swal, { SweetAlertOptions } from 'sweetalert2';
+
+/**
+ * Sunshine Standard SweetAlert Utility
+ * Provides consistent styling and behavior for alerts across the application.
+ */
+
+// Colors based on Sunshine V3 Design System
+const COLORS = {
+  primary: '#4f46e5', // indigo-600
+  success: '#10b981', // emerald-500
+  error: '#ef4444',   // red-500
+  warning: '#f59e0b', // amber-500
+  info: '#3b82f6',    // blue-500
+  cancel: '#64748b',  // slate-500
+};
+
+const DEFAULT_OPTIONS: SweetAlertOptions = {
+  confirmButtonColor: COLORS.primary,
+  cancelButtonColor: COLORS.cancel,
+  confirmButtonText: 'ตกลง',
+  cancelButtonText: 'ยกเลิก',
+  reverseButtons: true,
+  customClass: {
+    popup: 'rounded-[24px] border-none shadow-2xl font-sans',
+    title: 'text-[20px] font-bold text-slate-800',
+    htmlContainer: 'text-[14px] text-slate-600',
+    confirmButton: 'rounded-xl px-6 py-2.5 font-bold text-[14px]',
+    cancelButton: 'rounded-xl px-6 py-2.5 font-bold text-[14px]',
+  },
+};
+
+export const Alert = {
+  /**
+   * Show a success alert
+   */
+  success: (title: string, text?: string) => {
+    return Swal.fire({
+      ...DEFAULT_OPTIONS,
+      icon: 'success',
+      title,
+      text,
+      confirmButtonColor: COLORS.success,
+    });
+  },
+
+  /**
+   * Show an error alert
+   */
+  error: (title: string, text?: string) => {
+    return Swal.fire({
+      ...DEFAULT_OPTIONS,
+      icon: 'error',
+      title,
+      text,
+      confirmButtonColor: COLORS.error,
+    });
+  },
+
+  /**
+   * Show a warning alert
+   */
+  warning: (title: string, text?: string) => {
+    return Swal.fire({
+      ...DEFAULT_OPTIONS,
+      icon: 'warning',
+      title,
+      text,
+      confirmButtonColor: COLORS.warning,
+    });
+  },
+
+  /**
+   * Show an info alert
+   */
+  info: (title: string, text?: string) => {
+    return Swal.fire({
+      ...DEFAULT_OPTIONS,
+      icon: 'info',
+      title,
+      text,
+    });
+  },
+
+  /**
+   * Show a confirmation dialog
+   */
+  confirm: (title: string, text?: string, icon: 'question' | 'warning' = 'question') => {
+    return Swal.fire({
+      ...DEFAULT_OPTIONS,
+      icon,
+      title,
+      text,
+      showCancelButton: true,
+    });
+  },
+
+  /**
+   * Show a toast notification (top-end)
+   */
+  toast: (title: string, icon: 'success' | 'error' | 'warning' | 'info' = 'success') => {
+    const Toast = Swal.mixin({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+      didOpen: (toast) => {
+        toast.addEventListener('mouseenter', Swal.stopTimer);
+        toast.addEventListener('mouseleave', Swal.resumeTimer);
+      },
+    });
+
+    return Toast.fire({
+      icon,
+      title,
+    });
+  },
+
+  /**
+   * Direct access to Swal for custom cases
+   */
+  fire: (options: SweetAlertOptions) => {
+    return Swal.fire({
+      ...DEFAULT_OPTIONS,
+      ...options,
+    });
+  },
+};

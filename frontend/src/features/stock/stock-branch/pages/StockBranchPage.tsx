@@ -3,7 +3,7 @@ import {
   FaPlus, FaTrash, FaPencil, FaListUl, FaCheck, FaXmark,
 } from 'react-icons/fa6';
 import { TbBuildingStore } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockBranch } from '../hooks/useStockBranch';
 import { PageHeader, SearchBar } from '../../components';
 import type { BranchFormData } from '../types';
@@ -39,16 +39,7 @@ const StockBranchPage = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณต้องการลบข้อมูลสาขานี้หรือไม่?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#ff6200',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ใช่, ลบเลย',
-      cancelButtonText: 'ยกเลิก',
-    });
+    const result = await Alert.confirm('ยืนยันการลบ', 'คุณต้องการลบข้อมูลสาขานี้หรือไม่?', 'warning');
     if (!result.isConfirmed) return;
     await deleteItem(id);
   };

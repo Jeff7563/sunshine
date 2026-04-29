@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
@@ -78,7 +78,7 @@ export const useStockCostForm = () => {
     
     const found = receiveItems.find((r) => r.receive_code === searchCode);
     if (!found) {
-      void Swal.fire({ icon: 'error', title: 'ไม่พบข้อมูล', text: `ไม่พบใบรับรถเลขที่ ${searchCode}`, confirmButtonColor: '#ff6200' });
+      Alert.error('ไม่พบข้อมูล', `ไม่พบใบรับรถเลขที่ ${searchCode}`);
       return;
     }
 
@@ -147,26 +147,17 @@ export const useStockCostForm = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณต้องการลบเอกสารต้นทุนนี้หรือไม่?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#ff6200',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ใช่, ลบเลย',
-      cancelButtonText: 'ยกเลิก',
-    });
+    const result = await Alert.confirm('ยืนยันการลบ', 'คุณต้องการลบเอกสารต้นทุนนี้หรือไม่?', 'warning');
     if (result.isConfirmed) deleteItem(id);
   };
 
   const handleSave = () => {
     if (!formData.cost_code || !formData.receive_ref_no || !formData.branch_id) {
-      void Swal.fire({ icon: 'warning', title: 'ข้อมูลไม่ครบ', text: 'กรุณากรอกข้อมูลหลักให้ครบถ้วน', confirmButtonColor: '#ff6200' });
+      Alert.warning('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลหลักให้ครบถ้วน');
       return;
     }
     if (vehicleList.length === 0) {
-      void Swal.fire({ icon: 'warning', title: 'ระบุรายการรถ', text: 'กรุณาระบุราคาต้นทุนรถอย่างน้อย 1 รายการ', confirmButtonColor: '#ff6200' });
+      Alert.warning('ระบุรายการรถ', 'กรุณาระบุราคาต้นทุนรถอย่างน้อย 1 รายการ');
       setActiveTab('vehicles');
       return;
     }
@@ -190,7 +181,7 @@ export const useStockCostForm = () => {
 
     resetForm();
     setIsFormOpen(false);
-    void Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', timer: 1500, showConfirmButton: false });
+    Alert.toast('บันทึกสำเร็จ', 'success');
   };
 
   const filteredItems = items.filter(i => {

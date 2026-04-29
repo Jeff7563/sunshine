@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser, TbInfoCircle } from 'react-icons/tb';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { PageHeader, LookupModal } from '../../components';
 import RetroactiveSearch from '../components/RetroactiveSearch';
@@ -50,21 +50,21 @@ const RetroactiveTaxInvoicePage = () => {
 
   const handleSearch = () => {
     if (!searchValue.trim()) {
-      void Swal.fire({ icon: 'warning', title: 'กรุณากรอกเงื่อนไขค้นหา', confirmButtonColor: '#4f46e5' });
+      Alert.warning('กรุณากรอกเงื่อนไขค้นหา');
       return;
     }
     const searchStr = searchValue.trim().toUpperCase();
     if (searchType === 'receive_id') {
       const found = items.find(item => item.receive_code.toUpperCase() === searchStr);
       if (!found) {
-        void Swal.fire({ icon: 'error', title: 'ไม่พบเอกสาร', text: `ไม่พบเลขที่รับเข้า "${searchValue}"`, confirmButtonColor: '#4f46e5' });
+        Alert.error('ไม่พบเอกสาร', `ไม่พบเลขที่รับเข้า "${searchValue}"`);
         return;
       }
       processFoundItem(found);
     } else {
       const foundItem = items.find(item => item.vehicles.some(v => v.chassis_no.toUpperCase().includes(searchStr)));
       if (!foundItem) {
-        void Swal.fire({ icon: 'error', title: 'ไม่พบข้อมูล', text: `ไม่พบเลขตัวถัง "${searchValue}"`, confirmButtonColor: '#4f46e5' });
+        Alert.error('ไม่พบข้อมูล', `ไม่พบเลขตัวถัง "${searchValue}"`);
         return;
       }
       processFoundItem(foundItem);
@@ -90,23 +90,23 @@ const RetroactiveTaxInvoicePage = () => {
   const updateVehicleField = (id: number, field: keyof InvoiceVehicle, value: string) => setVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, [field]: value } : v)));
 
   const handleApplyAll = () => {
-    if (!batchForm.invoice_no) { void Swal.fire({ icon: 'warning', title: 'กรุณากรอกเลขที่ใบกำกับภาษี', confirmButtonColor: '#4f46e5' }); return; }
+    if (!batchForm.invoice_no) { Alert.warning('กรุณากรอกเลขที่ใบกำกับภาษี'); return; }
     setVehicles((prev) => prev.map((v) => ({ ...v, invoice_no: batchForm.invoice_no, invoice_date: batchForm.invoice_date, invoice_issuer_name: batchForm.invoice_issuer_name })));
-    void Swal.fire({ icon: 'success', title: 'อัปเดตทั้งบิลสำเร็จ', text: `ใบกำกับ ${batchForm.invoice_no} อัปเดตให้ทุกรายการแล้ว`, confirmButtonColor: '#4f46e5' });
+    Alert.success('อัปเดตทั้งบิลสำเร็จ', `ใบกำกับ ${batchForm.invoice_no} อัปเดตให้ทุกรายการแล้ว`);
   };
 
   const handleApplySelected = () => {
     const selected = vehicles.filter((v) => v.selected);
-    if (!selected.length) { void Swal.fire({ icon: 'warning', title: 'กรุณาเลือกรายการที่ต้องการอัปเดต', confirmButtonColor: '#4f46e5' }); return; }
-    if (!batchForm.invoice_no) { void Swal.fire({ icon: 'warning', title: 'กรุณากรอกเลขที่ใบกำกับภาษี', confirmButtonColor: '#4f46e5' }); return; }
+    if (!selected.length) { Alert.warning('กรุณาเลือกรายการที่ต้องการอัปเดต'); return; }
+    if (!batchForm.invoice_no) { Alert.warning('กรุณากรอกเลขที่ใบกำกับภาษี'); return; }
     setVehicles((prev) => prev.map((v) => v.selected ? { ...v, invoice_no: batchForm.invoice_no, invoice_date: batchForm.invoice_date, invoice_issuer_name: batchForm.invoice_issuer_name } : v));
-    void Swal.fire({ icon: 'success', title: 'อัปเดตเฉพาะคันที่เลือกสำเร็จ', text: `อัปเดตใบกำกับให้ ${selected.length} รายการแล้ว`, confirmButtonColor: '#4f46e5' });
+    Alert.success('อัปเดตเฉพาะคันที่เลือกสำเร็จ', `อัปเดตใบกำกับให้ ${selected.length} รายการแล้ว`);
   };
 
   const handleSave = () => {
     const filled = vehicles.filter((v) => v.invoice_no);
-    if (!filled.length) { void Swal.fire({ icon: 'warning', title: 'ยังไม่มีข้อมูลใบกำกับ', text: 'กรุณากรอกเลขที่ใบกำกับอย่างน้อย 1 รายการ', confirmButtonColor: '#4f46e5' }); return; }
-    void Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', text: `บันทึกใบกำกับภาษีย้อนหลัง ${filled.length} รายการเรียบร้อย`, confirmButtonColor: '#4f46e5' });
+    if (!filled.length) { Alert.warning('ยังไม่มีข้อมูลใบกำกับ', 'กรุณากรอกเลขที่ใบกำกับอย่างน้อย 1 รายการ'); return; }
+    Alert.success('บันทึกสำเร็จ', `บันทึกใบกำกับภาษีย้อนหลัง ${filled.length} รายการเรียบร้อย`);
   };
 
   // 🚩 Standardized Sunshine Typography

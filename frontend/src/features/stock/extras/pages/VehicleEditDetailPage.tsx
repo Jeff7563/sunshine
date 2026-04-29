@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FaFloppyDisk, FaBoxOpen } from 'react-icons/fa6';
 import { TbEdit, TbUserCircle, TbCalendarSearch, TbPlus, TbSettingsCode, TbLayoutColumns, TbInfoCircle } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal } from '../../components';
 import type { VehicleEditDetailFormData } from '../types';
 
@@ -33,10 +33,10 @@ const VehicleEditDetailPage = () => {
 
   const handleSubmit = () => {
     if (!formData.chassis_no) { 
-      void Swal.fire({ icon: 'warning', title: 'กรุณาเลือกข้อมูลรถ', text: 'กรุณาระบุเลขตัวถังที่ต้องการแก้ไข', confirmButtonColor: '#4f46e5' }); 
+      Alert.warning('กรุณาเลือกข้อมูลรถ', 'กรุณาระบุเลขตัวถังที่ต้องการแก้ไข'); 
       return; 
     }
-    void Swal.fire({ icon: 'success', title: 'บันทึกการแก้ไขสำเร็จ', timer: 1500, showConfirmButton: false });
+    Alert.toast('บันทึกการแก้ไขสำเร็จ', 'success');
     handleNew();
   };
 

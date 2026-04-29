@@ -5,7 +5,7 @@ import { useRepairCost } from '../hooks/useRepairCost';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar } from '../../components';
 import type { RepairCostFormData, RepairPartItem } from '../repair-types';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 
 const emptyRepairForm: RepairCostFormData = {
   job_no: '', record_date: new Date().toISOString().split('T')[0] ?? '',
@@ -64,16 +64,7 @@ const RepairCostPage = () => {
       return;
     }
 
-    void Swal.fire({
-      title: 'เริ่มรายการใหม่?',
-      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ใช่, เริ่มใหม่',
-      cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#4f46e5',
-      allowOutsideClick: false
-    }).then((result) => {
+    Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then((result) => {
       if (result.isConfirmed) reset();
     });
   };
@@ -103,7 +94,7 @@ const RepairCostPage = () => {
     if (editingId) updateItem(editingId, formData, partList);
     else addItem(formData, partList);
     setIsFormOpen(false);
-    Swal.fire('สำเร็จ', 'บันทึกข้อมูลเรียบร้อย', 'success');
+    Alert.toast('บันทึกข้อมูลเรียบร้อย', 'success');
   };
 
   const labelClass = 'text-sm font-semibold text-gray-600';

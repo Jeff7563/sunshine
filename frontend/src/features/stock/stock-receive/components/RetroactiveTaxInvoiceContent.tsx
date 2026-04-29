@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { LookupModal } from '../../components';
 import RetroactiveSearch from './RetroactiveSearch';
@@ -49,7 +49,7 @@ const RetroactiveTaxInvoiceContent = () => {
 
   const handleSearch = () => {
     if (!searchValue.trim()) {
-      void Swal.fire({ icon: 'warning', title: 'กรุณากรอกเงื่อนไขค้นหา', confirmButtonColor: '#f97316' });
+      Alert.warning('กรุณากรอกเงื่อนไขค้นหา');
       return;
     }
 
@@ -58,7 +58,7 @@ const RetroactiveTaxInvoiceContent = () => {
     if (searchType === 'receive_id') {
       const found = items.find(item => item.receive_id.toUpperCase() === searchStr);
       if (!found) {
-        void Swal.fire({ icon: 'error', title: 'ไม่พบเอกสาร', text: `ไม่พบเลขที่รับเข้า "${searchValue}"`, confirmButtonColor: '#f97316' });
+        Alert.error('ไม่พบเอกสาร', `ไม่พบเลขที่รับเข้า "${searchValue}"`);
         return;
       }
       processFoundItem(found);
@@ -68,7 +68,7 @@ const RetroactiveTaxInvoiceContent = () => {
       );
 
       if (!foundItem) {
-        void Swal.fire({ icon: 'error', title: 'ไม่พบข้อมูล', text: `ไม่พบเลขตัวถัง "${searchValue}"`, confirmButtonColor: '#f97316' });
+        Alert.error('ไม่พบข้อมูล', `ไม่พบเลขตัวถัง "${searchValue}"`);
         return;
       }
       processFoundItem(foundItem);
@@ -122,19 +122,11 @@ const RetroactiveTaxInvoiceContent = () => {
   const handleSave = async () => {
     if (!receiveDoc) return;
 
-    const result = await Swal.fire({
-      title: 'ยืนยันการบันทึก?',
-      text: 'ข้อมูลใบกำกับภาษีจะถูกบันทึกลงในระบบ',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'บันทึก',
-      cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#f97316'
-    });
+    const result = await Alert.confirm('ยืนยันการบันทึก?', 'ข้อมูลใบกำกับภาษีจะถูกบันทึกลงในระบบ', 'question');
 
     if (result.isConfirmed) {
       updateInvoices(receiveDoc.receive_id, vehicles, batchForm);
-      void Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', showConfirmButton: false, timer: 1500 });
+      Alert.toast('บันทึกสำเร็จ', 'success');
       setReceiveDoc(null);
       setVehicles([]);
       setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: '' });

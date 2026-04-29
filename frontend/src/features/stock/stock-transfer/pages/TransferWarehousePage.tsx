@@ -3,7 +3,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaFloppyDisk, FaArrowLeft, FaBoxOpen, FaPlus } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { LookupModal, PageHeader } from '../../components';
@@ -93,15 +93,7 @@ const TransferWarehousePage = () => {
       return;
     }
 
-    void Swal.fire({
-      title: 'เริ่มรายการใหม่?',
-      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ใช่, เริ่มใหม่',
-      cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#4f46e5'
-    }).then((result) => {
+    Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then((result) => {
       if (result.isConfirmed) reset();
     });
   };
@@ -132,14 +124,14 @@ const TransferWarehousePage = () => {
 
   const handleSubmit = () => {
     if (!formData.transfer_no || !formData.from_branch_id || !formData.from_warehouse_id || !formData.to_warehouse_id) {
-      void Swal.fire({ icon: 'warning', title: 'ข้อมูลไม่ครบถ้วน', text: 'กรุณาระบุคลังต้นทางและปลายทางให้เรียบร้อย', confirmButtonColor: '#ff6200' });
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุคลังต้นทางและปลายทางให้เรียบร้อย');
       return;
     }
     if (vehicles.length === 0) {
-      void Swal.fire({ icon: 'warning', title: 'ยังไม่ได้เลือกรถ', text: 'กรุณาเลือกรถอย่างน้อย 1 คันเพื่อทำการโอน', confirmButtonColor: '#ff6200' });
+      Alert.warning('ยังไม่ได้เลือกรถ', 'กรุณาเลือกรถอย่างน้อย 1 คันเพื่อทำการโอน');
       return;
     }
-    void Swal.fire({ icon: 'success', title: 'บันทึกโอนคลังสำเร็จ', timer: 1500, showConfirmButton: false });
+    Alert.toast('บันทึกโอนคลังสำเร็จ', 'success');
     navigate('/stock/transfer');
   };
 

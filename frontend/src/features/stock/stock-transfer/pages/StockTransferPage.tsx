@@ -3,7 +3,7 @@ import { FaFloppyDisk, FaArrowLeft, FaPlus, FaBoxOpen } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription, TbTruckDelivery, TbBuildingWarehouse, TbPackageImport, TbShieldCheck, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { LookupModal, PageHeader, SearchBar } from '../../components';
@@ -98,7 +98,7 @@ const StockTransferPage = () => {
     // 🚩 Recall Alert Logic
     const recallVehicles = toAdd.filter(v => (v as any).is_recall);
     if (recallVehicles.length > 0) {
-      void Swal.fire({
+      Alert.fire({
         icon: 'warning',
         title: 'ตรวจพบรถที่ติดรายการ RECALL',
         html: `รถเลขตัวถัง: <br/>${recallVehicles.map(v => `<b class="text-rose-600 font-mono text-sm">${v.chassis_no}</b>`).join('<br/>')}<br/><br/>ติดรายการเรียกเก็บ (Recall) ไม่สามารถโอนย้ายปกติได้`,
@@ -180,27 +180,19 @@ const StockTransferPage = () => {
       return;
     }
 
-    void Swal.fire({
-      title: 'เริ่มรายการใหม่?',
-      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ใช่, เริ่มใหม่',
-      cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#4f46e5'
-    }).then((result) => {
+    Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then((result) => {
       if (result.isConfirmed) reset();
     });
   };
 
   const handleSubmit = () => {
     if (!formData.transfer_no || !formData.from_branch_id || !formData.to_branch_id) {
-      void Swal.fire({ icon: 'warning', title: 'กรุณากรอกข้อมูลให้ครบ', text: 'กรุณาระบุเลขที่โอน สาขาต้นทาง และสาขาปลายทาง', confirmButtonColor: '#10b981' });
+      Alert.warning('กรุณากรอกข้อมูลให้ครบ', 'กรุณาระบุเลขที่โอน สาขาต้นทาง และสาขาปลายทาง');
       return;
     }
 
     if (vehicles.length === 0) {
-      void Swal.fire({ icon: 'warning', title: 'ไม่มีรายการรถ', text: 'กรุณาเลือกรถที่ต้องการโอนย้ายอย่างน้อย 1 คัน', confirmButtonColor: '#10b981' });
+      Alert.warning('ไม่มีรายการรถ', 'กรุณาเลือกรถที่ต้องการโอนย้ายอย่างน้อย 1 คัน');
       return;
     }
 
@@ -209,7 +201,7 @@ const StockTransferPage = () => {
     const hasRecallVehicle = vehicles.some(v => (v as any).is_recall);
 
     if (hasRecallVehicle && !formData.recall_no) {
-      void Swal.fire({
+      Alert.fire({
         icon: 'error',
         title: 'ไม่สามารถโอนย้ายได้',
         text: 'ตรวจพบรถที่รอโอนบางคันติดสถานะเรียกเก็บ (Recall) กรุณาระบุ "เลขที่อ้างอิง Recall" ก่อนทำการบันทึก',
@@ -219,7 +211,7 @@ const StockTransferPage = () => {
       return;
     }
 
-    void Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', showConfirmButton: false, timer: 1500 });
+    Alert.toast('บันทึกสำเร็จ', 'success');
     setViewMode('dashboard');
   };
 

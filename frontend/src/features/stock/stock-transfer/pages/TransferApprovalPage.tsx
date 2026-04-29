@@ -3,7 +3,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaArrowLeft, FaBoxOpen } from 'react-icons/fa6';
 import { TbShieldCheck, TbUserCircle, TbCalendarSearch, TbCheck, TbX, TbFileDescription } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { PageHeader } from '../../components';
 import type { TransferApprovalFormData, TransferApprovalVehicle, TransferApprovalItem } from '../types';
 
@@ -55,14 +55,9 @@ const TransferApprovalPage = () => {
   };
 
   const handleApprove = async () => {
-    const result = await Swal.fire({
-      title: 'ยืนยันการอนุมัติ', text: `คุณต้องการอนุมัติเอกสารเลขที่ ${formData.transfer_no} หรือไม่?`,
-      icon: 'question', showCancelButton: true,
-      confirmButtonColor: '#10b981', cancelButtonColor: '#64748b',
-      confirmButtonText: 'อนุมัติรายการ', cancelButtonText: 'ยกเลิก',
-    });
+    const result = await Alert.confirm('ยืนยันการอนุมัติ', `คุณต้องการอนุมัติเอกสารเลขที่ ${formData.transfer_no} หรือไม่?`, 'question');
     if (result.isConfirmed) {
-      void Swal.fire({ icon: 'success', title: 'ดำเนินการอนุมัติสำเร็จ', timer: 1500, showConfirmButton: false });
+      Alert.toast('ดำเนินการอนุมัติสำเร็จ', 'success');
       setViewMode('list');
     }
   };
@@ -75,7 +70,7 @@ const TransferApprovalPage = () => {
       confirmButtonText: 'ยืนยันปฏิเสธ', cancelButtonText: 'ยกเลิก',
     });
     if (result.isConfirmed) {
-      void Swal.fire({ icon: 'info', title: 'ปฏิเสธรายการแล้ว', timer: 1500, showConfirmButton: false });
+      Alert.toast('ปฏิเสธรายการแล้ว', 'info');
       setViewMode('list');
     }
   };

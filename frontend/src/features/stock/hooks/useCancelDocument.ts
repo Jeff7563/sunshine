@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import type { StockCancelLog } from '../types';
 
 /**
@@ -11,7 +11,7 @@ export const useCancelDocument = () => {
 
   const cancelDocument = useCallback(
     async (docType: string, docRefNo: string, docDate: string): Promise<StockCancelLog | null> => {
-      const result = await Swal.fire({
+      const result = await Alert.fire({
         title: 'ยืนยันการยกเลิกเอกสาร',
         html: `<p class="text-sm text-gray-600 mb-2">เอกสาร: <b>${docRefNo}</b></p><p class="text-xs text-gray-400">กรุณาระบุเหตุผลที่ต้องการยกเลิก</p>`,
         input: 'textarea',
@@ -43,12 +43,7 @@ export const useCancelDocument = () => {
       setCancelLogs((prev) => [newLog, ...prev]);
       console.log('[CancelDocument] Cancelled:', newLog);
 
-      await Swal.fire({
-        icon: 'success',
-        title: 'ยกเลิกเอกสารสำเร็จ',
-        text: `ยกเลิก ${docRefNo} เรียบร้อย`,
-        confirmButtonColor: '#6366f1',
-      });
+      Alert.toast(`ยกเลิก ${docRefNo} เรียบร้อย`, 'success');
 
       return newLog;
     },

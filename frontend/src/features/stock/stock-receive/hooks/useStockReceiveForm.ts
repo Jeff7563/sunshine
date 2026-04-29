@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
@@ -195,16 +195,7 @@ export const useStockReceiveForm = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณต้องการลบใบรับรถนี้หรือไม่?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#ff6200',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ใช่, ลบเลย',
-      cancelButtonText: 'ยกเลิก',
-    });
+    const result = await Alert.confirm('ยืนยันการลบ', 'คุณต้องการลบใบรับรถนี้หรือไม่?', 'warning');
     if (result.isConfirmed) deleteItem(id);
   };
 
@@ -215,12 +206,12 @@ export const useStockReceiveForm = () => {
   const handleSave = () => {
     if (!validateForm()) {
       setActiveTab('receive');
-      void Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบก่อนบันทึก', confirmButtonColor: '#ff6200' });
+      Alert.warning('ข้อมูลยังไม่ครบ', 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบก่อนบันทึก');
       return;
     }
     if (vehicleList.length === 0) {
       setActiveTab('vehicles');
-      void Swal.fire({ icon: 'warning', title: 'ยังไม่มีรายการเลขถัง', text: 'กรุณาเพิ่มรายการเลขถังอย่างน้อย 1 รายการ', confirmButtonColor: '#ff6200' });
+      Alert.warning('ยังไม่มีรายการเลขถัง', 'กรุณาเพิ่มรายการเลขถังอย่างน้อย 1 รายการ');
       return;
     }
 
@@ -253,24 +244,14 @@ export const useStockReceiveForm = () => {
     );
     
     if (isDuplicate) {
-      void Swal.fire({
-        icon: 'error',
-        title: 'เลขตัวถังซ้ำ',
-        text: `มีเลขตัวถัง ${vehicleForm.chassis_no} อยู่ในรายการแล้ว กรุณาตรวจสอบอีกครั้ง`,
-        confirmButtonColor: '#ef4444'
-      });
+      Alert.error('เลขตัวถังซ้ำ', `มีเลขตัวถัง ${vehicleForm.chassis_no} อยู่ในรายการแล้ว กรุณาตรวจสอบอีกครั้ง`);
       return;
     }
 
     // 2. Also check against global database (mock check)
     const existsInDB = items.some(i => i.vehicles.some(v => v.chassis_no === vehicleForm.chassis_no));
     if (existsInDB && !editingId) {
-       void Swal.fire({
-        icon: 'error',
-        title: 'เลขตัวถังมีในระบบแล้ว',
-        text: `เลขตัวถัง ${vehicleForm.chassis_no} เคยถูกรับเข้าสต็อกไปแล้ว`,
-        confirmButtonColor: '#ef4444'
-      });
+       Alert.error('เลขตัวถังมีในระบบแล้ว', `เลขตัวถัง ${vehicleForm.chassis_no} เคยถูกรับเข้าสต็อกไปแล้ว`);
       return;
     }
 
@@ -288,13 +269,13 @@ export const useStockReceiveForm = () => {
   const handleImportExcel = (importedItems: any[]) => {
     if (importedItems.length === 0) return;
     setVehicleList(prev => [...prev, ...importedItems]);
-    void Swal.fire({ icon: 'success', title: 'นำเข้าข้อมูลสำเร็จ', text: `นำเข้าข้อมูลรถจำนวน ${importedItems.length} รายการเรียบร้อยแล้ว`, timer: 1500, showConfirmButton: false });
+    Alert.toast(`นำเข้าข้อมูลรถจำนวน ${importedItems.length} รายการเรียบร้อยแล้ว`, 'success');
     setActiveTab('vehicles');
   };
 
   const handleExportExcel = async () => {
     if (vehicleList.length === 0) {
-      void Swal.fire({ icon: 'info', title: 'ไม่มีข้อมูล', text: 'กรุณาเพิ่มรายการชุดข้อมูลก่อนทำการส่งออก' });
+      Alert.info('ไม่มีข้อมูล', 'กรุณาเพิ่มรายการชุดข้อมูลก่อนทำการส่งออก');
       return;
     }
     try {
@@ -308,7 +289,7 @@ export const useStockReceiveForm = () => {
       }));
       exportToExcel(dataToExport, `stock_receive_${formData.receive_id || 'new'}.xlsx`);
     } catch (error) {
-      void Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: 'ไม่สามารถส่งออกข้อมูลได้' });
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถส่งออกข้อมูลได้');
     }
   };
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { FaArrowLeft, FaBoxOpen, FaFloppyDisk } from 'react-icons/fa6';
 import { TbTruckDelivery, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { InquiryButton, SearchBar, PageHeader } from '../../components';
@@ -39,15 +39,7 @@ const StockReceivePage = () => {
       return;
     }
 
-    void Swal.fire({
-      title: 'เริ่มรายการใหม่?',
-      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ใช่, เริ่มใหม่',
-      cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#4f46e5'
-    }).then((result) => {
+    Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then((result) => {
       if (result.isConfirmed) reset();
     });
   };

@@ -4,14 +4,13 @@ import { FaPlus, FaFloppyDisk, FaArrowLeft } from 'react-icons/fa6';
 import { TbTools, TbUserCircle, TbCalendarSearch, TbSearch } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, SearchBar, PageHeader } from '../../components';
+import { LookupModal, InquiryButton, SearchBar, PageHeader } from '../../components';
 import { usePagination } from '../../hooks/usePagination';
 import type { StockRepairFormData, RepairLineFormData } from '../types';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import RepairInfoForm from '../components/RepairInfoForm';
 import RepairPartsTable from '../components/RepairPartsTable';
 import RepairMainTable from '../components/RepairMainTable';
-import RepairInquiryView from '../components/RepairInquiryView';
 
 const emptyForm: StockRepairFormData = {
   job_no: '', chassis_no: '', brand: '', model_desc: '', sub_model: '', color: '',
@@ -41,11 +40,10 @@ const StockRepairPage = () => {
   const { items: branches } = useStockBranch();
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [inquirySearchTerm, setInquirySearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending'>('all');
   const [activeTab, setActiveTab] = useState<'info' | 'parts'>('info');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [viewMode, setViewMode] = useState<'dashboard' | 'repair_form' | 'inquiry'>('dashboard');
+  const [viewMode, setViewMode] = useState<'dashboard' | 'repair_form'>('dashboard');
   
   const [modals, setModals] = useState({
     branch: false,
@@ -114,15 +112,7 @@ const StockRepairPage = () => {
       return;
     }
 
-    void Swal.fire({
-      title: 'เริ่มรายการใหม่?',
-      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ใช่, เริ่มใหม่',
-      cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#4f46e5'
-    }).then((result) => {
+    Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then((result) => {
       if (result.isConfirmed) reset();
     });
   };
@@ -140,11 +130,11 @@ const StockRepairPage = () => {
     if (editingId) updateItem(editingId, formData, repairLines);
     else addItem(formData, repairLines);
     setViewMode('dashboard');
-    void Swal.fire({ title: 'สำเร็จ', text: 'บันทึกข้อมูลเรียบร้อย', icon: 'success', timer: 1500, showConfirmButton: false });
+    Alert.toast('บันทึกข้อมูลเรียบร้อย', 'success');
   };
 
   const handleRequestCancel = async (id: number) => {
-    const { value: reason, isConfirmed } = await Swal.fire({
+    const { value: reason, isConfirmed } = await Alert.fire({
       title: 'ระบุเหตุผลการยกเลิก',
       input: 'text',
       inputLabel: 'เหตุผลการยกเลิกรายการ',
@@ -159,7 +149,7 @@ const StockRepairPage = () => {
     });
     if (isConfirmed && reason) {
       requestCancel(id, reason);
-      void Swal.fire({ title: 'สำเร็จ', text: 'ส่งคำขอยกเลิกเรียบร้อย', icon: 'success', timer: 1500, showConfirmButton: false });
+      Alert.toast('ส่งคำขอยกเลิกเรียบร้อย', 'success');
     }
   };
 
@@ -184,9 +174,12 @@ const StockRepairPage = () => {
                   >
                     <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
                   </button>
-                  <button type="button" onClick={() => setViewMode('inquiry')} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl bg-white hover:bg-indigo-50 text-[13px] font-medium text-indigo-700 flex items-center gap-2 transition-all active:scale-95 shadow-sm">
-                    <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
-                  </button>
+                   <InquiryButton
+                     title="สอบถามรายการซ่อม (Repair Inquiry)"
+                     columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
+                     data={items}
+                     onSelect={handleEdit}
+                   />
                 </div>
 
                 <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
@@ -278,17 +271,7 @@ const StockRepairPage = () => {
             </div>
           </div>
         );
-      case 'inquiry':
-        return (
-          <RepairInquiryView 
-            data={items} 
-            searchTerm={inquirySearchTerm}
-            setSearchTerm={setInquirySearchTerm}
-            onLookup={() => setModalOpen('chassis', true)}
-            onBack={() => { setViewMode('dashboard'); setInquirySearchTerm(''); }} 
-            onSelect={(item) => { handleEdit(item); }}
-          />
-        );
+
       default:
         return (
           <div className="space-y-6 animate-in fade-in duration-500">
@@ -317,16 +300,24 @@ const StockRepairPage = () => {
                       <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">เปิด JOB ใหม่และระบุรายการอะไหล่ที่ใช้สำหรับรถแต่ละคัน</p>
                     </button>
 
-                    {/* Card 2: สอบถามประวัติซ่อม */}
-                    <button onClick={() => setViewMode('inquiry')} className="text-left rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white px-5 py-5 hover:border-gray-300 hover:shadow-md transition-all active:scale-[0.98] group">
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="p-2.5 bg-gray-100 text-gray-700 rounded-lg group-hover:bg-gray-500 group-hover:text-white transition-colors shadow-inner border border-gray-200 group-hover:border-gray-600">
-                          <TbSearch size={18} />
-                        </div>
-                        <p className="font-semibold text-gray-800 text-[15px] group-hover:text-gray-700 transition-colors">สอบถามประวัติซ่อม</p>
-                      </div>
-                      <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
-                    </button>
+                     {/* Card 2: สอบถามประวัติซ่อม (Lookup Modal) */}
+                     <InquiryButton
+                       title="สอบถามรายการซ่อม (Repair Inquiry)"
+                       columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
+                       data={items}
+                       onSelect={handleEdit}
+                       customTrigger={(onClick) => (
+                         <button onClick={onClick} className="text-left rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white px-5 py-5 hover:border-gray-300 hover:shadow-md transition-all active:scale-[0.98] group">
+                           <div className="flex items-center gap-3 mb-3">
+                             <div className="p-2.5 bg-gray-100 text-gray-700 rounded-lg group-hover:bg-gray-500 group-hover:text-white transition-colors shadow-inner border border-gray-200 group-hover:border-gray-600">
+                               <TbSearch size={18} />
+                             </div>
+                             <p className="font-semibold text-gray-800 text-[15px] group-hover:text-gray-700 transition-colors">สอบถามประวัติซ่อม</p>
+                           </div>
+                           <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
+                         </button>
+                       )}
+                     />
                   </div>
                 </div>
              </section>
@@ -384,7 +375,7 @@ const StockRepairPage = () => {
     <div className="relative min-h-0">
       {renderContent()}
       <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { setFormData({ ...formData, branch_id: b.id }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
-      <LookupModal open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }]} onSelect={v => { if (viewMode === 'inquiry') setInquirySearchTerm(v.chassis_no); else setFormData({ ...formData, ...v }); setModalOpen('chassis', false); }} onClose={() => setModalOpen('chassis', false)} />
+      <LookupModal open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }]} onSelect={v => { setFormData({ ...formData, ...v }); setModalOpen('chassis', false); }} onClose={() => setModalOpen('chassis', false)} />
       <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData({ ...formData, staff_id: s.emp_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
       <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={m => { setFormData({ ...formData, mechanic_id: m.emp_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
     </div>

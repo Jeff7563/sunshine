@@ -1,105 +1,240 @@
 import { useState } from 'react';
-import { FaPrint, FaFileExcel } from 'react-icons/fa6';
-import { TbReportAnalytics, TbFileDescription } from 'react-icons/tb';
+import { FaArrowLeft } from 'react-icons/fa6';
+import { TbReportAnalytics, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, LookupField, PageHeader } from '../../components';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { LookupModal, PageHeader } from '../../components';
 import { formatDate } from '../../utils/formatDate';
+
+type SortOrder = 'by_receive_chassis' | 'by_date' | 'by_chassis' | 'by_brand_model';
+type StockStatusFilter = 'all' | 'new' | 'used';
+type SourceFrc = 'all' | 'พร้อมขาย' | 'รับเทิร์น' | 'ประมูล' | 'รับซื้อ' | 'รถคืน';
+type PrintType = 'horizontal' | 'vertical';
 
 const ReportReceiveCostPage = () => {
   const { items } = useStockReceive();
   const { items: branches } = useStockBranch();
+  const auth = useAuth();
+  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ (Administrator)';
 
-  const [filters, setFilters] = useState({ branch_id: 0, date_from: '', date_to: '' });
-  const [branchModalOpen, setBranchModalOpen] = useState(false);
-
-  const activeBranches = branches.filter((b) => b.is_active);
+  const [filters, setFilters] = useState({
+    date_from: '', date_to: '',
+    receive_status: '', receive_status_name: '',
+    creditor_code: '', creditor_name: '',
+    model: '', model_name: '',
+    product_type: '', product_type_name: '',
+    color: '', color_name: '',
+    type_code: '', type_code_name: '',
+    engine_size_min: '0',
+    storage_status: '', storage_status_name: '',
+    warehouse_id: '', warehouse_name: '',
+  });
+  const [sortOrder, setSortOrder] = useState<SortOrder>('by_receive_chassis');
+  const [includeExtended, setIncludeExtended] = useState(false);
+  const [stockStatus, setStockStatus] = useState<StockStatusFilter>('all');
+  const [sourceFrc, setSourceFrc] = useState<SourceFrc>('all');
+  const [printType, setPrintType] = useState<PrintType>('horizontal');
+  const [modals, setModals] = useState({ creditor: false, model: false, product_type: false, color: false, type_code: false, receive_status: false, storage_status: false, warehouse: false });
+  const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
 
   const filteredItems = items.filter((item) => {
-    if (filters.branch_id && item.branch_id !== filters.branch_id) return false;
     if (filters.date_from && item.receive_date < filters.date_from) return false;
     if (filters.date_to && item.receive_date > filters.date_to) return false;
+    if (filters.creditor_code && !item.creditor_code?.includes(filters.creditor_code)) return false;
     return true;
   });
 
-  const allVehicles = filteredItems.flatMap((item) =>
-    item.vehicles.map((v) => ({ ...v, receive_code: item.receive_code, receive_date: item.receive_date, creditor_name: item.creditor_name }))
+  const allVehicles = filteredItems
+    .flatMap((item) => item.vehicles.map((v) => ({
+      ...v, receive_code: item.receive_code, receive_date: item.receive_date,
+      creditor_name: item.creditor_name, cost_price: v.sell_price_vat ?? 0,
+    })))
+    .filter((v) => {
+      if (filters.model && !v.model?.toLowerCase().includes(filters.model.toLowerCase())) return false;
+      if (filters.color && !v.color?.toLowerCase().includes(filters.color.toLowerCase())) return false;
+      if (sourceFrc !== 'all' && v.stock_status !== sourceFrc) return false;
+      return true;
+    });
+
+  const totalCost = allVehicles.reduce((s, v) => s + (v.cost_price ?? 0), 0);
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-slate-100 text-[14px] font-bold text-slate-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
+  const labelCls = 'text-[12px] font-bold text-slate-400 uppercase tracking-widest';
+  const radioCls = 'flex items-center gap-2 cursor-pointer select-none text-[13px] font-bold text-slate-700';
+
+  const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
+    <div className="space-y-2">
+      <label className={labelCls}>{label}</label>
+      <div className="relative">
+        <input readOnly value={value} placeholder="-- ทั้งหมด --" onClick={onClick} className={`${inputCls} cursor-pointer pr-10`} />
+        <TbCopy size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300" />
+      </div>
+    </div>
   );
 
-  const totalCost = allVehicles.reduce((sum, v) => sum + v.sell_price_vat, 0);
-
-  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all';
+  const sourceFrcOptions: { val: SourceFrc; label: string }[] = [
+    { val: 'all', label: 'ทั้งหมด' }, { val: 'พร้อมขาย', label: 'พร้อมขาย' }, { val: 'รับเทิร์น', label: 'รับเทิร์น' },
+    { val: 'ประมูล', label: 'ประมูล' }, { val: 'รับซื้อ', label: 'รับซื้อ' }, { val: 'รถคืน', label: 'รถคืน' },
+  ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader icon={TbReportAnalytics} title="รายงานการรับสินค้าเพื่อดูราคาทุน" breadcrumbs={[{ label: 'รับสินค้าเข้าสต็อก' }, { label: 'รายงาน' }, { label: 'ราคาทุน', active: true }]} />
-
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-6">
-        <h3 className="font-bold text-gray-700 flex items-center gap-2"><TbFileDescription className="w-4 h-4 text-indigo-500" />เงื่อนไขการออกรายงาน</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div><LookupField label="สาขา" value={activeBranches.find((b) => b.id === filters.branch_id)?.branch_name ?? ''} placeholder="-- ทั้งหมด --" onClick={() => setBranchModalOpen(true)} /></div>
-          <div className="space-y-2"><label className="text-sm font-semibold text-gray-600">จากวันที่</label><input type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))} className={inputClass} /></div>
-          <div className="space-y-2"><label className="text-sm font-semibold text-gray-600">ถึงวันที่</label><input type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))} className={inputClass} /></div>
-          <div className="flex items-end gap-2">
-            <button onClick={() => window.print()} className="bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2"><FaPrint className="w-3 h-3" />พิมพ์</button>
-            <button className="px-5 py-2.5 rounded-xl text-sm font-bold bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 transition-all flex items-center gap-2"><FaFileExcel className="w-3 h-3" />Excel</button>
+    <div className="animate-in fade-in duration-500 flex flex-col h-full bg-white overflow-hidden">
+      {/* Top Bar */}
+      <div className="shrink-0 px-8 py-4 border-b border-slate-100 flex items-center justify-between gap-4 bg-white">
+        <div className="flex items-center gap-3">
+          <button className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-100 transition-all active:scale-95"><FaArrowLeft size={15} /></button>
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-indigo-600 text-white rounded-xl"><TbReportAnalytics size={20} /></div>
+            <h1 className="text-[18px] font-bold text-slate-900 tracking-tight">รายงานการรับสินค้าเพื่อดูราคาทุน</h1>
           </div>
         </div>
-      </section>
-
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-50 flex items-center justify-between">
-          <h3 className="font-bold text-gray-700">รายงานราคาทุน</h3>
-          <span className="text-xs text-gray-400">{allVehicles.length} รายการ | รวม {totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span>
+        <div className="flex items-center gap-2">
+          <button className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95"><TbDownload size={16} /> Export</button>
+          <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95"><TbPrinter size={16} /> Print</button>
+          <button className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 transition-all active:scale-95"><TbPlayerPlay size={16} /> ประมวลผลหน้าจอ</button>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
-              <tr>
-                <th className="px-4 py-3 font-bold">เลขที่รับ</th>
-                <th className="px-4 py-3 font-bold">วันที่รับ</th>
-                <th className="px-4 py-3 font-bold">เจ้าหนี้</th>
-                <th className="px-4 py-3 font-bold">เลขตัวถัง</th>
-                <th className="px-4 py-3 font-bold">ยี่ห้อ</th>
-                <th className="px-4 py-3 font-bold">รุ่น</th>
-                <th className="px-4 py-3 font-bold">สี</th>
-                <th className="px-4 py-3 font-bold text-right">ราคาทุน</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {allVehicles.length === 0 ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
-              ) : (
-                allVehicles.map((v, idx) => (
-                  <tr key={`${v.chassis_no}-${idx}`} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-3 font-medium text-gray-900">{v.receive_code}</td>
-                    <td className="px-4 py-3 text-gray-600">{formatDate(v.receive_date)}</td>
-                    <td className="px-4 py-3 text-gray-600">{v.creditor_name}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-gray-900">{v.chassis_no}</td>
-                    <td className="px-4 py-3 text-gray-600">{v.brand}</td>
-                    <td className="px-4 py-3 text-gray-600">{v.model}</td>
-                    <td className="px-4 py-3 text-gray-600">{v.color}</td>
-                    <td className="px-4 py-3 text-right font-bold text-gray-900">{v.sell_price_vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-            {allVehicles.length > 0 && (
-              <tfoot className="bg-gray-50 font-bold text-sm">
-                <tr>
-                  <td colSpan={7} className="px-4 py-3 text-right text-gray-700">รวมทั้งหมด {allVehicles.length} คัน</td>
-                  <td className="px-4 py-3 text-right text-gray-900">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
-                </tr>
-              </tfoot>
-            )}
-          </table>
-        </div>
-      </section>
+      </div>
 
-      <LookupModal open={branchModalOpen} title="เลือกสาขา"
-        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
-        data={activeBranches as any[]} onClose={() => setBranchModalOpen(false)}
-        onSelect={(b) => { setFilters((p) => ({ ...p, branch_id: Number(b.id) })); setBranchModalOpen(false); }} />
+      {/* Main Content */}
+      <div className="flex-1 flex gap-0 overflow-hidden">
+        {/* Left: Form */}
+        <div className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-slate-100">
+          {/* Row 1: วันที่ */}
+          <div className="grid grid-cols-2 gap-5">
+            <div className="space-y-2"><label className={labelCls}>จากวันที่</label><input type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
+            <div className="space-y-2"><label className={labelCls}>ถึงวันที่</label><input type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
+          </div>
+          {/* Row 2: สถานที่รับรถ + เจ้าหนี้ */}
+          <div className="grid grid-cols-2 gap-5">
+            <LookupInput label="สถานที่รับรถ" value={filters.receive_status_name} onClick={() => setModal('receive_status', true)} />
+            <LookupInput label="เจ้าหนี้" value={filters.creditor_name} onClick={() => setModal('creditor', true)} />
+          </div>
+          {/* Row 3: รุ่น + ประเภทสินค้า */}
+          <div className="grid grid-cols-2 gap-5">
+            <LookupInput label="รุ่น" value={filters.model_name} onClick={() => setModal('model', true)} />
+            <LookupInput label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
+          </div>
+          {/* Row 4: สี + แบบ */}
+          <div className="grid grid-cols-2 gap-5">
+            <LookupInput label="สี" value={filters.color_name} onClick={() => setModal('color', true)} />
+            <LookupInput label="แบบ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
+          </div>
+          {/* Row 5: ขนาด >= + สถานะที่เก็บ */}
+          <div className="grid grid-cols-2 gap-5">
+            <div className="space-y-2">
+              <label className={labelCls}>ขนาด {'>='}</label>
+              <input type="number" value={filters.engine_size_min} onChange={(e) => setFilters((p) => ({ ...p, engine_size_min: e.target.value }))} className={inputCls} min="0" />
+            </div>
+            <LookupInput label="สถานะที่เก็บ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
+          </div>
+          {/* Row 6: คลังที่เก็บ */}
+          <div className="grid grid-cols-2 gap-5">
+            <div />
+            <LookupInput label="คลังที่เก็บ" value={filters.warehouse_name} onClick={() => setModal('warehouse', true)} />
+          </div>
+
+          {/* Options Row */}
+          <div className="grid grid-cols-3 gap-6 pt-4 border-t border-slate-50">
+            {/* การเรียงรายงาน */}
+            <div className="space-y-3">
+              <label className={labelCls}>การเรียงรายงาน</label>
+              <div className="space-y-2">
+                {([['by_receive_chassis', 'ตามใบรับ, เลขตัวถัง'], ['by_date', 'ตามวันที่ใบรับ']] as [SortOrder, string][]).map(([v, l]) => (
+                  <label key={v} className={radioCls}><input type="radio" name="sort" checked={sortOrder === v} onChange={() => setSortOrder(v)} className="accent-indigo-600 w-4 h-4" />{l}</label>
+                ))}
+                <label className={`${radioCls} text-rose-600 mt-2`}>
+                  <input type="checkbox" checked={includeExtended} onChange={(e) => setIncludeExtended(e.target.checked)} className="accent-rose-600 w-4 h-4" />
+                  ** รวมรถยืด **
+                </label>
+              </div>
+            </div>
+            {/* สถานะสินค้า */}
+            <div className="space-y-3">
+              <label className={labelCls}>สถานะสินค้า</label>
+              <div className="space-y-2">
+                {([['all', 'ทั้งหมด'], ['new', 'รถใหม่'], ['used', 'รถเก่า']] as [StockStatusFilter, string][]).map(([v, l]) => (
+                  <label key={v} className={radioCls}><input type="radio" name="stock_st" checked={stockStatus === v} onChange={() => setStockStatus(v)} className="accent-indigo-600 w-4 h-4" />{l}</label>
+                ))}
+              </div>
+            </div>
+            {/* รูปแบบการพิมพ์ (Orientation) */}
+            <div className="space-y-3">
+              <label className={labelCls}>การวางแนว / รูปแบบพิมพ์</label>
+              <div className="space-y-2">
+                {([['horizontal', 'แนวนอน (Horizontal)'], ['vertical', 'แนวตั้ง (Vertical)']] as [PrintType, string][]).map(([v, l]) => (
+                  <label key={v} className={radioCls}><input type="radio" name="print_orientation" checked={printType === v} onChange={() => setPrintType(v)} className="accent-indigo-600 w-4 h-4" />{l}</label>
+                ))}
+              </div>
+            </div>
+          </div>
+          {/* Result Table */}
+          {allVehicles.length > 0 && (
+            <section className="bg-white rounded-[24px] border border-slate-100 overflow-hidden mt-2">
+              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/30">
+                <span className="text-[13px] font-bold text-slate-700">ผลลัพธ์รายงาน</span>
+                <span className="px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-lg text-[12px] font-bold">{allVehicles.length} รายการ | รวม {totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-50/50 text-slate-400 text-[11px] font-bold uppercase tracking-widest border-b border-slate-100">
+                    <tr>
+                      <th className="px-5 py-4">#</th><th className="px-5 py-4">เลขที่รับ</th><th className="px-5 py-4">วันที่รับ</th>
+                      <th className="px-5 py-4">เจ้าหนี้</th><th className="px-5 py-4">เลขตัวถัง</th><th className="px-5 py-4">ยี่ห้อ / รุ่น / สี</th>
+                      <th className="px-5 py-4 text-right">ราคาทุน</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {allVehicles.map((v, i) => (
+                      <tr key={`${v.chassis_no}-${i}`} className="hover:bg-slate-50/50 transition-colors">
+                        <td className="px-5 py-3 text-[11px] font-bold text-slate-300">{i + 1}</td>
+                        <td className="px-5 py-3 font-mono text-[12px] font-bold text-indigo-700">{v.receive_code}</td>
+                        <td className="px-5 py-3 text-[13px] font-bold text-slate-600">{formatDate(v.receive_date)}</td>
+                        <td className="px-5 py-3 text-[13px] font-bold text-slate-700">{v.creditor_name}</td>
+                        <td className="px-5 py-3 font-mono text-[12px] font-bold text-slate-800">{v.chassis_no}</td>
+                        <td className="px-5 py-3"><span className="text-[13px] font-bold text-slate-800">{v.brand} {v.model}</span> <span className="text-[11px] font-bold text-slate-400 uppercase">{v.color}</span></td>
+                        <td className="px-5 py-3 text-right font-bold text-slate-900 tabular-nums">{(v.cost_price ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-slate-50 border-t border-slate-100">
+                    <tr>
+                      <td colSpan={6} className="px-5 py-3 text-right text-[13px] font-bold text-slate-500">รวม {allVehicles.length} คัน</td>
+                      <td className="px-5 py-3 text-right text-[14px] font-bold text-indigo-700 tabular-nums">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Right: source_frc Panel */}
+        <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white">
+          <div className="flex items-center gap-2"><TbFilter size={18} className="text-slate-400" /><h3 className="text-[14px] font-bold text-slate-700">ตัวกรองข้อมูล</h3></div>
+          <div className="space-y-2">
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">สถานะสินค้า (source_frc)</label>
+            <div className="space-y-1.5">
+              {sourceFrcOptions.map(({ val, label }) => (
+                <button key={val} onClick={() => setSourceFrc(val)} className={`w-full text-left px-4 py-3 rounded-xl text-[14px] font-bold transition-all ${sourceFrc === val ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>{label}</button>
+              ))}
+            </div>
+          </div>
+          <div className="bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-1">
+            <div className="flex items-center gap-2 text-emerald-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้รับ</span></div>
+            <p className="text-[13px] font-bold text-emerald-800">{userName}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Modals */}
+      <LookupModal open={modals.creditor} title="เลือกเจ้าหนี้" columns={[{ key: 'creditor_code', label: 'รหัส' }, { key: 'creditor_name', label: 'ชื่อเจ้าหนี้' }]} data={[]} onClose={() => setModal('creditor', false)} onSelect={(c) => { setFilters((p) => ({ ...p, creditor_code: String(c.creditor_code), creditor_name: String(c.creditor_name) })); setModal('creditor', false); }} />
+      <LookupModal open={modals.model} title="เลือกรุ่น" columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]} data={[]} onClose={() => setModal('model', false)} onSelect={(m) => { setFilters((p) => ({ ...p, model: String(m.model_code), model_name: String(m.model_name) })); setModal('model', false); }} />
+      <LookupModal open={modals.product_type} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]} data={[]} onClose={() => setModal('product_type', false)} onSelect={(t) => { setFilters((p) => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
+      <LookupModal open={modals.color} title="เลือกสี" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสี' }]} data={[]} onClose={() => setModal('color', false)} onSelect={(c) => { setFilters((p) => ({ ...p, color: String(c.code), color_name: String(c.name) })); setModal('color', false); }} />
+      <LookupModal open={modals.type_code} title="เลือกแบบ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อแบบ' }]} data={[]} onClose={() => setModal('type_code', false)} onSelect={(t) => { setFilters((p) => ({ ...p, type_code: String(t.code), type_code_name: String(t.name) })); setModal('type_code', false); }} />
+      <LookupModal open={modals.receive_status} title="เลือกสถานที่รับรถ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สถานะ' }]} data={[]} onClose={() => setModal('receive_status', false)} onSelect={(s) => { setFilters((p) => ({ ...p, receive_status: String(s.code), receive_status_name: String(s.name) })); setModal('receive_status', false); }} />
+      <LookupModal open={modals.storage_status} title="เลือกสถานะที่เก็บ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สถานะ' }]} data={[]} onClose={() => setModal('storage_status', false)} onSelect={(s) => { setFilters((p) => ({ ...p, storage_status: String(s.code), storage_status_name: String(s.name) })); setModal('storage_status', false); }} />
+      <LookupModal open={modals.warehouse} title="เลือกคลังที่เก็บ" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={[]} onClose={() => setModal('warehouse', false)} onSelect={(w) => { setFilters((p) => ({ ...p, warehouse_id: String(w.warehouse_code), warehouse_name: String(w.warehouse_name) })); setModal('warehouse', false); }} />
     </div>
   );
 };

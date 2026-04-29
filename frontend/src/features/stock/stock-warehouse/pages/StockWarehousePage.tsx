@@ -3,7 +3,7 @@ import {
   FaPlus, FaTrash, FaPencil, FaListUl, FaCheck, FaXmark,
 } from 'react-icons/fa6';
 import { TbBuildingWarehouse } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockWarehouse } from '../hooks/useStockWarehouse';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { PageHeader, SearchBar } from '../../components';
@@ -41,16 +41,7 @@ const StockWarehousePage = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณต้องการลบข้อมูลคลังสินค้านี้หรือไม่?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#ff6200',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ใช่, ลบเลย',
-      cancelButtonText: 'ยกเลิก',
-    });
+    const result = await Alert.confirm('ยืนยันการลบ', 'คุณต้องการลบข้อมูลคลังสินค้านี้หรือไม่?', 'warning');
     if (!result.isConfirmed) return;
     await deleteItem(id);
   };

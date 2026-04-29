@@ -2,7 +2,7 @@ import { FaListUl, FaPencil, FaTrash, FaBan, FaCheck } from 'react-icons/fa6';
 import { TbAlertCircle } from 'react-icons/tb';
 import { Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 
 interface ReceiveMainTableProps {
   filteredItems: any[];
@@ -40,7 +40,7 @@ const ReceiveMainTable = ({
   onPageSizeChange,
 }: ReceiveMainTableProps) => {
   const handleCancelClick = (item: any) => {
-    Swal.fire({
+    Alert.fire({
       title: 'ระบุเหตุผลการยกเลิกใบรับรถ',
       input: 'text',
       inputPlaceholder: 'กรอกเหตุผลที่ต้องการยกเลิก...',
@@ -55,13 +55,7 @@ const ReceiveMainTable = ({
     }).then((result) => {
       if (result.isConfirmed) {
         onCancelRequest(item.id, result.value);
-        Swal.fire({
-          title: 'สำเร็จ',
-          text: 'ยกเลิกใบรับรถเรียบร้อยแล้ว',
-          icon: 'success',
-          timer: 1500,
-          showConfirmButton: false
-        });
+        Alert.toast('ยกเลิกใบรับรถเรียบร้อยแล้ว', 'success');
       }
     });
   };

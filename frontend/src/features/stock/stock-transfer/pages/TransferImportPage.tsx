@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
@@ -71,7 +71,7 @@ const TransferImportPage = () => {
     setIsFormOpen(false);
     setSelectedTransferId(null);
 
-    await Swal.fire({
+    Alert.fire({
       title: 'บันทึกสำเร็จ',
       text: `รับสินค้าจากใบโอน ${selectedTransfer.transfer_code} จำนวน ${selectedTransfer.vehicles.length} คัน เข้าสต๊อกเรียบร้อย`,
       icon: 'success',

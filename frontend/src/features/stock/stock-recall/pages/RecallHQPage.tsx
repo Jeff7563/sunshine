@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaFloppyDisk, FaArrowLeft, FaXmark, FaPlus } from 'react-icons/fa6';
 import { TbTruckReturn, TbUserCircle, TbCalendarSearch, TbCircleCheckFilled, TbCircle } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal, VoidModal } from '../../components';
 import type { StockStatus } from '../../types';
 import type { RecallVehicle, RecallFormData } from '../../stock-transfer/types';
@@ -63,13 +63,13 @@ const RecallHQPage = () => {
   };
 
   const handleSave = () => {
-    if (!form.recall_no) { void Swal.fire({ icon: 'warning', title: 'กรุณากรอกเลขที่เรียกกลับ', confirmButtonColor: '#10b981' }); return; }
-    void Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', confirmButtonColor: '#10b981' });
+    if (!form.recall_no) { Alert.warning('กรุณากรอกเลขที่เรียกกลับ'); return; }
+    Alert.toast('บันทึกสำเร็จ', 'success');
     setViewMode('dashboard');
   };
 
   const handleVoid = (_remark: string) => {
-    void Swal.fire({ icon: 'success', title: 'ยกเลิกสำเร็จ', confirmButtonColor: '#10b981' });
+    Alert.toast('ยกเลิกสำเร็จ', 'success');
     setModal('void', false);
     setViewMode('dashboard');
   };

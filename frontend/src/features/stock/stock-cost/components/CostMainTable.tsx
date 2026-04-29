@@ -1,7 +1,7 @@
-﻿import { FaPenToSquare } from 'react-icons/fa6';
+import { FaPenToSquare } from 'react-icons/fa6';
 import { TbFileDescription, TbFileX } from 'react-icons/tb';
 import { Pagination } from '../../components';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 
 interface CostMainTableProps {
   items: any[];
@@ -29,7 +29,7 @@ const CostMainTable = ({
   onPageSizeChange
 }: CostMainTableProps) => {
   const handleCancelClick = (item: any) => {
-    Swal.fire({
+    Alert.fire({
       title: 'ระบุเหตุผลการยกเลิกบันทึกต้นทุน',
       input: 'text',
       inputPlaceholder: 'กรอกเหตุผลที่ต้องการยกเลิก...',
@@ -44,13 +44,7 @@ const CostMainTable = ({
     }).then((result) => {
       if (result.isConfirmed) {
         onCancelRequest(item.id, result.value);
-        void Swal.fire({
-          title: 'สำเร็จ',
-          text: 'ยกเลิกบันทึกต้นทุนเรียบร้อยแล้ว',
-          icon: 'success',
-          timer: 1500,
-          showConfirmButton: false
-        });
+        Alert.toast('ยกเลิกบันทึกต้นทุนเรียบร้อยแล้ว', 'success');
       }
     });
   };

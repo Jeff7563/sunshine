@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FaFloppyDisk, FaBoxOpen } from 'react-icons/fa6';
 import { TbReplace, TbUserCircle, TbCalendarSearch, TbPlus, TbDatabaseImport, TbNotes, TbInfoCircle } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal } from '../../components';
 import type { VehicleEditChassisFormData } from '../types';
 
@@ -28,27 +28,19 @@ const VehicleEditChassisPage = () => {
 
   const handleSubmit = () => {
     if (!formData.chassis_no_old || !formData.chassis_no_new) {
-      void Swal.fire({ icon: 'warning', title: 'กรุณากรอกข้อมูล', text: 'กรุณาระบุเลขตัวถังเดิมและใหม่', confirmButtonColor: '#4f46e5' });
+      Alert.warning('กรุณากรอกข้อมูล', 'กรุณาระบุเลขตัวถังเดิมและใหม่');
       return;
     }
 
     if (selectedVehicle?.status === 'S' || selectedVehicle?.status === 'V') {
-      void Swal.fire({ icon: 'error', title: 'ไม่สามารถแก้ไขได้', text: `รถหมายเลข ${formData.chassis_no_old} มีสถานะเป็น "${selectedVehicle.status === 'S' ? 'ขายแล้ว' : 'ยกเลิก (Void)'}" จึงไม่สามารถเปลี่ยนเลขตัวถังได้`, confirmButtonColor: '#e11d48' });
+      Alert.error('ไม่สามารถแก้ไขได้', `รถหมายเลข ${formData.chassis_no_old} มีสถานะเป็น "${selectedVehicle.status === 'S' ? 'ขายแล้ว' : 'ยกเลิก (Void)'}" จึงไม่สามารถเปลี่ยนเลขตัวถังได้`);
       return;
     }
 
-    void Swal.fire({
-      title: 'ยืนยันการเปลี่ยนเลขตัวถัง?',
-      text: `ระบบจะทำการอัปเดตข้อมูลเลขตัวถังทุกตารางที่เกี่ยวข้อง (${formData.chassis_no_old} → ${formData.chassis_no_new})`,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ยืนยันการแก้ไข',
-      cancelButtonColor: '#e11d48',
-      confirmButtonColor: '#4f46e5'
-    }).then((result) => {
+    Alert.confirm('ยืนยันการเปลี่ยนเลขตัวถัง?', `ระบบจะทำการอัปเดตข้อมูลเลขตัวถังทุกตารางที่เกี่ยวข้อง (${formData.chassis_no_old} → ${formData.chassis_no_new})`).then((result) => {
       if (result.isConfirmed) {
         UpdateAllRelatedTables(formData.chassis_no_old, formData.chassis_no_new);
-        void Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', timer: 2000, showConfirmButton: false });
+        Alert.toast('บันทึกสำเร็จ', 'success');
         handleNew();
       }
     });
