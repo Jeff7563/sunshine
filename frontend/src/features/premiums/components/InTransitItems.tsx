@@ -2,7 +2,7 @@
  * คอมโพเนนต์ "รายการสินค้าระหว่างทาง"
  * ทำหน้าที่แสดงตารางรายการของแถมที่อยู่ระหว่างการขนส่ง/โอนย้าย และรองรับการส่งออกข้อมูลเป็นไฟล์ Excel
  */
-import { TbTruckDelivery, TbDownload, TbSearch } from 'react-icons/tb';
+import { TbTruckDelivery, TbDownload, TbSearch, TbFileText, TbPrinter } from 'react-icons/tb';
 
 export interface InTransitRow {
     transfer_code: string;
@@ -41,28 +41,36 @@ const InTransitItemsModal = ({
                         value={search}
                         onChange={(e) => onSearchChange(e.target.value)}
                         placeholder="ค้นหาเลขที่โอน, ประเภท, ต้นทาง, ปลายทาง..."
-                        className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-50 outline-none transition-all font-bold text-sm"
+                        className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-orange-500 transition-all font-bold text-sm outline-none"
                     />
                 </div>
-                <button 
-                    onClick={onExport} 
-                    className="px-6 py-3 rounded-xl bg-emerald-600 text-white flex items-center justify-center gap-2 font-black text-sm hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100 active:scale-95"
-                >
-                    <TbDownload size={20} /> Export Excel
-                </button>
+                <div className="flex gap-2">
+                    <button 
+                        onClick={onExport} 
+                        className="px-6 py-3 rounded-xl bg-emerald-600 text-white flex items-center justify-center gap-2 font-black text-xs hover:bg-emerald-700 transition-all shadow-lg active:scale-95"
+                    >
+                        <TbDownload size={18} /> Export Excel
+                    </button>
+                    <button 
+                        onClick={() => {}} 
+                        className="px-6 py-3 rounded-xl bg-slate-800 text-white flex items-center justify-center gap-2 font-black text-xs hover:bg-slate-900 transition-all shadow-lg active:scale-95"
+                    >
+                        <TbFileText size={18} /> Export PDF
+                    </button>
+                </div>
             </div>
 
-            <div className="overflow-hidden border border-gray-100 rounded-3xl shadow-sm bg-white">
+            <div className="overflow-hidden border border-gray-300 rounded-lg shadow-sm bg-white">
                 <table className="w-full text-left">
                     <thead>
-                        <tr className="bg-gray-50/50 text-gray-400 border-b border-gray-100">
-                            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest">เลขที่โอน</th>
-                            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest">วันที่</th>
-                            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest">ประเภท</th>
-                            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest">ต้นทาง</th>
-                            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest">ปลายทาง</th>
-                            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest">ผู้อนุมัติ</th>
-                            <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-center">จำนวนคัน</th>
+                        <tr className="bg-slate-50 text-slate-500 border-b border-gray-200">
+                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">เลขที่โอน / ใบส่งของ</th>
+                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">วันที่โอน</th>
+                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">ประเภทการโอน</th>
+                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">ต้นทาง (From)</th>
+                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">ปลายทาง (To)</th>
+                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">ผู้อนุมัติ</th>
+                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-center">จำนวนสินค้า</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">

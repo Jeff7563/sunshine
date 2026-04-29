@@ -20,6 +20,7 @@ import PremiumsAdjustmentPage from './features/premiums/components/gift-spare/Pr
 import PremiumsWithdrawalPage from './features/premiums/components/gift-spare/PremiumsWithdrawalPage';
 import PremiumsBacklogPage from './features/premiums/components/gift-spare/PremiumsBacklogPage';
 import PremiumsPriceUpdatePage from './features/premiums/components/gift-spare/PremiumsPriceUpdatePage';
+import InventoryDepreciationPage from './features/premiums/components/gift-spare/InventoryDepreciationPage';
 import {
   ReceiveReportPage,
   StockBalanceReportPage,
@@ -207,6 +208,7 @@ function App() {
               <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
               <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
               <Route path="backlog" element={<PremiumsBacklogPage />} />
+              <Route path="depreciation" element={<InventoryDepreciationPage />} />
               <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
               <Route path="promotions" element={<SalesPromotionPage />} />
               <Route path="reports">

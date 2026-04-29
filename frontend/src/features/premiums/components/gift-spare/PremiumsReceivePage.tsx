@@ -128,14 +128,14 @@ const PremiumsReceivePage = () => {
                                 <TbTruckDelivery className="text-white" size={24} />
                             </div>
                             <div className="flex flex-col">
-                                <h1 className="text-lg font-bold text-gray-800 tracking-tight">บันทึกรับสินค้าเข้าสต็อก</h1>
+                                <h1 className="text-lg font-bold text-gray-800 tracking-normal">บันทึกรับสินค้าเข้าสต็อก</h1>
                                 <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mt-0.5">จัดการรายการรับสินค้าและอะไหล่จากผู้จำหน่าย</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2 w-full md:w-auto">
                             <button 
                                 onClick={() => setView('entry')} 
-                                className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-2.5 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-sm active:scale-95"
+                                className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-2.5 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-sm active:scale-95 tracking-wide"
                             >
                                 <TbPlus size={18} /> รับสินค้าใหม่
                             </button>
@@ -175,17 +175,17 @@ const PremiumsReceivePage = () => {
                             <tbody className="divide-y divide-gray-100 text-sm">
                                 {records.map(r => (
                                     <tr key={r.id} className="hover:bg-orange-50/30 transition-all cursor-pointer group" onClick={() => setView('entry')}>
-                                        <td className="px-6 py-4 font-bold text-orange-600 tracking-tight group-hover:underline">{r.docNo}</td>
-                                        <td className="px-6 py-4 text-gray-500 font-medium">{r.receiveDate}</td>
-                                        <td className="px-6 py-4 text-gray-700 font-semibold">{r.supplier}</td>
-                                        <td className="px-6 py-4 text-right font-black text-gray-900">{r.qty}</td>
+                                        <td className="px-6 py-4 font-semibold text-orange-600 tracking-wide group-hover:underline">{r.docNo}</td>
+                                        <td className="px-6 py-4 text-gray-500 font-medium tracking-wide">{r.receiveDate}</td>
+                                        <td className="px-6 py-4 text-gray-700 font-semibold tracking-wide">{r.supplier}</td>
+                                        <td className="px-6 py-4 text-right font-bold text-gray-900 tracking-wide">{r.qty}</td>
                                         <td className="px-6 py-4 text-center">
-                                            <span className="px-2.5 py-1 bg-gray-100 text-gray-500 rounded text-[10px] font-bold tracking-tighter border border-gray-200">
+                                            <span className="px-2.5 py-1 bg-gray-100 text-gray-500 rounded text-[10px] font-bold tracking-widest border border-gray-200">
                                                 {r.warehouse}
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 text-center">
-                                            <span className="px-3 py-1 bg-green-50 text-green-600 rounded-full text-[11px] font-bold border border-green-100">
+                                            <span className="px-3 py-1 bg-green-50 text-green-600 rounded-full text-[11px] font-bold border border-green-100 tracking-widest">
                                                 {r.status}
                                             </span>
                                         </td>

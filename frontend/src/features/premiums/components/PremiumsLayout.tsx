@@ -54,6 +54,7 @@ const premiumMenuItems: NavMenuItem[] = [
       { path: '/premiums/backlog', label: 'บันทึกจ่ายค้างของแถม' },
       { path: '/premiums/warehouse-status', label: 'สถานะคลังสินค้าทั้งหมด' },
       { path: '/premiums/transfer', label: 'โอนย้ายของแถมระหว่างคลัง' },
+      { path: '/premiums/depreciation', label: 'บันทึกค่าเสื่อมสภาพ' },
       { path: '/premiums/in-transit', label: 'รายการสินค้าระหว่างทาง' },
       { path: '/premiums/adjustment', label: 'ปรับปรุงสต๊อก (Adjustment)' },
       { path: '/premiums/price-update', label: 'บันทึกราคาขายใหม่' },
@@ -69,7 +70,7 @@ const premiumMenuItems: NavMenuItem[] = [
     id: 'reports',
     label: 'รายงาน',
     icon: TbClock,
-    path: '/premiums/reports/stock-balance',
+    path: '/premiums/reports',
     children: [
       { path: '/premiums/reports/receive', label: 'รายงานรับเข้า' },
       { path: '/premiums/reports/stock-balance', label: 'รายงานสินค้าคงเหลือ' },

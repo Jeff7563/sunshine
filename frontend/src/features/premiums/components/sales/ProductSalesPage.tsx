@@ -150,7 +150,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
         <div className="bg-[#eef2f5] flex flex-col font-sans rounded-2xl overflow-hidden shadow-sm border border-gray-100 min-h-[calc(100vh-180px)]">
             {/* Window Header */}
             <div className="bg-[#f1f3f4] border-b border-gray-300 px-4 py-2 flex justify-between items-center">
-                <h1 className="text-sm font-bold text-gray-700">บันทึกขายสินค้า / บริการหน้าร้าน</h1>
+                <h1 className="text-sm font-bold text-gray-700 tracking-wide uppercase">บันทึกขายสินค้า / บริการหน้าร้าน</h1>
                 <button onClick={() => onBack?.()} className="p-1 text-gray-400 hover:text-white hover:bg-red-500 rounded transition-all shadow-sm group" title="ปิดหน้าต่าง">
                     <TbX size={18} className="group-hover:scale-110 transition-transform" />
                 </button>
@@ -160,7 +160,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
             <div className="bg-white border-b border-gray-200 flex px-1 pt-1">
                 <button 
                     onClick={() => setActiveTab('form')}
-                    className={`px-6 py-2 text-sm font-bold transition-all border-t-4 ${activeTab === 'form' ? 'bg-white border-orange-500 text-orange-600' : 'bg-gray-50 border-transparent text-gray-400 hover:bg-gray-100'}`}
+                    className={`px-6 py-2 text-sm font-semibold transition-all border-t-4 tracking-wide ${activeTab === 'form' ? 'bg-white border-orange-500 text-orange-600' : 'bg-gray-50 border-transparent text-gray-400 hover:bg-gray-100'}`}
                 >
                     ข้อมูลการขาย
                 </button>
@@ -278,7 +278,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                             <div className="w-full lg:w-80 space-y-4">
                                 <div className="bg-red-50 border border-red-200 p-4 rounded text-center">
                                     <p className="text-[10px] font-bold text-red-400 uppercase tracking-widest mb-1">เลขที่ใบเสร็จ</p>
-                                    <p className="text-xl font-bold text-red-600">{headerForm.invoiceNo}</p>
+                                    <p className="text-xl font-bold text-red-600 tracking-normal">{headerForm.invoiceNo}</p>
                                 </div>
 
                                 <div className="bg-gray-50 border border-gray-200 p-4 rounded space-y-4">
@@ -352,12 +352,12 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                                         {cart.map((item: SaleItem, idx: number) => (
                                             <tr key={item.id} className="hover:bg-orange-50/50 transition-colors">
                                                 <td className="px-4 py-2 border-r border-gray-200 text-center">{idx + 1}</td>
-                                                <td className="px-4 py-2 border-r border-gray-200 font-bold text-gray-700">{item.code}</td>
-                                                <td className="px-4 py-2 border-r border-gray-200 font-medium">{item.name}</td>
-                                                <td className="px-4 py-2 border-r border-gray-200 text-right font-bold">{item.qty}</td>
-                                                <td className="px-4 py-2 border-r border-gray-200 text-right font-medium">{item.price.toLocaleString()}</td>
-                                                <td className="px-4 py-2 border-r border-gray-200 text-right text-red-500">0.00</td>
-                                                <td className="px-4 py-2 text-right font-bold text-gray-800">{item.total.toLocaleString()}</td>
+                                                <td className="px-6 py-2 border-r border-gray-200 font-semibold text-gray-700 tracking-wide">{item.code}</td>
+                                                <td className="px-4 py-2 border-r border-gray-200 font-medium tracking-wide">{item.name}</td>
+                                                <td className="px-4 py-2 border-r border-gray-200 text-right font-bold tracking-wide">{item.qty}</td>
+                                                <td className="px-4 py-2 border-r border-gray-200 text-right font-medium tracking-wide">{item.price.toLocaleString()}</td>
+                                                <td className="px-4 py-2 border-r border-gray-200 text-right text-red-500 tracking-wide">0.00</td>
+                                                <td className="px-4 py-2 text-right font-bold text-gray-800 tracking-wide">{item.total.toLocaleString()}</td>
                                             </tr>
                                         ))}
                                         {cart.length === 0 && (

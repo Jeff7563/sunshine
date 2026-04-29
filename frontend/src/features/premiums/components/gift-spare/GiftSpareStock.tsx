@@ -150,7 +150,7 @@ const GiftSpareStockPage = () => {
                 <div className="space-y-4">
                     <div className="flex items-center gap-3 px-2">
                         <div className="w-1.5 h-6 bg-orange-600 rounded-full" />
-                        <h2 className="text-xl font-extrabold text-gray-800 tracking-tight">บันทึกด่วน</h2>
+                        <h2 className="text-xl font-bold text-gray-800 tracking-normal">บันทึกด่วน</h2>
                     </div>
                     
                     <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -158,7 +158,7 @@ const GiftSpareStockPage = () => {
                             { label: 'รับสินค้าเข้า', icon: TbTruckDelivery, desc: 'บันทึกรับของแถมใหม่', color: 'bg-white border-gray-200 text-orange-600', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/receive') },
                             { label: 'ตัดของแถมค้าง', icon: TbPlus, desc: 'จ่ายของตามสัญญา/Port', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/backlog') },
                             { label: 'ขายของหน้าร้าน', icon: TbCurrencyDollar, desc: 'ขายปลีกตัดสต๊อกทันที', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => setView('front-sale') },
-                            { label: 'บันทึกค่าเสื่อม', icon: TbTrendingDown, desc: 'ปรับลดมูลค่าสินค้าชำรุด', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => setView('depreciation') },
+                            { label: 'บันทึกค่าเสื่อม', icon: TbTrendingDown, desc: 'ปรับลดมูลค่าสินค้าชำรุด', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/depreciation') },
                             { label: 'รับคืนสินค้า', icon: TbArrowBackUp, desc: 'รับคืนจากลูกค้า/เปลี่ยน', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/return-exchange') },
                         ].map((act, i) => (
                             <button 
@@ -170,9 +170,9 @@ const GiftSpareStockPage = () => {
                                     <div className="p-2.5 bg-gray-50 rounded-lg border border-gray-100 group-hover:bg-white transition-all shadow-inner">
                                         <act.icon size={24} />
                                     </div>
-                                    <h4 className="font-bold text-base tracking-tight">{act.label}</h4>
+                                    <h4 className="font-semibold text-base tracking-normal">{act.label}</h4>
                                 </div>
-                                <p className="text-[11px] opacity-60 font-bold uppercase tracking-wider">{act.desc}</p>
+                                <p className="text-[11px] opacity-60 font-semibold uppercase tracking-widest">{act.desc}</p>
                             </button>
                         ))}
                     </div>
@@ -182,11 +182,11 @@ const GiftSpareStockPage = () => {
                 <section className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
                     <div className="px-6 py-5 border-b border-gray-100 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
                         <div className="flex items-center gap-6">
-                            <h3 className="text-lg font-extrabold text-gray-800 tracking-tight">รายการสต๊อกปัจจุบัน</h3>
+                            <h3 className="text-lg font-bold text-gray-800 tracking-normal">รายการสต๊อกปัจจุบัน</h3>
                             <div className="h-4 w-px bg-gray-200 hidden xl:block" />
                             <label className="flex items-center gap-2 cursor-pointer group bg-gray-50 px-3 py-2 rounded-lg border border-gray-200 hover:bg-white transition-all shadow-inner">
                                 <input type="checkbox" checked={showDiscontinued} onChange={(e) => setShowDiscontinued(e.target.checked)} className="w-4 h-4 text-orange-600 rounded border-gray-300 focus:ring-orange-500/20" />
-                                <span className="text-xs font-bold text-gray-500 uppercase tracking-tighter">แสดงสินค้าเลิกผลิต</span>
+                                <span className="text-xs font-semibold text-gray-500 uppercase tracking-widest">แสดงสินค้าเลิกผลิต</span>
                             </label>
                         </div>
                         
@@ -197,7 +197,7 @@ const GiftSpareStockPage = () => {
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="ค้นหารหัสสินค้า, ชื่อรายการ..."
-                                    className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-50 outline-none text-sm font-bold shadow-sm transition-all"
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-50 outline-none text-sm font-semibold shadow-sm transition-all tracking-wide"
                                 />
                             </div>
                             <div className="flex items-center bg-gray-100 rounded-lg p-1 border border-gray-200 shadow-inner">
@@ -210,7 +210,7 @@ const GiftSpareStockPage = () => {
 
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
-                            <thead className="bg-gray-50 text-gray-600 text-xs font-black uppercase tracking-[0.1em] border-b border-gray-100">
+                            <thead className="bg-gray-50 text-gray-600 text-xs font-bold uppercase tracking-widest border-b border-gray-100">
                                 <tr>
                                     <th className="px-6 py-5 border-r border-gray-100">รหัส</th>
                                     <th className="px-6 py-5 border-r border-gray-100">รายการสินค้า</th>
@@ -226,33 +226,33 @@ const GiftSpareStockPage = () => {
                             <tbody className="divide-y divide-gray-100 text-sm font-medium">
                                 {filteredItems.map((item) => (
                                     <tr key={item.id} className="hover:bg-orange-50/50 transition-all group cursor-pointer border-b border-gray-50 last:border-0">
-                                        <td className="px-6 py-6 font-black text-orange-600 text-base group-hover:underline">{item.code}</td>
+                                        <td className="px-6 py-6 font-bold text-orange-600 text-base group-hover:underline tracking-wide">{item.code}</td>
                                         <td className="px-6 py-6">
                                             <div className="flex flex-col">
-                                                <span className="font-black text-gray-800 text-base tracking-tight leading-none mb-1.5">{item.name}</span>
+                                                <span className="font-bold text-gray-800 text-base tracking-normal leading-none mb-1.5">{item.name}</span>
                                                 <div className="flex items-center gap-3">
-                                                    <span className="text-[11px] font-black text-gray-500 uppercase tracking-tight bg-gray-100 px-2 py-1 rounded border border-gray-200">PORT: {item.port}</span>
-                                                    <span className="text-[11px] font-black text-gray-500 uppercase tracking-tight bg-gray-100 px-2 py-1 rounded border border-gray-200">สัญญา: {item.contractNo}</span>
+                                                    <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200">PORT: {item.port}</span>
+                                                    <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200">สัญญา: {item.contractNo}</span>
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="px-6 py-6">
-                                            <span className={`px-4 py-1.5 rounded-full text-[11px] font-black uppercase border shadow-sm ${item.category === 'ของแถม' ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
+                                            <span className={`px-4 py-1.5 rounded-full text-[11px] font-bold uppercase border shadow-sm tracking-widest ${item.category === 'ของแถม' ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
                                                 {item.category}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-6 text-right font-black text-gray-900 text-lg">{item.stock}</td>
-                                        <td className="px-6 py-6 text-right font-black text-red-500 text-base">{item.pendingQty}</td>
-                                        <td className="px-6 py-6 text-right font-black text-gray-400 text-base">{item.reservedQty}</td>
-                                        <td className="px-6 py-6 text-right font-black text-gray-800 text-lg">{item.unitPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                                        <td className="px-6 py-6 text-right font-bold text-gray-900 text-lg tracking-wide">{item.stock}</td>
+                                        <td className="px-6 py-6 text-right font-bold text-red-500 text-base tracking-wide">{item.pendingQty}</td>
+                                        <td className="px-6 py-6 text-right font-bold text-gray-400 text-base tracking-wide">{item.reservedQty}</td>
+                                        <td className="px-6 py-6 text-right font-bold text-gray-800 text-lg tracking-wide">{item.unitPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                                         <td className="px-6 py-6 text-center border-r border-gray-100">
-                                            <span className="text-[11px] font-bold text-gray-400">{item.lastMovementDate}</span>
+                                            <span className="text-[11px] font-semibold text-gray-400 tracking-widest">{item.lastMovementDate}</span>
                                         </td>
                                         <td className="px-6 py-6 text-center">
                                             <div className="flex flex-col items-center gap-2">
-                                                {item.isDiscontinued && <span className="px-4 py-1.5 bg-red-50 text-red-600 border border-red-100 rounded-full text-[10px] font-black uppercase tracking-tight shadow-sm">เลิกผลิต</span>}
-                                                {item.recommendation === 'should_order' && <span className="px-4 py-1.5 bg-green-50 text-green-600 border border-green-100 rounded-full text-[10px] font-black uppercase tracking-tight shadow-sm">ควรเติมสต๊อก</span>}
-                                                {!item.isDiscontinued && item.recommendation === 'normal' && <span className="px-4 py-1.5 bg-gray-50 text-gray-400 border border-gray-100 rounded-full text-[10px] font-black uppercase tracking-tight">ปกติ</span>}
+                                                {item.isDiscontinued && <span className="px-4 py-1.5 bg-red-50 text-red-600 border border-red-100 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">เลิกผลิต</span>}
+                                                {item.recommendation === 'should_order' && <span className="px-4 py-1.5 bg-green-50 text-green-600 border border-green-100 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">ควรเติมสต๊อก</span>}
+                                                {!item.isDiscontinued && item.recommendation === 'normal' && <span className="px-4 py-1.5 bg-gray-50 text-gray-400 border border-gray-100 rounded-full text-[10px] font-bold uppercase tracking-widest">ปกติ</span>}
                                             </div>
                                         </td>
                                     </tr>
@@ -266,28 +266,28 @@ const GiftSpareStockPage = () => {
                     <div className="bg-[#0f172a] px-10 py-6 flex items-center justify-between text-white border-t border-slate-800">
                         <div className="flex items-center gap-12">
                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">รายการทั้งหมด</span>
+                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">รายการทั้งหมด</span>
                                 <div className="flex items-baseline gap-2">
-                                    <span className="text-3xl font-black tracking-tighter text-white">{filteredItems.length}</span>
-                                    <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">SKU</span>
+                                    <span className="text-3xl font-bold tracking-normal text-white">{filteredItems.length}</span>
+                                    <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest ml-0.5">SKU</span>
                                 </div>
                             </div>
                             <div className="w-px h-10 bg-slate-800" />
                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">จำนวนสต๊อกรวม</span>
+                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">จำนวนสต๊อกรวม</span>
                                 <div className="flex items-baseline gap-2">
-                                    <span className="text-3xl font-black tracking-tighter text-orange-500">{filteredItems.reduce((s, i) => s + i.stock, 0)}</span>
-                                    <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">ชิ้น</span>
+                                    <span className="text-3xl font-bold tracking-normal text-orange-500">{filteredItems.reduce((s, i) => s + i.stock, 0)}</span>
+                                    <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest ml-0.5">ชิ้น</span>
                                 </div>
                             </div>
                         </div>
                         <div className="flex flex-col items-end gap-1">
-                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">มูลค่าสต๊อกรวมทั้งหมด</span>
+                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">มูลค่าสต๊อกรวมทั้งหมด</span>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-4xl font-black text-orange-400 tracking-tighter">
+                                <span className="text-4xl font-bold text-orange-400 tracking-normal">
                                     {filteredItems.reduce((s, i) => s + (i.stock * i.unitPrice), 0).toLocaleString()}
                                 </span>
-                                <span className="text-lg font-black text-orange-600">฿</span>
+                                <span className="text-lg font-bold text-orange-600">฿</span>
                             </div>
                         </div>
                     </div>
@@ -403,11 +403,11 @@ const GiftSpareStockPage = () => {
                                          <TbTrendingDown size={32} />
                                      </div>
                                      <div>
-                                         <p className="text-[11px] font-black text-slate-500 uppercase tracking-[0.25em] mb-1.5">Stock Optimization</p>
-                                         <p className="text-2xl font-black text-white tracking-tight">Dead Stock <span className="text-orange-500 ml-3 text-3xl italic">฿45,200</span></p>
+                                         <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">Stock Optimization</p>
+                                         <p className="text-2xl font-bold text-white tracking-normal">Dead Stock <span className="text-orange-500 ml-3 text-3xl italic">฿45,200</span></p>
                                      </div>
                                  </div>
-                                 <button onClick={() => setView('depreciation')} className="px-8 py-3.5 bg-orange-600 hover:bg-orange-700 rounded-2xl text-xs font-black uppercase tracking-widest transition-all shadow-xl shadow-orange-900/40 active:scale-95 relative z-10">
+                                 <button onClick={() => navigate('/premiums/depreciation')} className="px-8 py-3.5 bg-orange-600 hover:bg-orange-700 rounded-2xl text-xs font-bold uppercase tracking-widest transition-all shadow-xl shadow-orange-900/40 active:scale-95 relative z-10">
                                      จัดการสินค้า
                                  </button>
                              </div>
@@ -435,11 +435,11 @@ const GiftSpareStockPage = () => {
                         setView('dashboard');
                     }} className="p-2 hover:bg-gray-100 rounded text-gray-500 transition-all"><TbArrowLeft size={24} /></button>
                     <div>
-                        <h2 className="text-xl font-bold text-gray-800">
+                        <h2 className="text-xl font-bold text-gray-800 tracking-normal">
                             {view === 'cut-pending' && 'ตัดจ่ายของแถมค้าง'}
                             {view === 'depreciation' && 'บันทึกค่าเสื่อมสภาพสินค้า'}
                         </h2>
-                        <p className="text-xs text-gray-400 font-bold uppercase tracking-widest mt-0.5">Premium Inventory Transaction</p>
+                        <p className="text-xs text-gray-400 font-semibold uppercase tracking-widest mt-0.5">Premium Inventory Transaction</p>
                     </div>
                 </div>
                 <div className="flex gap-2">
