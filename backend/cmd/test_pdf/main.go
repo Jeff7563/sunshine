@@ -38,5 +38,8 @@ func main() {
 	// Promotional Items Report
 	pdftem.ExportPromotionalItemsExample()
 
+	// Sales by Item Report
+	pdftem.ExportSalesByItemExample()
+
 	fmt.Println("\nAll reports generated successfully!")
 }
