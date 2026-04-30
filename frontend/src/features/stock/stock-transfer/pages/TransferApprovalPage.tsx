@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaArrowLeft, FaBoxOpen } from 'react-icons/fa6';
-import { TbShieldCheck, TbUserCircle, TbCalendarSearch, TbCheck, TbX, TbFileDescription } from 'react-icons/tb';
-import { useNavigate } from 'react-router-dom';
+import { TbShieldCheck, TbUserCircle, TbCalendarSearch, TbCheck, TbX } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader } from '../../components';
-import type { TransferApprovalFormData, TransferApprovalVehicle, TransferApprovalItem } from '../types';
+import type { TransferApprovalVehicle, TransferApprovalItem } from '../types';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -21,7 +20,7 @@ const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', { 
+    return date.toLocaleString('th-TH', {
       year: 'numeric', month: 'short', day: 'numeric',
       hour: '2-digit', minute: '2-digit'
     });
@@ -29,7 +28,6 @@ const formatMetaDate = (dateStr?: string) => {
 };
 
 const TransferApprovalPage = () => {
-  const navigate = useNavigate();
   const auth = useAuth();
   const account = auth?.account;
   const userName = (account as any)?.display_name || (account as any)?.username || 'User';
@@ -40,12 +38,16 @@ const TransferApprovalPage = () => {
 
   // Mock Pending Approval List
   const pendingApprovals: TransferApprovalItem[] = [
-    { id: 501, approval_no: '', transfer_no: 'TRS-240428-001', transfer_date: '2024-04-28', receive_date: '', dispatch_branch_id: 1, receiving_branch_id: 2, to_warehouse_id: 1, sender_staff_id: 'S001', from_warehouse_id: 2, vehicles: [
-      { id: 1, brand: 'Honda', model_desc: 'PCX160', color: 'White', type_code: 'STD', engine_size: '157', chassis_no: 'MLH-KF12-001', engine_no: 'KF12E-001', transfer_status: 'PS', approved_status: 'Pending', approved_by: '', approved_date: '' }
-    ], created_by: 'ADMIN', created_date: '2024-04-28' },
-    { id: 502, approval_no: '', transfer_no: 'TRS-240428-002', transfer_date: '2024-04-27', receive_date: '', dispatch_branch_id: 1, receiving_branch_id: 3, to_warehouse_id: 2, sender_staff_id: 'S002', from_warehouse_id: 1, vehicles: [
-      { id: 2, brand: 'Yamaha', model_desc: 'NMAX', color: 'Black', type_code: 'ABS', engine_size: '155', chassis_no: 'YMH-SG45-002', engine_no: 'SG45E-002', transfer_status: 'PS', approved_status: 'Pending', approved_by: '', approved_date: '' }
-    ], created_by: 'ADMIN', created_date: '2024-04-28' },
+    {
+      id: 501, approval_no: '', transfer_no: 'TRS-240428-001', transfer_date: '2024-04-28', receive_date: '', dispatch_branch_id: 1, receiving_branch_id: 2, to_warehouse_id: 1, sender_staff_id: 'S001', from_warehouse_id: 2, vehicles: [
+        { id: 1, brand: 'Honda', model_desc: 'PCX160', color: 'White', type_code: 'STD', engine_size: '157', chassis_no: 'MLH-KF12-001', engine_no: 'KF12E-001', transfer_status: 'PS', approved_status: 'Pending', approved_by: '', approved_date: '' }
+      ], created_by: 'ADMIN', created_date: '2024-04-28'
+    },
+    {
+      id: 502, approval_no: '', transfer_no: 'TRS-240428-002', transfer_date: '2024-04-27', receive_date: '', dispatch_branch_id: 1, receiving_branch_id: 3, to_warehouse_id: 2, sender_staff_id: 'S002', from_warehouse_id: 1, vehicles: [
+        { id: 2, brand: 'Yamaha', model_desc: 'NMAX', color: 'Black', type_code: 'ABS', engine_size: '155', chassis_no: 'YMH-SG45-002', engine_no: 'SG45E-002', transfer_status: 'PS', approved_status: 'Pending', approved_by: '', approved_date: '' }
+      ], created_by: 'ADMIN', created_date: '2024-04-28'
+    },
   ];
 
   const handleSelect = (item: TransferApprovalItem) => {
@@ -63,9 +65,9 @@ const TransferApprovalPage = () => {
   };
 
   const handleReject = async () => {
-    const result = await Swal.fire({
+    const result = await Alert.fire({
       title: 'แน่ใจหรือไม่ที่จะปฏิเสธ?', text: 'กรุณาระบุเหตุผลในการปฏิเสธการโอนย้ายครั้งนี้',
-      input: 'textarea', inputPlaceholder: 'เหตุผลการปฏิเสธ...',
+      input: 'textarea' as any, inputPlaceholder: 'เหตุผลการปฏิเสธ...',
       showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#64748b',
       confirmButtonText: 'ยืนยันปฏิเสธ', cancelButtonText: 'ยกเลิก',
     });
@@ -197,7 +199,7 @@ const TransferApprovalPage = () => {
       <div className="flex-1 min-h-0 p-8 space-y-8">
         <div className="bg-white rounded-[40px] p-12 border border-slate-100 shadow-2xl shadow-indigo-100/50 relative overflow-hidden group/container max-w-[1600px] mx-auto">
           <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-50/50 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-          
+
           <div className="flex items-center gap-4 mb-12 border-b border-slate-50 pb-8 relative z-10">
             <div className="p-4 bg-amber-50 text-amber-600 rounded-2xl border border-amber-100 shadow-sm"><TbShieldCheck size={32} /></div>
             <div>
@@ -214,8 +216,8 @@ const TransferApprovalPage = () => {
               <div className="flex items-center gap-4 group/field"><label className={sideLabel}>วันที่รับโอน</label><div className={readOnlyValue}>{formData.receive_date || 'รอยันยืนวันที่รับจากปลายทาง'}</div></div>
             </div>
             <div className="space-y-6">
-              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>สาขา/ที่โอน</label><div className={readOnlyValue}>Branch {formData.dispatch_branch_id} (WH {formData.from_warehouse_id})</div></div>
-              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>สาขาปลายทาง</label><div className={readOnlyValue}>Branch {formData.receiving_branch_id} (WH {formData.to_warehouse_id})</div></div>
+              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>สาขาต้นทางที่โอน</label><div className={readOnlyValue}>Branch {formData.dispatch_branch_id} (WH {formData.from_warehouse_id})</div></div>
+              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>สาขาปลายทางที่รับโอน</label><div className={readOnlyValue}>Branch {formData.receiving_branch_id} (WH {formData.to_warehouse_id})</div></div>
               <div className="flex items-center gap-4 group/field"><label className={sideLabel}>พนักงานผู้ส่งโอน</label><div className={readOnlyValue}>{formData.sender_staff_id || '-'}</div></div>
               <div className="flex items-center gap-4 group/field"><label className={sideLabel}>สถานะรวม</label><div className={`${readOnlyValue} italic text-amber-500`}>Awaiting Final Approval</div></div>
             </div>
@@ -235,7 +237,8 @@ const TransferApprovalPage = () => {
               <thead>
                 <tr className="bg-slate-50/80 text-[11px] font-bold text-slate-400 uppercase tracking-widest border-b border-slate-100">
                   <th className="px-8 py-6 w-16 text-center">#</th>
-                  <th className="px-6 py-6">ยี่ห้อ / รุ่นรถ</th>
+                  <th className="px-6 py-6">ยี่ห้อ</th>
+                  <th className="px-6 py-6">รุ่นรถ</th>
                   <th className="px-6 py-6">สีรถ</th>
                   <th className="px-6 py-6 text-center">ขนาด CC</th>
                   <th className="px-6 py-6">เลขตัวถัง (VIN)</th>
@@ -250,12 +253,8 @@ const TransferApprovalPage = () => {
                 ) : vehicles.map((v, i) => (
                   <tr key={v.id} className="hover:bg-slate-50/50 transition-all border-b border-slate-50 group/row">
                     <td className="px-8 py-5 text-xs font-bold text-slate-300 text-center">{i + 1}</td>
-                    <td className="px-6 py-5">
-                      <div className="flex flex-col">
-                        <span className="text-[14px] font-bold text-slate-800">{v.brand}</span>
-                        <span className="text-[12px] font-bold text-slate-500">{v.model_desc}</span>
-                      </div>
-                    </td>
+                    <td className="px-6 py-5 text-[13.5px] font-bold text-slate-600">{v.brand}</td>
+                    <td className="px-6 py-5 text-[13.5px] font-bold text-slate-600">{v.model_desc}</td>
                     <td className="px-6 py-5 text-[13.5px] font-bold text-slate-600">{v.color}</td>
                     <td className="px-6 py-5 text-center text-sm font-bold text-slate-400">{v.engine_size} CC</td>
                     <td className="px-6 py-5 font-mono text-[13px] font-bold text-indigo-700 tracking-tight">{v.chassis_no}</td>

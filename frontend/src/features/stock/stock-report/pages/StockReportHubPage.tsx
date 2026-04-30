@@ -73,6 +73,13 @@ const reportCategories = [
         path: '/stock/report/in-transit',
       },
       {
+        title: 'รายงานการโอนย้ายตามเลขตัวถัง',
+        description: 'ตรวจสอบประวัติการโอนย้ายแยกรายคันตามเลขตัวถัง',
+        icon: TbHistory,
+        color: 'rose',
+        path: '/stock/report/transfer-chassis',
+      },
+      {
         title: 'รายงานโอนย้ายรถ (Excel)',
         description: 'ส่งออกข้อมูลประวัติการโอนย้ายทั้งหมดเป็นไฟล์ Excel',
         icon: TbTableExport,

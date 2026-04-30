@@ -1,8 +1,9 @@
-﻿import type { IconType } from 'react-icons';
+import type { IconType } from 'react-icons';
 
 interface BreadcrumbItem {
   label: string;
   active?: boolean;
+  onClick?: () => void;
 }
 
 interface PageHeaderProps {
@@ -20,7 +21,13 @@ const PageHeader = ({ icon: Icon, title, breadcrumbs }: PageHeaderProps) => (
         {breadcrumbs.map((item, idx) => (
           <span key={idx} className="flex items-center">
             {idx > 0 && <span className="mx-2 text-gray-300">/</span>}
-            <span className={item.active ? 'text-accent-500 font-semibold' : 'font-medium'}>
+            <span 
+              className={`
+                ${item.active ? 'text-accent-500 font-semibold' : 'font-medium'} 
+                ${item.onClick ? 'cursor-pointer hover:text-accent-600 transition-colors' : ''}
+              `}
+              onClick={item.onClick}
+            >
               {item.label}
             </span>
           </span>
