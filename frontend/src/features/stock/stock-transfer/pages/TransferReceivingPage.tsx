@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, PageHeader, ScrollToTop } from '../../components';
+import { LookupModal, PageHeader, ScrollToTop, InquiryButton } from '../../components';
 import type { TransferReceivingFormData, TransferReceivingVehicle } from '../types';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
