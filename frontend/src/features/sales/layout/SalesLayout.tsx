@@ -44,8 +44,87 @@ const salesMenuItems: NavMenuItem[] = [
 
     { path: '/sales/agents', label: 'บันทึกการขายส่งเอเย่นต์' },
     { path: '/sales/edit-installment', label: 'บันทึกแก้ไขสัญญาเช่าซื้อ' },
+
+    //ยังไม่ทำ
+    {
+      label: 'ย้ายข้อมูลลออกจากระบบงาน',
+      children: [
+        { path: '#', label: 'บันทึกย้ายข้อมูล' },    
+      ],
+    },
+    {
+      label: 'บันทึกประวัติลูกค้า',
+      children: [
+        { path: '#', label: 'Setup คำนำหน้าชื่อ' },
+        { path: '#', label: 'บันทึกประวัติลูกค้าใหม่' },
+        { path: '#', label: 'แก้ไขประวัติลูกค้า' },
+      ],
+    },
+    //ยังไม่ทำ
+     { path: '#', label: 'บันทึกสรุปรายได้ประจำเดือนรายสัญญา' },
   ],
 },
+
+{
+  id: '',
+  label: 'สอบถามข้อมูล',
+  icon: TbReceipt,
+  children: [
+    { path: '#', label: 'ประวัติลูกค้า' },
+    { path: '#', label: 'ประวัติผู้ค้ำประกัน' },
+    { path: '#', label: 'สอบถามกลุ่มลูกค้า' },
+    { path: '#', label: 'สอบถามสัญญาที่ถูกยกเเลิก' },
+    { path: '#', label: 'ข้อมูลที่ย้ายออกจากระบบแล้ว' },
+    { path: '#', label: 'คำนวณค่างวดและราคาขาย' },
+
+  ],
+},
+
+{
+  id: 'document',
+  label: 'พิมพ์รายงาน',
+  icon: TbReceipt,
+  children: [
+    {
+      label: 'รายงานการจอง',
+      children: [
+        { path: '#', label: 'รายงานการจองรถ' },
+        { path: '#', label: 'รถจองไม่ระบุตัวถัง' },
+        { path: '#', label: 'รถจองยังไม่ได้ขาย' },
+        { path: '#', label: 'การขายรถจอง' },
+      ],
+    },
+       {
+      label: 'รายงานการขาย(ตรวจสอบ)',
+      children: [
+        { path: '#', label: 'ขายสด/เชื่อ' },
+        { path: '#', label: 'ขายผ่อน/เช่าซื้อ' },
+        { path: '#', label: 'ขายส่งไฟแนนซ์' },
+        { path: '#', label: 'ขายส่งเอเย่นต์' },
+        { path: '#', label: 'ผู้ค้ำประกันเช่าซื้อ' },
+      ],
+    },
+       {
+      label: 'รายงานการขาย(บัญชี)',
+      children: [
+        { path: '#', label: 'ขายสด/เชื่อ' },
+        { path: '#', label: 'ขายผ่อน/เช่าซื้อ' },
+        { path: '#', label: 'ขายส่งไฟแนนซ์' },
+        { path: '#', label: 'ขายส่งเอเย่นต์' },
+      ],
+    },
+    { path: '#', label: 'รายงานสถานะสัญญาเช่าซื้อ' },
+    { path: '#', label: 'ข้อมูลที่ย้ายออกแล้ว' },
+    { path: '#', label: 'รายงานประวัติลูกค้า' },
+    { path: '#', label: 'รายงานเปลี่ยนรหัสลูกค้า' },
+    { path: '#', label: 'รายงานการเบิกอุปกรณ์+ของแถม' },
+    { path: '#', label: 'รายงานสรุปสัญญานำส่งธนาคาร' },
+    { path: '#', label: 'รายงานสรุปรายได้ประจำเดือนรายสัญญา' },
+    { path: '#', label: 'รายงานการอนุมัติสินเชื่อ' },
+    
+  ],
+},
+
   {
     id: 'history',
     label: 'ประวัติการขาย',
@@ -98,7 +177,7 @@ const SalesLayout = () => {
             </div>
 
             <div className="absolute left-full top-0 z-[60] hidden group-hover/item:block pl-1">
-              <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-1 min-w-[220px]">
+              <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-1 w-max">
                 {renderDropdownItems(child.children!, level + 1)}
               </div>
             </div>
@@ -110,8 +189,8 @@ const SalesLayout = () => {
         return (
           <span
             key={key}
-            className={`flex items-center gap-2 py-2.5 text-sm transition-all duration-150 ${
-              level > 0 ? 'px-7' : 'px-4'
+            className={`flex items-center gap-2 py-2.5 text-sm transition-all duration-150 whitespace-nowrap pr-8 ${
+      level > 0 ? 'px-7' : 'px-4'
             } text-gray-600 hover:bg-gray-50 hover:text-gray-900`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />

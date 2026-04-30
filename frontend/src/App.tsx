@@ -85,6 +85,7 @@ import {
   SalesInstallmentCreditRequestPage,
   SalesInstallmentCreditApprovalPage,
   SalesInstallmentContractPage,
+  SalesEditInstallmentPage,
 } from './features/sales/sales-installment';
 
 function App() {
@@ -177,6 +178,7 @@ function App() {
               <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
               <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
               <Route path="installment/contract" element={<SalesInstallmentContractPage />} />
+              <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
               <Route path="agents" element={<SalesAgentPage />} />
               <Route path="history" element={<SalesHistoryPage />} />
             </Route>
