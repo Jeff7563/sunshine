@@ -250,7 +250,6 @@ const GiftSpareStockPage = () => {
                                             <div className="flex flex-col">
                                                 <span className="font-medium text-gray-800 text-sm leading-none mb-1.5">{item.name}</span>
                                                 <div className="flex items-center gap-3">
-                                                    <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200">PORT: {item.port}</span>
                                                     <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200">สัญญา: {item.contractNo}</span>
                                                 </div>
                                             </div>
@@ -276,7 +275,7 @@ const GiftSpareStockPage = () => {
                                             </div>
                                         </td>
                                         <td className="px-6 py-6 text-right border-r border-gray-100">
-                                            <span className={`font-semibold text-sm ${ item.stock === 0 ? 'text-gray-300' : 'text-indigo-600' }`}>
+                                            <span className={`font-semibold text-sm ${ item.stock === 0 ? 'text-gray-300' : 'text-orange-600' }`}>
                                                 {(item.stock * item.sellPrice).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                                             </span>
                                         </td>
@@ -333,7 +332,7 @@ const GiftSpareStockPage = () => {
                         <div className="flex flex-col items-end gap-1">
                             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">มูลค่ารวม (ราคาขาย)</span>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-4xl font-bold text-orange-400 tracking-normal">
+                                <span className="text-4xl font-bold text-orange-500 tracking-normal">
                                     {filteredItems.reduce((s, i) => s + (i.stock * i.sellPrice), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                                 </span>
                                 <span className="text-lg font-bold text-orange-600">฿</span>
