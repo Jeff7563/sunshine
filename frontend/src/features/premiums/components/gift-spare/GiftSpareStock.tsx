@@ -79,6 +79,7 @@ const GiftSpareStockPage = () => {
     const [items, setItems] = useState<GiftStockItem[]>(initialItems);
     const [search, setSearch] = useState('');
     const [showDiscontinued, setShowDiscontinued] = useState(true);
+    const [pageSize, setPageSize] = useState<number>(10);
 
     // Sync view with URL params
     useEffect(() => {
@@ -181,15 +182,19 @@ const GiftSpareStockPage = () => {
                             <button 
                                 key={i} 
                                 onClick={act.action} 
-                                className={`flex flex-col gap-3 p-5 border ${act.color} rounded-xl shadow-sm ${act.hover} transition-all group relative overflow-hidden active:scale-95`}
+                                className={`flex flex-col text-left p-5 border rounded-xl transition-all hover:shadow-md active:scale-95 ${i === 0 ? 'bg-[#fffaf6] border-orange-300' : 'bg-[#fffaf6] border-orange-100 hover:border-orange-200'}`}
                             >
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2.5 bg-gray-50 rounded-lg border border-gray-100 group-hover:bg-white transition-all shadow-inner">
+                                <div className="flex items-center gap-4">
+                                    <div className={`w-12 h-12 shrink-0 rounded-xl flex items-center justify-center shadow-sm ${i === 0 ? 'bg-[#f97316] text-white' : 'bg-orange-100 text-orange-700 border border-orange-200'}`}>
                                         <act.icon size={24} />
                                     </div>
-                                    <h4 className="font-semibold text-base tracking-normal">{act.label}</h4>
+                                    <h4 className={`font-bold text-base ${i === 0 ? 'text-[#c2410c]' : 'text-slate-800'}`}>
+                                        {act.label}
+                                    </h4>
                                 </div>
-                                <p className="text-[11px] opacity-60 font-semibold uppercase tracking-widest">{act.desc}</p>
+                                <p className={`text-[13px] mt-4 font-medium leading-relaxed ${i === 0 ? 'text-gray-500' : 'text-gray-400'}`}>
+                                    {act.desc}
+                                </p>
                             </button>
                         ))}
                     </div>
@@ -208,7 +213,22 @@ const GiftSpareStockPage = () => {
                         </div>
                         
                         <div className="flex flex-col md:flex-row items-center gap-4">
-                            <div className="relative group w-full md:w-96">
+                            <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 shadow-sm">
+                                <span className="text-xs font-semibold text-gray-500 tracking-wide">แสดง</span>
+                                <select 
+                                    className="bg-transparent text-sm font-bold text-orange-600 outline-none cursor-pointer"
+                                    value={pageSize}
+                                    onChange={(e) => setPageSize(Number(e.target.value))}
+                                >
+                                    <option value={5}>5</option>
+                                    <option value={10}>10</option>
+                                    <option value={25}>25</option>
+                                    <option value={50}>50</option>
+                                    <option value={100}>100</option>
+                                </select>
+                                <span className="text-xs font-semibold text-gray-500 tracking-wide">รายการ</span>
+                            </div>
+                            <div className="relative group w-full md:w-80">
                                 <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors" size={18} />
                                 <input
                                     value={search}
@@ -217,7 +237,7 @@ const GiftSpareStockPage = () => {
                                     className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-50 outline-none text-sm font-semibold shadow-sm transition-all tracking-wide"
                                 />
                             </div>
-                            <div className="flex items-center bg-gray-100 rounded-lg p-1 border border-gray-200 shadow-inner">
+                            <div className="flex items-center bg-gray-100 rounded-lg p-1 border border-gray-200 shadow-inner shrink-0">
                                 <button onClick={handleExport} className="p-2 hover:bg-white hover:shadow-sm rounded-md text-gray-500 hover:text-emerald-600 transition-all active:scale-90" title="Export Excel"><TbDownload size={20} /></button>
                                 <div className="w-px h-4 bg-gray-300 mx-1" />
                                 <button className="p-2 hover:bg-white hover:shadow-sm rounded-md text-gray-500 hover:text-blue-600 transition-all active:scale-90" title="Print Report"><TbPrinter size={20} /></button>
@@ -243,7 +263,7 @@ const GiftSpareStockPage = () => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 text-sm font-normal">
-                                {filteredItems.map((item) => (
+                                {filteredItems.slice(0, pageSize).map((item) => (
                                     <tr key={item.id} className="hover:bg-orange-50/50 transition-all group cursor-pointer border-b border-gray-50 last:border-0">
                                         <td className="px-6 py-6 font-medium text-orange-600 text-sm group-hover:underline tracking-normal">{item.code}</td>
                                         <td className="px-6 py-6">
@@ -285,7 +305,7 @@ const GiftSpareStockPage = () => {
                                         <td className="px-6 py-4 text-center">
                                             {/* Status Dropdown */}
                                             {(() => {
-                                                const cfg = STATUS_CONFIG[item.recommendation] ?? STATUS_CONFIG['normal'];
+                                                const cfg = (STATUS_CONFIG[item.recommendation] ?? STATUS_CONFIG['normal'])!;
                                                 return (
                                                     <div className="relative inline-flex items-center">
                                                         <span className={`absolute left-2.5 w-2 h-2 rounded-full ${cfg.dot} pointer-events-none z-10`} />

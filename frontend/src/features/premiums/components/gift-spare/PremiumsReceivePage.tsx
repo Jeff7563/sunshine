@@ -9,15 +9,16 @@ import { useState } from 'react';
 import Swal from 'sweetalert2';
 import { 
     TbTruckDelivery, 
-    TbHistory, 
     TbPlus, 
     TbSearch, 
     TbX, 
-    TbPrinter,
     TbDownload,
-    TbFolder
+    TbFolder,
+    TbFileText,
+    TbUser,
+    TbCalendar
 } from 'react-icons/tb';
-import { FaPlus, FaTrash, FaQuestionCircle, FaSave, FaSignOutAlt, FaTimes } from 'react-icons/fa';
+import { FaQuestionCircle, FaSave } from 'react-icons/fa';
 import * as XLSX from 'xlsx';
 
 const PremiumsReceivePage = () => {
@@ -49,11 +50,6 @@ const PremiumsReceivePage = () => {
     ]);
     const [search, setSearch] = useState('');
     const [receiveTab, setReceiveTab] = useState<'receive' | 'items'>('receive');
-    const [receiveItems] = useState([
-        { code: '61100-K2J-TH0ZB', poNo: '-', orderQty: 20.00, receiveQty: 20.00, unitCost: 280.1500, discount: 0, noUse: 0.00, name: 'บังโคลนหน้า แดง' },
-        { code: '64330-K58-TC0ZD', poNo: '-', orderQty: 30.00, receiveQty: 30.00, unitCost: 125.7500, discount: 0, noUse: 0.00, name: 'ฝาครอบข้างขวา' },
-        { code: '81131-K0G-900ZB', poNo: '-', orderQty: 15.00, receiveQty: 15.00, unitCost: 450.5000, discount: 0, noUse: 0.00, name: 'กระจกมองหลัง' },
-    ]);
 
     // Entry Form States
     const [form, setForm] = useState({
@@ -95,6 +91,33 @@ const PremiumsReceivePage = () => {
         XLSX.writeFile(wb, `receive-history.xlsx`);
     };
 
+    const handleNewTransaction = () => {
+        setForm({
+            branch: '',
+            poNo: '',
+            employee: '',
+            deliveryNote: '',
+            invoiceNo: '',
+            credit: 0,
+            discountPercent: 0,
+            receiveDate: new Date().toISOString().split('T')[0] || '',
+            supplierCode: '',
+            supplierName: '',
+            refDoc: '',
+            deliveryDate: '',
+            invoiceDate: '',
+            invoiceReceivedDate: '',
+            dueDate: '',
+            vatRate: 7.00,
+            receiveNo: `RCV-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`,
+            paymentType: 'credit',
+            vatType: 'exclude',
+            discountItemBaht: false,
+            remark: ''
+        });
+        setView('entry');
+    };
+
     const submitReceive = () => {
         void Swal.fire({
             title: 'ยืนยันการบันทึกข้อมูล',
@@ -111,29 +134,7 @@ const PremiumsReceivePage = () => {
         });
     };
 
-    // Helper for entry form inputs
-    const FieldLabel = ({ children }: any) => (
-        <label className="text-sm font-bold text-gray-600 min-w-[120px] text-right">
-            {children}
-        </label>
-    );
-
-    const FormInputField = ({ value, onChange, icon: Icon, readOnly = false, type = "text" }: any) => (
-        <div className="flex-1 relative">
-            <input 
-                type={type} 
-                value={value}
-                onChange={(e) => onChange && onChange(e.target.value)}
-                readOnly={readOnly}
-                className={`w-full px-3 py-2 border ${readOnly ? 'bg-gray-100' : 'bg-white'} border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-200 outline-none transition-all text-sm`}
-            />
-            {Icon && (
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400">
-                    <Icon size={16} />
-                </div>
-            )}
-        </div>
-    );
+    // Helper for entry form inputs (Removed unused ones)
 
     // --- VIEW: LIST ---
     if (view === 'list') {
@@ -219,487 +220,268 @@ const PremiumsReceivePage = () => {
     }
 
     // --- VIEW: ENTRY ---
-    // helper row
-    const FR = ({ label, required: req, children }: { label: string; required?: boolean; children: React.ReactNode }) => (
-        <div className="space-y-1">
-            <label className="text-xs font-semibold text-gray-500">{label}{req && <span className="text-red-500 ml-0.5">*</span>}</label>
-            {children}
-        </div>
-    );
-    const inp = "w-full px-3 py-2 border border-gray-300 bg-white rounded-lg text-sm outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-200 transition-all";
-
     return (
-        <div className="bg-gray-50 min-h-screen flex flex-col">
-            {/* Tab Navigation */}
-            <div className="bg-white border-b border-gray-200 px-6 flex items-center justify-between">
-                <div className="flex">
-                    <button onClick={() => setReceiveTab('receive')} className={`flex items-center gap-2 px-5 py-4 text-sm font-semibold border-b-2 transition-all ${receiveTab === 'receive' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
-                        <TbTruckDelivery size={15} /> ข้อมูลบิลรับสินค้า
-                    </button>
-                    <button onClick={() => setReceiveTab('items')} className={`flex items-center gap-2 px-5 py-4 text-sm font-semibold border-b-2 transition-all ${receiveTab === 'items' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
-                        <TbPlus size={15} /> รายการสินค้า
-                    </button>
-                </div>
-                <button onClick={() => setView('list')} className="px-4 py-1.5 text-[11px] font-bold tracking-widest border border-orange-400 text-orange-500 rounded-full hover:bg-orange-50 transition-all uppercase">
-                    New Transaction
-                </button>
-            </div>
-
-            <div className="p-6 flex-1 space-y-5">
-                {/* Page Header */}
-                <div className="flex items-center justify-between">
-                    <h1 className="text-lg font-bold text-gray-800">ข้อมูลบิลรับสินค้า <span className="text-gray-400 font-normal text-base">(Receive Bill Info)</span></h1>
-                    <button onClick={exportToExcel} className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white rounded-lg font-bold text-sm hover:bg-emerald-700 transition-all shadow-sm">
-                        <TbDownload size={16} /> Import Excel/CSV
-                    </button>
-                </div>
-
-                {receiveTab === 'receive' ? (
-                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                        {/* Section Header */}
-                        <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <TbTruckDelivery size={22} className="text-orange-600" />
-                            </div>
-                            <div>
-                                <h2 className="font-bold text-gray-800 text-sm">บันทึกข้อมูลเอกสารรับสินค้า</h2>
-                                <p className="text-xs text-gray-400">กรอกข้อมูลหลักของใบสำหรับรับสินค้าและข้อมูลคู่ค้า</p>
-                            </div>
-                        </div>
-
-                        {/* 3-Column Form */}
-                        <div className="p-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
-                            {/* Col 1 */}
-                            <div className="space-y-4">
-                                <FR label="เลขที่ใบรับ" required>
-                                    <input value={form.receiveNo} readOnly className="w-full px-3 py-2 border border-orange-200 bg-orange-50 rounded-lg text-orange-600 font-bold text-sm outline-none" />
-                                </FR>
-                                <FR label="วันที่รับ" required>
-                                    <input type="date" value={form.receiveDate} onChange={e => setForm({...form, receiveDate: e.target.value})} className={inp} />
-                                </FR>
-                                <FR label="สาขาที่รับ" required>
-                                    <div className="relative">
-                                        <input value={form.branch} onChange={e => setForm({...form, branch: e.target.value})} className={`${inp} pr-8`} />
-                                        <TbFolder className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
-                                    </div>
-                                </FR>
-                                <FR label="คลังสินค้า">
-                                    <div className="relative">
-                                        <input value={form.poNo} onChange={e => setForm({...form, poNo: e.target.value})} className={`${inp} pr-8`} />
-                                        <TbFolder className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
-                                    </div>
-                                </FR>
-                                <FR label="ประเภทการชำระ">
-                                    <div className="flex rounded-lg overflow-hidden border border-gray-300">
-                                        <button onClick={() => setForm({...form, paymentType: 'cash'})} className={`flex-1 py-2 text-sm font-semibold transition-all ${form.paymentType === 'cash' ? 'bg-orange-500 text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}>เงินสด</button>
-                                        <button onClick={() => setForm({...form, paymentType: 'credit'})} className={`flex-1 py-2 text-sm font-semibold border-l border-gray-300 transition-all ${form.paymentType === 'credit' ? 'bg-orange-500 text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}>เครดิต</button>
-                                    </div>
-                                </FR>
-                                <FR label="ส่วนลด Items เป็นบาท">
-                                    <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer pt-1">
-                                        <input type="checkbox" checked={form.discountItemBaht} onChange={e => setForm({...form, discountItemBaht: e.target.checked})} />
-                                        เปิดใช้งาน
-                                    </label>
-                                </FR>
-                            </div>
-
-                            {/* Col 2 */}
-                            <div className="space-y-4">
-                                <FR label="รหัสเจ้าหนี้">
-                                    <div className="relative">
-                                        <input value={form.supplierCode} onChange={e => setForm({...form, supplierCode: e.target.value})} className={`${inp} pr-8`} />
-                                        <button type="button" onClick={() => { setSupplierSearch(''); setShowSupplierModal(true); }} className="absolute right-2 top-1/2 -translate-y-1/2 text-orange-400 hover:text-orange-600 transition-all">
-                                            <TbFolder size={16} />
-                                        </button>
-                                    </div>
-                                </FR>
-                                <FR label="พนักงานรับ">
-                                    <input value={form.employee} readOnly className="w-full px-3 py-2 border border-gray-200 bg-gray-50 rounded-lg text-sm outline-none text-gray-500" />
-                                </FR>
-                                <FR label="ประเภท VAT">
-                                    <select value={form.vatType} onChange={e => setForm({...form, vatType: e.target.value})} className={inp}>
-                                        <option value="include">รวม VAT</option>
-                                        <option value="exclude">แยก VAT</option>
-                                    </select>
-                                </FR>
-                                <FR label="เลขที่ใบส่งของ">
-                                    <input value={form.deliveryNote} onChange={e => setForm({...form, deliveryNote: e.target.value})} className={inp} />
-                                </FR>
-                                <FR label="วันที่ส่งของ">
-                                    <input type="date" value={form.deliveryDate} onChange={e => setForm({...form, deliveryDate: e.target.value})} className={inp} />
-                                </FR>
-                                <FR label="เอกสารอ้างอิง">
-                                    <input value={form.refDoc} onChange={e => setForm({...form, refDoc: e.target.value})} className={inp} />
-                                </FR>
-                                <FR label="หมายเหตุ">
-                                    <textarea value={form.remark} onChange={e => setForm({...form, remark: e.target.value})} placeholder="หมายเหตุรายละเอียดเพิ่มเติม..." className={`${inp} h-20 resize-none`} />
-                                </FR>
-                            </div>
-
-                            {/* Col 3 - Invoice Card */}
-                            <div className="border border-teal-200 rounded-xl overflow-hidden h-fit">
-                                <div className="bg-teal-50 px-4 py-3 flex items-center gap-2 border-b border-teal-200">
-                                    <div className="w-7 h-7 bg-teal-100 rounded-lg flex items-center justify-center">
-                                        <TbPrinter size={15} className="text-teal-600" />
-                                    </div>
-                                    <h3 className="font-bold text-teal-700 text-sm">ข้อมูลใบกำกับภาษี</h3>
-                                </div>
-                                <div className="p-4 space-y-3 bg-white">
-                                    <FR label="เลขที่ใบกำกับภาษี">
-                                        <input value={form.invoiceNo} onChange={e => setForm({...form, invoiceNo: e.target.value})} className={inp} />
-                                    </FR>
-                                    <FR label="วันที่ใบกำกับภาษี">
-                                        <input type="date" value={form.invoiceDate} onChange={e => setForm({...form, invoiceDate: e.target.value})} className={inp} />
-                                    </FR>
-                                    <FR label="ผู้ออกใบกำกับภาษี">
-                                        <input value={form.supplierName} onChange={e => setForm({...form, supplierName: e.target.value})} className={inp} />
-                                    </FR>
-                                    <FR label="วันที่รับใบกำกับ">
-                                        <input type="date" value={form.invoiceReceivedDate} onChange={e => setForm({...form, invoiceReceivedDate: e.target.value})} className={inp} />
-                                    </FR>
-                                    <FR label="วัน DUE">
-                                        <input type="date" value={form.dueDate} onChange={e => setForm({...form, dueDate: e.target.value})} className={inp} />
-                                    </FR>
-                                    <FR label="อัตราภาษี (%)">
-                                        <input type="number" value={form.vatRate} onChange={e => setForm({...form, vatRate: parseFloat(e.target.value)})} className={inp} />
-                                    </FR>
-                                    <FR label="เครดิต (วัน)">
-                                        <input type="number" value={form.credit} onChange={e => setForm({...form, credit: parseInt(e.target.value)})} className={inp} />
-                                    </FR>
-                                    <FR label="% ส่วนลด">
-                                        <input type="number" value={form.discountPercent} onChange={e => setForm({...form, discountPercent: parseFloat(e.target.value)})} className={inp} />
-                                    </FR>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Footer */}
-                        <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-between items-center">
-                            <div className="flex gap-2">
-                                <button className="p-2 bg-white border border-gray-200 text-gray-500 rounded-lg hover:text-gray-700 transition-all"><TbPrinter size={18} /></button>
-                                <button className="p-2 bg-white border border-gray-200 text-gray-500 rounded-lg hover:text-gray-700 transition-all"><TbHistory size={18} /></button>
-                            </div>
-                            <div className="flex gap-2">
-                                <button onClick={() => setShowInquiryModal(true)} className="flex items-center gap-2 px-5 py-2 bg-white border border-gray-300 text-gray-600 rounded-lg font-semibold text-sm hover:bg-gray-50 transition-all">
-                                    <FaQuestionCircle size={13} /> สอบถาม
-                                </button>
-                                <button onClick={submitReceive} className="flex items-center gap-2 px-6 py-2 bg-emerald-600 text-white rounded-lg font-bold text-sm hover:bg-emerald-700 transition-all shadow-sm">
-                                    <FaSave size={13} /> บันทึก
-                                </button>
-                                <button onClick={() => setView('list')} className="flex items-center gap-2 px-5 py-2 bg-white border border-gray-300 text-gray-600 rounded-lg font-semibold text-sm hover:bg-gray-50 transition-all">
-                                    <FaTimes size={13} /> ยกเลิก
-                                </button>
-                                <button onClick={() => setView('list')} className="flex items-center gap-2 px-5 py-2 bg-white border border-gray-300 text-gray-600 rounded-lg font-semibold text-sm hover:bg-gray-50 transition-all">
-                                    <FaSignOutAlt size={13} /> ออก
-                                </button>
+        <div className="bg-white min-h-screen pb-10">
+            {/* Top Action Header */}
+            <div className="flex flex-wrap lg:flex-nowrap justify-between items-center px-6 py-4 bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm gap-4">
+                <div className="flex items-center gap-6">
+                    {/* Title area */}
+                    <div className="flex items-center gap-3 pr-6 border-r border-gray-200">
+                        <TbTruckDelivery className="text-orange-500" size={32} />
+                        <div>
+                            <h1 className="text-xl font-bold text-gray-800">บันทึกรับรถเข้าสต๊อก</h1>
+                            <div className="text-[11px] font-bold text-gray-400 mt-0.5 tracking-wider">
+                                Receive / <span className="text-orange-500">Form</span>
                             </div>
                         </div>
                     </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex items-center gap-3">
+                        <button onClick={submitReceive} className="flex items-center gap-2 px-5 py-2.5 bg-[#0fa968] text-white text-sm font-bold rounded-lg hover:bg-green-600 transition-all shadow-sm">
+                            <FaSave size={16} /> บันทึกข้อมูล
+                        </button>
+                        <button onClick={() => setView('list')} className="px-5 py-2.5 bg-red-50 text-red-500 text-sm font-bold rounded-lg hover:bg-red-100 transition-all">
+                            ออก
+                        </button>
+                        <button onClick={handleNewTransaction} className="flex items-center gap-2 px-5 py-2.5 bg-blue-50 text-blue-600 text-sm font-bold rounded-lg hover:bg-blue-100 transition-all">
+                            <span className="text-lg leading-none mb-0.5">+</span> เริ่มรายการใหม่
+                        </button>
+                        <button onClick={() => setShowInquiryModal(true)} className="flex items-center gap-2 px-5 py-2.5 bg-indigo-50 text-indigo-600 text-sm font-bold rounded-lg hover:bg-indigo-100 transition-all">
+                            <FaQuestionCircle size={14} /> สอบถาม
+                        </button>
+                    </div>
+                </div>
+
+                {/* Right Info Cards */}
+                <div className="flex items-center gap-6">
+                    <div className="flex items-center gap-3 hidden xl:flex">
+                        <div className="w-10 h-10 border border-gray-200 rounded-lg flex items-center justify-center text-gray-400">
+                            <TbUser size={20} />
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">ผู้บันทึก</p>
+                            <p className="text-sm font-bold text-gray-800">ไม่ระบุ</p>
+                        </div>
+                    </div>
+                    
+                    <div className="flex items-center gap-3 hidden xl:flex">
+                        <div className="w-10 h-10 border border-gray-200 rounded-lg flex items-center justify-center text-gray-400">
+                            <TbCalendar size={20} />
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">วันที่บันทึก</p>
+                            <p className="text-sm font-bold text-gray-800">30 เม.ย. 2569 07:00</p>
+                        </div>
+                    </div>
+
+                    <div className="pl-6 xl:border-l border-gray-200">
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider text-right">RECEIVE ID</p>
+                        <p className="text-base font-bold text-gray-800">{form.receiveNo}</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Navigation Tabs */}
+            <div className="flex gap-2 px-6 border-b border-gray-200 bg-gray-50/50">
+                <button 
+                    onClick={() => setReceiveTab('receive')}
+                    className={`flex items-center gap-2 px-8 py-3 text-sm font-bold border-b-[3px] ${receiveTab === 'receive' ? 'text-orange-500 border-orange-500 bg-white' : 'text-gray-400 border-transparent hover:text-gray-600'}`}
+                >
+                    <TbTruckDelivery size={18} /> รับสินค้าเข้าสต็อก
+                </button>
+                <button 
+                    onClick={() => setReceiveTab('items')}
+                    className={`flex items-center gap-2 px-8 py-3 text-sm font-bold border-b-[3px] ${receiveTab === 'items' ? 'text-orange-500 border-orange-500 bg-white' : 'text-gray-400 border-transparent hover:text-gray-600'}`}
+                >
+                    <TbFileText size={18} /> รายการสินค้า
+                </button>
+            </div>
+
+            <div className="max-w-[1400px] mx-auto px-6 mt-6">
+                {receiveTab === 'receive' ? (
+                    <div className="space-y-6">
+
+                        {/* Form Cards Layout */}
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            
+                            {/* Left & Middle Column (Card 1) */}
+                            <div className="lg:col-span-2 bg-white border border-gray-100 shadow-sm rounded-2xl p-8 relative">
+                                <div className="flex items-start gap-4 mb-8">
+                                    <div className="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center text-orange-500 shrink-0">
+                                        <TbTruckDelivery size={24} />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-lg font-bold text-gray-800">บันทึกข้อมูลเอกสารรับสินค้า</h2>
+                                        <p className="text-xs text-gray-500 font-medium">กรอกข้อมูลหลักของใบสำคัญรับสินค้าและข้อมูลผู้ค้า</p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-10 gap-y-5">
+                                    {/* Left Column Fields */}
+                                    <div className="space-y-4">
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">สาขาที่รับสินค้า</label>
+                                            <div className="flex-1 flex gap-2">
+                                                <input value={form.branch} onChange={(e) => setForm({...form, branch: e.target.value})} className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" />
+                                                <button className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 transition-all"><TbFolder size={18} /></button>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">เลขที่ P/O</label>
+                                            <div className="flex-1 flex gap-2">
+                                                <input value={form.poNo} onChange={(e) => setForm({...form, poNo: e.target.value})} className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" />
+                                                <button className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 transition-all"><TbFolder size={18} /></button>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">พนักงานรับ</label>
+                                            <div className="flex-1 flex gap-2">
+                                                <input value={form.employee} onChange={(e) => setForm({...form, employee: e.target.value})} className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" />
+                                                <button className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 transition-all"><TbFolder size={18} /></button>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">เลขที่ใบส่งของ</label>
+                                            <input value={form.deliveryNote} onChange={(e) => setForm({...form, deliveryNote: e.target.value})} className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" />
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">เลขที่ใบกำกับ</label>
+                                            <input value={form.invoiceNo} onChange={(e) => setForm({...form, invoiceNo: e.target.value})} className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" />
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">เครดิต</label>
+                                            <div className="flex-1 flex items-center gap-3">
+                                                <input type="number" value={form.credit} onChange={(e) => setForm({...form, credit: Number(e.target.value)})} className="w-24 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500 text-right" />
+                                                <span className="text-sm font-bold text-gray-500">วัน</span>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">% ส่วนลด</label>
+                                            <input type="number" value={form.discountPercent} onChange={(e) => setForm({...form, discountPercent: Number(e.target.value)})} className="w-32 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500 text-right" />
+                                        </div>
+                                    </div>
+
+                                    {/* Middle Column Fields */}
+                                    <div className="space-y-4">
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">วันที่รับสินค้า</label>
+                                            <input type="date" value={form.receiveDate} onChange={(e) => setForm({...form, receiveDate: e.target.value})} className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" />
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">รหัสเจ้าหนี้</label>
+                                            <div className="flex-1 flex gap-2">
+                                                <input 
+                                                    value={form.supplierCode} 
+                                                    onChange={(e) => setForm({...form, supplierCode: e.target.value})}
+                                                    className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" 
+                                                />
+                                                <button onClick={() => { setSupplierSearch(''); setShowSupplierModal(true); }} className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 transition-all"><TbFolder size={18} /></button>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">บริษัท</label>
+                                            <input value={form.supplierName} readOnly className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-500 outline-none" />
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">เอกสารอ้างอิง</label>
+                                            <input value={form.refDoc} onChange={(e) => setForm({...form, refDoc: e.target.value})} className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" />
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">วันที่ส่งของ</label>
+                                            <input type="date" value={form.deliveryDate} onChange={(e) => setForm({...form, deliveryDate: e.target.value})} className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" />
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">วันที่ใบกำกับ</label>
+                                            <input type="date" value={form.invoiceDate} onChange={(e) => setForm({...form, invoiceDate: e.target.value})} className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" />
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">วันที่รับใบกำกับ</label>
+                                            <input type="date" value={form.invoiceReceivedDate} onChange={(e) => setForm({...form, invoiceReceivedDate: e.target.value})} className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" />
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">วัน DUE</label>
+                                            <input type="date" value={form.dueDate} onChange={(e) => setForm({...form, dueDate: e.target.value})} className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500" />
+                                        </div>
+                                        <div className="flex items-center">
+                                            <label className="text-sm font-bold text-gray-700 w-32 shrink-0">อัตราภาษี</label>
+                                            <input type="number" value={form.vatRate} onChange={(e) => setForm({...form, vatRate: Number(e.target.value)})} className="w-32 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-500 text-right" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Right Column (Card 2) - Addons & Note */}
+                            <div className="bg-[#f8f9fe] border border-gray-100 shadow-sm rounded-2xl p-8 relative flex flex-col">
+                                <div className="flex items-center justify-between mb-8 pb-4 border-b border-indigo-100">
+                                    <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider">เลขที่ใบรับ</h2>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-xl font-bold text-red-600 tracking-wide">{form.receiveNo}</span>
+                                        <button className="p-1.5 bg-white border border-indigo-100 rounded text-gray-400 hover:text-indigo-600 shadow-sm transition-all"><TbFolder size={16} /></button>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-6 flex-1 flex flex-col">
+                                    <div className="space-y-2">
+                                        <p className="text-[11px] font-bold text-indigo-900 uppercase">ประเภทการชำระ</p>
+                                        <div className="flex gap-4 p-1 bg-white border border-indigo-50 rounded-lg shadow-sm">
+                                            <label className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md cursor-pointer transition-all ${form.paymentType === 'cash' ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-gray-500 hover:bg-gray-50'}`}>
+                                                <input type="radio" name="pay" checked={form.paymentType === 'cash'} onChange={() => setForm({...form, paymentType: 'cash'})} className="hidden" /> เงินสด
+                                            </label>
+                                            <label className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md cursor-pointer transition-all ${form.paymentType === 'credit' ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-gray-500 hover:bg-gray-50'}`}>
+                                                <input type="radio" name="pay" checked={form.paymentType === 'credit'} onChange={() => setForm({...form, paymentType: 'credit'})} className="hidden" /> เครดิต
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <p className="text-[11px] font-bold text-indigo-900 uppercase">ป้อนจำนวนเงินแบบ</p>
+                                        <div className="flex gap-4 p-1 bg-white border border-indigo-50 rounded-lg shadow-sm">
+                                            <label className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md cursor-pointer transition-all ${form.vatType === 'include' ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-gray-500 hover:bg-gray-50'}`}>
+                                                <input type="radio" name="vat" checked={form.vatType === 'include'} onChange={() => setForm({...form, vatType: 'include'})} className="hidden" /> รวม VAT
+                                            </label>
+                                            <label className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md cursor-pointer transition-all ${form.vatType === 'exclude' ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-gray-500 hover:bg-gray-50'}`}>
+                                                <input type="radio" name="vat" checked={form.vatType === 'exclude'} onChange={() => setForm({...form, vatType: 'exclude'})} className="hidden" /> แยก VAT
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <label className="flex items-center gap-3 cursor-pointer group">
+                                        <div className={`w-5 h-5 rounded border flex items-center justify-center transition-all ${form.discountItemBaht ? 'bg-orange-500 border-orange-500 text-white' : 'border-gray-300 bg-white group-hover:border-orange-400'}`}>
+                                            {form.discountItemBaht && <span className="text-xs">✓</span>}
+                                        </div>
+                                        <input type="checkbox" checked={form.discountItemBaht} onChange={(e) => setForm({...form, discountItemBaht: e.target.checked})} className="hidden" /> 
+                                        <span className="text-sm font-bold text-gray-700">ส่วนลด Items เป็นบาท</span>
+                                    </label>
+
+                                    <div className="pt-2 flex-1 flex flex-col">
+                                        <p className="text-[11px] font-bold text-indigo-900 uppercase mb-2">หมายเหตุ</p>
+                                        <textarea 
+                                            value={form.remark} 
+                                            onChange={(e) => setForm({...form, remark: e.target.value})} 
+                                            className="w-full flex-1 min-h-[120px] p-4 bg-white border border-indigo-100 rounded-xl text-sm outline-none focus:border-indigo-400 transition-all shadow-sm resize-none"
+                                        ></textarea>
+                                    </div>
+                                    
+                                    <div className="flex justify-end pt-4">
+                                        <button onClick={() => { setSupplierSearch(''); setShowSupplierModal(true); }} className="flex items-center gap-2 px-6 py-2.5 bg-amber-100 text-amber-700 border border-amber-200 font-bold rounded-lg hover:bg-amber-200 transition-all shadow-sm active:scale-95">
+                                            <TbFolder size={18} /> เจ้าหนี้
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
                 ) : (
-                    /* รายการสินค้า Tab */
-                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                        <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100">
-                            <div>
-                                <p className="text-xs font-bold text-gray-400 uppercase">ชื่อสินค้า</p>
-                                <p className="text-base font-bold text-gray-800">บังโคลนหน้า แดง</p>
-                            </div>
-                            <label className="flex items-center gap-2 text-sm cursor-pointer text-gray-500">
-                                <input type="checkbox" /> ขณะบันทึกต้องการโชว์ราคาขายแทนราคาทุน
-                            </label>
-                        </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
-                                <thead className="bg-gray-700 text-white text-xs">
-                                    <tr>
-                                        <th className="px-4 py-3 border-r border-gray-600">รหัสสินค้า</th>
-                                        <th className="px-4 py-3 border-r border-gray-600">เลขที่ P/O</th>
-                                        <th className="px-4 py-3 border-r border-gray-600 text-right">จำนวนสั่ง</th>
-                                        <th className="px-4 py-3 border-r border-gray-600 text-right">จำนวนรับ</th>
-                                        <th className="px-4 py-3 border-r border-gray-600 text-right">ราคาทุน/หน่วย</th>
-                                        <th className="px-4 py-3 border-r border-gray-600 text-right">ส่วนลดบาท</th>
-                                        <th className="px-4 py-3 text-right">NoUse</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="text-sm divide-y divide-gray-200">
-                                    {receiveItems.map((item, i) => (
-                                        <tr key={i} className="odd:bg-white even:bg-gray-50">
-                                            <td className="px-4 py-2 border-r border-gray-200 font-bold text-orange-600">{item.code}</td>
-                                            <td className="px-4 py-2 border-r border-gray-200 text-center">{item.poNo}</td>
-                                            <td className="px-4 py-2 border-r border-gray-200 text-right">{item.orderQty.toFixed(2)}</td>
-                                            <td className="px-4 py-2 border-r border-gray-200 text-right text-orange-600 font-bold">{item.receiveQty.toFixed(2)}</td>
-                                            <td className="px-4 py-2 border-r border-gray-200 text-right">{item.unitCost.toFixed(4)}</td>
-                                            <td className="px-4 py-2 border-r border-gray-200 text-right">{item.discount.toFixed(2)}</td>
-                                            <td className="px-4 py-2 text-right">{item.noUse.toFixed(2)}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-6 border-t border-gray-100">
-                            <div className="flex flex-wrap gap-2">
-                                <button className="px-4 py-2 border border-gray-300 rounded text-xs font-bold hover:bg-gray-50">Next Item</button>
-                                <button className="px-4 py-2 border border-gray-300 rounded text-xs font-bold hover:bg-gray-50">Delete Item</button>
-                                <button className="px-4 py-2 border border-gray-300 rounded text-xs font-bold hover:bg-gray-50">Add By PO</button>
-                                <button className="px-4 py-2 border border-gray-300 rounded text-xs font-bold hover:bg-gray-50">Search PO</button>
-                                <button className="px-4 py-2 border border-gray-300 rounded text-xs font-bold hover:bg-gray-50">Set รหัสสินค้า</button>
-                            </div>
-                            <div className="space-y-2">
-                                <div className="flex justify-end items-center gap-4">
-                                    <span className="text-xs font-bold text-gray-500 uppercase">ยอดรวมก่อนลด</span>
-                                    <span className="text-lg font-bold">20,581.50</span>
-                                </div>
-                                <div className="flex justify-end items-center gap-4">
-                                    <span className="text-xs font-bold text-gray-500 uppercase">ส่วนลดรวม</span>
-                                    <span className="text-lg font-bold text-red-500">0.00</span>
-                                </div>
-                                <div className="flex justify-end items-center gap-4 border-t border-gray-200 pt-2">
-                                    <span className="text-sm font-bold text-gray-700 uppercase">ราคารวมภาษี</span>
-                                    <span className="text-2xl font-bold text-orange-600">22,022.21</span>
-                                </div>
-                            </div>
+                    <div className="space-y-4">
+                        <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm flex items-center justify-center min-h-[400px]">
+                            <p className="text-gray-400 font-medium">ไม่มีข้อมูลรายการ (Mocked UI)</p>
                         </div>
                     </div>
                 )}
             </div>
 
-            {/* Modals */}
-            {showInquiryModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
-                    <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onClick={() => setShowInquiryModal(false)} />
-                    <div className="relative w-full max-w-5xl bg-white rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-                        <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-white">
-                            <h3 className="text-base font-bold text-gray-800 tracking-tight">สอบถามใบรับรถเข้าสต็อก</h3>
-                            <button onClick={() => setShowInquiryModal(false)} className="text-gray-400 hover:text-gray-600 transition-all">
-                                <TbX size={20} />
-                            </button>
-                        </div>
-
-                    <div className="flex items-center gap-2">
-                        <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide">บันทึกรับสินค้าเข้าสต็อกปกติ</h2>
-                    </div>
-                    <button onClick={() => setView('list')} className="text-gray-500 hover:text-red-600 transition-colors">
-                        <TbX size={18} />
-                    </button>
-                </div>
-
-                {/* Tabs */}
-                <div className="flex bg-gray-50 border-b border-gray-300">
-                    <button 
-                        onClick={() => setReceiveTab('receive')}
-                        className={`px-6 py-3 text-sm font-bold border-r border-gray-300 ${receiveTab === 'receive' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
-                    >
-                        รับสินค้าเข้าสต็อก
-                    </button>
-                    <button 
-                        onClick={() => setReceiveTab('items')}
-                        className={`px-6 py-3 text-sm font-bold border-r border-gray-300 ${receiveTab === 'items' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
-                    >
-                        รายการสินค้า
-                    </button>
-                </div>
-
-                {/* Body */}
-                <div className="p-6 flex-1 overflow-y-auto min-h-[500px]">
-                    {receiveTab === 'receive' ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-4">
-                            <div className="space-y-3">
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>สาขาที่รับสินค้า</FieldLabel>
-                                    <FormInputField value={form.branch} onChange={(v:any) => setForm({...form, branch: v})} />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>เลขที่ P/O</FieldLabel>
-                                    <FormInputField value={form.poNo} onChange={(v:any) => setForm({...form, poNo: v})} />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>พนักงานรับ</FieldLabel>
-                                    <FormInputField value={form.employee} readOnly />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>เลขที่ใบส่งของ</FieldLabel>
-                                    <FormInputField value={form.deliveryNote} onChange={(v:any) => setForm({...form, deliveryNote: v})} />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>เลขที่ใบกำกับ</FieldLabel>
-                                    <FormInputField value={form.invoiceNo} onChange={(v:any) => setForm({...form, invoiceNo: v})} />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>เครดิต</FieldLabel>
-                                    <div className="flex-1 flex gap-2">
-                                        <FormInputField value={form.credit} type="number" />
-                                        <span className="text-sm pt-1">วัน</span>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>% ส่วนลด</FieldLabel>
-                                    <FormInputField value={form.discountPercent} type="number" />
-                                </div>
-                            </div>
-
-                            <div className="space-y-3">
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>วันที่รับสินค้า</FieldLabel>
-                                    <FormInputField value={form.receiveDate} type="date" />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>รหัสเจ้าหนี้</FieldLabel>
-                                    <div className="flex-1 relative">
-                                        <input
-                                            type="text"
-                                            value={form.supplierCode}
-                                            onChange={(e) => setForm({...form, supplierCode: e.target.value})}
-                                            className="w-full px-3 pr-9 py-2 border bg-white border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-200 outline-none transition-all text-sm"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => { setSupplierSearch(''); setShowSupplierModal(true); }}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 text-orange-400 hover:text-orange-600 transition-all active:scale-90"
-                                            title="ค้นหาเจ้าหนี้"
-                                        >
-                                            <TbFolder size={17} />
-                                        </button>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>เอกสารอ้างอิง</FieldLabel>
-                                    <FormInputField value={form.refDoc} />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>วันที่ส่งของ</FieldLabel>
-                                    <FormInputField value={form.deliveryDate} type="date" />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>วันที่ใบกำกับ</FieldLabel>
-                                    <FormInputField value={form.invoiceDate} type="date" />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>วันที่รับใบกำกับ</FieldLabel>
-                                    <FormInputField value={form.invoiceReceivedDate} type="date" />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>วัน DUE</FieldLabel>
-                                    <FormInputField value={form.dueDate} type="date" />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>อัตราภาษี</FieldLabel>
-                                    <FormInputField value={form.vatRate} type="number" />
-                                </div>
-                            </div>
-
-                            <div className="space-y-4">
-                                <div className="flex items-center gap-3">
-                                    <FieldLabel>เลขที่ใบรับ</FieldLabel>
-                                    <input value={form.receiveNo} className="flex-1 px-3 py-2 border border-red-300 bg-red-50 text-red-600 rounded text-sm font-bold outline-none" readOnly />
-                                </div>
-                                <div className="border border-gray-300 p-4 rounded bg-gray-50 space-y-4">
-                                    <div className="space-y-2">
-                                        <p className="text-xs font-bold text-gray-500 uppercase text-center">ประเภทการชำระ</p>
-                                        <div className="flex justify-center gap-4">
-                                            <label className="flex items-center gap-1 text-sm cursor-pointer"><input type="radio" name="pay" checked={form.paymentType === 'cash'} onChange={() => setForm({...form, paymentType: 'cash'})} /> เงินสด</label>
-                                            <label className="flex items-center gap-1 text-sm cursor-pointer"><input type="radio" name="pay" checked={form.paymentType === 'credit'} onChange={() => setForm({...form, paymentType: 'credit'})} /> เครดิต</label>
-                                        </div>
-                                    </div>
-                                    <div className="border-t border-gray-200 pt-2 space-y-2">
-                                        <p className="text-xs font-bold text-gray-500 uppercase text-center">ป้อนจำนวนเงินแบบ</p>
-                                        <div className="flex justify-center gap-4">
-                                            <label className="flex items-center gap-1 text-sm cursor-pointer"><input type="radio" name="vat" checked={form.vatType === 'include'} onChange={() => setForm({...form, vatType: 'include'})} /> รวม VAT</label>
-                                            <label className="flex items-center gap-1 text-sm cursor-pointer"><input type="radio" name="vat" checked={form.vatType === 'exclude'} onChange={() => setForm({...form, vatType: 'exclude'})} /> แยก VAT</label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="px-2">
-                                    <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer"><input type="checkbox" checked={form.discountItemBaht} onChange={(e) => setForm({...form, discountItemBaht: e.target.checked})} /> ส่วนลด Items เป็นบาท</label>
-                                </div>
-                                <div className="pt-2">
-                                    <p className="text-xs font-bold text-gray-500 mb-1">หมายเหตุ</p>
-                                    <textarea className="w-full p-3 border border-gray-300 rounded text-sm h-32 outline-none focus:border-orange-500" placeholder="ระบุรายละเอียดเพิ่มเติม..." value={form.remark} onChange={(e) => setForm({...form, remark: e.target.value})}></textarea>
-                                </div>
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="space-y-4 h-full flex flex-col">
-                            <div className="flex justify-between items-end bg-gray-50 p-4 border border-gray-300 rounded">
-                                <div className="space-y-1">
-                                    <p className="text-xs font-bold text-gray-500 uppercase">ชื่อสินค้า</p>
-                                    <p className="text-lg font-bold text-gray-800">บังโคลนหน้า แดง</p>
-                                </div>
-                                <label className="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" /> ขณะบันทึกต้องการโชว์ราคาขายแทนราคาทุน</label>
-                            </div>
-
-                            <div className="flex-1 border border-gray-300 rounded overflow-hidden flex flex-col">
-                                <div className="overflow-x-auto flex-1">
-                                    <table className="w-full text-left border-collapse">
-                                        <thead className="bg-gray-700 text-white text-xs">
-                                            <tr>
-                                                <th className="px-4 py-2 border-r border-gray-600">รหัสสินค้า</th>
-                                                <th className="px-4 py-2 border-r border-gray-600">เลขที่ P/O</th>
-                                                <th className="px-4 py-2 border-r border-gray-600 text-right">จำนวนสั่ง</th>
-                                                <th className="px-4 py-2 border-r border-gray-600 text-right">จำนวนรับ</th>
-                                                <th className="px-4 py-2 border-r border-gray-600 text-right">ราคาทุน/หน่วย</th>
-                                                <th className="px-4 py-2 border-r border-gray-600 text-right">ส่วนลดบาท</th>
-                                                <th className="px-4 py-2 text-right">NoUse</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="text-sm divide-y divide-gray-200">
-                                            {receiveItems.map((item, i) => (
-                                                <tr key={i} className="odd:bg-white even:bg-gray-50">
-                                                    <td className="px-4 py-2 border-r border-gray-200 font-bold text-orange-600">{item.code}</td>
-                                                    <td className="px-4 py-2 border-r border-gray-200 text-center">{item.poNo}</td>
-                                                    <td className="px-4 py-2 border-r border-gray-200 text-right">{item.orderQty.toFixed(2)}</td>
-                                                    <td className="px-4 py-2 border-r border-gray-200 text-right text-orange-600 font-bold">{item.receiveQty.toFixed(2)}</td>
-                                                    <td className="px-4 py-2 border-r border-gray-200 text-right">{item.unitCost.toFixed(4)}</td>
-                                                    <td className="px-4 py-2 border-r border-gray-200 text-right">{item.discount.toFixed(2)}</td>
-                                                    <td className="px-4 py-2 text-right">{item.noUse.toFixed(2)}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
-                                <div className="flex flex-wrap gap-2 content-start">
-                                    <button className="px-4 py-2 border border-gray-300 rounded text-xs font-bold hover:bg-gray-50">Next Item</button>
-                                    <button className="px-4 py-2 border border-gray-300 rounded text-xs font-bold hover:bg-gray-50">Delete Item</button>
-                                    <button className="px-4 py-2 border border-gray-300 rounded text-xs font-bold hover:bg-gray-50">Add By PO</button>
-                                    <button className="px-4 py-2 border border-gray-300 rounded text-xs font-bold hover:bg-gray-50">Search PO</button>
-                                    <button className="px-4 py-2 border border-gray-300 rounded text-xs font-bold hover:bg-gray-50">Set รหัสสินค้า</button>
-                                </div>
-                                <div className="space-y-2">
-                                    <div className="flex justify-end items-center gap-4">
-                                        <span className="text-xs font-bold text-gray-500 uppercase">ยอดรวมก่อนลด</span>
-                                        <span className="text-lg font-bold">20,581.50</span>
-                                    </div>
-                                    <div className="flex justify-end items-center gap-4">
-                                        <span className="text-xs font-bold text-gray-500 uppercase">ส่วนลดรวม</span>
-                                        <span className="text-lg font-bold text-red-500">0.00</span>
-                                    </div>
-                                    <div className="flex justify-end items-center gap-4 border-t border-gray-200 pt-2">
-                                        <span className="text-sm font-bold text-gray-700 uppercase">ราคารวมภาษี</span>
-                                        <span className="text-2xl font-bold text-orange-600">22,022.21</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                {/* Footer Buttons */}
-                <div className="bg-gray-800 p-4 flex justify-between items-center">
-                    <div className="flex gap-2">
-                        <button className="p-2 bg-gray-700 text-gray-300 rounded hover:text-white transition-all"><TbPrinter size={20} /></button>
-                        <button className="p-2 bg-gray-700 text-gray-300 rounded hover:text-white transition-all"><TbPrinter size={20} /></button>
-                        <button className="p-2 bg-gray-700 text-gray-300 rounded hover:text-white transition-all"><TbHistory size={20} /></button>
-                    </div>
-                    <div className="flex gap-2">
-                        <button onClick={() => setView('entry')} className="flex items-center gap-2 px-6 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-lg"><FaPlus size={14} /> เพิ่ม</button>
-                        <button className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold opacity-50 cursor-not-allowed"><FaTrash size={14} /> ลบ</button>
-                        <button onClick={() => setShowInquiryModal(true)} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold hover:bg-gray-500"><FaQuestionCircle size={14} /> สอบถาม</button>
-                        <button onClick={submitReceive} className="flex items-center gap-2 px-8 py-2 bg-green-600 text-white rounded font-bold hover:bg-green-700"><FaSave size={14} /> บันทึก</button>
-                        <button onClick={() => setView('list')} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold hover:bg-gray-500"><FaTimes size={14} /> ยกเลิก</button>
-                        <button onClick={() => setView('list')} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold hover:bg-gray-500"><FaSignOutAlt size={14} /> ออก</button>
-                    </div>
-                </div>
 
                 {showInquiryModal && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
@@ -889,7 +671,6 @@ const PremiumsReceivePage = () => {
                     </div>
                 )}
             </div>
-        </div>
     );
 };
 

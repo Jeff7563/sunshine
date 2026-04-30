@@ -310,7 +310,7 @@ const InventoryDepreciationPage = () => {
                                     </thead>
                                     <tbody className="text-sm divide-y divide-gray-100">
                                         <tr className="bg-white">
-                                            <td className="px-6 py-4 border-r border-gray-100 font-medium text-orange-600">{item.code} <span className="text-gray-400 font-normal ml-2">- หมวกกันน็อกเต็มใบ (RED)</span></td>
+                                            <td className="px-6 py-4 border-r border-gray-100 font-medium text-orange-600">HG-001 <span className="text-gray-400 font-normal ml-2">- หมวกกันน็อกเต็มใบ (RED)</span></td>
                                             <td className="px-6 py-4 border-r border-gray-100 text-center">ของแถม</td>
                                             <td className="px-6 py-4 border-r border-gray-100 text-right font-medium">1.00</td>
                                             <td className="px-6 py-4 border-r border-gray-100 text-right">950.00</td>
