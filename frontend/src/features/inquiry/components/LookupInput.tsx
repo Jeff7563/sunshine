@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FaMagnifyingGlass } from 'react-icons/fa6';
+import { FaHandPointRight } from 'react-icons/fa6';
 import LookupModal, { type LookupColumn } from './LookupModal';
 
 interface LookupInputProps {
@@ -51,7 +51,7 @@ const LookupInput = ({
           onClick={() => setShowModal(true)}
           className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
         >
-          <FaMagnifyingGlass className="w-4 h-4" />
+          <FaHandPointRight className="w-4 h-4" />
         </button>
       </div>
 

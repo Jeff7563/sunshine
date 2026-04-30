@@ -12,7 +12,7 @@ export interface StockRepairItem {
   job_no: string;
   chassis_no: string;
   brand: string;
-  model: string;
+  model_desc: string;
   sub_model: string;
   color: string;
   license_plate: string;
@@ -33,7 +33,7 @@ export interface StockRepairFormData {
   job_no: string;
   chassis_no: string;
   brand: string;
-  model: string;
+  model_desc: string;
   sub_model: string;
   color: string;
   license_plate: string;
@@ -43,6 +43,8 @@ export interface StockRepairFormData {
   record_date: string;
   vat_rate: number;
   current_status: string;
+  created_by?: string;
+  created_date?: string;
 }
 
 export interface RepairLineFormData {

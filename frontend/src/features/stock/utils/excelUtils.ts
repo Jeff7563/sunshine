@@ -5,35 +5,27 @@ import type { ReceiveVehicleItem } from '../stock-receive/types';
  * Mapping between Excel Headers (Thai) and ReceiveVehicleItem keys
  */
 const EXCEL_FIELD_MAP: { [key: string]: string } = {
-  'เลขใบรับสินค้า': 'receive_code',
-  'วันที่ใบรับ': 'receive_date',
+  'เลขที่รับ': 'receive_id',
+  'วันที่รับ': 'receive_date',
   'สาขาที่รับ': 'branch_name',
-  'ประเภทสินค้าเข้า': 'condition',
+  'ประเภทรถ': 'condition',
   'เลขตัวถัง': 'chassis_no',
   'เลขเครื่อง': 'engine_no',
   'ทะเบียนรถ': 'license_plate',
   'ยี่ห้อ': 'brand',
-  'รุ่น': 'model',
+  'รุ่น': 'model_desc',
   'รุ่นย่อย': 'sub_model',
   'แบบ (TH)': 'type_code',
-  'แบบ (Variant)': 'variant',
   'สี': 'color',
-  'ขนาด (cc)': 'cc',
-  'ปีที่ผลิต': 'year',
-  'ประเภทสินค้า': 'product_type',
-  'สถานะภาพรถ': 'vehicle_condition',
+  'ขนาด (cc)': 'engine_size',
+  'ปีที่ผลิต': 'manufacture_year',
   'ไมล์': 'mileage',
-  'ผู้ตรวจรับ': 'receiver_code',
-  'จุดรับรถ': 'receive_location',
-  'เลขที่คัดแจ้ง': 'transfer_notice_no',
-  'วันที่คัดแจ้ง': 'transfer_notice_date',
-  'วันที่รับรถ': 'last_receive_date',
-  'วันสิ้นสุดการเสียภาษี': 'tax_expire_date',
-  'ที่เก็บสินค้า': 'storage_location',
-  'ราคาขาย+VAT': 'sell_price_vat',
-  'เกรดรับเข้า': 'inbound_grade',
-  'เกรดส่งออก': 'outbound_grade',
-  'สถานะรถ(แหล่งที่มา)': 'source_from',
+  'วันสิ้นสุดภาษี': 'Tax_Expire_Dat',
+  'ที่เก็บสินค้า': 'location',
+  'ราคาขาย+VAT': 'sale_price_vat',
+  'เกรดรับเข้า': 'receive_condition',
+  'เกรดส่งออก': 'current_status',
+  'ที่มาของรถ': 'source_from',
   'หมายเหตุ': 'remark',
 };
 
@@ -98,10 +90,7 @@ export const importFromExcel = (file: File): Promise<Partial<ReceiveVehicleItem>
             let value = row[header];
             
             // Clean/Transform values
-            if (key === 'vehicle_condition') {
-              value = value?.toString().includes('ใหม่') ? 'new' : 'used';
-            }
-            if (['cc', 'year', 'mileage', 'sell_price_vat'].includes(key as string)) {
+            if (['engine_size', 'manufacture_year', 'mileage', 'sale_price_vat'].includes(key as string)) {
               value = Number(value) || 0;
             }
             

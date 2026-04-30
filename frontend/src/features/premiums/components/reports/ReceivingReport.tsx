@@ -9,7 +9,6 @@ import { useState } from 'react';
 import { 
     TbSearch, 
     TbScreenShare, 
-    TbFolder, 
     TbCalendar, 
     TbBuilding, 
     TbTruck, 
@@ -174,7 +173,7 @@ const ReceivingReport = () => {
                             />
                             <InputField 
                                 label="กลุ่มสินค้า" 
-                                value={filters.productGroup} 
+                                value={filters.productGroup}    
                                 onChange={(v: string) => setFilters({...filters, productGroup: v})} 
                                 placeholder="เลือกกลุ่ม..."
                             />

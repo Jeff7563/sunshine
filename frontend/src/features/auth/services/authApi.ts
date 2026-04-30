@@ -8,12 +8,13 @@ import api from '../../../services/api';
 export const authAPI = {
   /**
    * เข้าสู่ระบบด้วย username และ password
+   * Backend จะเป็นตัวเรียก Intranet API เพื่อตรวจสอบ
    */
   login: async (credentials: LoginCredentials) => {
     try {
       const response = await api.post('/auth/login', {
-        AccUser: credentials.username,
-        AccPass: credentials.password,
+        username: credentials.username,
+        password: credentials.password,
       });
 
       return {
@@ -21,9 +22,10 @@ export const authAPI = {
         data: response.data,
       };
     } catch (error: any) {
+      const backendError = error?.response?.data?.error;
       return {
         success: false,
-        error: error.message || 'Login failed',
+        error: backendError || error.message || 'Login failed',
       };
     }
   },

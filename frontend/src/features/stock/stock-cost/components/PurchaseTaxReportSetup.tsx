@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { TbReceiptTax, TbDownload, TbPrinter, TbCalendarSearch, TbFilter, TbSortAscending, TbArrowLeft } from 'react-icons/tb';
 import type { PurchaseTaxReportFilter } from '../types';
 
@@ -21,7 +21,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
   });
 
   const inputClass = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white font-medium transition-all shadow-sm";
-  const labelClass = "text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 block ml-1";
+  const labelClass = "text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-1.5 block ml-1";
 
   const handlePreview = () => {
     onViewReport(filter);
@@ -42,8 +42,8 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
               <TbReceiptTax size={40} />
             </div>
             <div>
-              <h3 className="text-2xl font-bold text-gray-800 tracking-tight">รายงานภาษีซื้อประจำงวด (Purchase Tax Report)</h3>
-              <p className="text-sm font-bold text-gray-400 mt-1 uppercase tracking-wider">ระบุเงื่อนไขเพื่อส่งออกรายงานภาษีซื้อแยกตามสาขาและเจ้าหนี้</p>
+              <h3 className="text-2xl font-semibold text-gray-800 tracking-tight">รายงานภาษีซื้อประจำงวด (Purchase Tax Report)</h3>
+              <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-wider">ระบุเงื่อนไขเพื่อส่งออกรายงานภาษีซื้อแยกตามสาขาและเจ้าหนี้</p>
             </div>
           </div>
           <button
@@ -62,7 +62,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             <div className="p-2 bg-indigo-50 rounded-lg">
               <TbCalendarSearch size={22} />
             </div>
-            <span className="text-sm font-bold uppercase tracking-[0.2em]">ช่วงวันที่ (Date Range)</span>
+            <span className="text-sm font-semibold uppercase tracking-[0.2em]">ช่วงวันที่ (Date Range)</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
@@ -92,7 +92,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             <div className="p-2 bg-blue-50 rounded-lg">
               <TbFilter size={22} />
             </div>
-            <span className="text-sm font-bold uppercase tracking-[0.2em]">เงื่อนไขการกรอง (Filters)</span>
+            <span className="text-sm font-semibold uppercase tracking-[0.2em]">เงื่อนไขการกรอง (Filters)</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
@@ -131,7 +131,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
           <div className="p-2 bg-emerald-50 rounded-lg">
             <TbSortAscending size={22} />
           </div>
-          <span className="text-sm font-bold uppercase tracking-[0.2em]">รูปแบบและการจัดเรียง (Options)</span>
+          <span className="text-sm font-semibold uppercase tracking-[0.2em]">รูปแบบและการจัดเรียง (Options)</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
@@ -178,21 +178,21 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
       <div className="flex items-center justify-end gap-4">
         <button 
           onClick={onBack}
-          className="px-8 py-3.5 border border-gray-200 rounded-2xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all active:scale-95 shadow-sm bg-white"
+          className="px-8 py-3.5 border border-gray-200 rounded-2xl text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all active:scale-95 shadow-sm bg-white"
         >
           ยกเลิก
         </button>
         <div className="flex gap-3">
           <button 
             onClick={handlePreview}
-            className="px-8 py-3.5 bg-white border border-indigo-200 text-indigo-700 rounded-2xl text-sm font-bold hover:bg-indigo-50 transition-all active:scale-95 flex items-center gap-2 shadow-sm"
+            className="px-8 py-3.5 bg-white border border-indigo-200 text-indigo-700 rounded-2xl text-sm font-semibold hover:bg-indigo-50 transition-all active:scale-95 flex items-center gap-2 shadow-sm"
           >
             <TbPrinter size={20} />
             ดูตัวอย่างรายงาน
           </button>
           <button 
             onClick={handleExport}
-            className="px-10 py-3.5 bg-indigo-600 text-white rounded-2xl text-sm font-bold hover:bg-indigo-700 transition-all active:scale-95 flex items-center gap-2 shadow-xl shadow-indigo-100 tracking-tight"
+            className="px-10 py-3.5 bg-indigo-600 text-white rounded-2xl text-sm font-semibold hover:bg-indigo-700 transition-all active:scale-95 flex items-center gap-2 shadow-xl shadow-indigo-100 tracking-tight"
           >
             <TbDownload size={20} />
             ส่งออก Excel

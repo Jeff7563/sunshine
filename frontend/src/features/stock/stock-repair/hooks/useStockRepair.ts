@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useLocalStorage } from '../../../../hooks/useLocalStorage';
-import { useAuth } from '../../../auth/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, RepairLineItem } from '../types';
 
 let nextLineId = 1;
@@ -14,7 +14,7 @@ export const useStockRepair = () => {
       job_no: 'JOB-240424-001',
       chassis_no: 'MRHGB2120NY000001',
       brand: 'Honda',
-      model: 'PCX160',
+      model_desc: 'PCX160',
       sub_model: 'Standard',
       color: 'ขาว Pearl',
       license_plate: '1กข-1234',
@@ -36,7 +36,7 @@ export const useStockRepair = () => {
       job_no: 'JOB-240424-002',
       chassis_no: 'MRHGB2120NY000002',
       brand: 'Honda',
-      model: 'PCX160',
+      model_desc: 'PCX160',
       sub_model: 'ABS',
       color: 'ดำ-แดง',
       license_plate: '2กค-5678',

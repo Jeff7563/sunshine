@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FaXmark } from 'react-icons/fa6';
 import { TbPackage } from 'react-icons/tb';
@@ -44,7 +44,7 @@ const Modal = ({
             <div className={`p-2 rounded-xl ${fullScreen ? 'bg-accent-50 text-accent-600' : 'bg-white shadow-sm text-accent-500'}`}>
               {icon}
             </div>
-            <h3 className="text-xl font-black text-gray-800 tracking-tight">
+            <h3 className="text-xl font-semibold text-gray-800 tracking-tight">
               {title}
             </h3>
           </div>

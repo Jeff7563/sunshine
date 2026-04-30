@@ -216,11 +216,7 @@ const InquiryInTransitPage = () => {
           onClose={() => setSelectedItem(null)}
         >
           <div className="space-y-5">
-            <div className="rounded-2xl border border-orange-200 bg-orange-50/70 px-4 py-3">
-              <p className="text-xs font-semibold text-orange-800">
-                ลำดับการตรวจสอบ: 1) ข้อมูลเอกสารโอน 2) ข้อมูลรถ 3) เลขอ้างอิงรถ
-              </p>
-            </div>
+            
 
             <section className="rounded-2xl border border-orange-100 bg-orange-50/40 p-5">
               <h4 className="text-sm font-bold text-orange-700 mb-4 flex items-center gap-2">

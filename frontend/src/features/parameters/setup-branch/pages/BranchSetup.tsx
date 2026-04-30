@@ -94,7 +94,7 @@ const BranchSetup = () => {
   };
 
   const handleEdit = (item: typeof items[0]) => {
-    setEditingId(item.id);
+    setEditingId(item.branch_id);
     setFormData({
       branch_code: item.branch_code,
       branch_name: item.branch_name,
@@ -146,13 +146,6 @@ const BranchSetup = () => {
         className="transition-all"
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {/* <FormInput
-            label="รหัสสาขา (branch_id)"
-            placeholder={editingId ? String(editingId) : 'ระบบสร้างอัตโนมัติ'}
-            value={editingId ?? ''}
-            onChange={() => undefined}
-            disabled
-          /> */}
           <FormInput
             label="ชื่อสาขา"
             placeholder="ชื่อสาขา"
@@ -329,7 +322,7 @@ const BranchSetup = () => {
                 </tr>
               ) : (
                 filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
+                <tr key={item.branch_id} className="hover:bg-gray-50/50 transition-colors">
                   <td className="px-4 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{item.branch_code}</td>
                   <td className="px-4 py-4 text-sm text-gray-700 whitespace-nowrap">{item.branch_name}</td>
                   <td className="px-4 py-4 text-sm text-gray-600 max-w-[12rem] truncate">{item.address || '-'}</td>
@@ -341,15 +334,9 @@ const BranchSetup = () => {
                   <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.phone_number || '-'}</td>
                   <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.email || '-'}</td>
                   <td className="px-4 py-4 text-sm whitespace-nowrap">
-                    {item.is_active ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        เปิดใช้งาน
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                        ปิดใช้งาน
-                      </span>
-                    )}
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                      {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                    </span>
                   </td>
                   <td className="px-4 py-4 text-center whitespace-nowrap">
                     <div className="flex items-center justify-center gap-2">
@@ -361,7 +348,7 @@ const BranchSetup = () => {
                         <TbEdit className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(item.id)}
+                        onClick={() => handleDelete(item.branch_id)}
                         className="p-2 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
                         title="ลบ"
                       >

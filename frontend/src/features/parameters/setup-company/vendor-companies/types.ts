@@ -3,38 +3,36 @@ export type PaymentMethod = 'cash' | 'transfer' | 'cheque' | 'credit';
 export type OrgType = 'head-office' | 'branch';
 
 export interface VendorCompany {
-  id: number;
-  vendorId: string;
-  vendorName: string;
+  vendor_id: number;
+  vendor_name: string;
   address: string;
-  phoneNo: string;
+  phone_no: string;
   email: string;
-  creditTermDays: number;
-  vendorType: VendorType;
-  accountCode: string;
-  customerRefId: string;
-  taxId: string;
-  orgType: OrgType;
-  branchNo: string;
-  defaultPaymentMethod: PaymentMethod;
+  credit_term_days: number;
+  vendor_type: VendorType;
+  account_code: string;
+  customer_ref_id: string;
+  tax_id: string;
+  org_type: OrgType;
+  branch_no: string;
+  default_payment_method: PaymentMethod;
   remark: string;
-  isActive: boolean;
+  is_active: boolean;
 }
 
 export interface VendorCompanyFormData {
-  vendorId: string;
-  vendorName: string;
+  vendor_name: string;
   address: string;
-  phoneNo: string;
+  phone_no: string;
   email: string;
-  creditTermDays: number;
-  vendorType: VendorType;
-  accountCode: string;
-  customerRefId: string;
-  taxId: string;
-  orgType: OrgType;
-  branchNo: string;
-  defaultPaymentMethod: PaymentMethod;
+  credit_term_days: number;
+  vendor_type: VendorType;
+  account_code: string;
+  customer_ref_id: string;
+  tax_id: string;
+  org_type: OrgType;
+  branch_no: string;
+  default_payment_method: PaymentMethod;
   remark: string;
-  isActive: boolean;
+  is_active: boolean;
 }

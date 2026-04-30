@@ -12,8 +12,8 @@
 
 - Backend: Go, Gin, GORM
 - Frontend: React, Vite, Tailwind CSS
-- Primary database: PostgreSQL
-- Account/auth source: MySQL
+- Database: PostgreSQL
+- Authentication: Intranet API (JWT tokens)
 - Session store: Redis
 - Deployment: Docker Compose + GitLab CI/CD
 
@@ -23,10 +23,8 @@
 |---------|---------------------|-------|
 | Backend API | http://10.10.10.68:3008 | REST API หลัก |
 | Frontend | http://10.10.10.68:3009 | React app |
-| phpMyAdmin | http://10.10.10.68:8080 | MySQL UI |
 | pgAdmin | http://10.10.10.68:8081 | sun@sun.com / sun |
-| PostgreSQL | 10.10.10.68:55432 | database `sunshine` |
-| MySQL | 10.10.10.68:3306 | database `intranet` |
+| PostgreSQL | 10.10.10.68:5432 | database `sunshine` |
 | Redis | 10.10.10.68:6379 | JWT session / revoke store |
 
 ## Architecture
@@ -39,5 +37,5 @@ Backend API (Gin)
         |
         +--> PostgreSQL  (business data + menu definitions)
         +--> MySQL       (account/auth source)
-        +--> Redis       (active/revoked JWT state)
-```
+        +--> Redis       (active/revoked JWT state) + user accounts)
+        +--> Intranet API (JWT token verification

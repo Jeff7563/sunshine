@@ -130,7 +130,7 @@ func (r *PremiumRepository) GetReportsOverview() (*premiumsentities.PremiumRepor
 		}
 
 		var accounts []accountsentities.Account
-		if err := database.GetAccountDB().Where("AccID IN ?", accIDs).Find(&accounts).Error; err == nil {
+		if err := database.GetDB().Where("AccID IN ?", accIDs).Find(&accounts).Error; err == nil {
 			for _, acc := range accounts {
 				name := strings.TrimSpace(acc.AccUser)
 				if name == "" {

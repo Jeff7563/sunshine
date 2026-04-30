@@ -3,7 +3,7 @@ import {
   FaPlus, FaTrash, FaPencil, FaListUl, FaCheck, FaXmark,
 } from 'react-icons/fa6';
 import { TbBuildingWarehouse } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockWarehouse } from '../hooks/useStockWarehouse';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { PageHeader, SearchBar } from '../../components';
@@ -41,16 +41,7 @@ const StockWarehousePage = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณต้องการลบข้อมูลคลังสินค้านี้หรือไม่?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#ff6200',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ใช่, ลบเลย',
-      cancelButtonText: 'ยกเลิก',
-    });
+    const result = await Alert.confirm('ยืนยันการลบ', 'คุณต้องการลบข้อมูลคลังสินค้านี้หรือไม่?', 'warning');
     if (!result.isConfirmed) return;
     await deleteItem(id);
   };
@@ -79,8 +70,9 @@ const StockWarehousePage = () => {
       <div className="flex items-center justify-between">
         <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาคลัง..." width="w-72" />
         <button onClick={() => { resetForm(); document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' }); }}
-          className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
-          <FaPlus className="w-4 h-4" />เพิ่มคลังสินค้า
+          className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
+        >
+          <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เพิ่มคลังสินค้า
         </button>
       </div>
 

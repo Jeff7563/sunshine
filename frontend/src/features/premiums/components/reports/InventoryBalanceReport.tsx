@@ -48,27 +48,6 @@ const InventoryBalanceReport = () => {
 
     const [showResult, setShowResult] = useState(false);
 
-    // Helper for input groups with lookup icons
-    const InputField = ({ label, value, onChange, placeholder, icon: Icon = TbFolder }: any) => (
-        <div className="space-y-1.5 flex-1">
-            <label className="text-[11px] font-black text-gray-400 uppercase tracking-wider ml-1">
-                {label}
-            </label>
-            <div className="relative group">
-                <input 
-                    type="text" 
-                    value={value}
-                    onChange={(e) => onChange(e.target.value)}
-                    placeholder={placeholder}
-                    className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-bold text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
-                />
-                <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-300 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all">
-                    <Icon size={18} />
-                </button>
-            </div>
-        </div>
-    );
-
     return (
         <div className="min-h-screen bg-gray-50/50 -mt-6 -mx-6 px-6 py-6 animate-in fade-in duration-500">
             {/* --- ส่วนหัวของหน้า (Header Section) --- */}
@@ -160,8 +139,8 @@ const InventoryBalanceReport = () => {
                                         />
                                         <TbCalendar className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
                                     </div>
-                                    <input 
-                                        type="number" 
+                                    <input
+                                        type="number"
                                         value={filters.year}
                                         onChange={(e) => setFilters({...filters, year: e.target.value})}
                                         className="flex-1 px-5 py-3.5 bg-white border border-gray-100 rounded-[20px] text-sm font-black text-center text-gray-700 shadow-sm focus:border-orange-500 outline-none transition-all"
@@ -211,9 +190,9 @@ const InventoryBalanceReport = () => {
                             </div>
 
                             <div className="flex gap-4">
-                                <InputField 
-                                    label="สถานที่เก็บ" 
-                                    value={filters.location} 
+                                <InputField
+                                    label="สถานที่เก็บ"
+                                    value={filters.location}
                                     icon={TbSearch}
                                     onChange={(v: string) => setFilters({...filters, location: v})} 
                                     placeholder="รหัสคลัง/ที่เก็บ..."
@@ -243,7 +222,7 @@ const InventoryBalanceReport = () => {
                             <TbFilter className="text-primary-500" />
                             <h2 className="text-base font-black text-gray-800">ตัวเลือกรายงาน</h2>
                         </div>
-                        
+
                         <div className="space-y-4">
                             {/* ตัวเลือกแสดงตามระดับสต๊อก */}
                             <div className="p-4 rounded-2xl bg-gray-50/50 border border-gray-50 space-y-3">
@@ -255,7 +234,7 @@ const InventoryBalanceReport = () => {
                                         { id: 'stock-lt-0', label: 'Stock < 0' },
                                         { id: 'stock-eq-0', label: 'Stock = 0' },
                                     ].map((opt) => (
-                                        <button 
+                                        <button
                                             key={opt.id}
                                             onClick={() => setReportOption(opt.id)}
                                             className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border ${reportOption === opt.id ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200'}`}
@@ -275,7 +254,7 @@ const InventoryBalanceReport = () => {
                                         { id: 'group', label: 'กลุ่มสินค้า' },
                                         { id: 'locat', label: 'ที่เก็บ' },
                                     ].map((opt) => (
-                                        <button 
+                                        <button
                                             key={opt.id}
                                             onClick={() => setSortOption(opt.id)}
                                             className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border ${sortOption === opt.id ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-500 border-gray-100 hover:border-emerald-200'}`}
@@ -295,10 +274,10 @@ const InventoryBalanceReport = () => {
                             ].map((flag: any) => (
                                 <label key={flag.id} className="flex items-center gap-3 cursor-pointer group">
                                     <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${flags[flag.id as keyof typeof flags] ? 'bg-primary-500 border-primary-500' : 'border-gray-200 group-hover:border-primary-300'}`}>
-                                        <input 
-                                            type="checkbox" 
+                                        <input
+                                            type="checkbox"
                                             checked={flags[flag.id as keyof typeof flags]}
-                                            onChange={(e) => setFlags({...flags, [flag.id]: e.target.checked})}
+                                            onChange={(e) => setFlags({ ...flags, [flag.id]: e.target.checked })}
                                             className="hidden"
                                         />
                                         {flags[flag.id as keyof typeof flags] && <TbChevronDown className="text-white rotate-180" size={16} />}

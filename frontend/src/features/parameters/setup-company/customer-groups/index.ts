@@ -1,2 +1,3 @@
 export { default as CustomerGroupSetup } from './pages/CustomerGroupSetup';
-export type { CustomerGroup, CustomerGroupFormData } from './type';
+export { customerGroupApi } from './services/customerGroupApi';
+export type { CustomerGroup, CustomerGroupFormData } from './types';

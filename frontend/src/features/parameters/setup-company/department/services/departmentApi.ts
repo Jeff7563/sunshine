@@ -1,50 +1,48 @@
-import type { DepartmentResult } from '../hooks/useDepartment';
+import type { DepartmentFormData, DepartmentResult } from '../types';
 
-let mockDepartments: DepartmentResult[] = [
-  {
-    deptId: 1,
-    deptName: 'ฝ่ายขาย',
-    orgType: 'สำนักงานใหญ่',
-    remark: '',
-    isActive: true,
-  },
-  {
-    deptId: 2,
-    deptName: 'ฝ่ายบัญชี',
-    orgType: 'สำนักงานใหญ่',
-    remark: '',
-    isActive: true,
-  },
-];
+const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
 
-let nextId = 3;
+const getHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
 
 export const departmentApi = {
-  getDepartments: async (): Promise<DepartmentResult[]> => {
-    // TODO: Replace with actual API call
-    // return apiClient.get('/departments');
-    return new Promise((resolve) => setTimeout(() => resolve([...mockDepartments]), 400));
+  getAll: async (): Promise<DepartmentResult[]> => {
+    const res = await fetch(`${API_URL}/company/departments`, { headers: getHeaders() });
+    if (!res.ok) throw new Error('Failed to fetch departments');
+    return res.json();
   },
 
-  createDepartment: async (
-    payload: Omit<DepartmentResult, 'deptId'>
-  ): Promise<DepartmentResult> => {
-    const newItem: DepartmentResult = { deptId: nextId++, ...payload };
-    mockDepartments = [...mockDepartments, newItem];
-    return new Promise((resolve) => setTimeout(() => resolve(newItem), 400));
+  create: async (data: DepartmentFormData): Promise<DepartmentResult> => {
+    const res = await fetch(`${API_URL}/company/departments`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to create department');
+    return res.json();
   },
 
-  updateDepartment: async (
-    id: number,
-    payload: Omit<DepartmentResult, 'deptId'>
-  ): Promise<DepartmentResult> => {
-    mockDepartments = mockDepartments.map((d) => (d.deptId === id ? { deptId: id, ...payload } : d));
-    const updated = mockDepartments.find((d) => d.deptId === id)!;
-    return new Promise((resolve) => setTimeout(() => resolve(updated), 400));
+  update: async (id: number, data: DepartmentFormData): Promise<DepartmentResult> => {
+    const res = await fetch(`${API_URL}/company/departments/${id}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to update department');
+    return res.json();
   },
 
-  deleteDepartment: async (id: number): Promise<void> => {
-    mockDepartments = mockDepartments.filter((d) => d.deptId !== id);
-    return new Promise((resolve) => setTimeout(() => resolve(), 300));
+  delete: async (id: number) => {
+    const res = await fetch(`${API_URL}/company/departments/${id}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    });
+    if (!res.ok) throw new Error('Failed to delete department');
+    return res.json();
   },
 };

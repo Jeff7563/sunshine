@@ -13,7 +13,7 @@ import (
 type AuthRepository struct{}
 
 func accountQuery() *gorm.DB {
-	db := database.GetAccountDB()
+	db := database.GetDB()
 	if db == nil {
 		return nil
 	}
@@ -22,7 +22,7 @@ func accountQuery() *gorm.DB {
 }
 
 func authAccountQuery() *gorm.DB {
-	db := database.GetAccountDB()
+	db := database.GetDB()
 	if db == nil {
 		return nil
 	}

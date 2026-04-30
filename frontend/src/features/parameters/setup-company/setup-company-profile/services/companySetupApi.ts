@@ -1,29 +1,45 @@
-import type { CompanySetupResult } from '../hooks/useCompanySetup';
+import type { CompanySetupFormData, CompanySetupResult } from '../types';
 
-let mockCompanyData: CompanySetupResult = {
-  companyId: 1,
-  licenseKey: 'SUNSHINE-2024-XXXX-XXXX',
-  companyName: 'บริษัท ซันไชน์ มอเตอร์ จำกัด',
-  addressLine: '123/45 ถนนพหลโยธิน แขวงจตุจักร เขตจตุจักร กรุงเทพมหานคร 10900',
-  phoneNumber: '02-123-4567',
-  taxId: '0105567012345',
-  email: 'info@sunshine-motor.co.th',
+const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
+
+const getHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
 };
 
 export const companySetupApi = {
   getCompanySetup: async (): Promise<CompanySetupResult> => {
-    // TODO: Replace with actual API call
-    // return apiClient.get('/company-setup');
-    return new Promise((resolve) => setTimeout(() => resolve(mockCompanyData), 400));
+    const res = await fetch(`${API_URL}/company-setup`, { headers: getHeaders() });
+    if (!res.ok) throw new Error('Failed to fetch company setup');
+    return res.json();
   },
-  updateCompanySetup: async (
-    payload: Omit<CompanySetupResult, 'companyId'>
-  ): Promise<CompanySetupResult> => {
-    mockCompanyData = {
-      ...mockCompanyData,
-      ...payload,
-    };
-
-    return new Promise((resolve) => setTimeout(() => resolve(mockCompanyData), 400));
+  createCompanySetup: async (data: CompanySetupFormData): Promise<CompanySetupResult> => {
+    const res = await fetch(`${API_URL}/company-setup`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to create company setup');
+    return res.json();
+  },
+  updateCompanySetup: async (licenseKey: string, data: CompanySetupFormData): Promise<CompanySetupResult> => {
+    const res = await fetch(`${API_URL}/company-setup/${licenseKey}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Failed to update company setup');
+    return res.json();
+  },
+  deleteCompanySetup: async (licenseKey: string): Promise<CompanySetupResult> => {
+    const res = await fetch(`${API_URL}/company-setup/${licenseKey}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    });
+    if (!res.ok) throw new Error('Failed to delete company setup');
+    return res.json();
   },
 };

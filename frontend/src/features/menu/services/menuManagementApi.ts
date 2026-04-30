@@ -32,7 +32,7 @@ const apiRequest = async <T>(endpoint: string, options: RequestInit = {}): Promi
 
   if (response.status === 401) {
     clearStoredAuth();
-    window.location.href = '/login';
+    // window.location.href = '/login';
     throw new Error('Unauthorized');
   }
 

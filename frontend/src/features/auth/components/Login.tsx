@@ -8,7 +8,6 @@ const Login = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -32,7 +31,7 @@ const Login = () => {
         void Swal.fire({
           icon: 'error',
           title: 'เข้าสู่ระบบไม่สำเร็จ',
-          text: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
+          text: result.error || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
           confirmButtonColor: '#f97316'
         });
       }
@@ -114,21 +113,6 @@ const Login = () => {
                   )}
                 </button>
               </div>
-            </div>
-
-            {/* Remember Me */}
-            <div className="px-1 flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer group select-none">
-                <div className="relative flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4.5 h-4.5 rounded border-orange-300 text-orange-500 focus:ring-orange-200 cursor-pointer"
-                  />
-                </div>
-                <span className="text-sm font-medium text-gray-600 group-hover:text-orange-700 transition-colors">จดจำฉันไว้ในระบบ</span>
-              </label>
             </div>
 
             {/* Buttons */}

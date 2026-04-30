@@ -1,2 +1,3 @@
 export { default as CustomerGradeSetup } from './pages/CustomerGradeSetup';
-export type { CustomerGrade, CustomerGradeFormData } from './type';
+export { customerGradeApi } from './services/customerGradeApi';
+export type { CustomerGrade, CustomerGradeFormData } from './types';
