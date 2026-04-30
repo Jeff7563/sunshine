@@ -320,7 +320,7 @@ const InquirySellableStockPage = () => {
             />
           </div>
 
-          <div className="flex items-center justify-between">
+         <div className="flex items-end">
             <label className="flex items-center gap-2 text-sm font-semibold text-gray-600 mb-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -330,7 +330,10 @@ const InquirySellableStockPage = () => {
               />
               รวมรถกำลังโอนย้าย
             </label>
-            <span className="text-xs text-red-500 font-semibold">ไม่รวมรถจอง</span>
+          </div>
+
+          <div className="flex items-end">
+            <p className='text-red-500'>** รวมรถจอง **</p>
           </div>
         </div>
 

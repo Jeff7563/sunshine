@@ -10,13 +10,13 @@ export const PRICE_MOCK_DATA: PriceItem[] = [
 
 export const PRICE_INITIAL_FORM: PriceFormData = {
   cond_name: '',
-  brand_id: 0,
-  model_id: 0,
-  design_id: 0,
-  color_id: 0,
-  size_id: 0,
-  cost_exclude_vat: 0,
-  sale_include_vat: 0,
+  brand_id: '' as unknown as number,
+  model_id: '' as unknown as number,
+  design_id: '' as unknown as number,
+  color_id: '' as unknown as number,
+  size_id: '' as unknown as number,
+  cost_exclude_vat: '' as unknown as number,
+  sale_include_vat: '' as unknown as number,
   remark: '',
   is_active: true,
 };

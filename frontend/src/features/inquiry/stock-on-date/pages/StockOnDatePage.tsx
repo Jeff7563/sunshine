@@ -316,26 +316,28 @@ const StockOnDatePage = () => {
 
           <div>
             <label className="block text-sm font-semibold text-gray-600 mb-1.5">
-              สต็อกคงเหลือรวม คัน
+              สต็อกคงเหลือ
             </label>
             <input
               type="number"
               placeholder="ระบุจำนวน"
               value={remainingStockTotal || ''}
               onChange={(e) => setRemainingStockTotal(e.target.value ? Number(e.target.value) : undefined)}
+                onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
               className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none transition-all"
             />
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-gray-600 mb-1.5">
-              สต็อกล่วงหน้ารวม คัน
+              สต็อกล่วงหน้า
             </label>
             <input
               type="number"
               placeholder="ระบุจำนวน"
               value={preOrderStockTotal || ''}
               onChange={(e) => setPreOrderStockTotal(e.target.value ? Number(e.target.value) : undefined)}
+                onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
               className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none transition-all"
             />
           </div>
