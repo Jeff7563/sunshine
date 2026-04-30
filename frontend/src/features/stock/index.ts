@@ -5,14 +5,14 @@ export { StockReceivePage, RetroactiveTaxInvoicePage } from './stock-receive';
 export { StockCostPage } from './stock-cost';
 export { StockRepairPage, RepairHistoryPage } from './stock-repair';
 export { StockTransferPage, TransferWarehousePage, TransferReceivingPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage } from './stock-transfer';
-export { 
-  ReportReceiveTransferPage, 
-  ReportTransferByChassisPage, 
-  ReportTransferWarehousePage, 
-  ReportInTransitPage, 
-  ReportReceiveCostPage, 
-  ReportInventoryPage, 
-  ReportReceiveSummaryPage, 
+export {
+  ReportReceiveTransferPage,
+  ReportTransferByChassisPage,
+  ReportTransferWarehousePage,
+  ReportInTransitPage,
+  ReportReceiveCostPage,
+  ReportInventoryPage,
+  ReportReceiveSummaryPage,
   ReportReceiveExcelPage,
   ReportInventoryExcelPage,
   ReportTransferExcelPage,
