@@ -155,20 +155,48 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                     ))}
                                 </tbody>
                                 <tfoot>
-                                    <tr className="bg-slate-800 text-white font-bold">
-                                        <td className="px-4 py-3 text-right uppercase text-xs tracking-wider border-r border-slate-700">
-                                            รวมทั้งสิ้น (สุทธิ)
+                                    <tr className="border-t-2 border-slate-900 bg-slate-900 text-white">
+                                        <td colSpan={3} className="px-4 py-4 align-middle">
+                                            <div className="flex flex-col">
+                                                <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-slate-400">
+                                                    สรุปรายการซ่อม
+                                                </span>
+                                                <span className="mt-1 text-sm font-bold text-slate-100">
+                                                    รวมทั้งสิ้น (สุทธิ) {activeRepairs.length.toLocaleString()} รายการ
+                                                </span>
+                                            </div>
                                         </td>
-                                        <td className="px-4 py-3 text-right">
-                                            {totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                        <td className="px-4 py-4 text-right align-middle">
+                                            <span className="block text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                                                มูลค่าต้นทุน
+                                            </span>
+                                            <span className="mt-1 block text-base font-bold text-slate-50">
+                                                {totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            </span>
                                         </td>
-                                        <td className="px-4 py-3 text-right">
-                                            {totalTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                        <td className="px-4 py-4 text-right align-middle">
+                                            <span className="block text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                                                ภาษี
+                                            </span>
+                                            <span className="mt-1 block text-base font-bold text-slate-50">
+                                                {totalTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            </span>
                                         </td>
-                                        <td className="px-4 py-3 text-right text-orange-400 text-lg font-black italic">
-                                            {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                        <td className="px-4 py-4 text-right align-middle">
+                                            <span className="block text-[11px] uppercase tracking-[0.2em] text-orange-300">
+                                                ยอดรวมภาษี
+                                            </span>
+                                            <span className="mt-1 block text-xl font-black text-orange-400">
+                                                {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            </span>
                                         </td>
-                                        <td className="bg-slate-700/50"></td>
+                                        <td colSpan={3} className="px-4 py-4 align-middle">
+                                            <div className="flex justify-end">
+                                                <span className="inline-flex items-center rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1 text-xs font-bold text-orange-200">
+                                                    ไม่รวมรายการยกเลิก
+                                                </span>
+                                            </div>
+                                        </td>
                                     </tr>
                                 </tfoot>
                             </table>

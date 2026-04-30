@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
+import { FaXmark } from 'react-icons/fa6';
+import { TbFolder } from 'react-icons/tb';
 
 export interface ModelLookupColumn<T = Record<string, unknown>> {
   key: keyof T & string;
@@ -94,33 +95,40 @@ function ModelLookup<T extends Record<string, unknown>>({
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
+        <label className="block text-sm font-semibold text-gray-600 mb-1.5">
           {label}
           {required && <span className="text-red-500 ml-1">*</span>}
         </label>
       )}
 
       {/* Input Display */}
-      <div className="relative">
-        <button
-          onClick={handleOpen}
-          className="w-full text-left px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-orange-200 focus:border-orange-400 outline-none transition-all hover:border-orange-300 flex items-center justify-between"
-        >
-          <span className={value ? 'text-gray-900 font-medium' : 'text-gray-400'}>
-            {value ? displayFormat(value) : placeholder}
-          </span>
-          <FaMagnifyingGlass className="w-4 h-4 text-gray-400" />
-        </button>
-
-        {value && onClear && (
-          <button
-            type="button"
-            onClick={onClear}
-            className="absolute right-12 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+      <div className="flex w-full group">
+        <div className="relative flex-grow">
+          <div
+            onClick={handleOpen}
+            className="w-full h-full pl-4 py-2.5 border border-gray-200 border-r-0 rounded-l-xl text-sm cursor-pointer flex items-center"
           >
-            <FaXmark className="w-4 h-4" />
-          </button>
-        )}
+            <span className={value ? 'text-gray-900' : 'text-gray-400'}>
+              {value ? displayFormat(value) : placeholder}
+            </span>
+          </div>
+          {value && onClear && (
+            <button
+              type="button"
+              onClick={onClear}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+            >
+              <FaXmark className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={handleOpen}
+          className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
+        >
+          <TbFolder className="w-4 h-4" />
+        </button>
       </div>
 
       {/* Modal */}
@@ -165,7 +173,7 @@ function ModelLookup<T extends Record<string, unknown>>({
                     placeholder="พิมพ์คำค้นหา..."
                     className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-orange-200 focus:border-orange-400 outline-none transition-all"
                   />
-                  <FaMagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-3.5 h-3.5" />
+                  <TbFolder className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-3.5 h-3.5" />
                 </div>
               </div>
             </div>
