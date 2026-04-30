@@ -1,4 +1,4 @@
-import { FaHandPointRight } from 'react-icons/fa6';
+import { TbFolder } from 'react-icons/tb';
 import LookupModal from '../../components/LookupModal';
 import type { InquiryResultItem } from '../../types';
 import { VEHICLE_LOOKUP_COLUMNS } from '../constants';
@@ -52,7 +52,7 @@ const SearchBar = ({
                                 onClick={() => setShowLookupModal(true)}
                                 className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
                             >
-                                <FaHandPointRight className="w-4 h-4" />
+                                <TbFolder className="w-4 h-4" />
                             </button>
                         </div>
                     </div>
