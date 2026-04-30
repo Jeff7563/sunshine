@@ -59,7 +59,7 @@ const SearchBar = ({
                     <button
                         onClick={onSearch}
                         disabled={loading}
-                        className="px-8 py-3 bg-orangeUKH text-white rounded-xl font-semibold hover:opacity-90 shadow-lg shadow-orangeUKH/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="px-8 h-[42px] sm:self-end bg-orangeUKH text-white rounded-xl font-semibold hover:opacity-90 shadow-lg shadow-orangeUKH/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         {loading ? 'กำลังค้นหา...' : 'ค้นหาข้อมูล'}
                     </button>

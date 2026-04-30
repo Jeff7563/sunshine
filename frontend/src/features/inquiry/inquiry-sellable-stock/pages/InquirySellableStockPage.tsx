@@ -7,6 +7,7 @@ import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 import Pagination from '../../components/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
+import { formatDateDMY } from '../../../../utils/format';
 
 const formatDateInputValue = (date: Date) => {
   const year = date.getFullYear();
@@ -508,7 +509,7 @@ const InquirySellableStockPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่แจ้งย้าย</p>
-                  <p className="text-sm text-gray-700">{selectedResult.transferNotifyDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.transferNotifyDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สถานที่นับ</p>
@@ -528,7 +529,7 @@ const InquirySellableStockPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่รับ</p>
-                  <p className="text-sm text-gray-700">{selectedResult.receivingDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.receivingDate)}</p>
                 </div>
               </div>
             </section>
@@ -541,7 +542,7 @@ const InquirySellableStockPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่ขาย</p>
-                  <p className="text-sm text-gray-700">{selectedResult.saleDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.saleDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่จอง</p>
@@ -549,7 +550,7 @@ const InquirySellableStockPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่จอง</p>
-                  <p className="text-sm text-gray-700">{selectedResult.reservationDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.reservationDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">กำลังโอนย้าย</p>

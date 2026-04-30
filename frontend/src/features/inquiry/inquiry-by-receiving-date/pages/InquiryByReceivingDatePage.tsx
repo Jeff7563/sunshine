@@ -8,6 +8,7 @@ import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 import Pagination from '../../components/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
+import { formatDateDMY } from '../../../../utils/format';
 
 const formatDateInputValue = (date: Date) => {
   const year = date.getFullYear();
@@ -133,7 +134,7 @@ const InquiryByReceivingDatePage = () => {
     const excelRows = results.map((item, index) => ({
       'ลำดับ': index + 1,
       'เลขที่รับ': item.receivingNo || '-',
-      'วันที่รับ': item.receivingDate || '-',
+      'วันที่รับ': formatDateDMY(item.receivingDate),
       'ยี่ห้อ': item.brand || '-',
       'รุ่น': item.model || '-',
       'แบบ': item.style || '-',
@@ -144,11 +145,11 @@ const InquiryByReceivingDatePage = () => {
       'เลขเครื่อง': item.engineNo || '-',
       'เลขกุญแจ': item.keyNo || '-',
       'คลังที่เก็บ': item.warehouse || '-',
-      'วันที่ขาย': item.saleDate || '-',
+      'วันที่ขาย': formatDateDMY(item.saleDate),
       'ประเภทขาย': item.saleType || '-',
       'เลขที่สัญญา': item.contractNo || '-',
       'เลขที่จอง': item.reservationNo || '-',
-      'วันที่จอง': item.reservationDate || '-',
+      'วันที่จอง': formatDateDMY(item.reservationDate),
       'ค้างสต็อก (วัน)': item.stockDays ?? '-',
       'กำลังโอนย้าย': item.isTransferring ? 'ใช่' : '-',
       'หมายเหตุ': item.note || '-',
@@ -441,7 +442,7 @@ const InquiryByReceivingDatePage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่รับ</p>
-                  <p className="text-sm text-gray-700">{selectedResult.receivingDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.receivingDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">รหัสผู้รับ</p>
@@ -453,7 +454,7 @@ const InquiryByReceivingDatePage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่แจ้งย้าย</p>
-                  <p className="text-sm text-gray-700">{selectedResult.transferNotifyDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.transferNotifyDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สถานที่นับ</p>
@@ -530,7 +531,7 @@ const InquiryByReceivingDatePage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่ขาย</p>
-                  <p className="text-sm text-gray-700">{selectedResult.saleDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.saleDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ประเภทขาย</p>
@@ -546,7 +547,7 @@ const InquiryByReceivingDatePage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่จอง</p>
-                  <p className="text-sm text-gray-700">{selectedResult.reservationDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.reservationDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ค้างสต็อก (วัน)</p>
