@@ -70,8 +70,8 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                             <TbCurrencyDollar size={36} />
                         </div>
                         <div>
-                            <h1 className="text-3xl font-bold text-gray-800 tracking-normal">ปรับปรุงราคาขาย</h1>
-                            <p className="text-sm font-semibold text-gray-400 uppercase tracking-widest mt-1">Multi-Level Pricing Management</p>
+                            <h1 className="text-xl font-bold text-gray-800">ปรับปรุงราคาขาย</h1>
+                            <p className="text-xs font-normal text-gray-400 mt-1">Multi-Level Pricing Management</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
@@ -96,8 +96,8 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                                 <stat.icon size={28} />
                             </div>
                             <div>
-                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{stat.label}</p>
-                                <p className="text-2xl font-bold text-gray-800 mt-1 tracking-normal">{stat.value}</p>
+                                <p className="text-xs font-medium text-gray-400">{stat.label}</p>
+                                <p className="text-xl font-semibold text-gray-800 mt-1">{stat.value}</p>
                             </div>
                         </div>
                     ))}
@@ -107,7 +107,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                     <div className="p-8 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <div className="w-2 h-8 bg-orange-500 rounded-full" />
-                            <h3 className="text-xl font-black text-gray-800">ประวัติการปรับราคาล่าสุด</h3>
+                            <h3 className="text-base font-semibold text-gray-800">ประวัติการปรับราคาล่าสุด</h3>
                         </div>
                         <div className="flex items-center gap-3">
                             <div className="relative group">
@@ -125,20 +125,20 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-gray-50/30 text-xs">
-                                    <th className="px-8 py-5 font-black text-gray-400 uppercase tracking-widest">รหัสสินค้า</th>
-                                    <th className="px-8 py-5 font-black text-gray-400 uppercase tracking-widest">ชื่อรายการ</th>
-                                    <th className="px-4 py-5 font-black text-gray-400 uppercase tracking-widest text-right">ราคาใหม่ (L1)</th>
-                                    <th className="px-8 py-5 font-black text-gray-400 uppercase tracking-widest text-center">วันที่ Update</th>
-                                    <th className="px-8 py-5 font-black text-gray-400 uppercase tracking-widest text-center">สถานะ</th>
+                                    <th className="px-8 py-5 font-semibold text-gray-400 text-xs uppercase tracking-wide">รหัสสินค้า</th>
+                                    <th className="px-8 py-5 font-semibold text-gray-400 text-xs uppercase tracking-wide">ชื่อรายการ</th>
+                                    <th className="px-4 py-5 font-semibold text-gray-400 text-xs uppercase tracking-wide text-right">ราคาใหม่ (L1)</th>
+                                    <th className="px-8 py-5 font-semibold text-gray-400 text-xs uppercase tracking-wide text-center">วันที่ Update</th>
+                                    <th className="px-8 py-5 font-semibold text-gray-400 text-xs uppercase tracking-wide text-center">สถานะ</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50 text-sm">
                                 {[1, 2, 3].map((i) => (
                                     <tr key={i} className="hover:bg-orange-50/30 transition-colors group">
-                                        <td className="px-8 py-6"><span className="font-bold text-orange-600 tracking-wide">GIFT-00{i}</span></td>
-                                        <td className="px-8 py-6 font-bold text-gray-800 tracking-wide">หมวกกันน็อคเต็มใบ Premium</td>
-                                        <td className="px-4 py-6 text-right font-bold text-gray-900 text-lg tracking-wide">1,250.00</td>
-                                        <td className="px-8 py-6 text-center font-semibold text-gray-500 tracking-widest">20/04/2026</td>
+                                        <td className="px-8 py-6"><span className="font-medium text-orange-600 text-sm">GIFT-00{i}</span></td>
+                                        <td className="px-8 py-6 font-medium text-gray-800 text-sm">หมวกกันน็อคเต็มใบ Premium</td>
+                                        <td className="px-4 py-6 text-right font-semibold text-gray-900 text-sm">1,250.00</td>
+                                        <td className="px-8 py-6 text-center font-normal text-gray-500 text-sm">20/04/2026</td>
                                         <td className="px-8 py-6 text-center">
                                             <span className={`px-3 py-1.5 rounded-xl text-[10px] font-black border uppercase tracking-wider shadow-sm ${i === 1 ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
                                                 {i === 1 ? 'W : รออัปเดต' : 'U : อัปเดตแล้ว'}
@@ -182,7 +182,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                         <div className="space-y-6">
                             <div className="flex items-center gap-3">
                                 <div className="w-1.5 h-5 bg-orange-500 rounded-full" />
-                                <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest">ข้อมูลเวลาที่มีผล</h4>
+                                <h4 className="text-sm font-semibold text-gray-800">ข้อมูลเวลาที่มีผล</h4>
                             </div>
                             <div className="space-y-5">
                                 <FormInput label="วันที่ราคาเริ่มมีผล (Effective Date)" defaultValue="25/04/2026" icon={TbCalendar} />
@@ -195,7 +195,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                         <div className="space-y-6">
                             <div className="flex items-center gap-3">
                                 <div className="w-1.5 h-5 bg-emerald-500 rounded-full" />
-                                <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest">ข้อมูลผู้บันทึก</h4>
+                                <h4 className="text-sm font-semibold text-gray-800">ข้อมูลผู้บันทึก</h4>
                             </div>
                             <div className="space-y-5">
                                 <FormInput label="พนักงานผู้รับผิดชอบ" defaultValue="SP137 - สมพร ใจดี" icon={TbUser} />
@@ -233,11 +233,11 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                             <table className="w-full">
                                 <thead>
                                     <tr className="bg-gray-800 text-white border-b border-gray-700">
-                                        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-center w-16" rowSpan={2}>#</th>
-                                        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest border-r border-white/5" rowSpan={2}>รหัสสินค้า / รายการ</th>
-                                        <th className="px-6 py-2 text-[10px] font-black uppercase tracking-widest text-center border-b border-white/5" colSpan={3}>ราคาใหม่</th>
-                                        <th className="px-6 py-2 text-[10px] font-black uppercase tracking-widest text-center border-b border-white/5 bg-gray-700/50" colSpan={3}>ราคาเดิม</th>
-                                        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-center w-24" rowSpan={2}>จัดการ</th>
+                                        <th className="px-6 py-5 text-xs font-semibold uppercase tracking-wide text-center w-16" rowSpan={2}>#</th>
+                                        <th className="px-6 py-5 text-xs font-semibold uppercase tracking-wide border-r border-white/5" rowSpan={2}>รหัสสินค้า / รายการ</th>
+                                        <th className="px-6 py-2 text-xs font-semibold uppercase tracking-wide text-center border-b border-white/5" colSpan={3}>ราคาใหม่</th>
+                                        <th className="px-6 py-2 text-xs font-semibold uppercase tracking-wide text-center border-b border-white/5 bg-gray-700/50" colSpan={3}>ราคาเดิม</th>
+                                        <th className="px-6 py-5 text-xs font-semibold uppercase tracking-wide text-center w-24" rowSpan={2}>จัดการ</th>
                                     </tr>
                                     <tr className="bg-gray-900 text-[9px] font-black text-gray-500 uppercase">
                                         <th className="px-4 py-2 text-right border-r border-white/5">Level 1</th>
@@ -250,10 +250,10 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                                 </thead>
                                 <tbody>
                                     <tr className="border-b border-gray-50/50 group hover:bg-orange-50/30 transition-colors">
-                                        <td className="px-6 py-6 text-center text-sm font-black text-gray-200">1</td>
+                                        <td className="px-6 py-6 text-center text-sm font-normal text-gray-200">1</td>
                                         <td className="px-6 py-6 border-r border-gray-50">
                                             <div className="flex gap-2 items-center">
-                                                <span className="font-black text-orange-600">GIFT-001</span>
+                                                <span className="font-semibold text-orange-600 text-sm">GIFT-001</span>
                                                 <TbSearch className="text-gray-300 group-hover:text-orange-400" />
                                             </div>
                                             <p className="text-[10px] font-bold text-gray-400 mt-1 uppercase">หมวกกันน็อคเต็มใบ Premium</p>
@@ -295,13 +295,13 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                         <div className="bg-orange-50 p-6 rounded-[32px] border border-orange-100 flex flex-wrap items-center justify-between gap-6 shadow-sm mt-8">
                             <div className="flex items-center gap-8">
                                 <div className="flex flex-col">
-                                    <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest">รายการที่ปรับราคา</span>
-                                    <span className="text-2xl font-black text-orange-700 tracking-tighter">1 รายการ</span>
+                                    <span className="text-xs font-medium text-orange-400">รายการที่ปรับราคา</span>
+                                    <span className="text-xl font-semibold text-orange-700">1 รายการ</span>
                                 </div>
                                 <div className="w-px h-10 bg-orange-200" />
                                 <div className="flex flex-col">
-                                    <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest">สถานะปัจจุบัน</span>
-                                    <span className="text-xl font-black text-orange-600">พร้อมบันทึกข้อมูล</span>
+                                    <span className="text-xs font-medium text-orange-400">สถานะปัจจุบัน</span>
+                                    <span className="text-base font-semibold text-orange-600">พร้อมบันทึกข้อมูล</span>
                                 </div>
                             </div>
                             <div className="bg-gray-900 px-6 py-3 rounded-2xl flex items-center gap-3">

@@ -145,8 +145,8 @@ const WarehouseStatusPage: React.FC = () => {
                                 <TbBuildingWarehouse size={32} />
                             </div>
                             <div>
-                                <h1 className="text-2xl font-black text-gray-900 tracking-tight">สถานะคลังสินค้าทั้งหมด</h1>
-                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mt-1">ภาพรวมสุขภาพคลังสินค้าและการกระจายสต๊อก (Warehouse Health & Distribution)</p>
+                                <h1 className="text-xl font-bold text-gray-900">สถานะคลังสินค้าทั้งหมด</h1>
+                                <p className="text-xs font-normal text-gray-400 mt-1">ภาพรวมสุขภาพคลังสินค้าและการกระจายสต๊อก (Warehouse Health & Distribution)</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
@@ -154,7 +154,7 @@ const WarehouseStatusPage: React.FC = () => {
                                 <button onClick={() => setViewMode('grid')} className={`p-2 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutGrid size={18} /></button>
                                 <button onClick={() => setViewMode('table')} className={`p-2 rounded-md transition-all ${viewMode === 'table' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutList size={18} /></button>
                             </div>
-                            <button onClick={() => setView('add')} className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-xl font-black text-sm hover:bg-orange-700 transition-all shadow-lg active:scale-95">
+                            <button onClick={() => setView('add')} className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-xl font-semibold text-sm hover:bg-orange-700 transition-all shadow-lg active:scale-95">
                                 <TbPlus size={20} /> เพิ่มคลังสินค้าใหม่
                             </button>
                         </div>
@@ -176,13 +176,13 @@ const WarehouseStatusPage: React.FC = () => {
                         
                         <div className="flex items-center gap-8">
                             <div className="flex flex-col items-end gap-1">
-                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">สต๊อกต่ำกว่าเกณฑ์</span>
-                                <span className="text-xl font-black text-rose-500">{stats.totalLowStock} <span className="text-[10px] text-gray-300">รายการ</span></span>
+                            <span className="text-xs font-medium text-gray-400">สต๊อกต่ำกว่าเกณฑ์</span>
+                                <span className="text-lg font-semibold text-rose-500">{stats.totalLowStock} <span className="text-xs text-gray-300">รายการ</span></span>
                             </div>
                             <div className="w-px h-8 bg-gray-100" />
                             <div className="flex flex-col items-end gap-1">
-                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">คลังที่ใช้งานอยู่</span>
-                                <span className="text-xl font-black text-emerald-500">{stats.activeWarehouses} <span className="text-[10px] text-gray-300">แห่ง</span></span>
+                                <span className="text-xs font-medium text-gray-400">คลังที่ใช้งานอยู่</span>
+                                <span className="text-lg font-semibold text-emerald-500">{stats.activeWarehouses} <span className="text-xs text-gray-300">แห่ง</span></span>
                             </div>
                         </div>
                     </div>
@@ -202,20 +202,20 @@ const WarehouseStatusPage: React.FC = () => {
                                         </span>
                                     </div>
                                     <div className="p-8 flex-1 flex flex-col">
-                                        <h2 className="text-xl font-black text-gray-800 tracking-tight mb-1.5 group-hover:text-orange-600 transition-colors">{w.name}</h2>
+                                        <h2 className="text-base font-semibold text-gray-800 mb-1.5 group-hover:text-orange-600 transition-colors">{w.name}</h2>
                                         <div className="flex items-center gap-2 text-gray-400 mb-6">
                                             <TbMapPin size={14} />
-                                            <span className="text-[10px] font-bold uppercase tracking-[0.1em]">{w.location}</span>
+                                            <span className="text-xs font-normal">{w.location}</span>
                                         </div>
                                         
                                         <div className="grid grid-cols-2 gap-4 mt-auto">
                                             <div className="p-4 bg-orange-50/40 rounded-xl border border-orange-100/50">
-                                                <p className="text-[9px] font-black text-orange-400 uppercase tracking-widest mb-1 leading-none">ของแถม (Premiums)</p>
-                                                <p className="text-xl font-black text-orange-600 leading-none">{w.premiumsCount}</p>
+                                                <p className="text-xs font-medium text-orange-400 mb-1 leading-none">ของแถม</p>
+                                                <p className="text-lg font-semibold text-orange-600 leading-none">{w.premiumsCount}</p>
                                             </div>
                                             <div className="p-4 bg-blue-50/40 rounded-xl border border-blue-100/50">
-                                                <p className="text-[9px] font-black text-blue-400 uppercase tracking-widest mb-1 leading-none">อะไหล่ (Spares)</p>
-                                                <p className="text-xl font-black text-blue-600 leading-none">{w.sparesCount}</p>
+                                                <p className="text-xs font-medium text-blue-400 mb-1 leading-none">อะไหล่</p>
+                                                <p className="text-lg font-semibold text-blue-600 leading-none">{w.sparesCount}</p>
                                             </div>
                                         </div>
 
@@ -236,7 +236,7 @@ const WarehouseStatusPage: React.FC = () => {
                                         
                                         <button 
                                             onClick={() => { setSelectedWarehouse(w); setView('detail'); }}
-                                            className="mt-8 w-full py-4 bg-[#0f172a] text-white rounded-xl text-[10px] font-black uppercase tracking-[0.3em] hover:bg-orange-600 transition-all shadow-lg active:scale-95 group/btn overflow-hidden relative"
+                                            className="mt-8 w-full py-4 bg-[#0f172a] text-white rounded-xl text-sm font-semibold hover:bg-orange-600 transition-all shadow-lg active:scale-95 group/btn overflow-hidden relative"
                                         >
                                             <span className="relative z-10">จัดการคลังสินค้า</span>
                                         </button>
@@ -248,7 +248,7 @@ const WarehouseStatusPage: React.FC = () => {
                         <div className="bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden border-b-2 border-b-slate-100">
                             <table className="w-full text-left border-collapse">
                                 <thead>
-                                    <tr className="bg-slate-50 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em] border-b border-gray-200">
+                                    <tr className="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wide border-b border-gray-200">
                                         <th className="px-8 py-4">คลังสินค้า / สถานที่ตั้ง</th>
                                         <th className="px-8 py-4 text-right">จำนวนสินค้า</th>
                                         <th className="px-8 py-4 text-center">สถานะสต๊อก</th>
@@ -261,19 +261,19 @@ const WarehouseStatusPage: React.FC = () => {
                                         <tr key={w.id} className="hover:bg-orange-50/50 transition-all group border-b border-gray-50 last:border-0">
                                             <td className="px-8 py-5">
                                                 <div className="flex flex-col">
-                                                    <span className="font-black text-gray-800 text-base tracking-tight leading-none mb-1.5 group-hover:text-orange-600 transition-colors">{w.name}</span>
+                                                    <span className="font-medium text-gray-800 text-sm leading-none mb-1.5 group-hover:text-orange-600 transition-colors">{w.name}</span>
                                                     <div className="flex items-center gap-2 text-gray-400">
                                                         <TbMapPin size={12} />
-                                                        <span className="text-[10px] font-bold uppercase tracking-tight">{w.location}</span>
+                                                        <span className="text-xs font-normal">{w.location}</span>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="px-8 py-5 text-right">
                                                 <div className="flex flex-col items-end gap-1">
-                                                    <span className="text-base font-black text-gray-900">{w.totalItems.toLocaleString()}</span>
+                                                    <span className="text-sm font-semibold text-gray-900">{w.totalItems.toLocaleString()}</span>
                                                     <div className="flex gap-2">
-                                                        <span className="text-[9px] font-black text-orange-400 uppercase tracking-tighter">P: {w.premiumsCount}</span>
-                                                        <span className="text-[9px] font-black text-blue-400 uppercase tracking-tighter">S: {w.sparesCount}</span>
+                                                        <span className="text-xs font-normal text-orange-400">P: {w.premiumsCount}</span>
+                                                        <span className="text-xs font-normal text-blue-400">S: {w.sparesCount}</span>
                                                     </div>
                                                 </div>
                                             </td>
@@ -304,31 +304,31 @@ const WarehouseStatusPage: React.FC = () => {
                     )}
 
                     {/* Dark Footer Summary */}
-                    <div className="bg-[#0f172a] rounded-2xl px-10 py-6 flex items-center justify-between text-white border-t border-slate-800 shadow-xl mt-8">
+                    <div className="bg-[#0f172a] rounded-2xl px-10 py-6 flex items-center justify-between text-white border-t border-slate-700 shadow-xl mt-8">
                         <div className="flex items-center gap-12">
                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">จำนวนคลังทั้งหมด</span>
+                                <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">จำนวนคลังทั้งหมด</span>
                                 <div className="flex items-baseline gap-2">
-                                    <span className="text-3xl font-black tracking-tighter text-white">{stats.totalWarehouses}</span>
-                                    <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">คลัง</span>
+                                    <span className="text-3xl font-bold tracking-tight text-sky-400">{stats.totalWarehouses}</span>
+                                    <span className="text-sm font-normal text-slate-300 ml-0.5">คลัง</span>
                                 </div>
                             </div>
-                            <div className="w-px h-10 bg-slate-800" />
+                            <div className="w-px h-10 bg-slate-700" />
                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">จำนวนรายการสต๊อกต่ำ</span>
+                                <span className="text-xs font-medium text-slate-500 uppercase tracking-wide">จำนวนรายการสต๊อกต่ำ</span>
                                 <div className="flex items-baseline gap-2">
-                                    <span className="text-3xl font-black tracking-tighter text-rose-500">{stats.totalLowStock}</span>
-                                    <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">รายการ</span>
+                                    <span className="text-3xl font-bold tracking-tight text-rose-500">{stats.totalLowStock}</span>
+                                    <span className="text-sm font-normal text-slate-300 ml-0.5">รายการ</span>
                                 </div>
                             </div>
                         </div>
                         <div className="flex flex-col items-end gap-1">
-                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">ยอดรวมสินค้าคงคลังทุกคลัง</span>
+                            <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">ยอดรวมสินค้าคงคลังทุกคลัง</span>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-4xl font-black text-orange-400 tracking-tighter">
+                                <span className="text-4xl font-bold text-orange-500 tracking-tight">
                                     {stats.totalItems.toLocaleString()}
                                 </span>
-                                <span className="text-lg font-black text-orange-600">ชิ้น</span>
+                                <span className="text-lg font-semibold text-orange-500">ชิ้น</span>
                             </div>
                         </div>
                     </div>
@@ -433,9 +433,9 @@ const WarehouseStatusPage: React.FC = () => {
                                         { code: 'SPR-204', name: 'ผ้าเบรกหน้าดิสก์', qty: 12, status: 'Healthy' },
                                     ].map((item, idx) => (
                                         <tr key={idx} className="hover:bg-gray-50/50 transition-colors group">
-                                            <td className="px-6 py-4 font-black text-orange-600 text-sm">{item.code}</td>
-                                            <td className="px-6 py-4 font-black text-gray-700 text-sm">{item.name}</td>
-                                            <td className="px-6 py-4 text-right font-black text-gray-900 text-base">{item.qty}</td>
+                                            <td className="px-6 py-4 font-medium text-orange-600 text-sm">{item.code}</td>
+                                            <td className="px-6 py-4 font-medium text-gray-700 text-sm">{item.name}</td>
+                                            <td className="px-6 py-4 text-right font-medium text-gray-900 text-sm">{item.qty}</td>
                                             <td className="px-6 py-4 text-center">
                                                 <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border shadow-sm ${item.status === 'Healthy' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
                                                     {item.status === 'Healthy' ? 'ปกติ' : 'วิกฤต'}
@@ -478,8 +478,8 @@ const WarehouseStatusPage: React.FC = () => {
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex justify-between items-start gap-3">
-                                                <p className="text-xs font-black text-gray-800 leading-tight">{log.detail}</p>
-                                                <p className={`text-xs font-black whitespace-nowrap ${log.qty.startsWith('+') ? 'text-emerald-600' : 'text-rose-600'}`}>{log.qty}</p>
+                                                <p className="text-xs font-medium text-gray-800 leading-tight">{log.detail}</p>
+                                                <p className={`text-xs font-medium whitespace-nowrap ${log.qty.startsWith('+') ? 'text-emerald-600' : 'text-rose-600'}`}>{log.qty}</p>
                                             </div>
                                             <p className="text-[9px] font-black text-gray-400 mt-1.5 uppercase tracking-widest">{log.type} • {log.time}</p>
                                         </div>

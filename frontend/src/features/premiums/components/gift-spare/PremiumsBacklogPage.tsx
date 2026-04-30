@@ -61,12 +61,12 @@ const PremiumsBacklogPage: React.FC = () => {
                                 <TbTruckDelivery size={32} />
                             </div>
                             <div>
-                                <h1 className="text-2xl font-black text-gray-900 tracking-tight">บันทึกจ่ายค้างของแถม</h1>
-                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mt-1">การติดตามและบันทึกการจ่ายค้างของแถม (Backlog Distribution)</p>
+                                <h1 className="text-xl font-bold text-gray-900">บันทึกจ่ายค้างของแถม</h1>
+                                <p className="text-xs font-normal text-gray-400 mt-1">การติดตามและบันทึกการจ่ายค้างของแถม (Backlog Distribution)</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
-                            <button onClick={() => setView('entry')} className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-xl font-black text-sm hover:bg-orange-700 transition-all shadow-lg active:scale-95">
+                            <button onClick={() => setView('entry')} className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-xl font-semibold text-sm hover:bg-orange-700 transition-all shadow-lg active:scale-95">
                                 <TbPlus size={20} /> บันทึกจ่ายค้างใหม่
                             </button>
                         </div>
@@ -74,11 +74,11 @@ const PremiumsBacklogPage: React.FC = () => {
 
                     <div className="mt-8 flex flex-col md:flex-row gap-6 items-end justify-between border-t border-gray-100 pt-8">
                         <div className="flex flex-col gap-2 w-full md:w-80">
-                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">ค้นหาเลขที่เอกสาร</span>
+                            <span className="text-xs font-medium text-gray-400 ml-1">ค้นหาเลขที่เอกสาร</span>
                             <div className="relative group">
                                 <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors" size={18} />
                                 <input 
-                                    className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-50 outline-none text-sm font-bold shadow-sm transition-all"
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-50 outline-none text-sm font-normal shadow-sm transition-all"
                                     placeholder="พิมพ์เลขที่เอกสาร, ชื่อลูกค้า..."
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
@@ -88,13 +88,13 @@ const PremiumsBacklogPage: React.FC = () => {
                         
                         <div className="flex items-center gap-8">
                             <div className="flex flex-col items-end gap-1">
-                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">ค้างจ่ายสะสม</span>
-                                <span className="text-xl font-black text-orange-600">42 <span className="text-[10px] text-gray-300">รายการ</span></span>
+                                <span className="text-xs font-medium text-gray-400">ค้างจ่ายสะสม</span>
+                                <span className="text-lg font-semibold text-orange-600">42 <span className="text-xs text-gray-300">รายการ</span></span>
                             </div>
                             <div className="w-px h-8 bg-gray-100" />
                             <div className="flex flex-col items-end gap-1">
-                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">จ่ายแล้ววันนี้</span>
-                                <span className="text-xl font-black text-emerald-500">5 <span className="text-[10px] text-gray-300">รายการ</span></span>
+                                <span className="text-xs font-medium text-gray-400">จ่ายแล้ววันนี้</span>
+                                <span className="text-lg font-semibold text-emerald-500">5 <span className="text-xs text-gray-300">รายการ</span></span>
                             </div>
                         </div>
                     </div>
@@ -104,7 +104,7 @@ const PremiumsBacklogPage: React.FC = () => {
                     <div className="bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className="bg-slate-50 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em] border-b border-gray-200">
+                                <tr className="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wide border-b border-gray-200">
                                     <th className="px-8 py-4">วันที่จ่าย / เลขที่เอกสาร</th>
                                     <th className="px-8 py-4">ข้อมูลลูกค้า / เลขตัวถัง</th>
                                     <th className="px-8 py-4 text-right">จำนวนรายการ</th>
@@ -117,24 +117,24 @@ const PremiumsBacklogPage: React.FC = () => {
                                     <tr key={i} className="hover:bg-orange-50/50 transition-all group border-b border-gray-50 last:border-0">
                                         <td className="px-8 py-6">
                                             <div className="flex flex-col">
-                                                <span className="font-black text-gray-800 text-base tracking-tight leading-none mb-1.5 group-hover:text-orange-600 transition-colors">BL-2604000{i}</span>
+                                                <span className="font-medium text-gray-800 text-sm leading-none mb-1.5 group-hover:text-orange-600 transition-colors">BL-2604000{i}</span>
                                                 <div className="flex items-center gap-2 text-gray-400">
                                                     <TbCalendar size={12} />
-                                                    <span className="text-[10px] font-bold uppercase tracking-tight">22/04/2026</span>
+                                                    <span className="text-xs font-normal">22/04/2026</span>
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="px-8 py-6">
                                             <div className="flex flex-col">
-                                                <span className="font-black text-gray-800">สมชาย ใจดี</span>
-                                                <span className="text-[10px] font-bold text-blue-500 uppercase tracking-widest mt-1">TH-1234567890</span>
+                                                <span className="font-medium text-gray-800 text-sm">สมชาย ใจดี</span>
+                                                <span className="text-xs font-normal text-blue-500 mt-1">TH-1234567890</span>
                                             </div>
                                         </td>
                                         <td className="px-8 py-6 text-right">
-                                            <span className="text-base font-black text-gray-900">{i + 1} รายการ</span>
+                                            <span className="text-sm font-medium text-gray-900">{i + 1} รายการ</span>
                                         </td>
                                         <td className="px-8 py-6 text-center">
-                                            <span className="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm">
+                                            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-xs font-medium border border-emerald-100">
                                                 จ่ายแล้ว
                                             </span>
                                         </td>
@@ -158,23 +158,23 @@ const PremiumsBacklogPage: React.FC = () => {
                     <div className="bg-[#0f172a] rounded-3xl px-10 py-6 flex items-center justify-between text-white border-t border-slate-800 shadow-xl mt-8">
                         <div className="flex items-center gap-12">
                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">จำนวนค้างจ่ายทั้งหมด</span>
+                                <span className="text-[10px] font-white text-slate-5000 uppercase tracking-[0.2em]">จำนวนค้างจ่ายทั้งหมด</span>
                                 <div className="flex items-baseline gap-2">
                                     <span className="text-3xl font-black tracking-tighter text-orange-400">42</span>
-                                    <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">รายการ</span>
+                                    <span className="text-[10px] font-white text-slate-6000 uppercase tracking-widest ml-0.5">รายการ</span>
                                 </div>
                             </div>
                             <div className="w-px h-10 bg-slate-800" />
                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">ลูกค้าที่รอของ</span>
+                                <span className="text-[10px] font-white text-slate-5000 uppercase tracking-[0.2em]">ลูกค้าที่รอของ</span>
                                 <div className="flex items-baseline gap-2">
                                     <span className="text-3xl font-black tracking-tighter text-blue-400">18</span>
-                                    <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">คน</span>
+                                    <span className="text-[10px] font-white text-slate-6000 uppercase tracking-widest ml-0.5">คน</span>
                                 </div>
                             </div>
                         </div>
                         <div className="flex flex-col items-end gap-1">
-                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">สถานะระบบการจ่ายค้าง</span>
+                            <span className="text-[10px] font-white text-slate-5000 uppercase tracking-[0.2em]">สถานะระบบการจ่ายค้าง</span>
                             <div className="flex items-baseline gap-2">
                                 <span className="text-2xl font-black text-emerald-400 tracking-tighter uppercase">ระบบทำงานปกติ (Active)</span>
                             </div>
@@ -311,7 +311,7 @@ const PremiumsBacklogPage: React.FC = () => {
                             <div className="bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden flex flex-col">
                                 <table className="w-full text-left border-collapse">
                                     <thead>
-                                        <tr className="bg-slate-50 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em] border-b border-gray-200">
+                                        <tr className="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wide border-b border-gray-200">
                                             <th className="px-8 py-4 text-center w-20">#</th>
                                             <th className="px-8 py-4">รหัสอุปกรณ์ / ชื่ออุปกรณ์</th>
                                             <th className="px-8 py-4 text-center">แถม (Y/N)</th>
@@ -323,19 +323,19 @@ const PremiumsBacklogPage: React.FC = () => {
                                     </thead>
                                     <tbody className="divide-y divide-gray-50">
                                         <tr className="hover:bg-gray-50/30 transition-all">
-                                            <td className="px-8 py-8 text-center text-sm font-black text-gray-300">1</td>
+                                            <td className="px-8 py-8 text-center text-sm font-normal text-gray-300">1</td>
                                             <td className="px-8 py-8">
                                                 <div className="flex flex-col">
-                                                    <span className="text-base font-black text-gray-800 tracking-tight">ACC-001</span>
-                                                    <span className="text-xs font-bold text-gray-400">พรมปูพื้นรถยนต์ (Premium Mat)</span>
+                                                    <span className="text-sm font-medium text-gray-800">ACC-001</span>
+                                                    <span className="text-xs font-normal text-gray-400">พรมปูพื้นรถยนต์ (Premium Mat)</span>
                                                 </div>
                                             </td>
-                                            <td className="px-8 py-8 text-center font-black text-orange-500 text-base">Y</td>
-                                            <td className="px-8 py-8 text-center font-black text-gray-400 text-lg">1.00</td>
+                                            <td className="px-8 py-8 text-center font-medium text-orange-500 text-sm">Y</td>
+                                            <td className="px-8 py-8 text-center font-medium text-gray-400 text-sm">1.00</td>
                                             <td className="px-8 py-8 text-center">
-                                                <div className="inline-block px-4 py-2 bg-orange-50 rounded-lg text-orange-600 font-black text-lg">1.00</div>
+                                                <div className="inline-block px-3 py-1.5 bg-orange-50 rounded-lg text-orange-600 font-medium text-sm">1.00</div>
                                             </td>
-                                            <td className="px-8 py-8 text-right font-black text-gray-800 text-lg">550.00</td>
+                                            <td className="px-8 py-8 text-right font-medium text-gray-800 text-sm">550.00</td>
                                             <td className="px-8 py-8 text-center">
                                                 <button className="p-3 text-gray-300 hover:text-rose-600 transition-all rounded-xl hover:bg-rose-50">
                                                     <TbTrash size={20} />

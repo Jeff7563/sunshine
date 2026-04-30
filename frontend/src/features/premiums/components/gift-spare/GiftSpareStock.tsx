@@ -30,20 +30,28 @@ interface GiftStockItem {
     pendingQty: number;
     reservedQty: number;
     unitPrice: number;
+    sellPrice: number;
     port: string;
     contractNo: string;
     isDiscontinued: boolean;
-    recommendation: 'should_order' | 'stop_order' | 'normal';
+    recommendation: 'should_order' | 'normal' | 'discontinued';
     depreciationRate: number;
     lastMovementDate: string;
 }
 
+// map สถานะ → สี + label
+const STATUS_CONFIG: Record<string, { label: string; bg: string; text: string; border: string; dot: string }> = {
+    should_order: { label: 'เติมสต๊อก', bg: 'bg-amber-50', text: 'text-amber-600', border: 'border-amber-200', dot: 'bg-amber-400' },
+    normal:       { label: 'ปกติ',      bg: 'bg-emerald-50', text: 'text-emerald-600', border: 'border-emerald-200', dot: 'bg-emerald-400' },
+    discontinued: { label: 'เลิกผลิต', bg: 'bg-red-50', text: 'text-red-600', border: 'border-red-200', dot: 'bg-red-400' },
+};
+
 const initialItems: GiftStockItem[] = [
-    { id: 1, code: 'GF-0001', name: 'หมวกกันน็อกเต็มใบ', category: 'ของแถม', stock: 4, pendingQty: 8, reservedQty: 3, unitPrice: 950, port: 'PORT-A', contractNo: 'CN-2604-1001', isDiscontinued: false, recommendation: 'should_order', depreciationRate: 10, lastMovementDate: '2024-04-28' },
-    { id: 2, code: 'GF-0002', name: 'เสื้อกันฝน', category: 'ของแถม', stock: 30, pendingQty: 2, reservedQty: 0, unitPrice: 180, port: 'PORT-A', contractNo: 'CN-2604-1002', isDiscontinued: false, recommendation: 'normal', depreciationRate: 5, lastMovementDate: '2024-04-25' },
-    { id: 3, code: 'SP-1201', name: 'ผ้าเบรกหน้า', category: 'อะไหล่', stock: 10, pendingQty: 5, reservedQty: 4, unitPrice: 420, port: 'PORT-B', contractNo: 'CN-2604-1003', isDiscontinued: true, recommendation: 'stop_order', depreciationRate: 20, lastMovementDate: '2023-12-15' },
-    { id: 4, code: 'SP-2340', name: 'แบตเตอรี่ 5A', category: 'อะไหล่', stock: 0, pendingQty: 7, reservedQty: 1, unitPrice: 1250, port: 'PORT-C', contractNo: 'CN-2604-1004', isDiscontinued: false, recommendation: 'should_order', depreciationRate: 15, lastMovementDate: '2024-04-10' },
-    { id: 5, code: 'SP-9999', name: 'โช้คอัพหลัง (ตกรุ่น)', category: 'อะไหล่', stock: 15, pendingQty: 0, reservedQty: 0, unitPrice: 2450, port: 'PORT-D', contractNo: 'CN-2604-1005', isDiscontinued: false, recommendation: 'normal', depreciationRate: 50, lastMovementDate: '2023-05-20' },
+    { id: 1, code: 'GF-0001', name: 'หมวกกันน็อกเต็มใบ', category: 'ของแถม', stock: 4, pendingQty: 8, reservedQty: 3, unitPrice: 950, sellPrice: 1200, port: 'PORT-A', contractNo: 'CN-2604-1001', isDiscontinued: false, recommendation: 'should_order', depreciationRate: 10, lastMovementDate: '2024-04-28' },
+    { id: 2, code: 'GF-0002', name: 'เสื้อกันฝน', category: 'ของแถม', stock: 30, pendingQty: 2, reservedQty: 0, unitPrice: 180, sellPrice: 250, port: 'PORT-A', contractNo: 'CN-2604-1002', isDiscontinued: false, recommendation: 'normal', depreciationRate: 5, lastMovementDate: '2024-04-25' },
+    { id: 3, code: 'SP-1201', name: 'ผ้าเบรกหน้า', category: 'อะไหล่', stock: 10, pendingQty: 5, reservedQty: 4, unitPrice: 420, sellPrice: 580, port: 'PORT-B', contractNo: 'CN-2604-1003', isDiscontinued: true, recommendation: 'discontinued', depreciationRate: 20, lastMovementDate: '2023-12-15' },
+    { id: 4, code: 'SP-2340', name: 'แบตเตอรี่ 5A', category: 'อะไหล่', stock: 0, pendingQty: 7, reservedQty: 1, unitPrice: 1250, sellPrice: 1590, port: 'PORT-C', contractNo: 'CN-2604-1004', isDiscontinued: false, recommendation: 'should_order', depreciationRate: 15, lastMovementDate: '2024-04-10' },
+    { id: 5, code: 'SP-9999', name: 'โช้คอัพหลัง (ตกรุ่น)', category: 'อะไหล่', stock: 15, pendingQty: 0, reservedQty: 0, unitPrice: 2450, sellPrice: 3100, port: 'PORT-D', contractNo: 'CN-2604-1005', isDiscontinued: false, recommendation: 'normal', depreciationRate: 50, lastMovementDate: '2023-05-20' },
 ];
 
 interface MovementRecord {
@@ -86,6 +94,15 @@ const GiftSpareStockPage = () => {
     const [cutForm, setCutForm] = useState({ itemCode: '', qty: 1, contractNo: '', port: '' });
     const [depreciationForm, setDepreciationForm] = useState({ itemCode: '', qty: 1, rate: 0, reason: '' });
 
+    // เปลี่ยนสถานะสต๊อกในตาราง
+    const handleStatusChange = (id: number, newStatus: string) => {
+        setItems(prev => prev.map(item =>
+            item.id === id
+                ? { ...item, recommendation: newStatus as GiftStockItem['recommendation'], isDiscontinued: newStatus === 'discontinued' }
+                : item
+        ));
+    };
+
     const filteredItems = useMemo(() => {
         const term = search.trim().toLowerCase();
         let list = items;
@@ -109,7 +126,7 @@ const GiftSpareStockPage = () => {
             text: `คุณต้องการบันทึกรายการ ${title} ใช่หรือไม่?`,
             icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#ea580c',
+            confirmButtonColor: '#ea580cff',
             confirmButtonText: 'ตกลง',
             cancelButtonText: 'ยกเลิก'
         }).then((result) => {
@@ -210,7 +227,7 @@ const GiftSpareStockPage = () => {
 
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
-                            <thead className="bg-gray-50 text-gray-600 text-xs font-bold uppercase tracking-widest border-b border-gray-100">
+                            <thead className="bg-gray-50 text-gray-600 text-xs font-semibold uppercase tracking-wider border-b border-gray-100">
                                 <tr>
                                     <th className="px-6 py-5 border-r border-gray-100">รหัส</th>
                                     <th className="px-6 py-5 border-r border-gray-100">รายการสินค้า</th>
@@ -218,18 +235,20 @@ const GiftSpareStockPage = () => {
                                     <th className="px-6 py-5 border-r border-gray-100 text-right">คงเหลือ</th>
                                     <th className="px-6 py-5 border-r border-gray-100 text-right">ค้างจ่าย</th>
                                     <th className="px-6 py-5 border-r border-gray-100 text-right">จอง</th>
-                                    <th className="px-6 py-5 border-r border-gray-100 text-right">ราคาหน่วย</th>
+                                    <th className="px-6 py-5 border-r border-gray-100 text-right">ทุน/หน่วย</th>
+                                    <th className="px-6 py-5 border-r border-gray-100 text-right">ราคาขาย</th>
+                                    <th className="px-6 py-5 border-r border-gray-100 text-right">มูลค่ารวม</th>
                                     <th className="px-6 py-5 border-r border-gray-100 text-center">อัปเดตล่าสุด</th>
                                     <th className="px-6 py-5 text-center">สถานะสต๊อก</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100 text-sm font-medium">
+                            <tbody className="divide-y divide-gray-100 text-sm font-normal">
                                 {filteredItems.map((item) => (
                                     <tr key={item.id} className="hover:bg-orange-50/50 transition-all group cursor-pointer border-b border-gray-50 last:border-0">
-                                        <td className="px-6 py-6 font-bold text-orange-600 text-base group-hover:underline tracking-wide">{item.code}</td>
+                                        <td className="px-6 py-6 font-medium text-orange-600 text-sm group-hover:underline tracking-normal">{item.code}</td>
                                         <td className="px-6 py-6">
                                             <div className="flex flex-col">
-                                                <span className="font-bold text-gray-800 text-base tracking-normal leading-none mb-1.5">{item.name}</span>
+                                                <span className="font-medium text-gray-800 text-sm leading-none mb-1.5">{item.name}</span>
                                                 <div className="flex items-center gap-3">
                                                     <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200">PORT: {item.port}</span>
                                                     <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200">สัญญา: {item.contractNo}</span>
@@ -241,19 +260,49 @@ const GiftSpareStockPage = () => {
                                                 {item.category}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-6 text-right font-bold text-gray-900 text-lg tracking-wide">{item.stock}</td>
-                                        <td className="px-6 py-6 text-right font-bold text-red-500 text-base tracking-wide">{item.pendingQty}</td>
-                                        <td className="px-6 py-6 text-right font-bold text-gray-400 text-base tracking-wide">{item.reservedQty}</td>
-                                        <td className="px-6 py-6 text-right font-bold text-gray-800 text-lg tracking-wide">{item.unitPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
-                                        <td className="px-6 py-6 text-center border-r border-gray-100">
-                                            <span className="text-[11px] font-semibold text-gray-400 tracking-widest">{item.lastMovementDate}</span>
-                                        </td>
-                                        <td className="px-6 py-6 text-center">
-                                            <div className="flex flex-col items-center gap-2">
-                                                {item.isDiscontinued && <span className="px-4 py-1.5 bg-red-50 text-red-600 border border-red-100 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">เลิกผลิต</span>}
-                                                {item.recommendation === 'should_order' && <span className="px-4 py-1.5 bg-green-50 text-green-600 border border-green-100 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">ควรเติมสต๊อก</span>}
-                                                {!item.isDiscontinued && item.recommendation === 'normal' && <span className="px-4 py-1.5 bg-gray-50 text-gray-400 border border-gray-100 rounded-full text-[10px] font-bold uppercase tracking-widest">ปกติ</span>}
+                                        <td className="px-6 py-6 text-right font-medium text-gray-900 text-sm">{item.stock}</td>
+                                        <td className="px-6 py-6 text-right font-medium text-red-500 text-sm">{item.pendingQty}</td>
+                                        <td className="px-6 py-6 text-right font-medium text-gray-400 text-sm">{item.reservedQty}</td>
+                                        <td className="px-6 py-6 text-right border-r border-gray-100">
+                                            <div className="flex flex-col items-end gap-0.5">
+                                                <span className="text-xs text-gray-400 font-normal">ทุน</span>
+                                                <span className="font-medium text-gray-600 text-sm">{item.unitPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                                             </div>
+                                        </td>
+                                        <td className="px-6 py-6 text-right border-r border-gray-100">
+                                            <div className="flex flex-col items-end gap-0.5">
+                                                <span className="text-xs text-emerald-500 font-normal">ขาย</span>
+                                                <span className="font-semibold text-emerald-600 text-sm">{item.sellPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-6 text-right border-r border-gray-100">
+                                            <span className={`font-semibold text-sm ${ item.stock === 0 ? 'text-gray-300' : 'text-indigo-600' }`}>
+                                                {(item.stock * item.sellPrice).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-6 text-center border-r border-gray-100">
+                                            <span className="text-xs font-normal text-gray-400">{item.lastMovementDate}</span>
+                                        </td>
+                                        <td className="px-6 py-4 text-center">
+                                            {/* Status Dropdown */}
+                                            {(() => {
+                                                const cfg = STATUS_CONFIG[item.recommendation] ?? STATUS_CONFIG['normal'];
+                                                return (
+                                                    <div className="relative inline-flex items-center">
+                                                        <span className={`absolute left-2.5 w-2 h-2 rounded-full ${cfg.dot} pointer-events-none z-10`} />
+                                                        <select
+                                                            value={item.recommendation}
+                                                            onChange={(e) => handleStatusChange(item.id, e.target.value)}
+                                                            onClick={(e) => e.stopPropagation()}
+                                                            className={`pl-7 pr-6 py-1.5 rounded-full text-xs font-semibold border appearance-none cursor-pointer outline-none transition-all ${cfg.bg} ${cfg.text} ${cfg.border} hover:opacity-80`}
+                                                        >
+                                                            <option value="should_order">เติมสต๊อก</option>
+                                                            <option value="normal">ปกติ</option>
+                                                            <option value="discontinued">เลิกผลิต</option>
+                                                        </select>
+                                                    </div>
+                                                );
+                                            })()}
                                         </td>
                                     </tr>
                                 ))}
@@ -282,10 +331,10 @@ const GiftSpareStockPage = () => {
                             </div>
                         </div>
                         <div className="flex flex-col items-end gap-1">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">มูลค่าสต๊อกรวมทั้งหมด</span>
+                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">มูลค่ารวม (ราคาขาย)</span>
                             <div className="flex items-baseline gap-2">
                                 <span className="text-4xl font-bold text-orange-400 tracking-normal">
-                                    {filteredItems.reduce((s, i) => s + (i.stock * i.unitPrice), 0).toLocaleString()}
+                                    {filteredItems.reduce((s, i) => s + (i.stock * i.sellPrice), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                                 </span>
                                 <span className="text-lg font-bold text-orange-600">฿</span>
                             </div>
@@ -298,10 +347,10 @@ const GiftSpareStockPage = () => {
                     {/* Activity Log / Movement Report */}
                     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
                         <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
-                            <h3 className="text-sm font-black text-gray-700 uppercase tracking-widest flex items-center gap-2">
+                            <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                                 <TbHistory size={18} className="text-orange-600" /> การเคลื่อนไหวล่าสุด
                             </h3>
-                            <button className="text-[10px] font-bold text-gray-400 hover:text-orange-600 uppercase tracking-widest">ดูประวัติทั้งหมด</button>
+                            <button className="text-xs font-normal text-gray-400 hover:text-orange-600">ดูประวัติทั้งหมด</button>
                         </div>
                         <div className="divide-y divide-gray-50 max-h-[400px] overflow-y-auto">
                             {mockMovements.map((m) => (
@@ -319,8 +368,8 @@ const GiftSpareStockPage = () => {
                                             {m.type === 'return' && <TbArrowBackUp size={20} />}
                                         </div>
                                         <div>
-                                            <p className="text-base font-black text-gray-800 tracking-tight">{m.item}</p>
-                                            <p className="text-[11px] text-gray-400 font-black uppercase tracking-widest mt-1">
+                                            <p className="text-sm font-medium text-gray-800">{m.item}</p>
+                                            <p className="text-xs text-gray-400 font-normal mt-1">
                                                 {m.type === 'receive' ? 'รับเข้า (GR)' : 
                                                  m.type === 'sale' ? 'ขายหน้าร้าน' : 
                                                  m.type === 'backlog' ? 'ตัดค้างของแถม' : 'รับคืน/เปลี่ยน'}
@@ -330,10 +379,10 @@ const GiftSpareStockPage = () => {
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <p className={`text-xl font-black ${m.qty > 0 ? 'text-emerald-500' : 'text-rose-500'} tracking-tighter`}>
+                                        <p className={`text-base font-semibold ${m.qty > 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                                             {m.qty > 0 ? `+${m.qty}` : m.qty}
                                         </p>
-                                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">โดย: {m.user}</p>
+                                        <p className="text-xs text-gray-400 font-normal mt-0.5">โดย: {m.user}</p>
                                     </div>
                                 </div>
                             ))}
@@ -343,18 +392,18 @@ const GiftSpareStockPage = () => {
                      {/* Stock Alerts & Inactive Items */}
                      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
                          <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
-                             <h3 className="text-sm font-black text-gray-700 uppercase tracking-widest flex items-center gap-2">
+                             <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                                  <TbBox size={18} className="text-rose-600" /> การแจ้งเตือน & วิเคราะห์สต๊อก
                              </h3>
                              <div className="flex gap-2">
-                                <span className="px-2 py-0.5 bg-rose-50 text-rose-600 text-[10px] font-black rounded-full border border-rose-100 uppercase tracking-tighter">Stock Alert</span>
-                                <span className="px-2 py-0.5 bg-amber-50 text-amber-600 text-[10px] font-black rounded-full border border-amber-100 uppercase tracking-tighter">Inactive</span>
+                                <span className="px-2 py-0.5 bg-rose-50 text-rose-600 text-[10px] font-medium rounded-full border border-rose-100">Stock Alert</span>
+                                <span className="px-2 py-0.5 bg-amber-50 text-amber-600 text-[10px] font-medium rounded-full border border-amber-100">Inactive</span>
                              </div>
                          </div>
                          <div className="p-6 space-y-4">
                              {/* Critical Alerts */}
                              <div className="space-y-3">
-                                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">วิกฤต / สต๊อกต่ำ</p>
+                                 <p className="text-xs font-medium text-gray-400 mb-2">วิกฤต / สต๊อกต่ำ</p>
                                  {[
                                      { item: 'แบตเตอรี่ 5A', reason: 'สต๊อกหมด (0)', action: 'ติดตามใบสั่งซื้อ', color: 'rose' },
                                      { item: 'หมวกกันน็อกเต็มใบ', reason: 'สต๊อกเหลือ 4 (ต่ำกว่าจุดสั่งซื้อ)', action: 'สั่งซื้อด่วน', color: 'rose' },
@@ -363,11 +412,11 @@ const GiftSpareStockPage = () => {
                                          <div className="flex items-center gap-4">
                                              <div className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.6)]" />
                                              <div>
-                                                 <p className="text-base font-black text-gray-800 tracking-tight">{alert.item}</p>
-                                                 <p className="text-[11px] text-rose-600 font-black uppercase mt-1 tracking-tight">{alert.reason}</p>
+                                                 <p className="text-sm font-medium text-gray-800">{alert.item}</p>
+                                                 <p className="text-xs text-rose-600 font-normal mt-1">{alert.reason}</p>
                                              </div>
                                          </div>
-                                         <button className="px-4 py-2 bg-rose-600 text-[10px] font-black text-white rounded-xl hover:bg-rose-700 transition-all uppercase tracking-widest shadow-md shadow-rose-200">
+                                         <button className="px-4 py-2 bg-rose-600 text-xs font-medium text-white rounded-xl hover:bg-rose-700 transition-all shadow-md shadow-rose-200">
                                              {alert.action}
                                          </button>
                                      </div>
@@ -376,7 +425,7 @@ const GiftSpareStockPage = () => {
  
                              {/* Inactive Items Alerts */}
                              <div className="pt-6 space-y-3">
-                                 <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3">สินค้าไม่เคลื่อนไหว (&gt; 90 วัน)</p>
+                                 <p className="text-xs font-medium text-slate-400 mb-3">สินค้าไม่เคลื่อนไหว (&gt; 90 วัน)</p>
                                  {[
                                      { item: 'โช้คอัพหลัง (ตกรุ่น)', date: '2023-05-20', days: '344 วัน', action: 'ทำเรื่องตัดค่าเสื่อม', color: 'amber' },
                                      { item: 'ผ้าเบรกหน้า', date: '2023-12-15', days: '135 วัน', action: 'จัดรายการโปรโมชัน', color: 'amber' },
@@ -385,11 +434,11 @@ const GiftSpareStockPage = () => {
                                          <div className="flex items-center gap-4">
                                              <div className="w-2 h-2 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]" />
                                              <div>
-                                                 <p className="text-base font-black text-gray-800 tracking-tight">{alert.item}</p>
-                                                 <p className="text-[11px] text-amber-600 font-black uppercase mt-1 tracking-tight">นิ่งมาแล้ว {alert.days} <span className="mx-1 opacity-20">|</span> ล่าสุด: {alert.date}</p>
+                                                 <p className="text-sm font-medium text-gray-800">{alert.item}</p>
+                                                 <p className="text-xs text-amber-600 font-normal mt-1">นิ่งมาแล้ว {alert.days} <span className="mx-1 opacity-20">|</span> ล่าสุด: {alert.date}</p>
                                              </div>
                                          </div>
-                                         <button className="px-4 py-2 bg-amber-500 text-[10px] font-black text-white rounded-xl hover:bg-amber-600 transition-all uppercase tracking-widest shadow-md shadow-amber-200">
+                                         <button className="px-4 py-2 bg-amber-500 text-xs font-medium text-white rounded-xl hover:bg-amber-600 transition-all shadow-md shadow-amber-200">
                                              {alert.action}
                                          </button>
                                      </div>
@@ -403,8 +452,8 @@ const GiftSpareStockPage = () => {
                                          <TbTrendingDown size={32} />
                                      </div>
                                      <div>
-                                         <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">Stock Optimization</p>
-                                         <p className="text-2xl font-bold text-white tracking-normal">Dead Stock <span className="text-orange-500 ml-3 text-3xl italic">฿45,200</span></p>
+                                         <p className="text-xs font-normal text-slate-400 mb-1.5">Stock Optimization</p>
+                                         <p className="text-xl font-semibold text-white">Dead Stock <span className="text-orange-500 ml-3 text-2xl">฿45,200</span></p>
                                      </div>
                                  </div>
                                  <button onClick={() => navigate('/premiums/depreciation')} className="px-8 py-3.5 bg-orange-600 hover:bg-orange-700 rounded-2xl text-xs font-bold uppercase tracking-widest transition-all shadow-xl shadow-orange-900/40 active:scale-95 relative z-10">
