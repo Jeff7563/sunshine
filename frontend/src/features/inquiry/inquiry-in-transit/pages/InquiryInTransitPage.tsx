@@ -6,6 +6,7 @@ import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 import Pagination from '../../components/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
+import { formatDateDMY } from '../../../../utils/format';
 
 const InquiryInTransitPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiryInTransit();
@@ -180,7 +181,7 @@ const InquiryInTransitPage = () => {
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 font-semibold mb-1">วันที่โอน</p>
-                      <p className="text-sm text-gray-600">{item.transferDate}</p>
+                      <p className="text-sm text-gray-600">{formatDateDMY(item.transferDate)}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 font-semibold mb-1">สาขาต้นทาง → ปลายทาง</p>
@@ -216,11 +217,7 @@ const InquiryInTransitPage = () => {
           onClose={() => setSelectedItem(null)}
         >
           <div className="space-y-5">
-            <div className="rounded-2xl border border-orange-200 bg-orange-50/70 px-4 py-3">
-              <p className="text-xs font-semibold text-orange-800">
-                ลำดับการตรวจสอบ: 1) ข้อมูลเอกสารโอน 2) ข้อมูลรถ 3) เลขอ้างอิงรถ
-              </p>
-            </div>
+            
 
             <section className="rounded-2xl border border-orange-100 bg-orange-50/40 p-5">
               <h4 className="text-sm font-bold text-orange-700 mb-4 flex items-center gap-2">
@@ -234,7 +231,7 @@ const InquiryInTransitPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่โอน</p>
-                  <p className="text-sm text-gray-700">{selectedItem.transferDate}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedItem.transferDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สาขาที่โอน</p>

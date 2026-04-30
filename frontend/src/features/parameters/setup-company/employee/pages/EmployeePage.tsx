@@ -8,8 +8,9 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { useEmployee } from '../hooks';
 import { employeeApi } from '../services/employeeApi';
-import type { EmployeeResult } from '../hooks';
+import type { EmployeeFormData, EmployeeResult } from '../types';
 import IsActive from '../../../shared/components/IsActive';
+import { formatDateDMY } from '../../../../../utils/format';
 
 const ROLE_OPTIONS = [
   { value: 1, label: 'Admin' },
@@ -17,35 +18,19 @@ const ROLE_OPTIONS = [
   { value: 3, label: 'Staff' },
 ];
 
-interface EmployeeFormData {
-  joinedDate: string;
-  employeeCode: string;
-  firstName: string;
-  lastName: string;
-  nickName: string;
-  deptId: number | '';
-  branchId: number | '';
-  username: string;
-  password: string;
-  roleId: number | '';
-  isActive: boolean;
-  closedDate: string;
-  remark: string;
-}
-
 const defaultFormData: EmployeeFormData = {
-  joinedDate: '',
-  employeeCode: '',
-  firstName: '',
-  lastName: '',
-  nickName: '',
-  deptId: '',
-  branchId: '',
+  joined_date: '',
+  employee_code: '',
+  first_name: '',
+  last_name: '',
+  nick_name: '',
+  dept_id: '',
+  branch_id: '',
   username: '',
   password: '',
-  roleId: '',
-  isActive: true,
-  closedDate: '',
+  role_id: '',
+  is_active: true,
+  closed_date: '',
   remark: '',
 };
 
@@ -56,7 +41,7 @@ const EmployeePage = () => {
   const { data, loading, error } = useEmployee();
   const [items, setItems] = useState<EmployeeResult[]>([]);
   const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<EmployeeFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -65,7 +50,7 @@ const EmployeePage = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ['employeeCode', 'firstName', 'lastName', 'nickName', 'username'],
+        searchFields: ['employee_code', 'first_name', 'last_name', 'nick_name', 'username'],
       }),
     [items, searchTerm]
   );
@@ -77,7 +62,7 @@ const EmployeePage = () => {
   }, [data]);
 
   const validateForm = () => {
-    if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.employeeCode.trim()) {
+    if (!formData.first_name.trim() || !formData.last_name.trim() || !formData.employee_code.trim()) {
       Swal.fire({
         icon: 'warning',
         title: 'ข้อมูลไม่ครบถ้วน',
@@ -101,27 +86,11 @@ const EmployeePage = () => {
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
-    const payload: Omit<EmployeeResult, 'empId'> = {
-      joinedDate: formData.joinedDate,
-      employeeCode: formData.employeeCode,
-      firstName: formData.firstName,
-      lastName: formData.lastName,
-      nickName: formData.nickName,
-      deptId: Number(formData.deptId) || 0,
-      branchId: Number(formData.branchId) || 0,
-      username: formData.username,
-      password: formData.password,
-      roleId: Number(formData.roleId) || 0,
-      isActive: formData.isActive,
-      closedDate: formData.closedDate,
-      remark: formData.remark,
-    };
-
     if (editingId !== null) {
-      const updated = await employeeApi.updateEmployee(editingId, payload);
-      setItems((prev) => prev.map((item) => (item.empId === editingId ? updated : item)));
+      const updated = await employeeApi.update(editingId, formData);
+      setItems((prev) => prev.map((item) => (item.employee_code === editingId ? updated : item)));
     } else {
-      const created = await employeeApi.createEmployee(payload);
+      const created = await employeeApi.create(formData);
       setItems((prev) => [...prev, created]);
     }
 
@@ -136,27 +105,27 @@ const EmployeePage = () => {
   };
 
   const handleEdit = (item: EmployeeResult) => {
-    setEditingId(item.empId);
+    setEditingId(item.employee_code);
     setFormData({
-      joinedDate: item.joinedDate,
-      employeeCode: item.employeeCode,
-      firstName: item.firstName,
-      lastName: item.lastName,
-      nickName: item.nickName,
-      deptId: item.deptId,
-      branchId: item.branchId,
+      joined_date: item.joined_date,
+      employee_code: item.employee_code,
+      first_name: item.first_name,
+      last_name: item.last_name,
+      nick_name: item.nick_name,
+      dept_id: item.dept_id,
+      branch_id: item.branch_id,
       username: item.username,
       password: '',
-      roleId: item.roleId,
-      isActive: item.isActive,
-      closedDate: item.closedDate,
+      role_id: item.role_id,
+      is_active: item.is_active,
+      closed_date: item.closed_date,
       remark: item.remark,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleDelete = (id: number) => {
+  const handleDelete = (employeeCode: string) => {
     Swal.fire({
       title: 'ยืนยันการลบ',
       text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
@@ -168,8 +137,8 @@ const EmployeePage = () => {
       cancelButtonText: 'ยกเลิก',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        await employeeApi.deleteEmployee(id);
-        setItems((prev) => prev.filter((item) => item.empId !== id));
+        await employeeApi.delete(employeeCode);
+        setItems((prev) => prev.filter((item) => item.employee_code !== employeeCode));
         Swal.fire({
           icon: 'success',
           title: 'ลบสำเร็จ',
@@ -226,40 +195,41 @@ const EmployeePage = () => {
                       </label>
                       <input
                         type="date"
-                        value={formData.joinedDate}
-                        onChange={(e) => setField('joinedDate', e.target.value)}
+                        value={formData.joined_date}
+                        onChange={(e) => setField('joined_date', e.target.value)}
                         className={inputClassName}
                       />
+                      <p className="text-xs text-gray-500">แสดงผล: {formatDateDMY(formData.joined_date)}</p>
                     </div>
 
                     <FormInput
                       label="รหัสพนักงาน"
                       placeholder="ระบุรหัสพนักงาน"
-                      value={formData.employeeCode}
-                      onChange={(v) => setField('employeeCode', String(v))}
+                      value={formData.employee_code}
+                      onChange={(v) => setField('employee_code', String(v))}
                       required
                     />
 
                     <FormInput
                       label="ชื่อเล่น"
                       placeholder="ระบุชื่อเล่น"
-                      value={formData.nickName}
-                      onChange={(v) => setField('nickName', String(v))}
+                      value={formData.nick_name}
+                      onChange={(v) => setField('nick_name', String(v))}
                     />
 
                     <FormInput
                       label="ชื่อ"
                       placeholder="ระบุชื่อ"
-                      value={formData.firstName}
-                      onChange={(v) => setField('firstName', String(v))}
+                      value={formData.first_name}
+                      onChange={(v) => setField('first_name', String(v))}
                       required
                     />
 
                     <FormInput
                       label="นามสกุล"
                       placeholder="ระบุนามสกุล"
-                      value={formData.lastName}
-                      onChange={(v) => setField('lastName', String(v))}
+                      value={formData.last_name}
+                      onChange={(v) => setField('last_name', String(v))}
                       required
                     />
 
@@ -269,16 +239,16 @@ const EmployeePage = () => {
                       label="รหัสแผนก"
                       placeholder="ระบุรหัสแผนก"
                       type="number"
-                      value={formData.deptId}
-                      onChange={(v) => setField('deptId', v === '' ? '' : Number(v))}
+                      value={formData.dept_id}
+                      onChange={(v) => setField('dept_id', v === '' ? '' : Number(v))}
                     />
 
                     <FormInput
                       label="รหัสสาขา"
                       placeholder="ระบุรหัสสาขา"
                       type="number"
-                      value={formData.branchId}
-                      onChange={(v) => setField('branchId', v === '' ? '' : Number(v))}
+                      value={formData.branch_id}
+                      onChange={(v) => setField('branch_id', v === '' ? '' : Number(v))}
                     />
 
                     <div className="space-y-1.5 md:col-span-2 xl:col-span-1">
@@ -287,10 +257,11 @@ const EmployeePage = () => {
                       </label>
                       <input
                         type="date"
-                        value={formData.closedDate}
-                        onChange={(e) => setField('closedDate', e.target.value)}
+                        value={formData.closed_date}
+                        onChange={(e) => setField('closed_date', e.target.value)}
                         className={inputClassName}
                       />
+                      <p className="text-xs text-gray-500">แสดงผล: {formatDateDMY(formData.closed_date)}</p>
                     </div>
 
                     <div className="md:col-span-2 xl:col-span-3">
@@ -344,8 +315,8 @@ const EmployeePage = () => {
                         บทบาท (Role)
                       </label>
                       <select
-                        value={formData.roleId}
-                        onChange={(e) => setField('roleId', e.target.value === '' ? '' : Number(e.target.value))}
+                        value={formData.role_id}
+                        onChange={(e) => setField('role_id', e.target.value === '' ? '' : Number(e.target.value))}
                         className={inputClassName}
                       >
                         <option value="">-- เลือกบทบาท --</option>
@@ -360,13 +331,13 @@ const EmployeePage = () => {
                 </div>
 
                 <div>
-                  <IsActive value={formData.isActive} onChange={(v) => setFormData((prev) => ({ ...prev, isActive: v }))} />
+                  <IsActive value={formData.is_active} onChange={(v) => setFormData((prev) => ({ ...prev, is_active: v }))} />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 mt-6 pt-5 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
               className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
@@ -435,23 +406,23 @@ const EmployeePage = () => {
                   </tr>
                 ) : (
                   filteredItems.map((item) => (
-                    <tr key={item.empId} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="px-4 py-4 text-sm text-gray-500">{item.employeeCode}</td>
+                    <tr key={item.employee_code} className="hover:bg-gray-50/70 transition-colors">
+                      <td className="px-4 py-4 text-sm text-gray-500">{item.employee_code}</td>
                       <td className="px-4 py-4 text-sm font-medium text-gray-700">
-                        {item.firstName} {item.lastName}
+                        {item.first_name} {item.last_name}
                       </td>
-                      <td className="px-4 py-4 text-sm text-gray-600">{item.nickName || '-'}</td>
-                      <td className="px-4 py-4 text-sm text-gray-600">{item.deptId || '-'}</td>
-                      <td className="px-4 py-4 text-sm text-gray-600">{item.branchId || '-'}</td>
+                      <td className="px-4 py-4 text-sm text-gray-600">{item.nick_name || '-'}</td>
+                      <td className="px-4 py-4 text-sm text-gray-600">{item.dept_id || '-'}</td>
+                      <td className="px-4 py-4 text-sm text-gray-600">{item.branch_id || '-'}</td>
                       <td className="px-4 py-4 text-sm text-gray-600">{item.username}</td>
-                      <td className="px-4 py-4 text-sm text-gray-500">{item.joinedDate || '-'}</td>
+                      <td className="px-4 py-4 text-sm text-gray-500">{formatDateDMY(item.joined_date)}</td>
                       <td className="px-4 py-4 text-center">
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            item.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'
+                            item.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'
                           }`}
                         >
-                          {item.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                          {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
                         </span>
                       </td>
                       <td className="px-4 py-4">
@@ -464,7 +435,7 @@ const EmployeePage = () => {
                             <TbEdit className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(item.empId)}
+                            onClick={() => handleDelete(item.employee_code)}
                             className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
                             title="ลบ"
                           >

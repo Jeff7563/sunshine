@@ -29,9 +29,9 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
   const handleNextPage = () => setCurrentPage(p => Math.min(totalPages, p + 1));
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm mt-6 flex flex-col">
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white mt-6 flex flex-col">
       <div className="bg-gray-100 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
-        <h5 className="text-sm font-bold text-gray-700">สรุปรายการรถ ({vehicleList.length} รายการ)</h5>
+        <h5 className="text-sm font-semibold text-gray-700">สรุปรายการรถ ({vehicleList.length} รายการ)</h5>
         {totalPages > 1 && (
           <span className="text-[11px] font-medium text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-200">
             หน้า {currentPage} จาก {totalPages}
@@ -41,52 +41,86 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
       
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 text-gray-600 border-b border-gray-200">
+          <thead className="bg-gray-50/50 text-gray-500 border-b border-gray-100">
             <tr>
-              <th className="px-3 py-2 font-bold w-12 text-center text-xs">ลำดับ</th>
-              <th className="px-3 py-2 font-bold text-xs">เลขตัวถัง</th>
-              <th className="px-3 py-2 font-bold text-xs">เลขเครื่อง</th>
-              <th className="px-3 py-2 font-bold text-xs">ยี่ห้อ</th>
-              <th className="px-3 py-2 font-bold text-xs">รุ่นรถ</th>
-              <th className="px-3 py-2 font-bold text-xs">สี</th>
-              <th className="px-3 py-2 font-bold text-xs text-center">เกรด</th>
-              <th className="px-3 py-2 font-bold text-xs text-center">แหล่งที่มา</th>
-              <th className="px-3 py-2 font-bold text-xs">ทะเบียน</th>
-              <th className="px-3 py-2 font-bold text-right text-xs">ราคาขาย/VAT</th>
-              <th className="px-3 py-2 font-bold text-center text-xs w-16">จัดการ</th>
+              <th className="px-3 py-4 font-semibold w-12 text-center text-[11px] uppercase tracking-wider">ลำดับ</th>
+              <th className="px-3 py-4 font-semibold text-[11px] uppercase tracking-wider">ยี่ห้อ / รุ่น</th>
+              <th className="px-3 py-4 text-center font-semibold text-[11px] uppercase tracking-wider">CC / ปี</th>
+              <th className="px-3 py-4 font-semibold text-[11px] uppercase tracking-wider">เลขตัวถัง / เครื่อง</th>
+              <th className="px-3 py-4 text-center font-semibold text-[11px] uppercase tracking-wider">สถานที่เก็บ / ไมล์</th>
+              <th className="px-3 py-4 font-semibold text-[11px] uppercase tracking-wider">สีรถ</th>
+              <th className="px-3 py-4 text-center font-semibold text-[11px] uppercase tracking-wider">สถานะการจัดส่ง</th>
+              <th className="px-3 py-4 text-center font-semibold text-[11px] uppercase tracking-wider">เกรด (IN/OUT)</th>
+              <th className="px-3 py-4 font-semibold text-right text-[11px] uppercase tracking-wider">ราคาขาย</th>
+              <th className="px-3 py-4 font-semibold text-center text-[11px] uppercase tracking-wider w-16">จัดการ</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-gray-50">
             {vehicleList.length === 0 ? (
-              <tr><td colSpan={11} className="px-4 py-8 text-center text-gray-400 text-xs italic">ยังไม่มีข้อมูลรถ</td></tr>
+              <tr><td colSpan={10} className="px-4 py-20 text-center text-gray-400 text-sm font-medium italic uppercase tracking-widest">ยังไม่มีข้อมูลรถในรายการ</td></tr>
             ) : (
               currentItems.map((v, idx) => (
-                <tr key={v.id} className={`hover:bg-blue-50/50 transition-colors ${editingVehicleId === v.id ? 'bg-yellow-50' : ''}`}>
-                  <td className="px-3 py-2 text-center text-xs text-gray-500 font-bold">{startIndex + idx + 1}</td>
-                  <td className="px-3 py-2 font-medium text-blue-700">{v.chassis_no}</td>
-                  <td className="px-3 py-2 text-gray-700">{v.engine_no}</td>
-                  <td className="px-3 py-2 text-gray-700">{v.brand}</td>
-                  <td className="px-3 py-2 text-gray-700">{v.model}</td>
-                  <td className="px-3 py-2 text-gray-700">{v.color}</td>
-                  <td className="px-3 py-2 text-center">
-                    <div className="flex flex-col text-[10px] leading-tight">
-                      <span className="text-gray-500">IN: <span className="font-bold text-gray-700">{v.inbound_grade || '-'}</span></span>
-                      <span className="text-gray-500">OUT: <span className="font-bold text-accent-600">{v.outbound_grade || '-'}</span></span>
+                <tr key={v.id} className={`hover:bg-gray-50/50 transition-colors ${editingVehicleId === v.id ? 'bg-amber-50/50' : ''}`}>
+                  <td className="px-3 py-4 text-center text-[12px] text-gray-400 font-mono font-medium">{startIndex + idx + 1}</td>
+                  <td className="px-3 py-4">
+                    <div className="flex flex-col min-w-[120px]">
+                      <span className="font-semibold text-gray-900 text-[14px]">{v.brand}</span>
+                      <span className="text-[12px] font-semibold text-gray-500 leading-tight">{v.model_desc} {v.sub_model}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-center">
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${v.source_from === 'ประมูล' ? 'bg-purple-50 text-purple-600 border border-purple-100' : 'bg-gray-50 text-gray-600 border border-gray-100'}`}>
-                      {v.source_from || '-'}
-                    </span>
+                  <td className="px-3 py-4 text-center">
+                    <div className="flex flex-col">
+                      <span className="font-semibold text-gray-500 text-[12px]">{v.engine_size ? `${v.engine_size}` : '-'}</span>
+                      <span className="text-[11px] font-semibold text-indigo-500 font-mono">{v.manufacture_year || '-'}</span>
+                    </div>
                   </td>
-                  <td className="px-3 py-2 text-gray-700">{v.license_plate}</td>
-                  <td className="px-3 py-2 text-right font-bold text-green-700">
-                    {((v.sell_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                  <td className="px-3 py-4">
+                    <div className="flex flex-col leading-tight min-w-[140px]">
+                      <span className="font-semibold text-blue-600 font-mono text-[13px] tracking-tight">{v.chassis_no}</span>
+                      <span className="text-[11px] font-semibold text-gray-400 font-mono">{v.engine_no}</span>
+                    </div>
                   </td>
-                  <td className="px-3 py-2 text-center">
-                    <div className="flex justify-center gap-1">
-                      <button onClick={() => onEditVehicle(v)} className="p-1 rounded text-blue-600 hover:bg-blue-100" title="แก้ไข"><FaPencil size={12} /></button>
-                      <button onClick={() => onDeleteVehicle(v.id)} className="p-1 rounded text-red-600 hover:bg-red-100" title="ลบ"><FaTrash size={12} /></button>
+                  <td className="px-3 py-4 text-center">
+                    <div className="flex flex-col gap-1 items-center">
+                      <span className="px-2 py-0.5 bg-gray-100 text-[11px] font-semibold text-gray-600 rounded-lg">{v.location || '-'}</span>
+                      <span className="text-[10px] font-semibold text-gray-400 tabular-nums">{v.mileage?.toLocaleString() || 0} กม.</span>
+                    </div>
+                  </td>
+                  <td className="px-3 py-4 text-gray-600 text-[12px] font-semibold">{v.color}</td>
+                  <td className="px-3 py-4 text-center">
+                    <div className="flex flex-col items-center gap-1.5">
+                      <span className={`px-3 py-1 rounded-full text-[11px] font-semibold tracking-tight border ${
+                        v.stock_status === 'พร้อมขาย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 
+                        v.stock_status === 'จองแล้ว' ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                        'bg-gray-50 text-gray-500 border-gray-100'
+                      }`}>
+                        {v.stock_status || 'พร้อมขาย'}
+                      </span>
+                      <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-bold border border-indigo-100 uppercase tracking-tighter">
+                        {v.source_from || 'พร้อมขาย'}
+                      </span>
+                      <span className="text-[10px] font-semibold text-rose-500 bg-rose-50 px-2 rounded-lg">{v.aging_days || 0} วัน</span>
+                    </div>
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <div className="flex justify-center gap-2">
+                       <div className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-xl border border-gray-100 text-[11px] font-semibold">
+                          <span className="text-gray-300 uppercase scale-90">In</span>
+                          <span className="text-gray-600 font-mono">{v.receive_condition || '-'}</span>
+                       </div>
+                       <div className="flex items-center gap-1 bg-indigo-50 px-2 py-1 rounded-xl border border-indigo-100 text-[11px] font-semibold">
+                          <span className="text-indigo-300 uppercase scale-90">Out</span>
+                          <span className="text-indigo-600 font-mono">{v.current_status || '-'}</span>
+                       </div>
+                    </div>
+                  </td>
+                  <td className="px-3 py-4 text-right font-semibold text-emerald-600 text-[14px] tabular-nums tracking-tight">
+                    {((v.sale_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <div className="flex justify-center gap-1.5">
+                      <button onClick={() => onEditVehicle(v)} className="w-8 h-8 flex items-center justify-center rounded-xl text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all active:scale-90" title="แก้ไข"><FaPencil size={12} /></button>
+                      <button onClick={() => onDeleteVehicle(v.id)} className="w-8 h-8 flex items-center justify-center rounded-xl text-rose-300 hover:text-rose-500 hover:bg-rose-50 transition-all active:scale-90" title="ลบ"><FaTrash size={12} /></button>
                     </div>
                   </td>
                 </tr>
@@ -98,7 +132,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
 
       {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="bg-gray-50 px-4 py-3 border-t border-gray-200 flex items-center justify-between shadow-inner">
+        <div className="bg-gray-50 px-4 py-3 border-t border-gray-200 flex items-center justify-between">
           <div className="text-[11px] text-gray-500 font-medium">
             แสดง {startIndex + 1} ถึง {Math.min(startIndex + itemsPerPage, vehicleList.length)} จากทั้งหมด {vehicleList.length} รายการ
           </div>
@@ -120,9 +154,9 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                     <button
                       key={pageNum}
                       onClick={() => setCurrentPage(pageNum)}
-                      className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
+                      className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all ${
                         currentPage === pageNum
-                          ? 'bg-blue-600 text-white shadow-md shadow-blue-100'
+                          ? 'bg-blue-600 text-white'
                           : 'bg-white border border-gray-300 text-gray-600 hover:border-blue-400 hover:text-blue-600'
                       }`}
                     >

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
@@ -47,8 +47,8 @@ const TransferReportCheckPage = () => {
 
       {/* Filter Section */}
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-6">
-        <h3 className="font-bold text-gray-700 flex items-center gap-2">
-          <TbFileDescription className="w-4 h-4 text-accent-500" />เงื่อนไขการออกรายงาน
+        <h3 className="font-semibold text-gray-800 flex items-center gap-2">
+          <TbFileDescription className="w-5 h-5 text-accent-500" /> เงื่อนไขการออกรายงาน
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="space-y-2">
@@ -77,8 +77,8 @@ const TransferReportCheckPage = () => {
           </div>
           <div className="flex items-end justify-end">
             <button onClick={() => window.print()}
-              className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
-              <FaPrint className="w-3 h-3" />ดูรายงาน / พิมพ์
+              className="bg-accent-600 text-white px-8 py-2.5 rounded-xl text-sm font-semibold shadow-md hover:bg-accent-700 transition-all flex items-center gap-2 active:scale-95 border border-accent-500">
+              <FaPrint className="w-3.5 h-3.5" /> ดูรายงาน / พิมพ์
             </button>
           </div>
         </div>
@@ -86,24 +86,24 @@ const TransferReportCheckPage = () => {
 
       {/* Report Table */}
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-50 flex items-center justify-between">
-          <h3 className="font-bold text-gray-700">รายงานการโอนย้ายสินค้าออกจากสาขา (เพื่อตรวจสอบ)</h3>
-          <span className="text-xs text-gray-400">จำนวน {filteredItems.length} เอกสาร / {totalVehicles} คัน</span>
+        <div className="p-6 border-b border-gray-50 flex items-center justify-between bg-gray-50/10">
+          <h3 className="font-semibold text-gray-800">รายงานการโอนย้ายสินค้าออกจากสาขา (เพื่อตรวจสอบ)</h3>
+          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">จำนวน {filteredItems.length} เอกสาร / {totalVehicles} คัน</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+            <thead className="bg-gray-50 text-gray-400 text-[11px] uppercase tracking-widest">
               <tr>
-                <th className="px-4 py-3 font-bold">เลขที่โอน</th>
-                <th className="px-4 py-3 font-bold">วันที่โอน</th>
-                <th className="px-4 py-3 font-bold">จากสาขา</th>
-                <th className="px-4 py-3 font-bold">ไปสาขา</th>
-                <th className="px-4 py-3 font-bold">ยี่ห้อ</th>
-                <th className="px-4 py-3 font-bold">รุ่น</th>
-                <th className="px-4 py-3 font-bold">สี</th>
-                <th className="px-4 py-3 font-bold">เลขตัวถัง</th>
-                <th className="px-4 py-3 font-bold">เลขเครื่อง</th>
-                <th className="px-4 py-3 font-bold text-center">สถานะ</th>
+                <th className="px-4 py-3 font-semibold">เลขที่โอน</th>
+                <th className="px-4 py-3 font-semibold">วันที่โอน</th>
+                <th className="px-4 py-3 font-semibold text-center">จากสาขา</th>
+                <th className="px-4 py-3 font-semibold text-center">ไปสาขา</th>
+                <th className="px-4 py-3 font-semibold">ยี่ห้อ</th>
+                <th className="px-4 py-3 font-semibold">รุ่น</th>
+                <th className="px-4 py-3 font-semibold">สี</th>
+                <th className="px-4 py-3 font-semibold">เลขตัวถัง</th>
+                <th className="px-4 py-3 font-semibold">เลขเครื่อง</th>
+                <th className="px-4 py-3 font-semibold text-center">สถานะ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -112,21 +112,21 @@ const TransferReportCheckPage = () => {
               ) : (
                 filteredItems.flatMap((item) =>
                   item.vehicles.map((v, idx) => (
-                    <tr key={`${item.id}-${v.id}`} className="hover:bg-accent-50/30 transition-all">
-                      <td className="px-4 py-3 font-medium text-gray-900">{idx === 0 ? item.transfer_code : ''}</td>
-                      <td className="px-4 py-3 text-gray-600">{idx === 0 ? formatDate(item.transfer_date) : ''}</td>
-                      <td className="px-4 py-3 text-gray-600">{idx === 0 ? item.from_branch_name : ''}</td>
-                      <td className="px-4 py-3 text-gray-600">{idx === 0 ? item.to_branch_name : ''}</td>
-                      <td className="px-4 py-3 text-gray-600">{v.brand}</td>
-                      <td className="px-4 py-3 text-gray-600">{v.model}</td>
-                      <td className="px-4 py-3 text-gray-600">{v.color}</td>
-                      <td className="px-4 py-3 font-mono text-gray-900 text-xs">{v.chassis_no}</td>
-                      <td className="px-4 py-3 font-mono text-gray-500 text-xs">{v.engine_no}</td>
+                    <tr key={`${item.id}-${v.id}`} className="hover:bg-gray-50 transition-all border-b border-gray-50 last:border-0">
+                      <td className="px-4 py-3 font-semibold text-accent-700">{idx === 0 ? item.transfer_code : ''}</td>
+                      <td className="px-4 py-3 font-medium text-gray-500">{idx === 0 ? formatDate(item.transfer_date) : ''}</td>
+                      <td className="px-4 py-3 font-medium text-gray-500 text-center">{idx === 0 ? item.from_branch_name : ''}</td>
+                      <td className="px-4 py-3 font-medium text-gray-500 text-center">{idx === 0 ? item.to_branch_name : ''}</td>
+                      <td className="px-4 py-3 font-semibold text-gray-900">{v.brand}</td>
+                      <td className="px-4 py-3 font-medium text-gray-700">{v.model}</td>
+                      <td className="px-4 py-3 font-medium text-gray-700">{v.color}</td>
+                      <td className="px-4 py-3 font-mono font-semibold text-gray-900 text-xs">{v.chassis_no}</td>
+                      <td className="px-4 py-3 font-mono text-gray-400 text-xs">{v.engine_no}</td>
                       <td className="px-4 py-3 text-center">
                         {idx === 0 && (
                           item.status === 'completed'
-                            ? <span className="px-2 py-0.5 bg-green-100 text-green-600 rounded-full text-xs font-bold">โอนแล้ว</span>
-                            : <span className="px-2 py-0.5 bg-accent-100 text-accent-600 rounded-full text-xs font-bold">รอโอน</span>
+                            ? <span className="px-2.5 py-0.5 bg-green-100 text-green-600 rounded-full text-[11px] font-semibold border border-green-200">โอนแล้ว</span>
+                            : <span className="px-2.5 py-0.5 bg-accent-100 text-accent-600 rounded-full text-[11px] font-semibold border border-accent-200">รอโอน</span>
                         )}
                       </td>
                     </tr>
@@ -135,10 +135,10 @@ const TransferReportCheckPage = () => {
               )}
             </tbody>
             {filteredItems.length > 0 && (
-              <tfoot className="bg-gray-50 font-bold text-sm">
+              <tfoot className="bg-gray-50 font-semibold text-sm border-t-2 border-gray-100">
                 <tr>
-                  <td colSpan={4} className="px-4 py-3 text-right text-gray-700">รวมทั้งหมด</td>
-                  <td colSpan={6} className="px-4 py-3 text-gray-900">{filteredItems.length} เอกสาร / {totalVehicles} คัน</td>
+                  <td colSpan={4} className="px-4 py-4 text-right text-gray-400 uppercase tracking-widest text-[11px] font-semibold">รวมยอดรวมทั้งสิ้น</td>
+                  <td colSpan={6} className="px-4 py-4 text-gray-900 font-semibold">{filteredItems.length} เอกสาร / {totalVehicles} คัน</td>
                 </tr>
               </tfoot>
             )}

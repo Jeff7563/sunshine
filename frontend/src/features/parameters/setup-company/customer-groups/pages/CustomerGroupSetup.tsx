@@ -6,26 +6,13 @@ import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { CustomerGroup, CustomerGroupFormData } from '../type';
-
-const initialData: CustomerGroup[] = [
-  { id: 1, groupCode: 'G001', groupName: 'ลูกค้ารายย่อย', discount: 0 },
-  { id: 2, groupCode: 'G002', groupName: 'ลูกค้ารายใหญ่', discount: 5.0 },
-  { id: 3, groupCode: 'G003', groupName: 'ลูกค้าระดับ VIP', discount: 10.0 },
-  { id: 4, groupCode: 'G004', groupName: 'ลูกค้าโครงการ', discount: 8.0 },
-  { id: 5, groupCode: 'G005', groupName: 'ลูกค้าราคบริษัท', discount: 7.5 },
-];
-
-const defaultFormData: CustomerGroupFormData = {
-  groupCode: '',
-  groupName: '',
-  discount: 0,
-};
+import type { CustomerGroup, CustomerGroupFormData } from '../types';
+import { CUSTOMER_GROUP_MOCK_DATA, CUSTOMER_GROUP_INITIAL_FORM } from '../mocks/customerGroup.mocks';
 
 const CustomerGroupSetup = () => {
-  const [items, setItems] = useState<CustomerGroup[]>(initialData);
+  const [items, setItems] = useState<CustomerGroup[]>(CUSTOMER_GROUP_MOCK_DATA);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CustomerGroupFormData>(defaultFormData);
+  const [formData, setFormData] = useState<CustomerGroupFormData>(CUSTOMER_GROUP_INITIAL_FORM);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -56,7 +43,7 @@ const CustomerGroupSetup = () => {
       );
       setEditingId(null);
     } else {
-      const newItem: CustomerGroup = { id: Date.now(), ...formData };
+      const newItem: CustomerGroup = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
       setItems((prev) => [...prev, newItem]);
     }
 
@@ -101,7 +88,7 @@ const CustomerGroupSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(CUSTOMER_GROUP_INITIAL_FORM);
     setEditingId(null);
     setShowForm(false);
   };
@@ -151,7 +138,7 @@ const CustomerGroupSetup = () => {
           />
         </div>
 
-        <div className="flex items-center gap-3 mt-6 pt-5 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
             className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"

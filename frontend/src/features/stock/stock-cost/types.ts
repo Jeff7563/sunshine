@@ -4,7 +4,7 @@ export interface CostVehicleItem {
   chassis_no: string;
   engine_no: string;
   brand: string;
-  model: string;
+  model_desc: string;
   variant: string;
   product_type: string;
   color: string;
@@ -69,13 +69,15 @@ export interface StockCostFormData {
   amount_before_tax: number;
   vat_amount: number;
   total_amount_inc_tax: number;
+  created_by?: string;
+  created_date?: string;
 }
 
 export interface CostVehicleFormData {
   chassis_no: string;
   engine_no: string;
   brand: string;
-  model: string;
+  model_desc: string;
   variant: string;
   product_type: string;
   color: string;
@@ -93,5 +95,5 @@ export interface PurchaseTaxReportFilter {
   date_to: string;
   sort_by: 'tax_invoice_date' | 'tax_receive_date' | 'creditor_code' | 'tax_invoice_no';
   tax_type: 'normal' | 'additional' | 'all';
-  report_type: 'all' | 'creditor_other' | 'vehicle' | 'debit_note' | 'credit_note';
+  report_type: 'all' | 'creditor_other' | 'vehicle' | 'debit_note' | 'clearance';
 }

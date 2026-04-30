@@ -55,7 +55,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setMenus(result.menus || []);
             setStoredMenus(result.menus || []);
           } else {
-            throw new Error('User not found');
+	          // Token เดิมอาจหมดอายุหรือไม่ถูกต้อง ให้ clear session เงียบๆ
+	          setToken(null);
+	          setAccount(null);
+	          setStoredAccount(null);
+	          setMenus([]);
+	          setStoredMenus([]);
           }
         } catch (error) {
           console.error('Failed to load account:', error);

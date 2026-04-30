@@ -1,40 +1,6 @@
 import { FaCar, FaFileLines, FaDollarSign, FaFilter, FaWrench, FaClipboardList } from 'react-icons/fa6';
-import DataField from '../../components/DataField';
-import DocRow from '../../components/DocRow';
-
-export interface VehicleStockData {
-    chassis: string;
-    license: string;
-    refNo: string;
-    customer: string;
-    brand: string;
-    model: string;
-    color: string;
-    year: string;
-    status: string;
-    price: string;
-    tax: string;
-    totalCost: string;
-    // Optional additional fields
-    customerCode?: string;
-    contractNo?: string;
-    saleType?: string;
-    engineNo?: string;
-    keyNo?: string;
-    reservationNo?: string;
-    warehouse?: string;
-    purchaseDate?: string;
-    receivingDate?: string;
-    documentNo?: string;
-    supplierName?: string;
-    invoiceNo?: string;
-    deliveryNo?: string;
-}
-
-export interface LookupColumn {
-    key: string;
-    label: string;
-}
+import type { VehicleStockData } from '../types';
+import { mockRepairData } from '../mocks/repairHistory.mocks';
 
 interface ContentTabsProps {
     vehicleData: VehicleStockData;
@@ -42,26 +8,64 @@ interface ContentTabsProps {
     setActiveTab: (tab: string) => void;
 }
 
-const mockRepairData: Array<{
-    id: string;
-    date: string;
-    branch: string;
-    cost: number;
-    tax: number;
-    total: number;
-    staff: string;
-    tech: string;
-    status: string;
-}> = [
-    { id: 'JOB-2023-001', date: '15/10/2023', branch: '001 - สำนักงานใหญ่', cost: 1500, tax: 105, total: 1605, staff: 'พงศธร', tech: 'สมชาย', status: 'ปกติ' },
-    { id: 'JOB-2023-005', date: '20/10/2023', branch: '002 - สาขาบางนา', cost: 3200, tax: 224, total: 3424, staff: 'วิไลลักษณ์', tech: 'สมชาย', status: 'ปกติ' },
-    { id: 'JOB-2023-012', date: '02/11/2023', branch: '001 - สำนักงานใหญ่', cost: 850, tax: 59.5, total: 909.5, staff: 'พงศธร', tech: 'วิชัย', status: 'ยกเลิก' },
-];
+interface DataFieldProps {
+    label: string;
+    value: string | number;
+    highlight?: boolean;
+    badge?: 'success' | 'info' | 'warning' | 'error' | 'default';
+}
+
+interface DocRowProps {
+    label: string;
+    value: string | number;
+}
+
+const CANCELLED_STATUS = 'ยกเลิก';
+
+const DataField = ({ label, value, highlight, badge }: DataFieldProps) => {
+    const getBadgeColor = (badgeType: DataFieldProps['badge']) => {
+        switch (badgeType) {
+            case 'success':
+                return 'bg-green-100 text-green-700';
+            case 'info':
+                return 'bg-blue-100 text-blue-700';
+            case 'warning':
+                return 'bg-yellow-100 text-yellow-700';
+            case 'error':
+                return 'bg-red-100 text-red-700';
+            default:
+                return 'bg-gray-100 text-gray-700';
+        }
+    };
+
+    return (
+        <div className="space-y-1">
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{label}</p>
+            {badge ? (
+                <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${getBadgeColor(badge)}`}>
+                    {value || '-'}
+                </span>
+            ) : (
+                <p className={`text-sm md:text-base font-medium ${highlight ? 'text-orangeUKH font-bold' : 'text-gray-700'}`}>
+                    {value || '-'}
+                </p>
+            )}
+        </div>
+    );
+};
+
+const DocRow = ({ label, value }: DocRowProps) => (
+    <div className="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
+        <span className="text-gray-500">{label}</span>
+        <span className="font-semibold text-gray-800">{value || '-'}</span>
+    </div>
+);
 
 const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps) => {
-    const totalCost = mockRepairData.reduce((acc, curr) => acc + (curr.status !== 'ยกเลิก' ? curr.cost : 0), 0);
-    const totalTax = mockRepairData.reduce((acc, curr) => acc + (curr.status !== 'ยกเลิก' ? curr.tax : 0), 0);
-    const totalAmount = mockRepairData.reduce((acc, curr) => acc + (curr.status !== 'ยกเลิก' ? curr.total : 0), 0);
+    const activeRepairs = mockRepairData.filter(r => r.status !== CANCELLED_STATUS);
+    const totalCost = activeRepairs.reduce((acc, curr) => acc + curr.cost, 0);
+    const totalTax = activeRepairs.reduce((acc, curr) => acc + curr.tax, 0);
+    const totalAmount = activeRepairs.reduce((acc, curr) => acc + curr.total, 0);
 
     return (
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -151,20 +155,48 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                     ))}
                                 </tbody>
                                 <tfoot>
-                                    <tr className="bg-slate-800 text-white font-bold">
-                                        <td className="px-4 py-3 text-right uppercase text-xs tracking-wider border-r border-slate-700">
-                                            รวมทั้งสิ้น (สุทธิ)
+                                    <tr className="border-t-2 border-slate-900 bg-slate-900 text-white">
+                                        <td colSpan={3} className="px-4 py-4 align-middle">
+                                            <div className="flex flex-col">
+                                                <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-slate-400">
+                                                    สรุปรายการซ่อม
+                                                </span>
+                                                <span className="mt-1 text-sm font-bold text-slate-100">
+                                                    รวมทั้งสิ้น (สุทธิ) {activeRepairs.length.toLocaleString()} รายการ
+                                                </span>
+                                            </div>
                                         </td>
-                                        <td className="px-4 py-3 text-right">
-                                            {totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                        <td className="px-4 py-4 text-right align-middle">
+                                            <span className="block text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                                                มูลค่าต้นทุน
+                                            </span>
+                                            <span className="mt-1 block text-base font-bold text-slate-50">
+                                                {totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            </span>
                                         </td>
-                                        <td className="px-4 py-3 text-right">
-                                            {totalTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                        <td className="px-4 py-4 text-right align-middle">
+                                            <span className="block text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                                                ภาษี
+                                            </span>
+                                            <span className="mt-1 block text-base font-bold text-slate-50">
+                                                {totalTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            </span>
                                         </td>
-                                        <td className="px-4 py-3 text-right text-orange-400 text-lg font-black italic">
-                                            {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                        <td className="px-4 py-4 text-right align-middle">
+                                            <span className="block text-[11px] uppercase tracking-[0.2em] text-orange-300">
+                                                ยอดรวมภาษี
+                                            </span>
+                                            <span className="mt-1 block text-xl font-black text-orange-400">
+                                                {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            </span>
                                         </td>
-                                        <td className="bg-slate-700/50"></td>
+                                        <td colSpan={3} className="px-4 py-4 align-middle">
+                                            <div className="flex justify-end">
+                                                <span className="inline-flex items-center rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1 text-xs font-bold text-orange-200">
+                                                    ไม่รวมรายการยกเลิก
+                                                </span>
+                                            </div>
+                                        </td>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -186,11 +218,11 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                         <DataField label="เลขตัวถัง" value={vehicleData.chassis} highlight />
                                         <DataField label="เลขทะเบียน" value={vehicleData.license} highlight />
                                         <DataField label="เลขที่อ้างอิง" value={vehicleData.refNo} />
-                                        <DataField label="เลขกุญแจ" value="K-7782" />
-                                        <DataField label="รหัสลูกค้า" value="CUST-001" />
+                                        <DataField label="เลขกุญแจ" value={vehicleData.keyNo ?? ''} />
+                                        <DataField label="รหัสลูกค้า" value={vehicleData.customerCode ?? ''} />
                                         <DataField label="ชื่อลูกค้า" value={vehicleData.customer} />
-                                        <DataField label="เลขที่สัญญา" value="CON-2023-0012" />
-                                        <DataField label="ประเภทการขาย" value="ขายเงินสด" />
+                                        <DataField label="เลขที่สัญญา" value={vehicleData.contractNo ?? ''} />
+                                        <DataField label="ประเภทการขาย" value={vehicleData.saleType ?? ''} />
                                     </div>
                                 </div>
 
@@ -205,11 +237,11 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                         <DataField label="รุ่น" value={vehicleData.model} />
                                         <DataField label="ปีที่ผลิต" value={vehicleData.year} />
                                         <DataField label="สี" value={vehicleData.color} />
-                                        <DataField label="ขนาด" value="2.4L" />
-                                        <DataField label="แบบ" value="Smart Cab" />
+                                        <DataField label="ขนาด" value="" />
+                                        <DataField label="แบบ" value="" />
                                         <DataField label="สถานะปัจจุบัน" value={vehicleData.status} badge="success" />
-                                        <DataField label="สถานะรถ" value="ปกติ" />
-                                        <DataField label="คลังที่เก็บ" value="Main Warehouse" />
+                                        <DataField label="สถานะรถ" value="" />
+                                        <DataField label="คลังที่เก็บ" value={vehicleData.warehouse ?? ''} />
                                     </div>
                                 </div>
 
@@ -220,12 +252,12 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                         <h2 className="font-bold text-gray-800">ข้อมูลเอกสาร</h2>
                                     </div>
                                     <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
-                                        <DocRow label="เลขที่ใบกำกับ" value="INV-6600123" />
-                                        <DocRow label="วันที่ใบกำกับ" value="12/05/2023" />
-                                        <DocRow label="บริษัทเจ้าหนี้" value="บจก. ตัวอย่าง ยานยนต์" />
-                                        <DocRow label="เลขเครื่อง" value="2GD-FTV-XXXX" />
-                                        <DocRow label="เลขที่ใบส่งของ" value="DEL-99120" />
-                                        <DocRow label="วันที่ใบส่งของ" value="15/05/2023" />
+                                        <DocRow label="เลขที่ใบกำกับ" value={vehicleData.invoiceNo ?? ''} />
+                                        <DocRow label="วันที่ใบกำกับ" value="" />
+                                        <DocRow label="บริษัทเจ้าหนี้" value={vehicleData.supplierName ?? ''} />
+                                        <DocRow label="เลขเครื่อง" value={vehicleData.engineNo ?? ''} />
+                                        <DocRow label="เลขที่ใบส่งของ" value={vehicleData.deliveryNo ?? ''} />
+                                        <DocRow label="วันที่ใบส่งของ" value="" />
                                     </div>
                                 </div>
                             </div>

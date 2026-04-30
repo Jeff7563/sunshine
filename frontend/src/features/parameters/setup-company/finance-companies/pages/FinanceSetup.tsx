@@ -8,7 +8,7 @@ import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio
 import TransferButton from '../../shared/components/TransferButton';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { FinanceCompany, FinanceCompanyFormData } from '../type';
+import type { FinanceCompany, FinanceCompanyFormData } from '../types';
 import { BiUser } from 'react-icons/bi';
 
 const initialData: FinanceCompany[] = [
@@ -299,7 +299,7 @@ const FinanceSetup = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 mt-6 pt-5 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
             className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"

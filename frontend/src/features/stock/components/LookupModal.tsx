@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+﻿import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 
@@ -131,7 +131,7 @@ const LookupModal = ({
       <div className="relative flex max-h-[90vh] w-full max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl animate-in fade-in zoom-in duration-200 sm:max-w-4xl lg:max-w-6xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-accent-50 to-white px-4 py-4 sm:px-6">
-          <h3 className="pr-4 text-base font-bold text-gray-800 sm:text-lg">{title}</h3>
+          <h3 className="pr-4 text-base font-semibold text-gray-800 sm:text-lg">{title}</h3>
           <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all">
             <FaXmark className="w-4 h-4" />
           </button>
@@ -168,7 +168,7 @@ const LookupModal = ({
             </div>
             <button
               onClick={handleSearch}
-              className="flex items-center justify-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-accent-600 sm:flex-none"
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-accent-600 sm:flex-none"
             >
               <FaMagnifyingGlass className="w-3 h-3" />
               ค้นหา
@@ -184,7 +184,7 @@ const LookupModal = ({
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className="px-3 py-3 font-bold align-top whitespace-normal break-words sm:px-4"
+                    className="px-3 py-3 font-semibold align-top whitespace-normal break-words sm:px-4"
                     style={col.width ? { width: col.width } : undefined}
                   >
                     {col.label}
@@ -260,14 +260,14 @@ const LookupModal = ({
           <div className="flex w-full gap-3 sm:w-auto">
             <button
               onClick={onClose}
-              className="flex-1 rounded-xl px-6 py-2 text-sm font-bold text-gray-500 transition-all hover:bg-gray-100 sm:flex-none"
+              className="flex-1 rounded-xl px-6 py-2 text-sm font-semibold text-gray-500 transition-all hover:bg-gray-100 sm:flex-none"
             >
               ยกเลิก
             </button>
             <button
               onClick={handleConfirm}
               disabled={selectedIdx === null}
-              className="flex-1 rounded-xl bg-gradient-to-r from-accent-400 to-accent-500 px-6 py-2 text-sm font-bold text-white shadow-md transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
+              className="flex-1 rounded-xl bg-gradient-to-r from-accent-400 to-accent-500 px-6 py-2 text-sm font-semibold text-white shadow-md transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
             >
               ตกลง
             </button>

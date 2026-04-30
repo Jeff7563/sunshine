@@ -47,6 +47,7 @@ const FormInput = ({
           type={type}
           value={value}
           onChange={handleChange}
+          onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
           disabled={disabled}
           className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm"
           placeholder={placeholder}

@@ -1,127 +1,150 @@
-/**
- * หน้าสรุปรายการรายงาน (Reports Overview)
- * ทำหน้าที่แสดงรายการรายงานทั้งหมดในรูปแบบ Card เพื่อให้ผู้ใช้เลือกเข้าถึงรายงานที่ต้องการได้สะดวก
- */
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { 
   TbTruckDelivery, 
   TbBox, 
-  TbExchange, 
+  TbArrowsLeftRight, 
   TbHistory, 
-  TbFileInvoice, 
-  TbArrowBackUp, 
-  TbAdjustments, 
-  TbMoodEmpty,
-  TbChartBar,
-  TbGift
+  TbSearch, 
+  TbMapPin, 
+  TbCurrencyBaht, 
+  TbTrashX,
+  TbArrowDownLeft,
+  TbFileDescription,
+  TbCalculator
 } from 'react-icons/tb';
 
 const reportList = [
   {
-    id: 'receive',
-    title: 'รายงานรับเข้า',
-    description: 'ประวัติการรับสินค้าเข้าสต๊อก',
+    id: 'receive-summary',
+    title: 'รายงานสรุปการรับสินค้า',
+    description: 'ประวัติการรับสินค้าเข้าสต๊อกและตรวจสอบยอดรวม',
     icon: TbTruckDelivery,
-    color: 'bg-blue-50 text-blue-600 border-blue-100',
+    color: 'bg-emerald-50 text-emerald-500',
     path: 'receive'
   },
   {
     id: 'stock-balance',
     title: 'รายงานสินค้าคงเหลือ',
-    description: 'ยอดคงเหลือปัจจุบันแยกตามคลัง',
+    description: 'ยอดคงเหลือปัจจุบันแยกตามคลังและสถานะสินค้า',
     icon: TbBox,
-    color: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+    color: 'bg-indigo-50 text-indigo-500',
     path: 'stock-balance'
   },
   {
-    id: 'movement',
-    title: 'รายงานการเคลื่อนไหว',
-    description: 'ประวัติการ เข้า-ออก สินค้า',
-    icon: TbHistory,
-    color: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-    path: 'movement'
-  },
-  {
-    id: 'transfer',
-    title: 'รายงานการโอนย้าย',
-    description: 'ประวัติการโอนสินค้าระหว่างคลัง/สาขา',
-    icon: TbExchange,
-    color: 'bg-amber-50 text-amber-600 border-amber-100',
+    id: 'transfer-warehouse',
+    title: 'รายงานการโอนย้ายระหว่างคลัง',
+    description: 'ประวัติการโอนสินค้าคลัง-คลังภายในหน่วยงาน',
+    icon: TbArrowsLeftRight,
+    color: 'bg-cyan-50 text-cyan-500',
     path: 'transfer'
   },
   {
-    id: 'giveaway-trade',
-    title: 'รายงานการค้าของแถม',
-    description: 'ตรวจสอบรายการตัดค้างและประวัติการค้า',
-    icon: TbFileInvoice,
-    color: 'bg-cyan-50 text-cyan-600 border-cyan-100',
-    path: 'giveaway-trade'
+    id: 'transfer-in',
+    title: 'รายงานการรับจากการโอนย้าย',
+    description: 'บันทึกการรับรถที่โอนย้ายมาจากสาขาอื่น',
+    icon: TbArrowDownLeft,
+    color: 'bg-amber-50 text-amber-500',
+    path: 'transfer'
   },
   {
-    id: 'giveaway-sales',
-    title: 'รายงานขายแถม',
-    description: 'รายการของแถมที่จ่ายพร้อมการขาย',
-    icon: TbGift,
-    color: 'bg-primary-50 text-primary-600 border-primary-100',
-    path: 'giveaway-sales'
+    id: 'transfer-chassis',
+    title: 'รายงานการโอนย้ายตามตัวถัง',
+    description: 'ตรวจสอบเส้นทางการเคลื่อนย้ายรายคันตามเลขตัวถัง',
+    icon: TbSearch,
+    color: 'bg-blue-50 text-blue-500',
+    path: 'transfer'
   },
   {
-    id: 'return-exchange',
-    title: 'รายงานบันทึกคืน/เปลี่ยน',
-    description: 'ประวัติการคืนหรือเปลี่ยนสินค้า',
-    icon: TbArrowBackUp,
-    color: 'bg-rose-50 text-rose-600 border-rose-100',
-    path: 'return-exchange'
+    id: 'in-transit',
+    title: 'รายงานสินค้าระหว่างทาง',
+    description: 'รายการรถที่กำลังโอนย้ายและยังไม่ได้รับเข้าคลังปลายทาง',
+    icon: TbMapPin,
+    color: 'bg-purple-50 text-purple-500',
+    path: 'transfer'
   },
   {
-    id: 'adjustment',
-    title: 'รายงานการปรับปรุง',
-    description: 'ประวัติการปรับสต๊อก เพิ่ม/ลด',
-    icon: TbAdjustments,
-    color: 'bg-slate-50 text-slate-600 border-slate-100',
+    id: 'receive-cost',
+    title: 'รายงานรับสินค้า (ราคาทุน)',
+    description: 'ตรวจสอบต้นทุนรวมและราคาแยกตามใบกำกับภาษี',
+    icon: TbCurrencyBaht,
+    color: 'bg-teal-50 text-teal-500',
+    path: 'receive'
+  },
+  {
+    id: 'stock-cancel',
+    title: 'รายงานการยกเลิกสต็อก',
+    description: 'ตรวจสอบประวัติการยกเลิกบิลรับและรายการยกเลิกต่างๆ',
+    icon: TbTrashX,
+    color: 'bg-rose-50 text-rose-500',
     path: 'adjustment'
   },
   {
-    id: 'non-moving',
-    title: 'รายงานสินค้าไม่เคลื่อนไหว',
-    description: 'สินค้าที่ไม่มีการเบิกจ่ายนาน',
-    icon: TbMoodEmpty,
-    color: 'bg-violet-50 text-violet-600 border-violet-100',
-    path: 'non-moving'
+    id: 'transfer-audit',
+    title: 'รายงานโอนย้าย (ตรวจสอบ)',
+    description: 'ตรวจสอบความถูกต้องของการโอนย้ายออกจากสาขา',
+    icon: TbFileDescription,
+    color: 'bg-slate-50 text-slate-500',
+    path: 'transfer'
   },
   {
-    id: 'promotion-performance',
-    title: 'รายงานผลโปรโมชัน',
-    description: 'วิเคราะห์ประสิทธิภาพโปรโมชัน',
-    icon: TbChartBar,
-    color: 'bg-orange-50 text-orange-600 border-orange-100',
-    path: 'promotion-performance'
+    id: 'transfer-accounting',
+    title: 'รายงานโอนย้าย (บัญชี)',
+    description: 'สรุปยอดโอนย้ายสำหรับการตรวจสอบทางบัญชี',
+    icon: TbCalculator,
+    color: 'bg-orange-50 text-orange-500',
+    path: 'transfer'
   },
 ];
 
 const PremiumReportsOverview = () => {
-  const navigate = useNavigate();
-
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-        <h2 className="text-2xl font-black text-gray-800">รายงานทั้งหมด</h2>
-        <p className="mt-1 text-sm text-gray-500">เลือกดูรายงานที่คุณต้องการตรวจสอบข้อมูลย้อนหลังหรือสรุปยอด</p>
+    <div className="space-y-12 p-8 bg-[#fafafa] min-h-screen -m-6 animate-in fade-in duration-500">
+      {/* Header Section */}
+      <section className="flex items-center gap-6 bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm">
+        <div className="p-4 bg-orange-600 text-white rounded-2xl shadow-lg shadow-orange-600/20 animate-bounce-subtle">
+          <TbHistory size={32} />
+        </div>
+        <div>
+          <h1 className="text-3xl font-black text-gray-800 tracking-tight">รายงานระบบสต็อกสินค้า</h1>
+          <p className="mt-1 text-sm font-bold text-gray-400 uppercase tracking-widest">เลือกดูรายงานที่คุณต้องการตรวจสอบข้อมูลย้อนหลังหรือสรุปยอด</p>
+        </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {reportList.map((report) => (
-          <button
+      {/* Grid Section */}
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4">
+        {reportList.map((report, index) => (
+          <Link
             key={report.id}
-            onClick={() => navigate(report.path)}
-            className="group flex flex-col items-start rounded-2xl border border-gray-100 bg-white p-5 text-left shadow-sm transition-all hover:border-primary-200 hover:shadow-md active:scale-95"
+            to={report.path}
+            className="group relative flex flex-col items-start rounded-[32px] bg-white p-8 text-left border border-transparent hover:border-orange-100 hover:shadow-2xl hover:shadow-orange-900/5 transition-all duration-300 hover:-translate-y-1 animate-in slide-in-from-bottom-4 duration-500"
+            style={{ animationDelay: `${index * 50}ms` }}
           >
-            <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl border ${report.color}`}>
-              <report.icon size={24} />
+            {/* Icon Box */}
+            <div className={`mb-6 flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 ${report.color}`}>
+              <report.icon size={20} />
             </div>
-            <h3 className="text-base font-bold text-gray-800 group-hover:text-primary-600">{report.title}</h3>
-            <p className="mt-1 text-xs text-gray-500">{report.description}</p>
-          </button>
+
+            {/* Content */}
+            <div className="space-y-3 mb-10">
+              <h3 className="text-lg font-black text-gray-800 group-hover:text-orange-600 transition-colors leading-tight">
+                {report.title}
+              </h3>
+              <p className="text-xs font-bold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">
+                {report.description}
+              </p>
+            </div>
+
+            {/* Bottom Link */}
+            <div className="mt-auto w-full pt-4 border-t border-gray-50 flex items-center justify-between">
+              <span className="text-[10px] font-black text-gray-300 group-hover:text-orange-500 tracking-[0.2em] transition-colors uppercase">
+                View Report
+              </span>
+              <TbArrowDownLeft size={14} className="text-gray-200 group-hover:text-orange-500 -rotate-135 transition-all" />
+            </div>
+
+            {/* Subtle Gradient Hover */}
+            <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-orange-500/0 to-orange-500/0 group-hover:to-orange-500/[0.02] transition-all pointer-events-none" />
+          </Link>
         ))}
       </div>
     </div>
@@ -129,3 +152,4 @@ const PremiumReportsOverview = () => {
 };
 
 export default PremiumReportsOverview;
+

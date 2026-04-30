@@ -1,13 +1,6 @@
 import { useState, useEffect } from 'react';
 import { departmentApi } from '../services/departmentApi';
-
-export interface DepartmentResult {
-  deptId: number;
-  deptName: string;
-  orgType: string;
-  remark: string;
-  isActive: boolean;
-}
+import type { DepartmentResult } from '../types';
 
 export const useDepartment = () => {
   const [data, setData] = useState<DepartmentResult[]>([]);
@@ -18,7 +11,7 @@ export const useDepartment = () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await departmentApi.getDepartments();
+      const result = await departmentApi.getAll();
       setData(result);
     } catch (err) {
       console.error('Error fetching departments:', err);

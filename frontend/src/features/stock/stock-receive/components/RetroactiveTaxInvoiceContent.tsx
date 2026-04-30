@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { LookupModal } from '../../components';
 import RetroactiveSearch from './RetroactiveSearch';
@@ -29,7 +29,7 @@ const RetroactiveTaxInvoiceContent = () => {
 
   const processFoundItem = (found: any) => {
     const doc: ReceiveDocument = {
-      receive_id: found.receive_code,
+      receive_id: found.receive_id,
       receive_date: found.receive_date,
       invoice_issuer_name: found.creditor_name
     };
@@ -49,16 +49,16 @@ const RetroactiveTaxInvoiceContent = () => {
 
   const handleSearch = () => {
     if (!searchValue.trim()) {
-      void Swal.fire({ icon: 'warning', title: 'กรุณากรอกเงื่อนไขค้นหา', confirmButtonColor: '#f97316' });
+      Alert.warning('กรุณากรอกเงื่อนไขค้นหา');
       return;
     }
 
     const searchStr = searchValue.trim().toUpperCase();
 
     if (searchType === 'receive_id') {
-      const found = items.find(item => item.receive_code.toUpperCase() === searchStr);
+      const found = items.find(item => item.receive_id.toUpperCase() === searchStr);
       if (!found) {
-        void Swal.fire({ icon: 'error', title: 'ไม่พบเอกสาร', text: `ไม่พบเลขที่รับเข้า "${searchValue}"`, confirmButtonColor: '#f97316' });
+        Alert.error('ไม่พบเอกสาร', `ไม่พบเลขที่รับเข้า "${searchValue}"`);
         return;
       }
       processFoundItem(found);
@@ -68,7 +68,7 @@ const RetroactiveTaxInvoiceContent = () => {
       );
 
       if (!foundItem) {
-        void Swal.fire({ icon: 'error', title: 'ไม่พบข้อมูล', text: `ไม่พบเลขตัวถัง "${searchValue}"`, confirmButtonColor: '#f97316' });
+        Alert.error('ไม่พบข้อมูล', `ไม่พบเลขตัวถัง "${searchValue}"`);
         return;
       }
       processFoundItem(foundItem);
@@ -77,10 +77,10 @@ const RetroactiveTaxInvoiceContent = () => {
 
   const handleLookupSelect = (selected: any) => {
     if (searchType === 'receive_id') {
-      setSearchValue(selected.receive_code);
+      setSearchValue(selected.receive_id);
       processFoundItem(selected);
     } else {
-      const parent = items.find(i => i.receive_code === selected.receive_code);
+      const parent = items.find(i => i.receive_id === selected.receive_id);
       if (parent) {
         setSearchValue(selected.chassis_no);
         processFoundItem(parent);
@@ -122,19 +122,11 @@ const RetroactiveTaxInvoiceContent = () => {
   const handleSave = async () => {
     if (!receiveDoc) return;
 
-    const result = await Swal.fire({
-      title: 'ยืนยันการบันทึก?',
-      text: 'ข้อมูลใบกำกับภาษีจะถูกบันทึกลงในระบบ',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'บันทึก',
-      cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#f97316'
-    });
+    const result = await Alert.confirm('ยืนยันการบันทึก?', 'ข้อมูลใบกำกับภาษีจะถูกบันทึกลงในระบบ', 'question');
 
     if (result.isConfirmed) {
       updateInvoices(receiveDoc.receive_id, vehicles, batchForm);
-      void Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', showConfirmButton: false, timer: 1500 });
+      Alert.toast('บันทึกสำเร็จ', 'success');
       setReceiveDoc(null);
       setVehicles([]);
       setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: '' });
@@ -145,12 +137,12 @@ const RetroactiveTaxInvoiceContent = () => {
   const allSelected = vehicles.length > 0 && vehicles.every(v => v.selected);
   const someSelected = vehicles.some(v => v.selected);
 
-  const labelCls = 'text-[11px] font-black text-gray-500 uppercase tracking-wider block mb-1.5 ml-1';
+  const labelCls = 'text-[11px] font-semibold text-gray-500 uppercase tracking-wider block mb-1.5 ml-1';
   const inputCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-sm font-medium bg-white';
-  const readonlyCls = 'w-full px-4 py-2.5 rounded-xl border-2 border-dashed text-sm font-bold flex items-center min-h-[42px]';
+  const readonlyCls = 'w-full px-4 py-2.5 rounded-xl border-2 border-dashed text-sm font-semibold flex items-center min-h-[42px]';
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="bg-transparent space-y-6">
       <RetroactiveSearch
         searchType={searchType}
         setSearchType={setSearchType}
@@ -165,7 +157,7 @@ const RetroactiveTaxInvoiceContent = () => {
         <section className="bg-blue-50/30 border border-blue-100 rounded-2xl p-5">
            <div className="flex items-center gap-2 mb-4">
              <TbReceipt className="text-blue-500" />
-             <h4 className="text-sm font-black text-blue-900 uppercase tracking-wide">ข้อมูลการรับเข้าที่เลือก</h4>
+             <h4 className="text-sm font-semibold text-blue-900 uppercase tracking-wide">ข้อมูลการรับเข้าที่เลือก</h4>
            </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -244,7 +236,7 @@ const RetroactiveTaxInvoiceContent = () => {
             }))
           : items.flatMap(item => item.vehicles.map(v => ({
               ...v,
-              receive_code: item.receive_code,
+              receive_id: item.receive_id,
               receive_date: item.receive_date,
               creditor_name: item.creditor_name
             })))
@@ -252,7 +244,7 @@ const RetroactiveTaxInvoiceContent = () => {
         columns={
           searchType === 'receive_id' 
           ? [
-              { key: 'receive_code', label: 'เลขที่รับเข้า', width: '150px' },
+              { key: 'receive_id', label: 'เลขที่รับเข้า', width: '150px' },
               { key: 'receive_date', label: 'วันที่รับเข้า' },
               { key: 'creditor_name', label: 'เจ้าหนี้' },
               { key: 'total_vehicles', label: 'จำนวนรถ' }
@@ -260,7 +252,7 @@ const RetroactiveTaxInvoiceContent = () => {
           : [
               { key: 'chassis_no', label: 'หมายเลขตัวถัง', width: '200px' },
               { key: 'model', label: 'รุ่นรถ', width: '150px' },
-              { key: 'receive_code', label: 'จากเลขที่รับ', width: '150px' },
+              { key: 'receive_id', label: 'จากเลขที่รับ', width: '150px' },
               { key: 'receive_date', label: 'วันที่รับเข้า' }
             ]
         }

@@ -7,6 +7,9 @@ export * from './creditor-profiles';
 export * from './name-prefixes';
 export * from './customer-groups';
 export * from './customer-grades';
+export * from './department';
+export * from './employee';
+export * from './vendor-companies';
 export * from './setup-company-profile';
 
 // Shared components

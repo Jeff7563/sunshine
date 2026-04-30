@@ -7,6 +7,7 @@ import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 import Pagination from '../../components/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
+import { formatDateDMY } from '../../../../utils/format';
 
 const formatDateInputValue = (date: Date) => {
   const year = date.getFullYear();
@@ -167,14 +168,6 @@ const InquirySellableStockPage = () => {
     resetForm();
   };
 
-  const formatDate = (date: Date | undefined) => {
-    if (!date) return '';
-    const d = new Date(date);
-    const day = d.getDate().toString().padStart(2, '0');
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}/${month}/${year}`;
-  };
 
   const statusBadge = (status: string) => {
     switch (status) {
@@ -327,7 +320,7 @@ const InquirySellableStockPage = () => {
             />
           </div>
 
-          <div className="flex items-center justify-between">
+         <div className="flex items-end">
             <label className="flex items-center gap-2 text-sm font-semibold text-gray-600 mb-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -337,7 +330,10 @@ const InquirySellableStockPage = () => {
               />
               รวมรถกำลังโอนย้าย
             </label>
-            <span className="text-xs text-red-500 font-semibold">ไม่รวมรถจอง</span>
+          </div>
+
+          <div className="flex items-end">
+            <p className='text-red-500'>** รวมรถจอง **</p>
           </div>
         </div>
 
@@ -368,7 +364,7 @@ const InquirySellableStockPage = () => {
       {results.length > 0 && (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="p-6 border-b border-gray-50">
-            <h3 className="font-bold text-gray-700 text-lg">ผลการค้นหา ({results.length} รายการ) - ณ วันที่ {formatDate(selectedDate)}</h3>
+            <h3 className="font-bold text-gray-700 text-lg">ผลการค้นหา ({results.length} รายการ) </h3>
           </div>
 
           <div className="divide-y divide-gray-100">
@@ -516,7 +512,7 @@ const InquirySellableStockPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่แจ้งย้าย</p>
-                  <p className="text-sm text-gray-700">{selectedResult.transferNotifyDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.transferNotifyDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สถานที่นับ</p>
@@ -536,7 +532,7 @@ const InquirySellableStockPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่รับ</p>
-                  <p className="text-sm text-gray-700">{selectedResult.receivingDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.receivingDate)}</p>
                 </div>
               </div>
             </section>
@@ -549,7 +545,7 @@ const InquirySellableStockPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่ขาย</p>
-                  <p className="text-sm text-gray-700">{selectedResult.saleDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.saleDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่จอง</p>
@@ -557,7 +553,7 @@ const InquirySellableStockPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่จอง</p>
-                  <p className="text-sm text-gray-700">{selectedResult.reservationDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.reservationDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">กำลังโอนย้าย</p>

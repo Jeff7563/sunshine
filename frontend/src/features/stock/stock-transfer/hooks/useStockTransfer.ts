@@ -11,8 +11,10 @@ export const useStockTransfer = () => {
     const vehicles: TransferVehicleItem[] = vehicleList.map((v) => ({ ...v, id: nextVehicleId++ }));
     const newItem: StockTransferItem = {
       ...data, id: Math.max(...items.map((i) => i.id), 0) + 1,
-      from_branch_name: '', from_warehouse_name: '',
+      transfer_code: data.transfer_no ?? '', from_branch_name: '', from_warehouse_name: '',
       to_branch_name: '', to_warehouse_name: '',
+      created_by: '', created_date: '',
+      status: 'completed',
       vehicles,
     };
     setItems((prev) => [...prev, newItem]);

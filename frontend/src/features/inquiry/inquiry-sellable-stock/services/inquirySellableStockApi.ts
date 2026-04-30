@@ -255,7 +255,7 @@ const mockSellableStockResults: MockSellableStockResult[] = [
     warehouse: 'คลังสำรอง',
     stockStatus: 'B',
     stockDays: 25,
-    receivingDate: '25-03-2026',
+    receivingDate: '2026-03-25',
     price: 185000,
     note: 'สินค้าใหม่',
   },

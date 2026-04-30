@@ -6,27 +6,13 @@ import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { NamePrefix, NamePrefixFormData } from '../type';
-
-const initialData: NamePrefix[] = [
-  { id: 1, prefixCode: '01', prefixName: 'นาย' },
-  { id: 2, prefixCode: '02', prefixName: 'นาง' },
-  { id: 3, prefixCode: '03', prefixName: 'นางสาว' },
-  { id: 4, prefixCode: '04', prefixName: 'ดร.' },
-  { id: 5, prefixCode: '05', prefixName: 'ผศ.' },
-  { id: 6, prefixCode: '06', prefixName: 'รศ.' },
-  { id: 7, prefixCode: '07', prefixName: 'ศ.' },
-];
-
-const defaultFormData: NamePrefixFormData = {
-  prefixCode: '',
-  prefixName: '',
-};
+import type { NamePrefix, NamePrefixFormData } from '../types';
+import { NAME_PREFIX_MOCK_DATA, NAME_PREFIX_INITIAL_FORM } from '../mocks/namePrefix.mocks';
 
 const NamePrefixSetup = () => {
-  const [items, setItems] = useState<NamePrefix[]>(initialData);
+  const [items, setItems] = useState<NamePrefix[]>(NAME_PREFIX_MOCK_DATA);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<NamePrefixFormData>(defaultFormData);
+  const [formData, setFormData] = useState<NamePrefixFormData>(NAME_PREFIX_INITIAL_FORM);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -57,7 +43,7 @@ const NamePrefixSetup = () => {
       );
       setEditingId(null);
     } else {
-      const newItem: NamePrefix = { id: Date.now(), ...formData };
+      const newItem: NamePrefix = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
       setItems((prev) => [...prev, newItem]);
     }
 
@@ -102,7 +88,7 @@ const NamePrefixSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(NAME_PREFIX_INITIAL_FORM);
     setEditingId(null);
     setShowForm(false);
   };
@@ -145,7 +131,7 @@ const NamePrefixSetup = () => {
           />
         </div>
 
-        <div className="flex items-center gap-3 mt-6 pt-5 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
             className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"

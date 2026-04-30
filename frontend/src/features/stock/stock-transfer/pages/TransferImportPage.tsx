@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
@@ -71,11 +71,11 @@ const TransferImportPage = () => {
     setIsFormOpen(false);
     setSelectedTransferId(null);
 
-    await Swal.fire({
+    Alert.fire({
       title: 'บันทึกสำเร็จ',
       text: `รับสินค้าจากใบโอน ${selectedTransfer.transfer_code} จำนวน ${selectedTransfer.vehicles.length} คัน เข้าสต๊อกเรียบร้อย`,
       icon: 'success',
-      confirmButtonColor: '#ff6200',
+      confirmButtonColor: '#10b981',
     });
   };
 
@@ -117,8 +117,8 @@ const TransferImportPage = () => {
             onSelect={() => {}}
           />
           <button onClick={() => { setIsFormOpen(true); setSelectedTransferId(null); }}
-            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
-            <FaPlus className="w-4 h-4" />รับสินค้าจากใบโอน
+            className="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-md hover:bg-emerald-700 hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2 active:scale-95 border border-emerald-500">
+            <FaPlus className="w-4 h-4" /> รับสินค้าจากใบโอน
           </button>
         </div>
       </div>

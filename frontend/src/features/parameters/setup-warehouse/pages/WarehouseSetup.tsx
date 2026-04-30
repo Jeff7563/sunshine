@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { TbEdit, TbTrash, TbPlus, TbX } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 
@@ -7,8 +7,9 @@ import FormSection from '../../shared/components/FormSection';
 import SearchFilter from '../../shared/components/SearchFilter';
 import { filterItems } from '../../shared/utils/filterUtils';
 import { useSetupWarehouse } from '../hooks/useSetupWarehouse';
-import { useSetupBranch } from '../../setup-branch/hooks/useSetupBranch';
+import { warehouseApi } from '../services/warehouseApi';
 import type { WarehouseFormData } from '../types';
+import type { BranchItem } from '../../setup-branch/types';
 import IsActive from '../../shared/components/IsActive';
 
 const emptyForm: WarehouseFormData = {
@@ -17,12 +18,21 @@ const emptyForm: WarehouseFormData = {
 
 const WarehouseSetup = () => {
   const { items, loading, error, addItem, updateItem, deleteItem } = useSetupWarehouse();
-  const { items: branches, loading: branchesLoading } = useSetupBranch();
+  const [branches, setBranches] = useState<BranchItem[]>([]);
+  const [branchesLoading, setBranchesLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<WarehouseFormData>({ ...emptyForm });
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    setBranchesLoading(true);
+    warehouseApi.getBranches()
+      .then(setBranches)
+      .catch(() => {})
+      .finally(() => setBranchesLoading(false));
+  }, []);
 
   const filteredItems = useMemo(
     () =>
@@ -158,7 +168,7 @@ const WarehouseSetup = () => {
                 <option disabled>กำลังโหลด...</option>
               ) : (
                 branches.filter(b => b.is_active).map((b) => (
-                  <option key={b.id} value={b.id}>{b.branch_name}</option>
+                  <option key={b.branch_id} value={b.branch_id}>{b.branch_name}</option>
                 ))
               )}
             </select>
@@ -177,7 +187,7 @@ const WarehouseSetup = () => {
 
        
 
-        <div className="flex items-center gap-3 mt-6 pt-5 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
             disabled={submitting}
@@ -196,15 +206,13 @@ const WarehouseSetup = () => {
               </>
             )}
           </button>
-          {editingId && (
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          )}
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
         </div>
       </FormSection>
       )}
@@ -267,7 +275,9 @@ const WarehouseSetup = () => {
                   <td className="px-4 py-4 text-sm text-gray-600">{item.branch_name || '-'}</td>
                   <td className="px-4 py-4 text-sm text-gray-600">{item.location || '-'}</td>
                   <td className="px-4 py-4 text-sm">
-                    
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                      {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                    </span>
                   </td>
                   <td className="px-4 py-4 text-center">
                     <div className="flex items-center justify-center gap-2">

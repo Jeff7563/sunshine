@@ -25,7 +25,12 @@
     "noUncheckedIndexedAccess": true,
     /* Allow CSS imports */
     "allowJs": true,
-    "checkJs": false
+    "checkJs": false,
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    }
   },
   "include": [
     "src"

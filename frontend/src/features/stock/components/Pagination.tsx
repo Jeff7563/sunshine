@@ -1,4 +1,4 @@
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6';
+﻿import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6';
 
 export interface PaginationProps {
   currentPage: number;
@@ -81,7 +81,7 @@ const Pagination = ({
             <button
               key={page}
               onClick={() => onPageChange(page)}
-              className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold transition-all ${
+              className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-semibold transition-all ${
                 currentPage === page
                   ? 'bg-accent-500 text-white shadow-sm'
                   : 'text-gray-500 hover:bg-gray-100'

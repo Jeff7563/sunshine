@@ -1,7 +1,6 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Modal } from '../../components';
 import { TbReceiptTax, TbDownload, TbPrinter, TbCalendarSearch, TbFilter, TbSortAscending } from 'react-icons/tb';
-import { FaMagnifyingGlass } from 'react-icons/fa6';
 import type { PurchaseTaxReportFilter } from '../types';
 
 interface PurchaseTaxReportModalProps {
@@ -9,25 +8,31 @@ interface PurchaseTaxReportModalProps {
   onClose: () => void;
   branches: any[];
   creditors: any[];
+  onViewReport: (filters: PurchaseTaxReportFilter) => void;
 }
 
-const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors }: PurchaseTaxReportModalProps) => {
+const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewReport }: PurchaseTaxReportModalProps) => {
   const [filter, setFilter] = useState<PurchaseTaxReportFilter>({
     branch_id: 0,
     creditor_code: '',
-    date_from: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
-    date_to: new Date().toISOString().split('T')[0],
+    date_from: (new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]) || "",
+    date_to: (new Date().toISOString().split('T')[0]) || "",
     sort_by: 'tax_invoice_date',
     tax_type: 'all',
     report_type: 'all',
   });
 
   const inputClass = "w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white font-medium transition-all shadow-sm";
-  const labelClass = "text-[11px] font-black text-gray-400 uppercase tracking-widest mb-1.5 block ml-1";
+  const labelClass = "text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-1.5 block ml-1";
 
   const handlePreview = () => {
-    // In a real app, this would trigger a search or open a printable PDF/Tab
-    console.log('Generating report with filters:', filter);
+    onViewReport(filter);
+  };
+
+  const handleExport = () => {
+    // In a real app, this would directly trigger a download with these filters
+    console.log('Exporting Excel with filters:', filter);
+    onViewReport({ ...filter, autoExport: true } as any); // Hint for auto-export if needed
   };
 
   return (
@@ -42,8 +47,8 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors }: Purcha
               <TbReceiptTax size={32} />
             </div>
             <div>
-              <h3 className="text-xl font-black text-gray-800 tracking-tight">รายงานภาษีซื้อประจำงวด</h3>
-              <p className="text-xs font-bold text-gray-500 mt-0.5 italic">ระบุเงื่อนไขเพื่อส่งออกรายงานภาษีซื้อแยกตามสาขาและเจ้าหนี้</p>
+              <h3 className="text-xl font-semibold text-gray-800 tracking-tight">รายงานภาษีซื้อประจำงวด</h3>
+              <p className="text-xs font-semibold text-gray-500 mt-0.5 italic">ระบุเงื่อนไขเพื่อส่งออกรายงานภาษีซื้อแยกตามสาขาและเจ้าหนี้</p>
             </div>
           </div>
         </div>
@@ -55,7 +60,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors }: Purcha
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
             <div className="flex items-center gap-2 mb-2 text-indigo-600">
               <TbCalendarSearch size={18} />
-              <span className="text-xs font-black uppercase tracking-wider">ช่วงวันที่ (Date Range)</span>
+              <span className="text-xs font-semibold uppercase tracking-wider">ช่วงวันที่ (Date Range)</span>
             </div>
             <div className="space-y-4">
               <div>
@@ -83,7 +88,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors }: Purcha
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
             <div className="flex items-center gap-2 mb-2 text-blue-600">
               <TbFilter size={18} />
-              <span className="text-xs font-black uppercase tracking-wider">เงื่อนไขการกรอง (Filters)</span>
+              <span className="text-xs font-semibold uppercase tracking-wider">เงื่อนไขการกรอง (Filters)</span>
             </div>
             <div className="space-y-4">
               <div>
@@ -120,7 +125,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors }: Purcha
         <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
           <div className="flex items-center gap-2 mb-4 text-emerald-600 border-b border-gray-50 pb-2">
             <TbSortAscending size={18} />
-            <span className="text-xs font-black uppercase tracking-wider">รูปแบบและการจัดเรียง (Options)</span>
+            <span className="text-xs font-semibold uppercase tracking-wider">รูปแบบและการจัดเรียง (Options)</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
@@ -168,7 +173,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors }: Purcha
           <button 
             type="button"
             onClick={onClose}
-            className="px-6 py-3 border border-gray-200 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-all active:scale-95 shadow-sm"
+            className="px-6 py-3 border border-gray-200 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-all active:scale-95 shadow-sm"
           >
             ยกเลิก
           </button>
@@ -177,15 +182,15 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors }: Purcha
             <button 
               type="button"
               onClick={handlePreview}
-              className="px-6 py-3 bg-white border border-indigo-200 text-indigo-700 rounded-xl text-sm font-bold hover:bg-indigo-50 transition-all active:scale-95 flex items-center gap-2 shadow-sm"
+              className="px-6 py-3 bg-white border border-indigo-200 text-indigo-700 rounded-xl text-sm font-semibold hover:bg-indigo-50 transition-all active:scale-95 flex items-center gap-2 shadow-sm"
             >
               <TbPrinter size={18} />
               ดูตัวอย่างรายงาน
             </button>
             <button 
               type="button"
-              onClick={handlePreview}
-              className="px-8 py-3 bg-indigo-600 text-white rounded-xl text-sm font-black hover:bg-indigo-700 transition-all active:scale-95 flex items-center gap-2 shadow-lg shadow-indigo-200 tracking-tight"
+              onClick={handleExport}
+              className="px-8 py-3 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-all active:scale-95 flex items-center gap-2 shadow-lg shadow-indigo-200 tracking-tight"
             >
               <TbDownload size={18} />
               ส่งออก Excel

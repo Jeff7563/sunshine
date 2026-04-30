@@ -57,12 +57,16 @@ import {
   StockRepairPage,
   RepairHistoryPage,
   StockTransferPage,
+  TransferWarehousePage,
+  TransferReceivingPage,
   TransferHistoryPage,
   TransferImportPage,
   TransferReportCheckPage,
   TransferReportAccountPage,
   StockInquiryPage,
   TransferApprovalPage,
+  VehicleEditDetailPage,
+  VehicleEditChassisPage,
   RecallHQPage,
   RetroactiveTaxInvoicePage,
   ReportReceiveCostPage,
@@ -73,10 +77,19 @@ import {
   ReportReceiveTransferPage,
   ReportTransferByChassisPage,
   ReportTransferWarehousePage,
+  StockReportHubPage,
+  StockExtrasDashboard,
+  ReportReceiveExcelPage,
+  ReportInventoryExcelPage,
+  ReportTransferExcelPage,
+  StockDesignSystemPage,
+  StockDesignStandardV4,
 } from './features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from './features/inquiry';
 import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
+import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
+//import ProtectedRoute from './features/auth/components/ProtectedRoute';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from './features/sales';
 import { SalesFinancePage } from './features/sales/sales-finance';
@@ -100,19 +113,19 @@ function App() {
           />
 
           {/* Protected Routes - ทุกหน้าที่อยู่ในนี้ต้อง Login ก่อน */}
-          <Route 
-            path="/" 
+        <Route
+            path="/"
             element={
-           // <ProtectedRoute>
-                <MainLayout />
-         // </ProtectedRoute>
+              //<ProtectedRoute>
+              <MainLayout />
+              //</ProtectedRoute>
             }
           >
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="motorcycles" element={<MotorcycleList />} />
             <Route path="parameters" element={<ParametersPage />}>
-              <Route path="setup-product/product-type" element={<ProductSetup categoryLabel="ประเภทสินค้า" />} />
+              <Route path="setup-product/product-type" element={<ProductSetup />} />
               <Route path="setup-product/brand" element={<BrandSetup />} />
               <Route path="setup-product/model" element={<ModelSetup />} />
               <Route path="setup-product/sub-model" element={<SubModelSetup />} />
@@ -150,9 +163,15 @@ function App() {
               <Route path="repair" element={<StockRepairPage />} />
               <Route path="repair/history" element={<RepairHistoryPage />} />
               <Route path="transfer" element={<StockTransferPage />} />
+              <Route path="transfer/warehouse" element={<TransferWarehousePage />} />
+              <Route path="transfer/receiving" element={<TransferReceivingPage />} />
               <Route path="transfer/history" element={<TransferHistoryPage />} />
               <Route path="transfer/import" element={<TransferImportPage />} />
               <Route path="transfer/approval" element={<TransferApprovalPage />} />
+              <Route path="vehicle-edit/detail" element={<VehicleEditDetailPage />} />
+              <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
+              <Route path="recall" element={<RecallHQPage />} />
+              <Route path="report" element={<StockReportHubPage />} />
               <Route path="recall" element={<RecallHQPage />} />
               <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
               <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
@@ -162,11 +181,15 @@ function App() {
               <Route path="report/in-transit" element={<ReportInTransitPage />} />
               <Route path="report/receive-cost" element={<ReportReceiveCostPage />} />
               <Route path="report/inventory" element={<ReportInventoryPage />} />
+              <Route path="report/inventory-excel" element={<ReportInventoryExcelPage />} />
               <Route path="report/receive-summary" element={<ReportReceiveSummaryPage />} />
+              <Route path="report/receive-excel" element={<ReportReceiveExcelPage />} />
+              <Route path="report/transfer-excel" element={<ReportTransferExcelPage />} />
               <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
+              <Route path="extras" element={<StockExtrasDashboard />} />
               <Route path="inquiry" element={<StockInquiryPage />} />
-              {/* <Route path="warehouse" element={<StockWarehousePage />} /> */}
-              {/* <Route path="branch" element={<StockBranchPage />} /> */}
+              <Route path="design-system" element={<StockDesignSystemPage />} />
+              <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
             </Route>
 
             {/* Sales Management */}
@@ -198,6 +221,7 @@ function App() {
             {/* Premiums Section */}
             <Route path="premiums" element={<PremiumsLayout />}>
               <Route index element={<GiftSpareStockPage />} />
+              {/* <Route path="sales" element={<ProductSalesPage />} /> */}
               <Route path="receive" element={<PremiumsReceivePage />} />
               <Route path="transfer" element={<WarehouseTransferPage />} />
               <Route path="in-transit" element={<InTransitItemsPage />} />

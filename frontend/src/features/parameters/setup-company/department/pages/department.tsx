@@ -10,29 +10,15 @@ import { useDepartment } from '../hooks';
 import { departmentApi } from '../services/departmentApi';
 import type { DepartmentResult } from '../hooks';
 import IsActive from '../../../shared/components/IsActive';
-
-const ORG_TYPE_OPTIONS = ['สำนักงานใหญ่', 'สาขา'];
-
-interface DepartmentFormData {
-  deptName: string;
-  orgType: string;
-  remark: string;
-  isActive: boolean;
-}
-
-const defaultFormData: DepartmentFormData = {
-  deptName: '',
-  orgType: 'สำนักงานใหญ่',
-  remark: '',
-  isActive: true,
-};
+import type { DepartmentFormData } from '../types';
+import { DEPT_INITIAL_FORM, ORG_TYPE_OPTIONS } from '../types';
 
 const DepartmentPage = () => {
   const { data, loading, error } = useDepartment();
   const [items, setItems] = useState<DepartmentResult[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<DepartmentFormData>(defaultFormData);
+  const [formData, setFormData] = useState<DepartmentFormData>(DEPT_INITIAL_FORM);
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredItems = useMemo(
@@ -40,19 +26,19 @@ const DepartmentPage = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ['deptName', 'orgType', 'remark'],
+        searchFields: ['dept_name', 'org_type', 'remark'],
       }),
     [items, searchTerm]
   );
 
   useEffect(() => {
-    if (data && data.length > 0) {
+    if (data) {
       setItems(data);
     }
   }, [data]);
 
   const validateForm = () => {
-    if (!formData.deptName.trim()) {
+    if (!formData.dept_name.trim()) {
       Swal.fire({
         icon: 'warning',
         title: 'ข้อมูลไม่ครบถ้วน',
@@ -67,31 +53,39 @@ const DepartmentPage = () => {
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
-    if (editingId !== null) {
-      const updated = await departmentApi.updateDepartment(editingId, formData);
-      setItems((prev) => prev.map((item) => (item.deptId === editingId ? updated : item)));
-    } else {
-      const created = await departmentApi.createDepartment(formData);
-      setItems((prev) => [...prev, created]);
+    try {
+      if (editingId !== null) {
+        const updated = await departmentApi.update(editingId, formData);
+        setItems((prev) => prev.map((item) => (item.dept_id === editingId ? updated : item)));
+      } else {
+        const created = await departmentApi.create(formData);
+        setItems((prev) => [...prev, created]);
+      }
+
+      Swal.fire({
+        icon: 'success',
+        title: editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+        text: editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+        confirmButtonColor: '#f97316',
+      });
+      resetForm();
+    } catch {
+      Swal.fire({
+        icon: 'error',
+        title: 'เกิดข้อผิดพลาด',
+        text: 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง',
+        confirmButtonColor: '#f97316',
+      });
     }
-
-    Swal.fire({
-      icon: 'success',
-      title: editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      text: editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-      confirmButtonColor: '#f97316',
-    });
-
-    resetForm();
   };
 
   const handleEdit = (item: DepartmentResult) => {
-    setEditingId(item.deptId);
+    setEditingId(item.dept_id);
     setFormData({
-      deptName: item.deptName,
-      orgType: item.orgType,
+      dept_name: item.dept_name,
+      org_type: item.org_type,
       remark: item.remark,
-      isActive: item.isActive,
+      is_active: item.is_active,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -109,8 +103,8 @@ const DepartmentPage = () => {
       cancelButtonText: 'ยกเลิก',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        await departmentApi.deleteDepartment(id);
-        setItems((prev) => prev.filter((item) => item.deptId !== id));
+        await departmentApi.delete(id);
+        setItems((prev) => prev.filter((item) => item.dept_id !== id));
         Swal.fire({
           icon: 'success',
           title: 'ลบสำเร็จ',
@@ -122,7 +116,7 @@ const DepartmentPage = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(DEPT_INITIAL_FORM);
     setEditingId(null);
     setShowForm(false);
   };
@@ -151,8 +145,8 @@ const DepartmentPage = () => {
             <FormInput
               label="ชื่อแผนก"
               placeholder="ระบุชื่อแผนก"
-              value={formData.deptName}
-              onChange={(value) => setFormData({ ...formData, deptName: String(value) })}
+              value={formData.dept_name}
+              onChange={(value) => setFormData({ ...formData, dept_name: String(value) })}
               required
             />
 
@@ -162,8 +156,8 @@ const DepartmentPage = () => {
                 ประเภทองค์กร
               </label>
               <select
-                value={formData.orgType}
-                onChange={(e) => setFormData({ ...formData, orgType: e.target.value })}
+                value={formData.org_type}
+                onChange={(e) => setFormData({ ...formData, org_type: e.target.value })}
                 className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
               >
                 {ORG_TYPE_OPTIONS.map((opt) => (
@@ -183,11 +177,11 @@ const DepartmentPage = () => {
 
             {/* is_active toggle */}
             <div>
-                <IsActive value={formData.isActive} onChange={(v) => setFormData({ ...formData, isActive: v })} />
+              <IsActive value={formData.is_active} onChange={(v) => setFormData({ ...formData, is_active: v })} />
             </div>
           </div>
 
-          <div className="flex items-center gap-3 mt-6 pt-5 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
               className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
@@ -265,20 +259,20 @@ const DepartmentPage = () => {
                   </tr>
                 ) : (
                   filteredItems.map((item) => (
-                    <tr key={item.deptId} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="px-4 py-4 text-sm text-gray-500">{item.deptId}</td>
-                      <td className="px-4 py-4 text-sm font-medium text-gray-700">{item.deptName}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.orgType}</td>
+                    <tr key={item.dept_id} className="hover:bg-gray-50/70 transition-colors">
+                      <td className="px-4 py-4 text-sm text-gray-500">{item.dept_id}</td>
+                      <td className="px-4 py-4 text-sm font-medium text-gray-700">{item.dept_name}</td>
+                      <td className="px-4 py-4 text-sm text-gray-700">{item.org_type}</td>
                       <td className="px-4 py-4 text-sm text-gray-500">{item.remark || '-'}</td>
                       <td className="px-4 py-4 text-center">
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            item.isActive
+                            item.is_active
                               ? 'bg-green-100 text-green-700'
                               : 'bg-red-100 text-red-600'
                           }`}
                         >
-                          {item.isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                          {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
                         </span>
                       </td>
                       <td className="px-4 py-4">
@@ -291,7 +285,7 @@ const DepartmentPage = () => {
                             <TbEdit className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(item.deptId)}
+                            onClick={() => handleDelete(item.dept_id)}
                             className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
                             title="ลบ"
                           >
