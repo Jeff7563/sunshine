@@ -104,14 +104,14 @@ const InventoryDepreciationPage = () => {
                             <TbTrendingDown size={32} />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-gray-800 tracking-tight">บันทึกค่าเสื่อมสภาพสินค้า</h1>
-                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-0.5">Inventory Depreciation Record</p>
+                            <h1 className="text-2xl font-bold text-gray-800 tracking-normal">บันทึกค่าเสื่อมสภาพสินค้า</h1>
+                            <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mt-0.5">Inventory Depreciation Record</p>
                         </div>
                     </div>
                     <div className="flex gap-3">
                         <button 
                             onClick={() => setView('entry')}
-                            className="flex items-center gap-3 px-8 py-3 bg-orange-600 text-white rounded font-black shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 group"
+                            className="flex items-center gap-3 px-8 py-3 bg-orange-600 text-white rounded font-bold shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 group tracking-wide"
                         >
                             <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
                             บันทึกค่าเสื่อมสภาพใหม่
@@ -157,19 +157,19 @@ const InventoryDepreciationPage = () => {
                             <tbody className="divide-y divide-gray-100 text-sm">
                                 {records.map((r) => (
                                     <tr key={r.id} className="hover:bg-orange-50/20 transition-colors group cursor-pointer" onClick={() => setView('entry')}>
-                                        <td className="px-6 py-4 font-bold text-orange-600 group-hover:underline">{r.docNo}</td>
-                                        <td className="px-6 py-4 text-gray-500 text-center">{r.date}</td>
+                                        <td className="px-6 py-4 font-bold text-orange-600 group-hover:underline tracking-wide">{r.docNo}</td>
+                                        <td className="px-6 py-4 text-gray-500 text-center tracking-wide">{r.date}</td>
                                         <td className="px-6 py-4 text-center">
-                                            <span className="px-2.5 py-1 bg-gray-100 text-gray-500 rounded text-[10px] font-bold border border-gray-200 uppercase tracking-tighter">
+                                            <span className="px-2.5 py-1 bg-gray-100 text-gray-500 rounded text-[10px] font-bold border border-gray-200 uppercase tracking-widest">
                                                 {r.branch}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 text-center font-bold text-gray-800">{r.itemsCount}</td>
-                                        <td className="px-6 py-4 text-right font-black text-rose-600">
+                                        <td className="px-6 py-4 text-center font-semibold text-gray-800 tracking-wide">{r.itemsCount}</td>
+                                        <td className="px-6 py-4 text-right font-bold text-rose-600 tracking-normal">
                                             - {r.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                         </td>
                                         <td className="px-6 py-4 text-center">
-                                            <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[11px] font-bold border border-emerald-100">
+                                            <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[11px] font-bold border border-emerald-100 tracking-widest">
                                                 {r.status}
                                             </span>
                                         </td>
@@ -256,8 +256,8 @@ const InventoryDepreciationPage = () => {
                                 </div>
                                 {selectedProduct && (
                                     <div className="p-4 bg-orange-50 border border-orange-100 rounded-lg space-y-2 ml-[120px] animate-in fade-in duration-300">
-                                        <p className="text-xs font-bold text-orange-600 uppercase">ข้อมูลพรีวิวสินค้า</p>
-                                        <p className="text-sm font-black text-gray-800">{selectedProduct.name}</p>
+                                        <p className="text-xs font-bold text-orange-600 uppercase tracking-widest">ข้อมูลพรีวิวสินค้า</p>
+                                        <p className="text-sm font-bold text-gray-800 tracking-normal">{selectedProduct.name}</p>
                                         <div className="flex justify-between text-xs font-bold pt-1">
                                             <span className="text-gray-400">คงเหลือ: <span className="text-gray-800">{selectedProduct.stock}</span></span>
                                             <span className="text-gray-400">ต้นทุน: <span className="text-gray-800">฿{selectedProduct.unitPrice}</span></span>
@@ -282,9 +282,9 @@ const InventoryDepreciationPage = () => {
                                 </div>
                                 <div className="border border-gray-200 p-4 rounded bg-gray-50 space-y-4">
                                     <div className="space-y-2">
-                                        <p className="text-[10px] font-black text-gray-400 uppercase text-center tracking-widest">สถานะการบันทึก</p>
+                                        <p className="text-[10px] font-bold text-gray-400 uppercase text-center tracking-widest">สถานะการบันทึก</p>
                                         <div className="flex justify-center gap-4">
-                                            <span className="px-6 py-1.5 bg-orange-600 text-white rounded-full text-[10px] font-black uppercase tracking-widest shadow-sm">รอดำเนินการ</span>
+                                            <span className="px-6 py-1.5 bg-orange-600 text-white rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">รอดำเนินการ</span>
                                         </div>
                                     </div>
                                 </div>
@@ -310,30 +310,30 @@ const InventoryDepreciationPage = () => {
                                     </thead>
                                     <tbody className="text-sm divide-y divide-gray-100">
                                         <tr className="bg-white">
-                                            <td className="px-6 py-4 border-r border-gray-100 font-bold text-orange-600">GF-0001 <span className="text-gray-400 font-medium ml-2">- หมวกกันน็อกเต็มใบ (RED)</span></td>
-                                            <td className="px-6 py-4 border-r border-gray-100 text-center">ของแถม</td>
-                                            <td className="px-6 py-4 border-r border-gray-100 text-right font-black">1.00</td>
-                                            <td className="px-6 py-4 border-r border-gray-100 text-right">950.00</td>
+                                            <td className="px-6 py-4 border-r border-gray-100 font-bold text-orange-600 tracking-wide">GF-0001 <span className="text-gray-400 font-semibold ml-2 tracking-normal">- หมวกกันน็อกเต็มใบ (RED)</span></td>
+                                            <td className="px-6 py-4 border-r border-gray-100 text-center tracking-wide">ของแถม</td>
+                                            <td className="px-6 py-4 border-r border-gray-100 text-right font-bold tracking-wide">1.00</td>
+                                            <td className="px-6 py-4 border-r border-gray-100 text-right tracking-wide">950.00</td>
                                             <td className="px-6 py-4 border-r border-gray-100 text-center">
-                                                <span className="px-2 py-0.5 bg-rose-50 text-rose-600 rounded text-xs font-bold border border-rose-100">10%</span>
+                                                <span className="px-2 py-0.5 bg-rose-50 text-rose-600 rounded text-xs font-bold border border-rose-100 tracking-widest">10%</span>
                                             </td>
-                                            <td className="px-6 py-4 text-right font-black text-gray-800">95.00</td>
+                                            <td className="px-6 py-4 text-right font-bold text-gray-800 tracking-normal">95.00</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                             <div className="flex justify-end gap-10 bg-gray-50 p-6 rounded-lg border border-gray-200">
                                 <div className="text-right">
-                                    <p className="text-[10px] font-bold text-gray-400 uppercase mb-1">จำนวนรวม</p>
-                                    <p className="text-xl font-black text-gray-800">1.00</p>
+                                    <p className="text-[10px] font-bold text-gray-400 uppercase mb-1 tracking-widest">จำนวนรวม</p>
+                                    <p className="text-xl font-bold text-gray-800 tracking-normal">1.00</p>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-[10px] font-bold text-gray-400 uppercase mb-1">มูลค่าเดิมรวม</p>
-                                    <p className="text-xl font-black text-gray-400">฿950.00</p>
+                                    <p className="text-[10px] font-bold text-gray-400 uppercase mb-1 tracking-widest">มูลค่าเดิมรวม</p>
+                                    <p className="text-xl font-bold text-gray-400 tracking-normal">฿950.00</p>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-[10px] font-bold text-orange-600 uppercase mb-1">รวมลดสภาพสุทธิ</p>
-                                    <p className="text-3xl font-black text-orange-600">฿95.00</p>
+                                    <p className="text-[10px] font-bold text-orange-600 uppercase mb-1 tracking-widest">รวมลดสภาพสุทธิ</p>
+                                    <p className="text-3xl font-bold text-orange-600 tracking-normal">฿95.00</p>
                                 </div>
                             </div>
                         </div>
@@ -363,7 +363,7 @@ const InventoryDepreciationPage = () => {
                         <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setShowInquiryModal(false)} />
                         <div className="relative w-full max-w-5xl bg-white rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
                             <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50/50">
-                                <h3 className="text-base font-bold text-gray-800 tracking-tight flex items-center gap-2">
+                                <h3 className="text-base font-bold text-gray-800 tracking-normal flex items-center gap-2">
                                     <TbSearch className="text-orange-500" /> สอบถามข้อมูลของแถมและอะไหล่
                                 </h3>
                                 <button onClick={() => setShowInquiryModal(false)} className="text-gray-400 hover:text-red-500 transition-all">
@@ -407,15 +407,15 @@ const InventoryDepreciationPage = () => {
                                         <tbody>
                                             {mockProducts.map((p, i) => (
                                                 <tr key={i} className="hover:bg-orange-50/50 border-b border-gray-50 transition-colors cursor-pointer group" onDoubleClick={() => { setSelectedItemCode(p.code); setShowInquiryModal(false); }}>
-                                                    <td className="px-4 py-3 font-bold text-orange-600 border-r border-gray-50">{p.code}</td>
-                                                    <td className="px-4 py-3 text-gray-700 border-r border-gray-50 font-bold">{p.name}</td>
+                                                    <td className="px-4 py-3 font-bold text-orange-600 border-r border-gray-50 tracking-wide">{p.code}</td>
+                                                    <td className="px-4 py-3 text-gray-700 border-r border-gray-50 font-semibold tracking-wide">{p.name}</td>
                                                     <td className="px-4 py-3 text-center border-r border-gray-50">
-                                                        <span className={`px-2.5 py-0.5 rounded text-[10px] font-black border ${p.category === 'ของแถม' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
+                                                        <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold border tracking-widest ${p.category === 'ของแถม' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
                                                             {p.category}
                                                         </span>
                                                     </td>
-                                                    <td className="px-4 py-3 text-right border-r border-gray-50 font-black">{p.stock}</td>
-                                                    <td className="px-4 py-3 text-right font-black text-gray-800">฿{p.unitPrice.toLocaleString()}</td>
+                                                    <td className="px-4 py-3 text-right border-r border-gray-50 font-bold tracking-wide">{p.stock}</td>
+                                                    <td className="px-4 py-3 text-right font-bold text-gray-800 tracking-wide">฿{p.unitPrice.toLocaleString()}</td>
                                                 </tr>
                                             ))}
                                         </tbody>

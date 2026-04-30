@@ -15,10 +15,8 @@ import {
     TbFileText, 
     TbHistory,
     TbAlertCircle,
-    TbDeviceFloppy,
     TbArrowLeft,
     TbCheck,
-    TbX,
     TbInfoCircle,
     TbCalendar,
     TbUser,
@@ -34,10 +32,10 @@ const PremiumsAdjustmentPage = () => {
     
     const [tab, setTab] = useState<'info' | 'items'>('info');
     const [search, setSearch] = useState('');
-    const [records, setRecords] = useState<any[]>([
+    const records = [
         { id: 1, docNo: 'AJ-24040001', date: '24/04/2026', staff: 'C0151', reason: 'ตรวจนับสต๊อกประจำปี', totalValue: 542.03, status: 'บันทึกแล้ว' },
         { id: 2, docNo: 'AJ-24040002', date: '23/04/2026', staff: 'SP130', reason: 'สินค้าชำรุดจากการขนย้าย', totalValue: 1250.00, status: 'บันทึกแล้ว' },
-    ]);
+    ];
 
     const submitAdjustment = () => {
         void Swal.fire({
@@ -65,7 +63,7 @@ const PremiumsAdjustmentPage = () => {
     // Helper for Form Inputs
     const FormInput = ({ label, value, defaultValue, readOnly = false, type = "text", icon: Icon }: any) => (
         <div className="space-y-1.5 flex-1 min-w-[200px]">
-            <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">{label}</label>
+            <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest ml-1">{label}</label>
             <div className="relative group">
                 <input 
                     type={type} 
@@ -94,15 +92,15 @@ const PremiumsAdjustmentPage = () => {
                             <TbAdjustments size={36} />
                         </div>
                         <div>
-                            <h1 className="text-3xl font-black text-gray-800 tracking-tight">ปรับปรุงสต๊อกสินค้า</h1>
-                            <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mt-1">Manual Inventory Adjustment</p>
+                            <h1 className="text-3xl font-bold text-gray-800 tracking-normal">ปรับปรุงสต๊อกสินค้า</h1>
+                            <p className="text-sm font-semibold text-gray-400 uppercase tracking-widest mt-1">Manual Inventory Adjustment</p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-3">
                         <button 
                             onClick={() => setView('entry')}
-                            className="flex items-center gap-3 px-8 py-4 bg-gray-900 text-white rounded-[20px] font-black shadow-lg shadow-gray-200 hover:bg-black transition-all active:scale-95 group"
+                            className="flex items-center gap-3 px-8 py-4 bg-gray-900 text-white rounded-[20px] font-bold shadow-lg shadow-gray-200 hover:bg-black transition-all active:scale-95 group tracking-wide"
                         >
                             <TbPlus size={24} className="group-hover:rotate-90 transition-transform duration-300" />
                             สร้างใบปรับปรุงยอดใหม่
@@ -122,8 +120,8 @@ const PremiumsAdjustmentPage = () => {
                                 <stat.icon size={28} />
                             </div>
                             <div>
-                                <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{stat.label}</p>
-                                <p className="text-2xl font-black text-gray-800 mt-1">{stat.value}</p>
+                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{stat.label}</p>
+                                <p className="text-2xl font-bold text-gray-800 mt-1 tracking-normal">{stat.value}</p>
                             </div>
                         </div>
                     ))}
@@ -134,7 +132,7 @@ const PremiumsAdjustmentPage = () => {
                     <div className="p-8 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <div className="w-2 h-8 bg-orange-500 rounded-full" />
-                            <h3 className="text-xl font-black text-gray-800">ประวัติการปรับปรุงสินค้า</h3>
+                            <h3 className="text-xl font-bold text-gray-800 tracking-normal">ประวัติการปรับปรุงสินค้า</h3>
                         </div>
                         
                         <div className="flex items-center gap-3">
@@ -157,30 +155,30 @@ const PremiumsAdjustmentPage = () => {
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-gray-50/30">
-                                    <th className="px-8 py-5 text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">เลขที่ใบปรับปรุง</th>
-                                    <th className="px-8 py-5 text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">วันที่</th>
-                                    <th className="px-8 py-5 text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">ผู้บันทึก</th>
-                                    <th className="px-8 py-5 text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">สาเหตุการปรับปรุง</th>
-                                    <th className="px-8 py-5 text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] text-right">รวมมูลค่า</th>
-                                    <th className="px-8 py-5 text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] text-center">จัดการ</th>
+                                    <th className="px-8 py-5 text-[11px] font-bold text-gray-400 uppercase tracking-widest">เลขที่ใบปรับปรุง</th>
+                                    <th className="px-8 py-5 text-[11px] font-bold text-gray-400 uppercase tracking-widest">วันที่</th>
+                                    <th className="px-8 py-5 text-[11px] font-bold text-gray-400 uppercase tracking-widest">ผู้บันทึก</th>
+                                    <th className="px-8 py-5 text-[11px] font-bold text-gray-400 uppercase tracking-widest">สาเหตุการปรับปรุง</th>
+                                    <th className="px-8 py-5 text-[11px] font-bold text-gray-400 uppercase tracking-widest text-right">รวมมูลค่า</th>
+                                    <th className="px-8 py-5 text-[11px] font-bold text-gray-400 uppercase tracking-widest text-center">จัดการ</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
                                 {records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase())).map((record) => (
                                     <tr key={record.id} className="hover:bg-orange-50/30 transition-colors group">
                                         <td className="px-8 py-6">
-                                            <span className="text-sm font-black text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-100">
+                                            <span className="text-sm font-bold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-100 tracking-wide">
                                                 {record.docNo}
                                             </span>
                                         </td>
-                                        <td className="px-8 py-6 text-sm font-bold text-gray-500">{record.date}</td>
+                                        <td className="px-8 py-6 text-sm font-semibold text-gray-500 tracking-wide">{record.date}</td>
                                         <td className="px-8 py-6">
-                                            <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-[10px] font-black border border-gray-200">
+                                            <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-[10px] font-bold border border-gray-200 tracking-widest">
                                                 {record.staff}
                                             </span>
                                         </td>
-                                        <td className="px-8 py-6 text-sm font-bold text-gray-500 max-w-xs truncate">{record.reason}</td>
-                                        <td className="px-8 py-6 text-right font-black text-gray-900">
+                                        <td className="px-8 py-6 text-sm font-semibold text-gray-500 max-w-xs truncate tracking-wide">{record.reason}</td>
+                                        <td className="px-8 py-6 text-right font-bold text-gray-900 tracking-wide">
                                             {record.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                         </td>
                                         <td className="px-8 py-6 text-center">
@@ -216,11 +214,11 @@ const PremiumsAdjustmentPage = () => {
                         <TbArrowLeft size={28} />
                     </button>
                     <div>
-                        <h2 className="text-2xl font-black text-gray-800">บันทึกการปรับปรุงสินค้า</h2>
+                        <h2 className="text-2xl font-bold text-gray-800 tracking-normal">บันทึกการปรับปรุงสินค้า</h2>
                         <div className="flex items-center gap-2 mt-1">
-                            <span className="text-[10px] font-black text-orange-500 uppercase tracking-[0.2em]">Stock Adjustment</span>
+                            <span className="text-[10px] font-bold text-orange-500 uppercase tracking-widest">Stock Adjustment</span>
                             <div className="w-1 h-1 rounded-full bg-gray-300" />
-                            <span className="text-xs font-bold text-gray-400">ระบุรายการเพิ่ม/ลดยอดสต๊อก</span>
+                            <span className="text-xs font-semibold text-gray-400 tracking-wide">ระบุรายการเพิ่ม/ลดยอดสต๊อก</span>
                         </div>
                     </div>
                 </div>
@@ -234,7 +232,7 @@ const PremiumsAdjustmentPage = () => {
                     </button>
                     <button 
                         onClick={submitAdjustment}
-                        className="flex items-center gap-3 px-10 py-3.5 bg-gray-900 text-white rounded-2xl text-sm font-black shadow-lg shadow-gray-200 hover:bg-black transition-all active:scale-95 group"
+                        className="flex items-center gap-3 px-10 py-3.5 bg-gray-900 text-white rounded-2xl text-sm font-bold shadow-lg shadow-gray-200 hover:bg-black transition-all active:scale-95 group tracking-wide"
                     >
                         <TbCheck size={20} className="group-hover:scale-125 transition-transform" />
                         ยืนยันบันทึกรายการ
@@ -249,13 +247,13 @@ const PremiumsAdjustmentPage = () => {
                     <div className="flex border-b border-gray-100 bg-gray-50/30">
                         <button 
                             onClick={() => setTab('info')}
-                            className={`flex-1 py-6 flex items-center justify-center gap-3 text-sm font-black transition-all border-b-4 ${tab === 'info' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
+                            className={`flex-1 py-6 flex items-center justify-center gap-3 text-sm font-bold transition-all border-b-4 tracking-wide ${tab === 'info' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
                         >
                             <TbFileText size={22} /> ข้อมูลหัวเอกสาร
                         </button>
                         <button 
                             onClick={() => setTab('items')}
-                            className={`flex-1 py-6 flex items-center justify-center gap-3 text-sm font-black transition-all border-b-4 ${tab === 'items' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
+                            className={`flex-1 py-6 flex items-center justify-center gap-3 text-sm font-bold transition-all border-b-4 tracking-wide ${tab === 'items' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
                         >
                             <TbPackage size={22} /> รายการปรับยอด
                         </button>
@@ -269,7 +267,7 @@ const PremiumsAdjustmentPage = () => {
                                     <div className="space-y-8">
                                         <div className="flex items-center gap-3 mb-2">
                                             <div className="w-1.5 h-5 bg-orange-500 rounded-full" />
-                                            <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest">ข้อมูลสาขา</h4>
+                                            <h4 className="text-sm font-bold text-gray-800 uppercase tracking-widest">ข้อมูลสาขา</h4>
                                         </div>
                                         <div className="space-y-5">
                                             <FormInput label="รหัสสาขา" defaultValue="01 (สำนักงานใหญ่)" icon={TbSearch} />
@@ -281,7 +279,7 @@ const PremiumsAdjustmentPage = () => {
                                     <div className="space-y-8">
                                         <div className="flex items-center gap-3 mb-2">
                                             <div className="w-1.5 h-5 bg-blue-500 rounded-full" />
-                                            <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest">รายละเอียดเวลา</h4>
+                                            <h4 className="text-sm font-bold text-gray-800 uppercase tracking-widest">รายละเอียดเวลา</h4>
                                         </div>
                                         <div className="space-y-5">
                                             <FormInput label="วันที่ปรับปรุง" defaultValue="25/04/2026" icon={TbCalendar} />
@@ -293,7 +291,7 @@ const PremiumsAdjustmentPage = () => {
                                     <div className="space-y-8">
                                         <div className="flex items-center gap-3 mb-2">
                                             <div className="w-1.5 h-5 bg-rose-500 rounded-full" />
-                                            <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest">เลขที่เอกสาร</h4>
+                                            <h4 className="text-sm font-bold text-gray-800 uppercase tracking-widest">เลขที่เอกสาร</h4>
                                         </div>
                                         <div className="space-y-5">
                                             <FormInput label="เลขที่ใบปรับปรุง (Auto)" defaultValue="01AJ-151100008" readOnly />
@@ -313,8 +311,8 @@ const PremiumsAdjustmentPage = () => {
                                             <TbInfoCircle size={24} />
                                         </div>
                                         <div className="flex-1 space-y-3">
-                                            <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">สาเหตุการปรับปรุง (Reason)</label>
-                                            <textarea className="w-full h-32 px-6 py-4 bg-gray-50/50 border border-gray-100 rounded-[32px] text-sm font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all resize-none shadow-inner" placeholder="ระบุเหตุผลในการปรับสต๊อกครั้งนี้..."></textarea>
+                                            <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest ml-1">สาเหตุการปรับปรุง (Reason)</label>
+                                            <textarea className="w-full h-32 px-6 py-4 bg-gray-50/50 border border-gray-100 rounded-[32px] text-sm font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all resize-none shadow-inner tracking-wide" placeholder="ระบุเหตุผลในการปรับสต๊อกครั้งนี้..."></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -327,16 +325,16 @@ const PremiumsAdjustmentPage = () => {
                                             <TbPackage size={32} />
                                         </div>
                                         <div className="space-y-1">
-                                            <h4 className="text-xl font-black text-white">รายการสินค้าที่ปรับยอด</h4>
+                                            <h4 className="text-xl font-bold text-white tracking-normal">รายการสินค้าที่ปรับยอด</h4>
                                             <div className="flex items-center gap-3">
                                                 <div className="relative">
-                                                    <input type="text" placeholder="ค้นหารหัสสินค้า / Partno..." className="pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white text-xs font-bold outline-none focus:border-orange-500 w-64" />
+                                                    <input type="text" placeholder="ค้นหารหัสสินค้า / Partno..." className="pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white text-xs font-semibold outline-none focus:border-orange-500 w-64 tracking-wide" />
                                                     <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <button className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-2xl font-black text-sm hover:bg-orange-700 transition-all active:scale-95 shadow-lg shadow-orange-600/20">
+                                    <button className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all active:scale-95 shadow-lg shadow-orange-600/20 tracking-wide">
                                         <TbPlus /> เพิ่มรายการใหม่
                                     </button>
                                 </div>
@@ -345,29 +343,29 @@ const PremiumsAdjustmentPage = () => {
                                     <table className="w-full">
                                         <thead>
                                             <tr className="bg-gray-50 border-b border-gray-100">
-                                                <th className="px-6 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest text-center w-16">#</th>
-                                                <th className="px-6 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">รหัสสินค้า / รายการ</th>
-                                                <th className="px-6 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">จำนวนปรับ (+/-)</th>
-                                                <th className="px-6 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">ต้นทุน/หน่วย</th>
-                                                <th className="px-6 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">มูลค่ารวม</th>
-                                                <th className="px-6 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest text-center w-24">จัดการ</th>
+                                                <th className="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center w-16">#</th>
+                                                <th className="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">รหัสสินค้า / รายการ</th>
+                                                <th className="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">จำนวนปรับ (+/-)</th>
+                                                <th className="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-right">ต้นทุน/หน่วย</th>
+                                                <th className="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-right">มูลค่ารวม</th>
+                                                <th className="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center w-24">จัดการ</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr className="border-b border-gray-50/50">
-                                                <td className="px-6 py-6 text-center text-sm font-black text-gray-300">1</td>
+                                                <td className="px-6 py-6 text-center text-sm font-bold text-gray-300">1</td>
                                                 <td className="px-6 py-6">
-                                                    <p className="text-sm font-black text-gray-800">941081681400</p>
-                                                    <p className="text-[11px] font-bold text-gray-400">ยางนอก(80/90-16)</p>
+                                                    <p className="text-sm font-bold text-gray-800 tracking-normal">941081681400</p>
+                                                    <p className="text-[11px] font-semibold text-gray-400 tracking-wide">ยางนอก(80/90-16)</p>
                                                 </td>
                                                 <td className="px-6 py-6 text-center">
                                                     <div className="flex items-center justify-center gap-2">
-                                                        <input type="text" defaultValue="1.00" className="w-20 px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-center font-black text-orange-600 outline-none focus:bg-white" />
-                                                        <span className="text-[10px] font-black text-gray-400">PCS</span>
+                                                        <input type="text" defaultValue="1.00" className="w-20 px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-center font-bold text-orange-600 outline-none focus:bg-white tracking-normal" />
+                                                        <span className="text-[10px] font-bold text-gray-400 tracking-widest">PCS</span>
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-6 text-right font-bold text-gray-400">542.03</td>
-                                                <td className="px-6 py-6 text-right font-black text-gray-900">542.03</td>
+                                                <td className="px-6 py-6 text-right font-semibold text-gray-400 tracking-wide">542.03</td>
+                                                <td className="px-6 py-6 text-right font-bold text-gray-900 tracking-normal">542.03</td>
                                                 <td className="px-6 py-6 text-center">
                                                     <button className="p-2 text-gray-300 hover:text-rose-500 transition-all">
                                                         <TbTrash size={20} />
@@ -392,18 +390,18 @@ const PremiumsAdjustmentPage = () => {
                                 <div className="bg-gray-50 p-6 rounded-[32px] border border-gray-100 flex flex-wrap items-center justify-between gap-6">
                                     <div className="flex items-center gap-8">
                                         <div className="flex flex-col">
-                                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">รายการที่ปรับ</span>
-                                            <span className="text-2xl font-black text-gray-800 tracking-tighter">1 รายการ</span>
+                                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">รายการที่ปรับ</span>
+                                            <span className="text-2xl font-bold text-gray-800 tracking-normal">1 รายการ</span>
                                         </div>
                                         <div className="w-px h-10 bg-gray-200"></div>
                                         <div className="flex flex-col">
-                                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">มูลค่าสินค้ารวม</span>
-                                            <span className="text-2xl font-black text-gray-800 tracking-tighter">฿542.03</span>
+                                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">มูลค่าสินค้ารวม</span>
+                                            <span className="text-2xl font-bold text-gray-800 tracking-normal">฿542.03</span>
                                         </div>
                                     </div>
                                     <div className="bg-gray-900 px-8 py-4 rounded-3xl text-right">
-                                        <span className="text-[10px] font-black text-emerald-400 uppercase tracking-widest">มูลค่าการปรับปรุงสุทธิ</span>
-                                        <p className="text-3xl font-black text-emerald-500 tracking-tighter mt-1">฿542.03</p>
+                                        <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">มูลค่าการปรับปรุงสุทธิ</span>
+                                        <p className="text-3xl font-bold text-emerald-500 tracking-normal mt-1">฿542.03</p>
                                     </div>
                                 </div>
                             </div>
