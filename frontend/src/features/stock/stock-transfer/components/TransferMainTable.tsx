@@ -1,4 +1,4 @@
-﻿import { FaListUl, FaPencil, FaTrash } from 'react-icons/fa6';
+import { FaListUl, FaPencil, FaTrash } from 'react-icons/fa6';
 import { Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 
@@ -35,27 +35,27 @@ const TransferMainTable = ({
     <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       <div className="p-6 border-b border-gray-50 flex items-center justify-between">
         <h3 className="font-semibold flex items-center gap-2 text-gray-700">
-          <FaListUl className="text-accent-500 w-4 h-4" />รายการโอนย้ายสินค้า
+          <FaListUl className="text-accent-500 w-4 h-4" />???????????????????
         </h3>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
             <tr>
-              <th className="px-6 py-4 font-semibold">เลขที่โอน</th>
-              <th className="px-6 py-4 font-semibold">วันที่</th>
-              <th className="px-6 py-4 font-semibold">จากคลัง</th>
-              <th className="px-6 py-4 font-semibold">ไปยังคลัง</th>
-              <th className="px-6 py-4 font-semibold text-center">จำนวนคัน</th>
-              <th className="px-6 py-4 font-semibold text-center">สถานะ</th>
-              <th className="px-6 py-4 font-semibold text-right">เครื่องมือ</th>
+              <th className="px-6 py-4 font-semibold">?????????</th>
+              <th className="px-6 py-4 font-semibold">??????</th>
+              <th className="px-6 py-4 font-semibold">???????</th>
+              <th className="px-6 py-4 font-semibold">?????????</th>
+              <th className="px-6 py-4 font-semibold text-center">????????</th>
+              <th className="px-6 py-4 font-semibold text-center">?????</th>
+              <th className="px-6 py-4 font-semibold text-right">??????????</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 text-sm">
             {filteredItems.length === 0 ? (
               <tr>
                 <td colSpan={8} className="px-6 py-8 text-center text-gray-400">
-                  ไม่พบข้อมูล
+                  ???????????
                 </td>
               </tr>
             ) : (
@@ -83,7 +83,7 @@ const TransferMainTable = ({
                   </td>
                   <td className="px-6 py-4 text-center">
                     <span className="bg-accent-50 text-accent-700 px-2 py-0.5 rounded-full text-xs font-semibold">
-                      {item.vehicles.length} คัน
+                      {item.vehicles.length} ???
                     </span>
                   </td>
                   <td className="px-6 py-4 text-center">{statusBadge(item.status)}</td>

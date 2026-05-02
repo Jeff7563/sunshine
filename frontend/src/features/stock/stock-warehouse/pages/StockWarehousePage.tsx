@@ -6,7 +6,7 @@ import { TbBuildingWarehouse } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { useStockWarehouse } from '../hooks/useStockWarehouse';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { PageHeader, SearchBar } from '../../components';
+import { PageHeader, SearchBar, Pagination } from '../../components';
 import type { WarehouseFormData } from '../types';
 
 const emptyForm: WarehouseFormData = {
@@ -20,6 +20,10 @@ const StockWarehousePage = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<WarehouseFormData>({ ...emptyForm });
   const [submitting, setSubmitting] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const filteredItems = items.filter(
     (item) =>
@@ -57,24 +61,37 @@ const StockWarehousePage = () => {
   const resetForm = () => { setFormData({ ...emptyForm }); setEditingId(null); };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        icon={TbBuildingWarehouse}
-        title="จัดการคลังสินค้า"
-        breadcrumbs={[
-          { label: 'รับสินค้าเข้าสต็อก' },
-          { label: 'จัดการคลังสินค้า', active: true },
-        ]}
-      />
+    <div className="space-y-6 p-8">
+      {/* 🧾 Dashboard Header Container - McLaren Style */}
+      <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
 
-      <div className="flex items-center justify-between">
-        <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาคลัง..." width="w-72" />
-        <button onClick={() => { resetForm(); document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' }); }}
-          className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
-        >
-          <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เพิ่มคลังสินค้า
-        </button>
-      </div>
+        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex-1">
+            <div className="flex items-center gap-4 mb-4">
+              <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm">
+                <TbBuildingWarehouse size={32} />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900 tracking-tight">จัดการคลังสินค้า</h1>
+                <p className="mt-0.5 text-sm font-medium text-gray-400">Inventory Management / Warehouse Locations</p>
+              </div>
+            </div>
+            <p className="text-gray-500 text-sm font-medium max-w-xl leading-relaxed">
+              กำหนดข้อมูลจุดจัดเก็บสินค้า (Storage Locations) ของแต่ละสาขา เพื่อการแยกสต็อกที่ชัดเจนและแม่นยำ
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4 shrink-0">
+            <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาคลัง..." width="w-72" />
+            <button onClick={() => { resetForm(); document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' }); }}
+              className="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all  shadow-lg shadow-orange-200/50"
+            >
+              <FaPlus size={14} /> เพิ่มคลังสินค้าใหม่
+            </button>
+          </div>
+        </div>
+      </section>
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
@@ -82,28 +99,34 @@ const StockWarehousePage = () => {
         </div>
       )}
 
-      <section id="form-section" className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-50 bg-gray-50/50">
-          <h3 className="font-bold flex items-center gap-2">
-            <FaPencil className="text-accent-500 w-4 h-4" />{editingId ? 'แก้ไขข้อมูลคลัง' : 'เพิ่มคลังใหม่'}
-          </h3>
+      <section id="form-section" className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500">
+          <div className="flex items-center gap-4">
+            <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner">
+              <FaPencil className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-white tracking-tight">{editingId ? 'แก้ไขข้อมูลคลัง' : 'เพิ่มคลังใหม่'}</h3>
+              <p className="text-[11px] font-medium text-gray-400 mt-0.5 uppercase tracking-widest">Warehouse Details & Branch Linkage</p>
+            </div>
+          </div>
         </div>
         <div className="p-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">รหัสคลัง <span className="text-red-500">*</span></label>
+              <label className="text-sm font-bold text-gray-700 mb-1.5 block">รหัสคลัง <span className="text-orange-500">*</span></label>
               <input type="text" value={formData.warehouse_code} onChange={(e) => setFormData((p) => ({ ...p, warehouse_code: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all" placeholder="เช่น WH-001" />
+                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-medium" placeholder="เช่น WH-001" />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">ชื่อคลัง <span className="text-red-500">*</span></label>
+              <label className="text-sm font-bold text-gray-700 mb-1.5 block">ชื่อคลัง <span className="text-orange-500">*</span></label>
               <input type="text" value={formData.warehouse_name} onChange={(e) => setFormData((p) => ({ ...p, warehouse_name: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all" placeholder="ชื่อคลังสินค้า" />
+                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-medium" placeholder="ชื่อคลังสินค้า" />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">สาขา <span className="text-red-500">*</span></label>
+              <label className="text-sm font-bold text-gray-700 mb-1.5 block">สาขา <span className="text-orange-500">*</span></label>
               <select value={formData.branch_id} onChange={(e) => setFormData((p) => ({ ...p, branch_id: Number(e.target.value) }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all bg-white cursor-pointer">
+                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-medium cursor-pointer">
                 <option value={0}>-- เลือกสาขา --</option>
                 {branchesLoading ? (
                   <option disabled>กำลังโหลด...</option>
@@ -115,41 +138,49 @@ const StockWarehousePage = () => {
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">ตำแหน่ง/ที่ตั้ง</label>
+              <label className="text-sm font-bold text-gray-700 mb-1.5 block">ตำแหน่ง/ที่ตั้ง</label>
               <input type="text" value={formData.location} onChange={(e) => setFormData((p) => ({ ...p, location: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all" placeholder="ที่ตั้งคลัง" />
+                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-medium" placeholder="ที่ตั้งคลัง" />
             </div>
-            <div className="space-y-2 flex items-end gap-3 pb-1">
-              <label className="text-sm font-semibold text-gray-600 flex items-center gap-2 cursor-pointer">
+            <div className="space-y-2 flex items-end gap-3 pb-2">
+              <label className="text-sm font-bold text-gray-700 flex items-center gap-2 cursor-pointer group">
                 <input type="checkbox" checked={formData.is_active} onChange={(e) => setFormData((p) => ({ ...p, is_active: e.target.checked }))}
-                  className="w-5 h-5 rounded border-gray-300 text-accent-500 focus:ring-accent-500 cursor-pointer" />
+                  className="w-5 h-5 rounded-lg border-gray-300 text-orange-500 focus:ring-orange-500 cursor-pointer transition-all " />
                 เปิดใช้งาน
               </label>
             </div>
           </div>
-          <div className="mt-8 flex items-center justify-end gap-3 border-t pt-6">
+          <div className="mt-8 flex items-center justify-end gap-3 border-t border-gray-100 pt-8">
             <button onClick={resetForm} className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all">ยกเลิก</button>
-            <button onClick={handleSubmit} disabled={submitting} className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+            <button onClick={handleSubmit} disabled={submitting} className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all  shadow-lg shadow-orange-200/50 disabled:opacity-50">
               {submitting ? 'กำลังบันทึก...' : editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
             </button>
           </div>
         </div>
       </section>
 
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-50">
-          <h3 className="font-bold flex items-center gap-2 text-gray-700"><FaListUl className="text-accent-500 w-4 h-4" />รายการคลังสินค้า</h3>
+      <section className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500">
+          <div className="flex items-center gap-4">
+            <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner">
+              <FaListUl className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-white tracking-tight">รายการคลังสินค้า (Warehouse List)</h3>
+              <p className="text-[11px] font-medium text-gray-400 mt-0.5 uppercase tracking-widest">Master data of all storage locations</p>
+            </div>
+          </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
-              <tr>
-                <th className="px-6 py-4 font-bold">รหัส</th>
-                <th className="px-6 py-4 font-bold">ชื่อคลัง</th>
-                <th className="px-6 py-4 font-bold">สาขา</th>
-                <th className="px-6 py-4 font-bold">ที่ตั้ง</th>
-                <th className="px-6 py-4 font-bold text-center">สถานะ</th>
-                <th className="px-6 py-4 font-bold text-right">เครื่องมือ</th>
+          <table className="w-full text-left border-separate border-spacing-0">
+            <thead>
+              <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
+                <th className="px-6 py-4">รหัสคลัง</th>
+                <th className="px-6 py-4">ชื่อคลัง</th>
+                <th className="px-6 py-4">สาขา</th>
+                <th className="px-6 py-4">ที่ตั้ง</th>
+                <th className="px-6 py-4 text-center">สถานะ</th>
+                <th className="px-6 py-4 text-right">เครื่องมือ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
@@ -158,22 +189,22 @@ const StockWarehousePage = () => {
               ) : filteredItems.length === 0 ? (
                 <tr><td colSpan={6} className="px-6 py-8 text-center text-gray-400">ไม่พบข้อมูล</td></tr>
               ) : (
-                filteredItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-accent-50/30 transition-all group">
-                    <td className="px-6 py-4 font-medium text-gray-900">{item.warehouse_code}</td>
-                    <td className="px-6 py-4 text-gray-600 font-medium">{item.warehouse_name}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.branch_name || '-'}</td>
-                    <td className="px-6 py-4 text-gray-500 text-xs">{item.location}</td>
-                    <td className="px-6 py-4 text-center">
+                paginatedItems.map((item) => (
+                  <tr key={item.id} className="hover:bg-orange-50/30 transition-all group border-b border-gray-50 last:border-0 cursor-pointer" onClick={() => handleEdit(item)}>
+                    <td className="px-6 py-6 font-bold text-orange-600 font-mono tracking-tight text-[15px]">{item.warehouse_code}</td>
+                    <td className="px-6 py-6 font-bold text-gray-800 text-[14px]">{item.warehouse_name}</td>
+                    <td className="px-6 py-6 font-bold text-gray-800 text-[14px]">{item.branch_name || '-'}</td>
+                    <td className="px-6 py-6 text-gray-500 font-bold text-xs">{item.location}</td>
+                    <td className="px-6 py-6 text-center">
                       {item.is_active
-                        ? <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold"><FaCheck className="w-3 h-3" />เปิดใช้งาน</span>
-                        : <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs font-bold"><FaXmark className="w-3 h-3" />ปิดใช้งาน</span>
+                        ? <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-lg text-xs font-bold border border-emerald-200 shadow-sm">✓ เปิดใช้งาน</span>
+                        : <span className="px-3 py-1 bg-gray-50 text-gray-400 rounded-lg text-xs font-bold border border-gray-200 shadow-sm">✕ ปิดใช้งาน</span>
                       }
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-6 py-6 text-right">
                       <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                        <button onClick={() => handleEdit(item)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-accent-50 text-accent-600 hover:bg-accent-100"><FaPencil className="w-3 h-3" /></button>
-                        <button onClick={() => handleDelete(item.id)} className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100"><FaTrash className="w-3 h-3" /></button>
+                        <button onClick={(e) => { e.stopPropagation(); handleEdit(item); }} className="w-9 h-9 rounded-xl flex items-center justify-center bg-white border border-gray-100 text-blue-600 hover:border-blue-200 hover:bg-blue-50 shadow-sm transition-all"><FaPencil className="w-3.5 h-3.5" /></button>
+                        <button onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }} className="w-9 h-9 rounded-xl flex items-center justify-center bg-white border border-gray-100 text-red-500 hover:border-red-200 hover:bg-red-50 shadow-sm transition-all"><FaTrash className="w-3.5 h-3.5" /></button>
                       </div>
                     </td>
                   </tr>
@@ -182,6 +213,13 @@ const StockWarehousePage = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filteredItems.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }}
+        />
       </section>
     </div>
   );

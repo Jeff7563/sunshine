@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbReportAnalytics, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
+import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
@@ -80,23 +80,23 @@ const ReportTransferWarehousePage = () => {
   );
 
   return (
-    <div className="animate-in fade-in duration-500 flex flex-col h-full bg-white overflow-hidden">
+    <div className="   flex flex-col h-full bg-white overflow-hidden">
       {/* Top Bar */}
       <div className="shrink-0 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 bg-white">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all "><FaArrowLeft size={16} /></button>
           <div className="flex items-center gap-3">
-            <PageHeader icon={TbReportAnalytics} title="รายงานการโอนย้ายระหว่างคลัง" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Transfer Warehouse', active: true }]} />
+            <PageHeader icon={TbChartBar} title="รายงานการโอนย้ายระหว่างคลัง" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Transfer Warehouse', active: true }]} />
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => exportRawToExcel(allVehicles, 'TransferWarehouseReport.xlsx')} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all active:scale-95">
+          <button onClick={() => exportRawToExcel(allVehicles, 'TransferWarehouseReport.xlsx')} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all ">
             <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-semibold text-[10px] text-gray-500 shadow-sm"><TbDownload size={14} /></div> Export
           </button>
-          <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all active:scale-95">
+          <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all ">
             <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-semibold text-[10px] text-gray-500 shadow-sm"><TbPrinter size={14} /></div> Print
           </button>
-          <button onClick={() => setProcessedData(allVehicles)} className="flex items-center gap-2 px-5 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 transition-all active:scale-95">
+          <button onClick={() => setProcessedData(allVehicles)} className="flex items-center gap-2 px-5 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 transition-all ">
             <div className="w-5 h-5 rounded-md bg-orange-400/50 flex items-center justify-center font-semibold text-[10px] text-white shadow-sm"><TbPlayerPlay size={14} /></div> ประมวลผลหน้าจอ
           </button>
         </div>

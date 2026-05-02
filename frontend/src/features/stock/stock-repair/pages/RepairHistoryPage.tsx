@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
 import { FaListUl, FaRegFileExcel, FaFloppyDisk } from 'react-icons/fa6';
-import { TbTools, TbFileCheck, TbCurrencyBaht, TbMotorbike, TbHistory } from 'react-icons/tb';
+import { TbTools, TbFileCheck, TbCurrencyBaht, TbMotorbike, TbHistory, TbSearch } from 'react-icons/tb';
 import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/sweetalert';
 import { useStockRepair } from '../hooks/useStockRepair';
@@ -70,76 +70,87 @@ const RepairHistoryPage = () => {
   const fmt = (n: number) => n.toLocaleString('th-TH', { minimumFractionDigits: 2 });
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 max-w-[1600px] mx-auto">
+    <div className="space-y-8    max-w-[1600px] mx-auto">
       <input type="file" ref={fileInputRef} onChange={handleFileImport} accept=".xlsx, .xls" className="hidden" />
       <PageHeader icon={TbTools} title="สอบถามรายการซ่อมแต่ละคัน" breadcrumbs={[{ label: 'Inventory' }, { label: 'Repair' }, { label: 'History Inquiry', active: true }]} />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex items-center gap-5 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-gray-50 rounded-full blur-2xl opacity-50 -translate-y-1/2 translate-x-1/2" />
-          <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-gray-400 group-hover:bg-blue-500 group-hover:text-white transition-all shadow-inner"><TbHistory size={28} /></div>
-          <div><p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-2">จำนวนรายการรวม</p><p className="text-3xl font-semibold text-gray-800 tracking-tight">{totalItems} <span className="text-sm font-medium text-gray-300 italic">Jobs</span></p></div>
+        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8 flex items-center gap-6 relative overflow-hidden group">
+          <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500 transition-all shadow-inner"><TbHistory size={32} /></div>
+          <div>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">จำนวนรายการรวม (Total Jobs)</p>
+            <p className="text-3xl font-bold text-gray-950 tracking-tight leading-none">{totalItems.toLocaleString()} <span className="text-sm font-bold text-gray-300 uppercase tracking-widest ml-1">Jobs</span></p>
+          </div>
         </div>
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex items-center gap-5 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-accent-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-          <div className="p-4 bg-accent-50 rounded-2xl border border-accent-100 text-accent-500 group-hover:bg-accent-500 group-hover:text-white transition-all shadow-inner"><TbCurrencyBaht size={28} /></div>
-          <div><p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-2">มูลค่าต้นทุนสะสม</p><p className="text-3xl font-semibold text-accent-600 tracking-tight">{fmt(totals.cost)}</p></div>
+        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8 flex items-center gap-6 relative overflow-hidden group">
+          <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500 transition-all shadow-inner"><TbCurrencyBaht size={32} /></div>
+          <div>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">มูลค่าต้นทุนสะสม (Subtotal)</p>
+            <p className="text-3xl font-bold text-gray-950 tracking-tight leading-none tabular-nums">{fmt(totals.cost)}</p>
+          </div>
         </div>
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex items-center gap-5 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-          <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 text-emerald-500 group-hover:bg-emerald-500 group-hover:text-white transition-all shadow-inner"><FaFloppyDisk size={24} /></div>
-          <div><p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-2">ยอดรวมสุทธิ (INC.VAT)</p><p className="text-3xl font-semibold text-emerald-600 tracking-tight">{fmt(totals.total)}</p></div>
+        <div className="bg-white rounded-[2rem] shadow-sm border-2 border-orange-500 p-8 flex items-center gap-6 relative overflow-hidden group shadow-lg shadow-orange-200/20">
+          <div className="p-4 bg-orange-500 rounded-2xl text-white group-hover:bg-gray-950 group-hover:text-orange-500 transition-all shadow-lg shadow-orange-200/50"><TbFileCheck size={32} /></div>
+          <div>
+            <p className="text-[10px] font-bold text-orange-400 uppercase tracking-[0.2em] mb-2 leading-none">ยอดรวมสุทธิ (Grand Total)</p>
+            <p className="text-3xl font-bold text-orange-600 tracking-tight leading-none tabular-nums">{fmt(totals.total)}</p>
+          </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden shadow-xl shadow-gray-200/40">
-        <div className="p-8 border-b border-gray-50 flex flex-col xl:flex-row xl:items-center justify-between gap-6 bg-gray-50/20">
+      <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden group/maintable">
+        <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-1.5 h-8 bg-accent-500 rounded-full" />
-            <div><h3 className="text-xl font-semibold text-gray-800 tracking-tight">ประวัติงานซ่อมและเบิกอะไหล่</h3><p className="text-xs font-medium text-gray-400 mt-0.5 uppercase tracking-wider">Historical repair activities & parts withdrawal logs</p></div>
+            <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbTools size={24} /></div>
+            <div>
+              <h3 className="text-lg font-bold text-white tracking-tight uppercase">ประวัติงานซ่อมและเบิกอะไหล่</h3>
+              <p className="text-[10px] font-bold text-gray-500 mt-0.5 uppercase tracking-[0.2em]">Historical repair activities & parts withdrawal logs</p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-3 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm px-4">
-               <TbSearch size={18} className="text-gray-300" />
-               <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="ค้นหา JOB / ตัวถัง..." className="text-sm font-semibold outline-none w-48 bg-transparent" />
-               <button onClick={() => setChassisModalOpen(true)} className="p-2 bg-accent-50 text-accent-600 rounded-xl hover:bg-accent-500 hover:text-white transition-all active:scale-95 shadow-sm"><TbMotorbike size={18} /></button>
+            <div className="flex items-center gap-3 bg-white px-5 py-3 rounded-2xl border-2 border-gray-800 shadow-sm transition-all focus-within:border-orange-500 group/search">
+               <TbSearch size={18} className="text-gray-400 group-focus-within/search:text-orange-500" />
+               <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="ค้นหา JOB / ตัวถัง..." className="text-sm font-bold outline-none w-48 bg-transparent text-gray-800 placeholder:text-gray-300" />
+               <button onClick={() => setChassisModalOpen(true)} className="p-1.5 bg-gray-50 text-gray-400 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition-all " title="เลือกจากรายการรถ"><TbMotorbike size={18} /></button>
             </div>
-            <button onClick={() => fileInputRef.current?.click()} className="whitespace-nowrap px-6 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500 shadow-md transition-all"><FaRegFileExcel className="w-4 h-4" /> Import Excel</button>
+            <button onClick={() => fileInputRef.current?.click()} className="px-6 py-3 bg-orange-500 text-white rounded-2xl hover:bg-orange-600 text-[13px] font-bold flex items-center gap-2 transition-all  shadow-lg shadow-orange-200/50 border border-orange-400">
+              <FaRegFileExcel className="w-4 h-4" /> Import Excel
+            </button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead className="bg-gray-50/50 text-[10px] font-semibold text-gray-400 uppercase tracking-widest border-b">
+            <thead className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
               <tr>
-                <th className="px-8 py-5">JOB Number</th>
-                <th className="px-4 py-5 uppercase leading-none">Record Date</th>
-                <th className="px-4 py-5 uppercase leading-none">Chassis Number</th>
-                <th className="px-4 py-5 text-right uppercase leading-none">Subtotal</th>
-                <th className="px-4 py-5 text-right uppercase leading-none">Vat Amt.</th>
-                <th className="px-4 py-5 text-right uppercase leading-none text-accent-600">Grand Total</th>
-                <th className="px-8 py-5 text-center uppercase tracking-normal leading-none">Staff / Tech</th>
+                <th className="px-10 py-5">JOB Number</th>
+                <th className="px-6 py-5">Record Date</th>
+                <th className="px-6 py-5">Chassis Number</th>
+                <th className="px-6 py-5 text-right">Subtotal</th>
+                <th className="px-6 py-5 text-right">Vat Amt.</th>
+                <th className="px-6 py-5 text-right text-orange-600">Grand Total</th>
+                <th className="px-10 py-5 text-center">Staff / Tech</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {filteredItems.length === 0 ? (
-                <tr><td colSpan={7} className="px-8 py-16 text-center text-gray-300 font-semibold italic">ไม่พบข้อมูลตามเงื่อนไขที่ระบุ</td></tr>
+                <tr><td colSpan={7} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลตามเงื่อนไขที่ระบุ</td></tr>
               ) : (
                 paginatedItems.map((item: StockRepairItem) => {
                   const subtotal = item.repair_items.reduce((s: number, l: RepairLineItem) => s + (l.quantity * l.unit_cost), 0);
                   const total = subtotal * 1.07;
                   return (
-                    <tr key={item.id} className="hover:bg-gray-50/50 transition-all cursor-default group">
-                      <td className="px-8 py-5"><span className="text-[13px] font-semibold text-gray-800 transition-colors group-hover:text-accent-600">{item.job_no}</span></td>
-                      <td className="px-4 py-5 text-gray-500 text-xs font-medium">{formatDate(item.record_date)}</td>
-                      <td className="px-4 py-5 font-mono text-xs font-semibold text-gray-500 tracking-tight">{item.chassis_no}</td>
-                      <td className="px-4 py-5 text-right tabular-nums text-sm font-medium text-gray-600 group-hover:text-gray-900 transition-colors">{fmt(subtotal)}</td>
-                      <td className="px-4 py-5 text-right tabular-nums text-xs font-medium text-gray-400 tracking-tight">{fmt(subtotal * 0.07)}</td>
-                      <td className="px-4 py-5 text-right tabular-nums text-[15px] font-semibold text-emerald-600 bg-emerald-50/10 group-hover:bg-emerald-50 transition-colors">{fmt(total)}</td>
-                      <td className="px-8 py-5 text-center transition-opacity opacity-40 group-hover:opacity-100">
+                    <tr key={item.id} className="hover:bg-orange-50/40 transition-all group/row border-b border-gray-50 last:border-0">
+                      <td className="px-10 py-5"><span className="text-[14px] font-bold text-gray-900 group-hover/row:text-orange-600 transition-colors">{item.job_no}</span></td>
+                      <td className="px-6 py-5 text-gray-500 text-[13px] font-bold tabular-nums">{formatDate(item.record_date)}</td>
+                      <td className="px-6 py-5 font-mono text-[13px] font-bold text-gray-500 tracking-tight">{item.chassis_no}</td>
+                      <td className="px-6 py-5 text-right tabular-nums text-[14px] font-bold text-gray-700">{fmt(subtotal)}</td>
+                      <td className="px-6 py-5 text-right tabular-nums text-[12px] font-bold text-gray-400 tracking-tight">{fmt(subtotal * 0.07)}</td>
+                      <td className="px-6 py-5 text-right tabular-nums text-[16px] font-bold text-orange-600 bg-orange-50/20 group-hover/row:bg-orange-50 transition-colors">{fmt(total)}</td>
+                      <td className="px-10 py-5 text-center opacity-40 group-hover/row:opacity-100 transition-opacity">
                           <div className="flex flex-col">
-                            <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-widest">{item.staff_id}</span>
-                            <span className="text-[9px] font-medium text-gray-400 italic">Tech: {item.mechanic_id}</span>
+                            <span className="text-[10px] font-bold text-gray-600 uppercase tracking-widest">{item.staff_id}</span>
+                            <span className="text-[9px] font-bold text-gray-400 italic">Tech: {item.mechanic_id}</span>
                           </div>
                       </td>
                     </tr>
@@ -148,13 +159,15 @@ const RepairHistoryPage = () => {
               )}
             </tbody>
             {filteredItems.length > 0 && (
-               <tfoot className="bg-gray-100/30 border-t border-gray-100">
+               <tfoot className="bg-gray-950 text-white border-t-2 border-orange-500">
                 <tr>
-                  <td colSpan={3} className="px-8 py-6 text-[11px] font-semibold text-gray-400 uppercase tracking-widest">สรุปยอดรวมหน้านี้</td>
-                  <td className="px-4 py-6 text-right tabular-nums text-[14px] font-semibold text-gray-600">{fmt(totals.cost)}</td>
-                  <td className="px-4 py-6 text-right tabular-nums text-[12px] font-medium text-gray-400 italic">{fmt(totals.vat)}</td>
-                  <td className="px-4 py-6 text-right tabular-nums text-xl font-semibold text-emerald-600 tracking-tight">{fmt(totals.total)}</td>
-                  <td className="px-8 py-6"></td>
+                  <td colSpan={3} className="px-10 py-6 text-[12px] font-bold uppercase tracking-[0.2em] text-gray-400">สรุปยอดรวม (Summary Totals)</td>
+                  <td className="px-6 py-6 text-right tabular-nums text-[16px] font-bold border-r border-gray-800/50">{fmt(totals.cost)}</td>
+                  <td className="px-6 py-6 text-right tabular-nums text-[14px] font-bold text-gray-500 italic border-r border-gray-800/50">{fmt(totals.vat)}</td>
+                  <td className="px-6 py-6 text-right tabular-nums text-2xl font-bold text-orange-500 tracking-tighter">{fmt(totals.total)}</td>
+                  <td className="px-10 py-6 text-center">
+                    <span className="text-[10px] font-bold text-gray-600 uppercase tracking-widest">THB / BAHT</span>
+                  </td>
                 </tr>
               </tfoot>
             )}

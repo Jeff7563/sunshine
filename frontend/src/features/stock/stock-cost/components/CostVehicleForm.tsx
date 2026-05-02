@@ -19,7 +19,7 @@ const CostVehicleForm = ({
 }: CostVehicleFormProps) => {
   if (vehicleList.length === 0) {
     return (
-      <div className="text-center py-32 bg-white/40 border-2 border-dashed border-gray-200 rounded-[2.5rem] backdrop-blur-sm mx-10 mt-10 animate-in fade-in zoom-in duration-500">
+      <div className="text-center py-32 bg-white/40 border-2 border-dashed border-gray-200 rounded-[2.5rem] backdrop-blur-sm mx-10 mt-10    ">
         <div className="p-6 bg-gray-100/50 rounded-full w-fit mx-auto mb-6 border border-gray-100 ">
            <TbFileDescription className="w-16 h-16 text-gray-400" />
         </div>
@@ -30,7 +30,7 @@ const CostVehicleForm = ({
   }
 
   return (
-    <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500 p-2">
+    <div className="flex flex-col gap-6     p-2">
       <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-xl shadow-gray-200/40 transition-all">
         {/* Header Ribbon - V3 Professional Style */}
         <div className="bg-gray-800 px-8 py-5 flex items-center justify-between">
@@ -127,7 +127,7 @@ const CostVehicleForm = ({
               </div>
               <div className="flex flex-col items-end gap-1.5">
                  <span className="text-[10px] font-semibold text-accent-700 uppercase tracking-widest mr-1 leading-none">Total Landed Cost</span>
-                 <div className="min-w-[200px] bg-white border-2 border-accent-500 px-6 py-2.5 rounded-2xl text-right tabular-nums text-xl font-semibold text-gray-900 shadow-xl shadow-accent-500/10 transition-all hover:scale-105 cursor-default ring-8 ring-accent-500/5">
+                 <div className="min-w-[200px] bg-white border-2 border-accent-500 px-6 py-2.5 rounded-2xl text-right tabular-nums text-xl font-semibold text-gray-900 shadow-xl shadow-accent-500/10 transition-all  cursor-default ring-8 ring-accent-500/5">
                    {totalAmountIncTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                  </div>
               </div>

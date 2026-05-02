@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { FaPlus, FaFloppyDisk, FaArrowLeft } from 'react-icons/fa6';
-import { TbTools, TbUserCircle, TbCalendarSearch, TbSearch } from 'react-icons/tb';
+import { FaPlus, FaFloppyDisk, FaArrowLeft, FaMagnifyingGlass } from 'react-icons/fa6';
+import { TbTools, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop } from '../../components';
@@ -158,31 +158,32 @@ const StockRepairPage = () => {
     switch (viewMode) {
       case 'repair_form':
         return (
-          <div className="animate-in slide-in-from-bottom-4 duration-500">
+          <div>
             <div className="flex flex-col h-full bg-white">
               <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm relative">
                 <div className="flex-1 flex items-center gap-3">
                    <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
-                      <button onClick={() => setViewMode('dashboard')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90">
+                      <button onClick={() => setViewMode('dashboard')} className="p-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl transition-all ">
                        <FaArrowLeft size={16} />
                       </button>
-                      <PageHeader icon={TbTools} title="บันทึกต้นทุนซ่อม" breadcrumbs={[{ label: 'Repair' }, { label: 'Form', active: true }]} />
+                      <PageHeader icon={TbTools} title="บันทึกต้นทุนซ่อม" breadcrumbs={[{ label: 'Stock' }, { label: 'Repair' }, { label: 'Form', active: true }]} />
                    </div>
-                   <button 
-                    type="button" 
-                    onClick={() => handleNew(false)} 
-                    className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
+                   <button
+                    type="button"
+                    onClick={() => handleNew(false)}
+                    className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all  shadow-sm"
                   >
-                    <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
+                    <div className="w-5 h-5 rounded-md bg-orange-200 flex items-center justify-center font-bold text-[10px] text-orange-700 shadow-sm">+</div> เริ่มรายการใหม่
                   </button>
+
                    <InquiryButton
                      title="สอบถามรายการซ่อม (Repair Inquiry)"
                      columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
                      data={items}
                      onSelect={handleEdit}
                      customTrigger={(onClick) => (
-                       <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95">
-                         <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
+                       <button type="button" onClick={onClick} className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
+                         <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
                        </button>
                      )}
                    />
@@ -190,66 +191,70 @@ const StockRepairPage = () => {
 
                 <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
                   <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors shadow-sm">
+                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-orange-500 transition-colors shadow-sm">
                       <TbUserCircle size={18} />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                      <span className="text-[12px] font-semibold text-gray-700">{formData.created_by || userName || '-'}</span>
+                      <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
+                      <span className="text-[12px] font-bold text-gray-700">{formData.created_by || userName || '-'}</span>
                     </div>
                   </div>
                   <div className="w-px h-6 bg-gray-200/50"></div>
                   <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-blue-500 transition-colors shadow-sm">
+                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-orange-500 transition-colors shadow-sm">
                       <TbCalendarSearch size={18} />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                      <span className="text-[12px] font-semibold text-gray-700">{formatMetaDate(formData.created_date) || '-'}</span>
+                      <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
+                      <span className="text-[12px] font-bold text-gray-700">{formatMetaDate(formData.created_date) || '-'}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <div className="hidden lg:flex flex-col items-end mr-4">
-                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Job Number</span>
-                    <span className="text-[14px] font-medium text-gray-700 tracking-tight leading-none mt-1">{formData.job_no || '--'}</span>
+                    <span className="text-[9px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">Job Number</span>
+                    <span className="text-[14px] font-bold text-gray-900 tracking-tight leading-none mt-1">{formData.job_no || '--'}</span>
                   </div>
                   <div className="w-px h-6 bg-gray-200 mx-2"></div>
-                   <button type="button" onClick={handleSubmit} className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-medium flex items-center gap-2 transition-all active:scale-95 border border-emerald-500">
+                   <button type="button" onClick={handleSubmit} className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all  shadow-lg shadow-orange-200/50">
                     <FaFloppyDisk className="w-4 h-4" /> บันทึกงานซ่อม
                   </button>
-                  <button type="button" onClick={() => setViewMode('dashboard')} className="whitespace-nowrap px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-medium text-rose-500 transition-all active:scale-95 shadow-sm">
+                  <button type="button" onClick={() => setViewMode('dashboard')} className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all  bg-white">
                     ออก
                   </button>
                 </div>
               </div>
 
               <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
-                <button 
+                <button
                   type="button"
                   onClick={() => setActiveTab('info')}
-                  className={`flex items-center gap-3 px-10 py-4 text-sm font-medium transition-all border-b-4 rounded-t-2xl ${activeTab === 'info' ? 'border-accent-500 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
+                  className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'info' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}
                 >
-                  <div className={`p-1.5 rounded-lg border transition-colors ${activeTab === 'info' ? 'bg-white border-accent-100 text-accent-500' : 'bg-gray-50 border-gray-100 text-gray-400'}`}>
-                    <TbTools size={16} />
+                  <div className="flex items-center gap-2">
+                    <TbTools size={18} />
+                    ข้อมูลการซ่อม (Info)
                   </div>
-                  ข้อมูลการซ่อม (Info)
                 </button>
-                <button type="button" onClick={() => setActiveTab('parts')} className={`flex items-center gap-3 px-10 py-4 text-sm font-medium transition-all border-b-4 rounded-t-2xl ${activeTab === 'parts' ? 'border-emerald-500 text-emerald-700 bg-emerald-50/50' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
-                  <div className={`p-1.5 rounded-lg border transition-colors ${activeTab === 'parts' ? 'bg-white border-emerald-100 text-emerald-500' : 'bg-gray-50 border-gray-100 text-gray-400'}`}>
-                    <TbTools size={16} />
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('parts')}
+                  className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'parts' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}
+                >
+                  <div className="flex items-center gap-2">
+                    <TbTools size={18} />
+                    รายการอะไหล่ (Parts)
+                    {repairLines.length > 0 && (
+                      <span className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">
+                        {repairLines.length}
+                      </span>
+                    )}
                   </div>
-                  รายการอะไหล่ (Parts)
-                  {repairLines.length > 0 && (
-                    <span className="bg-emerald-500 text-white text-[10px] font-semibold rounded-full w-5 h-5 flex items-center justify-center ml-2 shadow-sm">
-                      {repairLines.length}
-                    </span>
-                  )}
                 </button>
                 <div className="flex-1" />
                 <div className="flex items-center pr-10">
-                   <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
+                   <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic font-mono">
                     {editingId ? `Edit / ${formData.job_no}` : 'New Transaction'}
                    </span>
                 </div>
@@ -257,7 +262,7 @@ const StockRepairPage = () => {
 
               <div className="flex-1 min-h-0 bg-transparent p-8">
                 {activeTab === 'info' ? (
-                  <div className="animate-in fade-in duration-300">
+                  <div>
                     <RepairInfoForm
                       formData={formData} setFormData={setFormData}
                       branches={branches} setBranchModalOpen={() => setModalOpen('branch', true)}
@@ -266,7 +271,7 @@ const StockRepairPage = () => {
                     />
                   </div>
                 ) : (
-                  <div className="animate-in fade-in duration-300">
+                  <div>
                     <RepairPartsTable
                       repairLines={repairLines} setRepairLines={setRepairLines}
                       vatRate={formData.vat_rate}
@@ -283,89 +288,97 @@ const StockRepairPage = () => {
 
       default:
         return (
-          <div className="space-y-6 animate-in fade-in duration-500">
-             <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm">
-                      <TbTools size={28} />
-                    </div>
-                    <div>
-                      <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการต้นทุนและประวัติงานซ่อม</h2>
-                      <p className="mt-1 text-sm font-medium text-gray-500">ศูนย์กลางการบันทึกรายการซ่อม, เบิกอะไหล่รายคัน และตรวจสอบประวัติงานย้อนหลัง</p>
-                    </div>
+          <div className="space-y-6 p-8">
+            {/* 🧾 Dashboard Header Container - McLaren Style */}
+            <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
+              <div className="relative z-10">
+                <div className="flex items-center gap-4 mb-8">
+                  <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm">
+                    <TbTools size={32} />
                   </div>
-                  <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                  <div>
+                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">การจัดการต้นทุนและประวัติงานซ่อม</h1>
+                    <p className="mt-0.5 text-sm font-medium text-gray-400">Repair Cost Management / Spare Parts Tracking</p>
+                  </div>
+                </div>
+                  <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                     {/* Card 1: บันทึกงานซ่อมใหม่ */}
-                    <button onClick={() => handleNew(true)} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
+                    <button onClick={() => handleNew(true)} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm">
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600">
+                        <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
                           <FaPlus size={18} />
                         </div>
-                        <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกงานซ่อมใหม่</p>
+                        <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">บันทึกงานซ่อมใหม่</p>
                       </div>
-                      <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">เปิด JOB ใหม่และระบุรายการอะไหล่ที่ใช้สำหรับรถแต่ละคัน</p>
+                      <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิด JOB ใหม่และระบุรายการอะไหล่ที่ใช้สำหรับรถแต่ละคัน</p>
                     </button>
 
-                     {/* Card 2: สอบถามประวัติซ่อม (Repair Inquiry Page) */}
-                     <button onClick={() => setViewMode('inquiry')} className="text-left rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white px-5 py-5 hover:border-gray-300 hover:shadow-md transition-all active:scale-[0.98] group">
+                     {/* Card 2: สอบถามประวัติซ่อม */}
+                     <button onClick={() => setViewMode('inquiry')} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm">
                        <div className="flex items-center gap-3 mb-3">
-                         <div className="p-2.5 bg-gray-100 text-gray-700 rounded-lg group-hover:bg-gray-500 group-hover:text-white transition-colors shadow-inner border border-gray-200 group-hover:border-gray-600">
-                           <TbSearch size={18} />
+                         <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
+                            <FaMagnifyingGlass size={18} />
                          </div>
-                         <p className="font-semibold text-gray-800 text-[15px] group-hover:text-gray-700 transition-colors">สอบถามประวัติซ่อม</p>
+                         <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">สอบถามประวัติซ่อม</p>
                        </div>
-                       <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
+                       <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
                      </button>
                   </div>
                 </div>
              </section>
 
-             <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <button 
+             <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                <button
                   onClick={() => setStatusFilter('all')}
-                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === 'all' ? 'border-accent-500 ring-2 ring-accent-500/20' : 'border-gray-100 hover:border-accent-300'}`}
+                  className={`bg-white rounded-3xl shadow-sm border p-8 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-xl hover:shadow-orange-200/40 group ${statusFilter === 'all' ? 'border-orange-300 ring-4 ring-orange-500/10' : 'border-gray-100'}`}
                 >
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-accent-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
-                  <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">Total JOB Records</p>
-                  <p className="text-3xl font-medium text-accent-600 mt-2 relative z-10">{items.length} <span className="text-base font-medium text-accent-300 italic ml-1">รายการ</span></p>
+                  <div className="absolute top-0 right-0 w-24 h-24 bg-orange-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
+                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest relative z-10">Total JOB Records</p>
+                  <p className="text-3xl font-bold text-orange-600 mt-2 relative z-10 tracking-tight">{items.length} <span className="text-base font-bold text-gray-200 italic ml-1">รายการ</span></p>
                 </button>
-                <button 
+                <button
                   onClick={() => setStatusFilter('recorded')}
-                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === 'recorded' ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-gray-100 hover:border-emerald-300'}`}
+                  className={`bg-white rounded-3xl shadow-sm border p-8 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-xl hover:shadow-emerald-200/40 group ${statusFilter === 'recorded' ? 'border-emerald-300 ring-4 ring-emerald-500/10' : 'border-gray-100'}`}
                 >
                   <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-                  <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">COMPLETED / เสร็จสิ้น</p>
-                  <p className="text-3xl font-medium text-emerald-600 mt-2 relative z-10">{items.filter(i => i.current_status !== 'A').length} <span className="text-base font-medium text-emerald-300 italic ml-1">รายการ</span></p>
+                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest relative z-10">COMPLETED / เสร็จสิ้น</p>
+                  <p className="text-3xl font-bold text-emerald-600 mt-2 relative z-10 tracking-tight">{items.filter(i => i.current_status !== 'A').length} <span className="text-base font-bold text-gray-200 italic ml-1">รายการ</span></p>
                 </button>
-                <button 
+                <button
                   onClick={() => setStatusFilter('pending')}
-                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === 'pending' ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-gray-100 hover:border-amber-300'}`}
+                  className={`bg-white rounded-3xl shadow-sm border p-8 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-xl hover:shadow-amber-200/40 group ${statusFilter === 'pending' ? 'border-amber-300 ring-4 ring-amber-500/10' : 'border-gray-100'}`}
                 >
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2 transition-all group-hover:scale-150" />
-                  <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">PROCESSING / กำลังทำ</p>
-                  <p className="text-3xl font-medium text-amber-600 mt-2 relative z-10">{items.filter(i => i.current_status === 'A').length} <span className="text-base font-medium text-amber-300 italic ml-1">รายการ</span></p>
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2 transition-all " />
+                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest relative z-10">PROCESSING / กำลังทำ</p>
+                  <p className="text-3xl font-bold text-amber-600 mt-2 relative z-10 tracking-tight">{items.filter(i => i.current_status === 'A').length} <span className="text-base font-bold text-gray-200 italic ml-1">รายการ</span></p>
                 </button>
              </section>
 
-             <section className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                  <div>
-                    <h3 className="text-lg font-medium text-gray-800 tracking-tight">รายการงานซ่อมและต้นทุนสะสม</h3>
-                    <p className="text-xs font-medium text-gray-400 mt-0.5">กิจกรรมการซ่อมและการเบิกอะไหล่สะสมของรถแต่ละคัน</p>
+             <section className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm">
+                <div className="bg-gray-950 px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500">
+                  <div className="flex items-center gap-4">
+                    <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner">
+                      <TbTools size={24} />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-white tracking-tight">รายการงานซ่อมและต้นทุนสะสม</h3>
+                      <p className="text-[11px] font-medium text-gray-400 mt-0.5 uppercase tracking-widest">กิจกรรมการซ่อมและการเบิกอะไหล่สะสมของรถแต่ละคัน</p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-4">
-                     <div className="flex items-center gap-1.5 p-1 bg-gray-50 border border-gray-200 rounded-xl">
-                        <button onClick={() => setStatusFilter('pending')} className={`px-4 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${statusFilter === 'pending' ? 'bg-white text-amber-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}>รอดำเนินการ</button>
-                        <button onClick={() => setStatusFilter('recorded')} className={`px-4 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${statusFilter === 'recorded' ? 'bg-white text-emerald-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}>เสร็จสิ้น</button>
+                     <div className="flex items-center gap-1.5 p-1 bg-gray-900 border border-gray-800 rounded-xl">
+                        <button onClick={() => setStatusFilter('pending')} className={`px-4 py-1.5 rounded-lg text-[11px] font-bold transition-all ${statusFilter === 'pending' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>รอดำเนินการ</button>
+                        <button onClick={() => setStatusFilter('recorded')} className={`px-4 py-1.5 rounded-lg text-[11px] font-bold transition-all ${statusFilter === 'recorded' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>เสร็จสิ้น</button>
                      </div>
-                     <div className="w-[1px] h-8 bg-gray-200 mx-1"></div>
+                     <div className="w-[1px] h-8 bg-gray-800 mx-1"></div>
                      <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลข JOB, เลขตัวถัง..." />
                   </div>
                 </div>
+                <div className="p-8 bg-white">
                 <RepairMainTable paginatedItems={paginatedItems} onEdit={handleEdit} onDelete={deleteItem} onCancelRequest={handleRequestCancel} currentPage={currentPage} totalItems={totalItems} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
+              </div>
             </section>
           </div>
         );

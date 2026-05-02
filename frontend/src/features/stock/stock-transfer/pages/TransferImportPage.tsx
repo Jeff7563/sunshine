@@ -115,10 +115,15 @@ const TransferImportPage = () => {
             ]}
             data={importRecords}
             onSelect={() => {}}
+            customTrigger={(onClick) => (
+              <button type="button" onClick={onClick} className="px-5 py-2.5 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
+                <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
+              </button>
+            )}
           />
           <button onClick={() => { setIsFormOpen(true); setSelectedTransferId(null); }}
-            className="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-md hover:bg-emerald-700 hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2 active:scale-95 border border-emerald-500">
-            <FaPlus className="w-4 h-4" /> รับสินค้าจากใบโอน
+            className="bg-orange-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 hover:bg-orange-600 hover:-translate-y-0.5 transition-all flex items-center gap-2  border border-orange-400">
+            <FaPlus className="w-3.5 h-3.5" /> รับสินค้าจากใบโอน
           </button>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbReportAnalytics, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
+import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
@@ -87,15 +87,17 @@ const ReportReceiveSummaryPage = () => {
   const grandTotal = summaryRows.reduce((s, r) => s + r.total, 0);
   const grandCount = summaryRows.reduce((s, r) => s + r.count, 0);
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-semibold text-gray-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
-  const labelCls = 'text-[13px] font-semibold text-gray-700 leading-tight';
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
+  const labelCls = 'text-[12px] font-bold text-gray-400 uppercase tracking-wider leading-tight mb-1 ml-1';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-    <div className="space-y-2">
+    <div className="flex flex-col group/field">
       <label className={labelCls}>{label}</label>
       <div className="relative">
-        <input readOnly value={value} placeholder="-- ทั้งหมด --" onClick={onClick} className={`${inputCls} cursor-pointer pr-10`} />
-        <TbCopy size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300" />
+        <input readOnly value={value} placeholder="-- ทั้งหมด --" onClick={onClick} className={`${inputCls} cursor-pointer pr-12`} />
+        <div className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 bg-gray-50 text-gray-400 group-hover/field:text-orange-500 group-hover/field:bg-orange-50 rounded-lg transition-all border border-transparent group-hover/field:border-orange-100">
+            <TbCopy size={16} />
+        </div>
       </div>
     </div>
   );
@@ -107,24 +109,35 @@ const ReportReceiveSummaryPage = () => {
   ];
 
   return (
-    <div className="animate-in fade-in duration-500 flex flex-col h-full bg-white overflow-hidden">
+    <div className="flex flex-col h-full bg-white overflow-hidden">
       {/* Top Bar */}
-      <div className="shrink-0 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 bg-white">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
-          <div className="flex items-center gap-3">
-            <PageHeader icon={TbReportAnalytics} title="รายงานสรุปการรับสินค้า" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Receive Summary', active: true }]} />
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
+        <div className="flex-1 flex items-center gap-3">
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
+          <PageHeader icon={TbChartBar} title="รายงานสรุปการรับสินค้า" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Receive Summary', active: true }]} />
+        </div>
+
+        <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-8 py-2 bg-gray-900 rounded-2xl border border-gray-800 shadow-lg">
+          <div className="flex items-center gap-3 group/meta">
+            <div className="p-1.5 bg-gray-800 rounded-lg border border-gray-700 text-orange-500 group-hover/meta:bg-orange-500 group-hover/meta:text-white transition-all">
+              <TbUser size={18} />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-0.5">ผู้ออกรายงาน</span>
+              <span className="text-[12px] font-bold text-white uppercase tracking-tight">{userName}</span>
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => exportRawToExcel(summaryRows, 'ReceiveSummaryReport.xlsx')} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all active:scale-95">
-            <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-semibold text-[10px] text-gray-500 shadow-sm"><TbDownload size={14} /></div> Export
+
+        <div className="flex items-center gap-3">
+          <button onClick={() => exportRawToExcel(summaryRows, 'ReceiveSummaryReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
+            <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
-          <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all active:scale-95">
-            <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-semibold text-[10px] text-gray-500 shadow-sm"><TbPrinter size={14} /></div> Print
+          <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
+            <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
-          <button onClick={() => setProcessedData(summaryRows)} className="flex items-center gap-2 px-5 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 transition-all active:scale-95">
-            <div className="w-5 h-5 rounded-md bg-orange-400/50 flex items-center justify-center font-semibold text-[10px] text-white shadow-sm"><TbPlayerPlay size={14} /></div> ประมวลผลหน้าจอ
+          <button onClick={() => setProcessedData(summaryRows)} className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50">
+            <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>
         </div>
       </div>
@@ -165,43 +178,60 @@ const ReportReceiveSummaryPage = () => {
           </div>
 
 
-          {/* Result Table */}
+          {/* Result Table Section */}
           {processedData.length > 0 && (
-            <section className="bg-white rounded-[24px] border border-gray-100 overflow-hidden mt-4 print-section shadow-sm">
-              <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/30">
-                <span className="text-[13px] font-bold text-gray-700">ผลลัพธ์รายงาน (ตามเจ้าหนี้)</span>
-                <span className="px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-lg text-[12px] font-bold">{processedData.length} เจ้าหนี้ | {processedData.reduce((s, r) => s + r.count, 0)} คัน</span>
+            <div className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden mt-8 print-section shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
+              <div className="bg-gray-950 px-10 py-6 flex items-center justify-between border-b-2 border-orange-500 relative">
+                  <div className="flex items-center gap-5 text-white">
+                    <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbChartBar size={24} /></div>
+                    <div>
+                        <h3 className="text-[16px] font-bold tracking-tight uppercase">สรุปผลการรับสินค้าแยกตามเจ้าหนี้ <span className="text-gray-500 font-medium ml-2 opacity-60">Aggregation By Supplier</span></h3>
+                        <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Total: {processedData.length} Suppliers | {processedData.reduce((s, r) => s + r.count, 0)} Units</p>
+                    </div>
+                  </div>
+                  <div className="px-5 py-2 bg-orange-500/10 rounded-full border border-orange-500/20 backdrop-blur-md">
+                    <span className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] whitespace-nowrap">V4 Premium Summary</span>
+                  </div>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-gray-50/50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
-                    <tr>
-                      <th className="px-5 py-4">รหัสเจ้าหนี้</th>
-                      <th className="px-5 py-4">ชื่อเจ้าหนี้</th>
-                      <th className="px-5 py-4 text-center">จำนวนคัน</th>
-                      <th className="px-5 py-4 text-right">ยอดรวม (บาท)</th>
+                <table className="w-full text-left border-collapse min-w-[800px]">
+                  <thead className="sticky top-0 z-20 bg-gray-50/95 backdrop-blur-md border-b border-gray-100">
+                    <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
+                      <th className="px-10 py-5">รหัสเจ้าหนี้ (Code)</th>
+                      <th className="px-5 py-5">ชื่อเจ้าหนี้ (Supplier Name)</th>
+                      <th className="px-10 py-5 text-center">จำนวนคัน</th>
+                      <th className="px-10 py-5 text-right">ยอดรวมราคาทุน (THB)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
                     {processedData.map((row) => (
-                      <tr key={row.creditor_code} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="px-5 py-3.5 font-mono text-[12px] font-bold text-indigo-700">{row.creditor_code}</td>
-                        <td className="px-5 py-3.5 text-[13px] font-bold text-gray-700">{row.creditor_name}</td>
-                        <td className="px-5 py-3.5 text-center font-bold text-gray-800">{row.count}</td>
-                        <td className="px-5 py-3.5 text-right font-bold text-gray-900 tabular-nums">{row.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                      <tr key={row.creditor_code} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
+                        <td className="px-10 py-4 font-mono text-[14px] font-bold text-orange-600 tracking-tight">{row.creditor_code}</td>
+                        <td className="px-5 py-4 text-[15px] font-bold text-gray-950">{row.creditor_name}</td>
+                        <td className="px-10 py-4 text-center font-bold text-gray-900 bg-gray-50/30 group-hover:bg-orange-500 group-hover:text-white transition-all rounded-lg">{row.count}</td>
+                        <td className="px-10 py-4 text-right font-bold text-gray-950 tabular-nums text-[16px]">{row.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot className="bg-gray-50 border-t border-gray-100">
+                  <tfoot className="bg-gray-50/80 border-t-2 border-gray-100">
                     <tr>
-                      <td colSpan={2} className="px-5 py-3.5 text-right text-[13px] font-bold text-gray-500">รวมทั้งหมด</td>
-                      <td className="px-5 py-3.5 text-center font-bold text-gray-900">{processedData.reduce((s, r) => s + r.count, 0)}</td>
-                      <td className="px-5 py-3.5 text-right text-[14px] font-bold text-indigo-700 tabular-nums">{processedData.reduce((s, r) => s + r.total, 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                      <td colSpan={2} className="px-10 py-6 text-right">
+                         <span className="text-[12px] font-bold text-gray-400 uppercase tracking-widest mr-4">Summary Totals:</span>
+                      </td>
+                      <td className="px-10 py-6 text-center">
+                         <span className="text-[20px] font-bold text-gray-950 tracking-tighter">{processedData.reduce((s, r) => s + r.count, 0)} Units</span>
+                      </td>
+                      <td className="px-10 py-6 text-right">
+                         <div className="flex flex-col items-end">
+                            <span className="text-[10px] font-bold text-orange-500 uppercase tracking-widest leading-none mb-1">Grand Total Value</span>
+                            <span className="text-[24px] font-bold text-gray-950 tracking-tighter tabular-nums leading-none">{processedData.reduce((s, r) => s + r.total, 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                         </div>
+                      </td>
                     </tr>
                   </tfoot>
                 </table>
               </div>
-            </section>
+            </div>
           )}
         </div>
 
@@ -210,24 +240,24 @@ const ReportReceiveSummaryPage = () => {
           <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3></div>
 
           {/* การวางแนว */}
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">การวางแนวพิมพ์</label>
-            <div className="space-y-1.5">
+          <div className="space-y-3">
+            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">การวางแนวพิมพ์</label>
+            <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'horizontal', label: 'แนวนอน (Horizontal)' },
                 { val: 'vertical', label: 'แนวตั้ง (Vertical)' }
               ].map(({ val, label }) => (
-                <button key={val} onClick={() => setPrintType(val as PrintType)} className={`w-full text-left px-4 py-3 rounded-xl text-[14px] font-bold transition-all ${printType === val ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200' : 'text-gray-600 hover:bg-gray-50'}`}>{label}</button>
+                <button key={val} onClick={() => setPrintType(val as PrintType)} className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 ${printType === val ? 'bg-gray-950 text-orange-500 border-gray-800 shadow-xl shadow-gray-200' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'}`}>{label}</button>
               ))}
             </div>
           </div>
 
-          {/* สถานะสินค้า (ใหม่/เก่า/ทั้งหมด) */}
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สถานะสินค้า</label>
-            <div className="space-y-1.5">
+          {/* สถานะสินค้า */}
+          <div className="space-y-3">
+            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">สถานะสินค้า</label>
+            <div className="grid grid-cols-1 gap-2">
               {stockStatusOptions.map(({ val, label }) => (
-                <button key={val} onClick={() => setStockStatus(val)} className={`w-full text-left px-4 py-3 rounded-xl text-[14px] font-bold transition-all ${stockStatus === val ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200' : 'text-gray-600 hover:bg-gray-50'}`}>{label}</button>
+                <button key={val} onClick={() => setStockStatus(val)} className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 ${stockStatus === val ? 'bg-orange-500 text-white border-orange-400 shadow-xl shadow-orange-100' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'}`}>{label}</button>
               ))}
             </div>
           </div>

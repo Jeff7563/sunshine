@@ -70,7 +70,7 @@ const RepairInquiryView = ({ onBack }: Props) => {
   const grandTotal = filteredItems.reduce((sum, item) => sum + item.total_amount, 0);
 
   return (
-    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full flex flex-col bg-slate-50">
+    <div className="   h-full flex flex-col bg-slate-50">
       <input 
         type="file" 
         ref={fileInputRef} 
@@ -82,7 +82,7 @@ const RepairInquiryView = ({ onBack }: Props) => {
       {/* Top Bar */}
       <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-slate-200 flex items-center justify-between shadow-sm shrink-0">
         <div className="flex items-center gap-4">
-          <button onClick={onBack} className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition-all active:scale-95 shadow-sm">
+          <button onClick={onBack} className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition-all  shadow-sm">
             <FaArrowLeft size={16} />
           </button>
           <PageHeader icon={TbClipboardList} title="สอบถามประวัติซ่อม" breadcrumbs={[{ label: 'Repair' }, { label: 'Inquiry', active: true }]} />
@@ -90,11 +90,11 @@ const RepairInquiryView = ({ onBack }: Props) => {
         <div className="flex items-center gap-3">
           <button 
             onClick={handleImportExcel}
-            className="px-6 py-2.5 bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-600 hover:text-white rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all shadow-sm active:scale-95"
+            className="px-6 py-2.5 bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-600 hover:text-white rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all shadow-sm "
           >
             <FaFileImport size={14} /> Import Excel
           </button>
-          <button className="px-6 py-2.5 bg-indigo-50 text-indigo-600 border border-indigo-200 hover:bg-indigo-600 hover:text-white rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all shadow-sm active:scale-95">
+          <button className="px-6 py-2.5 bg-indigo-50 text-indigo-600 border border-indigo-200 hover:bg-indigo-600 hover:text-white rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all shadow-sm ">
             <FaFileExport size={14} /> Export Excel
           </button>
         </div>
@@ -131,7 +131,7 @@ const RepairInquiryView = ({ onBack }: Props) => {
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all"
               />
             </div>
-            <button className="px-8 py-2.5 bg-accent-600 text-white rounded-xl text-[14px] font-semibold hover:bg-accent-700 shadow-sm transition-all active:scale-95 flex items-center gap-2">
+            <button className="px-8 py-2.5 bg-accent-600 text-white rounded-xl text-[14px] font-semibold hover:bg-accent-700 shadow-sm transition-all  flex items-center gap-2">
               <TbSearch size={18} /> ค้นหา
             </button>
           </div>

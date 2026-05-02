@@ -41,7 +41,7 @@ const VehicleEditDetailPage = () => {
    const sideLabel = "w-36 text-right text-[13px] font-bold text-slate-700 tracking-tight shrink-0";
    const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold text-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all";
    const readOnlyInput = "w-full px-4 py-2.5 rounded-xl border border-gray-100 text-[14px] font-bold text-slate-500 bg-gray-50/50 outline-none cursor-default";
-   const lookupBtn = "px-4 bg-gray-50 border border-gray-200 rounded-xl hover:bg-white hover:text-indigo-600 hover:border-indigo-300 flex items-center justify-center transition-all active:scale-95 text-slate-400";
+   const lookupBtn = "px-4 bg-gray-50 border border-gray-200 rounded-xl hover:bg-white hover:text-indigo-600 hover:border-indigo-300 flex items-center justify-center transition-all  text-slate-400";
 
    const GradeRadioRow = ({ label, value, onChange, name }: { label: string, value: string, onChange: (v: string) => void, name: string }) => (
       <div className="flex items-center gap-6">
@@ -61,18 +61,18 @@ const VehicleEditDetailPage = () => {
    );
 
    return (
-      <div className="animate-in fade-in duration-500 relative min-h-0 bg-white font-sans text-slate-900 antialiased">
+      <div className="   relative min-h-0 bg-white font-sans text-slate-900 antialiased">
          <div className="flex flex-col h-full overflow-y-auto pb-10">
             {/* Header */}
             <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-5 border-b border-slate-100 flex items-center justify-between gap-4 shrink-0">
                <div className="flex items-center gap-4">
                   <PageHeader icon={TbEdit} title="แก้ไขรายละเอียดรถ (FChgEngno)" breadcrumbs={[{ label: 'เพิ่มเติม' }, { label: 'แก้ไขข้อมูลรถ', active: true }]} />
                   <div className="w-px h-8 bg-slate-100 mx-2" />
-                  <button type="button" onClick={handleNew} className="px-5 py-2.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-xl font-bold text-[13px] flex items-center gap-2 hover:bg-emerald-100 transition-all active:scale-95">
+                  <button type="button" onClick={handleNew} className="px-5 py-2.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-xl font-bold text-[13px] flex items-center gap-2 hover:bg-emerald-100 transition-all ">
                      <TbPlus size={20} /> รายการใหม่
                   </button>
                </div>
-               <button onClick={handleSubmit} className="px-10 py-3.5 bg-indigo-600 text-white rounded-[20px] hover:bg-indigo-700 text-[15px] font-bold flex items-center gap-2 transition-all active:scale-95 border border-indigo-700"><FaFloppyDisk className="w-5 h-5" /> บันทึกการแก้ไข</button>
+               <button onClick={handleSubmit} className="px-10 py-3.5 bg-indigo-600 text-white rounded-[20px] hover:bg-indigo-700 text-[15px] font-bold flex items-center gap-2 transition-all  border border-indigo-700"><FaFloppyDisk className="w-5 h-5" /> บันทึกการแก้ไข</button>
             </div>
 
             {/* Content */}

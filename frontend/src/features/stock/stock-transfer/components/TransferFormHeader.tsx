@@ -1,4 +1,4 @@
-﻿import { FaXmark } from 'react-icons/fa6';
+import { FaXmark } from 'react-icons/fa6';
 import { LookupField } from '../../components';
 import type { StockTransferFormData } from '../types';
 
@@ -38,19 +38,19 @@ const TransferFormHeader = ({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div className="space-y-2">
           <label className={labelClass}>
-            เลขที่โอนย้าย <span className="text-red-500">*</span>
+            ????????????? <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
             value={formData.transfer_code}
             onChange={(e) => setFormData((p: any) => ({ ...p, transfer_code: e.target.value }))}
             className={inputClass}
-            placeholder="เช่น 01TS-260400001"
+            placeholder="???? 01TS-260400001"
           />
         </div>
         <div className="space-y-2">
           <label className={labelClass}>
-            วันที่โอนย้าย <span className="text-red-500">*</span>
+            ????????????? <span className="text-red-500">*</span>
           </label>
           <input
             type="date"
@@ -60,71 +60,71 @@ const TransferFormHeader = ({
           />
         </div>
         <div className="space-y-2">
-          <label className={labelClass}>เลขที่ใบเรียกเก็บ</label>
+          <label className={labelClass}>?????????????????</label>
           <div className="flex">
             <input
               type="text"
               value={formData.recall_no}
               onChange={(e) => setFormData((p: any) => ({ ...p, recall_no: e.target.value }))}
               className={`${inputClass} rounded-r-none border-r-0`}
-              placeholder="เช่น RCL-260400001"
+              placeholder="???? RCL-260400001"
             />
             <button
               type="button"
               onClick={() => console.log('TODO: Fetch recall data for:', formData.recall_no)}
               className="px-4 py-2.5 rounded-r-xl border border-gray-200 bg-indigo-500 text-white text-xs font-semibold hover:bg-indigo-600 transition-all whitespace-nowrap"
             >
-              ดึงข้อมูล
+              ?????????
             </button>
           </div>
         </div>
         {/* From */}
         <div className="space-y-2">
           <LookupField
-            label="จากสาขา"
+            label="???????"
             required
             value={activeBranches.find((b) => b.id === formData.from_branch_id)?.branch_name ?? ''}
-            placeholder="-- เลือกสาขาต้นทาง --"
+            placeholder="-- ??????????????? --"
             onClick={onOpenFromBranch}
           />
         </div>
         <div className="space-y-2">
           <LookupField
-            label="จากคลัง"
+            label="???????"
             required
             value={fromWarehouses.find((w) => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''}
-            placeholder="-- เลือกคลังต้นทาง --"
+            placeholder="-- ??????????????? --"
             onClick={onOpenFromWarehouse}
           />
         </div>
         {/* To */}
         <div className="space-y-2">
           <LookupField
-            label="ไปยังสาขา"
+            label="?????????"
             required
             value={activeBranches.find((b) => b.id === formData.to_branch_id)?.branch_name ?? ''}
-            placeholder="-- เลือกสาขาปลายทาง --"
+            placeholder="-- ???????????????? --"
             onClick={onOpenToBranch}
           />
         </div>
         <div className="space-y-2">
           <LookupField
-            label="ไปยังคลัง"
+            label="?????????"
             required
             value={toWarehouses.find((w) => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''}
-            placeholder="-- เลือกคลังปลายทาง --"
+            placeholder="-- ???????????????? --"
             onClick={onOpenToWarehouse}
           />
         </div>
 
         <div className="space-y-2 lg:col-span-3">
-          <label className={labelClass}>หมายเหตุ</label>
+          <label className={labelClass}>????????</label>
           <textarea
             rows={2}
             value={formData.note}
             onChange={(e) => setFormData((p: any) => ({ ...p, note: e.target.value }))}
             className={`${inputClass} resize-none`}
-            placeholder="ระบุรายละเอียดเพิ่มเติม..."
+            placeholder="???????????????????????..."
           />
         </div>
       </div>
@@ -134,13 +134,13 @@ const TransferFormHeader = ({
           className="px-6 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all flex items-center gap-2"
         >
           <FaXmark className="w-3 h-3" />
-          ยกเลิก
+          ??????
         </button>
         <button
           onClick={onNext}
           className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-semibold shadow-md hover:opacity-90 transition-all"
         >
-          ถัดไป → เลือกรถที่จะโอน
+          ????? ? ???????????????
         </button>
       </div>
     </div>

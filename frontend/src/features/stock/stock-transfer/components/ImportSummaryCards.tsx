@@ -1,4 +1,4 @@
-﻿import { TbFileCheck, TbTruck, TbClockHour4 } from 'react-icons/tb';
+import { TbFileCheck, TbTruck, TbClockHour4 } from 'react-icons/tb';
 
 interface ImportSummaryCardsProps {
   totalDocs: number;
@@ -18,32 +18,42 @@ const ImportSummaryCards = ({
   setStatusFilter
 }: ImportSummaryCardsProps) => {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
       <button onClick={() => setStatusFilter('all')}
-        className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'all' ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-100 hover:border-gray-200'}`}>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center"><TbFileCheck className="w-5 h-5 text-blue-600" /></div>
-          <div><p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-1">เอกสารรับทั้งหมด</p><p className="text-xl font-semibold text-gray-900 tracking-tight">{totalDocs}</p></div>
+        className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'all' ? 'border-orange-500 shadow-lg shadow-orange-200/20' : 'border-gray-100 hover:border-orange-200'}`}>
+        <div className="flex items-center gap-4">
+          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'all' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
+          <div>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none mb-2">รับทั้งหมด (Total)</p>
+            <p className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'all' ? 'text-orange-600' : 'text-gray-950'}`}>{totalDocs}</p>
+          </div>
         </div>
       </button>
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center"><TbTruck className="w-5 h-5 text-purple-600" /></div>
-          <div><p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-1">รถที่รับทั้งหมด</p><p className="text-xl font-semibold text-gray-900 tracking-tight">{totalVehicles} คัน</p></div>
+      <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6 flex items-center gap-4 group">
+        <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500 transition-all shadow-inner"><TbTruck size={24} /></div>
+        <div>
+          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">รถที่รับ (Vehicles)</p>
+          <p className="text-2xl font-bold text-gray-950 tracking-tight leading-none">{totalVehicles} <span className="text-sm font-bold text-gray-300 uppercase tracking-widest ml-1">Cars</span></p>
         </div>
       </div>
       <button onClick={() => setStatusFilter('imported')}
-        className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'imported' ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-100 hover:border-gray-200'}`}>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center"><TbFileCheck className="w-5 h-5 text-green-600" /></div>
-          <div><p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-1">รับแล้ว</p><p className="text-xl font-semibold text-green-600 tracking-tight">{importedDocs}</p></div>
+        className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'imported' ? 'border-orange-500 shadow-lg shadow-orange-200/20' : 'border-gray-100 hover:border-orange-200'}`}>
+        <div className="flex items-center gap-4">
+          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'imported' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
+          <div>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">รับแล้ว (Received)</p>
+            <p className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'imported' ? 'text-orange-600' : 'text-gray-950'}`}>{importedDocs}</p>
+          </div>
         </div>
       </button>
       <button onClick={() => setStatusFilter('pending')}
-        className={`bg-white rounded-2xl shadow-sm border-2 p-5 text-left transition-all ${statusFilter === 'pending' ? 'border-accent-400 ring-2 ring-accent-100' : 'border-gray-100 hover:border-gray-200'}`}>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-accent-50 flex items-center justify-center"><TbClockHour4 className="w-5 h-5 text-accent-600" /></div>
-          <div><p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-1">รอโอนเข้า</p><p className="text-xl font-semibold text-accent-600 tracking-tight">{pendingCount}</p></div>
+        className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'pending' ? 'border-orange-500 shadow-lg shadow-orange-200/20' : 'border-gray-100 hover:border-orange-200'}`}>
+        <div className="flex items-center gap-4">
+          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'pending' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500'}`}><TbClockHour4 size={24} /></div>
+          <div>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">รอโอนเข้า (Pending)</p>
+            <p className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'pending' ? 'text-orange-600' : 'text-gray-950'}`}>{pendingCount}</p>
+          </div>
         </div>
       </button>
     </div>

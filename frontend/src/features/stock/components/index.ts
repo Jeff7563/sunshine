@@ -7,3 +7,4 @@ export { default as Pagination } from './Pagination';
 export { default as Modal } from './Modal';
 export { default as VoidModal } from './VoidModal';
 export { default as ScrollToTop } from './ScrollToTop';
+export { default as StickyFormHeader } from './StickyFormHeader';

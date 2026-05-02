@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
@@ -37,48 +37,48 @@ const TransferReportCheckPage = () => {
       {/* Header */}
       <PageHeader
         icon={TbArrowsTransferDown}
-        title="รายงานการโอนย้ายออกจากสาขา(เพื่อตรวจสอบ)"
+        title="??????????????????????????(????????????)"
         breadcrumbs={[
-          { label: 'รับสินค้าเข้าสต็อก' },
-          { label: 'การโอนย้ายสต็อก' },
-          { label: 'รายงานการโอนย้ายออกจากสาขา(เพื่อตรวจสอบ)', active: true },
+          { label: '??????????????????' },
+          { label: '???????????????' },
+          { label: '??????????????????????????(????????????)', active: true },
         ]}
       />
 
       {/* Filter Section */}
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-6">
         <h3 className="font-semibold text-gray-800 flex items-center gap-2">
-          <TbFileDescription className="w-5 h-5 text-accent-500" /> เงื่อนไขการออกรายงาน
+          <TbFileDescription className="w-5 h-5 text-accent-500" /> ????????????????????
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="space-y-2">
-            <LookupField label="โอนจากสาขา" value={activeBranches.find((b) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ทั้งหมด --" onClick={() => setFromBranchModalOpen(true)} />
+            <LookupField label="??????????" value={activeBranches.find((b) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ??????? --" onClick={() => setFromBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <LookupField label="โอนไปสาขา" value={activeBranches.find((b) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทั้งหมด --" onClick={() => setToBranchModalOpen(true)} />
+            <LookupField label="?????????" value={activeBranches.find((b) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ??????? --" onClick={() => setToBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-600">ประเภทข้อมูล</label>
+            <label className="text-sm font-semibold text-gray-600">????????????</label>
             <select value={filters.data_type} onChange={(e) => setFilters((p) => ({ ...p, data_type: e.target.value as 'vehicle' | 'equipment' }))}
               className={`${inputClass} bg-white cursor-pointer`}>
-              <option value="vehicle">โอนย้ายรถ</option>
-              <option value="equipment">โอนย้ายอุปกรณ์</option>
+              <option value="vehicle">?????????</option>
+              <option value="equipment">??????????????</option>
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-600">จากวันที่</label>
+            <label className="text-sm font-semibold text-gray-600">?????????</label>
             <input type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
               className={inputClass} />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-600">ถึงวันที่</label>
+            <label className="text-sm font-semibold text-gray-600">?????????</label>
             <input type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
               className={inputClass} />
           </div>
           <div className="flex items-end justify-end">
             <button onClick={() => window.print()}
-              className="bg-accent-600 text-white px-8 py-2.5 rounded-xl text-sm font-semibold shadow-md hover:bg-accent-700 transition-all flex items-center gap-2 active:scale-95 border border-accent-500">
-              <FaPrint className="w-3.5 h-3.5" /> ดูรายงาน / พิมพ์
+              className="bg-accent-600 text-white px-8 py-2.5 rounded-xl text-sm font-semibold shadow-md hover:bg-accent-700 transition-all flex items-center gap-2  border border-accent-500">
+              <FaPrint className="w-3.5 h-3.5" /> ???????? / ?????
             </button>
           </div>
         </div>
@@ -87,28 +87,28 @@ const TransferReportCheckPage = () => {
       {/* Report Table */}
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-50 flex items-center justify-between bg-gray-50/10">
-          <h3 className="font-semibold text-gray-800">รายงานการโอนย้ายสินค้าออกจากสาขา (เพื่อตรวจสอบ)</h3>
-          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">จำนวน {filteredItems.length} เอกสาร / {totalVehicles} คัน</span>
+          <h3 className="font-semibold text-gray-800">???????????????????????????????? (????????????)</h3>
+          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">????? {filteredItems.length} ?????? / {totalVehicles} ???</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50 text-gray-400 text-[11px] uppercase tracking-widest">
               <tr>
-                <th className="px-4 py-3 font-semibold">เลขที่โอน</th>
-                <th className="px-4 py-3 font-semibold">วันที่โอน</th>
-                <th className="px-4 py-3 font-semibold text-center">จากสาขา</th>
-                <th className="px-4 py-3 font-semibold text-center">ไปสาขา</th>
-                <th className="px-4 py-3 font-semibold">ยี่ห้อ</th>
-                <th className="px-4 py-3 font-semibold">รุ่น</th>
-                <th className="px-4 py-3 font-semibold">สี</th>
-                <th className="px-4 py-3 font-semibold">เลขตัวถัง</th>
-                <th className="px-4 py-3 font-semibold">เลขเครื่อง</th>
-                <th className="px-4 py-3 font-semibold text-center">สถานะ</th>
+                <th className="px-4 py-3 font-semibold">?????????</th>
+                <th className="px-4 py-3 font-semibold">?????????</th>
+                <th className="px-4 py-3 font-semibold text-center">???????</th>
+                <th className="px-4 py-3 font-semibold text-center">??????</th>
+                <th className="px-4 py-3 font-semibold">??????</th>
+                <th className="px-4 py-3 font-semibold">????</th>
+                <th className="px-4 py-3 font-semibold">??</th>
+                <th className="px-4 py-3 font-semibold">?????????</th>
+                <th className="px-4 py-3 font-semibold">??????????</th>
+                <th className="px-4 py-3 font-semibold text-center">?????</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {filteredItems.length === 0 ? (
-                <tr><td colSpan={10} className="px-4 py-8 text-center text-gray-400">ไม่พบข้อมูล — กรุณาระบุเงื่อนไขแล้วกดดูรายงาน</td></tr>
+                <tr><td colSpan={10} className="px-4 py-8 text-center text-gray-400">??????????? � ???????????????????????????????</td></tr>
               ) : (
                 filteredItems.flatMap((item) =>
                   item.vehicles.map((v, idx) => (
@@ -125,8 +125,8 @@ const TransferReportCheckPage = () => {
                       <td className="px-4 py-3 text-center">
                         {idx === 0 && (
                           item.status === 'completed'
-                            ? <span className="px-2.5 py-0.5 bg-green-100 text-green-600 rounded-full text-[11px] font-semibold border border-green-200">โอนแล้ว</span>
-                            : <span className="px-2.5 py-0.5 bg-accent-100 text-accent-600 rounded-full text-[11px] font-semibold border border-accent-200">รอโอน</span>
+                            ? <span className="px-2.5 py-0.5 bg-green-100 text-green-600 rounded-full text-[11px] font-semibold border border-green-200">???????</span>
+                            : <span className="px-2.5 py-0.5 bg-accent-100 text-accent-600 rounded-full text-[11px] font-semibold border border-accent-200">?????</span>
                         )}
                       </td>
                     </tr>
@@ -137,8 +137,8 @@ const TransferReportCheckPage = () => {
             {filteredItems.length > 0 && (
               <tfoot className="bg-gray-50 font-semibold text-sm border-t-2 border-gray-100">
                 <tr>
-                  <td colSpan={4} className="px-4 py-4 text-right text-gray-400 uppercase tracking-widest text-[11px] font-semibold">รวมยอดรวมทั้งสิ้น</td>
-                  <td colSpan={6} className="px-4 py-4 text-gray-900 font-semibold">{filteredItems.length} เอกสาร / {totalVehicles} คัน</td>
+                  <td colSpan={4} className="px-4 py-4 text-right text-gray-400 uppercase tracking-widest text-[11px] font-semibold">?????????????????</td>
+                  <td colSpan={6} className="px-4 py-4 text-gray-900 font-semibold">{filteredItems.length} ?????? / {totalVehicles} ???</td>
                 </tr>
               </tfoot>
             )}
@@ -146,12 +146,12 @@ const TransferReportCheckPage = () => {
         </div>
       </section>
       {/* Lookup Modals */}
-      <LookupModal open={fromBranchModalOpen} title="เลือกสาขาต้นทาง"
-        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
+      <LookupModal open={fromBranchModalOpen} title="???????????????"
+        columns={[{ key: 'branch_code', label: '????????' }, { key: 'branch_name', label: '????????' }, { key: 'address', label: '???????' }]}
         data={activeBranches as any[]} onClose={() => setFromBranchModalOpen(false)}
         onSelect={(b) => { setFilters((p) => ({ ...p, from_branch_id: Number(b.id) })); setFromBranchModalOpen(false); }} />
-      <LookupModal open={toBranchModalOpen} title="เลือกสาขาปลายทาง"
-        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
+      <LookupModal open={toBranchModalOpen} title="????????????????"
+        columns={[{ key: 'branch_code', label: '????????' }, { key: 'branch_name', label: '????????' }, { key: 'address', label: '???????' }]}
         data={activeBranches as any[]} onClose={() => setToBranchModalOpen(false)}
         onSelect={(b) => { setFilters((p) => ({ ...p, to_branch_id: Number(b.id) })); setToBranchModalOpen(false); }} />
     </div>

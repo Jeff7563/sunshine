@@ -1,5 +1,4 @@
-import { FaListUl, FaPencil, FaTrash, FaBan, FaCheck } from 'react-icons/fa6';
-import { TbAlertCircle } from 'react-icons/tb';
+import { FaPencil, FaTrash } from 'react-icons/fa6';
 import { Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
@@ -59,33 +58,29 @@ const ReceiveMainTable = ({
       }
     });
   };
+
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="p-6 border-b border-gray-50 flex items-center justify-between">
-        <h3 className="font-semibold flex items-center gap-2 text-gray-700">
-          <FaListUl className="text-accent-500 w-4 h-4" />รายการใบรับรถเข้า
-        </h3>
-      </div>
+    <>
       <div className="overflow-x-auto">
         <table className="w-full text-left">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
-            <tr>
-              <th className="px-6 py-4 font-semibold">เลขที่รับ / ใบกำกับ</th>
-              <th className="px-6 py-4 font-semibold">วันที่รับ</th>
-              <th className="px-6 py-4 font-semibold">สาขา</th>
-              <th className="px-6 py-4 font-semibold">เจ้าหนี้</th>
-              <th className="px-6 py-4 font-semibold">เลขที่ใบส่ง</th>
-              <th className="px-6 py-4 font-semibold">คลัง</th>
-              <th className="px-6 py-4 font-semibold text-center">จำนวนคัน</th>
-              <th className="px-6 py-4 font-semibold text-center">สถานะ</th>
-              <th className="px-6 py-4 font-semibold text-right">เครื่องมือ</th>
+          <thead>
+            <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
+              <th className="px-6 py-4">เลขที่รับ / ใบกำกับ</th>
+              <th className="px-6 py-4">วันที่รับ</th>
+              <th className="px-6 py-4">สาขา</th>
+              <th className="px-6 py-4">เจ้าหนี้</th>
+              <th className="px-6 py-4">เลขที่ใบส่ง</th>
+              <th className="px-6 py-4">คลัง</th>
+              <th className="px-6 py-4 text-center">จำนวนคัน</th>
+              <th className="px-6 py-4 text-center">สถานะ</th>
+              <th className="px-6 py-4 text-right">เครื่องมือ</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 text-sm">
+          <tbody className="divide-y divide-gray-50">
             {filteredItems.length === 0 ? (
               <tr>
-                <td colSpan={9} className="px-6 py-8 text-center text-gray-400">
-                  ไม่พบข้อมูล
+                <td colSpan={9} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">
+                  ไม่พบข้อมูลใบรับรถในระบบ
                 </td>
               </tr>
             ) : (
@@ -98,13 +93,13 @@ const ReceiveMainTable = ({
                   <tr
                     key={item.id}
                     onClick={() => setSelectedReceiveId(item.id)}
-                    className={`group transition-all cursor-pointer ${
-                      selectedReceiveId === item.id ? 'bg-accent-50' : 'bg-white hover:bg-gray-50'
+                    className={`group transition-all cursor-pointer border-b border-gray-50 last:border-0 hover:bg-orange-50/30 ${
+                      selectedReceiveId === item.id ? 'bg-orange-50/50' : 'bg-white'
                     } ${isCancelled ? 'opacity-60' : ''}`}
                   >
-                    <td className={`px-6 py-4 ${isCancelled ? 'border-l-4 border-red-400' : 'border-l-4 border-transparent'}`}>
+                    <td className="px-6 py-6">
                       <div className="flex flex-col">
-                        <span className="font-semibold text-gray-800">{item.receive_id}</span>
+                        <span className="font-bold text-orange-600 font-mono tracking-tight text-[15px]">{item.receive_id}</span>
                         <div className="flex gap-1.5 mt-1">
                           <span className="px-2 py-0.5 bg-gray-50 text-gray-500 rounded-lg text-[10px] font-bold border border-gray-100 uppercase tracking-tighter">
                             {item.condition}
@@ -114,39 +109,28 @@ const ReceiveMainTable = ({
                           </span>
                         </div>
                       </div>
-                      <div className="text-[10px] text-gray-400 mt-1">โดย: {item.created_by || 'system'}</div>
-                      {item.invoice_no && (
-                        <div className="flex items-center gap-1 mt-1 text-[10px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded w-fit border border-blue-100">
-                          INV: {item.invoice_no}
-                        </div>
-                      )}
-                      {item.cancel_reason && (
-                        <div className="mt-1 text-[10px] text-red-500 font-semibold bg-red-50 px-1.5 py-0.5 rounded border border-red-100 inline-block">
-                          ยกเลิก: {item.cancel_reason} ({item.cancelled_by})
-                        </div>
-                      )}
                     </td>
-                    <td className="px-6 py-4 text-gray-600">{formatDate(item.receive_date)}</td>
-                    <td className="px-6 py-4 text-gray-600">{branchName}</td>
-                    <td className="px-6 py-4 text-gray-600">
-                      <div>
-                        <p className="font-medium uppercase">{item.supplier_id}</p>
-                        <p className="text-xs text-gray-400">{item.creditor_name}</p>
+                    <td className="px-6 py-6 font-bold text-gray-500 tabular-nums text-[14px]">{formatDate(item.receive_date)}</td>
+                    <td className="px-6 py-6 font-bold text-gray-800 text-[14px]">{branchName}</td>
+                    <td className="px-6 py-6">
+                      <div className="flex flex-col">
+                        <span className="text-[14px] font-bold text-gray-800 uppercase">{item.supplier_id}</span>
+                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{item.creditor_name}</span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-gray-500 text-xs">{item.delivery_no || '-'}</td>
-                    <td className="px-6 py-4 text-gray-600">{warehouseName}</td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-semibold">
+                    <td className="px-6 py-6 font-bold text-gray-500 text-[13px]">{item.delivery_no || '-'}</td>
+                    <td className="px-6 py-6 font-bold text-gray-800 text-[14px]">{warehouseName}</td>
+                    <td className="px-6 py-6 text-center">
+                      <span className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[12px] font-bold border border-gray-200 shadow-sm">
                         {item.vehicles.length} คัน
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-center">
+                    <td className="px-6 py-6 text-center">
                       <div className="flex flex-col items-center gap-1">
                         {statusBadge(item.status)}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-6 py-6 text-right">
                       <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
                         {!isCancelled && (
                           <>
@@ -155,20 +139,20 @@ const ReceiveMainTable = ({
                                 event.stopPropagation();
                                 onEdit(item);
                               }}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-100"
+                              className="w-9 h-9 rounded-xl flex items-center justify-center bg-white border border-gray-100 text-blue-600 hover:border-blue-200 hover:bg-blue-50 shadow-sm transition-all"
                               title="แก้ไข"
                             >
-                              <FaPencil className="w-3 h-3" />
+                              <FaPencil className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={(event) => {
                                 event.stopPropagation();
                                 handleCancelClick(item);
                               }}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100"
+                              className="w-9 h-9 rounded-xl flex items-center justify-center bg-white border border-gray-100 text-red-500 hover:border-red-200 hover:bg-red-50 shadow-sm transition-all"
                               title="ยกเลิกใบรับรถ"
                             >
-                              <FaTrash className="w-3 h-3" />
+                              <FaTrash className="w-3.5 h-3.5" />
                             </button>
                           </>
                         )}
@@ -187,9 +171,9 @@ const ReceiveMainTable = ({
         pageSize={pageSize}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
-        pageSizeOptions={[10, 20, 30]}
+        pageSizeOptions={[10, 20, 50]}
       />
-    </section>
+    </>
   );
 };
 

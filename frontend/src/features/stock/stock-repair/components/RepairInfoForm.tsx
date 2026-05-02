@@ -25,7 +25,7 @@ const RepairInfoForm = ({
   const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm";
   const requiredInput = "w-full px-4 py-2.5 rounded-xl border border-indigo-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-indigo-50/20 font-semibold text-gray-900 transition-all shadow-sm";
   const sideLabel = "w-[120px] shrink-0 text-right text-sm font-semibold text-gray-900 leading-tight";
-  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-all active:scale-95 shadow-sm";
+  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-all  shadow-sm";
 
   const grades = [
     { id: 'A+', label: 'เกรด A+', color: 'bg-emerald-600 shadow-emerald-200' },
@@ -114,7 +114,7 @@ const RepairInfoForm = ({
                     key={g.id}
                     type="button"
                     onClick={() => setFormData({ ...formData, current_status: g.id as any })}
-                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${formData.current_status === g.id ? `${g.color} text-white shadow-lg scale-[1.05]` : 'text-gray-400 hover:text-gray-600'}`}
+                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all  ${formData.current_status === g.id ? `${g.color} text-white shadow-lg scale-[1.05]` : 'text-gray-400 hover:text-gray-600'}`}
                   >
                     {g.label}
                   </button>

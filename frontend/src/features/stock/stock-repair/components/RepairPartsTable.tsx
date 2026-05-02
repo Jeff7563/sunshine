@@ -38,10 +38,10 @@ const RepairPartsTable = ({
     );
   };
 
-  const headerBg = "bg-gradient-to-r from-[#0f172a] via-[#0f172a] to-[#1e1b4b]";
+  const headerBg = "bg-gray-950";
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6   ">
       <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-slate-200/20 overflow-hidden">
         {/* Header Ribbon - Theme Enhanced */}
         <div className={`${headerBg} px-8 py-5 flex items-center justify-between border-b border-white/5`}>
@@ -59,13 +59,13 @@ const RepairPartsTable = ({
         {/* Table Area */}
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead className="bg-gray-50/50 text-[10px] font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100">
+            <thead className="bg-gray-900 text-[10px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800">
               <tr>
-                <th className="px-8 py-5 w-20 text-center">Sel</th>
-                <th className="px-8 py-5">รายการสินค้า</th>
-                <th className="px-8 py-5 text-center w-36">จำนวน</th>
-                <th className="px-8 py-5 text-right w-48 font-semibold text-gray-400">ราคาต่อหน่วย</th>
-                <th className="px-8 py-5 text-right w-52 font-semibold text-accent-600">ราคาทุนรวม</th>
+                <th className="px-8 py-5 w-20 text-center text-white">Sel</th>
+                <th className="px-8 py-5 text-white">รายการสินค้า</th>
+                <th className="px-8 py-5 text-center w-36 text-white">จำนวน</th>
+                <th className="px-8 py-5 text-right w-48 font-bold text-gray-500 text-white">ราคาต่อหน่วย</th>
+                <th className="px-8 py-5 text-right w-52 font-bold text-orange-500">ราคาทุนรวม</th>
                 <th className="px-8 py-5 w-16"></th>
               </tr>
             </thead>
@@ -88,7 +88,7 @@ const RepairPartsTable = ({
                   return (
                     <tr key={idx} className={`transition-all group/row ${isSelected ? 'bg-accent-50/30' : 'hover:bg-slate-50/50'}`}>
                       <td className="px-8 py-4 text-center">
-                        <button type="button" onClick={() => toggleSelect(idx)} className={`transition-all transform active:scale-90 ${isSelected ? 'text-accent-500' : 'text-gray-200 hover:text-gray-400'}`}>
+                        <button type="button" onClick={() => toggleSelect(idx)} className={`transition-all transform  ${isSelected ? 'text-accent-500' : 'text-gray-200 hover:text-gray-400'}`}>
                           {isSelected ? <TbCircleCheckFilled size={24} /> : <TbCircle size={24} />}
                         </button>
                       </td>
@@ -124,12 +124,12 @@ const RepairPartsTable = ({
         {/* Footer Area with Totals */}
         <div className="bg-gray-50/80 px-8 py-6 flex flex-col md:flex-row md:items-center justify-between border-t border-gray-100 gap-6">
           <div className="flex items-center gap-4">
-            <button onClick={addLine} className="px-6 py-3 bg-white border border-gray-200 rounded-2xl text-[13px] font-semibold text-gray-700 hover:border-accent-500 hover:text-accent-500 hover:shadow-lg hover:shadow-accent-500/10 transition-all flex items-center gap-3 active:scale-95 shadow-sm">
+            <button onClick={addLine} className="px-6 py-3 bg-white border border-gray-200 rounded-2xl text-[13px] font-semibold text-gray-700 hover:border-accent-500 hover:text-accent-500 hover:shadow-lg hover:shadow-accent-500/10 transition-all flex items-center gap-3  shadow-sm">
               <TbPlus className="w-5 h-5 text-accent-500" /> เพิ่มรายการ (Add Job)
             </button>
             {selectedIndices.length > 0 && (
               <button onClick={() => { setRepairLines(repairLines.filter((_, i) => !selectedIndices.includes(i))); setSelectedIndices([]); }}
-                className="px-6 py-3 bg-rose-50 border border-rose-100 rounded-2xl text-[13px] font-semibold text-rose-600 hover:bg-rose-500 hover:text-white transition-all flex items-center gap-3 active:scale-95 shadow-sm">
+                className="px-6 py-3 bg-rose-50 border border-rose-100 rounded-2xl text-[13px] font-semibold text-rose-600 hover:bg-rose-500 hover:text-white transition-all flex items-center gap-3  shadow-sm">
                 <TbTrash size={18} /> ลบ ({selectedIndices.length})
               </button>
             )}

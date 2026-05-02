@@ -119,8 +119,8 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                   </td>
                   <td className="px-3 py-4 text-center">
                     <div className="flex justify-center gap-1.5">
-                      <button onClick={() => onEditVehicle(v)} className="w-8 h-8 flex items-center justify-center rounded-xl text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all active:scale-90" title="แก้ไข"><FaPencil size={12} /></button>
-                      <button onClick={() => onDeleteVehicle(v.id)} className="w-8 h-8 flex items-center justify-center rounded-xl text-rose-300 hover:text-rose-500 hover:bg-rose-50 transition-all active:scale-90" title="ลบ"><FaTrash size={12} /></button>
+                      <button onClick={() => onEditVehicle(v)} className="w-8 h-8 flex items-center justify-center rounded-xl text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all " title="แก้ไข"><FaPencil size={12} /></button>
+                      <button onClick={() => onDeleteVehicle(v.id)} className="w-8 h-8 flex items-center justify-center rounded-xl text-rose-300 hover:text-rose-500 hover:bg-rose-50 transition-all " title="ลบ"><FaTrash size={12} /></button>
                     </div>
                   </td>
                 </tr>

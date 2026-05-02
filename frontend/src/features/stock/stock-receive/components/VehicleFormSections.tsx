@@ -30,7 +30,7 @@ const VehicleFormSections = ({
   const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-700 transition-all shadow-sm";
   const requiredInput = "w-full px-4 py-2.5 rounded-xl border border-amber-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-amber-50/20 font-semibold text-gray-800 transition-all shadow-sm ring-1 ring-amber-500/10";
   const sideLabel = "w-[120px] shrink-0 text-right text-[13px] font-semibold text-gray-700 leading-tight";
-  const lookupBtn = "px-3 bg-gray-50 border border-gray-100 rounded-xl hover:bg-gray-200 flex items-center justify-center transition-all active:scale-95 shadow-sm";
+  const lookupBtn = "px-3 bg-gray-50 border border-gray-100 rounded-xl hover:bg-gray-200 flex items-center justify-center transition-all  shadow-sm";
 
   return (
     <div className="bg-white rounded-[2.5rem] p-10 border border-gray-100 mt-6 relative overflow-hidden transition-all group/container shadow-xl shadow-gray-200/40">
@@ -163,7 +163,7 @@ const VehicleFormSections = ({
 
           {condition === 'รถมือสอง' && (
             <>
-              <div className="flex items-center gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="flex items-center gap-4    ">
                 <label className={sideLabel}>เกรดรถ</label>
                 <div className="flex-1 flex gap-3">
                   <div className="relative flex-1">
@@ -202,12 +202,12 @@ const VehicleFormSections = ({
 
         <div className="flex items-center justify-end gap-4 shrink-0 w-full xl:w-auto">
           {editingVehicleId && (
-            <button type="button" onClick={onCancelEditVehicle} className="px-8 py-3.5 border border-gray-200 text-gray-400 rounded-2xl hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 text-[13px] font-semibold transition-all active:scale-95 shadow-sm">
+            <button type="button" onClick={onCancelEditVehicle} className="px-8 py-3.5 border border-gray-200 text-gray-400 rounded-2xl hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 text-[13px] font-semibold transition-all  shadow-sm">
               ยกเลิกการแก้ไข
             </button>
           )}
           <button type="button" onClick={onAddVehicle} disabled={!vehicleForm.chassis_no || !vehicleForm.engine_no}
-            className="px-14 py-4 bg-accent-600 text-white rounded-2xl hover:bg-accent-700 text-[14px] font-semibold flex items-center gap-3 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed active:scale-95 shadow-xl shadow-accent-500/20">
+            className="px-14 py-4 bg-accent-600 text-white rounded-2xl hover:bg-accent-700 text-[14px] font-semibold flex items-center gap-3 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed  shadow-xl shadow-accent-500/20">
             <FaPlus size={14} /> {editingVehicleId ? 'บันทึกการแก้ไข' : 'เพิ่มลงในรายการ'}
           </button>
         </div>

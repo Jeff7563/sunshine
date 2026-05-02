@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { TbReceiptTax, TbDownload, TbPrinter, TbCalendarSearch, TbFilter, TbSortAscending, TbArrowLeft } from 'react-icons/tb';
 import type { PurchaseTaxReportFilter } from '../types';
 
@@ -32,23 +32,23 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
   };
 
   return (
-    <div className="flex flex-col gap-6 animate-in slide-in-from-bottom-4 duration-500 pb-20">
-      {/* 🚀 Header Branding */}
+    <div className="flex flex-col gap-6    pb-20">
+      {/* ?? Header Branding */}
       <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2 group-hover:scale-110 transition-transform duration-700" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2  transition-transform " />
         <div className="relative z-10 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <div className="p-4 bg-indigo-600 text-white rounded-2xl shadow-xl shadow-indigo-100">
               <TbReceiptTax size={40} />
             </div>
             <div>
-              <h3 className="text-2xl font-semibold text-gray-800 tracking-tight">รายงานภาษีซื้อประจำงวด (Purchase Tax Report)</h3>
-              <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-wider">ระบุเงื่อนไขเพื่อส่งออกรายงานภาษีซื้อแยกตามสาขาและเจ้าหนี้</p>
+              <h3 className="text-2xl font-semibold text-gray-800 tracking-tight">?????????????????????? (Purchase Tax Report)</h3>
+              <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-wider">??????????????????????????????????????????????????????????</p>
             </div>
           </div>
           <button
             onClick={onBack}
-            className="p-3 bg-gray-50 text-gray-400 rounded-xl hover:bg-gray-100 hover:text-gray-600 transition-all active:scale-95 border border-gray-100"
+            className="p-3 bg-gray-50 text-gray-400 rounded-xl hover:bg-gray-100 hover:text-gray-600 transition-all  border border-gray-100"
           >
              <TbArrowLeft size={24} />
           </button>
@@ -56,17 +56,17 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* 📅 Date Range Block */}
+        {/* ?? Date Range Block */}
         <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm space-y-6">
           <div className="flex items-center gap-3 text-indigo-600 border-b border-gray-50 pb-4">
             <div className="p-2 bg-indigo-50 rounded-lg">
               <TbCalendarSearch size={22} />
             </div>
-            <span className="text-sm font-semibold uppercase tracking-[0.2em]">ช่วงวันที่ (Date Range)</span>
+            <span className="text-sm font-semibold uppercase tracking-[0.2em]">?????????? (Date Range)</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className={labelClass}>ตั้งแต่วันที่</label>
+              <label className={labelClass}>?????????????</label>
               <input 
                 type="date" 
                 value={filter.date_from} 
@@ -75,7 +75,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
               />
             </div>
             <div>
-              <label className={labelClass}>ถึงวันที่</label>
+              <label className={labelClass}>?????????</label>
               <input 
                 type="date" 
                 value={filter.date_to} 
@@ -86,36 +86,36 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
           </div>
         </div>
 
-        {/* 🔍 Logistics Block */}
+        {/* ?? Logistics Block */}
         <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm space-y-6">
           <div className="flex items-center gap-3 text-blue-600 border-b border-gray-50 pb-4">
             <div className="p-2 bg-blue-50 rounded-lg">
               <TbFilter size={22} />
             </div>
-            <span className="text-sm font-semibold uppercase tracking-[0.2em]">เงื่อนไขการกรอง (Filters)</span>
+            <span className="text-sm font-semibold uppercase tracking-[0.2em]">??????????????? (Filters)</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className={labelClass}>สาขา (Branch)</label>
+              <label className={labelClass}>???? (Branch)</label>
               <select 
                 value={filter.branch_id}
                 onChange={e => setFilter(p => ({ ...p, branch_id: Number(e.target.value) }))}
                 className={inputClass}
               >
-                <option value={0}>ทั้งหมด (All Branches)</option>
+                <option value={0}>??????? (All Branches)</option>
                 {branches.map(b => (
                   <option key={b.id} value={b.id}>{b.branch_name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className={labelClass}>เจ้าหนี้ (Supplier)</label>
+              <label className={labelClass}>???????? (Supplier)</label>
               <select 
                 value={filter.creditor_code}
                 onChange={e => setFilter(p => ({ ...p, creditor_code: e.target.value }))}
                 className={inputClass}
               >
-                <option value="">ทั้งหมด (All Suppliers)</option>
+                <option value="">??????? (All Suppliers)</option>
                 {creditors.map(c => (
                   <option key={c.creditor_code} value={c.creditor_code}>{c.creditor_name}</option>
                 ))}
@@ -125,77 +125,77 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
         </div>
       </div>
 
-      {/* ⚙️ Sorting & Options */}
+      {/* ?? Sorting & Options */}
       <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
         <div className="flex items-center gap-3 text-emerald-600 border-b border-gray-50 pb-4 mb-6">
           <div className="p-2 bg-emerald-50 rounded-lg">
             <TbSortAscending size={22} />
           </div>
-          <span className="text-sm font-semibold uppercase tracking-[0.2em]">รูปแบบและการจัดเรียง (Options)</span>
+          <span className="text-sm font-semibold uppercase tracking-[0.2em]">???????????????????? (Options)</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <label className={labelClass}>การจัดเรียงข้อมูล</label>
+            <label className={labelClass}>?????????????????</label>
             <select 
               value={filter.sort_by}
               onChange={e => setFilter(p => ({ ...p, sort_by: e.target.value as any }))}
               className={inputClass}
             >
-              <option value="tax_invoice_date">วันที่ใบกำกับภาษี</option>
-              <option value="tax_receive_date">วันที่ได้รับใบกำกับ</option>
-              <option value="tax_invoice_no">เลขที่ใบกำกับภาษี</option>
-              <option value="creditor_code">รหัสเจ้าหนี้</option>
+              <option value="tax_invoice_date">?????????????????</option>
+              <option value="tax_receive_date">???????????????????</option>
+              <option value="tax_invoice_no">?????????????????</option>
+              <option value="creditor_code">????????????</option>
             </select>
           </div>
           <div>
-            <label className={labelClass}>ประเภทรายงาน</label>
+            <label className={labelClass}>????????????</label>
             <select 
               value={filter.report_type}
               onChange={e => setFilter(p => ({ ...p, report_type: e.target.value as any }))}
               className={inputClass}
             >
-              <option value="all">รวมทุกประเภท</option>
-              <option value="vehicle">เฉพาะรถยนต์</option>
-              <option value="creditor_other">เจ้าหนี้อื่น/อุปกรณ์ตกแต่ง</option>
+              <option value="all">????????????</option>
+              <option value="vehicle">???????????</option>
+              <option value="creditor_other">????????????/?????????????</option>
             </select>
           </div>
           <div>
-            <label className={labelClass}>ประเภทภาษี</label>
+            <label className={labelClass}>??????????</label>
             <select 
               value={filter.tax_type}
               onChange={e => setFilter(p => ({ ...p, tax_type: e.target.value as any }))}
               className={inputClass}
             >
-              <option value="all">ทั้งหมด</option>
-              <option value="normal">ภาษีปกติ</option>
-              <option value="additional">ภาษีเพิ่ม/ลด (DN/CN)</option>
+              <option value="all">???????</option>
+              <option value="normal">????????</option>
+              <option value="additional">?????????/?? (DN/CN)</option>
             </select>
           </div>
         </div>
       </div>
 
-      {/* ✅ Action Footer */}
+      {/* ? Action Footer */}
       <div className="flex items-center justify-end gap-4">
         <button 
           onClick={onBack}
-          className="px-8 py-3.5 border border-gray-200 rounded-2xl text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all active:scale-95 shadow-sm bg-white"
+          className="px-8 py-3.5 border border-gray-200 rounded-2xl text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all  shadow-sm bg-white"
         >
-          ยกเลิก
+          ??????
         </button>
         <div className="flex gap-3">
           <button 
             onClick={handlePreview}
-            className="px-8 py-3.5 bg-white border border-indigo-200 text-indigo-700 rounded-2xl text-sm font-semibold hover:bg-indigo-50 transition-all active:scale-95 flex items-center gap-2 shadow-sm"
+            className="px-8 py-3.5 bg-white border border-indigo-200 text-indigo-700 rounded-2xl text-sm font-semibold hover:bg-indigo-50 transition-all  flex items-center gap-2 shadow-sm"
           >
             <TbPrinter size={20} />
-            ดูตัวอย่างรายงาน
+            ????????????????
           </button>
           <button 
             onClick={handleExport}
-            className="px-10 py-3.5 bg-indigo-600 text-white rounded-2xl text-sm font-semibold hover:bg-indigo-700 transition-all active:scale-95 flex items-center gap-2 shadow-xl shadow-indigo-100 tracking-tight"
+            className="px-10 py-3.5 bg-indigo-600 text-white rounded-2xl text-sm font-semibold hover:bg-indigo-700 transition-all  flex items-center gap-2 shadow-xl shadow-indigo-100 tracking-tight"
           >
             <TbDownload size={20} />
-            ส่งออก Excel
+            ?????? Excel
           </button>
         </div>
       </div>

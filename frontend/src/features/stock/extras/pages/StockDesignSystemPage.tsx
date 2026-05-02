@@ -13,7 +13,7 @@ import {
 
 const StockDesignSystemPage = () => {
   return (
-    <div className="min-h-0 space-y-6 animate-in fade-in duration-500 relative">
+    <div className="min-h-0 space-y-6    relative">
       <div className="bg-white px-8 py-5 border-b border-gray-100 flex items-center justify-between sticky top-0 z-50 shadow-sm">
         <div className="flex items-center gap-4">
           <PageHeader 
@@ -175,14 +175,14 @@ const StockDesignSystemPage = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="p-4 border border-gray-100 rounded-xl bg-gray-50/50">
                   <p className="text-xs font-semibold text-gray-500 mb-3">หน้า Receive / Cost (แบบใหม่มี Shadow)</p>
-                  <button type="button" className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 shadow-md shadow-emerald-200/50">
+                  <button type="button" className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all  shadow-md shadow-emerald-200/50">
                     <FaFloppyDisk className="w-4 h-4" /> บันทึกข้อมูล
                   </button>
                   <code className="block mt-3 text-[10px] text-pink-600 bg-white p-2 rounded border border-gray-200">px-8 py-2.5 bg-emerald-600 text-white rounded-xl text-[13px] font-semibold shadow-md shadow-emerald-200/50</code>
                 </div>
                 <div className="p-4 border border-gray-100 rounded-xl bg-gray-50/50">
                   <p className="text-xs font-semibold text-gray-500 mb-3">หน้า Recall (มี Border แทน Shadow)</p>
-                  <button className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 border border-emerald-500">
+                  <button className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-semibold flex items-center gap-2 transition-all  border border-emerald-500">
                     <FaFloppyDisk className="w-4 h-4" /> บันทึก
                   </button>
                   <code className="block mt-3 text-[10px] text-pink-600 bg-white p-2 rounded border border-gray-200">px-8 py-2.5 bg-emerald-600 text-white rounded-xl text-[13px] font-semibold border border-emerald-500</code>
@@ -196,14 +196,14 @@ const StockDesignSystemPage = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="p-4 border border-gray-100 rounded-xl bg-gray-50/50">
                   <p className="text-xs font-semibold text-gray-500 mb-3">เริ่มรายการใหม่ (สีฟ้าอ่อน)</p>
-                  <button type="button" className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95">
+                  <button type="button" className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all ">
                     <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
                   </button>
                   <code className="block mt-3 text-[10px] text-pink-600 bg-white p-2 rounded border border-gray-200">px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 text-[13px] text-blue-700</code>
                 </div>
                 <div className="p-4 border border-gray-100 rounded-xl bg-gray-50/50">
                   <p className="text-xs font-semibold text-gray-500 mb-3">สอบถาม (สีน้ำเงินเข้มข้น/Indigo)</p>
-                  <button type="button" className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95">
+                  <button type="button" className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all ">
                     <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
                   </button>
                   <code className="block mt-3 text-[10px] text-pink-600 bg-white p-2 rounded border border-gray-200">px-4 py-2 border border-indigo-200 rounded-xl bg-white text-[13px] text-indigo-700</code>

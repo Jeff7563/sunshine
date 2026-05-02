@@ -1,4 +1,4 @@
-﻿import {
+import {
   FaChevronLeft,
   FaChevronRight,
   FaFloppyDisk,
@@ -49,7 +49,7 @@ const TransferVehicleSelection = ({
         <div className="border border-gray-200 rounded-xl overflow-hidden">
           <div className="bg-accent-50 px-4 py-3 border-b border-accent-100">
             <h4 className="text-sm font-semibold text-accent-700">
-              รายการรถในคลังต้นทาง ({availableVehicles.length} คัน)
+              ???????????????????? ({availableVehicles.length} ???)
             </h4>
           </div>
           <div className="max-h-80 overflow-y-auto">
@@ -63,18 +63,18 @@ const TransferVehicleSelection = ({
                       className="rounded"
                     />
                   </th>
-                  <th className="px-3 py-2 font-semibold">เลขตัวถัง</th>
-                  <th className="px-3 py-2 font-semibold">ยี่ห้อ</th>
-                  <th className="px-3 py-2 font-semibold">รุ่น</th>
-                  <th className="px-3 py-2 font-semibold">แบบ</th>
-                  <th className="px-3 py-2 font-semibold">สี</th>
+                  <th className="px-3 py-2 font-semibold">?????????</th>
+                  <th className="px-3 py-2 font-semibold">??????</th>
+                  <th className="px-3 py-2 font-semibold">????</th>
+                  <th className="px-3 py-2 font-semibold">???</th>
+                  <th className="px-3 py-2 font-semibold">??</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {availableVehicles.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-3 py-6 text-center text-gray-400">
-                      ไม่มีรถในคลังต้นทาง
+                      ???????????????????
                     </td>
                   </tr>
                 ) : (
@@ -129,7 +129,7 @@ const TransferVehicleSelection = ({
         <div className="border border-green-200 rounded-xl overflow-hidden">
           <div className="bg-green-50 px-4 py-3 border-b border-green-100">
             <h4 className="text-sm font-semibold text-green-700">
-              รายการที่เลือกโอน ({selectedVehicles.length} คัน)
+              ????????????????? ({selectedVehicles.length} ???)
             </h4>
           </div>
           <div className="max-h-80 overflow-y-auto">
@@ -143,18 +143,18 @@ const TransferVehicleSelection = ({
                       className="rounded"
                     />
                   </th>
-                  <th className="px-3 py-2 font-semibold">เลขตัวถัง</th>
-                  <th className="px-3 py-2 font-semibold">ยี่ห้อ</th>
-                  <th className="px-3 py-2 font-semibold">รุ่น</th>
-                  <th className="px-3 py-2 font-semibold">แบบ</th>
-                  <th className="px-3 py-2 font-semibold">สี</th>
+                  <th className="px-3 py-2 font-semibold">?????????</th>
+                  <th className="px-3 py-2 font-semibold">??????</th>
+                  <th className="px-3 py-2 font-semibold">????</th>
+                  <th className="px-3 py-2 font-semibold">???</th>
+                  <th className="px-3 py-2 font-semibold">??</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {selectedVehicles.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-3 py-6 text-center text-gray-400">
-                      ยังไม่มีรายการ — กรุณาเลือกรถจากด้านซ้าย
+                      ?????????????? � ???????????????????????
                     </td>
                   </tr>
                 ) : (
@@ -193,7 +193,7 @@ const TransferVehicleSelection = ({
           onClick={onBack}
           className="px-6 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all"
         >
-          ← กลับไปข้อมูลการโอนย้าย
+          ? ??????????????????????
         </button>
         <div className="flex gap-3">
           <button
@@ -201,21 +201,21 @@ const TransferVehicleSelection = ({
             className="px-6 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all flex items-center gap-2"
           >
             <FaXmark className="w-3 h-3" />
-            ยกเลิก
+            ??????
           </button>
           <button
             onClick={onPrint}
             className="px-6 py-2.5 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-all flex items-center gap-2"
           >
             <FaPrint className="w-3 h-3" />
-            พิมพ์ใบโอนย้าย
+            ??????????????
           </button>
           <button
             onClick={onSubmit}
             className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-semibold shadow-md hover:opacity-90 transition-all flex items-center gap-2"
           >
             <FaFloppyDisk className="w-3 h-3" />
-            {isEditing ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
+            {isEditing ? '????????????' : '????????????'}
           </button>
         </div>
       </div>

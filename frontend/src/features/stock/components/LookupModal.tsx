@@ -1,4 +1,4 @@
-﻿import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 
@@ -128,12 +128,20 @@ const LookupModal = ({
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
-      <div className="relative flex max-h-[90vh] w-full max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl animate-in fade-in zoom-in duration-200 sm:max-w-4xl lg:max-w-6xl">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-accent-50 to-white px-4 py-4 sm:px-6">
-          <h3 className="pr-4 text-base font-semibold text-gray-800 sm:text-lg">{title}</h3>
-          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all">
-            <FaXmark className="w-4 h-4" />
+      <div className="relative flex max-h-[90vh] w-full max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl     sm:max-w-4xl lg:max-w-6xl">
+        {/* Header - V4 Dark Style */}
+        <div className="flex items-center justify-between border-b-2 border-orange-500 bg-gray-950 px-6 py-5">
+          <div className="flex items-center gap-4">
+            <div className="p-2 bg-gray-900 rounded-lg border border-gray-800">
+              <FaMagnifyingGlass className="text-orange-500" size={20} />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-white tracking-tight">{title}</h3>
+              <p className="text-[11px] font-medium text-gray-400 mt-0.5">ค้นหาข้อมูลแล้วเลือกรายการที่ต้องการ</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-gray-900 text-gray-400 hover:text-white transition-all">
+            <FaXmark size={18} />
           </button>
         </div>
 
@@ -144,7 +152,7 @@ const LookupModal = ({
             <select
               value={searchColumn}
               onChange={(e) => setSearchColumn(e.target.value)}
-              className="min-w-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition-all focus:border-accent-400 focus:ring-2 focus:ring-accent-200 sm:min-w-[180px]"
+              className="min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-700 outline-none transition-all focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 sm:min-w-[180px]"
             >
               {columns.map((col) => (
                 <option key={col.key} value={col.key}>{col.label}</option>
@@ -157,20 +165,20 @@ const LookupModal = ({
                 value={searchText}
                 onChange={(e) => { setSearchText(e.target.value); setSelectedIdx(null); }}
                 placeholder="พิมพ์คำค้นหา..."
-                className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-accent-200 focus:border-accent-400 outline-none transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none transition-all"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     handleSearch();
                   }
                 }}
               />
-              <FaMagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-3.5 h-3.5" />
+              <FaMagnifyingGlass className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-3.5 h-3.5" />
             </div>
             <button
               onClick={handleSearch}
-              className="flex items-center justify-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-accent-600 sm:flex-none"
+              className="flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-200/50 transition-all hover:bg-orange-600  sm:flex-none"
             >
-              <FaMagnifyingGlass className="w-3 h-3" />
+              <FaMagnifyingGlass size={14} />
               ค้นหา
             </button>
           </div>
@@ -211,10 +219,10 @@ const LookupModal = ({
                     key={idx}
                     onClick={() => handleRowClick(idx)}
                     onDoubleClick={() => handleRowDoubleClick(idx)}
-                    className={`cursor-pointer transition-all ${
+                    className={`cursor-pointer transition-all border-l-2 ${
                       selectedIdx === idx
-                        ? 'bg-accent-50 text-accent-700'
-                        : 'hover:bg-gray-50'
+                        ? 'bg-orange-50/50 text-orange-600 border-orange-500'
+                        : 'hover:bg-orange-50/30 border-transparent'
                     }`}
                   >
                     {columns.map((col) => (
@@ -267,7 +275,7 @@ const LookupModal = ({
             <button
               onClick={handleConfirm}
               disabled={selectedIdx === null}
-              className="flex-1 rounded-xl bg-gradient-to-r from-accent-400 to-accent-500 px-6 py-2 text-sm font-semibold text-white shadow-md transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
+              className="flex-1 rounded-xl bg-orange-500 px-8 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-200/50 transition-all hover:bg-orange-600  disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
             >
               ตกลง
             </button>

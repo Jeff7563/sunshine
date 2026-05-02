@@ -49,32 +49,45 @@ const ReportTransferExcelPage = () => {
     return true;
   });
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-semibold text-gray-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
-  const labelCls = 'text-[13px] font-semibold text-gray-700 leading-tight';
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
+  const labelCls = 'text-[12px] font-bold text-gray-400 uppercase tracking-wider leading-tight mb-1 ml-1';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-    <div className="space-y-2">
+    <div className="flex flex-col group/field">
       <label className={labelCls}>{label}</label>
       <div className="relative">
-        <input readOnly value={value} placeholder="-- ทั้งหมด --" onClick={onClick} className={`${inputCls} cursor-pointer pr-10`} />
-        <TbCopy size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300" />
+        <input readOnly value={value} placeholder="-- ทั้งหมด --" onClick={onClick} className={`${inputCls} cursor-pointer pr-12`} />
+        <div className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 bg-gray-50 text-gray-400 group-hover/field:text-orange-500 group-hover/field:bg-orange-50 rounded-lg transition-all border border-transparent group-hover/field:border-orange-100">
+            <TbCopy size={16} />
+        </div>
       </div>
     </div>
   );
 
   return (
-    <div className="animate-in fade-in duration-500 flex flex-col h-full bg-white overflow-hidden">
+    <div className="flex flex-col h-full bg-white overflow-hidden">
       {/* Top Bar */}
-      <div className="shrink-0 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 bg-white">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
-          <div className="flex items-center gap-3">
-            <PageHeader icon={TbTableExport} title="รายงานโอนย้ายรถ (Excel)" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Transfer Excel', active: true }]} />
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
+        <div className="flex-1 flex items-center gap-3">
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
+          <PageHeader icon={TbTableExport} title="รายงานโอนย้ายรถ (Excel)" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Transfer Excel', active: true }]} />
+        </div>
+
+        <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-8 py-2 bg-gray-900 rounded-2xl border border-gray-800 shadow-lg">
+          <div className="flex items-center gap-3 group/meta">
+            <div className="p-1.5 bg-gray-800 rounded-lg border border-gray-700 text-orange-500 group-hover/meta:bg-orange-500 group-hover/meta:text-white transition-all">
+              <TbUser size={18} />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-0.5">ผู้ออกรายงาน</span>
+              <span className="text-[12px] font-bold text-white uppercase tracking-tight">{userName}</span>
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => exportRawToExcel(filteredTransfers, 'TransferExcelReport.xlsx')} className="flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[13px] font-bold border border-emerald-700 transition-all active:scale-95 shadow-sm shadow-emerald-200">
-            <div className="w-5 h-5 rounded-md bg-emerald-500/50 flex items-center justify-center font-semibold text-[10px] text-white shadow-sm"><TbTableExport size={14} /></div> Export Excel
+
+        <div className="flex items-center gap-3">
+          <button onClick={() => exportRawToExcel(filteredTransfers, 'TransferExcelReport.xlsx')} className="flex items-center gap-3 px-8 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[13px] font-bold border border-emerald-500 transition-all  shadow-xl shadow-emerald-200/50">
+            <TbTableExport size={18} /> ส่งออกข้อมูล Excel
           </button>
         </div>
       </div>
@@ -84,25 +97,35 @@ const ReportTransferExcelPage = () => {
         {/* Left: Form */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 border-r border-gray-100 flex flex-col">
           
-          <div className="grid grid-cols-2 gap-5 flex-1 content-start">
-            <LookupInput label="จากเลขที่ใบโอนย้าย" value={filters.transfer_no_name} onClick={() => setModal('transfer_no', true)} />
-            <div />
+          <div className="bg-white rounded-[2.5rem] border border-gray-100 p-10 shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
+            <div className="flex items-center gap-4 mb-8">
+                <div className="p-3 bg-gray-950 rounded-2xl text-orange-500 shadow-lg border border-gray-800"><TbFilter size={24} /></div>
+                <div>
+                    <h3 className="text-[16px] font-bold tracking-tight text-gray-950 uppercase">เงื่อนไขการส่งออกรายงาน <span className="text-gray-400 font-medium ml-2 opacity-60">Export Filters</span></h3>
+                    <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Pre-process and filter transfer data for excel output</p>
+                </div>
+            </div>
 
-            <LookupInput label="สาขาที่โอนย้าย" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
-            <LookupInput label="สาขาที่รับโอนย้าย" value={filters.to_branch_name} onClick={() => setModal('to_branch', true)} />
+            <div className="grid grid-cols-2 gap-x-8 gap-y-6">
+                <LookupInput label="จากเลขที่ใบโอนย้าย" value={filters.transfer_no_name} onClick={() => setModal('transfer_no', true)} />
+                <div />
 
-            <LookupInput label="คลังที่โอนออก" value={filters.from_warehouse_name} onClick={() => setModal('from_warehouse', true)} />
-            <LookupInput label="คลังที่รับโอน" value={filters.to_warehouse_name} onClick={() => setModal('to_warehouse', true)} />
+                <LookupInput label="สาขาที่โอนย้าย" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
+                <LookupInput label="สาขาที่รับโอนย้าย" value={filters.to_branch_name} onClick={() => setModal('to_branch', true)} />
 
-            <div className="space-y-2"><label className={labelCls}>จากวันที่โอน</label><input type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
-            <div className="space-y-2"><label className={labelCls}>ถึงวันที่โอน</label><input type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
+                <LookupInput label="คลังที่โอนออก" value={filters.from_warehouse_name} onClick={() => setModal('from_warehouse', true)} />
+                <LookupInput label="คลังที่รับโอน" value={filters.to_warehouse_name} onClick={() => setModal('to_warehouse', true)} />
 
-            <LookupInput label="ผู้รับสินค้า" value={filters.receiver_name} onClick={() => setModal('receiver', true)} />
-            <LookupInput label="ผู้อนุมัติ" value={filters.approver_name} onClick={() => setModal('approver', true)} />
+                <div className="flex flex-col"><label className={labelCls}>จากวันที่โอน</label><input type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
+                <div className="flex flex-col"><label className={labelCls}>ถึงวันที่โอน</label><input type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
+
+                <LookupInput label="ผู้รับสินค้า" value={filters.receiver_name} onClick={() => setModal('receiver', true)} />
+                <LookupInput label="ผู้อนุมัติ" value={filters.approver_name} onClick={() => setModal('approver', true)} />
+            </div>
           </div>
 
           {/* Alert Panel */}
-          <div className="mt-8 p-6 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-4 animate-in slide-in-from-bottom-4 duration-500">
+          <div className="mt-8 p-6 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-4">
             <div className="p-2 bg-amber-500 text-white rounded-lg"><TbFilter size={20} /></div>
             <div>
               <h4 className="text-[14px] font-bold text-amber-900">คำแนะนำการออกรายงาน</h4>
@@ -120,13 +143,18 @@ const ReportTransferExcelPage = () => {
             <p className="text-[13px] font-bold text-emerald-800">{userName}</p>
           </div>
           
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">คาดการณ์ผลลัพธ์</label>
-            <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 shadow-inner">
+          <div className="space-y-3">
+            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">คาดการณ์ผลลัพธ์</label>
+            <div className="bg-gray-950 rounded-2xl border border-gray-800 p-5 space-y-4 shadow-xl">
               <div className="flex justify-between items-center">
-                <span className="text-[12px] font-bold text-gray-400">รายการโอนย้าย</span>
-                <span className="text-[14px] font-bold text-emerald-600">{filteredTransfers.length} ใบโอน</span>
+                <span className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Transfer Orders</span>
+                <div className="flex items-baseline gap-1">
+                    <span className="text-[24px] font-bold text-white tracking-tighter">{filteredTransfers.length}</span>
+                    <span className="text-[10px] font-bold text-orange-500 uppercase">Docs</span>
+                </div>
               </div>
+              <div className="w-full h-px bg-gray-800" />
+              <p className="text-[10px] font-medium text-gray-400 italic text-center">ตัวเลขจริงอาจเปลี่ยนแปลงตามระบบ</p>
             </div>
           </div>
         </div>

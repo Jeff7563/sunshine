@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TbSearch } from 'react-icons/tb';
+import { FaMagnifyingGlass } from 'react-icons/fa6';
 import LookupModal from './LookupModal';
 import type { LookupColumn } from './LookupModal';
 
@@ -24,9 +24,9 @@ const InquiryButton = ({ title, columns, data, onSelect, lazy = true, selectedRo
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="px-5 py-2 rounded-lg text-sm font-semibold border-2 border-blue-200 text-blue-600 bg-blue-50 hover:bg-blue-100 hover:border-blue-300 transition-all flex items-center gap-2 shadow-sm"
+          className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm"
         >
-          <TbSearch className="w-4 h-4" />
+          <FaMagnifyingGlass className="w-4 h-4" />
           สอบถาม
         </button>
       )}
