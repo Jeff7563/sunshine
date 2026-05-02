@@ -9,7 +9,7 @@ import React, { useState } from 'react';
 import { 
     TbSearch, TbArrowLeft, TbTruckDelivery, 
     TbMail, TbPhone, TbUser, TbFileText,
-    TbCheck, TbClock, TbX
+    TbCheck, TbClock, TbBox
 } from 'react-icons/tb';
 
 interface OrderTrackingPageProps {

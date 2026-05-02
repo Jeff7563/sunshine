@@ -12,8 +12,7 @@ import {
     TbBox, TbTruckDelivery, TbTrendingDown, 
     TbPlus, TbSearch, TbFileText, TbPrinter, TbDownload,
     TbArrowLeft, TbCheck,
-    TbCurrencyDollar, TbHistory,
-    TbArrowBackUp
+    TbCurrencyDollar, TbHistory
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';   

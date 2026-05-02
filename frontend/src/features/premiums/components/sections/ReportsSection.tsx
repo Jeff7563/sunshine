@@ -6,7 +6,7 @@
  * 3. รองรับการกรองข้อมูลขั้นสูง (Advanced Filtering) ตามสาขา, คลัง, วันที่ และสถานะ
  * 4. มีระบบแบ่งหน้า (Pagination) และฟังก์ชันการค้นหาภายในแต่ละหมวดหมู่รายงาน
  */
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import {
     TbArrowLeft,
     TbArrowRight,
@@ -222,9 +222,6 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
         if (activeCategory === 'contract-port') return contractPortRows;
         return movementHistoryRows;
     }, [activeCategory, contractPortRows, movementHistoryRows, nonMovingRows, pendingGiftRows]);
-
-    const filteredRows = useMemo(() => {
-        const keyword = searchTerm.trim().toLowerCase();
 
     const filteredRows = useMemo(() => {
         const keyword = searchTerm.trim().toLowerCase();
