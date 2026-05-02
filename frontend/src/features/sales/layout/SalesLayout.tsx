@@ -56,7 +56,7 @@ const salesMenuItems: NavMenuItem[] = [
       label: 'บันทึกประวัติลูกค้า',
       children: [
         { path: '#', label: 'Setup คำนำหน้าชื่อ' },
-        { path: '#', label: 'บันทึกประวัติลูกค้าใหม่' },
+        { path: '/sales/customers/new', label: 'บันทึกประวัติลูกค้าใหม่' },
         { path: '#', label: 'แก้ไขประวัติลูกค้า' },
       ],
     },
