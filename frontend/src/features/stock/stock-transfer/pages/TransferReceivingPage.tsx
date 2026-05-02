@@ -71,8 +71,8 @@ const TransferReceivingPage = () => {
   };
 
   const sideLabel = "w-[130px] xl:w-[150px] shrink-0 text-right text-[13px] font-bold text-gray-500 leading-tight uppercase tracking-wide";
-  const classicInput = "w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm";
-  const lookupBtn = "px-4 bg-gray-950 text-orange-500 border border-gray-800 rounded-xl hover:bg-orange-500 hover:text-white flex items-center justify-center transition-all  shadow-lg shadow-gray-900/10";
+  const classicInput = "w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white shadow-sm";
+  const lookupBtn = "px-4 bg-gray-950 text-orange-500 border border-gray-800 rounded-xl hover:bg-orange-500 hover:text-white flex items-center justify-center shadow-lg shadow-gray-900/10";
 
   const agingBadge = (days: number) => {
     if (days > 180) return <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-widest leading-none">DEAD STOCK ({days} วัน)</span>;
@@ -110,13 +110,13 @@ const TransferReceivingPage = () => {
         />
 
         <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 shadow-sm">
-          <button onClick={() => setActiveTab('header')} className={`px-8 py-5 text-sm transition-all border-b-[3px] relative -mb-[px] ${activeTab === 'header' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
+          <button onClick={() => setActiveTab('header')} className={`px-8 py-5 text-sm border-b-[3px] relative -mb-[px] ${activeTab === 'header' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
             <div className="flex items-center gap-3">
               <TbPackageImport size={20} className={activeTab === 'header' ? 'text-orange-500' : 'text-gray-300'} />
               ข้อมูลส่ง/รับโอน
             </div>
           </button>
-          <button onClick={() => setActiveTab('vehicles')} className={`px-8 py-5 text-sm transition-all border-b-[3px] relative -mb-[px] ${activeTab === 'vehicles' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
+          <button onClick={() => setActiveTab('vehicles')} className={`px-8 py-5 text-sm border-b-[3px] relative -mb-[px] ${activeTab === 'vehicles' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
             <div className="flex items-center gap-3">
               <TbFileDescription size={20} className={activeTab === 'vehicles' ? 'text-orange-500' : 'text-gray-300'} />
               รายการสินค้าที่ได้รับ
@@ -135,7 +135,7 @@ const TransferReceivingPage = () => {
               <div className="bg-white rounded-[40px] p-12 border border-gray-100 relative overflow-hidden group/container shadow-sm">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/50 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
                 <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-                  <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl transition-all">
+                  <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl">
                     <TbPackageImport size={36} />
                   </div>
                   <div>
@@ -207,7 +207,7 @@ const TransferReceivingPage = () => {
             </div>
           ) : (
             <div className="p-8 max-w-[1600px] mx-auto">
-              <div className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden group/table shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
+              <div className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden group/table shadow-sm">
                 <div className="bg-gray-950 px-10 py-6 flex items-center justify-between border-b-2 border-orange-500">
                   <div className="flex items-center gap-5 text-white">
                     <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbPackageImport size={24} /></div>
@@ -224,7 +224,7 @@ const TransferReceivingPage = () => {
                   <table className="w-full text-left border-collapse min-w-[1100px]">
                     <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
                       <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-                        <th className="px-10 py-6 bg-orange-100 text-orange-700">เลขตัวถัง (VIN)</th>
+                        <th className="px-10 py-6">เลขตัวถัง (VIN)</th>
                         <th className="px-6 py-6">รุ่น / ยี่ห้อ</th>
                         <th className="px-6 py-6">สเปก / สี</th>
                         <th className="px-6 py-6">ขนาดเครื่อง</th>
@@ -238,10 +238,10 @@ const TransferReceivingPage = () => {
                       {vehicles.length === 0 ? (
                         <tr><td colSpan={8} className="px-10 py-32 text-center text-gray-300 font-bold italic opacity-60 uppercase tracking-widest">-- ไม่พบข้อมูลรถที่จะรับเข้า --</td></tr>
                       ) : vehicles.map((v) => (
-                        <tr key={v.id} className="group hover:bg-orange-50/30 transition-all border-b border-gray-100 last:border-0">
+                        <tr key={v.id} className="group hover:bg-orange-50/30 border-b border-gray-100 last:border-0">
                           <td className="px-10 py-6">
                             <div className="flex flex-col">
-                              <span className="font-mono text-[15px] font-bold text-orange-600 bg-orange-50/40 tracking-tight">{v.chassis_no}</span>
+                              <span className="font-mono text-[15px] font-bold text-orange-600 tracking-tight">{v.chassis_no}</span>
                               <div className="flex flex-wrap gap-1.5 mt-1">
                                 <span className="text-[9px] font-black text-orange-600 bg-orange-50 border border-orange-100 px-2 py-0.5 rounded w-fit tracking-widest uppercase shadow-sm">Verified V4</span>
                                 <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit">พร้อมขาย 1 คัน</span>
@@ -263,7 +263,7 @@ const TransferReceivingPage = () => {
                           </td>
                           <td className="px-6 py-6 text-center">{agingBadge(v.aging_days)}</td>
                           <td className="px-10 py-6 text-center">
-                            <button onClick={() => handleDelete(v.id)} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl transition-all  border border-transparent hover:border-orange-100 shadow-inner" title="ลบรายการ"><TbTrash size={20} /></button>
+                            <button onClick={() => handleDelete(v.id)} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl border border-transparent hover:border-orange-100 shadow-inner" title="ลบรายการ"><TbTrash size={20} /></button>
                           </td>
                         </tr>
                       ))}

@@ -145,7 +145,7 @@ const LookupModal = ({
           </div>
           <button 
             onClick={onClose} 
-            className="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-white hover:bg-gray-900 rounded-xl transition-all active:scale-95"
+            className="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-white hover:bg-gray-900 rounded-xl"
           >
             <FaXmark size={20} />
           </button>
@@ -171,13 +171,13 @@ const LookupModal = ({
               value={searchText}
               onChange={(e) => { setSearchText(e.target.value); setSelectedIdx(null); }}
               placeholder="พิมพ์คำค้นหา..."
-              className="w-full pl-11 pr-4 py-2.5 bg-white border border-orange-200 rounded-xl text-sm font-medium focus:ring-4 focus:ring-orange-500/10 outline-none transition-all"
+              className="w-full pl-11 pr-4 py-2.5 bg-white border border-orange-200 rounded-xl text-sm font-medium focus:ring-4 focus:ring-orange-500/10 outline-none"
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
           </div>
           <button 
             onClick={handleSearch}
-            className={`px-8 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-lg active:scale-95 ${
+            className={`px-8 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg ${
               searchText.trim()
                 ? 'bg-orange-500 text-white border border-orange-500 shadow-orange-200'
                 : 'bg-white border-2 border-gray-200 text-gray-500 hover:bg-orange-500 hover:border-orange-500 hover:text-white shadow-none hover:shadow-orange-200'
@@ -196,7 +196,7 @@ const LookupModal = ({
                 {columns.map((col) => (
                   <th 
                     key={col.key} 
-                    className={`px-6 py-4 transition-colors ${searchColumn === col.key ? 'bg-orange-100 text-orange-700' : ''}`}
+                    className={`px-6 py-4 ${searchColumn === col.key ? 'bg-orange-100 text-orange-700' : ''}`}
                     style={col.width ? { width: col.width } : undefined}
                   >
                     {col.label}
@@ -228,7 +228,7 @@ const LookupModal = ({
                     key={idx}
                     onClick={() => handleRowClick(idx)}
                     onDoubleClick={() => handleRowDoubleClick(idx)}
-                    className={`group cursor-pointer transition-all ${
+                    className={`group cursor-pointer ${
                       selectedIdx === idx
                         ? 'bg-orange-100/30'
                         : 'hover:bg-orange-50/50'
@@ -240,7 +240,7 @@ const LookupModal = ({
                     {columns.map((col) => (
                       <td 
                         key={col.key} 
-                        className={`px-6 py-4 text-sm font-bold transition-colors ${
+                        className={`px-6 py-4 text-sm font-bold ${
                           searchColumn === col.key 
                             ? 'bg-orange-50/40 text-orange-600' 
                             : 'text-gray-700'
@@ -268,7 +268,7 @@ const LookupModal = ({
                 <button
                   onClick={() => { setCurrentPage((p) => Math.max(1, p - 1)); setSelectedIdx(null); }}
                   disabled={safePage <= 1}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-orange-500 disabled:opacity-30 transition-all"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-orange-500 disabled:opacity-30"
                 >
                   <FaMagnifyingGlass className="rotate-180" size={12} />
                 </button>
@@ -278,7 +278,7 @@ const LookupModal = ({
                 <button
                   onClick={() => { setCurrentPage((p) => Math.min(totalPages, p + 1)); setSelectedIdx(null); }}
                   disabled={safePage >= totalPages}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-orange-500 disabled:opacity-30 transition-all"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-orange-500 disabled:opacity-30"
                 >
                   <FaMagnifyingGlass size={12} />
                 </button>
@@ -289,14 +289,14 @@ const LookupModal = ({
           <div className="flex gap-2">
             <button 
               onClick={onClose} 
-              className="px-6 py-2 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-xl transition-all active:scale-95"
+              className="px-6 py-2 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-xl"
             >
               ยกเลิก
             </button>
             <button 
               onClick={handleConfirm}
               disabled={selectedIdx === null}
-              className={`px-10 py-2.5 rounded-xl text-sm font-bold transition-all shadow-lg active:scale-95 ${
+              className={`px-10 py-2.5 rounded-xl text-sm font-bold shadow-lg ${
                 selectedIdx !== null
                   ? 'bg-orange-500 text-white shadow-orange-200 border border-orange-400'
                   : 'bg-orange-200 text-white cursor-not-allowed'

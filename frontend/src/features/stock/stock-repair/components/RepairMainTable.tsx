@@ -1,4 +1,4 @@
-import { TbEdit, TbTrash, TbCalendar } from 'react-icons/tb';
+import { TbEdit, TbTrash, TbCalendar, TbPlus } from 'react-icons/tb';
 import { Pagination } from '../../components';
 
 interface RepairMainTableProps {
@@ -6,6 +6,7 @@ interface RepairMainTableProps {
   onEdit: (item: any) => void;
   onDelete: (id: number) => void;
   onCancelRequest: (id: number) => void;
+  onNew: () => void;
   currentPage: number;
   totalItems: number;
   pageSize: number;
@@ -17,12 +18,17 @@ const RepairMainTable = ({
   paginatedItems,
   onEdit,
   onCancelRequest,
+  onNew,
   currentPage,
   totalItems,
   pageSize,
   onPageChange,
   onPageSizeChange
 }: RepairMainTableProps) => {
+  const totalNet = paginatedItems.reduce((s, item) => s + (item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost), 0), 0);
+  const totalTax = paginatedItems.reduce((s, item) => s + (item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost * (item.vat_rate / 100)), 0), 0);
+  const totalGrand = totalNet + totalTax;
+
   const getStatusBadge = (status: string) => {
     const base = "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm border whitespace-nowrap";
     switch (status) {
@@ -107,6 +113,36 @@ const RepairMainTable = ({
           </tbody>
         </table>
       </div>
+
+      <div className="bg-gray-50/80 px-10 py-8 flex flex-col md:flex-row md:items-center justify-between border-t border-gray-100 gap-8">
+        <div className="flex items-center gap-4">
+          <button onClick={onNew} className="px-8 py-4 bg-gray-950 text-orange-500 border border-gray-800 rounded-2xl text-sm font-bold hover:bg-orange-500 hover:text-white flex items-center gap-3 shadow-xl shadow-gray-900/10">
+            <TbPlus size={20} /> เพิ่มรายการ (Add Job)
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-end gap-10">
+          <div className="flex flex-col items-end gap-1.5">
+            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none">Net Amount</span>
+            <div className="px-6 py-3 bg-white rounded-xl border border-gray-200 text-right tabular-nums text-sm font-bold text-gray-500 shadow-inner min-w-[160px]">
+              {totalNet.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            </div>
+          </div>
+          <div className="flex flex-col items-end gap-1.5">
+            <span className="text-[10px] font-bold text-orange-500 uppercase tracking-[0.2em] leading-none">VAT (7%)</span>
+            <div className="px-6 py-3 bg-orange-50/50 rounded-xl border border-orange-100 text-right tabular-nums text-sm font-bold text-orange-600 shadow-inner min-w-[160px]">
+              {totalTax.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            </div>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <span className="text-[10px] font-bold text-gray-950 uppercase tracking-[0.2em] leading-none">Grand Total</span>
+            <div className="px-8 py-4 bg-white rounded-2xl border-4 border-orange-500 text-right tabular-nums text-[22px] font-black text-gray-950 shadow-xl shadow-orange-100 min-w-[220px]">
+              {totalGrand.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            </div>
+          </div>
+        </div>
+      </div>
+
       <Pagination
         currentPage={currentPage}
         totalItems={totalItems}

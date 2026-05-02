@@ -78,7 +78,7 @@ const TransferApprovalPage = () => {
   };
 
   const sideLabel = "w-[140px] shrink-0 text-right text-[13px] font-bold text-gray-500 leading-tight uppercase tracking-wide";
-  const readOnlyValue = "flex-1 px-5 py-3 rounded-2xl bg-gray-50 border border-gray-100 text-sm font-bold text-gray-800 shadow-inner group-hover/field:border-orange-200 transition-all";
+  const readOnlyValue = "flex-1 px-5 py-3 rounded-2xl bg-gray-50 border border-gray-100 text-sm font-bold text-gray-800 shadow-inner group-hover/field:border-orange-200";
 
   if (viewMode === 'list') {
     return (
@@ -87,7 +87,7 @@ const TransferApprovalPage = () => {
           <div className="absolute top-0 right-0 w-80 h-80 bg-orange-50/30 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2" />
           <div className="relative z-10">
             <div className="flex items-center gap-5 mb-12">
-              <div className="p-4 bg-gray-950 text-orange-500 rounded-[1.5rem] shadow-xl shadow-gray-900/10 transition-all border border-gray-800"><TbShieldCheck size={36} /></div>
+              <div className="p-4 bg-gray-950 text-orange-500 rounded-[1.5rem] shadow-xl shadow-gray-900/10 border border-gray-800"><TbShieldCheck size={36} /></div>
               <div>
                 <h2 className="text-3xl font-bold text-gray-950 tracking-tight">รายการรออนุมัติโอนย้าย</h2>
                 <p className="mt-1 text-sm font-bold text-orange-500 uppercase tracking-[0.2em]">Pending Transfer Approval Dashboard</p>
@@ -95,17 +95,17 @@ const TransferApprovalPage = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-              <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center group/card transition-all hover:border-orange-200">
+              <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center group/card hover:border-orange-200">
                 <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Items Waiting</span>
-                <span className="text-4xl font-bold text-gray-950 group-hover/card:text-orange-600 transition-colors">{pendingApprovals.length}</span>
+                <span className="text-4xl font-bold text-gray-950 group-hover/card:text-orange-600">{pendingApprovals.length}</span>
               </div>
-              <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center group/card transition-all hover:border-orange-200">
+              <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center group/card hover:border-orange-200">
                 <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Processed Today</span>
-                <span className="text-4xl font-bold text-gray-950 group-hover/card:text-orange-600 transition-colors">0</span>
+                <span className="text-4xl font-bold text-gray-950 group-hover/card:text-orange-600">0</span>
               </div>
-              <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center group/card transition-all hover:border-orange-200">
+              <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center group/card hover:border-orange-200">
                 <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Rejected Today</span>
-                <span className="text-4xl font-bold text-gray-950 group-hover/card:text-orange-600 transition-colors">0</span>
+                <span className="text-4xl font-bold text-gray-950 group-hover/card:text-orange-600">0</span>
               </div>
             </div>
 
@@ -117,7 +117,7 @@ const TransferApprovalPage = () => {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-gray-50 text-[11px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                    <th className="px-10 py-6 bg-orange-100 text-orange-700">เลขที่ใบโอนย้าย</th>
+                    <th className="px-10 py-6">เลขที่ใบโอนย้าย</th>
                     <th className="px-6 py-6 text-center">วันที่โอน</th>
                     <th className="px-6 py-6">จากสาขา/คลัง</th>
                     <th className="px-6 py-6">ไปสาขา/คลัง</th>
@@ -127,11 +127,10 @@ const TransferApprovalPage = () => {
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {pendingApprovals.map((item) => (
-                    <tr key={item.id} className="group/row hover:bg-orange-50/30 transition-all cursor-pointer border-transparent" onClick={() => handleSelect(item)}>
+                    <tr key={item.id} className="group/row hover:bg-orange-50/30 cursor-pointer border-transparent" onClick={() => handleSelect(item)}>
                       <td className="px-10 py-6">
-                        <div className="flex items-center gap-3 bg-orange-50/40 p-2 rounded-lg">
-                          <div className="w-1.5 h-1.5 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.8)]" />
-                          <span className="font-black text-orange-600 font-mono tracking-tight group-hover/row:text-orange-700 transition-colors">{item.transfer_no}</span>
+                        <div className="flex items-center gap-3 p-2 rounded-lg">
+                          <span className="font-black text-orange-600 font-mono tracking-tight group-hover/row:text-orange-700">{item.transfer_no}</span>
                         </div>
                       </td>
                       <td className="px-6 py-6 text-center text-[13px] font-bold text-gray-500 tabular-nums">{item.transfer_date}</td>
@@ -147,9 +146,9 @@ const TransferApprovalPage = () => {
                           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">WH {item.to_warehouse_id}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-6 text-center font-bold text-gray-950 bg-gray-50/50 group-hover/row:bg-orange-500/5 transition-all">{item.vehicles.length} คัน</td>
+                      <td className="px-6 py-6 text-center font-bold text-gray-950 bg-gray-50/50 group-hover/row:bg-orange-500/5">{item.vehicles.length} คัน</td>
                       <td className="px-10 py-6 text-center">
-                        <button className="px-6 py-2 bg-orange-500 text-white rounded-xl font-bold text-[12px] hover:bg-orange-600 transition-all  shadow-md shadow-orange-200/50 uppercase tracking-widest border border-orange-400">Review</button>
+                        <button className="px-6 py-2 bg-orange-500 text-white rounded-xl font-bold text-[12px] hover:bg-orange-600 shadow-md shadow-orange-200/50 uppercase tracking-widest border border-orange-400">Review</button>
                       </td>
                     </tr>
                   ))}
@@ -177,14 +176,14 @@ const TransferApprovalPage = () => {
         docLabel="Approval No."
         saveLabel="อนุมัติข้อมูล"
         extraActions={
-          <button onClick={handleReject} className="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold transition-all flex items-center gap-2 shadow-lg shadow-red-200/50">
+          <button onClick={handleReject} className="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg shadow-red-200/50">
             <TbX size={18} /> ปฏิเสธรายการ
           </button>
         }
       />
 
       <div className="flex-1 min-h-0 p-8 space-y-10">
-        <div className="bg-white rounded-[3rem] p-12 border border-gray-100 shadow-sm relative overflow-hidden group/container max-w-[1600px] mx-auto transition-all hover:shadow-xl hover:shadow-gray-200/30">
+        <div className="bg-white rounded-[3rem] p-12 border border-gray-100 shadow-sm relative overflow-hidden group/container max-w-[1600px] mx-auto">
           <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/20 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
           <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
@@ -227,7 +226,7 @@ const TransferApprovalPage = () => {
                   <th className="px-6 py-6">ยี่ห้อ</th>
                   <th className="px-6 py-6">รุ่นรถ</th>
                   <th className="px-6 py-6 text-center">ขนาด CC</th>
-                  <th className="px-6 py-6 bg-orange-100 text-orange-700">เลขตัวถัง (VIN)</th>
+                  <th className="px-6 py-6">เลขตัวถัง (VIN)</th>
                   <th className="px-6 py-6">เลขเครื่องยนต์</th>
                   <th className="px-6 py-6 text-center">สถานะโอน</th>
                   <th className="px-10 py-6 text-center">ผลการอนุมัติ</th>
@@ -237,7 +236,7 @@ const TransferApprovalPage = () => {
                 {vehicles.length === 0 ? (
                   <tr><td colSpan={8} className="px-8 py-24 text-center text-gray-300 font-bold italic tracking-tight uppercase opacity-60">-- ไม่พบข้อมูลรถในเอกสาร --</td></tr>
                 ) : vehicles.map((v, i) => (
-                  <tr key={v.id} className="hover:bg-orange-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
+                  <tr key={v.id} className="hover:bg-orange-50/30 border-b border-gray-50 last:border-0 group/row">
                     <td className="px-10 py-5 text-[12px] font-bold text-gray-300 text-center">{i + 1}</td>
                     <td className="px-6 py-5 text-[14px] font-bold text-gray-800">{v.brand}</td>
                     <td className="px-6 py-5">
@@ -245,7 +244,7 @@ const TransferApprovalPage = () => {
                       <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</div>
                     </td>
                     <td className="px-6 py-5 text-center text-[13px] font-bold text-gray-400">{v.engine_size} CC</td>
-                    <td className="px-6 py-5 font-mono text-[14px] font-black text-orange-600 tracking-tight bg-orange-50/40">{v.chassis_no}</td>
+                    <td className="px-6 py-5 font-mono text-[14px] font-black text-orange-600 tracking-tight">{v.chassis_no}</td>
                     <td className="px-6 py-5 font-mono text-[12px] font-bold text-gray-400 opacity-60">{v.engine_no}</td>
                     <td className="px-6 py-5 text-center">
                       <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-[0.15em] shadow-sm ${v.transfer_status === 'PS' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-500 border border-gray-200'}`}>พร้อมขาย</span>

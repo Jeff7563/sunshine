@@ -223,8 +223,8 @@ const StockTransferPage = () => {
   };
 
   const sideLabel = "w-[130px] shrink-0 text-right text-[13px] font-bold text-gray-500 leading-tight uppercase tracking-wide";
-  const classicInput = "w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm";
-  const lookupBtn = "px-4 bg-gray-950 text-orange-500 border border-gray-800 rounded-xl hover:bg-orange-500 hover:text-white flex items-center justify-center transition-all  shadow-lg shadow-gray-900/10";
+  const classicInput = "w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white shadow-sm";
+  const lookupBtn = "px-4 bg-gray-950 text-orange-500 border border-gray-800 rounded-xl hover:bg-orange-500 hover:text-white flex items-center justify-center shadow-lg shadow-gray-900/10";
 
   if (viewMode === 'form') {
     return (
@@ -272,13 +272,13 @@ const StockTransferPage = () => {
 
         {/* Tab Selection */}
         <div className="flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 shadow-sm relative z-40">
-          <button onClick={() => setActiveTab('header')} className={`px-8 py-5 text-sm transition-all border-b-[3px] relative -mb-[px] ${activeTab === 'header' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
+          <button onClick={() => setActiveTab('header')} className={`px-8 py-5 text-sm border-b-[3px] relative -mb-[px] ${activeTab === 'header' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
             <div className="flex items-center gap-3">
               <TbArrowsTransferDown size={20} className={activeTab === 'header' ? 'text-orange-500' : 'text-gray-300'} />
               ข้อมูลการโอนย้าย
             </div>
           </button>
-          <button onClick={() => setActiveTab('vehicles')} className={`px-8 py-5 text-sm transition-all border-b-[3px] relative -mb-[px] ${activeTab === 'vehicles' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
+          <button onClick={() => setActiveTab('vehicles')} className={`px-8 py-5 text-sm border-b-[3px] relative -mb-[px] ${activeTab === 'vehicles' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
             <div className="flex items-center gap-3">
               <TbFileDescription size={20} className={activeTab === 'vehicles' ? 'text-orange-500' : 'text-gray-300'} />
               เลือกรถที่จะโอน
@@ -295,10 +295,10 @@ const StockTransferPage = () => {
         <div className="flex-1 min-h-0 overflow-auto bg-gray-50/30 p-6">
           {activeTab === 'header' ? (
             <div className="max-w-full space-y-10">
-              <div className="bg-white rounded-[2.5rem] p-12 border border-gray-100 shadow-sm relative overflow-hidden group/container transition-all hover:shadow-xl hover:shadow-gray-200/30">
+              <div className="bg-white rounded-[2.5rem] p-12 border border-gray-100 shadow-sm relative overflow-hidden group/container">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/20 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
                 <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-                  <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl transition-all">
+                  <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl">
                     <TbTruckDelivery size={36} />
                   </div>
                   <div>
@@ -383,7 +383,7 @@ const StockTransferPage = () => {
                 {/* Approval & Remark Section */}
                 <div className="mt-10 pt-8 border-t border-gray-100 grid grid-cols-1 lg:grid-cols-2 gap-10">
                   <div className="bg-orange-50/50 p-8 rounded-[2.5rem] border border-orange-100 relative overflow-hidden group/approval">
-                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover/approval:opacity-10 transition-opacity">
+                    <div className="absolute top-0 right-0 p-4 opacity-5">
                       <TbShieldCheck size={80} className="text-orange-600" />
                     </div>
                     <div className="flex items-center gap-3 mb-6 relative z-10">
@@ -414,7 +414,7 @@ const StockTransferPage = () => {
                     <textarea
                       value={formData.remark}
                       onChange={e => setFormData(p => ({ ...p, remark: e.target.value }))}
-                      className={`${classicInput} flex-1 min-h-[140px] py-4 bg-gray-50/30 border-dashed hover:border-gray-300 focus:bg-white transition-all`}
+                      className={`${classicInput} flex-1 min-h-[140px] py-4 bg-gray-50/30 border-dashed hover:border-gray-300 focus:bg-white`}
                       placeholder="ระบุรายละเอียดเพิ่มเติม หรือเหตุผลในการโอนย้าย..."
                     />
                   </div>
@@ -423,7 +423,7 @@ const StockTransferPage = () => {
             </div>
           ) : (
             <div className="h-full flex flex-col gap-4">
-              <div className="flex-1 flex flex-col min-h-0 bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden group/top shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
+              <div className="flex-1 flex flex-col min-h-0 bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden group/top shadow-sm">
                 <div className="bg-gray-950 px-10 py-6 flex items-center justify-between shrink-0 border-b-2 border-orange-500">
                   <div className="flex items-center gap-4 text-white">
                     <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbBuildingWarehouse size={24} /></div>
@@ -434,7 +434,7 @@ const StockTransferPage = () => {
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="relative group/search">
-                      <input type="text" placeholder="ค้นหาเลขตัวถัง..." value={stockSearchTerm} onChange={e => setStockSearchTerm(e.target.value)} className="bg-gray-900 border border-gray-800 rounded-full px-6 py-2.5 text-[13px] font-bold text-white placeholder:text-gray-600 outline-none focus:border-orange-500 w-64 transition-all" />
+                      <input type="text" placeholder="ค้นหาเลขตัวถัง..." value={stockSearchTerm} onChange={e => setStockSearchTerm(e.target.value)} className="bg-gray-900 border border-gray-800 rounded-full px-6 py-2.5 text-[13px] font-bold text-white placeholder:text-gray-600 outline-none focus:border-orange-500 w-64" />
                       <FaMagnifyingGlass className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-600 group-focus-within/search:text-orange-500" />
                     </div>
                     <span className="text-[10px] font-bold bg-orange-500/10 text-orange-500 px-5 py-2.5 rounded-full border border-orange-500/20 uppercase tracking-[0.2em] leading-none">V4 LIVE POOL</span>
@@ -444,12 +444,7 @@ const StockTransferPage = () => {
                   <table className="w-full text-left text-sm border-collapse min-w-[1300px]">
                     <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
                       <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-                        <th className="px-8 py-5 w-20 text-center">
-                          <button onClick={() => toggleSelectAll('source')} className={`w-5 h-5 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${selectedIds.length > 0 && selectedIds.length === activeSourceVehicles.length ? 'bg-orange-500 border-orange-400 shadow-[0_0_8px_rgba(249,115,22,0.4)]' : 'border-gray-200 hover:border-orange-500 bg-white'}`}>
-                            {selectedIds.length > 0 && selectedIds.length === activeSourceVehicles.length && <TbCheck size={12} className="text-white" />}
-                            {selectedIds.length > 0 && selectedIds.length < activeSourceVehicles.length && <div className="w-2.5 h-0.5 bg-orange-500" />}
-                          </button>
-                        </th>
+
                         <th className="px-5 py-5">คลังต้นทาง</th>
                         <th className="px-5 py-5">รุ่น / ยี่ห้อ</th>
                         <th className="px-5 py-5">สเปก / สี</th>
@@ -463,12 +458,8 @@ const StockTransferPage = () => {
                       {filteredSourceVehicles.length === 0 ? (
                         <tr><td colSpan={8} className="px-10 py-32 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลรถในคลังต้นทาง</td></tr>
                       ) : filteredSourceVehicles.map((v) => (
-                        <tr key={v.id} onClick={() => toggleSelectVehicle(v.id, 'source')} className={`group cursor-pointer transition-all border-b border-gray-50 last:border-0 ${selectedIds.includes(v.id) ? 'bg-orange-50/50' : 'hover:bg-orange-50/20'}`}>
-                          <td className="px-8 py-5 text-center">
-                            <div className={`w-6 h-6 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${selectedIds.includes(v.id) ? 'bg-orange-500 border-orange-400 shadow-lg shadow-orange-200/50' : 'border-gray-200 bg-white group-hover:border-orange-300'}`}>
-                              {selectedIds.includes(v.id) && <TbCheck size={14} className="text-white" />}
-                            </div>
-                          </td>
+                        <tr key={v.id} onClick={() => toggleSelectVehicle(v.id, 'source')} className={`group cursor-pointer border-b border-gray-50 last:border-0 ${selectedIds.includes(v.id) ? 'bg-orange-50/50' : 'hover:bg-orange-50/20'}`}>
+
                           <td className="px-5 py-5 text-[11px] font-bold text-gray-400 uppercase tracking-widest">
                             {warehouses.find(w => w.id === v.from_warehouse_id)?.warehouse_name ?? `ID: ${v.from_warehouse_id}`}
                           </td>
@@ -502,15 +493,15 @@ const StockTransferPage = () => {
               </div>
 
               <div className="flex items-center justify-center gap-8 py-6 shrink-0">
-                <button onClick={addToSelected} disabled={selectedIds.length === 0} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-20 transition-all  shadow-xl shadow-orange-200/50 border-4 border-white">
-                   <FaArrowLeft className="-rotate-90 group-hover/btn:-translate-y-1 transition-transform" size={24} />
+                <button onClick={addToSelected} disabled={selectedIds.length === 0} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-20 shadow-xl shadow-orange-200/50 border-4 border-white">
+                   <FaArrowLeft className="-rotate-90 group-hover/btn:-translate-y-1" size={24} />
                 </button>
-                <button onClick={moveBackSelected} disabled={selectedIdsRight.length === 0} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-gray-950 text-white hover:bg-black disabled:opacity-20 transition-all  shadow-xl shadow-gray-900/10 border-4 border-white">
-                   <FaArrowLeft className="rotate-90 group-hover/btn:translate-y-1 transition-transform" size={24} />
+                <button onClick={moveBackSelected} disabled={selectedIdsRight.length === 0} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-gray-950 text-white hover:bg-black disabled:opacity-20 shadow-xl shadow-gray-900/10 border-4 border-white">
+                   <FaArrowLeft className="rotate-90 group-hover/btn:translate-y-1" size={24} />
                 </button>
               </div>
 
-              <div className="flex-1 flex flex-col min-h-0 bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden group/bottom shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30 mb-8">
+              <div className="flex-1 flex flex-col min-h-0 bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden group/bottom shadow-sm mb-8">
                 <div className="bg-orange-500 px-10 py-6 flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-4 text-white">
                     <div className="p-2.5 bg-orange-600/50 border border-white/20 rounded-xl text-white shadow-inner"><TbArrowsTransferDown size={24} /></div>
@@ -525,12 +516,7 @@ const StockTransferPage = () => {
                   <table className="w-full text-left text-sm border-collapse min-w-[1300px]">
                     <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
                       <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-                        <th className="px-8 py-5 w-20 text-center">
-                          <button onClick={() => toggleSelectAll('selected')} className={`w-5 h-5 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${selectedIdsRight.length > 0 && selectedIdsRight.length === vehicles.length ? 'bg-orange-600 border-orange-400' : 'border-orange-200 hover:border-orange-500 bg-white'}`}>
-                            {selectedIdsRight.length > 0 && selectedIdsRight.length === vehicles.length && <TbCheck size={12} className="text-white" />}
-                            {selectedIdsRight.length > 0 && selectedIdsRight.length < vehicles.length && <div className="w-2.5 h-0.5 bg-orange-600" />}
-                          </button>
-                        </th>
+
                         <th className="px-5 py-5">คลังเป้าหมาย</th>
                         <th className="px-5 py-5">รุ่น / ยี่ห้อ</th>
                         <th className="px-5 py-5">สเปก / สี</th>
@@ -544,12 +530,8 @@ const StockTransferPage = () => {
                       {vehicles.length === 0 ? (
                         <tr><td colSpan={8} className="px-10 py-32 text-center text-gray-300 font-bold italic opacity-60">ยังไม่มีรายการรถที่เลือกเพื่อเตรียมโอนย้าย</td></tr>
                       ) : vehicles.map((v) => (
-                        <tr key={v.id} onClick={() => toggleSelectVehicle(v.id, 'selected')} className={`group cursor-pointer transition-all border-b border-orange-50/50 last:border-0 ${selectedIdsRight.includes(v.id) ? 'bg-orange-50' : 'hover:bg-orange-50/20'}`}>
-                          <td className="px-8 py-5 text-center">
-                            <div className={`w-6 h-6 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${selectedIdsRight.includes(v.id) ? 'bg-orange-500 border-orange-400 shadow-lg shadow-orange-200/50' : 'border-orange-100 bg-white group-hover:border-orange-300'}`}>
-                              {selectedIdsRight.includes(v.id) && <TbCheck size={14} className="text-white" />}
-                            </div>
-                          </td>
+                        <tr key={v.id} onClick={() => toggleSelectVehicle(v.id, 'selected')} className={`group cursor-pointer border-b border-orange-50/50 last:border-0 ${selectedIdsRight.includes(v.id) ? 'bg-orange-50' : 'hover:bg-orange-50/20'}`}>
+
                           <td className="px-5 py-5 text-[11px] font-bold text-orange-600/70 uppercase tracking-widest">
                             {warehouses.find(w => w.id === v.from_warehouse_id)?.warehouse_name ?? `ID: ${v.from_warehouse_id}`}
                           </td>
@@ -570,7 +552,7 @@ const StockTransferPage = () => {
                             </div>
                           </td>
                           <td className="px-10 py-5 text-center">
-                            <button onClick={(e) => { e.stopPropagation(); removeSingle(v.id); }} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl transition-all  border border-transparent hover:border-orange-100"><FaArrowLeft size={16} className="rotate-90" /></button>
+                            <button onClick={(e) => { e.stopPropagation(); removeSingle(v.id); }} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl border border-transparent hover:border-orange-100"><FaArrowLeft size={16} className="rotate-90" /></button>
                           </td>
                         </tr>
                       ))}
@@ -647,57 +629,57 @@ const StockTransferPage = () => {
             {/* Card 1: สร้างใบโอนใหม่ */}
             <button
               onClick={() => handleNew(true)}
-              className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm"
+              className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md  group shadow-sm"
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
+                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white shadow-inner border border-orange-200 group-hover:border-orange-600">
                   <FaPlus size={18} />
                 </div>
-                <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">สร้างใบโอนใหม่</p>
+                <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700">สร้างใบโอนใหม่</p>
               </div>
-              <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิดเอกสารบันทึกการโอนย้ายรถข้ามไปสาขาอื่น</p>
+              <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500">เปิดเอกสารบันทึกการโอนย้ายรถข้ามไปสาขาอื่น</p>
             </button>
 
             {/* Card 2: โอนย้ายคลัง */}
             <button
               onClick={() => navigate('/stock/transfer/warehouse')}
-              className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm"
+              className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md  group shadow-sm"
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
+                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white shadow-inner border border-orange-200 group-hover:border-orange-600">
                   <TbBuildingWarehouse size={20} />
                 </div>
-                <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">โอนย้ายคลัง</p>
+                <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700">โอนย้ายคลัง</p>
               </div>
-              <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">โอนย้ายรถระหว่างคลังภายในสาขาเดียวกัน</p>
+              <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500">โอนย้ายรถระหว่างคลังภายในสาขาเดียวกัน</p>
             </button>
 
             {/* Card 3: รับรถโอนย้าย */}
             <button
               onClick={() => navigate('/stock/transfer/receiving')}
-              className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm"
+              className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md  group shadow-sm"
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
+                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white shadow-inner border border-orange-200 group-hover:border-orange-600">
                   <TbPackageImport size={20} />
                 </div>
-                <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">รับรถโอนย้าย</p>
+                <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700">รับรถโอนย้าย</p>
               </div>
-              <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">บันทึกรับรถที่โอนย้ายมาจากสาขาอื่นเข้าคลัง</p>
+              <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500">บันทึกรับรถที่โอนย้ายมาจากสาขาอื่นเข้าคลัง</p>
             </button>
 
             {/* Card 4: อนุมัติโอนย้าย */}
             <button
               onClick={() => navigate('/stock/transfer/approval')}
-              className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm"
+              className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md  group shadow-sm"
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
+                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white shadow-inner border border-orange-200 group-hover:border-orange-600">
                   <TbShieldCheck size={20} />
                 </div>
-                <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">อนุมัติโอนย้าย</p>
+                <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700">อนุมัติโอนย้าย</p>
               </div>
-              <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ตรวจสอบและอนุมัติเอกสารโอนย้ายทั้งหมด</p>
+              <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500">ตรวจสอบและอนุมัติเอกสารโอนย้ายทั้งหมด</p>
             </button>
           </div>
         </div>
@@ -713,7 +695,7 @@ const StockTransferPage = () => {
         ].map((card, i) => (
           <div
             key={i}
-            className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-xl hover:shadow-orange-200/40 group"
+            className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col justify-center items-center text-center relative overflow-hidden group"
           >
             <div className={`absolute top-0 right-0 w-20 h-20 ${card.bg} rounded-full blur-[40px] opacity-40 -translate-y-1/2 translate-x-1/2`} />
             <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest relative z-10">{card.label}</p>
@@ -747,7 +729,7 @@ const StockTransferPage = () => {
             <table className="w-full text-left">
               <thead>
                 <tr className="bg-gray-50 text-[11px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                  <th className="px-6 py-5 bg-orange-100 text-orange-700">เลขที่ใบโอนย้าย</th>
+                  <th className="px-6 py-5">เลขที่ใบโอนย้าย</th>
                   <th className="px-4 py-5 text-center">วันที่บันทึก</th>
                   <th className="px-4 py-5">คลังสินค้าต้นทาง</th>
                   <th className="px-4 py-5">คลังสินค้าปลายทาง</th>
@@ -759,8 +741,8 @@ const StockTransferPage = () => {
                 {filteredItems.length === 0 ? (
                   <tr><td colSpan={6} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลประวัติการโอนย้ายในระบบ</td></tr>
                 ) : paginatedItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-orange-50/30 transition-all group cursor-pointer border-b border-gray-50 last:border-0" onClick={() => { setFormData(item); setVehicles(item.vehicles || []); setViewMode('form'); }}>
-                    <td className="px-6 py-6 font-black text-orange-600 font-mono tracking-tight text-[15px] bg-orange-50/40">{item.transfer_no}</td>
+                  <tr key={item.id} className="hover:bg-orange-50/30 group cursor-pointer border-b border-gray-50 last:border-0" onClick={() => { setFormData(item); setVehicles(item.vehicles || []); setViewMode('form'); }}>
+                    <td className="px-6 py-6 font-black text-orange-600 font-mono tracking-tight text-[15px]">{item.transfer_no}</td>
                     <td className="px-4 py-6 text-center font-bold text-gray-500 tabular-nums">{item.transfer_date}</td>
                     <td className="px-4 py-6">
                       <div className="flex flex-col">

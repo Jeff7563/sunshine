@@ -334,7 +334,7 @@ const StockRepairPage = () => {
                   </div>
                 </div>
                 <div className="p-8 bg-white">
-                <RepairMainTable paginatedItems={paginatedItems} onEdit={handleEdit} onDelete={deleteItem} onCancelRequest={handleRequestCancel} currentPage={currentPage} totalItems={totalItems} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
+                <RepairMainTable paginatedItems={paginatedItems} onEdit={handleEdit} onDelete={deleteItem} onCancelRequest={handleRequestCancel} onNew={() => handleNew(true)} currentPage={currentPage} totalItems={totalItems} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
               </div>
             </section>
           </div>

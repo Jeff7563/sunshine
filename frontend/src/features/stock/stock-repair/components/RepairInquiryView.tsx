@@ -182,7 +182,7 @@ const RepairInquiryView = ({ onBack }: Props) => {
                 <thead>
                   <tr className="bg-gray-50 text-[11px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100">
                     <th className="px-8 py-5 w-16 text-center">No.</th>
-                    <th className="px-6 py-5 bg-orange-100 text-orange-700">Job Number</th>
+                    <th className="px-6 py-5">Job Number</th>
                     <th className="px-6 py-5">Record Date</th>
                     <th className="px-6 py-5">Branch</th>
                     <th className="px-6 py-5">Chassis Number</th>
@@ -198,13 +198,13 @@ const RepairInquiryView = ({ onBack }: Props) => {
                   {filteredItems.length > 0 ? filteredItems.map((item, idx) => (
                     <tr key={idx} className="hover:bg-orange-50/30 transition-all group">
                       <td className="px-8 py-5 text-center text-xs font-black text-gray-300 group-hover:text-orange-400">{idx + 1}</td>
-                      <td className="px-6 py-5 text-[14px] font-black text-orange-600 bg-orange-50/40 group-hover:text-orange-700 transition-colors">{item.job_no}</td>
+                      <td className="px-6 py-5 text-[14px] font-black text-orange-600 group-hover:text-orange-700 transition-colors">{item.job_no}</td>
                       <td className="px-6 py-5 text-[13px] font-bold text-gray-500">{item.job_date}</td>
                       <td className="px-6 py-5 text-[13px] font-bold text-gray-400 italic">{item.branch_code}</td>
                       <td className="px-6 py-5 text-[14px] font-mono font-bold text-gray-600 italic tracking-tight">{item.chassis_no}</td>
                       <td className="px-6 py-5 text-[14px] font-black text-gray-700 text-right tabular-nums">{item.cost_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                       <td className="px-6 py-5 text-[14px] font-black text-gray-400 text-right tabular-nums">{item.tax_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                      <td className="px-6 py-5 text-[15px] font-black text-emerald-600 text-right tabular-nums bg-emerald-50/10">{item.total_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                      <td className="px-6 py-5 text-[15px] font-black text-orange-600 text-right tabular-nums bg-orange-50/10">{item.total_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                       <td className="px-6 py-5 text-[13px] font-bold text-gray-500">{item.staff_code}</td>
                       <td className="px-6 py-5 text-[13px] font-bold text-gray-500">{item.mechanic_code}</td>
                       <td className="px-6 py-5 text-[13px] font-bold text-rose-500 italic">{item.canceller_name || '-'}</td>
@@ -227,22 +227,22 @@ const RepairInquiryView = ({ onBack }: Props) => {
                    <TbClipboardList size={20} />
                 </div>
                 <span className="text-sm font-black text-gray-600 uppercase tracking-widest">
-                  Summary Total <span className="text-gray-300 ml-2">/</span> <span className="text-orange-500 ml-2">{filteredItems.length} Items</span>
+                  History Summary <span className="text-gray-300 ml-2">/</span> <span className="text-orange-500 ml-2">{filteredItems.length} Records Found</span>
                 </span>
               </div>
               
               <div className="flex items-center gap-16 pr-6">
                 <div className="text-right">
                   <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] block mb-2">Net Cost Amount</span>
-                  <span className="text-xl font-black text-gray-900 tabular-nums">฿{totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  <span className="text-xl font-black text-gray-950 tabular-nums">฿{totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] block mb-2">Vat 7% Total</span>
-                  <span className="text-xl font-black text-gray-400 tabular-nums">฿{totalTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  <span className="text-[10px] font-black text-orange-500 uppercase tracking-[0.2em] block mb-2">Vat 7% Total</span>
+                  <span className="text-xl font-black text-orange-600 tabular-nums">฿{totalTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                 </div>
-                <div className="text-right px-6 py-3 bg-emerald-50 rounded-2xl border border-emerald-100 shadow-inner">
-                  <span className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em] block mb-1.5">Grand Total Amount</span>
-                  <span className="text-2xl font-black text-emerald-600 tabular-nums">฿{grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                <div className="text-right px-8 py-4 bg-white rounded-2xl border-4 border-orange-500 shadow-xl shadow-orange-100">
+                  <span className="text-[10px] font-black text-gray-950 uppercase tracking-[0.2em] block mb-1.5">Grand Total Amount</span>
+                  <span className="text-3xl font-black text-gray-950 tabular-nums">฿{grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                 </div>
               </div>
             </div>
