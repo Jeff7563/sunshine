@@ -248,7 +248,7 @@ const MrrPage = () => {
               </div>
             </div>
 
-            <div className="bg-gray-50/60 border border-gray-200 rounded-2xl p-6">
+            <div className="bg-white-100 border border-white-200 rounded-2xl p-6">
               <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-5">เงื่อนไขการค้นหา</h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">

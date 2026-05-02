@@ -95,6 +95,7 @@ import VendorCompanySetup from './features/parameters/setup-company/vendor-compa
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from './features/sales';
 import CustomerPage from './features/sales/customer/pages/Customerpage';
 import Mrr from './features/sales/components/mrr';
+import SalesCalculatePage from './features/sales/components/salepricecalculator';
 import { SalesFinancePage } from './features/sales/sales-finance';
 import { SalesAgentPage } from './features/sales/sales-agent';
 import {
@@ -210,6 +211,7 @@ function App() {
               <Route path="agents" element={<SalesAgentPage />} />
               <Route path="customers/new" element={<CustomerPage />} />
               <Route path="mrr" element={<Mrr/>} />
+              <Route path="calculate" element={<SalesCalculatePage />} />
               <Route path="history" element={<SalesHistoryPage />} />
             </Route>
 

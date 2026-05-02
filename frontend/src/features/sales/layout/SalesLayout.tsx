@@ -55,7 +55,7 @@ const salesMenuItems: NavMenuItem[] = [
     {
       label: 'บันทึกประวัติลูกค้า',
       children: [
-        { path: '#', label: 'Setup คำนำหน้าชื่อ' },
+        { path: '/parameters/setup-company/name-prefixes', label: 'Setup คำนำหน้าชื่อ' },
         { path: '/sales/customers/new', label: 'บันทึกประวัติลูกค้าใหม่' },
         { path: '#', label: 'แก้ไขประวัติลูกค้า' },
       ],
@@ -75,7 +75,7 @@ const salesMenuItems: NavMenuItem[] = [
     { path: '#', label: 'สอบถามกลุ่มลูกค้า' },
     { path: '#', label: 'สอบถามสัญญาที่ถูกยกเเลิก' },
     { path: '#', label: 'ข้อมูลที่ย้ายออกจากระบบแล้ว' },
-    { path: '#', label: 'คำนวณค่างวดและราคาขาย' },
+    { path: '/sales/calculate', label: 'คำนวณค่างวดและราคาขาย' },
 
   ],
 },
