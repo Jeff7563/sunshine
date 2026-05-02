@@ -61,12 +61,12 @@ const salesMenuItems: NavMenuItem[] = [
       ],
     },
     //ยังไม่ทำ
-     { path: '#', label: 'บันทึกสรุปรายได้ประจำเดือนรายสัญญา' },
+     { path: '/sales/mrr', label: 'บันทึกสรุปรายได้ประจำเดือนรายสัญญา' },
   ],
 },
 
 {
-  id: '',
+  id: 'query',
   label: 'สอบถามข้อมูล',
   icon: TbReceipt,
   children: [
@@ -307,7 +307,7 @@ const SalesLayout = () => {
                       onMouseLeave={handleDropdownLeave}
                       className="absolute top-full left-0 z-50 pt-1"
                     >
-                      <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 min-w-[220px] overflow-visible">
+                      <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-max overflow-visible">
                         <div className="px-4 py-2 border-b border-gray-50">
                           <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">{item.label}</p>
                         </div>

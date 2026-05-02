@@ -298,62 +298,102 @@ const CustomerPage = () => {
     if (!item) return;
     setEditingId(id);
     setFormData({
-      customer_code: item.customer_code,
-      registered_date: item.registered_date,
-      branch_id: item.branch_id,
-      branch_name: item.branch_name || '',
-      prefix: item.prefix,
-      first_name: item.first_name,
-      last_name: item.last_name,
-      nickname: item.nickname || '',
-      id_card: item.id_card,
-      birth_date: item.birth_date,
-      age: item.age,
-      phone: item.phone,
-      email: item.email,
-      gender: item.gender,
-      occupation: item.occupation,
-      profile_image: item.profile_image,
-      id_card_type: item.id_card_type || '',
-      // address
-      address_no: item.address_no,
-      moo: item.moo,
-      village: item.village,
-      soi: item.soi,
-      road: item.road,
-      sub_district: item.sub_district,
-      district: item.district,
-      province: item.province,
-      postal_code: item.postal_code,
-      // crm
-      customer_type: item.customer_type,
-      customer_group: item.customer_group,
-      credit_limit: item.credit_limit,
-      salesperson_code: item.salesperson_code,
-      referral_code: item.referral_code,
-      line_id: item.line_id,
-      facebook: item.facebook,
-      remark: item.remark,
-      // other
-      debtor_code: item.debtor_code || '',
-      id_card_number: item.id_card_number || item.id_card,
-      id_card_issued_by: item.id_card_issued_by || '',
-      id_card_issued_date: item.id_card_issued_date || '',
-      id_card_expiry_date: item.id_card_expiry_date || '',
-      nationality: item.nationality || '',
-      occupation_code: item.occupation_code || '',
-      occupation_name: item.occupation_name || item.occupation,
-      workplace: item.workplace || '',
-      membership_number: item.membership_number || '',
-      monthly_income: item.monthly_income || 0,
-      special_income: item.special_income || 0,
-      status: item.status || 'active',
-      credit_term: item.credit_term || 0,
-      fax: item.fax || '',
-      contact_person: item.contact_person || '',
-      max_points: item.max_points || 0,
-      approved_points: item.approved_points || 0,
-      points_earned: item.points_earned || 0,
+  customer_code: item.customer_code,
+  registered_date: item.registered_date,
+  branch_id: item.branch_id,
+  branch_name: item.branch_name,
+  prefix: item.prefix,
+  first_name: item.first_name,
+  last_name: item.last_name,
+  nickname: item.nickname,
+  id_card: item.id_card,
+  birth_date: item.birth_date,
+  age: item.age,
+  phone: item.phone,
+  email: item.email,
+  gender: item.gender,
+  occupation: item.occupation,
+  profile_image: item.profile_image,
+  id_card_type: item.id_card_type,
+  // address
+  address_no: item.address_no,
+  moo: item.moo,
+  village: item.village,
+  soi: item.soi,
+  road: item.road,
+  sub_district: item.sub_district,
+  district: item.district,
+  province: item.province,
+  postal_code: item.postal_code,
+  // crm
+  customer_type: item.customer_type,
+  customer_group: item.customer_group,
+  credit_limit: item.credit_limit,
+  salesperson_code: item.salesperson_code,
+  referral_code: item.referral_code,
+  line_id: item.line_id,
+  facebook: item.facebook,
+  remark: item.remark,
+  // other
+  debtor_code: item.debtor_code,
+  id_card_number: item.id_card_number,
+  id_card_issued_by: item.id_card_issued_by,
+  id_card_issued_date: item.id_card_issued_date,
+  id_card_expiry_date: item.id_card_expiry_date,
+  nationality:  item.nationality,
+  occupation_code: item.occupation_code,
+  occupation_name: item.occupation_name,
+  workplace: item.workplace,
+  membership_number: item.membership_number,
+  monthly_income: item.monthly_income,
+  special_income: item.special_income,
+  status: item.status,
+  credit_term   : item.credit_term,
+  fax: item.fax,
+  contact_person: item.contact_person,
+  max_points: item.max_points,
+  approved_points: item.approved_points,
+  points_earned: item.points_earned,
+  //
+  address_seq : item.address_seq,
+  subdistrict_code : item.subdistrict_code,
+  subdistrict : item.subdistrict,
+  district_code  : item.district_code,
+  province_code : item.province_code,
+  address_remark  : item.address_remark,
+  marital_status : item.marital_status,
+  education_level  : item.education_level,
+  number_of_children : item.number_of_children,
+  email1  : item.email1,
+  email2  : item.email2,
+  driving_license_number : item.driving_license_number,
+  family_income  : item.family_income,
+  residence_code : item.residence_code,
+  residence_name : item.residence_name,
+  job_position : item.job_position,
+  spouse_birth_date  : item.spouse_birth_date,
+  child1_birth_date  : item.child1_birth_date,
+  child2_birth_date  : item.child2_birth_date,
+  child3_birth_date  : item.child3_birth_date,
+  child4_birth_date  : item.child4_birth_date,
+  customer_grade : item.customer_grade,
+//
+spouse_prefix : item.spouse_prefix,
+spouse_name : item.spouse_name,
+spouse_last_name  : item.spouse_last_name,
+spouse_id_card : item.spouse_id_card,
+interested_car_brand : item.interested_car_brand,
+interested_car_model : item.interested_car_model,
+interested_car_variant : item.interested_car_variant,
+interested_car_color : item.interested_car_color,
+interested_car_interior_color : item.interested_car_interior_color,
+interested_car_roof_color : item.interested_car_roof_color,
+interested_car_booking_date : item.interested_car_booking_date,
+interested_car_purchase_date : item.interested_car_purchase_date,
+interested_car_accessories : item.interested_car_accessories,
+interested_car_remark : item.interested_car_remark,
+  
+
         
     });
     setSelectedCustomerId(id);
@@ -733,12 +773,11 @@ const CustomerPage = () => {
                       />
                     </Field>
                      <Field label="เกรดลูกค้า">
-                      <input
-                        type="text"
-                        value={formData.customer_type}
-                        onChange={(e) => set({ customer_type: e.target.value })}
-                        className={inputCls}
-                        placeholder="เกรดลูกค้า"
+                      <LookupField
+                        label=""
+                        value={formData.customer_grade}
+                        placeholder="เลือกเกรดลูกค้า"
+                        onClick={() => setCustomerGradeModalOpen(true)}
                       />
                     </Field>
                     <Field label="คำนำหน้า *">
@@ -895,7 +934,7 @@ const CustomerPage = () => {
                           label=""
                           value={formData.occupation_code}
                           placeholder="เลือกอาชีพ"
-                          onClick={() => setCustomerTypeModalOpen(true)}
+                          onClick={() => setOccupationModalOpen(true)}
                         />
                     </Field>
                     <Field label="ชื่ออาชีพ">
@@ -1442,7 +1481,7 @@ const CustomerPage = () => {
                   defaultOpen={false}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">    
-                     <Field label="คำนำหน้าคู">
+                     <Field label="คำนำหน้า">
                       <LookupField
                         label=""
                         value={formData.spouse_prefix}

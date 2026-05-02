@@ -91,8 +91,10 @@ import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
+
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from './features/sales';
 import CustomerPage from './features/sales/customer/pages/Customerpage';
+import Mrr from './features/sales/components/mrr';
 import { SalesFinancePage } from './features/sales/sales-finance';
 import { SalesAgentPage } from './features/sales/sales-agent';
 import {
@@ -102,6 +104,7 @@ import {
   SalesEditInstallmentPage,
   
 } from './features/sales/sales-installment';
+
 
 function App() {
   return (
@@ -206,6 +209,7 @@ function App() {
               <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
               <Route path="agents" element={<SalesAgentPage />} />
               <Route path="customers/new" element={<CustomerPage />} />
+              <Route path="mrr" element={<Mrr/>} />
               <Route path="history" element={<SalesHistoryPage />} />
             </Route>
 

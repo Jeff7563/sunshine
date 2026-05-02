@@ -77,6 +77,7 @@ export interface CustomerFormData {
   child2_birth_date  : string;
   child3_birth_date  : string;
   child4_birth_date  : string;
+  customer_grade : string;
 //
 spouse_prefix : string;
 spouse_name : string;

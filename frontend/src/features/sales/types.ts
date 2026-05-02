@@ -53,7 +53,7 @@ export interface SalesOrderFormData {
   referrerName: string;
   referrer : string;
   referrerCommission: number;
-  salespersonCommission: number
+  salespersonCommission: number;
   releaseDocumentNo: string;
   releaseDate: string;
   prorateDocumentNo: string;

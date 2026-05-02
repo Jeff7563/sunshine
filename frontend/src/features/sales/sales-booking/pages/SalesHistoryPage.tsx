@@ -33,7 +33,7 @@ const SalesHistoryPage = () => {
       <PageHeader
         icon={TbHistory}
         title="ประวัติการขาย"
-        breadcrumbs={[{ label: 'การขาย', path: '/sales' }, { label: 'ประวัติการขาย' }]}
+        breadcrumbs={[{ label: 'การขาย', path: '/sales/history' }, { label: 'ประวัติการขาย' }]}
       />
 
       {/* Search */}
