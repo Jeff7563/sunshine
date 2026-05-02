@@ -16,7 +16,8 @@ import {
     TbHistory,
     TbChevronDown,
     TbLock,
-    TbFilter
+    TbFilter,
+    TbFolder
 } from 'react-icons/tb';
 import { FaFileExcel, FaFilePdf } from 'react-icons/fa';
 
@@ -40,7 +41,7 @@ const MovementReport = () => {
     // Helper for input groups with lookup icons
     const InputField = ({ label, value, onChange, placeholder, icon: Icon = TbFolder }: any) => (
         <div className="space-y-1.5 flex-1">
-            <label className="text-[11px] font-black text-gray-400 uppercase tracking-wider ml-1">
+            <label className="text-sm font-semibold text-gray-500 ml-1">
                 {label}
             </label>
             <div className="relative group">
@@ -49,7 +50,7 @@ const MovementReport = () => {
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={placeholder}
-                    className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-bold text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
+                    className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
                 />
                 <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-300 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all">
                     <Icon size={18} />
@@ -68,8 +69,8 @@ const MovementReport = () => {
                             <TbHistory size={36} />
                         </div>
                         <div>
-                            <h2 className="text-3xl font-black text-gray-800 tracking-tight">รายงานสต็อกการเคลื่อนไหว</h2>
-                            <p className="mt-1 text-sm text-gray-400 font-bold uppercase tracking-wider">Stock Movement Analysis</p>
+                            <h2 className="text-2xl font-bold text-gray-800">รายงานสต็อกการเคลื่อนไหว</h2>
+                            <p className="mt-1 text-sm font-semibold text-gray-400">Stock Movement Analysis</p>
                         </div>
                     </div>
                     
@@ -80,24 +81,24 @@ const MovementReport = () => {
                                 <TbLock size={20} />
                             </div>
                             <div>
-                                <p className="text-[10px] font-black text-emerald-500 uppercase tracking-[0.2em] leading-none">สิทธิ์การเข้าถึง</p>
-                                <p className="text-sm font-black text-emerald-700 mt-1.5">ผู้จัดการ / แอดมิน</p>
+                                <p className="text-sm font-semibold text-emerald-500">สิทธิ์การเข้าถึง</p>
+                                <p className="text-base font-semibold text-emerald-700 mt-0.5">ผู้จัดการ / แอดมิน</p>
                             </div>
                         </div>
 
                         {/* ปุ่ม Action (Actions) */}
                         <div className="flex gap-3">
-                            <button className="group flex items-center gap-3 px-8 py-4 bg-[#107c41] text-white rounded-2xl font-black text-base hover:bg-[#0d6b38] transition-all active:scale-95 shadow-lg shadow-emerald-700/20">
+                            <button className="group flex items-center gap-3 px-8 py-4 bg-[#107c41] text-white rounded-2xl text-base font-semibold hover:bg-[#0d6b38] transition-all active:scale-95 shadow-lg shadow-emerald-700/20">
                                 <FaFileExcel size={20} className="group-hover:rotate-12 transition-transform" />
                                 Excel
                             </button>
-                            <button className="group flex items-center gap-3 px-8 py-4 bg-[#e11d48] text-white rounded-2xl font-black text-base hover:bg-[#be123c] transition-all active:scale-95 shadow-lg shadow-rose-700/20">
+                            <button className="group flex items-center gap-3 px-8 py-4 bg-[#e11d48] text-white rounded-2xl text-base font-semibold hover:bg-[#be123c] transition-all active:scale-95 shadow-lg shadow-rose-700/20">
                                 <FaFilePdf size={20} className="group-hover:rotate-12 transition-transform" />
                                 PDF
                             </button>
                             <button 
                                 onClick={() => setShowResult(true)}
-                                className="flex items-center gap-3 px-8 py-4 bg-gray-900 text-white rounded-2xl font-black text-base hover:bg-black transition-all shadow-xl shadow-gray-200 active:scale-95 group"
+                                className="flex items-center gap-3 px-8 py-4 bg-gray-900 text-white rounded-2xl text-base font-semibold hover:bg-black transition-all shadow-xl shadow-gray-200 active:scale-95 group"
                             >
                                 <TbScreenShare size={22} className="group-hover:scale-110 transition-transform" />
                                 ประมวลผล
@@ -115,33 +116,33 @@ const MovementReport = () => {
                                 <TbFilter size={20} />
                             </div>
                             <div>
-                                <h2 className="text-lg font-black text-gray-800">เงื่อนไขการค้นหาข้อมูล</h2>
-                                <p className="text-xs font-bold text-gray-400 mt-0.5">SEARCH PARAMETERS</p>
+                                <h2 className="text-xl font-semibold text-gray-800">เงื่อนไขการค้นหาข้อมูล</h2>
+                                <p className="text-sm font-semibold text-gray-400 mt-0.5">SEARCH PARAMETERS</p>
                             </div>
                         </div>
 
                         {/* เลือกช่วงวันที่ตรวจสอบ (Date Range Selection) */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10 p-8 rounded-[32px] bg-gray-50/50 border border-gray-100">
                             <div className="space-y-3">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">ตั้งแต่วันที่</label>
+                                <label className="text-sm font-semibold text-gray-500 ml-1">ตั้งแต่วันที่</label>
                                 <div className="relative group">
                                     <input 
                                         type="date" 
                                         value={filters.fromDate}
                                         onChange={(e) => setFilters({...filters, fromDate: e.target.value})}
-                                        className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-sm font-black text-gray-700 shadow-sm focus:border-orange-500 outline-none transition-all"
+                                        className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-semibold text-gray-700 shadow-sm focus:border-orange-500 outline-none transition-all"
                                     />
                                     <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-orange-500 transition-colors" size={20} />
                                 </div>
                             </div>
                             <div className="space-y-3">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">ถึงวันที่</label>
+                                <label className="text-sm font-semibold text-gray-500 ml-1">ถึงวันที่</label>
                                 <div className="relative group">
                                     <input 
                                         type="date" 
                                         value={filters.toDate}
                                         onChange={(e) => setFilters({...filters, toDate: e.target.value})}
-                                        className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-sm font-black text-gray-700 shadow-sm focus:border-orange-500 outline-none transition-all"
+                                        className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-semibold text-gray-700 shadow-sm focus:border-orange-500 outline-none transition-all"
                                     />
                                     <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-orange-500 transition-colors" size={20} />
                                 </div>
@@ -183,13 +184,13 @@ const MovementReport = () => {
                     <div className="bg-white rounded-[32px] border border-gray-100 p-8 shadow-sm h-full">
                         <div className="flex items-center gap-3 mb-6">
                             <TbSettings className="text-emerald-500" />
-                            <h2 className="text-base font-black text-gray-800">รูปแบบการแสดงผล</h2>
+                            <h2 className="text-base font-semibold text-gray-800">รูปแบบการแสดงผล</h2>
                         </div>
                         
                         <div className="space-y-6">
                             {/* เลือกประเภทราคาที่จะแสดงในรายงาน */}
                             <div className="space-y-3">
-                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">ประเภทรายงาน (Price Type)</p>
+                                <p className="text-sm font-semibold text-gray-400">ประเภทรายงาน (Price Type)</p>
                                 <div className="grid grid-cols-1 gap-2">
                                     {[
                                         { id: 'payable', label: 'แสดงราคาที่ซื้อ (Purchase Price)' },
@@ -198,7 +199,7 @@ const MovementReport = () => {
                                         <button 
                                             key={opt.id}
                                             onClick={() => setOption(opt.id)}
-                                            className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition-all border ${option === opt.id ? 'bg-emerald-600 text-white border-emerald-600 shadow-md' : 'bg-white text-gray-500 border-gray-100 hover:border-emerald-200'}`}
+                                            className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all border ${option === opt.id ? 'bg-emerald-600 text-white border-emerald-600 shadow-md' : 'bg-white text-gray-500 border-gray-100 hover:border-emerald-200'}`}
                                         >
                                             {opt.label}
                                             {option === opt.id && <TbArrowRight size={18} />}
@@ -219,7 +220,7 @@ const MovementReport = () => {
                                         />
                                         {onlyMovement && <TbChevronDown className="text-white" size={16} />}
                                     </div>
-                                    <span className={`text-sm font-bold transition-colors ${onlyMovement ? 'text-gray-800' : 'text-gray-400 group-hover:text-gray-600'}`}>
+                                    <span className={`text-base font-semibold transition-colors ${onlyMovement ? 'text-gray-800' : 'text-gray-400 group-hover:text-gray-600'}`}>
                                         รายงานเฉพาะที่มีการเคลื่อนไหว
                                     </span>
                                 </label>
@@ -229,7 +230,7 @@ const MovementReport = () => {
                         {/* กล่องข้อมูลแนะนำการใช้งาน */}
                         <div className="mt-12 p-5 rounded-2xl bg-blue-50/50 border border-blue-100 flex gap-4">
                             <TbInfoCircle className="text-blue-500 shrink-0" size={24} />
-                            <p className="text-xs font-bold text-blue-700 leading-relaxed">
+                            <p className="text-sm font-semibold text-blue-700 leading-relaxed">
                                 รายงานนี้จะแสดงประวัติการรับเข้าและจ่ายออกของสินค้าแต่ละรายการ (Stock Card) พร้อมคำนวณยอดคงเหลือสะสมตามลำดับเวลา
                             </p>
                         </div>
@@ -241,14 +242,14 @@ const MovementReport = () => {
             {showResult && (
                 <section className="mt-8 rounded-[40px] border border-gray-100 bg-white shadow-xl shadow-gray-200/50 overflow-hidden animate-in slide-in-from-bottom duration-700">
                     <div className="p-8 border-b border-gray-50 bg-gray-50/30 flex justify-between items-center">
-                        <h3 className="text-xl font-black text-gray-800 flex items-center gap-4">
+                        <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-4">
                             <div className="p-2.5 bg-white rounded-xl shadow-sm">
                                 <TbTable size={24} className="text-orange-600" />
                             </div>
                             รายละเอียดการเคลื่อนไหวสต็อก (Stock Movement Analysis)
                         </h3>
                         <div className="flex items-center gap-4">
-                            <span className="px-5 py-2 bg-orange-50 text-orange-700 rounded-2xl text-xs font-black uppercase tracking-wider border border-orange-100">
+                            <span className="px-5 py-2 bg-orange-50 text-orange-700 rounded-2xl text-sm font-semibold border border-orange-100">
                                 4 รายการพบในรอบบัญชี
                             </span>
                         </div>
@@ -258,14 +259,14 @@ const MovementReport = () => {
                         <table className="w-full text-left">
                             <thead className="bg-gray-50/30 text-gray-400">
                                 <tr>
-                                    <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2.5px] border-b border-gray-100">ลำดับ</th>
-                                    <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2.5px] border-b border-gray-100">วันที่ / เวลา</th>
-                                    <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2.5px] border-b border-gray-100">เลขที่เอกสาร</th>
-                                    <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2.5px] border-b border-gray-100">ประเภท / รายละเอียด</th>
-                                    <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2.5px] border-b border-gray-100 text-right">รับเข้า (+)</th>
-                                    <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2.5px] border-b border-gray-100 text-right">จ่ายออก (-)</th>
-                                    <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2.5px] border-b border-gray-100 text-right">ยอดคงเหลือ</th>
-                                    <th className="px-8 py-6 text-[10px] font-black uppercase tracking-[2.5px] border-b border-gray-100">ผู้บันทึก</th>
+                                <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100">ลำดับ</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100">วันที่ / เวลา</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100">เลขที่เอกสาร</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100">ประเภท / รายละเอียด</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-right">รับเข้า (+)</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-right">จ่ายออก (-)</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-right">ยอดคงเหลือ</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100">ผู้บันทึก</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
@@ -276,26 +277,26 @@ const MovementReport = () => {
                                     { date: '2024-04-15 16:45', doc: 'REC2404-015', type: 'RECEIVE', desc: 'คืนสินค้าจากการเบิกเกิน', in: 5, out: 0, balance: 75, user: 'Wichai' },
                                 ].map((item, idx) => (
                                     <tr key={idx} className="hover:bg-orange-50/20 transition-all group cursor-pointer">
-                                        <td className="px-8 py-7 text-sm font-black text-gray-400">{idx + 1}</td>
-                                        <td className="px-8 py-7 text-sm font-black text-gray-700">{item.date}</td>
-                                        <td className="px-8 py-7 text-sm font-black text-orange-600 tracking-tight">{item.doc}</td>
+                                        <td className="px-8 py-7 text-sm font-semibold text-gray-400">{idx + 1}</td>
+                                        <td className="px-8 py-7 text-sm font-semibold text-gray-700">{item.date}</td>
+                                        <td className="px-8 py-7 text-sm font-semibold text-orange-600 tracking-tight">{item.doc}</td>
                                         <td className="px-8 py-7">
                                             <div className="flex flex-col">
-                                                <span className={`text-[10px] font-black px-2 py-0.5 rounded-md w-fit mb-1 ${item.type === 'RECEIVE' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
+                                                <span className={`text-sm font-semibold px-2 py-0.5 rounded-md w-fit mb-1 ${item.type === 'RECEIVE' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
                                                     {item.type}
                                                 </span>
-                                                <span className="text-xs font-bold text-gray-500">{item.desc}</span>
+                                                <span className="text-sm font-semibold text-gray-500">{item.desc}</span>
                                             </div>
                                         </td>
-                                        <td className="px-8 py-7 text-right text-base font-black text-emerald-600">{item.in > 0 ? `+${item.in}` : '-'}</td>
-                                        <td className="px-8 py-7 text-right text-base font-black text-rose-600">{item.out > 0 ? `-${item.out}` : '-'}</td>
-                                        <td className="px-8 py-7 text-right text-xl font-black text-gray-800">{item.balance}</td>
+                                        <td className="px-8 py-7 text-right text-base font-semibold text-emerald-600">{item.in > 0 ? `+${item.in}` : '-'}</td>
+                                        <td className="px-8 py-7 text-right text-base font-semibold text-rose-600">{item.out > 0 ? `-${item.out}` : '-'}</td>
+                                        <td className="px-8 py-7 text-right text-xl font-bold text-gray-800">{item.balance}</td>
                                         <td className="px-8 py-7">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-[10px] font-black text-gray-400 group-hover:bg-orange-600 group-hover:text-white transition-all">
+                                                <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-sm font-semibold text-gray-400 group-hover:bg-orange-600 group-hover:text-white transition-all">
                                                     {item.user.charAt(0)}
                                                 </div>
-                                                <span className="text-sm font-black text-gray-600">{item.user}</span>
+                                                <span className="text-sm font-semibold text-gray-600">{item.user}</span>
                                             </div>
                                         </td>
                                     </tr>
@@ -305,7 +306,7 @@ const MovementReport = () => {
                     </div>
 
                     <div className="p-10 border-t border-gray-50 bg-gray-50/20 text-center">
-                        <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-black text-gray-400 hover:text-orange-600 hover:border-orange-100 transition-all shadow-sm">
+                        <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-400 hover:text-orange-600 hover:border-orange-100 transition-all shadow-sm">
                             ดูประวัติการเคลื่อนไหวเพิ่มเติม (LOAD MORE)
                             <TbChevronDown className="group-hover:translate-y-0.5 transition-transform" />
                         </button>
@@ -319,8 +320,8 @@ const MovementReport = () => {
                         <div className="w-24 h-24 bg-orange-50 rounded-[32px] flex items-center justify-center mx-auto text-orange-200 mb-4 animate-pulse">
                             <TbTable size={48} />
                         </div>
-                        <h3 className="text-2xl font-black text-gray-800 tracking-tight">พร้อมประมวลผลข้อมูล</h3>
-                        <p className="text-sm text-gray-400 font-bold leading-relaxed">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผล" เพื่อดูประวัติการเคลื่อนไหวของสินค้า</p>
+                        <h3 className="text-2xl font-bold text-gray-800">พร้อมประมวลผลข้อมูล</h3>
+                        <p className="text-sm text-gray-400 font-semibold leading-relaxed">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผล" เพื่อดูประวัติการเคลื่อนไหวของสินค้า</p>
                     </div>
                 </div>
             )}

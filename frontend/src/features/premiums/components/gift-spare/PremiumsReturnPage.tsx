@@ -68,7 +68,7 @@ const PremiumsReturnPage = () => {
 
     // UI Helpers
     const FieldLabel = ({ children }: any) => (
-        <label className="text-sm font-medium text-gray-600 min-w-[120px] text-right tracking-wide">
+        <label className="text-base font-semibold text-gray-600 min-w-[120px] text-right">
             {children}
         </label>
     );
@@ -81,7 +81,7 @@ const PremiumsReturnPage = () => {
                 onChange={(e) => onChange && onChange(e.target.value)}
                 readOnly={readOnly}
                 placeholder={placeholder}
-                className={`w-full px-3 py-2 border ${readOnly ? 'bg-gray-100' : 'bg-white'} border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-200 outline-none transition-all text-sm`}
+                className={`w-full px-3 py-2 border ${readOnly ? 'bg-gray-100' : 'bg-white'} border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-200 outline-none transition-all text-base font-semibold`}
             />
             {Icon && (
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400">
@@ -102,8 +102,8 @@ const PremiumsReturnPage = () => {
                             <TbArrowBackUp size={32} />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-800 tracking-normal">บันทึกรับคืน / เปลี่ยนสินค้า</h1>
-                            <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mt-0.5">Returns & Exchange Records</p>
+                            <h1 className="text-2xl font-bold text-gray-800">บันทึกรับคืน / เปลี่ยนสินค้า</h1>
+                            <p className="text-sm font-semibold text-gray-400 mt-0.5">Returns & Exchange Records</p>
                         </div>
                     </div>
                     <div className="flex gap-3">
@@ -117,7 +117,7 @@ const PremiumsReturnPage = () => {
                                 });
                                 setView('entry');
                             }}
-                            className="flex items-center gap-3 px-8 py-3 bg-orange-600 text-white rounded font-bold shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 group tracking-wide"
+                            className="flex items-center gap-3 px-8 py-3 bg-orange-600 text-white rounded text-base font-semibold shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 group"
                         >
                             <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
                             สร้างใบรับคืนใหม่
@@ -138,8 +138,8 @@ const PremiumsReturnPage = () => {
                                 <stat.icon size={24} />
                             </div>
                             <div>
-                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{stat.label}</p>
-                                <p className="text-xl font-bold text-gray-800 tracking-normal">{stat.value}</p>
+                                <p className="text-sm font-semibold text-gray-400">{stat.label}</p>
+                                <p className="text-2xl font-bold text-gray-800">{stat.value}</p>
                             </div>
                         </div>
                     ))}
@@ -148,7 +148,7 @@ const PremiumsReturnPage = () => {
                 {/* History Table */}
                 <section className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
                     <div className="p-6 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <h3 className="font-bold text-gray-800 flex items-center gap-2">
+                        <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
                              <div className="w-1 h-5 bg-orange-500 rounded-full" />
                              รายการรับคืนและเปลี่ยนสินค้าล่าสุด
                         </h3>
@@ -159,7 +159,7 @@ const PremiumsReturnPage = () => {
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="ค้นหาเลขที่เอกสาร หรือ ชื่อลูกค้า..."
-                                    className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-orange-100 focus:border-orange-500 outline-none transition-all"
+                                    className="text-base font-semibold w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-orange-100 focus:border-orange-500 outline-none transition-all"
                                 />
                             </div>
                             <button className="p-2.5 bg-white border border-gray-300 text-gray-400 hover:text-emerald-600 rounded transition-all shadow-sm">
@@ -170,7 +170,7 @@ const PremiumsReturnPage = () => {
 
                     <div className="overflow-x-auto">
                         <table className="w-full text-left">
-                            <thead className="bg-gray-50 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                            <thead className="bg-gray-50 text-sm font-semibold text-gray-500">
                                 <tr>
                                     <th className="px-6 py-4">เลขที่เอกสาร</th>
                                     <th className="px-6 py-4 text-center">วันที่และเวลาที่ขอเปลี่ยน</th>
@@ -180,30 +180,30 @@ const PremiumsReturnPage = () => {
                                     <th className="px-6 py-4 text-center">สถานะ</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100 text-sm">
+                            <tbody className="divide-y divide-gray-100 text-sm font-semibold">
                                 {records.map((r) => (
                                     <tr key={r.id} className="hover:bg-orange-50/20 transition-colors group cursor-pointer" onClick={() => setView('entry')}>
-                                        <td className="px-6 py-4 font-semibold text-orange-600 group-hover:underline tracking-wide">{r.docNo}</td>
+                                        <td className="px-6 py-4 font-semibold text-orange-600 group-hover:underline">{r.docNo}</td>
                                         <td className="px-6 py-4 text-center">
-                                            <div className="font-semibold text-gray-700 tracking-wide">{r.date}</div>
-                                            <div className="text-[10px] text-gray-400 font-semibold flex items-center justify-center gap-1 tracking-widest">
+                                            <div className="font-semibold text-gray-700">{r.date}</div>
+                                            <div className="text-xs text-gray-400 font-semibold flex items-center justify-center gap-1">
                                                 <TbClock size={12} /> {r.time}
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <div className="font-bold text-gray-800 tracking-wide">{r.itemCode}</div>
-                                            <div className="text-xs text-gray-400 font-semibold tracking-wide">{r.itemName}</div>
+                                            <div className="font-semibold text-gray-800">{r.itemCode}</div>
+                                            <div className="text-sm text-gray-400 font-semibold">{r.itemName}</div>
                                         </td>
                                         <td className="px-6 py-4 text-center">
-                                            <span className="px-2.5 py-1 bg-blue-50 text-blue-600 rounded text-[10px] font-bold border border-blue-100 tracking-widest">
+                                            <span className="px-2.5 py-1 bg-blue-50 text-blue-600 rounded text-sm font-semibold border border-blue-100">
                                                 {r.invoiceNo}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 text-right font-bold text-gray-800 tracking-wide">
+                                        <td className="px-6 py-4 text-right font-semibold text-gray-800">
                                             ฿{r.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                         </td>
                                         <td className="px-6 py-4 text-center">
-                                            <span className={`px-3 py-1 rounded-full text-[10px] font-bold border tracking-widest ${r.status === 'สำเร็จ' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>
+                                            <span className={`px-3 py-1 rounded-full text-sm font-semibold border ${r.status === 'สำเร็จ' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>
                                                 {r.status}
                                             </span>
                                         </td>
@@ -224,10 +224,10 @@ const PremiumsReturnPage = () => {
                 {/* Header Section */}
                 <div className="bg-gray-200 px-4 py-2 border-b border-gray-300 flex justify-between items-center">
                     <div className="flex items-center gap-2">
-                        <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide">บันทึกรับคืนสินค้า / เปลี่ยนสินค้าพรีเมียม</h2>
+                        <h2 className="text-xl font-semibold text-gray-700">บันทึกรับคืนสินค้า / เปลี่ยนสินค้าพรีเมียม</h2>
                     </div>
                     <button onClick={() => setView('list')} className="text-gray-500 hover:text-red-600 transition-colors">
-                        <TbX size={18} />
+                        <TbX size={24} />
                     </button>
                 </div>
 
@@ -235,13 +235,13 @@ const PremiumsReturnPage = () => {
                 <div className="flex bg-gray-50 border-b border-gray-300">
                     <button 
                         onClick={() => setEntryTab('info')}
-                        className={`px-8 py-3 text-sm font-bold border-r border-gray-300 ${entryTab === 'info' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
+                        className={`px-8 py-3 text-base font-semibold border-r border-gray-300 ${entryTab === 'info' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
                     >
                         ข้อมูลการขอเปลี่ยนสินค้า
                     </button>
                     <button 
                         onClick={() => setEntryTab('items')}
-                        className={`px-8 py-3 text-sm font-bold border-r border-gray-300 ${entryTab === 'items' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
+                        className={`px-8 py-3 text-base font-semibold border-r border-gray-300 ${entryTab === 'items' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
                     >
                         รายการสินค้าคืน / สินค้าเปลี่ยน
                     </button>
@@ -280,13 +280,13 @@ const PremiumsReturnPage = () => {
                                 <div className="flex items-center gap-3 pt-2">
                                     <FieldLabel>สาเหตุการเปลี่ยน</FieldLabel>
                                     <div className="flex gap-4 items-center">
-                                         <label className="flex items-center gap-1.5 text-sm cursor-pointer font-bold text-gray-600"><input type="radio" checked /> ชำรุด/เสียหาย</label>
-                                         <label className="flex items-center gap-1.5 text-sm cursor-pointer font-bold text-gray-400"><input type="radio" /> เปลี่ยนแบบสินค้า</label>
+                                         <label className="flex items-center gap-1.5 text-base cursor-pointer font-semibold text-gray-600"><input type="radio" checked /> ชำรุด/เสียหาย</label>
+                                         <label className="flex items-center gap-1.5 text-base cursor-pointer font-semibold text-gray-400"><input type="radio" /> เปลี่ยนแบบสินค้า</label>
                                     </div>
                                 </div>
                                 <div className="pt-2">
-                                    <p className="text-[10px] font-bold text-gray-500 mb-1 uppercase tracking-widest ml-1">รายละเอียดเพิ่มเติม</p>
-                                    <textarea className="w-full p-4 border border-gray-300 rounded-lg text-sm h-32 outline-none focus:border-orange-500 bg-gray-50/30" placeholder="ระบุเหตุผลการขอเปลี่ยนสินค้า..." value={form.reason} onChange={(e) => setForm({...form, reason: e.target.value})}></textarea>
+                                    <p className="text-sm font-semibold text-gray-500 mb-1 ml-1">รายละเอียดเพิ่มเติม</p>
+                                    <textarea className="text-base font-semibold w-full p-4 border border-gray-300 rounded-lg h-32 outline-none focus:border-orange-500 bg-gray-50/30" placeholder="ระบุเหตุผลการขอเปลี่ยนสินค้า..." value={form.reason} onChange={(e) => setForm({...form, reason: e.target.value})}></textarea>
                                 </div>
                             </div>
 
@@ -294,21 +294,21 @@ const PremiumsReturnPage = () => {
                             <div className="space-y-4">
                                 <div className="flex items-center gap-3">
                                     <FieldLabel>เลขที่เอกสาร</FieldLabel>
-                                    <input value={form.docNo} className="flex-1 px-3 py-2 border border-red-200 bg-red-50 text-red-600 rounded text-sm font-bold outline-none font-mono" readOnly />
+                                    <input value={form.docNo} className="flex-1 px-3 py-2 border border-red-200 bg-red-50 text-red-600 rounded text-base font-semibold outline-none font-mono" readOnly />
                                 </div>
                                 <div className="border border-gray-200 p-6 rounded bg-gray-50 space-y-4">
                                     <div className="space-y-2 text-center">
-                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">สถานะปัจจุบัน</p>
+                                        <p className="text-sm font-semibold text-gray-400">สถานะปัจจุบัน</p>
                                         <div className="flex justify-center">
-                                            <span className={`px-8 py-2 rounded-full text-xs font-black uppercase tracking-widest shadow-md ${form.status === 'สำเร็จ' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white animate-pulse'}`}>
+                                            <span className={`px-8 py-2 rounded-full text-base font-semibold shadow-md ${form.status === 'สำเร็จ' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white animate-pulse'}`}>
                                                 {form.status}
                                             </span>
                                         </div>
                                     </div>
                                 </div>
                                 <div className="p-4 bg-blue-50 border border-blue-100 rounded-lg">
-                                    <p className="text-[10px] font-black text-blue-600 uppercase mb-1">หมายเหตุระบบ</p>
-                                    <p className="text-xs text-blue-700 font-bold leading-relaxed">
+                                    <p className="text-sm font-semibold text-blue-600 mb-1">หมายเหตุระบบ</p>
+                                    <p className="text-sm text-blue-700 font-semibold leading-relaxed">
                                         กรุณาตรวจสอบสภาพสินค้าที่รับคืนให้ละเอียด หากชำรุดจากการใช้งานจริงให้ระบุประเภทการคืนเป็น "ชำรุด" เพื่อแยกสต็อก
                                     </p>
                                 </div>
@@ -317,18 +317,18 @@ const PremiumsReturnPage = () => {
                     ) : (
                         <div className="space-y-6 h-full flex flex-col">
                              <div className="flex justify-between items-center bg-slate-800 p-4 rounded text-white shadow-lg">
-                                <div className="flex items-center gap-3 text-sm font-black uppercase tracking-wider">
+                                <div className="flex items-center gap-3 text-base font-semibold">
                                     <TbBox size={20} className="text-orange-400" />
                                     รายการสินค้าที่ขอเปลี่ยน
                                 </div>
-                                <button className="px-6 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all active:scale-95 shadow-md">
+                                <button className="px-6 py-2 bg-orange-600 text-white rounded text-base font-semibold hover:bg-orange-700 transition-all active:scale-95 shadow-md">
                                     + เพิ่มรายการสินค้า
                                 </button>
                             </div>
 
                             <div className="flex-1 border border-gray-200 rounded-lg overflow-hidden shadow-inner bg-white">
                                 <table className="w-full text-left">
-                                    <thead className="bg-slate-700 text-white text-[11px] font-bold uppercase tracking-wider">
+                                    <thead className="bg-slate-700 text-white text-sm font-semibold">
                                         <tr>
                                             <th className="px-6 py-4 border-r border-slate-600">รหัสสินค้า / รายการคืน</th>
                                             <th className="px-6 py-4 border-r border-slate-600 text-center">จำนวน</th>
@@ -337,18 +337,18 @@ const PremiumsReturnPage = () => {
                                             <th className="px-6 py-4 text-right">มูลค่ารับคืน</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="text-sm divide-y divide-gray-100 font-bold">
+                                    <tbody className="text-sm divide-y divide-gray-100 font-semibold">
                                         <tr className="bg-white">
                                             <td className="px-6 py-4 border-r border-gray-100">
                                                 <div className="text-orange-600">61100-K2J-TH0ZB</div>
-                                                <div className="text-[10px] text-gray-400 uppercase">บังโคลนหน้า แดง</div>
+                                                <div className="text-sm text-gray-400">บังโคลนหน้า แดง</div>
                                             </td>
                                             <td className="px-6 py-4 border-r border-gray-100 text-center text-lg">1.00</td>
                                             <td className="px-6 py-4 border-r border-gray-100 text-center">
-                                                <span className="px-2 py-0.5 bg-rose-50 text-rose-600 rounded text-[10px] font-black border border-rose-100 uppercase">ชำรุด</span>
+                                                <span className="px-2 py-0.5 bg-rose-50 text-rose-600 rounded text-sm font-semibold border border-rose-100">ชำรุด</span>
                                             </td>
                                             <td className="px-6 py-4 border-r border-gray-100 text-right text-gray-400">280.15</td>
-                                            <td className="px-6 py-4 text-right font-black text-gray-800">280.15</td>
+                                            <td className="px-6 py-4 text-right font-semibold text-gray-800">280.15</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -356,12 +356,12 @@ const PremiumsReturnPage = () => {
                             
                             <div className="flex justify-end gap-12 bg-gray-50 p-6 rounded-xl border border-gray-200">
                                 <div className="text-right">
-                                    <p className="text-[10px] font-black text-gray-400 uppercase mb-1">รายการสินค้าคืน</p>
-                                    <p className="text-2xl font-black text-gray-800">1.00 <span className="text-xs">QTY</span></p>
+                                    <p className="text-sm font-semibold text-gray-400 mb-1">รายการสินค้าคืน</p>
+                                    <p className="text-2xl font-semibold text-gray-800">1.00 <span className="text-sm font-semibold">QTY</span></p>
                                 </div>
                                 <div className="text-right border-l border-gray-200 pl-12">
-                                    <p className="text-[10px] font-black text-orange-600 uppercase mb-1 tracking-widest">ยอดรวมรับคืนสุทธิ</p>
-                                    <p className="text-4xl font-black text-orange-600 italic">฿280.15</p>
+                                    <p className="text-sm font-semibold text-orange-600 mb-1">ยอดรวมรับคืนสุทธิ</p>
+                                    <p className="text-4xl font-semibold text-orange-600 italic">฿280.15</p>
                                 </div>
                             </div>
                         </div>
@@ -375,12 +375,12 @@ const PremiumsReturnPage = () => {
                         <button className="p-2.5 bg-slate-800 text-slate-400 rounded hover:text-white transition-all border border-slate-700 shadow-sm"><TbHistory size={20} /></button>
                     </div>
                     <div className="flex gap-2.5">
-                        <button onClick={() => setView('entry')} className="flex items-center gap-2.5 px-8 py-2.5 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-lg"><TbPlus size={18} /> เพิ่ม</button>
-                        <button className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-slate-500 rounded font-bold cursor-not-allowed border border-slate-600"><TbTrash size={18} /> ลบ</button>
-                        <button onClick={() => setShowInquiryModal(true)} className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-white rounded font-bold hover:bg-slate-600 border border-slate-600 shadow-sm"><TbSearch size={18} /> สอบถาม</button>
-                        <button onClick={submitRecord} className="flex items-center gap-2.5 px-10 py-2.5 bg-emerald-600 text-white rounded font-bold hover:bg-emerald-700 shadow-lg"><TbCheck size={18} /> บันทึก</button>
-                        <button onClick={() => setView('list')} className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-white rounded font-bold hover:bg-slate-600 border border-slate-600 shadow-sm text-xs"><TbX size={18} /> ยกเลิก</button>
-                        <button onClick={() => setView('list')} className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-white rounded font-bold hover:bg-slate-600 border border-slate-600 shadow-sm text-xs"><TbArrowLeft size={18} /> ออก</button>
+                        <button onClick={() => setView('entry')} className="flex items-center gap-2.5 px-8 py-2.5 bg-orange-600 text-white rounded text-base font-semibold hover:bg-orange-700 transition-all shadow-lg"><TbPlus size={18} /> เพิ่ม</button>
+                        <button className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-slate-500 rounded text-base font-semibold cursor-not-allowed border border-slate-600"><TbTrash size={18} /> ลบ</button>
+                        <button onClick={() => setShowInquiryModal(true)} className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-white rounded text-base font-semibold hover:bg-slate-600 border border-slate-600 shadow-sm"><TbSearch size={18} /> สอบถาม</button>
+                        <button onClick={submitRecord} className="flex items-center gap-2.5 px-10 py-2.5 bg-emerald-600 text-white rounded text-base font-semibold hover:bg-emerald-700 shadow-lg"><TbCheck size={18} /> บันทึก</button>
+                        <button onClick={() => setView('list')} className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-white rounded text-base font-semibold hover:bg-slate-600 border border-slate-600 shadow-sm"><TbX size={18} /> ยกเลิก</button>
+                        <button onClick={() => setView('list')} className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-white rounded text-base font-semibold hover:bg-slate-600 border border-slate-600 shadow-sm"><TbArrowLeft size={18} /> ออก</button>
                     </div>
                 </div>
 
@@ -390,7 +390,7 @@ const PremiumsReturnPage = () => {
                         <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setShowInquiryModal(false)} />
                         <div className="relative w-full max-w-5xl bg-white rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
                             <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50/50">
-                                <h3 className="text-base font-bold text-gray-800 tracking-tight flex items-center gap-2">
+                                <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
                                     <TbSearch className="text-orange-500" /> สอบถามรายการใบรับคืน
                                 </h3>
                                 <button onClick={() => setShowInquiryModal(false)} className="text-gray-400 hover:text-red-500 transition-all">
@@ -403,18 +403,18 @@ const PremiumsReturnPage = () => {
                                     <div className="flex-1 relative">
                                         <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                                         <input 
-                                            className="w-full pl-10 pr-4 py-2 bg-white border border-orange-200 rounded text-sm outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all font-bold" 
+                                            className="w-full pl-10 pr-4 py-2 bg-white border border-orange-200 rounded text-base font-semibold outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all" 
                                             placeholder="ค้นหาเลขที่ใบรับคืน หรือ ชื่อลูกค้า..." 
                                         />
                                     </div>
-                                    <button className="flex items-center gap-2 px-8 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-sm">
+                                    <button className="flex items-center gap-2 px-8 py-2 bg-orange-600 text-white rounded text-base font-semibold hover:bg-orange-700 transition-all shadow-sm">
                                         ค้นหา
                                     </button>
                                 </div>
 
                                 <div className="border border-gray-200 rounded-lg overflow-hidden min-h-[350px]">
                                     <table className="w-full text-left">
-                                        <thead className="bg-gray-100 border-b border-gray-200 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                                        <thead className="bg-gray-100 border-b border-gray-200 text-sm font-semibold text-gray-500">
                                             <tr>
                                                 <th className="px-4 py-3 border-r border-gray-200">เลขที่ใบรับคืน</th>
                                                 <th className="px-4 py-3 border-r border-gray-200 text-center">วันที่และเวลา</th>
@@ -423,17 +423,17 @@ const PremiumsReturnPage = () => {
                                                 <th className="px-4 py-3 text-center">สถานะ</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
+                                        <tbody className="text-sm font-semibold">
                                             {records.map((p, i) => (
                                                 <tr key={i} className="hover:bg-orange-50/50 border-b border-gray-50 transition-colors cursor-pointer group" onDoubleClick={() => setShowInquiryModal(false)}>
-                                                    <td className="px-4 py-3 font-bold text-orange-600 border-r border-gray-50">{p.docNo}</td>
-                                                    <td className="px-4 py-3 text-center border-r border-gray-50 font-bold text-gray-500">
-                                                        {p.date} <br/> <span className="text-[10px] text-gray-400 italic">{p.time}</span>
+                                                    <td className="px-4 py-3 font-semibold text-orange-600 border-r border-gray-50">{p.docNo}</td>
+                                                    <td className="px-4 py-3 text-center border-r border-gray-50 font-semibold text-gray-500">
+                                                        {p.date} <br/> <span className="text-xs text-gray-400 italic">{p.time}</span>
                                                     </td>
-                                                    <td className="px-4 py-3 text-gray-700 border-r border-gray-50 font-black">สาวมข. ผมททอง</td>
-                                                    <td className="px-4 py-3 text-right border-r border-gray-50 font-black">฿{p.amount.toLocaleString()}</td>
+                                                    <td className="px-4 py-3 text-gray-700 border-r border-gray-50 font-semibold">สาวมข. ผมททอง</td>
+                                                    <td className="px-4 py-3 text-right border-r border-gray-50 font-semibold">฿{p.amount.toLocaleString()}</td>
                                                     <td className="px-4 py-3 text-center">
-                                                        <span className="px-3 py-1 rounded-full text-[10px] font-black border bg-emerald-50 text-emerald-600 border-emerald-100">
+                                                        <span className="px-3 py-1 rounded-full text-sm font-semibold border bg-emerald-50 text-emerald-600 border-emerald-100">
                                                             {p.status}
                                                         </span>
                                                     </td>
@@ -444,8 +444,8 @@ const PremiumsReturnPage = () => {
                                 </div>
 
                                 <div className="flex justify-between items-center pt-2">
-                                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{records.length} รายการ — ดับเบิลคลิกเพื่อเลือก</span>
-                                    <button onClick={() => setShowInquiryModal(false)} className="px-10 py-2 bg-gray-100 text-gray-600 rounded font-bold hover:bg-gray-200 transition-all text-sm">ปิดหน้าต่าง</button>
+                                    <span className="text-sm font-semibold text-gray-400">{records.length} รายการ — ดับเบิลคลิกเพื่อเลือก</span>
+                                    <button onClick={() => setShowInquiryModal(false)} className="px-10 py-2 bg-gray-100 text-gray-600 rounded text-base font-semibold hover:bg-gray-200 transition-all">ปิดหน้าต่าง</button>
                                 </div>
                             </div>
                         </div>

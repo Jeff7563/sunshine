@@ -98,7 +98,7 @@ const PremiumsWithdrawalPage = () => {
 
     // Helper for entry form inputs
     const FieldLabel = ({ children }: any) => (
-        <label className="text-sm font-bold text-gray-600 min-w-[130px] text-right">
+        <label className="text-base font-semibold text-gray-600 min-w-[130px] text-right">
             {children}
         </label>
     );
@@ -110,7 +110,7 @@ const PremiumsWithdrawalPage = () => {
                 value={value}
                 onChange={(e) => onChange && onChange(e.target.value)}
                 readOnly={readOnly}
-                className={`w-full px-3 py-2 border ${readOnly ? 'bg-gray-100' : 'bg-white'} border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-200 outline-none transition-all text-sm`}
+                className={`w-full px-3 py-2 border ${readOnly ? 'bg-gray-100' : 'bg-white'} border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-200 outline-none transition-all text-base font-semibold`}
             />
             {Icon && (
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400">
@@ -131,15 +131,15 @@ const PremiumsWithdrawalPage = () => {
                                 <TbClipboardList size={28} />
                             </div>
                             <div>
-                                <h1 className="text-xl font-bold text-gray-800">บันทึกใบเบิกสินค้า (Picking Slip)</h1>
-                                <p className="text-xs text-gray-500">จัดการรายการเบิกของแถมและอะไหล่ตามสัญญางานขาย</p>
+                                <h1 className="text-2xl font-bold text-gray-800">บันทึกใบเบิกสินค้า (Picking Slip)</h1>
+                                <p className="text-sm font-semibold text-gray-500 mt-1">จัดการรายการเบิกของแถมและอะไหล่ตามสัญญางานขาย</p>
                             </div>
                         </div>
                         <div className="flex gap-2">
-                            <button onClick={() => setView('entry')} className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-sm">
+                            <button onClick={() => setView('entry')} className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded text-base font-semibold hover:bg-orange-700 transition-all shadow-sm">
                                 <TbPlus size={18} /> เบิกสินค้าใหม่
                             </button>
-                            <button onClick={exportToExcel} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-600 rounded font-bold hover:bg-gray-50 transition-all shadow-sm">
+                            <button onClick={exportToExcel} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-600 rounded text-base font-semibold hover:bg-gray-50 transition-all shadow-sm">
                                 <TbDownload size={18} /> Export
                             </button>
                         </div>
@@ -147,11 +147,11 @@ const PremiumsWithdrawalPage = () => {
 
                     <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
                         <div className="p-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
-                            <h3 className="font-bold text-gray-700">รายการใบเบิกล่าสุด</h3>
+                            <h3 className="text-xl font-semibold text-gray-700">รายการใบเบิกล่าสุด</h3>
                             <div className="relative">
                                 <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                                 <input 
-                                    className="pl-10 pr-4 py-2 border border-gray-300 rounded text-sm focus:border-orange-500 outline-none w-64"
+                                    className="pl-10 pr-4 py-2 border border-gray-300 rounded text-base font-semibold focus:border-orange-500 outline-none w-64"
                                     placeholder="ค้นหาเลขที่ใบเบิก..."
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
@@ -159,8 +159,8 @@ const PremiumsWithdrawalPage = () => {
                             </div>
                         </div>
                         <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="bg-gray-100 text-gray-600 text-xs font-bold uppercase border-b border-gray-200">
+                            <thead className="text-sm font-semibold text-gray-600">
+                                <tr className="bg-gray-100 border-b border-gray-200">
                                     <th className="px-6 py-3 border-r border-gray-200">เลขที่ใบเบิก</th>
                                     <th className="px-6 py-3 border-r border-gray-200">วันที่เบิก</th>
                                     <th className="px-6 py-3 border-r border-gray-200">ชื่อลูกค้า</th>
@@ -168,14 +168,14 @@ const PremiumsWithdrawalPage = () => {
                                     <th className="px-6 py-3 text-center">สถานะ</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-200 text-sm">
+                            <tbody className="divide-y divide-gray-200 text-sm font-semibold">
                                 {records.map(r => (
                                     <tr key={r.id} className="hover:bg-orange-50 transition-colors cursor-pointer" onClick={() => setView('entry')}>
-                                        <td className="px-6 py-3 font-bold text-orange-600">{r.docNo}</td>
+                                        <td className="px-6 py-3 font-semibold text-orange-600">{r.docNo}</td>
                                         <td className="px-6 py-3 text-gray-600">{r.date}</td>
                                         <td className="px-6 py-3 text-gray-800">{r.customer}</td>
-                                        <td className="px-6 py-3 text-right font-bold">{r.total.toLocaleString()}</td>
-                                        <td className="px-6 py-3 text-center"><span className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-bold">{r.status}</span></td>
+                                        <td className="px-6 py-3 text-right font-semibold">{r.total.toLocaleString()}</td>
+                                        <td className="px-6 py-3 text-center"><span className="px-2 py-1 bg-green-100 text-green-700 rounded text-sm font-semibold">{r.status}</span></td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -193,7 +193,7 @@ const PremiumsWithdrawalPage = () => {
                 {/* Header Section */}
                 <div className="bg-gray-200 px-4 py-2 border-b border-gray-300 flex justify-between items-center">
                     <div className="flex items-center gap-2">
-                        <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide">บันทึกใบเบิกสินค้า (Picking Slip)</h2>
+                        <h2 className="text-xl font-bold text-gray-700">บันทึกใบเบิกสินค้า (Picking Slip)</h2>
                     </div>
                     <button onClick={() => setView('list')} className="text-gray-500 hover:text-red-600 transition-colors">
                         <TbX size={18} />
@@ -204,13 +204,13 @@ const PremiumsWithdrawalPage = () => {
                 <div className="flex bg-gray-50 border-b border-gray-300">
                     <button 
                         onClick={() => setTab('info')}
-                        className={`px-6 py-3 text-sm font-bold border-r border-gray-300 ${tab === 'info' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
+                        className={`px-6 py-3 text-base font-semibold border-r border-gray-300 ${tab === 'info' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
                     >
                         เลขที่ใบเบิกสินค้า
                     </button>
                     <button 
                         onClick={() => setTab('items')}
-                        className={`px-6 py-3 text-sm font-bold border-r border-gray-300 ${tab === 'items' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
+                        className={`px-6 py-3 text-base font-semibold border-r border-gray-300 ${tab === 'items' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
                     >
                         รายการเบิกสินค้า
                     </button>
@@ -222,10 +222,10 @@ const PremiumsWithdrawalPage = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-4">
                             <div className="space-y-3">
                                 <div className="border border-gray-200 p-3 rounded bg-gray-50 space-y-2">
-                                    <p className="text-[10px] font-bold text-gray-500 uppercase">ประเภทการขาย</p>
+                                    <p className="text-sm font-semibold text-gray-500">ประเภทการขาย</p>
                                     <div className="flex gap-4">
-                                        <label className="flex items-center gap-1 text-sm"><input type="radio" name="saleType" checked={form.saleType === 'retail'} /> ขายปลีก</label>
-                                        <label className="flex items-center gap-1 text-sm"><input type="radio" name="saleType" checked={form.saleType === 'wholesale'} /> ขายส่ง</label>
+                                        <label className="flex items-center gap-1 text-base font-semibold"><input type="radio" name="saleType" checked={form.saleType === 'retail'} /> ขายปลีก</label>
+                                        <label className="flex items-center gap-1 text-base font-semibold"><input type="radio" name="saleType" checked={form.saleType === 'wholesale'} /> ขายส่ง</label>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3">
@@ -252,18 +252,18 @@ const PremiumsWithdrawalPage = () => {
                                     <FieldLabel>เลขถังรถ</FieldLabel>
                                     <div className="flex-1 flex gap-2">
                                         <FormInputField value={form.tankNo} icon={TbSearch} />
-                                        <label className="text-[10px] flex items-center gap-1 whitespace-nowrap"><input type="checkbox" /> จากประวัติรถ</label>
+                                        <label className="text-sm font-semibold flex items-center gap-1 whitespace-nowrap"><input type="checkbox" /> จากประวัติรถ</label>
                                     </div>
                                 </div>
                             </div>
 
                             <div className="space-y-3">
                                 <div className="flex items-center gap-3">
-                                    <label className="flex items-center gap-2 text-xs font-bold text-gray-600"><input type="checkbox" checked={form.autoInvoice} /> ออกใบกำกับอัตโนมัติ</label>
+                                    <label className="flex items-center gap-2 text-sm font-semibold text-gray-600"><input type="checkbox" checked={form.autoInvoice} /> ออกใบกำกับอัตโนมัติ</label>
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <FieldLabel>เลขที่ใบเบิก</FieldLabel>
-                                    <input value={form.docNo} className="flex-1 px-3 py-2 border border-red-300 bg-red-50 text-red-600 rounded text-sm font-bold outline-none" readOnly />
+                                    <input value={form.docNo} className="flex-1 px-3 py-2 border border-red-300 bg-red-50 text-red-600 rounded text-base font-semibold outline-none" readOnly />
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <FieldLabel>วันที่เบิก</FieldLabel>
@@ -274,8 +274,8 @@ const PremiumsWithdrawalPage = () => {
                                     <FormInputField value={form.campaignCode} icon={TbSearch} />
                                 </div>
                                 <div className="border border-gray-200 p-4 rounded bg-gray-50 space-y-3">
-                                    <p className="text-[10px] font-bold text-gray-500 uppercase">เกณฑ์การให้ส่วนลด</p>
-                                    <div className="grid grid-cols-2 gap-2 text-xs">
+                                    <p className="text-sm font-semibold text-gray-500">เกณฑ์การให้ส่วนลด</p>
+                                    <div className="grid grid-cols-2 gap-2 text-sm font-semibold">
                                         <label className="flex items-center gap-1"><input type="radio" name="discRule" checked={form.discountRule === 'A'} /> A).ยึดตามรหัสลูกค้า</label>
                                         <label className="flex items-center gap-1"><input type="radio" name="discRule" checked={form.discountRule === 'C'} /> C).ยึดตามกลุ่มลูกค้า</label>
                                         <label className="flex items-center gap-1"><input type="radio" name="discRule" checked={form.discountRule === 'B'} /> B).ยึดตามประเภทขาย</label>
@@ -292,36 +292,36 @@ const PremiumsWithdrawalPage = () => {
                                 <div className="border border-gray-300 p-4 rounded bg-gray-50 space-y-4">
                                     <div className="grid grid-cols-3 gap-2">
                                         <div className="text-center">
-                                            <p className="text-[10px] text-gray-400">อัตราภาษี</p>
-                                            <p className="text-sm font-bold">0.00 %</p>
+                                            <p className="text-sm font-semibold text-gray-400">อัตราภาษี</p>
+                                            <p className="text-base font-semibold">0.00 %</p>
                                         </div>
                                         <div className="text-center">
-                                            <p className="text-[10px] text-gray-400">ส่วนลด</p>
-                                            <p className="text-sm font-bold">0.00 %</p>
+                                            <p className="text-sm font-semibold text-gray-400">ส่วนลด</p>
+                                            <p className="text-base font-semibold">0.00 %</p>
                                         </div>
                                         <div className="text-center">
-                                            <p className="text-[10px] text-gray-400">ระดับการขาย</p>
-                                            <p className="text-sm font-bold">2</p>
+                                            <p className="text-sm font-semibold text-gray-400">ระดับการขาย</p>
+                                            <p className="text-base font-semibold">2</p>
                                         </div>
                                     </div>
                                     <div className="border-t border-gray-200 pt-2 space-y-2">
-                                        <p className="text-[10px] font-bold text-gray-500 uppercase text-center">ต้องการป้อนจำนวนเงินแบบ</p>
+                                        <p className="text-sm font-semibold text-gray-500 text-center">ต้องการป้อนจำนวนเงินแบบ</p>
                                         <div className="flex justify-center gap-4">
-                                            <label className="flex items-center gap-1 text-sm"><input type="radio" name="vat" checked={form.vatType === 'include'} /> รวม VAT</label>
-                                            <label className="flex items-center gap-1 text-sm"><input type="radio" name="vat" checked={form.vatType === 'exclude'} /> แยก VAT</label>
+                                            <label className="flex items-center gap-1 text-base font-semibold"><input type="radio" name="vat" checked={form.vatType === 'include'} /> รวม VAT</label>
+                                            <label className="flex items-center gap-1 text-base font-semibold"><input type="radio" name="vat" checked={form.vatType === 'exclude'} /> แยก VAT</label>
                                         </div>
                                     </div>
                                 </div>
                                 <div className="px-2">
-                                    <label className="flex items-center gap-2 text-sm text-gray-600"><input type="checkbox" checked={form.discountItemBaht} /> ส่วนลด Items เป็นบาท</label>
+                                    <label className="flex items-center gap-2 text-sm font-semibold text-gray-600"><input type="checkbox" checked={form.discountItemBaht} /> ส่วนลด Items เป็นบาท</label>
                                 </div>
                                 <div className="pt-2">
-                                    <p className="text-[10px] font-bold text-gray-500 mb-1">หมายเหตุ</p>
-                                    <textarea className="w-full p-3 border border-gray-300 rounded text-sm h-24 outline-none focus:border-orange-500" placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
+                                    <p className="text-sm font-semibold text-gray-500 mb-1">หมายเหตุ</p>
+                                    <textarea className="text-base font-semibold w-full p-3 border border-gray-300 rounded h-24 outline-none focus:border-orange-500" placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
                                 </div>
                                 <div className="pt-2">
-                                    <p className="text-[10px] font-bold text-gray-500 mb-1">ใบส่งของ/ใบกำกับ</p>
-                                    <p className="text-sm font-bold text-red-600">{form.invoiceRef}</p>
+                                    <p className="text-sm font-semibold text-gray-500 mb-1">ใบส่งของ/ใบกำกับ</p>
+                                    <p className="text-base font-semibold text-red-600">{form.invoiceRef}</p>
                                 </div>
                             </div>
                         </div>
@@ -329,13 +329,13 @@ const PremiumsWithdrawalPage = () => {
                         <div className="space-y-4 h-full flex flex-col">
                             <div className="flex justify-between items-end bg-gray-50 p-4 border border-gray-300 rounded">
                                 <div className="space-y-1">
-                                    <p className="text-[10px] font-bold text-gray-500 uppercase">ชื่อสินค้า</p>
+                                    <p className="text-sm font-semibold text-gray-500">ชื่อสินค้า</p>
                                     <p className="text-lg font-bold text-gray-800">ชุดปั๊มน้ำมันเชื้อเพลิง110รุ่นกลาง</p>
                                 </div>
                                 <div className="flex gap-6">
-                                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" /> ขายราคาทุน</label>
+                                    <label className="flex items-center gap-2 text-base font-semibold"><input type="checkbox" /> ขายราคาทุน</label>
                                     <div className="text-right">
-                                        <p className="text-[10px] text-gray-400">ยอดคงเหลือ</p>
+                                        <p className="text-sm font-semibold text-gray-400">ยอดคงเหลือ</p>
                                         <p className="text-lg font-bold text-orange-600">150</p>
                                     </div>
                                 </div>
@@ -344,7 +344,7 @@ const PremiumsWithdrawalPage = () => {
                             <div className="flex-1 border border-gray-300 rounded overflow-hidden flex flex-col">
                                 <div className="overflow-x-auto flex-1">
                                     <table className="w-full text-left border-collapse">
-                                        <thead className="bg-gray-700 text-white text-[10px] uppercase">
+                                        <thead className="bg-gray-700 text-white text-sm font-semibold">
                                             <tr>
                                                 <th className="px-3 py-2 border-r border-gray-600">รหัสสินค้า</th>
                                                 <th className="px-3 py-2 border-r border-gray-600 text-right">ยอดสั่ง</th>
@@ -359,10 +359,10 @@ const PremiumsWithdrawalPage = () => {
                                                 <th className="px-3 py-2 text-right">ราคาสุทธิ</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="text-sm divide-y divide-gray-200">
+                                        <tbody className="text-sm font-semibold divide-y divide-gray-200">
                                             {withdrawalItems.map((item, i) => (
                                                 <tr key={i} className="odd:bg-white even:bg-gray-50">
-                                                    <td className="px-3 py-2 border-r border-gray-200 font-bold text-orange-600">{item.code}</td>
+                                                    <td className="px-3 py-2 border-r border-gray-200 font-semibold text-orange-600">{item.code}</td>
                                                     <td className="px-3 py-2 border-r border-gray-200 text-right">{item.orderQty}</td>
                                                     <td className="px-3 py-2 border-r border-gray-200 text-right">{item.receiveQty}</td>
                                                     <td className="px-3 py-2 border-r border-gray-200 text-center">{item.net}</td>
@@ -372,7 +372,7 @@ const PremiumsWithdrawalPage = () => {
                                                     <td className="px-3 py-2 border-r border-gray-200 text-right">{item.disc1}</td>
                                                     <td className="px-3 py-2 border-r border-gray-200 text-right">{item.disc2}</td>
                                                     <td className="px-3 py-2 border-r border-gray-200 text-right">{item.disc3}</td>
-                                                    <td className="px-3 py-2 text-right font-bold">{item.total.toLocaleString()}</td>
+                                                    <td className="px-3 py-2 text-right font-semibold">{item.total.toLocaleString()}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -382,34 +382,34 @@ const PremiumsWithdrawalPage = () => {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
                                 <div className="flex flex-wrap gap-2 content-start">
-                                    <button className="px-4 py-2 border border-gray-300 rounded text-[10px] font-bold hover:bg-gray-50 shadow-sm">เพิ่มรายการ</button>
-                                    <button className="px-4 py-2 border border-gray-300 rounded text-[10px] font-bold hover:bg-gray-50 shadow-sm">ลบรายการ</button>
-                                    <button className="px-4 py-2 border border-gray-300 rounded text-[10px] font-bold hover:bg-gray-50 shadow-sm">Add Back Order</button>
-                                    <button className="px-4 py-2 border border-gray-300 rounded text-[10px] font-bold hover:bg-gray-50 shadow-sm">จากแคมเปญ</button>
-                                    <button className="px-4 py-2 border border-gray-300 rounded text-[10px] font-bold hover:bg-gray-50 shadow-sm">ชุด Kit สินค้า</button>
+                                    <button className="px-4 py-2 border border-gray-300 rounded text-sm font-semibold hover:bg-gray-50 shadow-sm">เพิ่มรายการ</button>
+                                    <button className="px-4 py-2 border border-gray-300 rounded text-sm font-semibold hover:bg-gray-50 shadow-sm">ลบรายการ</button>
+                                    <button className="px-4 py-2 border border-gray-300 rounded text-sm font-semibold hover:bg-gray-50 shadow-sm">Add Back Order</button>
+                                    <button className="px-4 py-2 border border-gray-300 rounded text-sm font-semibold hover:bg-gray-50 shadow-sm">จากแคมเปญ</button>
+                                    <button className="px-4 py-2 border border-gray-300 rounded text-sm font-semibold hover:bg-gray-50 shadow-sm">ชุด Kit สินค้า</button>
                                 </div>
                                 <div className="space-y-1">
                                     <div className="flex justify-end items-center gap-4">
-                                        <span className="text-[10px] font-bold text-gray-500 uppercase">ยอดรวมก่อนลด</span>
-                                        <span className="text-base font-bold">2,050.00</span>
+                                        <span className="text-sm font-semibold text-gray-500">ยอดรวมก่อนลด</span>
+                                        <span className="text-base font-semibold">2,050.00</span>
                                     </div>
                                     <div className="flex justify-end items-center gap-4">
-                                        <span className="text-[10px] font-bold text-gray-500 uppercase">ส่วนลดพิเศษ(บาท)</span>
+                                        <span className="text-sm font-semibold text-gray-500">ส่วนลดพิเศษ(บาท)</span>
                                         <div className="flex items-center gap-2">
-                                            <input type="text" className="w-20 px-2 py-0.5 border border-gray-300 rounded text-right text-sm" value="0" readOnly />
-                                            <label className="text-[10px] flex items-center gap-1"><input type="checkbox" checked /> เป็นรายการแคมเปญ</label>
+                                            <input type="text" className="w-20 px-2 py-0.5 border border-gray-300 rounded text-right text-base font-semibold" value="0" readOnly />
+                                            <label className="text-sm font-semibold flex items-center gap-1"><input type="checkbox" checked /> เป็นรายการแคมเปญ</label>
                                         </div>
                                     </div>
                                     <div className="flex justify-end items-center gap-4">
-                                        <span className="text-[10px] font-bold text-gray-500 uppercase">ส่วนลดรวม</span>
-                                        <span className="text-base font-bold text-red-500">205.00</span>
+                                        <span className="text-sm font-semibold text-gray-500">ส่วนลดรวม</span>
+                                        <span className="text-base font-semibold text-red-500">205.00</span>
                                     </div>
                                     <div className="flex justify-end items-center gap-4">
-                                        <span className="text-[10px] font-bold text-gray-500 uppercase">คงเหลือ</span>
-                                        <span className="text-base font-bold">1,845.00</span>
+                                        <span className="text-sm font-semibold text-gray-500">คงเหลือ</span>
+                                        <span className="text-base font-semibold">1,845.00</span>
                                     </div>
                                     <div className="flex justify-end items-center gap-4 border-t border-gray-200 pt-2">
-                                        <span className="text-sm font-bold text-gray-700 uppercase">ราคารวมภาษี</span>
+                                        <span className="text-base font-semibold text-gray-700">ราคารวมภาษี</span>
                                         <span className="text-2xl font-bold text-orange-600 underline">1,845.00</span>
                                     </div>
                                 </div>
@@ -425,12 +425,12 @@ const PremiumsWithdrawalPage = () => {
                         <button className="p-2 bg-gray-700 text-gray-300 rounded hover:text-white transition-all"><TbHistory size={20} /></button>
                     </div>
                     <div className="flex gap-2">
-                        <button onClick={() => setView('entry')} className="flex items-center gap-2 px-6 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-lg"><FaPlus size={14} /> เพิ่ม</button>
-                        <button className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold opacity-50 cursor-not-allowed"><FaTrash size={14} /> ลบ</button>
-                        <button onClick={() => setShowInquiryModal(true)} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold hover:bg-gray-500"><FaQuestionCircle size={14} /> สอบถาม</button>
-                        <button onClick={submitWithdrawal} className="flex items-center gap-2 px-8 py-2 bg-green-600 text-white rounded font-bold hover:bg-green-700"><FaSave size={14} /> บันทึก</button>
-                        <button onClick={() => setView('list')} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold hover:bg-gray-500"><FaTimes size={14} /> ยกเลิก</button>
-                        <button onClick={() => setView('list')} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded font-bold hover:bg-gray-500"><FaSignOutAlt size={14} /> ออก</button>
+                        <button onClick={() => setView('entry')} className="flex items-center gap-2 px-6 py-2 bg-orange-600 text-white rounded text-base font-semibold hover:bg-orange-700 transition-all shadow-lg"><FaPlus size={14} /> เพิ่ม</button>
+                        <button className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded text-base font-semibold opacity-50 cursor-not-allowed"><FaTrash size={14} /> ลบ</button>
+                        <button onClick={() => setShowInquiryModal(true)} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded text-base font-semibold hover:bg-gray-500"><FaQuestionCircle size={14} /> สอบถาม</button>
+                        <button onClick={submitWithdrawal} className="flex items-center gap-2 px-8 py-2 bg-green-600 text-white rounded text-base font-semibold hover:bg-green-700"><FaSave size={14} /> บันทึก</button>
+                        <button onClick={() => setView('list')} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded text-base font-semibold hover:bg-gray-500"><FaTimes size={14} /> ยกเลิก</button>
+                        <button onClick={() => setView('list')} className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded text-base font-semibold hover:bg-gray-500"><FaSignOutAlt size={14} /> ออก</button>
                     </div>
                 </div>
 
@@ -440,7 +440,7 @@ const PremiumsWithdrawalPage = () => {
                         <div className="relative w-full max-w-5xl bg-white rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
                             {/* Modal Header */}
                             <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-white">
-                                <h3 className="text-lg font-bold text-gray-800 tracking-tight">สอบถามใบรับรถเข้าสต็อก</h3>
+                                <h3 className="text-xl font-semibold text-gray-800">สอบถามใบรับรถเข้าสต็อก</h3>
                                 <button onClick={() => setShowInquiryModal(false)} className="text-gray-400 hover:text-gray-600 transition-all">
                                     <TbX size={20} />
                                 </button>
@@ -450,8 +450,8 @@ const PremiumsWithdrawalPage = () => {
                             <div className="p-4 bg-white space-y-4">
                                 <div className="flex flex-wrap items-center gap-4 bg-gray-50 p-4 rounded-lg border border-gray-100">
                                     <div className="flex items-center gap-3">
-                                        <span className="text-sm font-bold text-gray-600">ค้นหาตาม</span>
-                                        <select className="px-3 py-2 bg-white border border-gray-300 rounded text-sm outline-none focus:border-orange-500 min-w-[150px]">
+                                        <span className="text-base font-semibold text-gray-600">ค้นหาตาม</span>
+                                        <select className="px-3 py-2 bg-white border border-gray-300 rounded text-base font-semibold outline-none focus:border-orange-500 min-w-[150px]">
                                             <option>เลขที่ใบรับ</option>
                                             <option>วันที่รับ</option>
                                             <option>ผู้จำหน่าย</option>
@@ -461,11 +461,11 @@ const PremiumsWithdrawalPage = () => {
                                     <div className="flex-1 relative">
                                         <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                                         <input 
-                                            className="w-full pl-10 pr-4 py-2 bg-white border border-orange-300 rounded text-sm outline-none focus:ring-1 focus:ring-orange-500 transition-all" 
+                                            className="w-full pl-10 pr-4 py-2 bg-white border border-orange-300 rounded text-base font-semibold outline-none focus:ring-1 focus:ring-orange-500 transition-all" 
                                             placeholder="พิมพ์คำค้นหา..." 
                                         />
                                     </div>
-                                    <button className="flex items-center gap-2 px-6 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-sm">
+                                    <button className="flex items-center gap-2 px-6 py-2 bg-orange-600 text-white rounded text-base font-semibold hover:bg-orange-700 transition-all shadow-sm">
                                         <TbSearch size={18} /> ค้นหา
                                     </button>
                                 </div>
@@ -473,7 +473,7 @@ const PremiumsWithdrawalPage = () => {
                                 {/* Data Table */}
                                 <div className="border border-gray-200 rounded-lg overflow-hidden min-h-[300px]">
                                     <table className="w-full text-left">
-                                        <thead className="bg-white border-b border-gray-200 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                                        <thead className="bg-white border-b border-gray-200 text-sm font-semibold text-gray-400">
                                             <tr>
                                                 <th className="px-4 py-3 border-r border-gray-100">เลขที่ใบรับ</th>
                                                 <th className="px-4 py-3 border-r border-gray-100">วันที่รับ</th>
@@ -481,12 +481,12 @@ const PremiumsWithdrawalPage = () => {
                                                 <th className="px-4 py-3">เลขตัวถัง</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
+                                        <tbody className="text-sm font-semibold">
                                             <tr>
                                                 <td colSpan={4} className="px-4 py-20 text-center">
                                                     <div className="flex flex-col items-center gap-2 text-gray-400">
                                                         <FaQuestionCircle size={40} className="opacity-20" />
-                                                        <p className="text-sm font-bold">กรุณาพิมพ์คำค้นหาแล้วกดปุ่ม "ค้นหา" เพื่อแสดงข้อมูล</p>
+                                                        <p className="text-sm font-semibold">กรุณาพิมพ์คำค้นหาแล้วกดปุ่ม "ค้นหา" เพื่อแสดงข้อมูล</p>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -496,17 +496,17 @@ const PremiumsWithdrawalPage = () => {
 
                                 {/* Footer Controls */}
                                 <div className="flex justify-between items-center pt-2">
-                                    <span className="text-[11px] font-bold text-gray-400">0 รายการ — ดับเบิลคลิกเพื่อเลือก</span>
+                                    <span className="text-sm font-semibold text-gray-400">0 รายการ — ดับเบิลคลิกเพื่อเลือก</span>
                                     <div className="flex gap-3">
                                         <button 
                                             onClick={() => setShowInquiryModal(false)}
-                                            className="px-6 py-2 text-sm font-bold text-gray-600 hover:text-gray-800 transition-all"
+                                            className="px-6 py-2 text-base font-semibold text-gray-600 hover:text-gray-800 transition-all"
                                         >
                                             ยกเลิก
                                         </button>
                                         <button 
                                             disabled
-                                            className="px-10 py-2 bg-orange-200 text-white rounded font-bold cursor-not-allowed shadow-sm transition-all"
+                                            className="px-10 py-2 bg-orange-200 text-white rounded text-base font-semibold cursor-not-allowed shadow-sm transition-all"
                                         >
                                             ตกลง
                                         </button>

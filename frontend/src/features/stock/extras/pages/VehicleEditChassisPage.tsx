@@ -1,3 +1,8 @@
+/**
+ * หน้า "แก้ไขเลขตัวถัง" (Change Chassis Number)
+ * ทำหน้าที่: ใช้สำหรับแก้ไขหมายเลขตัวถังรถที่บันทึกผิดพลาด หรือมีการเปลี่ยนหมายเลข
+ * โดยระบบจะทำการอัปเดตข้อมูลเลขตัวถังให้ถูกต้องในทุกตารางที่เกี่ยวข้อง พร้อมบันทึกประวัติการแก้ไข
+ */
 import { useState } from 'react';
 import { FaBoxOpen } from 'react-icons/fa6';
 import { TbReplace, TbPlus, TbDatabaseImport, TbNotes } from 'react-icons/tb';

@@ -1,3 +1,8 @@
+/**
+ * หน้า "รายงานประวัติการยกเลิก" (Stock Cancel Log Report)
+ * ทำหน้าที่: แสดงรายการเอกสารที่ถูกยกเลิกในระบบสต็อก เช่น ใบรับรถ, ใบโอน, หรือใบเบิก
+ * พร้อมรายละเอียดเหตุผลการยกเลิก และผู้ที่ทำรายการ เพื่อตรวจสอบย้อนหลัง
+ */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
