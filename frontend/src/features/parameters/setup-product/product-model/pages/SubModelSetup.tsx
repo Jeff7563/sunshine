@@ -1,7 +1,7 @@
 import { FaSitemap } from 'react-icons/fa6';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import LookupInput from '../../shared/components/LookupInput';
+import LookupInput from '../../../../../components/LookupInput';
 import IsActive from '../../../shared/components/IsActive';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';

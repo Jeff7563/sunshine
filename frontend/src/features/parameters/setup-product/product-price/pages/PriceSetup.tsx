@@ -9,7 +9,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import SetupTableSection from '../../shared/components/SetupTableSection';
 import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
-import LookupInput from '../../shared/components/LookupInput';
+import LookupInput from '../../../../../components/LookupInput';
 import type { PriceItem, PriceFormData } from '../types';
 import { PRICE_MOCK_DATA, PRICE_INITIAL_FORM } from '../mocks/price.mocks';
 

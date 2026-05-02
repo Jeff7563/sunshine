@@ -4,7 +4,7 @@ import { TbEdit, TbTrash } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import LookupInput from '../../shared/components/LookupInput';
+import LookupInput from '../../../../../components/LookupInput';
 import { MOCK_BRANDS } from '../../shared/mockData';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';

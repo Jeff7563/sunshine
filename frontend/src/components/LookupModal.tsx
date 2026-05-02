@@ -11,11 +11,18 @@ export interface LookupModalProps {
   open: boolean;
   title: string;
   columns: LookupColumn[];
-  data: Record<string, unknown>[];
-  onSelect: (row: Record<string, unknown>) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data: any[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onSelect: (row: any) => void;
   onClose: () => void;
+  /** column key ที่จะ return กลับเป็น display text */
+  displayKey?: string;
+  /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */
   lazy?: boolean;
 }
+
+const PAGE_SIZE = 20;
 
 const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = false }: LookupModalProps) => {
   const [searchColumn, setSearchColumn] = useState(columns[0]?.key ?? '');
@@ -23,11 +30,11 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
   const searchRef = useRef<HTMLInputElement>(null);
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const colHeaderRefs = useRef<Record<string, HTMLTableCellElement | null>>({});
 
+  // Scroll table horizontally to the active search column when it changes
   useEffect(() => {
     const thEl = colHeaderRefs.current[searchColumn];
     const container = tableContainerRef.current;
@@ -36,6 +43,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
     container.scrollTo({ left: Math.max(0, scrollTarget), behavior: 'smooth' });
   }, [searchColumn]);
 
+  // Reset state when modal opens
   useEffect(() => {
     if (open) {
       setSearchText('');
@@ -43,12 +51,12 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
       setSearchColumn(columns[0]?.key ?? '');
       setHasSearched(false);
       setCurrentPage(1);
-      setPageSize(20);
       setTimeout(() => searchRef.current?.focus(), 100);
     }
   }, [open, columns]);
 
   const filtered = useMemo(() => {
+    // In lazy mode, don't show data until user has searched
     if (lazy && !hasSearched) return [];
     if (!searchText) return data;
     return data.filter((row) => {
@@ -57,13 +65,14 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
     });
   }, [data, searchColumn, searchText, lazy, hasSearched]);
 
+  // Pagination
   const totalItems = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
   const paginatedData = useMemo(() => {
-    const start = (safePage - 1) * pageSize;
-    return filtered.slice(start, start + pageSize);
-  }, [filtered, safePage, pageSize]);
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, safePage]);
 
   const handleSearch = () => {
     setHasSearched(true);
@@ -92,37 +101,27 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
       <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={onClose} />
 
-      <div className="relative bg-white rounded-2xl shadow-[0_22px_58px_rgba(15,23,42,0.2)] border border-gray-200 w-full max-w-3xl overflow-hidden animate-in fade-in zoom-in">
-        <div className="flex items-center justify-between px-6 py-5 border-b-2 border-orange-500 bg-gray-950 gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-gray-900 rounded-lg border border-gray-800">
-              <FaMagnifyingGlass className="text-orange-500 w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-xl font-bold text-white tracking-tight">{title}</h3>
-              <p className="text-xs font-medium text-gray-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
-            </div>
+      <div className="relative bg-white rounded-2xl shadow-[0_22px_58px_rgba(15,23,42,0.2)] border border-orange-100 w-full max-w-3xl overflow-hidden animate-in fade-in zoom-in">
+        <div className="flex items-start justify-between px-5 sm:px-6 py-4 border-b border-orange-100 bg-gradient-to-r from-orange-50 via-white to-slate-50 gap-3">
+          <div>
+            <h3 className="text-lg font-black text-slate-900 mt-1">{title}</h3>
+            <p className="text-xs text-slate-500 mt-1">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
           </div>
-          <button onClick={onClose} className="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-white hover:bg-gray-900 rounded-xl transition-all">
-            <FaXmark className="w-5 h-5" />
+          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-orange-100 text-slate-400 hover:text-orange-700 transition-all">
+            <FaXmark className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="px-5 sm:px-6 py-4 bg-orange-50/20 border-b border-orange-100">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50/70 border-b border-orange-100">
           <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-            <label className="text-sm font-bold text-gray-700 whitespace-nowrap">ค้นหาตาม</label>
+            <label className="text-sm font-semibold text-slate-600 whitespace-nowrap">ค้นหาตาม</label>
             <select
               value={searchColumn}
-              onChange={(e) => {
-                setSearchColumn(e.target.value);
-                setSelectedIdx(null);
-              }}
-              className="px-4 py-2 rounded-xl border border-gray-200 text-sm bg-white cursor-pointer focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none font-bold text-gray-700 min-w-[160px]"
+              onChange={(e) => { setSearchColumn(e.target.value); setSelectedIdx(null); }}
+              className="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white cursor-pointer focus:ring-2 focus:ring-orange-200 focus:border-orange-300 outline-none min-w-[160px]"
             >
               {columns.map((col) => (
-                <option key={col.key} value={col.key}>
-                  {col.label}
-                </option>
+                <option key={col.key} value={col.key}>{col.label}</option>
               ))}
             </select>
             <div className="relative flex-1">
@@ -130,29 +129,22 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
                 ref={searchRef}
                 type="text"
                 value={searchText}
-                onChange={(e) => {
-                  setSearchText(e.target.value);
-                  setSelectedIdx(null);
-                }}
+                onChange={(e) => { setSearchText(e.target.value); setSelectedIdx(null); }}
                 placeholder="พิมพ์คำค้นหา..."
-                className="w-full pl-11 pr-4 py-2.5 bg-white border border-orange-200 rounded-xl text-sm focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none transition-all"
+                className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-orange-200 focus:border-orange-300 outline-none transition-all"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     handleSearch();
                   }
                 }}
               />
-              <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <FaMagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-3.5 h-3.5" />
             </div>
             <button
               onClick={handleSearch}
-              className={`px-8 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 min-w-[110px] ${
-                searchText
-                  ? 'bg-orange-500 text-white shadow-orange-200'
-                  : 'bg-white border-2 border-gray-200 text-gray-500 hover:bg-orange-500 hover:border-orange-500 hover:text-white shadow-none hover:shadow-orange-200'
-              }`}
+              className="px-5 py-2.5 rounded-xl bg-orangeUKH text-white text-sm font-bold hover:opacity-95 transition-all flex items-center justify-center gap-1.5 shadow-sm min-w-[110px]"
             >
-              <FaMagnifyingGlass className="w-3.5 h-3.5" />
+              <FaMagnifyingGlass className="w-3 h-3" />
               ค้นหา
             </button>
           </div>
@@ -160,19 +152,17 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
 
         <div ref={tableContainerRef} className="max-h-[360px] overflow-auto bg-white">
           <table className="w-full text-left text-sm">
-            <thead className="text-[11px] font-bold uppercase tracking-widest sticky top-0 z-[1] border-b border-gray-100">
+            <thead className="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider sticky top-0 z-[1]">
               <tr>
-                <th className="px-4 py-4 bg-gray-50 text-gray-400 font-bold w-16">ลำดับ</th>
+                <th className="px-4 py-3 font-bold w-16">ลำดับ</th>
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    ref={(el) => {
-                      colHeaderRefs.current[col.key] = el;
-                    }}
-                    className={`px-4 py-4 font-bold transition-colors duration-200 ${
+                    ref={(el) => { colHeaderRefs.current[col.key] = el; }}
+                    className={`px-4 py-3 font-bold transition-colors duration-200 ${
                       searchColumn === col.key
-                        ? 'bg-orange-100 text-orange-700'
-                        : 'bg-gray-50 text-gray-400'
+                        ? 'bg-orange-200 text-orange-800'
+                        : 'bg-slate-100 text-slate-600'
                     }`}
                     style={col.width ? { width: col.width } : undefined}
                   >
@@ -203,14 +193,18 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
                     className={`cursor-pointer transition-all ${
                       selectedIdx === idx
                         ? 'bg-orange-50 text-orange-800'
-                        : 'hover:bg-orange-50/50'
+                        : 'hover:bg-slate-50'
                     }`}
                   >
-                    <td className="px-4 py-3 text-gray-500 font-semibold">{(safePage - 1) * pageSize + idx + 1}</td>
+                    <td className="px-4 py-2.5 text-slate-500 font-semibold">{(safePage - 1) * PAGE_SIZE + idx + 1}</td>
                     {columns.map((col) => (
                       <td
                         key={col.key}
-                        className={`px-4 py-2.5 transition-colors ${searchColumn === col.key ? 'bg-orange-50 font-medium text-orange-900' : ''}`}
+                        className={`px-4 py-2.5 transition-colors ${
+                          searchColumn === col.key
+                            ? 'bg-orange-50 font-medium text-orange-900'
+                            : ''
+                        }`}
                       >
                         {String(row[col.key] ?? '')}
                       </td>
@@ -222,45 +216,25 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
           </table>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 sm:px-6 py-4 border-t border-gray-100">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 sm:px-6 py-4 border-t border-orange-100 bg-slate-50/70">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-            <div className="flex items-center gap-2">
-              <label className="text-xs text-slate-500 font-medium">แสดง</label>
-              <select
-                value={pageSize}
-                onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); setSelectedIdx(null); }}
-                className="px-2 py-1 rounded text-xs border border-slate-200 bg-white cursor-pointer focus:ring-2 focus:ring-orange-200 focus:border-orange-300 outline-none transition-all"
-              >
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-              </select>
-              <span className="text-xs text-slate-500">รายการ</span>
-            </div>
             <p className="text-xs text-slate-500">
-              {totalItems} รายการ{' '}
-              {selectedIdx !== null
-                ? `(เลือกแถวที่ ${(safePage - 1) * pageSize + selectedIdx + 1})`
-                : '— ดับเบิลคลิกเพื่อเลือก'}
+              {totalItems} รายการ {selectedIdx !== null ? `(เลือกแถวที่ ${(safePage - 1) * PAGE_SIZE + selectedIdx + 1})` : '— ดับเบิลคลิกเพื่อเลือก'}
             </p>
             {totalPages > 1 && (
               <div className="flex items-center gap-1">
                 <button
-                  onClick={() => {
-                    setCurrentPage((p) => Math.max(1, p - 1));
-                    setSelectedIdx(null);
-                  }}
+                  onClick={() => { setCurrentPage((p) => Math.max(1, p - 1)); setSelectedIdx(null); }}
                   disabled={safePage <= 1}
                   className="px-2 py-1 rounded text-xs text-slate-500 hover:bg-slate-200 disabled:opacity-30 transition-all"
                 >
                   ‹ ก่อนหน้า
                 </button>
-                <span className="text-xs text-slate-500 px-2">หน้า {safePage}/{totalPages}</span>
+                <span className="text-xs text-slate-500 px-2">
+                  หน้า {safePage}/{totalPages}
+                </span>
                 <button
-                  onClick={() => {
-                    setCurrentPage((p) => Math.min(totalPages, p + 1));
-                    setSelectedIdx(null);
-                  }}
+                  onClick={() => { setCurrentPage((p) => Math.min(totalPages, p + 1)); setSelectedIdx(null); }}
                   disabled={safePage >= totalPages}
                   className="px-2 py-1 rounded text-xs text-slate-500 hover:bg-slate-200 disabled:opacity-30 transition-all"
                 >
@@ -272,14 +246,14 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
           <div className="flex gap-3">
             <button
               onClick={onClose}
-              className="px-6 py-2 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all"
+              className="px-6 py-2 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-200 transition-all"
             >
               ยกเลิก
             </button>
             <button
               onClick={handleConfirm}
               disabled={selectedIdx === null}
-              className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-2 rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="bg-orangeUKH text-white px-6 py-2 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
               ตกลง
             </button>
