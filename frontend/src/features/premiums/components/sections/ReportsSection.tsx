@@ -1,4 +1,12 @@
-import { useMemo, useState } from 'react';
+/**
+ * ส่วนประกอบ "ส่วนรายงานวิเคราะห์สต็อก" (Reports Section)
+ * ทำหน้าที่:
+ * 1. แสดงผลรายงานวิเคราะห์ข้อมูลสต็อกในรูปแบบ Tabbed Interface
+ * 2. ประกอบด้วย 4 หมวดหมู่หลัก: ของแถมค้างส่ง, สินค้าไม่เคลื่อนไหว (Non-moving), ประวัติการเคลื่อนไหว (Stock Card), และพอร์ตสัญญา
+ * 3. รองรับการกรองข้อมูลขั้นสูง (Advanced Filtering) ตามสาขา, คลัง, วันที่ และสถานะ
+ * 4. มีระบบแบ่งหน้า (Pagination) และฟังก์ชันการค้นหาภายในแต่ละหมวดหมู่รายงาน
+ */
+import { useMemo, useState, useEffect } from 'react';
 import {
     TbArrowLeft,
     TbArrowRight,
@@ -55,8 +63,8 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
     const pendingGiftRows = useMemo(
         () => {
             const localRows = pendingRecords
-                .filter((item) => item.status !== 'ส่งมอบแล้ว')
-                .map((item) => ({
+                .filter((item: PendingGiftRecord) => item.status !== 'ส่งมอบแล้ว')
+                .map((item: PendingGiftRecord) => ({
                     id: item.id,
                     ref: item.ref,
                     code: item.code,
@@ -72,7 +80,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                     contractNo: '-',
                 }));
 
-            const apiRows = (reportsOverview?.pending_out_of_stock ?? []).map((item) => ({
+            const apiRows = (reportsOverview?.pending_out_of_stock ?? []).map((item: any) => ({
                 id: `pending-${item.stock_id}`,
                 ref: `STK-${String(item.stock_id).padStart(5, '0')}`,
                 code: item.item_code || '-',
@@ -97,7 +105,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
 
     const movementHistoryRows = useMemo(
         () => {
-            const apiRows = (reportsOverview?.movement_history ?? []).map((item, index) => ({
+            const apiRows = (reportsOverview?.movement_history ?? []).map((item: any, index: number) => ({
                 id: `sale-${item.sale_id}`,
                 code: item.item_code || `STK-${item.stock_id}`,
                 item: item.item_name,
@@ -116,7 +124,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                 return apiRows;
             }
 
-            return recentSales.map((item, index) => ({
+            return recentSales.map((item: SaleRecord, index: number) => ({
                 id: item.id,
                 code: item.code,
                 item: item.item,
@@ -136,7 +144,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
 
     const nonMovingRows = useMemo(
         () => {
-            const apiRows = (reportsOverview?.non_moving ?? []).map((item) => ({
+            const apiRows = (reportsOverview?.non_moving ?? []).map((item: any) => ({
                 code: item.item_code || `STK-${item.stock_id}`,
                 name: item.item_name,
                 qty: item.quantity,
@@ -153,20 +161,20 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
     const branchOptions = useMemo(() => {
         if (activeCategory === 'contract-port') return [] as string[];
         if (activeCategory === 'pending-gifts') {
-            return Array.from(new Set(pendingGiftRows.map((row) => row.branchName).filter((row) => row && row !== '-'))).sort();
+            return Array.from(new Set(pendingGiftRows.map((row: any) => row.branchName).filter((row: string) => row && row !== '-'))).sort();
         }
         if (activeCategory === 'movement-history') {
-            return Array.from(new Set(movementHistoryRows.map((row) => row.branchName).filter((row) => row && row !== '-'))).sort();
+            return Array.from(new Set(movementHistoryRows.map((row: any) => row.branchName).filter((row: string) => row && row !== '-'))).sort();
         }
-        return Array.from(new Set(nonMovingRows.map((row) => row.branchName).filter((row) => row && row !== '-'))).sort();
+        return Array.from(new Set(nonMovingRows.map((row: any) => row.branchName).filter((row: string) => row && row !== '-'))).sort();
     }, [activeCategory, movementHistoryRows, nonMovingRows, pendingGiftRows]);
 
     const customerOptions = useMemo(() => {
         if (activeCategory === 'pending-gifts') {
-            return Array.from(new Set(pendingGiftRows.map((row) => row.customerName).filter((row) => row && row !== 'ไม่ระบุลูกค้า'))).sort();
+            return Array.from(new Set(pendingGiftRows.map((row: any) => row.customerName).filter((row: string) => row && row !== 'ไม่ระบุลูกค้า'))).sort();
         }
         if (activeCategory === 'movement-history') {
-            return Array.from(new Set(movementHistoryRows.map((row) => row.customerName).filter((row) => row && row !== 'ไม่ระบุลูกค้า'))).sort();
+            return Array.from(new Set(movementHistoryRows.map((row: any) => row.customerName).filter((row: string) => row && row !== 'ไม่ระบุลูกค้า'))).sort();
         }
         return [] as string[];
     }, [activeCategory, movementHistoryRows, pendingGiftRows]);
@@ -174,23 +182,23 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
     const warehouseOptions = useMemo(() => {
         if (activeCategory === 'contract-port') return [] as string[];
         if (activeCategory === 'pending-gifts') {
-            return Array.from(new Set(pendingGiftRows.map((row) => row.warehouseName).filter((row) => row && row !== '-'))).sort();
+            return Array.from(new Set(pendingGiftRows.map((row: any) => row.warehouseName).filter((row: string) => row && row !== '-'))).sort();
         }
         if (activeCategory === 'movement-history') {
-            return Array.from(new Set(movementHistoryRows.map((row) => row.warehouseName).filter((row) => row && row !== '-'))).sort();
+            return Array.from(new Set(movementHistoryRows.map((row: any) => row.warehouseName).filter((row: string) => row && row !== '-'))).sort();
         }
-        return Array.from(new Set(nonMovingRows.map((row) => row.warehouseName).filter((row) => row && row !== '-'))).sort();
+        return Array.from(new Set(nonMovingRows.map((row: any) => row.warehouseName).filter((row: string) => row && row !== '-'))).sort();
     }, [activeCategory, movementHistoryRows, nonMovingRows, pendingGiftRows]);
 
     const statusOptions = useMemo(() => {
         if (activeCategory === 'contract-port') return [] as string[];
         if (activeCategory === 'pending-gifts') {
-            return Array.from(new Set(pendingGiftRows.map((row) => row.status).filter(Boolean))).sort();
+            return Array.from(new Set(pendingGiftRows.map((row: any) => row.status).filter(Boolean))).sort();
         }
         if (activeCategory === 'movement-history') {
-            return Array.from(new Set(movementHistoryRows.map((row) => row.status).filter(Boolean))).sort();
+            return Array.from(new Set(movementHistoryRows.map((row: any) => row.status).filter(Boolean))).sort();
         }
-        return Array.from(new Set(nonMovingRows.map((row) => row.status).filter(Boolean))).sort();
+        return Array.from(new Set(nonMovingRows.map((row: any) => row.status).filter(Boolean))).sort();
     }, [activeCategory, movementHistoryRows, nonMovingRows, pendingGiftRows]);
 
     const contractPortRows = useMemo(
@@ -218,7 +226,10 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
     const filteredRows = useMemo(() => {
         const keyword = searchTerm.trim().toLowerCase();
 
-        return activeRows.filter((row) => {
+    const filteredRows = useMemo(() => {
+        const keyword = searchTerm.trim().toLowerCase();
+
+        return activeRows.filter((row: any) => {
             if (activeCategory === 'pending-gifts') {
                 const pending = row as (typeof pendingGiftRows)[number];
                 const matchesKeyword =
@@ -302,14 +313,21 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
         selectedStatus,
     ]);
 
-    const pageCount = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
-    const safePage = Math.min(currentPage, pageCount);
-    const start = (safePage - 1) * PAGE_SIZE;
-    const pagedRows = filteredRows.slice(start, start + PAGE_SIZE);
+    const {
+        currentPage,
+        totalPages: pageCount,
+        pagedItems: pagedRows,
+        setCurrentPage,
+        goNext,
+        goPrev,
+        pageNumbers
+    } = usePagination({
+        items: filteredRows,
+        pageSize: PAGE_SIZE,
+        resetDeps: [activeCategory, movementDateFrom, movementDateTo, searchTerm, selectedBranch, selectedWarehouse, selectedCustomer, selectedStatus]
+    });
 
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [activeCategory, movementDateFrom, movementDateTo, searchTerm, selectedBranch, selectedWarehouse, selectedCustomer, selectedStatus]);
+    const safePage = currentPage;
 
     const changeCategory = (category: ReportCategoryKey) => {
         setActiveCategory(category);
@@ -337,7 +355,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
         if (activeCategory === 'pending-gifts') {
             reportName = 'pending-gifts';
             header = ['Ref', 'Code', 'ContractNo', 'Customer', 'Branch', 'Warehouse', 'Qty', 'Due', 'Status', 'AlertReason', 'ExpectedStockDate'];
-            body = filteredRows.map((row) => {
+            body = filteredRows.map((row: any) => {
                 const item = row as (typeof pendingGiftRows)[number];
                 return [
                     item.ref,
@@ -358,7 +376,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
         if (activeCategory === 'non-moving-stock') {
             reportName = 'non-moving-stock';
             header = ['Code', 'ItemName', 'Quantity', 'DaysWithoutMotion', 'Status'];
-            body = filteredRows.map((row) => {
+            body = filteredRows.map((row: any) => {
                 const item = row as (typeof nonMovingRows)[number];
                 return [
                     item.code,
@@ -373,7 +391,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
         if (activeCategory === 'movement-history') {
             reportName = 'movement-history';
             header = ['Order', 'Code', 'ItemName', 'ContractNo', 'Customer', 'Branch', 'Warehouse', 'Qty', 'Status', 'Source', 'CreatedAt'];
-            body = filteredRows.map((row) => {
+            body = filteredRows.map((row: any) => {
                 const item = row as (typeof movementHistoryRows)[number];
                 return [
                     String(item.order),
@@ -394,7 +412,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
         if (activeCategory === 'contract-port') {
             reportName = 'contract-port';
             header = ['Key', 'Value', 'Note'];
-            body = filteredRows.map((row) => {
+            body = filteredRows.map((row: any) => {
                 const item = row as (typeof contractPortRows)[number];
                 return [item.key, item.value, item.note];
             });
@@ -582,7 +600,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
 
                 {filteredRows.length > 0 && activeCategory === 'pending-gifts' && (
                     <div className="mt-4 grid gap-2">
-                        {pagedRows.map((row) => {
+                        {pagedRows.map((row: any) => {
                             const pending = row as (typeof pendingGiftRows)[number];
                             return (
                                 <div key={pending.id} className="rounded-xl border border-zinc-200 px-3 py-2 text-sm">
@@ -644,7 +662,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
 
                 {filteredRows.length > 0 && activeCategory === 'movement-history' && (
                     <div className="mt-4 divide-y divide-zinc-200">
-                        {pagedRows.map((row) => {
+                        {pagedRows.map((row: any) => {
                             const movement = row as (typeof movementHistoryRows)[number];
                             const formattedDate = new Date(movement.createdAt).toLocaleString('th-TH', {
                                 day: '2-digit',
@@ -687,7 +705,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
 
                 {filteredRows.length > 0 && activeCategory === 'contract-port' && (
                     <div className="mt-4 grid gap-2">
-                        {pagedRows.map((row, index) => {
+                        {pagedRows.map((row: any, index: number) => {
                             const item = row as (typeof contractPortRows)[number];
                             return (
                                 <div key={`${item.key}-${index}`} className="rounded-xl border border-zinc-200 p-3">
@@ -725,7 +743,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                         >
                             <TbRotate size={14} /> กลับหน้าแรก
                         </button>
-                        {pageNumbers.map((page) => (
+                        {pageNumbers.map((page: number) => (
                             <button
                                 key={page}
                                 type="button"

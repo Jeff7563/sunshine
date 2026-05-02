@@ -1,3 +1,11 @@
+/**
+ * หน้า "แม่แบบรายงานสินค้าพรีเมียม" (Premium Report Template Page)
+ * ทำหน้าที่:
+ * 1. เป็น Template หลักสำหรับแสดงผลรายงานหลายรูปแบบ (Stock Balance, Non-moving, Sales, Audit Trail)
+ * 2. รองรับการกรองข้อมูล (Filtering) ตามสาขา, คลังสินค้า, วันที่ และรหัสสินค้า
+ * 3. มีฟังก์ชันการ Export ข้อมูลเป็นไฟล์ Excel และ PDF
+ * 4. แสดงผลข้อมูลในรูปแบบตารางที่ปรับเปลี่ยนตามประเภทรายงาน (Dynamic Table Rendering)
+ */
 import { useMemo, useState } from 'react';
 import { 
     TbFileAnalytics, 

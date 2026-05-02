@@ -19,6 +19,7 @@ import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';   
 import ProductSalesPage from '../sales/ProductSalesPage';
 import ProductManagementPage from './ProductManagementPage';
+import OrderTrackingPage from './OrderTrackingPage';
 
 type GiftCategory = 'ของแถม' | 'อะไหล่';
 
@@ -59,7 +60,7 @@ const GiftSpareStockPage = () => {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const initialView = (searchParams.get('view') as any) || 'dashboard';
-    const [view, setView] = useState<'dashboard' | 'cut-pending' | 'front-sale' | 'depreciation' | 'import' | 'management'>(initialView);
+    const [view, setView] = useState<'dashboard' | 'cut-pending' | 'front-sale' | 'depreciation' | 'import' | 'management' | 'track-order'>(initialView);
     const [items, setItems] = useState<GiftStockItem[]>(initialItems);
     const [search, setSearch] = useState('');
     const [showDiscontinued, setShowDiscontinued] = useState(true);
@@ -176,10 +177,10 @@ const GiftSpareStockPage = () => {
                     <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
                         {[
                             { label: 'รับสินค้าเข้า', icon: TbTruckDelivery, desc: 'บันทึกรับของแถมใหม่', color: 'bg-white border-gray-200 text-orange-600', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/receive') },
+                            { label: 'ติดตามใบสั่งซื้อ', icon: TbSearch, desc: 'เช็กสถานะการจัดส่ง', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => setView('track-order') },
                             { label: 'ตัดของแถมค้าง', icon: TbPlus, desc: 'จ่ายของตามสัญญา/Port', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/backlog') },
                             { label: 'ขายของหน้าร้าน', icon: TbCurrencyDollar, desc: 'ขายปลีกตัดสต๊อกทันที', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => setView('front-sale') },
                             { label: 'บันทึกค่าเสื่อม', icon: TbTrendingDown, desc: 'ปรับลดมูลค่าสินค้าชำรุด', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/depreciation') },
-                            { label: 'รับคืนสินค้า', icon: TbArrowBackUp, desc: 'รับคืนจากลูกค้า/เปลี่ยน', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/return-exchange') },
                         ].map((act, i) => (
                             <button 
                                 key={i} 
@@ -248,7 +249,7 @@ const GiftSpareStockPage = () => {
                                                 </div>
                                             </div>
                                             <button 
-                                                onClick={() => navigate('/premiums/receive')}
+                                                onClick={() => alert.stock === 0 ? setView('track-order') : navigate('/premiums/receive')}
                                                 className="px-4 py-2 bg-rose-600 text-base font-semibold text-white rounded-xl hover:bg-rose-700 transition-all shadow-md shadow-rose-200"
                                             >
                                                 {alert.stock === 0 ? 'ติดตามใบสั่งซื้อ' : 'สั่งซื้อด่วน'}
@@ -485,6 +486,13 @@ const GiftSpareStockPage = () => {
 
     if (view === 'management') {
         return <ProductManagementPage onBack={() => {
+            setSearchParams({});
+            setView('dashboard');
+        }} />;
+    }
+
+    if (view === 'track-order') {
+        return <OrderTrackingPage onBack={() => {
             setSearchParams({});
             setView('dashboard');
         }} />;
