@@ -11,10 +11,14 @@ interface FormSectionProps {
 
 const FormSection = ({ id, title, icon: Icon, children, className = '', rightContent }: FormSectionProps) => {
   return (
-    <section id={id} className={`bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden ${className}`}>
-      <div className="px-6 py-4 border-b border-gray-50 bg-gray-50/50 flex items-center justify-between gap-4">
-        <h3 className="font-bold flex items-center gap-2 text-gray-800">
-          {Icon && <Icon className="text-orangeUKH w-4 h-4" />}
+    <section id={id} className={`bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden ${className}`}>
+      <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-4">
+        <h3 className="text-base font-semibold text-gray-800 flex items-center gap-2">
+          {Icon && (
+            <span className="p-1.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500">
+              <Icon className="w-4 h-4" />
+            </span>
+          )}
           {title}
         </h3>
         {rightContent && <div>{rightContent}</div>}

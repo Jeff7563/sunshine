@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TbEdit, TbX, TbBuilding, TbTrash, TbPlus } from 'react-icons/tb';
+import { FaListUl } from 'react-icons/fa6';
 import Swal from 'sweetalert2';
 
 import FormInput from '../../../shared/components/FormInput';
@@ -220,19 +221,26 @@ const SetupCompanyPage = () => {
         </FormSection>
       )}
 
-      <FormSection
-        title="รายการข้อมูลบริษัท"
-        icon={TbBuilding}
-        rightContent={
-          <div className="w-80">
+      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
+            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+              <FaListUl className="text-orange-400 w-3.5 h-3.5" />
+              รายการข้อมูลบริษัท
+            </h3>
+          </div>
+          <span className="text-white text-xs font-bold">{filteredItems.length} รายการ</span>
+        </div>
+        <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
+          <div className="w-72">
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
               placeholder="ค้นหา License, ชื่อบริษัท, เบอร์โทร, เลขภาษี..."
             />
           </div>
-        }
-      >
+        </div>
         {loading && (
           <div className="flex items-center justify-center py-12">
             <div className="w-6 h-6 border-2 border-primary-400 border-t-transparent rounded-full animate-spin" />
@@ -311,7 +319,7 @@ const SetupCompanyPage = () => {
             </table>
           </div>
         )}
-      </FormSection>
+      </section>
     </div>
   );
 };

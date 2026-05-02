@@ -30,7 +30,7 @@ const FormInput = ({
 
   return (
     <div className="space-y-1.5">
-      <label className="block text-sm font-medium text-gray-700 leading-tight">
+      <label className="block text-sm font-semibold text-gray-700 leading-tight">
         {label} {required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
       {type === 'textarea' ? (
@@ -39,7 +39,7 @@ const FormInput = ({
           value={value as string}
           onChange={handleChange}
           disabled={disabled}
-          className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm"
+          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm"
           placeholder={placeholder}
         />
       ) : (
@@ -49,7 +49,7 @@ const FormInput = ({
           onChange={handleChange}
           onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
           disabled={disabled}
-          className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm"
+          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm"
           placeholder={placeholder}
         />
       )}
