@@ -108,13 +108,9 @@ const RepairCostPage = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลซ JOB, เลขตัวถัง..." />
         <div className="flex items-center gap-3">
-          <InquiryButton title="สอบถามงานซ่อม" columns={[{ key: 'job_no', label: 'เลขที่ JOB' }, { key: 'chassis_no', label: 'เลขตัวถัง' }]} data={items} onSelect={handleEdit} customTrigger={(onClick) => (
-            <button type="button" onClick={onClick} className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
-              <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
-            </button>
-          )} />
-          <button onClick={() => handleNewRepairEntry(false)} className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all  shadow-sm">
-            <div className="w-5 h-5 rounded-md bg-orange-200 flex items-center justify-center font-bold text-[10px] text-orange-700 shadow-sm">+</div> เริ่มรายการใหม่
+          <InquiryButton title="สอบถามงานซ่อม" columns={[{ key: 'job_no', label: 'เลขที่ JOB' }, { key: 'chassis_no', label: 'เลขตัวถัง' }]} data={items} onSelect={handleEdit} />
+          <button onClick={() => handleNewRepairEntry(false)} className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all">
+            <FaPlus size={12} /> เริ่มรายการใหม่
           </button>
         </div>
       </div>
@@ -262,7 +258,7 @@ const RepairCostPage = () => {
                     </button>
                    <div className="flex gap-3">
                       <button onClick={() => setIsFormOpen(false)} className="px-8 py-3 text-gray-400 font-bold text-sm hover:text-gray-700 hover:bg-gray-50 rounded-2xl transition-all  border border-transparent hover:border-gray-200">ยกเลิก</button>
-                      <button onClick={handleSubmit} className="px-10 py-3 bg-orange-500 text-white font-bold rounded-2xl shadow-lg shadow-orange-200/50 hover:bg-orange-600 transition-all flex items-center gap-3  border border-orange-400"><FaFloppyDisk className="w-4 h-4" /> บันทึกข้อมูลงานซ่อม</button>
+                      <button onClick={handleSubmit} className="px-10 py-3 bg-orange-500 text-white font-bold rounded-2xl shadow-lg shadow-orange-200/50 hover:bg-orange-600 transition-all flex items-center gap-3"><FaFloppyDisk className="w-4 h-4" /> บันทึกข้อมูลงานซ่อม</button>
                    </div>
                 </div>
               </div>

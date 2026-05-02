@@ -7,7 +7,8 @@ import {
   SearchBar,
   InquiryButton,
   PageHeader,
-  ScrollToTop
+  ScrollToTop,
+  StickyFormHeader
 } from '../../components';
 import CostMainTable from '../components/CostMainTable';
 import CostInformationForm from '../components/CostInformationForm';
@@ -145,30 +146,20 @@ const StockCostPage = () => {
           <div className="  ">
             <div className="flex flex-col h-full bg-white">
               {/* Header Bar (Standardized Idea) */}
-              <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative">
-                <div className="flex-1 flex items-center gap-3">
-                  <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
-                    <button
-                      onClick={() => { resetForm(); setIsFormOpen(false); }}
-                      className="p-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl transition-all "
-                    >
-                      <FaArrowLeft size={16} />
-                    </button>
-                    <PageHeader
-                      icon={TbCurrencyBaht}
-                      title="บันทึกต้นทุนมอเตอร์ไซค์"
-                      breadcrumbs={[{ label: 'Stock' }, { label: 'Cost' }, { label: 'Form', active: true }]}
-                    />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleNew(false)}
-                    className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all  shadow-sm"
-                  >
-                    <div className="w-5 h-5 rounded-md bg-orange-200 flex items-center justify-center font-bold text-[10px] text-orange-700 shadow-sm">+</div> เริ่มรายการใหม่
-                  </button>
-
+              <StickyFormHeader
+                title="บันทึกต้นทุนมอเตอร์ไซค์"
+                icon={TbCurrencyBaht}
+                breadcrumbs={[{ label: 'Stock' }, { label: 'Cost' }, { label: 'Form', active: true }]}
+                onBack={() => { resetForm(); setIsFormOpen(false); }}
+                onSave={handleSave}
+                onExit={() => setIsFormOpen(false)}
+                onNew={() => handleNew(false)}
+                recorderName={formData.created_by || userName || '-'}
+                recordDate={formatMetaDate(formData.created_date) || '-'}
+                docNo={formData.cost_code || '--'}
+                docLabel="Cost ID"
+                saveLabel="บันทึกข้อมูล"
+                leftActions={
                   <InquiryButton
                     title="สอบถามเอกสารต้นทุน"
                     columns={[
@@ -178,53 +169,9 @@ const StockCostPage = () => {
                     ]}
                     data={items}
                     onSelect={handleEdit}
-                    customTrigger={(onClick) => (
-                      <button type="button" onClick={onClick} className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
-                        <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
-                      </button>
-                    )}
                   />
-                </div>
-
-                <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
-                  <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-orange-500 transition-colors shadow-sm">
-                      <TbUserCircle size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                      <span className="text-[12px] font-bold text-gray-700">{formData.created_by || userName || '-'}</span>
-                    </div>
-                  </div>
-
-                  <div className="w-px h-6 bg-gray-200/50"></div>
-
-                  <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-orange-500 transition-colors shadow-sm">
-                      <TbCalendarSearch size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                      <span className="text-[12px] font-bold text-gray-700">{formatMetaDate(formData.created_date) || '-'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="hidden lg:flex flex-col items-end mr-4">
-                    <span className="text-[9px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">Cost ID</span>
-                    <span className="text-[14px] font-bold text-gray-900 tracking-tight">{formData.cost_code || '--'}</span>
-                  </div>
-
-                  <div className="w-px h-6 bg-gray-200 mx-2"></div>
-                  <button type="button" onClick={handleSave} className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all  shadow-lg shadow-orange-200/50">
-                    <FaFloppyDisk className="w-4 h-4" /> บันทึกข้อมูล
-                  </button>
-                  <button type="button" onClick={() => setIsFormOpen(false)} className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all  bg-white">
-                    ออก
-                  </button>
-                </div>
-              </div>
+                }
+              />
 
               {/* Navigation Tabs (Vertical Underline Pattern) */}
               <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
@@ -399,11 +346,6 @@ const StockCostPage = () => {
                     title="สอบถามเอกสารต้นทุน"
                     columns={[{ key: 'cost_code', label: 'เลขที่เอกสาร' }, { key: 'receive_ref_no', label: 'เลขที่ใบรับ' }, { key: 'creditor_name', label: 'ผู้จำหน่าย' }]}
                     data={items} onSelect={handleEdit}
-                    customTrigger={(onClick) => (
-                      <button onClick={onClick} className="px-5 py-2 border-2 border-gray-700 rounded-xl bg-gray-900 hover:bg-gray-800 text-sm font-bold text-white flex items-center gap-2 transition-all  shadow-lg shadow-black/20">
-                        <FaMagnifyingGlass size={16} /> สอบถาม
-                      </button>
-                    )}
                   />
                   <div className="w-px h-8 bg-gray-800"></div>
                   <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาบันทึกต้นทุน..." />

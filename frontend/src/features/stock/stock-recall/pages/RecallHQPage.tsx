@@ -1,9 +1,9 @@
 import { useState, useRef } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { FaFloppyDisk, FaArrowLeft, FaXmark, FaPlus } from 'react-icons/fa6';
+import { FaFloppyDisk, FaArrowLeft, FaXmark, FaPlus, FaCheck } from 'react-icons/fa6';
 import { TbTruckReturn, TbUserCircle, TbCalendarSearch, TbCircleCheckFilled, TbCircle } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { PageHeader, LookupModal, VoidModal, ScrollToTop, SearchBar, Pagination } from '../../components';
+import { PageHeader, LookupModal, VoidModal, ScrollToTop, SearchBar, Pagination, StickyFormHeader } from '../../components';
 import type { StockStatus } from '../../types';
 import type { RecallVehicle, RecallFormData } from '../../stock-transfer/types';
 
@@ -60,27 +60,27 @@ const RecallHQPage = () => {
   const setModal = (key: keyof typeof modals, open: boolean) => setModals(prev => ({ ...prev, [key]: open }));
 
   const agingBadge = (days: number) => {
-    if (days > 180) return <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-gray-50 text-gray-400 border border-gray-200">DEAD STOCK ({days} วัน)</span>;
-    if (days > 90) return <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-orange-50 text-orange-600 border border-orange-200">{days} วัน</span>;
-    return <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-gray-50 text-gray-500 border border-gray-100">{days} วัน</span>;
+    if (days > 180) return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-tighter">DEAD STOCK ({days} วัน)</span>;
+    if (days > 90) return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-orange-50 text-orange-600 border border-orange-200 uppercase tracking-tighter">{days} วัน</span>;
+    return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-tighter">{days} วัน</span>;
   };
 
   const statusBadge = (status: StockStatus) => {
     const styles: Record<string, string> = {
-      'พร้อมขาย': 'bg-emerald-50 text-emerald-600 border-emerald-200',
-      'รับเทิร์น': 'bg-orange-50 text-orange-600 border-orange-200',
-      'ประมูล': 'bg-purple-50 text-purple-600 border-purple-200',
-      'รับซื้อ': 'bg-blue-50 text-blue-600 border-blue-200',
-      'รถคืน': 'bg-red-50 text-red-500 border-red-200',
+      'พร้อมขาย': 'bg-emerald-50 text-emerald-600 border-emerald-100',
+      'รับเทิร์น': 'bg-orange-50 text-orange-600 border-orange-100',
+      'ประมูล': 'bg-purple-50 text-purple-600 border-purple-100',
+      'รับซื้อ': 'bg-blue-50 text-blue-600 border-blue-100',
+      'รถคืน': 'bg-red-50 text-red-500 border-red-100',
     };
-    return <span className={`px-3 py-1 rounded-full text-[10px] font-bold border uppercase tracking-widest shadow-sm ${styles[status] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>{status}</span>;
+    return <span className={`px-3 py-1 rounded-full text-[10px] font-black border uppercase tracking-widest shadow-sm ${styles[status] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>{status}</span>;
   };
 
   const conditionBadge = (condition: string) => {
     if (condition === 'ใหม่' || condition === 'รถใหม่') {
-      return <span className="px-2.5 py-1 bg-emerald-600 text-white rounded text-[10px] font-bold shadow-sm uppercase tracking-wider">รถใหม่</span>;
+      return <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit">รถใหม่</span>;
     }
-    return <span className="px-2.5 py-1 bg-slate-500 text-white rounded text-[10px] font-bold shadow-sm uppercase tracking-wider">มือสอง</span>;
+    return <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-slate-50 text-slate-600 border border-slate-100 uppercase tracking-tighter w-fit">มือสอง</span>;
   };
 
   const handleNew = () => {

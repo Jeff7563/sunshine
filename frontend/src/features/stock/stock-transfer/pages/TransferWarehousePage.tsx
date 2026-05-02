@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { InquiryButton, LookupModal, PageHeader, ScrollToTop } from '../../components';
+import { InquiryButton, LookupModal, PageHeader, ScrollToTop, StickyFormHeader } from '../../components';
 import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../types';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
@@ -129,49 +129,28 @@ const TransferWarehousePage = () => {
   return (
     <div className="relative min-h-0">
       <div className="flex flex-col h-full bg-white">
-        <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
-          <div className="flex-1 flex items-center gap-3">
-            <button onClick={() => navigate('/stock/transfer')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
-            <PageHeader icon={TbBuildingWarehouse} title="บันทึกการโอนย้ายสินค้าระหว่างคลัง" breadcrumbs={[{ label: 'Stock' }, { label: 'Transfer' }, { label: 'Warehouse', active: true }]} />
-            <button type="button" onClick={() => handleNew(false)} className="px-5 py-2.5 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all  shadow-sm ml-6">
-              <div className="w-5 h-5 rounded-md bg-orange-200 flex items-center justify-center font-bold text-[10px] text-orange-700 shadow-sm">+</div> เริ่มรายการใหม่
-            </button>
-            <InquiryButton
-              title="สอบถามการโอนย้ายคลัง"
-              columns={[{ key: 'transfer_no', label: 'เลขที่โอน' }, { key: 'transfer_date', label: 'วันที่' }, { key: 'from_warehouse_name', label: 'คลังต้นทาง' }]}
-              data={[]}
-              onSelect={() => {}}
-              customTrigger={(onClick) => (
-                <button type="button" onClick={onClick} className="px-5 py-2.5 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
-                  <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
-                </button>
-              )}
-            />
-          </div>
-          <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-8 py-2 bg-gray-900 rounded-2xl border border-gray-800 shadow-lg">
-            <div className="flex items-center gap-3 group/meta">
-              <div className="p-1.5 bg-gray-800 rounded-lg border border-gray-700 text-orange-500 group-hover/meta:bg-orange-500 group-hover/meta:text-white transition-all"><TbUserCircle size={18} /></div>
-              <div className="flex flex-col">
-                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                <span className="text-[12px] font-bold text-white uppercase tracking-tight">{formData.created_by || userName || '-'}</span>
-              </div>
-            </div>
-            <div className="w-px h-6 bg-gray-800"></div>
-            <div className="flex items-center gap-3 group/meta">
-              <div className="p-1.5 bg-gray-800 rounded-lg border border-gray-700 text-orange-500 group-hover/meta:bg-orange-500 group-hover/meta:text-white transition-all"><TbCalendarSearch size={18} /></div>
-              <div className="flex flex-col">
-                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                <span className="text-[12px] font-bold text-white tabular-nums">{formatMetaDate(formData.created_date) || '-'}</span>
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <button onClick={handleSubmit} className="px-10 py-3 bg-orange-500 text-white rounded-xl hover:bg-orange-600 text-sm font-bold flex items-center gap-3 transition-all  shadow-xl shadow-orange-200/50 border border-orange-400">
-              <FaFloppyDisk className="w-4 h-4" /> บันทึกการโอน
-            </button>
-            <button onClick={() => navigate('/stock/transfer')} className="px-6 py-3 bg-white border border-gray-200 text-gray-400 hover:text-gray-700 rounded-xl hover:bg-gray-50 text-sm font-bold transition-all ">ออก</button>
-          </div>
-        </div>
+        <StickyFormHeader
+          title="บันทึกการโอนย้ายสินค้าระหว่างคลัง"
+          icon={TbBuildingWarehouse}
+          breadcrumbs={[{ label: 'Stock' }, { label: 'Transfer' }, { label: 'Warehouse', active: true }]}
+          onBack={() => navigate('/stock/transfer')}
+          onSave={handleSubmit}
+          onExit={() => navigate('/stock/transfer')}
+          onNew={() => handleNew(false)}
+          recorderName={formData.created_by || userName || '-'}
+          recordDate={formatMetaDate(formData.created_date) || '-'}
+          docNo={formData.transfer_no || '--'}
+          docLabel="Transfer No."
+          saveLabel="บันทึกการโอน"
+          leftActions={
+              <InquiryButton
+                title="สอบถามการโอนย้ายคลัง"
+                columns={[{ key: 'transfer_no', label: 'เลขที่โอน' }, { key: 'transfer_date', label: 'วันที่' }, { key: 'from_warehouse_name', label: 'คลังต้นทาง' }]}
+                data={[]}
+                onSelect={() => {}}
+              />
+          }
+        />
 
         <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 shadow-sm relative">
           <button onClick={() => setActiveTab('header')} className={`px-8 py-5 text-sm transition-all border-b-[3px] relative -mb-[px] ${activeTab === 'header' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
@@ -188,7 +167,7 @@ const TransferWarehousePage = () => {
               <div className="bg-white rounded-[2.5rem] p-12 border border-gray-100 relative overflow-hidden group/container shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/20 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
                 <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-                  <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl group-hover/container:scale-105 transition-transform "><TbBuildingWarehouse size={36} /></div>
+                  <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl transition-all"><TbBuildingWarehouse size={36} /></div>
                   <div>
                     <h2 className="text-2xl font-bold text-gray-950 tracking-tight">บันทึกการโอนย้ายสินค้าระหว่างคลังสินค้า</h2>
                     <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] opacity-80 font-mono leading-none">Internal Warehouse Stock Movement</p>
@@ -253,19 +232,19 @@ const TransferWarehousePage = () => {
                 </div>
                 <div className="flex-1 overflow-auto">
                   <table className="w-full text-left border-collapse min-w-[1200px]">
-                    <thead className="sticky top-0 z-20 bg-gray-950 backdrop-blur-md border-b-2 border-orange-500">
+                    <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
                       <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-                        <th className="px-10 py-5 w-20 text-center text-white">
+                        <th className="px-10 py-5 w-20 text-center">
                           <button onClick={() => toggleSelectAll('source')} className={`w-5 h-5 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${selectedIds.length > 0 && selectedIds.length === activeSourceVehicles.length ? 'bg-orange-500 border-orange-400 shadow-lg' : 'border-gray-200 hover:border-orange-500 bg-white'}`}>
                             {selectedIds.length > 0 && selectedIds.length === activeSourceVehicles.length && <TbCheck size={12} className="text-white" />}
                             {selectedIds.length > 0 && selectedIds.length < activeSourceVehicles.length && <div className="w-2.5 h-0.5 bg-orange-500" />}
                           </button>
                         </th>
-                        <th className="px-5 py-5 text-white">เลขตัวถัง (VIN)</th>
-                        <th className="px-5 py-5 text-white">รุ่น / ยี่ห้อ</th>
-                        <th className="px-5 py-5 text-white">สเปก / สี</th>
-                        <th className="px-5 py-5 text-center text-white">CC</th>
-                        <th className="px-10 py-5 text-center text-white">สภาพรถ</th>
+                        <th className="px-5 py-5 bg-orange-100 text-orange-700">เลขตัวถัง (VIN)</th>
+                        <th className="px-5 py-5">รุ่น / ยี่ห้อ</th>
+                        <th className="px-5 py-5">สเปก / สี</th>
+                        <th className="px-5 py-5 text-center">CC</th>
+                        <th className="px-10 py-5 text-center">สภาพรถ</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
@@ -278,7 +257,7 @@ const TransferWarehousePage = () => {
                               {selectedIds.includes(v.id) && <TbCheck size={14} className="text-white" />}
                             </div>
                           </td>
-                          <td className="px-6 py-5 font-mono text-[15px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
+                          <td className="px-6 py-5 font-mono text-[15px] font-bold text-orange-600 bg-orange-50/40 tracking-tight">{v.chassis_no}</td>
                           <td className="px-5 py-5">
                             <div className="font-bold text-orange-600 uppercase tracking-tight leading-none mb-1">{v.brand}</div>
                             <div className="text-[12px] font-bold text-gray-500">{v.model_desc}</div>
@@ -319,20 +298,20 @@ const TransferWarehousePage = () => {
                 </div>
                 <div className="flex-1 overflow-auto">
                   <table className="w-full text-left border-collapse min-w-[1200px]">
-                    <thead className="sticky top-0 z-20 bg-gray-950 backdrop-blur-md border-b-2 border-orange-500">
+                    <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
                       <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-                        <th className="px-10 py-5 w-20 text-center text-white">
+                        <th className="px-10 py-5 w-20 text-center">
                           <button onClick={() => toggleSelectAll('selected')} className={`w-5 h-5 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${selectedIdsRight.length > 0 && selectedIdsRight.length === vehicles.length ? 'bg-orange-600 border-orange-400' : 'border-orange-200 hover:border-orange-500 bg-white'}`}>
                             {selectedIdsRight.length > 0 && selectedIdsRight.length === vehicles.length && <TbCheck size={12} className="text-white" />}
                             {selectedIdsRight.length > 0 && selectedIdsRight.length < vehicles.length && <div className="w-2.5 h-0.5 bg-orange-600" />}
                           </button>
                         </th>
-                        <th className="px-5 py-5 text-white">เลขตัวถัง (VIN)</th>
-                        <th className="px-5 py-5 text-white">รุ่น / ยี่ห้อ</th>
-                        <th className="px-5 py-5 text-white">สเปก / สี</th>
-                        <th className="px-5 py-5 text-center text-white">CC</th>
-                        <th className="px-5 py-5 text-center text-white">สภาพรถ</th>
-                        <th className="px-10 py-5 w-24 text-center text-white">จัดการ</th>
+                        <th className="px-5 py-5 bg-orange-100 text-orange-700">เลขตัวถัง (VIN)</th>
+                        <th className="px-5 py-5">รุ่น / ยี่ห้อ</th>
+                        <th className="px-5 py-5">สเปก / สี</th>
+                        <th className="px-5 py-5 text-center">CC</th>
+                        <th className="px-5 py-5 text-center">สภาพรถ</th>
+                        <th className="px-10 py-5 w-24 text-center">จัดการ</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-orange-50">
@@ -345,7 +324,7 @@ const TransferWarehousePage = () => {
                               {selectedIdsRight.includes(v.id) && <TbCheck size={14} className="text-white" />}
                             </div>
                           </td>
-                          <td className="px-6 py-5 font-mono text-[15px] font-bold text-orange-600 tracking-tight">{v.chassis_no}</td>
+                          <td className="px-6 py-5 font-mono text-[15px] font-bold text-orange-600 bg-orange-50/40 tracking-tight">{v.chassis_no}</td>
                           <td className="px-5 py-5">
                             <div className="font-bold text-gray-950 uppercase tracking-tight leading-none mb-1">{v.brand}</div>
                             <div className="text-[12px] font-bold text-gray-500">{v.model_desc}</div>

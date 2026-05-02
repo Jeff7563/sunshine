@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { FaArrowLeft, FaBoxOpen, FaFloppyDisk, FaMagnifyingGlass } from 'react-icons/fa6';
 import { TbTruckDelivery, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
-import { InquiryButton, SearchBar, PageHeader, ScrollToTop } from '../../components';
+import { InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
@@ -147,91 +147,37 @@ const StockReceivePage = () => {
         return (
           <div>
             <div className="flex flex-col h-full bg-white">
-              <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative">
-                <div className="flex-1 flex items-center gap-3">
-                  <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
-                    <button
-                      onClick={() => { resetForm(); setIsFormOpen(false); }}
-                      className="p-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl transition-all "
-                    >
-                      <FaArrowLeft size={16} />
-                    </button>
-                    <PageHeader
-                      icon={TbTruckDelivery}
-                      title="บันทึกรับรถเข้าสต็อก"
-                      breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Form', active: true }]}
+                <StickyFormHeader
+                  title="บันทึกรับรถเข้าสต็อก"
+                  icon={TbTruckDelivery}
+                  breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Form', active: true }]}
+                  onBack={() => { resetForm(); setIsFormOpen(false); }}
+                  onSave={handleSave}
+                  onExit={() => setIsFormOpen(false)}
+                  onNew={() => handleNew(false)}
+                  recorderName={formData.created_by || userName || '-'}
+                  recordDate={formatMetaDate(formData.created_date) || '-'}
+                  docNo={formData.receive_id || '--'}
+                  docLabel="Receive ID"
+                  saveLabel="บันทึกข้อมูล"
+                  leftActions={
+                    <InquiryButton
+                      title="สอบถามใบรับรถเข้าสต็อก"
+                      columns={[
+                        { key: 'receive_id', label: 'เลขที่ใบรับ' },
+                        { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
+                        { key: 'receive_date_display', label: 'วันที่รับ' },
+                        { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
+                        { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
+                        { key: 'chassis_no', label: 'เลขตัวถัง' },
+                      ]}
+                      data={inquiryRows}
+                      selectedRowId={selectedReceiveId}
+                      selectOnRowClick
+                      onSelect={handleEdit}
                     />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleNew(false)}
-                    className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all  shadow-sm"
-                  >
-                    <div className="w-5 h-5 rounded-md bg-orange-200 flex items-center justify-center font-bold text-[10px] text-orange-700 shadow-sm">+</div> เริ่มรายการใหม่
-                  </button>
-
-                  <InquiryButton
-                    title="สอบถามใบรับรถเข้าสต็อก"
-                    columns={[
-                      { key: 'receive_id', label: 'เลขที่ใบรับ' },
-                      { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
-                      { key: 'receive_date_display', label: 'วันที่รับ' },
-                      { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
-                      { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
-                      { key: 'chassis_no', label: 'เลขตัวถัง' },
-                    ]}
-                    data={inquiryRows}
-                    selectedRowId={selectedReceiveId}
-                    selectOnRowClick
-                    onSelect={handleEdit}
-                    customTrigger={(onClick) => (
-                      <button type="button" onClick={onClick} className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
-                        <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
-                      </button>
-                    )}
-                  />
-                </div>
-
-                <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
-                  <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-orange-500 transition-colors shadow-sm">
-                      <TbUserCircle size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                      <span className="text-[12px] font-bold text-gray-700">{formData.created_by || userName || '-'}</span>
-                    </div>
-                  </div>
-
-                  <div className="w-px h-6 bg-gray-200/50"></div>
-
-                  <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-orange-500 transition-colors shadow-sm">
-                      <TbCalendarSearch size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                      <span className="text-[12px] font-bold text-gray-700">{formatMetaDate(formData.created_date) || '-'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="hidden lg:flex flex-col items-end mr-4">
-                    <span className="text-[9px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">Receive ID</span>
-                    <span className="text-[14px] font-bold text-gray-900 tracking-tight">{formData.receive_id || '--'}</span>
-                  </div>
-
-                  <div className="w-px h-6 bg-gray-200 mx-2"></div>
-                  <button type="button" onClick={handleSave} className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all  shadow-lg shadow-orange-200/50">
-                    <FaFloppyDisk className="w-4 h-4" /> บันทึกข้อมูล
-                  </button>
-                  <button type="button" onClick={() => setIsFormOpen(false)} className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all  bg-white">
-                    ออก
-                  </button>
-                </div>
-              </div>
+                  }
+                />
 
               <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
                 <button
@@ -318,17 +264,19 @@ const StockReceivePage = () => {
         return (
           <div>
             <div className="bg-white">
-              <div className="px-8 py-5 border-b border-gray-100 flex items-center justify-between bg-gray-950 text-white border-b-2 border-orange-500">
-                <div className="flex items-center gap-4">
-                  <button onClick={() => setIsRetroModalOpen(false)} className="p-2.5 bg-gray-900 hover:bg-gray-800 text-gray-400 rounded-xl transition-all hover:text-white">
-                    <FaArrowLeft size={16} />
-                  </button>
-                  <PageHeader icon={TbReceiptTax} title="ใบกำกับภาษีย้อนหลัง" breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Retroactive' }]} />
-                </div>
-                <button onClick={() => setIsRetroModalOpen(false)} className="px-6 py-2.5 border border-gray-800 rounded-xl hover:bg-gray-900 text-sm font-bold text-gray-400 hover:text-white transition-all">
-                  ออก
-                </button>
-              </div>
+              <StickyFormHeader
+                title="ใบกำกับภาษีย้อนหลัง"
+                icon={TbReceiptTax}
+                breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Retroactive' }]}
+                onBack={() => setIsRetroModalOpen(false)}
+                onSave={() => {}} // Handle save for retro if needed
+                onExit={() => setIsRetroModalOpen(false)}
+                recorderName={userName}
+                recordDate={formatDate(new Date())}
+                docNo="--"
+                docLabel="Doc No."
+                saveLabel="บันทึก"
+              />
               <div className="p-8">
                 <RetroactiveTaxInvoiceContent />
               </div>

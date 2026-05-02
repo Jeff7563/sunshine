@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, PageHeader, ScrollToTop, InquiryButton } from '../../components';
+import { LookupModal, PageHeader, ScrollToTop, InquiryButton, StickyFormHeader } from '../../components';
 import type { TransferReceivingFormData, TransferReceivingVehicle } from '../types';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
@@ -105,11 +105,6 @@ const TransferReceivingPage = () => {
                 ]}
                 data={[]}
                 onSelect={() => {}}
-                customTrigger={(onClick) => (
-                  <button type="button" onClick={onClick} className="px-5 py-2.5 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all shadow-sm">
-                    <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
-                  </button>
-                )}
             />
           }
         />
@@ -140,7 +135,7 @@ const TransferReceivingPage = () => {
               <div className="bg-white rounded-[40px] p-12 border border-gray-100 relative overflow-hidden group/container shadow-sm">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/50 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
                 <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-                  <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl group-hover/container:scale-105 transition-transform ">
+                  <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl transition-all">
                     <TbPackageImport size={36} />
                   </div>
                   <div>
@@ -227,15 +222,15 @@ const TransferReceivingPage = () => {
                 </div>
                 <div className="overflow-x-auto custom-scrollbar">
                   <table className="w-full text-left border-collapse min-w-[1100px]">
-                    <thead className="sticky top-0 z-20 bg-gray-950 backdrop-blur-md border-b-2 border-orange-500">
+                    <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
                       <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-                        <th className="px-10 py-6 text-white">เลขตัวถัง (VIN)</th>
-                        <th className="px-6 py-6 text-white">รุ่น / ยี่ห้อ</th>
-                        <th className="px-6 py-6 text-white">สเปก / สี</th>
-                        <th className="px-6 py-6 text-white">ขนาดเครื่อง</th>
-                        <th className="px-6 py-6 text-white">เลขเครื่อง</th>
-                        <th className="px-6 py-6 text-center text-white">สถานะโอน</th>
-                        <th className="px-6 py-6 text-center text-white">อายุ</th>
+                        <th className="px-10 py-6 bg-orange-100 text-orange-700">เลขตัวถัง (VIN)</th>
+                        <th className="px-6 py-6">รุ่น / ยี่ห้อ</th>
+                        <th className="px-6 py-6">สเปก / สี</th>
+                        <th className="px-6 py-6">ขนาดเครื่อง</th>
+                        <th className="px-6 py-6">เลขเครื่อง</th>
+                        <th className="px-6 py-6 text-center">สถานะโอน</th>
+                        <th className="px-6 py-6 text-center">อายุ</th>
                         <th className="px-10 py-6 w-20"></th>
                       </tr>
                     </thead>
@@ -246,7 +241,7 @@ const TransferReceivingPage = () => {
                         <tr key={v.id} className="group hover:bg-orange-50/30 transition-all border-b border-gray-100 last:border-0">
                           <td className="px-10 py-6">
                             <div className="flex flex-col">
-                              <span className="font-mono text-[15px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</span>
+                              <span className="font-mono text-[15px] font-bold text-orange-600 bg-orange-50/40 tracking-tight">{v.chassis_no}</span>
                               <div className="flex flex-wrap gap-1.5 mt-1">
                                 <span className="text-[9px] font-black text-orange-600 bg-orange-50 border border-orange-100 px-2 py-0.5 rounded w-fit tracking-widest uppercase shadow-sm">Verified V4</span>
                                 <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit">พร้อมขาย 1 คัน</span>

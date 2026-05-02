@@ -6,7 +6,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, PageHeader, SearchBar, ScrollToTop, Pagination } from '../../components';
+import { LookupModal, PageHeader, SearchBar, ScrollToTop, Pagination, StickyFormHeader, InquiryButton } from '../../components';
 import type { TransferBranchFormData, TransferBranchVehicle } from '../types';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
@@ -230,45 +230,45 @@ const StockTransferPage = () => {
     return (
       <div className="h-full flex flex-col bg-gray-50/20">
         {/* Header Section */}
-        <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
-          <div className="flex-1 flex items-center gap-3">
-            <button onClick={() => setViewMode('dashboard')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
-            <PageHeader icon={TbArrowsTransferDown} title="บันทึกการโอนย้ายรถออกจากสาขา" breadcrumbs={[{ label: 'Stock' }, { label: 'Transfer', active: true }]} />
-            <button type="button" onClick={() => handleNew(false)} className="px-5 py-2.5 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all  shadow-sm ml-6">
-              <div className="w-5 h-5 rounded-md bg-orange-200 flex items-center justify-center font-bold text-[10px] text-orange-700 shadow-sm">+</div> เริ่มรายการใหม่
-            </button>
-            <button type="button" onClick={() => setModal('recall', true)} className="px-5 py-2.5 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
-              <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
-            </button>
-          </div>
-          <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-8 py-2 bg-gray-900 rounded-2xl border border-gray-800 shadow-lg">
-            <div className="flex items-center gap-3 group/meta">
-              <div className="p-1.5 bg-gray-800 rounded-lg border border-gray-700 text-orange-500 group-hover/meta:bg-orange-500 group-hover/meta:text-white transition-all">
-                <TbUserCircle size={18} />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                <span className="text-[12px] font-bold text-white uppercase tracking-tight">{formData.created_by || userName || '-'}</span>
-              </div>
-            </div>
-            <div className="w-px h-6 bg-gray-800"></div>
-            <div className="flex items-center gap-3 group/meta">
-              <div className="p-1.5 bg-gray-800 rounded-lg border border-gray-700 text-orange-500 group-hover/meta:bg-orange-500 group-hover/meta:text-white transition-all">
-                <TbCalendarSearch size={18} />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                <span className="text-[12px] font-bold text-white tabular-nums">{formatMetaDate(formData.created_date) || '-'}</span>
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <button onClick={handleSubmit} className="px-10 py-3 bg-orange-500 text-white rounded-xl hover:bg-orange-600 text-sm font-bold flex items-center gap-3 transition-all  shadow-xl shadow-orange-200/50 border border-orange-400">
-              <FaFloppyDisk className="w-4 h-4" /> บันทึกใบโอนย้าย
-            </button>
-            <button onClick={() => setViewMode('dashboard')} className="px-6 py-3 bg-white border border-gray-200 text-gray-400 hover:text-gray-700 rounded-xl hover:bg-gray-50 text-sm font-bold transition-all">ออก</button>
-          </div>
-        </div>
+        <StickyFormHeader
+          title="บันทึกการโอนย้ายรถออกจากสาขา"
+          icon={TbArrowsTransferDown}
+          breadcrumbs={[{ label: 'Stock' }, { label: 'Transfer', active: true }]}
+          onBack={() => setViewMode('dashboard')}
+          onSave={handleSubmit}
+          onExit={() => setViewMode('dashboard')}
+          onNew={() => handleNew(false)}
+          recorderName={formData.created_by || userName || '-'}
+          recordDate={formatMetaDate(formData.created_date) || '-'}
+          docNo={formData.transfer_no || '--'}
+          docLabel="Transfer No."
+          saveLabel="บันทึกใบโอนย้าย"
+          leftActions={
+            <InquiryButton
+              title="สอบถามใบเรียกเก็บ/โอนย้าย (Recall Inquiry)"
+              data={[
+                { id: 1, recall_no: 'RECALL-240401', recall_date: '2024-04-01', from_warehouse: 'คลังหน้าร้าน', status: 'Pending' },
+                { id: 2, recall_no: 'RECALL-240415', recall_date: '2024-04-15', from_warehouse: 'คลังใหญ่', status: 'Approved' },
+                { id: 3, recall_no: 'RECALL-240420', recall_date: '2024-04-20', from_warehouse: 'คลังพักรถ', status: 'Pending' },
+              ]}
+              columns={[
+                { key: 'recall_no', label: 'เลขที่ใบเรียกเก็บ' },
+                { key: 'recall_date', label: 'วันที่' },
+                { key: 'from_warehouse', label: 'คลังต้นทาง' },
+                { key: 'status', label: 'สถานะ' },
+              ]}
+              onSelect={r => {
+                setFormData(p => ({ ...p, recall_no: r.recall_no, from_warehouse_id: 1 }));
+                const recallVehicles: TransferBranchVehicle[] = [
+                  { id: 901, from_warehouse_id: 1, brand: 'Honda', model_desc: 'PCX 160cc (Recall)', color: 'White', type_code: 'Standard', engine_size: '156.9', chassis_no: 'RECALL-PCX-001', condition: 'รถใหม่', transfer_status: 'N' },
+                  { id: 902, from_warehouse_id: 1, brand: 'Yamaha', model_desc: 'NMAX 155 (Recall)', color: 'Grey', type_code: 'Connected', engine_size: '155.0', chassis_no: 'RECALL-NMAX-002', condition: 'มือสอง', transfer_status: 'N' },
+                ];
+                setVehicles(prev => [...prev, ...recallVehicles]);
+                setActiveTab('vehicles');
+              }}
+            />
+          }
+        />
 
         {/* Tab Selection */}
         <div className="flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 shadow-sm relative z-40">
@@ -298,7 +298,7 @@ const StockTransferPage = () => {
               <div className="bg-white rounded-[2.5rem] p-12 border border-gray-100 shadow-sm relative overflow-hidden group/container transition-all hover:shadow-xl hover:shadow-gray-200/30">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/20 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
                 <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-                  <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl group-hover/container:scale-105 transition-transform ">
+                  <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl transition-all">
                     <TbTruckDelivery size={36} />
                   </div>
                   <div>
@@ -442,21 +442,21 @@ const StockTransferPage = () => {
                 </div>
                 <div className="flex-1 overflow-auto">
                   <table className="w-full text-left text-sm border-collapse min-w-[1300px]">
-                    <thead className="sticky top-0 z-20 bg-gray-950 backdrop-blur-md border-b-2 border-orange-500">
+                    <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
                       <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-                        <th className="px-8 py-5 w-20 text-center text-white">
+                        <th className="px-8 py-5 w-20 text-center">
                           <button onClick={() => toggleSelectAll('source')} className={`w-5 h-5 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${selectedIds.length > 0 && selectedIds.length === activeSourceVehicles.length ? 'bg-orange-500 border-orange-400 shadow-[0_0_8px_rgba(249,115,22,0.4)]' : 'border-gray-200 hover:border-orange-500 bg-white'}`}>
                             {selectedIds.length > 0 && selectedIds.length === activeSourceVehicles.length && <TbCheck size={12} className="text-white" />}
                             {selectedIds.length > 0 && selectedIds.length < activeSourceVehicles.length && <div className="w-2.5 h-0.5 bg-orange-500" />}
                           </button>
                         </th>
-                        <th className="px-5 py-5 text-white">คลังต้นทาง</th>
-                        <th className="px-5 py-5 text-white">รุ่น / ยี่ห้อ</th>
-                        <th className="px-5 py-5 text-white">สเปก / สี</th>
-                        <th className="px-5 py-5 text-center text-white">CC</th>
-                        <th className="px-6 py-5 text-white">เลขตัวถัง (VIN)</th>
-                        <th className="px-5 py-5 text-center text-white">สภาพรถ</th>
-                        <th className="px-8 py-5 text-center text-white">สถานะโอน</th>
+                        <th className="px-5 py-5">คลังต้นทาง</th>
+                        <th className="px-5 py-5">รุ่น / ยี่ห้อ</th>
+                        <th className="px-5 py-5">สเปก / สี</th>
+                        <th className="px-5 py-5 text-center">CC</th>
+                        <th className="px-6 py-5 bg-orange-100 text-orange-700">เลขตัวถัง (VIN)</th>
+                        <th className="px-5 py-5 text-center">สภาพรถ</th>
+                        <th className="px-8 py-5 text-center">สถานะโอน</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
@@ -481,7 +481,7 @@ const StockTransferPage = () => {
                             <div className="text-[14px] font-bold text-gray-600">{v.color}</div>
                           </td>
                           <td className="px-5 py-5 text-center font-bold text-gray-400 tabular-nums">{v.engine_size} CC</td>
-                          <td className="px-6 py-5 font-mono font-bold text-gray-950 text-[15px] tracking-tight">{v.chassis_no}</td>
+                          <td className="px-6 py-5 font-mono font-bold text-orange-600 bg-orange-50/40 text-[15px] tracking-tight">{v.chassis_no}</td>
                           <td className="px-5 py-5 text-center">
                             <div className="flex flex-col items-center gap-1">
                                <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>{v.condition}</span>
@@ -523,21 +523,21 @@ const StockTransferPage = () => {
                 </div>
                 <div className="flex-1 overflow-auto">
                   <table className="w-full text-left text-sm border-collapse min-w-[1300px]">
-                    <thead className="sticky top-0 z-20 bg-gray-950 backdrop-blur-md border-b-2 border-orange-500">
+                    <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
                       <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-                        <th className="px-8 py-5 w-20 text-center text-white">
+                        <th className="px-8 py-5 w-20 text-center">
                           <button onClick={() => toggleSelectAll('selected')} className={`w-5 h-5 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${selectedIdsRight.length > 0 && selectedIdsRight.length === vehicles.length ? 'bg-orange-600 border-orange-400' : 'border-orange-200 hover:border-orange-500 bg-white'}`}>
                             {selectedIdsRight.length > 0 && selectedIdsRight.length === vehicles.length && <TbCheck size={12} className="text-white" />}
                             {selectedIdsRight.length > 0 && selectedIdsRight.length < vehicles.length && <div className="w-2.5 h-0.5 bg-orange-600" />}
                           </button>
                         </th>
-                        <th className="px-5 py-5 text-white">คลังเป้าหมาย</th>
-                        <th className="px-5 py-5 text-white">รุ่น / ยี่ห้อ</th>
-                        <th className="px-5 py-5 text-white">สเปก / สี</th>
-                        <th className="px-5 py-5 text-center text-white">CC</th>
-                        <th className="px-6 py-5 text-white">เลขตัวถัง (VIN)</th>
-                        <th className="px-5 py-5 text-center text-white">สภาพรถ</th>
-                        <th className="px-10 py-5 text-center w-24 text-white">จัดการ</th>
+                        <th className="px-5 py-5">คลังเป้าหมาย</th>
+                        <th className="px-5 py-5">รุ่น / ยี่ห้อ</th>
+                        <th className="px-5 py-5">สเปก / สี</th>
+                        <th className="px-5 py-5 text-center">CC</th>
+                        <th className="px-6 py-5 bg-orange-100 text-orange-700">เลขตัวถัง (VIN)</th>
+                        <th className="px-5 py-5 text-center">สภาพรถ</th>
+                        <th className="px-10 py-5 text-center w-24">จัดการ</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-orange-50">
@@ -562,7 +562,7 @@ const StockTransferPage = () => {
                             <div className="text-[14px] font-bold text-gray-600">{v.color}</div>
                           </td>
                           <td className="px-5 py-5 text-center font-bold text-gray-400 tabular-nums">{v.engine_size} CC</td>
-                          <td className="px-6 py-5 font-mono font-bold text-gray-950 text-[15px] tracking-tight">{v.chassis_no}</td>
+                          <td className="px-6 py-5 font-mono font-bold text-orange-600 bg-orange-50/40 text-[15px] tracking-tight">{v.chassis_no}</td>
                           <td className="px-5 py-5 text-center">
                             <div className="flex flex-col items-center gap-1">
                                <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-orange-500 text-white shadow-sm uppercase tracking-widest">{v.condition}</span>
@@ -746,13 +746,13 @@ const StockTransferPage = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
-                  <th className="px-6 py-4">เลขที่ใบโอนย้าย</th>
-                  <th className="px-4 py-4 text-center">วันที่บันทึก</th>
-                  <th className="px-4 py-4">คลังสินค้าต้นทาง</th>
-                  <th className="px-4 py-4">คลังสินค้าปลายทาง</th>
-                  <th className="px-4 py-4 text-center">จำนวนรถ</th>
-                  <th className="px-6 py-4 text-center">สถานะ</th>
+                <tr className="bg-gray-50 text-[11px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100">
+                  <th className="px-6 py-5 bg-orange-100 text-orange-700">เลขที่ใบโอนย้าย</th>
+                  <th className="px-4 py-5 text-center">วันที่บันทึก</th>
+                  <th className="px-4 py-5">คลังสินค้าต้นทาง</th>
+                  <th className="px-4 py-5">คลังสินค้าปลายทาง</th>
+                  <th className="px-4 py-5 text-center">จำนวนรถ</th>
+                  <th className="px-6 py-5 text-center">สถานะ</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
@@ -760,7 +760,7 @@ const StockTransferPage = () => {
                   <tr><td colSpan={6} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลประวัติการโอนย้ายในระบบ</td></tr>
                 ) : paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-orange-50/30 transition-all group cursor-pointer border-b border-gray-50 last:border-0" onClick={() => { setFormData(item); setVehicles(item.vehicles || []); setViewMode('form'); }}>
-                    <td className="px-6 py-6 font-bold text-orange-600 font-mono tracking-tight text-[15px]">{item.transfer_no}</td>
+                    <td className="px-6 py-6 font-black text-orange-600 font-mono tracking-tight text-[15px] bg-orange-50/40">{item.transfer_no}</td>
                     <td className="px-4 py-6 text-center font-bold text-gray-500 tabular-nums">{item.transfer_date}</td>
                     <td className="px-4 py-6">
                       <div className="flex flex-col">

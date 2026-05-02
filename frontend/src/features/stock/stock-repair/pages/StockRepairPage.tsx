@@ -4,7 +4,7 @@ import { FaPlus, FaFloppyDisk, FaArrowLeft, FaMagnifyingGlass } from 'react-icon
 import { TbTools, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop } from '../../components';
+import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader } from '../../components';
 import { usePagination } from '../../hooks/usePagination';
 import type { StockRepairFormData, RepairLineFormData } from '../types';
 import { Alert } from '@/utils/sweetalert';
@@ -160,71 +160,28 @@ const StockRepairPage = () => {
         return (
           <div>
             <div className="flex flex-col h-full bg-white">
-              <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm relative">
-                <div className="flex-1 flex items-center gap-3">
-                   <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
-                      <button onClick={() => setViewMode('dashboard')} className="p-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl transition-all ">
-                       <FaArrowLeft size={16} />
-                      </button>
-                      <PageHeader icon={TbTools} title="บันทึกต้นทุนซ่อม" breadcrumbs={[{ label: 'Stock' }, { label: 'Repair' }, { label: 'Form', active: true }]} />
-                   </div>
-                   <button
-                    type="button"
-                    onClick={() => handleNew(false)}
-                    className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all  shadow-sm"
-                  >
-                    <div className="w-5 h-5 rounded-md bg-orange-200 flex items-center justify-center font-bold text-[10px] text-orange-700 shadow-sm">+</div> เริ่มรายการใหม่
-                  </button>
-
-                   <InquiryButton
-                     title="สอบถามรายการซ่อม (Repair Inquiry)"
-                     columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
-                     data={items}
-                     onSelect={handleEdit}
-                     customTrigger={(onClick) => (
-                       <button type="button" onClick={onClick} className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
-                         <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
-                       </button>
-                     )}
-                   />
-                </div>
-
-                <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
-                  <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-orange-500 transition-colors shadow-sm">
-                      <TbUserCircle size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                      <span className="text-[12px] font-bold text-gray-700">{formData.created_by || userName || '-'}</span>
-                    </div>
-                  </div>
-                  <div className="w-px h-6 bg-gray-200/50"></div>
-                  <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-orange-500 transition-colors shadow-sm">
-                      <TbCalendarSearch size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                      <span className="text-[12px] font-bold text-gray-700">{formatMetaDate(formData.created_date) || '-'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="hidden lg:flex flex-col items-end mr-4">
-                    <span className="text-[9px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">Job Number</span>
-                    <span className="text-[14px] font-bold text-gray-900 tracking-tight leading-none mt-1">{formData.job_no || '--'}</span>
-                  </div>
-                  <div className="w-px h-6 bg-gray-200 mx-2"></div>
-                   <button type="button" onClick={handleSubmit} className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all  shadow-lg shadow-orange-200/50">
-                    <FaFloppyDisk className="w-4 h-4" /> บันทึกงานซ่อม
-                  </button>
-                  <button type="button" onClick={() => setViewMode('dashboard')} className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all  bg-white">
-                    ออก
-                  </button>
-                </div>
-              </div>
+              <StickyFormHeader
+                title="บันทึกต้นทุนซ่อม"
+                icon={TbTools}
+                breadcrumbs={[{ label: 'Stock' }, { label: 'Repair' }, { label: 'Form', active: true }]}
+                onBack={() => setViewMode('dashboard')}
+                onSave={handleSubmit}
+                onExit={() => setViewMode('dashboard')}
+                onNew={() => handleNew(false)}
+                recorderName={formData.created_by || userName || '-'}
+                recordDate={formatMetaDate(formData.created_date) || '-'}
+                docNo={formData.job_no || '--'}
+                docLabel="Job Number"
+                saveLabel="บันทึกงานซ่อม"
+                leftActions={
+                  <InquiryButton
+                    title="สอบถามรายการซ่อม (Repair Inquiry)"
+                    columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
+                    data={items}
+                    onSelect={handleEdit}
+                  />
+                }
+              />
 
               <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
                 <button

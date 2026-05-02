@@ -100,12 +100,18 @@ const ReceiveMainTable = ({
                     <td className="px-6 py-6">
                       <div className="flex flex-col">
                         <span className="font-bold text-orange-600 font-mono tracking-tight text-[15px]">{item.receive_id}</span>
-                        <div className="flex gap-1.5 mt-1">
-                          <span className="px-2 py-0.5 bg-gray-50 text-gray-500 rounded-lg text-[10px] font-bold border border-gray-100 uppercase tracking-tighter">
-                            {item.condition}
-                          </span>
-                          <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-bold border border-indigo-100 uppercase tracking-tight">
-                            {item.source_from || 'พร้อมขาย'}
+                        <div className="flex gap-1.5 mt-1.5">
+                          {item.condition && (
+                            <span className={`px-2 py-0.5 rounded-md text-[9px] font-black border uppercase tracking-tighter w-fit ${
+                              item.condition.includes('ใหม่') 
+                                ? 'bg-emerald-50 text-emerald-600 border-emerald-100' 
+                                : 'bg-slate-50 text-slate-500 border-slate-100'
+                            }`}>
+                              {item.condition}
+                            </span>
+                          )}
+                          <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-tighter w-fit">
+                            {item.source_from || 'พร้อมขาย'} {item.vehicles?.length || 0} คัน
                           </span>
                         </div>
                       </div>

@@ -10,6 +10,7 @@ import {
   TbEdit, TbFileText, TbBox, TbHistory, TbTrash, TbReceipt, TbArrowsLeftRight, TbFolder
 } from 'react-icons/tb';
 import { FaFloppyDisk, FaArrowLeft, FaPlus, FaXmark, FaListUl, FaMagnifyingGlass } from 'react-icons/fa6';
+import { EmptyState, TableSkeleton, Skeleton, DashboardSkeleton } from '../../components';
 
 /* ── Sunshine V4 Design Tokens ── */
 const V4 = {
@@ -362,7 +363,6 @@ const StockDesignStandardV4 = () => {
                 <p className="text-xs font-bold text-gray-500 mb-3">Ghost (ออก / กลับ)</p>
                 <div className="flex gap-3">
                   <button className="p-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl transition-all "><FaArrowLeft size={16} /></button>
-                  <button className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all ">ออก</button>
                 </div>
                 <CodeBlock text="border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600" />
               </div>
@@ -572,44 +572,38 @@ const COLORS = {
           {/* ═══ EXTRA COMPONENTS (V4 Implementation) ═══ */}
           <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
             <SectionTitle icon={TbGridDots} title="Extra Components (ส่วนประกอบเพิ่มเติม)" sub="ตัวอย่างสถานะว่าง, การโหลดข้อมูล และระบบ Tab มาตรฐาน V4" />
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
               {/* Empty State & Loading */}
               <div className="space-y-10">
                 {/* Empty State */}
                 <div className="space-y-4">
                   <p className="text-sm font-bold text-gray-700">1. Empty State (เมื่อไม่มีข้อมูล)</p>
-                  <div className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-3xl p-10 flex flex-col items-center justify-center text-center">
-                    <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4 border-4 border-white shadow-sm">
-                      <TbBox className="text-gray-300" size={40} />
-                    </div>
-                    <h4 className="text-base font-bold text-gray-900 mb-1">ไม่พบข้อมูลในรายการ</h4>
-                    <p className="text-sm text-gray-400 max-w-[240px] mb-6">ขณะนี้ยังไม่มีข้อมูลการรับรถเข้าสต็อก กรุณาเพิ่มรายการใหม่เพื่อเริ่มต้น</p>
-                    <button className="px-6 py-2 bg-white border-2 border-orange-200 text-orange-600 rounded-xl text-sm font-bold hover:bg-orange-500 hover:text-white hover:border-orange-500 transition-all  flex items-center gap-2">
-                      <FaPlus size={12} /> เพิ่มรายการใหม่
-                    </button>
+                  <div className="bg-white rounded-[2rem] border border-gray-100 p-2 shadow-sm">
+                    <EmptyState 
+                      onAction={() => Alert.info('Action Triggered')}
+                      description="ขณะนี้ยังไม่มีข้อมูลในรายการที่คุณเรียกดู กรุณาเพิ่มรายการใหม่เพื่อเริ่มต้นใช้งานในส่วนนี้"
+                    />
                   </div>
-                  <CodeBlock text="Icon: TbBox (gray-300) / Border: dashed gray-200 / BG: gray-50" />
+                  <CodeBlock text="<EmptyState onAction={handleNew} description='...' />" />
                 </div>
 
                 {/* Loading Skeleton */}
                 <div className="space-y-4">
                   <p className="text-sm font-bold text-gray-700">2. Loading Skeleton (สถานะโหลดข้อมูล)</p>
-                  <div className="bg-white border border-gray-100 rounded-2xl p-6 space-y-4 shadow-sm">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-gray-100 rounded-xl animate-pulse" />
-                      <div className="space-y-2 flex-1">
-                        <div className="h-4 bg-gray-100 rounded-md w-1/3 animate-pulse" />
-                        <div className="h-3 bg-gray-50 rounded-md w-1/2 animate-pulse" />
+                  <div className="bg-white border border-gray-100 rounded-3xl p-8 space-y-6 shadow-sm overflow-hidden">
+                    <div className="flex items-center gap-4">
+                      <Skeleton className="w-16 h-16 rounded-2xl" />
+                      <div className="space-y-3 flex-1">
+                        <Skeleton className="h-5 w-1/3" />
+                        <Skeleton className="h-4 w-1/2" />
                       </div>
                     </div>
-                    <div className="space-y-3 pt-4">
-                      <div className="h-10 bg-gray-50 rounded-xl w-full animate-pulse" />
-                      <div className="h-10 bg-gray-50 rounded-xl w-full animate-pulse" />
-                      <div className="h-10 bg-gray-50 rounded-xl w-full animate-pulse" />
+                    <div className="space-y-4">
+                      <TableSkeleton rows={3} cols={4} />
                     </div>
                   </div>
-                  <CodeBlock text="Classes: bg-gray-100/50 animate-pulse rounded-xl" />
+                  <CodeBlock text="<DashboardSkeleton /> | <TableSkeleton /> | <Skeleton />" />
                 </div>
 
                 {/* Back to Top */}
@@ -631,7 +625,7 @@ const COLORS = {
               {/* Tabs System */}
               <div className="space-y-8">
                 <p className="text-sm font-bold text-gray-700">4. V4 Tabs System (ระบบแท็บ)</p>
-                
+
                 {/* Visual Tab Mockup */}
                 <div className="bg-white border border-gray-100 rounded-2xl p-2 shadow-sm">
                   <div className="flex items-center gap-2 border-b border-gray-100 px-4">
