@@ -4,7 +4,7 @@ import { TbEdit, TbTrash } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import ModelLookup from '../../shared/components/ModelLookup';
+import LookupInput from '../../shared/components/LookupInput';
 import { MOCK_BRANDS } from '../../shared/mockData';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
@@ -17,6 +17,13 @@ const brandLookupData = MOCK_BRANDS.map((brand, index) => ({
   brand_id: index + 1,
   brand_name: brand,
 }));
+
+const getBrandDisplay = (brandId: number) => {
+  if (!brandId) return '';
+  const selected = brandLookupData.find((item) => item.brand_id === brandId);
+  if (!selected) return String(brandId);
+  return `${selected.brand_id} - ${selected.brand_name}`;
+};
 
 const ModelSetup = () => {
   const [items, setItems] = useState<ModelItem[]>(MAIN_MODEL_MOCK_DATA);
@@ -161,7 +168,7 @@ const ModelSetup = () => {
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'} icon={FaPencil}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
-              label="ชื่อรุ่นสินค้า"
+              label="ชื่อรุ่นหลัก"
               placeholder="เช่น CB150R"
               value={formData.model_name}
               onChange={(value) => setFormData((prev) => ({ ...prev, model_name: value as string }))}
@@ -173,20 +180,26 @@ const ModelSetup = () => {
               value={formData.secondary_modal_name}
               onChange={(value) => setFormData((prev) => ({ ...prev, secondary_modal_name: value as string }))}
             />
-            <ModelLookup
+            <LookupInput
               label="ยี่ห้อสินค้า"
               placeholder="เลือกยี่ห้อ..."
-              modalTitle="เลือกยี่ห้อสินค้า"
-              displayFormat={(item) => String(item.brand_name)}
-              data={brandLookupData}
-              columns={[{ key: 'brand_id', label: 'Brand ID', width: '30%' }, { key: 'brand_name', label: 'ชื่อยี่ห้อ', width: '70%' }]}
-              value={brandLookupData.find((item) => item.brand_id === formData.brand_id) || null}
-              onSelect={(item) => setFormData((prev) => ({ ...prev, brand_id: Number(item.brand_id) }))}
-              onClear={() => setFormData((prev) => ({ ...prev, brand_id: 0 }))}
+              value={formData.brand_id ? String(formData.brand_id) : ''}
+              displayValue={getBrandDisplay(formData.brand_id)}
+              onChange={(value) => {
+                const parsed = Number(value);
+                setFormData((prev) => ({ ...prev, brand_id: Number.isNaN(parsed) ? 0 : parsed }));
+              }}
+              onSelect={(item) => setFormData((prev) => ({ ...prev, brand_id: Number(item.brand_id ?? 0) }))}
+              lookupColumns={[
+                { key: 'brand_id', label: 'Brand ID', width: '30%' },
+                { key: 'brand_name', label: 'ชื่อยี่ห้อ', width: '70%' },
+              ]}
+              lookupData={brandLookupData as unknown as Record<string, unknown>[]}
+              lookupTitle="เลือกยี่ห้อสินค้า"
               required
             />
             <FormInput
-              label="Model Year"
+              label="รุ่นปี"
               placeholder="เช่น 2024"
               value={String(formData.modal_year ?? '')}
               onChange={(value) => {
