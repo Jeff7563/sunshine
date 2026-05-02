@@ -7,6 +7,7 @@ import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 import Pagination from '../../components/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
+import { formatDateDMY } from '../../../../utils/format';
 
 const formatDateInputValue = (date: Date) => {
   const year = date.getFullYear();
@@ -315,26 +316,28 @@ const StockOnDatePage = () => {
 
           <div>
             <label className="block text-sm font-semibold text-gray-600 mb-1.5">
-              สต็อกคงเหลือรวม คัน
+              สต็อกคงเหลือ
             </label>
             <input
               type="number"
               placeholder="ระบุจำนวน"
               value={remainingStockTotal || ''}
               onChange={(e) => setRemainingStockTotal(e.target.value ? Number(e.target.value) : undefined)}
+                onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
               className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none transition-all"
             />
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-gray-600 mb-1.5">
-              สต็อกล่วงหน้ารวม คัน
+              สต็อกล่วงหน้า
             </label>
             <input
               type="number"
               placeholder="ระบุจำนวน"
               value={preOrderStockTotal || ''}
               onChange={(e) => setPreOrderStockTotal(e.target.value ? Number(e.target.value) : undefined)}
+                onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
               className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none transition-all"
             />
           </div>
@@ -531,7 +534,7 @@ const StockOnDatePage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่แจ้งย้าย</p>
-                  <p className="text-sm text-gray-700">{selectedResult.transferNotifyDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.transferNotifyDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สถานที่นับ</p>
@@ -551,7 +554,7 @@ const StockOnDatePage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่รับ</p>
-                  <p className="text-sm text-gray-700">{selectedResult.receivingDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.receivingDate)}</p>
                 </div>
                 <div className="md:col-span-2 lg:col-span-2">
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเหตุ</p>
@@ -568,7 +571,7 @@ const StockOnDatePage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่ขาย</p>
-                  <p className="text-sm text-gray-700">{selectedResult.saleDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.saleDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่จอง</p>
@@ -576,7 +579,7 @@ const StockOnDatePage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่จอง</p>
-                  <p className="text-sm text-gray-700">{selectedResult.reservationDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.reservationDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">กำลังโอนย้าย</p>

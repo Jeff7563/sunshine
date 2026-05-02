@@ -10,6 +10,7 @@ import { useEmployee } from '../hooks';
 import { employeeApi } from '../services/employeeApi';
 import type { EmployeeFormData, EmployeeResult } from '../types';
 import IsActive from '../../../shared/components/IsActive';
+import { formatDateDMY } from '../../../../../utils/format';
 
 const ROLE_OPTIONS = [
   { value: 1, label: 'Admin' },
@@ -198,6 +199,7 @@ const EmployeePage = () => {
                         onChange={(e) => setField('joined_date', e.target.value)}
                         className={inputClassName}
                       />
+                      <p className="text-xs text-gray-500">แสดงผล: {formatDateDMY(formData.joined_date)}</p>
                     </div>
 
                     <FormInput
@@ -259,6 +261,7 @@ const EmployeePage = () => {
                         onChange={(e) => setField('closed_date', e.target.value)}
                         className={inputClassName}
                       />
+                      <p className="text-xs text-gray-500">แสดงผล: {formatDateDMY(formData.closed_date)}</p>
                     </div>
 
                     <div className="md:col-span-2 xl:col-span-3">
@@ -334,7 +337,7 @@ const EmployeePage = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 mt-6 pt-5 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
               className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
@@ -412,7 +415,7 @@ const EmployeePage = () => {
                       <td className="px-4 py-4 text-sm text-gray-600">{item.dept_id || '-'}</td>
                       <td className="px-4 py-4 text-sm text-gray-600">{item.branch_id || '-'}</td>
                       <td className="px-4 py-4 text-sm text-gray-600">{item.username}</td>
-                      <td className="px-4 py-4 text-sm text-gray-500">{item.joined_date || '-'}</td>
+                      <td className="px-4 py-4 text-sm text-gray-500">{formatDateDMY(item.joined_date)}</td>
                       <td className="px-4 py-4 text-center">
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${

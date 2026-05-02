@@ -7,7 +7,7 @@ import Swal, { SweetAlertOptions } from 'sweetalert2';
 
 // Colors based on Sunshine V3 Design System
 const COLORS = {
-  primary: '#4f46e5', // indigo-600
+  primary: '#f97316', // orange-500 (V4 theme)
   success: '#10b981', // emerald-500
   error: '#ef4444',   // red-500
   warning: '#f59e0b', // amber-500

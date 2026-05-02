@@ -6,6 +6,7 @@ import type { LookupColumn } from '../../components/LookupModal';
 import LookupInput from '../../components/LookupInput';
 import Pagination from '../../components/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
+import { formatDateDMY } from '../../../../utils/format';
 
 const InquiryInTransitPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiryInTransit();
@@ -180,7 +181,7 @@ const InquiryInTransitPage = () => {
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 font-semibold mb-1">วันที่โอน</p>
-                      <p className="text-sm text-gray-600">{item.transferDate}</p>
+                      <p className="text-sm text-gray-600">{formatDateDMY(item.transferDate)}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 font-semibold mb-1">สาขาต้นทาง → ปลายทาง</p>
@@ -230,7 +231,7 @@ const InquiryInTransitPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่โอน</p>
-                  <p className="text-sm text-gray-700">{selectedItem.transferDate}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedItem.transferDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สาขาที่โอน</p>
