@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { FaArrowLeft, FaBoxOpen } from 'react-icons/fa6';
-import { TbShieldCheck, TbUserCircle, TbCalendarSearch, TbCheck, TbX } from 'react-icons/tb';
+import { FaBoxOpen } from 'react-icons/fa6';
+import { TbShieldCheck, TbX } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { PageHeader, StickyFormHeader } from '../../components';
+import { StickyFormHeader } from '../../components';
 import type { TransferApprovalVehicle, TransferApprovalItem } from '../types';
+
+import ApprovalReviewHeader from '../components/ApprovalReviewHeader';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -77,9 +79,6 @@ const TransferApprovalPage = () => {
     }
   };
 
-  const sideLabel = "w-[140px] shrink-0 text-right text-[13px] font-bold text-gray-500 leading-tight uppercase tracking-wide";
-  const readOnlyValue = "flex-1 px-5 py-3 rounded-2xl bg-gray-50 border border-gray-100 text-sm font-bold text-gray-800 shadow-inner group-hover/field:border-orange-200";
-
   if (viewMode === 'list') {
     return (
       <div className="p-8 space-y-8 h-full bg-gray-50/20 overflow-auto">
@@ -95,18 +94,9 @@ const TransferApprovalPage = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-              <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center group/card hover:border-orange-200">
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Items Waiting</span>
-                <span className="text-4xl font-bold text-gray-950 group-hover/card:text-orange-600">{pendingApprovals.length}</span>
-              </div>
-              <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center group/card hover:border-orange-200">
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Processed Today</span>
-                <span className="text-4xl font-bold text-gray-950 group-hover/card:text-orange-600">0</span>
-              </div>
-              <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center group/card hover:border-orange-200">
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Rejected Today</span>
-                <span className="text-4xl font-bold text-gray-950 group-hover/card:text-orange-600">0</span>
-              </div>
+              <SummarySmallCard label="Items Waiting" value={pendingApprovals.length} />
+              <SummarySmallCard label="Processed Today" value={0} />
+              <SummarySmallCard label="Rejected Today" value={0} />
             </div>
 
             <div className="rounded-[2rem] border border-gray-100 overflow-hidden shadow-inner bg-white group/table">
@@ -129,9 +119,7 @@ const TransferApprovalPage = () => {
                   {pendingApprovals.map((item) => (
                     <tr key={item.id} className="group/row hover:bg-orange-50/30 cursor-pointer border-transparent" onClick={() => handleSelect(item)}>
                       <td className="px-10 py-6">
-                        <div className="flex items-center gap-3 p-2 rounded-lg">
-                          <span className="font-black text-orange-600 font-mono tracking-tight group-hover/row:text-orange-700">{item.transfer_no}</span>
-                        </div>
+                        <span className="font-black text-orange-600 font-mono tracking-tight group-hover/row:text-orange-700">{item.transfer_no}</span>
                       </td>
                       <td className="px-6 py-6 text-center text-[13px] font-bold text-gray-500 tabular-nums">{item.transfer_date}</td>
                       <td className="px-6 py-6">
@@ -164,17 +152,12 @@ const TransferApprovalPage = () => {
   return (
     <div className="h-full flex flex-col bg-gray-50/20 overflow-auto">
       <StickyFormHeader
-        title="อนุมัติการโอนย้ายรถยนต์"
-        icon={TbShieldCheck}
+        title="อนุมัติการโอนย้ายรถยนต์" icon={TbShieldCheck}
         breadcrumbs={[{ label: 'Transfer' }, { label: 'Approval List', onClick: () => setViewMode('list') }, { label: 'Review Details', active: true }]}
-        onBack={() => setViewMode('list')}
-        onSave={handleApprove}
-        onExit={() => setViewMode('list')}
+        onBack={() => setViewMode('list')} onSave={handleApprove} onExit={() => setViewMode('list')}
         recorderName={formData.created_by || userName || '-'}
         recordDate={formatMetaDate(formData.created_date) || '-'}
-        docNo={formData.approval_no || '--'}
-        docLabel="Approval No."
-        saveLabel="อนุมัติข้อมูล"
+        docNo={formData.approval_no || '--'} docLabel="Approval No." saveLabel="อนุมัติข้อมูล"
         extraActions={
           <button onClick={handleReject} className="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg shadow-red-200/50">
             <TbX size={18} /> ปฏิเสธรายการ
@@ -183,32 +166,7 @@ const TransferApprovalPage = () => {
       />
 
       <div className="flex-1 min-h-0 p-8 space-y-10">
-        <div className="bg-white rounded-[3rem] p-12 border border-gray-100 shadow-sm relative overflow-hidden group/container max-w-[1600px] mx-auto">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/20 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-
-          <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-            <div className="p-4 bg-gray-950 text-orange-500 rounded-2xl border border-gray-800 shadow-lg"><TbShieldCheck size={36} /></div>
-            <div>
-              <h4 className="text-2xl font-bold text-gray-950 tracking-tight">รายละเอียดเอกสารขออนุมัติ</h4>
-              <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] opacity-80 font-mono">Transfer Approval Transaction Review</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-20 gap-y-7 relative z-10">
-            <div className="space-y-6">
-              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>เลขที่อนุมัติ</label><div className={`${readOnlyValue} bg-orange-50/30 text-orange-600 border-orange-100`}>{formData.approval_no || '-'}</div></div>
-              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>เลขที่ใบโอนย้าย</label><div className={`${readOnlyValue} font-mono tracking-tight`}>{formData.transfer_no || '-'}</div></div>
-              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>วันที่โอนย้าย</label><div className={readOnlyValue}>{formData.transfer_date || '-'}</div></div>
-              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>วันที่รับโอน</label><div className={readOnlyValue}>{formData.receive_date || 'รอยันยืนวันที่รับจากปลายทาง'}</div></div>
-            </div>
-            <div className="space-y-6">
-              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>สาขาต้นทางที่โอน</label><div className={readOnlyValue}>Branch {formData.dispatch_branch_id} (WH {formData.from_warehouse_id})</div></div>
-              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>สาขาปลายทางที่รับโอน</label><div className={readOnlyValue}>Branch {formData.receiving_branch_id} (WH {formData.to_warehouse_id})</div></div>
-              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>พนักงานผู้ส่งโอน</label><div className={readOnlyValue}>{formData.sender_staff_id || '-'}</div></div>
-              <div className="flex items-center gap-4 group/field"><label className={sideLabel}>สถานะรวม</label><div className={`${readOnlyValue} italic text-orange-500`}>Awaiting Final Approval</div></div>
-            </div>
-          </div>
-        </div>
+        <ApprovalReviewHeader formData={formData} />
 
         <div className="bg-white rounded-[3rem] border border-gray-100 shadow-sm overflow-hidden max-w-[1600px] mx-auto group/table">
           <div className="bg-gray-950 px-10 py-6 flex items-center justify-between border-b-2 border-orange-500">
@@ -259,14 +217,18 @@ const TransferApprovalPage = () => {
               </tbody>
             </table>
           </div>
-          <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none">Created By Admin at {formData.created_date}</span>
-            <span className="text-[15px] font-bold text-orange-600 tracking-tight uppercase leading-none">{vehicles.length} Units Awaiting Decision</span>
-          </div>
+          <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between"><span className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none">Created By Admin at {formData.created_date}</span><span className="text-[15px] font-bold text-orange-600 tracking-tight uppercase leading-none">{vehicles.length} Units Awaiting Decision</span></div>
         </div>
       </div>
     </div>
   );
 };
+
+const SummarySmallCard = ({ label, value }: any) => (
+  <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center group/card hover:border-orange-200">
+    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">{label}</span>
+    <span className="text-4xl font-bold text-gray-950 group-hover/card:text-orange-600">{value}</span>
+  </div>
+);
 
 export default TransferApprovalPage;

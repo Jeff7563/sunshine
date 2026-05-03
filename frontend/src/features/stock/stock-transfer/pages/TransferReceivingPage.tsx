@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbPackageImport, TbFileDescription, TbUserCircle, TbCalendarSearch, TbTrash, TbCheck } from 'react-icons/tb';
-import { FaFloppyDisk, FaArrowLeft, FaPlus, FaBoxOpen, FaMagnifyingGlass } from 'react-icons/fa6';
+import { TbPackageImport, TbFileDescription, TbTrash } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
+
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, PageHeader, ScrollToTop, InquiryButton, StickyFormHeader } from '../../components';
+import { LookupModal, ScrollToTop, InquiryButton, StickyFormHeader } from '../../components';
+
+import { useTransferForm } from '../hooks/useTransferForm';
 import type { TransferReceivingFormData, TransferReceivingVehicle } from '../types';
+
+import ReceivingHeaderForm from '../components/ReceivingHeaderForm';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -38,22 +42,20 @@ const TransferReceivingPage = () => {
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
 
-  const [formData, setFormData] = useState<TransferReceivingFormData>({ ...emptyForm });
-  const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
-  const [modals, setModals] = useState({ dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false });
-  const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
+  const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
 
-  const activeBranches = branches.filter(b => b.is_active);
-  const activeWarehouses = warehouses.filter(w => w.is_active);
+  const {
+    formData, modals, setModal, handleInputChange, resetForm, confirmReset
+  } = useTransferForm<TransferReceivingFormData, any>(emptyForm, {
+    dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false
+  });
 
   const handleNew = () => {
-    Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then((result) => {
-      if (result.isConfirmed) {
-        setFormData({ ...emptyForm });
-        setVehicles([]);
-        setActiveTab('header');
-      }
+    confirmReset(() => {
+      resetForm();
+      setVehicles([]);
+      setActiveTab('header');
     });
   };
 
@@ -70,9 +72,8 @@ const TransferReceivingPage = () => {
     navigate('/stock/transfer');
   };
 
-  const sideLabel = "w-[130px] xl:w-[150px] shrink-0 text-right text-[13px] font-bold text-gray-500 leading-tight uppercase tracking-wide";
-  const classicInput = "w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white shadow-sm";
-  const lookupBtn = "px-4 bg-gray-950 text-orange-500 border border-gray-800 rounded-xl hover:bg-orange-500 hover:text-white flex items-center justify-center shadow-lg shadow-gray-900/10";
+  const activeBranches = branches.filter(b => b.is_active);
+  const activeWarehouses = warehouses.filter(w => w.is_active);
 
   const agingBadge = (days: number) => {
     if (days > 180) return <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-widest leading-none">DEAD STOCK ({days} วัน)</span>;
@@ -83,128 +84,35 @@ const TransferReceivingPage = () => {
   return (
     <div className="relative min-h-0">
       <div className="flex flex-col h-full bg-white">
-        {/* Header Navigation */}
         <StickyFormHeader
-          title="บันทึกรับเข้าสินค้าจากการโอนย้าย"
-          icon={TbPackageImport}
+          title="บันทึกรับเข้าสินค้าจากการโอนย้าย" icon={TbPackageImport}
           breadcrumbs={[{ label: 'Stock' }, { label: 'Transfer' }, { label: 'Receiving', active: true }]}
-          onBack={() => navigate('/stock/transfer')}
-          onSave={handleSubmit}
-          onExit={() => navigate('/stock/transfer')}
-          onNew={handleNew}
+          onBack={() => navigate('/stock/transfer')} onSave={handleSubmit}
+          onExit={() => navigate('/stock/transfer')} onNew={handleNew}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           saveLabel="บันทึกรับรถโอน"
-          leftActions={
-            <InquiryButton
-                title="สอบถามใบโอนย้าย"
-                columns={[
-                  { key: 'transfer_no', label: 'เลขที่โอน' },
-                  { key: 'transfer_date', label: 'วันที่โอน' },
-                  { key: 'dispatch_branch_name', label: 'สาขาต้นทาง' },
-                ]}
-                data={[]}
-                onSelect={() => {}}
-            />
-          }
+          leftActions={<InquiryButton title="สอบถามใบโอนย้าย" columns={[{ key: 'transfer_no', label: 'เลขที่โอน' }]} data={[]} onSelect={() => {}} />}
         />
 
         <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 shadow-sm">
           <button onClick={() => setActiveTab('header')} className={`px-8 py-5 text-sm border-b-[3px] relative -mb-[px] ${activeTab === 'header' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
-            <div className="flex items-center gap-3">
-              <TbPackageImport size={20} className={activeTab === 'header' ? 'text-orange-500' : 'text-gray-300'} />
-              ข้อมูลส่ง/รับโอน
-            </div>
+            <div className="flex items-center gap-3"><TbPackageImport size={20} className={activeTab === 'header' ? 'text-orange-500' : 'text-gray-300'} /> ข้อมูลส่ง/รับโอน </div>
           </button>
           <button onClick={() => setActiveTab('vehicles')} className={`px-8 py-5 text-sm border-b-[3px] relative -mb-[px] ${activeTab === 'vehicles' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
             <div className="flex items-center gap-3">
-              <TbFileDescription size={20} className={activeTab === 'vehicles' ? 'text-orange-500' : 'text-gray-300'} />
-              รายการสินค้าที่ได้รับ
-              {vehicles.length > 0 && (
-                <span className="bg-orange-500 text-white rounded-full text-[10px] w-5 h-5 flex items-center justify-center font-bold">
-                  {vehicles.length}
-                </span>
-              )}
+              <TbFileDescription size={20} className={activeTab === 'vehicles' ? 'text-orange-500' : 'text-gray-300'} /> รายการสินค้าที่ได้รับ 
+              {vehicles.length > 0 && <span className="bg-orange-500 text-white rounded-full text-[10px] w-5 h-5 flex items-center justify-center font-bold ml-2">{vehicles.length}</span>}
             </div>
           </button>
         </div>
 
         <div className="flex-1 min-h-0 bg-gray-50/30 overflow-auto">
           {activeTab === 'header' ? (
-            <div className="p-8">
-              <div className="bg-white rounded-[40px] p-12 border border-gray-100 relative overflow-hidden group/container shadow-sm">
-                <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/50 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-                <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-                  <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl">
-                    <TbPackageImport size={36} />
-                  </div>
-                  <div>
-                    <h2 className="text-2xl font-bold text-gray-950 tracking-tight">รายละเอียดการรับเข้าสินค้าจากการโอนย้าย</h2>
-                    <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] opacity-80 font-mono leading-none">Inter-Branch Stock Receiving Entry</p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-12 gap-y-8">
-                  <div className="space-y-7">
-                    <div className="flex items-center gap-4 group/field"><label className={sideLabel}>วันที่โอนย้าย</label><input type="date" value={formData.transfer_date} onChange={e => setFormData(p => ({ ...p, transfer_date: e.target.value }))} className={classicInput} /></div>
-                    <div className="flex items-center gap-4 group/field"><label className={sideLabel}>เลขที่ใบโอนย้าย <span className="text-orange-500 font-black">*</span></label><input value={formData.transfer_no} onChange={e => setFormData(p => ({ ...p, transfer_no: e.target.value }))} className={`${classicInput} font-mono tracking-tight bg-gray-50/50 group-hover/field:border-orange-500`} placeholder="เอกสารอ้างอิงต้นทาง..." /></div>
-                    <div className="flex items-center gap-4 group/field"><label className={sideLabel}>วันที่รับโอนย้าย <span className="text-orange-500 font-black">*</span></label><input type="date" value={formData.receive_date} onChange={e => setFormData(p => ({ ...p, receive_date: e.target.value }))} className={`${classicInput} bg-orange-50/20 border-orange-100 group-hover/field:border-orange-500`} /></div>
-                    <div className="flex items-center gap-4 group/field pt-4 border-t border-gray-50">
-                      <label className={sideLabel}>สาขาต้นทาง</label>
-                      <div className="flex-1 flex gap-2">
-                        <input readOnly value={activeBranches.find(b => b.id === formData.dispatch_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer group-hover/field:border-orange-500 placeholder:text-gray-300 font-bold`} onClick={() => setModal('dispatchBranch', true)} placeholder="สาขาต้นทาง..." />
-                        <button onClick={() => setModal('dispatchBranch', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4 group/field">
-                      <label className={sideLabel}>สาขาปลายทาง</label>
-                      <div className="flex-1 flex gap-2">
-                        <input readOnly value={activeBranches.find(b => b.id === formData.receiving_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer group-hover/field:border-orange-500 placeholder:text-gray-300 font-bold`} onClick={() => setModal('receiveBranch', true)} placeholder="สาขาปลายทาง..." />
-                        <button onClick={() => setModal('receiveBranch', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="space-y-7">
-                    <div className="flex items-center gap-4 group/field">
-                      <label className={sideLabel}>โอนให้คลัง</label>
-                      <div className="flex-1 flex gap-2">
-                        <input readOnly value={activeWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer group-hover/field:border-orange-500 bg-orange-50/20 border-orange-100 placeholder:text-gray-300 font-bold`} onClick={() => setModal('warehouse', true)} placeholder="เลือกคลังรับเข้า..." />
-                        <button onClick={() => setModal('warehouse', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4 group/field">
-                      <label className={sideLabel}>พนักงานผู้โอน</label>
-                      <div className="flex-1 flex gap-2">
-                        <input readOnly value={formData.sender_staff_id} className={`${classicInput} cursor-pointer group-hover/field:border-orange-500 placeholder:text-gray-300 font-bold`} onClick={() => setModal('sender', true)} placeholder="เจ้าหน้าที่ต้นทาง..." />
-                        <button onClick={() => setModal('sender', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4 group/field">
-                      <label className={sideLabel}>พนักงานรับโอน</label>
-                      <div className="flex-1 flex gap-2">
-                        <input readOnly value={formData.receiver_staff_id} className={`${classicInput} cursor-pointer group-hover/field:border-orange-500 bg-orange-50/20 border-orange-100 placeholder:text-gray-300 font-bold`} onClick={() => setModal('receiver', true)} placeholder="เจ้าหน้าที่ปลายทาง..." />
-                        <button onClick={() => setModal('receiver', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4 group/field">
-                      <label className={sideLabel}>ผู้อนุมัติโอน</label>
-                      <input value={formData.approver_id} onChange={e => setFormData(p => ({ ...p, approver_id: e.target.value }))} className={`${classicInput} group-hover/field:border-orange-500`} placeholder="ชื่อผู้อนุมัติ (ถ้ามี)..." />
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-12 pt-8 border-t border-gray-50 relative z-10">
-                  <div className="flex items-start gap-4 group/field">
-                    <label className={`${sideLabel} pt-4`}>หมายเหตุการรับ</label>
-                    <textarea
-                      value={formData.remark}
-                      onChange={e => setFormData(p => ({ ...p, remark: e.target.value }))}
-                      rows={3}
-                      className={`${classicInput} resize-none group-hover/field:border-orange-500 font-bold`}
-                      placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับการตรวจรับสินค้า (เช่น รถมีรอย, อุปกรณ์ไม่ครบ)..."
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
+            <ReceivingHeaderForm
+              formData={formData} handleInputChange={handleInputChange} setModal={setModal}
+              activeBranches={activeBranches} activeWarehouses={activeWarehouses}
+            />
           ) : (
             <div className="p-8 max-w-[1600px] mx-auto">
               <div className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden group/table shadow-sm">
@@ -216,9 +124,7 @@ const TransferReceivingPage = () => {
                         <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Status: Ready for Inventory</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <span className="text-[10px] font-bold bg-orange-500/10 text-orange-500 px-5 py-2.5 rounded-full border border-orange-500/20 uppercase tracking-[0.2em] leading-none">Total: {vehicles.length} Units</span>
-                  </div>
+                  <div className="flex items-center gap-4"><span className="text-[10px] font-bold bg-orange-500/10 text-orange-500 px-5 py-2.5 rounded-full border border-orange-500/20 uppercase tracking-[0.2em] leading-none">Total: {vehicles.length} Units</span></div>
                 </div>
                 <div className="overflow-x-auto custom-scrollbar">
                   <table className="w-full text-left border-collapse min-w-[1100px]">
@@ -258,32 +164,25 @@ const TransferReceivingPage = () => {
                           </td>
                           <td className="px-6 py-6 text-sm font-bold text-gray-400 tabular-nums">{v.engine_size} CC</td>
                           <td className="px-6 py-6 font-mono text-[13px] font-bold text-gray-400">{v.engine_no || '-'}</td>
-                          <td className="px-6 py-6 text-center">
-                            <span className="px-3 py-1 bg-gray-950 text-orange-500 rounded-lg text-[10px] font-bold border border-gray-800 uppercase tracking-widest shadow-lg">{v.transfer_status || 'PS'}</span>
-                          </td>
+                          <td className="px-6 py-6 text-center"><span className="px-3 py-1 bg-gray-950 text-orange-500 rounded-lg text-[10px] font-bold border border-gray-800 uppercase tracking-widest shadow-lg">{v.transfer_status || 'PS'}</span></td>
                           <td className="px-6 py-6 text-center">{agingBadge(v.aging_days)}</td>
-                          <td className="px-10 py-6 text-center">
-                            <button onClick={() => handleDelete(v.id)} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl border border-transparent hover:border-orange-100 shadow-inner" title="ลบรายการ"><TbTrash size={20} /></button>
-                          </td>
+                          <td className="px-10 py-6 text-center"><button onClick={() => handleDelete(v.id)} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl border border-transparent hover:border-orange-100 shadow-inner" title="ลบรายการ"><TbTrash size={20} /></button></td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none">Receiver: {formData.receiver_staff_id || 'NOT ASSIGNED'}</span>
-                  <span className="text-[18px] font-bold text-orange-600 tracking-tighter uppercase leading-none">{vehicles.length} Units <span className="text-[11px] tracking-widest ml-1">Confirmed</span></span>
-                </div>
+                <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between"><span className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none">Receiver: {formData.receiver_staff_id || 'NOT ASSIGNED'}</span><span className="text-[18px] font-bold text-orange-600 tracking-tighter uppercase leading-none">{vehicles.length} Units <span className="text-[11px] tracking-widest ml-1">Confirmed</span></span></div>
               </div>
             </div>
           )}
         </div>
       </div>
-      <LookupModal open={modals.dispatchBranch} title="สาขาต้นทาง" lazy data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { setFormData(p => ({ ...p, dispatch_branch_id: b.id })); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
-      <LookupModal open={modals.receiveBranch} title="สาขารับงาน" lazy data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { setFormData(p => ({ ...p, receiving_branch_id: b.id })); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
-      <LookupModal open={modals.warehouse} title="คลังสินค้า" lazy data={activeWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { setFormData(p => ({ ...p, to_warehouse_id: w.id })); setModal('warehouse', false); }} onClose={() => setModal('warehouse', false)} />
-      <LookupModal open={modals.sender} title="เจ้าหน้าที่ส่งโอน" lazy data={[{ id: 1, emp_code: 'S01', name: 'นายมานะ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData(p => ({ ...p, sender_staff_id: s.emp_code })); setModal('sender', false); }} onClose={() => setModal('sender', false)} />
-      <LookupModal open={modals.receiver} title="พนักงานรับของ" lazy data={[{ id: 1, emp_code: 'R01', name: 'นายปิติ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData(p => ({ ...p, receiver_staff_id: s.emp_code })); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
+      <LookupModal open={modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('dispatch_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
+      <LookupModal open={modals.receiveBranch} title="สาขารับงาน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('receiving_branch_id', b.id); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
+      <LookupModal open={modals.warehouse} title="คลังสินค้า" data={activeWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('warehouse', false); }} onClose={() => setModal('warehouse', false)} />
+      <LookupModal open={modals.sender} title="เจ้าหน้าที่ส่งโอน" data={[{ id: 1, emp_code: 'S01', name: 'นายมานะ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('sender_staff_id', s.emp_code); setModal('sender', false); }} onClose={() => setModal('sender', false)} />
+      <LookupModal open={modals.receiver} title="พนักงานรับของ" data={[{ id: 1, emp_code: 'R01', name: 'นายปิติ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', s.emp_code); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
       <ScrollToTop />
     </div>
   );
