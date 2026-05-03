@@ -1,4 +1,4 @@
-import { TbReceiptTax, TbCar, TbFolder } from 'react-icons/tb';
+import { TbReceiptTax, TbBuildingWarehouse, TbFolder } from 'react-icons/tb';
 import type { StockReceiveFormData } from '../types';
 
 type BranchOption = { id: number; branch_name: string; };
@@ -71,7 +71,7 @@ const ReceiveTabContent = ({
 
         <div className="flex items-center gap-4 mb-10 border-b border-gray-50 pb-6 relative z-10">
           <div className="p-3 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 transition-transform group-hover/container:scale-110">
-            <TbCar size={28} />
+            <TbBuildingWarehouse size={28} />
           </div>
           <div>
             <h4 className="text-2xl font-semibold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับสินค้า</h4>

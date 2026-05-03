@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { FaListUl } from 'react-icons/fa6';
-import { TbArrowsTransferDown, TbFileCheck, TbCar, TbClockHour4 } from 'react-icons/tb';
+import { TbArrowsTransferDown, TbFileCheck, TbBuildingWarehouse, TbClockHour4 } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { InquiryButton, PageHeader, SearchBar, Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
@@ -70,10 +70,10 @@ const TransferHistoryPage = () => {
           </div>
         </button>
         <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6 flex items-center gap-4 group">
-          <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500 transition-all shadow-inner"><TbCar size={24} /></div>
+          <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500 transition-all shadow-inner"><TbBuildingWarehouse size={24} /></div>
           <div>
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">จำนวนรถ</p>
-            <p className="text-2xl font-bold text-gray-950 tracking-tight leading-none">{summary.totalVehicles} <span className="text-sm font-bold text-gray-300 uppercase tracking-widest ml-1">Cars</span></p>
+            <p className="text-2xl font-bold text-gray-950 tracking-tight leading-none">{summary.totalVehicles} <span className="text-sm font-bold text-gray-300 uppercase tracking-widest ml-1">Units</span></p>
           </div>
         </div>
         <button onClick={() => setStatusFilter('completed')}

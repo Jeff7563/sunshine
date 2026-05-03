@@ -100,7 +100,7 @@ const ReceiveMainTable = ({
                         <span className="font-bold text-orange-600 tracking-tight text-[15px]">{item.receive_id}</span>
                         <div className="flex gap-1.5 mt-1.5">
                           {item.condition && (
-                            <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border uppercase tracking-widest w-fit ${
+                            <span className={`px-3 py-1.5 rounded-lg text-[13px] font-bold border uppercase tracking-widest w-fit ${
                               item.condition.includes('ใหม่') 
                                 ? 'bg-emerald-50 text-emerald-600 border-emerald-100' 
                                 : 'bg-slate-50 text-slate-500 border-slate-100'
@@ -108,7 +108,7 @@ const ReceiveMainTable = ({
                               {item.condition}
                             </span>
                           )}
-                          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest w-fit">
+                          <span className="px-3 py-1.5 rounded-lg text-[13px] font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest w-fit">
                             {item.source_from || 'พร้อมขาย'} {item.vehicles?.length || 0} คัน
                           </span>
                         </div>
@@ -125,7 +125,7 @@ const ReceiveMainTable = ({
                     <td className="px-6 py-6 font-bold text-gray-500 text-[13px]">{item.delivery_no || '-'}</td>
                     <td className="px-6 py-6 font-bold text-gray-800 text-[14px]">{warehouseName}</td>
                     <td className="px-6 py-6 text-center">
-                      <span className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[12px] font-bold border border-gray-200 shadow-sm">
+                      <span className="bg-gray-50 text-gray-700 px-4 py-2 rounded-lg text-[13px] font-bold border border-gray-200 shadow-sm">
                         {item.vehicles.length} คัน
                       </span>
                     </td>

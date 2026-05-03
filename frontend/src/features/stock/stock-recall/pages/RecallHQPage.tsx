@@ -60,9 +60,9 @@ const RecallHQPage = () => {
   const setModal = (key: keyof typeof modals, open: boolean) => setModals(prev => ({ ...prev, [key]: open }));
 
   const agingBadge = (days: number) => {
-    if (days > 180) return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-tighter">DEAD STOCK ({days} วัน)</span>;
-    if (days > 90) return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-orange-50 text-orange-600 border border-orange-200 uppercase tracking-tighter">{days} วัน</span>;
-    return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-tighter">{days} วัน</span>;
+    if (days > 180) return <span className="px-3 py-1.5 rounded-full text-[13px] font-bold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-tighter">DEAD STOCK ({days} วัน)</span>;
+    if (days > 90) return <span className="px-3 py-1.5 rounded-full text-[13px] font-bold bg-orange-50 text-orange-600 border border-orange-200 uppercase tracking-tighter">{days} วัน</span>;
+    return <span className="px-3 py-1.5 rounded-full text-[13px] font-bold bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-tighter">{days} วัน</span>;
   };
 
   const statusBadge = (status: StockStatus) => {
@@ -73,19 +73,19 @@ const RecallHQPage = () => {
       'รับซื้อ': 'bg-blue-50 text-blue-600 border-blue-100',
       'รถคืน': 'bg-red-50 text-red-500 border-red-100',
     };
-    return <span className={`px-3 py-1 rounded text-[10px] font-black border uppercase tracking-widest shadow-sm ${styles[status] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>{status}</span>;
+    return <span className={`px-4 py-1.5 rounded text-[13px] font-black border uppercase tracking-widest shadow-sm ${styles[status] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>{status}</span>;
   };
 
   const docStatusBadge = (status: string) => {
     const base = "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm border whitespace-nowrap";
-    if (status === 'completed') return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ เสร็จสิ้น</span>;
-    return <span className={`${base} bg-gray-50 text-gray-400 border-gray-200`}>ยกเลิก</span>;
+    if (status === 'completed') return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200 px-4 py-1.5 text-[13px]`}>✓ เสร็จสิ้น</span>;
+    return <span className={`${base} bg-gray-50 text-gray-400 border-gray-200 px-4 py-1.5 text-[13px]`}>ยกเลิก</span>;
   };
 
   const conditionBadge = (condition: string) => {
     const base = "px-2.5 py-1 rounded text-[11px] font-bold shadow-sm whitespace-nowrap";
-    if (condition === 'ใหม่' || condition === 'รถใหม่') return <span className={`${base} bg-emerald-600 text-white`}>รถใหม่</span>;
-    return <span className={`${base} bg-slate-500 text-white`}>มือสอง</span>;
+    if (condition === 'ใหม่' || condition === 'รถใหม่') return <span className={`${base} bg-emerald-600 text-white px-3 py-1.5 text-[13px]`}>รถใหม่</span>;
+    return <span className={`${base} bg-slate-500 text-white px-3 py-1.5 text-[13px]`}>มือสอง</span>;
   };
 
   const handleNew = () => {
@@ -276,12 +276,19 @@ const RecallHQPage = () => {
         <div ref={scrollRef} className="flex-1 p-8 space-y-6 overflow-y-auto">
 
           {/* Header Form */}
-          <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden group/form">
-            <div className="bg-gray-950 px-8 py-4 flex items-center gap-3 border-b-2 border-orange-500">
-              <div className="p-1.5 bg-gray-900 rounded-lg text-orange-500 border border-gray-800 shadow-inner"><TbArrowBackUp size={18} /></div>
-              <span className="text-[13px] font-bold text-white uppercase tracking-[0.2em]">ข้อมูลใบเรียกเก็บรถ</span>
+          <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-10 overflow-hidden group/form relative transition-all">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover/form:opacity-30 transition-opacity" />
+            
+            <div className="flex items-center gap-5 mb-10 border-b border-gray-50 pb-8 relative z-10">
+              <div className="w-16 h-16 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center border border-orange-100 shadow-sm transition-transform group-hover/form:scale-110">
+                <TbArrowBackUp size={36} />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-gray-950 tracking-tight">ข้อมูลใบเรียกเก็บรถ</h2>
+                <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] leading-none">Recall Information Entry</p>
+              </div>
             </div>
-            <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 relative z-10">
               {/* Recall No */}
               <div className="space-y-2 group/field">
                 <label className="text-base font-semibold text-gray-700 leading-tight">เลขที่เรียกกลับ <span className="text-orange-500">*</span></label>

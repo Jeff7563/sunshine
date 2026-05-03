@@ -147,8 +147,8 @@ const TransferVehicleSelection = <T extends Vehicle>({
                   <td className="px-6 py-5 font-bold text-gray-800 text-[15px] tracking-tight">{v.chassis_no}</td>
                   <td className="px-5 py-5 text-center">
                     <div className="flex flex-col items-center gap-1.5">
-                      <span className={`px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>{v.condition}</span>
-                      <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest">พร้อมขาย 1 คัน</span>
+                      <span className={`px-3 py-1.5 rounded-lg text-[13px] font-bold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>{v.condition}</span>
+                      <span className="px-3 py-1.5 rounded-lg text-[13px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest">พร้อมขาย 1 คัน</span>
                     </div>
                   </td>
                   <td className="px-8 py-5 text-center">
@@ -249,8 +249,8 @@ const TransferVehicleSelection = <T extends Vehicle>({
                   <td className="px-6 py-5 font-bold text-gray-800 text-[15px] tracking-tight">{v.chassis_no}</td>
                   <td className="px-5 py-5 text-center">
                     <div className="flex flex-col items-center gap-1.5">
-                      <span className="px-3 py-1 rounded-lg text-[11px] font-bold bg-orange-500 text-white shadow-sm uppercase tracking-widest">{v.condition}</span>
-                      <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest">พร้อมขาย 1 คัน</span>
+                      <span className="px-3 py-1.5 rounded-lg text-[13px] font-bold bg-orange-500 text-white shadow-sm uppercase tracking-widest">{v.condition}</span>
+                      <span className="px-3 py-1.5 rounded-lg text-[13px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest">พร้อมขาย 1 คัน</span>
                     </div>
                   </td>
                   <td className="px-10 py-5 text-center">

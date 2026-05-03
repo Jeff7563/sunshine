@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
 import { FaListUl, FaRegFileExcel, FaFloppyDisk } from 'react-icons/fa6';
-import { TbTools, TbFileCheck, TbCurrencyBaht, TbMotorbike, TbHistory, TbSearch } from 'react-icons/tb';
+import { TbTools, TbFileCheck, TbCurrencyBaht, TbBuildingWarehouse, TbHistory, TbSearch } from 'react-icons/tb';
 import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/sweetalert';
 import { useStockRepair } from '../hooks/useStockRepair';
@@ -111,7 +111,7 @@ const RepairHistoryPage = () => {
             <div className="flex items-center gap-3 bg-white px-5 py-3 rounded-2xl border-2 border-gray-800 shadow-sm transition-all focus-within:border-orange-500 group/search">
                <TbSearch size={18} className="text-gray-400 group-focus-within/search:text-orange-500" />
                <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="ค้นหา JOB / ตัวถัง..." className="text-sm font-bold outline-none w-48 bg-transparent text-gray-800 placeholder:text-gray-300" />
-               <button onClick={() => setChassisModalOpen(true)} className="p-1.5 bg-gray-50 text-gray-400 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition-all " title="เลือกจากรายการรถ"><TbMotorbike size={18} /></button>
+               <button onClick={() => setChassisModalOpen(true)} className="p-1.5 bg-gray-50 text-gray-400 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition-all " title="เลือกจากรายการรถ"><TbBuildingWarehouse size={18} /></button>
             </div>
             <button onClick={() => fileInputRef.current?.click()} className="px-6 py-3 bg-orange-500 text-white rounded-2xl hover:bg-orange-600 text-[13px] font-bold flex items-center gap-2 transition-all  shadow-lg shadow-orange-200/50 border border-orange-400">
               <FaRegFileExcel className="w-4 h-4" /> Import Excel

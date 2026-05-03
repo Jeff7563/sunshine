@@ -1,19 +1,19 @@
 import React from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader } from '../../components';
-import { TbPalette, TbTypography, TbHandClick, TbAlertCircle, TbTags, TbChecks, TbTable, TbIcons } from 'react-icons/tb';
+import { 
+  TbPalette, TbTypography, TbHandClick, TbAlertCircle, TbTags, TbChecks, TbTable, TbIcons,
+  TbBuildingWarehouse, TbShieldCheck, TbFileDescription, TbFolder, TbArrowBackUp, TbUserCircle, 
+  TbCircleCheckFilled, TbCalendarSearch, TbCurrencyBaht, TbCircle, TbArrowsTransferDown, 
+  TbFileCheck, TbTools, TbClockHour4, TbSearch, TbReceiptTax
+} from 'react-icons/tb';
 import { 
   FaFloppyDisk, FaArrowLeft, FaPlus, FaXmark, FaListUl
 } from 'react-icons/fa6';
-import { 
-  TbCar, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, 
-  TbCurrencyBaht, TbArrowBackUp, TbCircleCheckFilled, TbCircle, TbArrowsTransferDown, 
-  TbFileCheck, TbTools, TbClockHour4, TbSearch, TbFolder
-} from 'react-icons/tb';
 
 const StockDesignSystemPage = () => {
   return (
-    <div className="min-h-0 space-y-6    relative">
+    <div className="min-h-0 space-y-6 relative">
       <div className="bg-white px-8 py-5 border-b border-gray-100 flex items-center justify-between sticky top-0 z-50 shadow-sm">
         <div className="flex items-center gap-4">
           <PageHeader 
@@ -204,7 +204,7 @@ const StockDesignSystemPage = () => {
                 <div className="p-4 border border-gray-100 rounded-xl bg-gray-50/50">
                   <p className="text-xs font-semibold text-gray-500 mb-3">สอบถาม (สีน้ำเงินเข้มข้น/Indigo)</p>
                   <button type="button" className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all ">
-                    <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
+                    <TbSearch size={18} /> สอบถาม
                   </button>
                   <code className="block mt-3 text-[10px] text-pink-600 bg-white p-2 rounded border border-gray-200">px-4 py-2 border border-indigo-200 rounded-xl bg-white text-[13px] text-indigo-700</code>
                 </div>
@@ -428,7 +428,7 @@ const StockDesignSystemPage = () => {
             <div>
               <h3 className="text-sm font-bold text-gray-800 mb-4 pb-2 border-b border-gray-100">react-icons/tb (Tabler Icons)</h3>
               <div className="grid grid-cols-2 gap-4">
-                <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-indigo-50 rounded flex items-center justify-center text-indigo-600"><TbCar /></div> TbCar (Receive)</div>
+                <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-indigo-50 rounded flex items-center justify-center text-indigo-600"><TbBuildingWarehouse /></div> TbBuildingWarehouse (Receive)</div>
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-indigo-50 rounded flex items-center justify-center text-indigo-600"><TbCurrencyBaht /></div> TbCurrencyBaht (Cost)</div>
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-indigo-50 rounded flex items-center justify-center text-indigo-600"><TbArrowBackUp /></div> TbArrowBackUp (Recall)</div>
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-indigo-50 rounded flex items-center justify-center text-indigo-600"><TbArrowsTransferDown /></div> TbArrowsTransfer (Transfer)</div>
@@ -451,7 +451,7 @@ const StockDesignSystemPage = () => {
             </div>
             <h2 className="text-xl font-semibold text-gray-800">SweetAlert (การแจ้งเตือน)</h2>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div className="flex flex-wrap gap-4">
             <button 
               onClick={() => Alert.success('บันทึกสำเร็จ', 'ข้อมูลถูกจัดเก็บเรียบร้อยแล้ว')}
               className="px-4 py-3 bg-emerald-50 border border-emerald-100 text-emerald-600 rounded-xl font-semibold text-sm hover:bg-emerald-100 transition-colors"

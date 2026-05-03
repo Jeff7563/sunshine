@@ -149,8 +149,8 @@ const TransferReceivingPage = () => {
                             <div className="flex flex-col">
                               <span className="text-[15px] font-bold text-orange-600 tracking-tight">{v.chassis_no}</span>
                               <div className="flex flex-wrap gap-1.5 mt-1">
-                                <span className="text-[9px] font-black text-orange-600 bg-orange-50 border border-orange-100 px-2 py-0.5 rounded w-fit tracking-widest uppercase shadow-sm">Verified V4</span>
-                                <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit">พร้อมขาย 1 คัน</span>
+                                <span className="text-[11px] font-black text-orange-600 bg-orange-50 border border-orange-100 px-3 py-1 rounded w-fit tracking-widest uppercase shadow-sm">Verified V4</span>
+                                <span className="px-3 py-1 rounded-md text-[11px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit">พร้อมขาย 1 คัน</span>
                               </div>
                             </div>
                           </td>

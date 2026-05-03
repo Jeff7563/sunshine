@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FaPlus, FaFloppyDisk, FaTrash } from 'react-icons/fa6';
-import { TbFileDescription, TbCurrencyBaht, TbMotorbike, TbTools } from 'react-icons/tb';
+import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar } from '../../components';
@@ -119,7 +119,7 @@ const RepairCostPage = () => {
         <section id="repair-form-section" className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden group/form">
           <div className="flex border-b border-gray-100 bg-white px-8 pt-2">
             <button onClick={() => setActiveTab('info')} className={`px-8 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'info' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
-              <div className="flex items-center gap-2"><TbMotorbike size={18} /> ข้อมูลรถและพนักงาน</div>
+              <div className="flex items-center gap-2"><TbTools size={18} /> ข้อมูลรถและพนักงาน</div>
             </button>
             <button onClick={() => setActiveTab('parts')} className={`px-8 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'parts' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
               <div className="flex items-center gap-2"><TbTools size={18} /> รายการอะไหล่ + ค่าแรง</div>
@@ -154,7 +154,7 @@ const RepairCostPage = () => {
                 {/* Card 2: ข้อมูลรถที่ซ่อม */}
                 <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden group/section">
                   <div className="bg-gray-950 px-6 py-3 border-b-2 border-orange-500 flex items-center gap-2">
-                    <div className="p-1.5 bg-gray-900 border border-gray-800 text-gray-400 rounded-lg shadow-inner group-hover/section:text-orange-500 transition-colors"><TbMotorbike size={16} /></div>
+                    <div className="p-1.5 bg-gray-900 border border-gray-800 text-gray-400 rounded-lg shadow-inner group-hover/section:text-orange-500 transition-colors"><TbTools size={16} /></div>
                     <span className="text-[12px] font-bold text-white uppercase tracking-[0.15em]">รายละเอียดรถที่เข้ารับบริการ</span>
                   </div>
                   <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -254,7 +254,7 @@ const RepairCostPage = () => {
 
                 <div className="flex justify-between items-center border-t border-gray-100 pt-8 mt-4">
                    <button onClick={() => setActiveTab('info')} className="text-gray-400 font-bold text-[13px] hover:text-orange-500 transition-all flex items-center gap-2  group/back">
-                      <div className="p-2 bg-gray-50 rounded-xl group-hover/back:bg-orange-50 transition-colors"><TbMotorbike className="w-5 h-5" /></div> ย้อนกลับไปหน้าข้อมูลรถ
+                      <div className="p-2 bg-gray-50 rounded-xl group-hover/back:bg-orange-50 transition-colors"><TbTools className="w-5 h-5" /></div> ย้อนกลับไปหน้าข้อมูลรถ
                     </button>
                    <div className="flex gap-3">
                       <button onClick={() => setIsFormOpen(false)} className="px-8 py-3 text-gray-400 font-bold text-sm hover:text-gray-700 hover:bg-gray-50 rounded-2xl transition-all  border border-transparent hover:border-gray-200">ยกเลิก</button>

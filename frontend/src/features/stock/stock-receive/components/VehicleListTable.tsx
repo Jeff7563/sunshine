@@ -89,15 +89,15 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                   <td className="px-3 py-4 text-gray-600 text-[12px] font-semibold">{v.color}</td>
                   <td className="px-3 py-4 text-center">
                     <div className="flex flex-col items-center gap-1.5">
-                      <span className={`px-3 py-1 rounded text-[11px] font-bold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>{v.condition}</span>
-                      <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold border uppercase tracking-widest ${
+                      <span className={`px-4 py-1.5 rounded text-[13px] font-bold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>{v.condition}</span>
+                      <span className={`px-3 py-1.5 rounded-full text-[13px] font-bold border uppercase tracking-widest ${
                         v.stock_status === 'พร้อมขาย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 
                         v.stock_status === 'จองแล้ว' ? 'bg-amber-50 text-amber-600 border-amber-100' :
                         'bg-gray-50 text-gray-500 border-gray-100'
                       }`}>
                         {v.stock_status || 'พร้อมขาย'}
                       </span>
-                      <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-[10px] font-bold border border-indigo-100 uppercase tracking-tighter">
+                      <span className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded text-[12px] font-bold border border-indigo-100 uppercase tracking-tighter">
                         {v.source_from || 'พร้อมขาย'}
                       </span>
                       <span className="text-[10px] font-semibold text-rose-500 bg-rose-50 px-2 rounded-lg">{v.aging_days || 0} วัน</span>

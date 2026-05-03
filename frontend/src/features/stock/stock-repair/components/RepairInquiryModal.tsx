@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { FaMagnifyingGlass, FaRegFileExcel } from 'react-icons/fa6';
-import { TbCar, TbCalendarSearch, TbFileDescription, TbX } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbCalendarSearch, TbFileDescription, TbX } from 'react-icons/tb';
 import Modal from '../../components/Modal';
 import type { StockRepairItem } from '../types';
 
@@ -43,7 +43,7 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
               <div>
                 <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1.5 block px-1">ค้นหาจากหมายเลขตัวถัง / Search Chassis</label>
                 <div className="relative group/input">
-                  <TbCar className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/input:text-orange-500 transition-colors" size={18} />
+                  <TbBuildingWarehouse className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/input:text-orange-500 transition-colors" size={18} />
                   <input 
                     type="text" 
                     value={searchTerm} 

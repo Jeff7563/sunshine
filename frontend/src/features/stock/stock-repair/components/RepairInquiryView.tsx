@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { FaArrowLeft, FaFileImport, FaMagnifyingGlass, FaListUl } from 'react-icons/fa6';
-import { TbClipboardList, TbCar, TbSearch } from 'react-icons/tb';
+import { TbClipboardList, TbBuildingWarehouse, TbSearch } from 'react-icons/tb';
 import { PageHeader, LookupModal, EmptyState } from '../../components';
 
 type RepairHistoryItem = {

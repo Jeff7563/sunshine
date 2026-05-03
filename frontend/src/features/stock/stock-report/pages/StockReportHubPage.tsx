@@ -1,4 +1,4 @@
-import { TbCar, TbBuildingWarehouse, TbArrowsTransferDown, TbArrowBackUp, TbMapPin, TbCurrencyBaht, TbHistory, TbTableExport, TbChartBar } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbArrowsTransferDown, TbArrowBackUp, TbMapPin, TbCurrencyBaht, TbHistory, TbTableExport, TbChartBar } from 'react-icons/tb';
 import { Link } from 'react-router-dom';
 import { ScrollToTop } from '../../components';
 
@@ -9,7 +9,7 @@ const reportCategories = [
       {
         title: 'รายงานสรุปการรับสินค้า',
         description: 'ประวัติการรับสินค้าเข้าสต็อกและตรวจสอบยอดรับรวม',
-        icon: TbCar,
+        icon: TbBuildingWarehouse,
         color: 'emerald',
         path: '/stock/report/receive-summary',
       },

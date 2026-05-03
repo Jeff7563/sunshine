@@ -5,7 +5,7 @@ import { PageHeader } from '../../components';
 import {
   TbPalette, TbTypography, TbHandClick, TbAlertCircle, TbTags, TbTable,
   TbGridDots, TbIcons, TbInputSearch, TbChevronLeft, TbChevronRight, TbChevronUp,
-  TbCar, TbArrowBackUp, TbFileDescription, TbUserCircle, TbCircleCheckFilled,
+  TbBuildingWarehouse, TbArrowBackUp, TbFileDescription, TbUserCircle, TbCircleCheckFilled,
   TbCurrencyBaht, TbArrowsTransferDown, TbReceiptTax, TbCalendarSearch,
   TbEdit, TbFileText, TbBox, TbHistory, TbTrash, TbReceipt, TbArrowsLeftRight, TbFolder
 } from 'react-icons/tb';
@@ -280,7 +280,7 @@ const StockDesignStandardV4 = () => {
                 <h3 className="text-sm font-bold text-gray-900 mb-6 pb-2 border-b border-gray-100">react-icons/tb (Tabler Icons)</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
                   {[
-                    { icon: TbCar, label: 'TbCar', desc: 'Receive' },
+                    { icon: TbBuildingWarehouse, label: 'TbBuildingWarehouse', desc: 'Receive' },
                     { icon: TbCurrencyBaht, label: 'TbCurrencyBaht', desc: 'Cost' },
                     { icon: TbArrowBackUp, label: 'TbArrowBackUp', desc: 'Recall' },
                     { icon: TbArrowsTransferDown, label: 'TbArrowsTransferDown', desc: 'Transfer' },
@@ -317,7 +317,7 @@ const StockDesignStandardV4 = () => {
           <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
             <SectionTitle icon={TbGridDots} title="Quick Actions (ทางลัด V4)" sub="ใช้โทนสีส้ม (Orange V4) คุมโทนทั้งชุด" />
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <QuickActionCard icon={TbCar} title="รับรถเข้าสต็อก" desc="บันทึกรายการรถใหม่เข้าสาขา" />
+              <QuickActionCard icon={TbBuildingWarehouse} title="รับรถเข้าสต็อก" desc="บันทึกรายการรถใหม่เข้าสาขา" />
               <QuickActionCard icon={TbArrowsLeftRight} title="โอนรถไปสาขา" desc="จัดการย้ายสต็อกระหว่างสาขา" />
               <QuickActionCard icon={TbReceipt} title="บันทึกต้นทุนรถ" desc="ลงรายละเอียดราคาทุนและค่าจ้าง" />
               <QuickActionCard icon={TbHistory} title="คืนรถ HQ" desc="ทำรายการส่งรถกลับสำนักงานใหญ่" />
