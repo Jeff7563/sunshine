@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaFloppyDisk, FaArrowLeft, FaXmark, FaPlus, FaCheck } from 'react-icons/fa6';
-import { TbTruckReturn, TbUserCircle, TbCalendarSearch, TbCircleCheckFilled, TbCircle } from 'react-icons/tb';
+import { TbArrowBackUp, TbUserCircle, TbCalendarSearch, TbCircleCheckFilled, TbCircle, TbFolder } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal, VoidModal, ScrollToTop, SearchBar, Pagination, StickyFormHeader } from '../../components';
 import type { StockStatus } from '../../types';
@@ -73,14 +73,19 @@ const RecallHQPage = () => {
       'รับซื้อ': 'bg-blue-50 text-blue-600 border-blue-100',
       'รถคืน': 'bg-red-50 text-red-500 border-red-100',
     };
-    return <span className={`px-3 py-1 rounded-full text-[10px] font-black border uppercase tracking-widest shadow-sm ${styles[status] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>{status}</span>;
+    return <span className={`px-3 py-1 rounded text-[10px] font-black border uppercase tracking-widest shadow-sm ${styles[status] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>{status}</span>;
+  };
+
+  const docStatusBadge = (status: string) => {
+    const base = "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm border whitespace-nowrap";
+    if (status === 'completed') return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ เสร็จสิ้น</span>;
+    return <span className={`${base} bg-gray-50 text-gray-400 border-gray-200`}>ยกเลิก</span>;
   };
 
   const conditionBadge = (condition: string) => {
-    if (condition === 'ใหม่' || condition === 'รถใหม่') {
-      return <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit">รถใหม่</span>;
-    }
-    return <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-slate-50 text-slate-600 border border-slate-100 uppercase tracking-tighter w-fit">มือสอง</span>;
+    const base = "px-2.5 py-1 rounded text-[11px] font-bold shadow-sm whitespace-nowrap";
+    if (condition === 'ใหม่' || condition === 'รถใหม่') return <span className={`${base} bg-emerald-600 text-white`}>รถใหม่</span>;
+    return <span className={`${base} bg-slate-500 text-white`}>มือสอง</span>;
   };
 
   const handleNew = () => {
@@ -107,24 +112,20 @@ const RecallHQPage = () => {
     return (
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 bg-gray-50/30">
         <div className="space-y-6">
-          {/* 🧾 Dashboard Header Container - McLaren Style */}
           <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-
             <div className="relative z-10">
                 <div className="flex items-center gap-4 mb-8">
                   <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm">
-                    <TbTruckReturn size={32} />
+                    <TbArrowBackUp size={32} />
                   </div>
                   <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">เรียกเก็บรถเข้าสำนักงานใหญ่</h1>
                     <p className="mt-0.5 text-sm font-medium text-gray-400">ระบบเรียกเก็บรถจากสาขา</p>
                   </div>
                 </div>
-
                 <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                  {/* Card 1: เริ่มรายการใหม่ */}
                   <button
                     onClick={handleNew}
                     className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm"
@@ -137,15 +138,13 @@ const RecallHQPage = () => {
                     </div>
                     <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิดใบเรียกกลับรถจากทุกสาขา เข้าสู่สต็อกส่วนกลาง HQ</p>
                   </button>
-
-                  {/* Card 2: ตรวจสอบประวัติ */}
                   <button
                     onClick={() => document.getElementById('recall-history')?.scrollIntoView({ behavior: 'smooth' })}
                     className="text-left rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm"
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 bg-gray-100 text-gray-500 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
-                        <TbTruckReturn size={18} />
+                        <TbArrowBackUp size={18} />
                       </div>
                       <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">ตรวจสอบประวัติ</p>
                     </div>
@@ -155,7 +154,6 @@ const RecallHQPage = () => {
             </div>
           </section>
 
-          {/* Summary Row - Standard V4 Badge Style */}
           <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             {[
               { label: 'รถที่เรียกเก็บแล้ว', value: vehicles.length, unit: 'คัน', color: 'orange', bg: 'bg-orange-50' },
@@ -177,12 +175,11 @@ const RecallHQPage = () => {
             ))}
           </section>
 
-          {/* Main Table Container */}
           <section id="recall-history" className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm scroll-mt-6">
             <div className="bg-gray-950 px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500">
               <div className="flex items-center gap-4">
                 <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner">
-                  <TbTruckReturn size={24} />
+                  <TbArrowBackUp size={24} />
                 </div>
                 <div>
                   <h3 className="text-xl font-bold text-gray-900 tracking-tight text-white">ประวัติการเรียกเก็บล่าสุด</h3>
@@ -233,9 +230,7 @@ const RecallHQPage = () => {
                            <span className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[12px] font-bold border border-gray-200 shadow-sm">{item.total_vehicles} คัน</span>
                         </td>
                         <td className="px-8 py-6 text-center">
-                          <span className={`px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border shadow-sm ${item.status === 'completed' ? 'bg-orange-50 text-orange-600 border-orange-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
-                            {item.status === 'completed' ? 'เสร็จสิ้น' : 'ยกเลิก'}
-                          </span>
+                          {docStatusBadge(item.status)}
                         </td>
                       </tr>
                     ))}
@@ -262,7 +257,7 @@ const RecallHQPage = () => {
 
         <StickyFormHeader
           title="เรียกเก็บรถ (Recall)"
-          icon={TbTruckReturn}
+          icon={TbArrowBackUp}
           breadcrumbs={[{ label: 'Recall' }, { label: 'Form', active: true }]}
           onBack={() => setViewMode('dashboard')}
           onSave={handleSave}
@@ -283,7 +278,7 @@ const RecallHQPage = () => {
           {/* Header Form */}
           <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden group/form">
             <div className="bg-gray-950 px-8 py-4 flex items-center gap-3 border-b-2 border-orange-500">
-              <div className="p-1.5 bg-gray-900 rounded-lg text-orange-500 border border-gray-800 shadow-inner"><TbTruckReturn size={18} /></div>
+              <div className="p-1.5 bg-gray-900 rounded-lg text-orange-500 border border-gray-800 shadow-inner"><TbArrowBackUp size={18} /></div>
               <span className="text-[13px] font-bold text-white uppercase tracking-[0.2em]">ข้อมูลใบเรียกเก็บรถ</span>
             </div>
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -410,8 +405,8 @@ const RecallHQPage = () => {
                           }}
                         >
                           <td className="px-6 py-6 text-center">
-                            <div className={`w-6 h-6 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${isSelected ? 'bg-orange-500 border-orange-500 text-white' : 'border-gray-200 bg-white group-hover:border-orange-300'}`}>
-                              {isSelected && <FaCheck size={12} />}
+                            <div className={`w-6 h-6 mx-auto rounded-full border-2 flex items-center justify-center transition-all ${isSelected ? 'bg-orange-500 border-orange-500 text-white' : 'border-gray-200 bg-white group-hover:border-orange-300'}`}>
+                              {isSelected && <FaCheck size={10} />}
                             </div>
                           </td>
                           <td className="px-6 py-6 font-bold text-orange-600 tracking-tight text-[15px]">{v.chassis_no}</td>

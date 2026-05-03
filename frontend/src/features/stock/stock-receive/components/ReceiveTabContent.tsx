@@ -1,4 +1,4 @@
-import { TbReceiptTax, TbTruckDelivery, TbFolder } from 'react-icons/tb';
+import { TbReceiptTax, TbCar, TbFolder } from 'react-icons/tb';
 import type { StockReceiveFormData } from '../types';
 
 type BranchOption = { id: number; branch_name: string; };
@@ -70,8 +70,8 @@ const ReceiveTabContent = ({
         <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none transition-opacity group-hover/container:opacity-30" />
 
         <div className="flex items-center gap-4 mb-10 border-b border-gray-50 pb-6 relative z-10">
-          <div className="p-3 bg-accent-50 text-accent-700 rounded-2xl border border-accent-200 transition-transform group-hover/container:scale-110">
-            <TbTruckDelivery size={28} />
+          <div className="p-3 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 transition-transform group-hover/container:scale-110">
+            <TbCar size={28} />
           </div>
           <div>
             <h4 className="text-2xl font-semibold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับสินค้า</h4>
@@ -124,9 +124,9 @@ const ReceiveTabContent = ({
                     key={option.id}
                     type="button"
                     onClick={() => setFormData((p) => ({ ...p, condition: option.id }))}
-                    className={`flex-1 py-2.5 text-sm font-semibold rounded-xl transition-all  ${formData.condition === option.id
-                        ? 'bg-white text-accent-700 border border-gray-100 scale-[1.02]'
-                        : 'text-gray-400 hover:text-gray-600'
+                    className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all ${formData.condition === option.id
+                        ? 'bg-orange-500 text-white shadow-md scale-[1.02]'
+                        : 'text-gray-400 hover:text-orange-500 hover:bg-orange-50/30'
                       }`}
                   >
                     {option.label}
@@ -188,28 +188,32 @@ const ReceiveTabContent = ({
 
           {/* Tax Section - Styled like a premium sidebar Info card */}
           <div className="xl:col-span-4">
-            <div className="h-full bg-indigo-50/30 rounded-[2rem] p-8 border border-indigo-100 relative overflow-hidden flex flex-col group/tax">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-200 rounded-full blur-[60px] opacity-10 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+            <div className="h-full bg-amber-50/20 rounded-[2.5rem] p-10 border border-amber-100 relative overflow-hidden flex flex-col group/tax shadow-sm hover:shadow-md transition-all">
+              {/* Decorative background accent */}
+              <div className="absolute top-0 right-0 w-40 h-40 bg-orange-200 rounded-full blur-[80px] opacity-10 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
-              <div className="flex items-center gap-4 mb-8 border-b border-indigo-100 pb-5 relative z-10">
-                <div className="p-3 bg-white text-indigo-600 rounded-2xl border border-indigo-50 transition-transform group-tax/">
-                  <TbReceiptTax size={24} />
+              <div className="flex items-center gap-4 mb-10 border-b border-amber-100/50 pb-6 relative z-10">
+                <div className="p-3.5 bg-white text-orange-500 rounded-2xl border border-amber-100 shadow-sm transition-transform group-hover/tax:rotate-6">
+                  <TbReceiptTax size={26} />
                 </div>
-                <p className="text-lg font-semibold text-indigo-900 tracking-tight">ข้อมูลใบกำกับภาษี</p>
+                <div>
+                  <p className="text-xl font-bold text-gray-800 tracking-tight leading-none">ข้อมูลใบกำกับภาษี</p>
+                  <p className="text-[11px] font-semibold text-amber-600 mt-1.5 uppercase tracking-widest opacity-70">Tax Invoice Information</p>
+                </div>
               </div>
 
-              <div className="space-y-6 relative z-10 flex-1 text-gray-900">
+              <div className="space-y-7 relative z-10 flex-1 text-gray-900">
                 <div className="flex flex-col gap-2 group/ti-field">
-                  <label className="text-xs font-semibold text-indigo-900 ml-1">เลขที่ใบกำกับภาษี</label>
-                  <input type="text" value={formData.invoice_no} onChange={(e) => setFormData((p) => ({ ...p, invoice_no: e.target.value }))} className={`${classicInput} !border-indigo-100 focus:!border-indigo-400 bg-white group-hover/ti-field:border-indigo-300 transition-colors uppercase`} />
+                  <label className="text-[13px] font-bold text-gray-600 ml-1">เลขที่ใบกำกับภาษี</label>
+                  <input type="text" value={formData.invoice_no} onChange={(e) => setFormData((p) => ({ ...p, invoice_no: e.target.value }))} className={`${classicInput} !border-amber-100 focus:!border-orange-400 bg-white/80 group-hover/ti-field:border-orange-300 transition-colors uppercase`} placeholder="ระบุเลขที่ใบกำกับภาษี..." />
                 </div>
                 <div className="flex flex-col gap-2 group/ti-field">
-                  <label className="text-xs font-semibold text-indigo-900 ml-1">วันที่ใบกำกับภาษี</label>
-                  <input type="date" value={formData.invoice_date} onChange={(e) => setFormData((p) => ({ ...p, invoice_date: e.target.value }))} className={`${classicInput} !border-indigo-100 focus:!border-indigo-400 bg-white group-hover/ti-field:border-indigo-300 transition-colors`} />
+                  <label className="text-[13px] font-bold text-gray-600 ml-1">วันที่ใบกำกับภาษี</label>
+                  <input type="date" value={formData.invoice_date} onChange={(e) => setFormData((p) => ({ ...p, invoice_date: e.target.value }))} className={`${classicInput} !border-amber-100 focus:!border-orange-400 bg-white/80 group-hover/ti-field:border-orange-300 transition-colors`} />
                 </div>
                 <div className="flex flex-col gap-2 group/ti-field">
-                  <label className="text-xs font-semibold text-indigo-900 ml-1">ผู้ออกใบกำกับภาษี</label>
-                  <input type="text" value={formData.invoice_issuer_name} onChange={(e) => setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))} className={`${classicInput} !border-indigo-100 focus:!border-indigo-400 bg-white group-hover/ti-field:border-indigo-300 transition-colors`} />
+                  <label className="text-[13px] font-bold text-gray-600 ml-1">ผู้ออกใบกำกับภาษี</label>
+                  <input type="text" value={formData.invoice_issuer_name} onChange={(e) => setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))} className={`${classicInput} !border-amber-100 focus:!border-orange-400 bg-white/80 group-hover/ti-field:border-orange-300 transition-colors`} placeholder="ชื่อบริษัทผู้ออกใบกำกับ..." />
                 </div>
               </div>
             </div>

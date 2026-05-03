@@ -85,7 +85,7 @@ const TransferApprovalPage = () => {
           <div className="absolute top-0 right-0 w-80 h-80 bg-orange-50/30 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2" />
           <div className="relative z-10">
             <div className="flex items-center gap-5 mb-12">
-              <div className="p-4 bg-gray-950 text-orange-500 rounded-[1.5rem] shadow-xl shadow-gray-900/10 border border-gray-800"><TbShieldCheck size={36} /></div>
+              <div className="p-4 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 shadow-sm"><TbShieldCheck size={36} /></div>
               <div>
                 <h2 className="text-3xl font-bold text-gray-950 tracking-tight">รายการรออนุมัติโอนย้าย</h2>
                 <p className="mt-1 text-sm font-bold text-orange-500 uppercase tracking-[0.2em]">รายการรออนุมัติโอนย้าย</p>

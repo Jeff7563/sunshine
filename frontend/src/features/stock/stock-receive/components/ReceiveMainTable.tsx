@@ -93,16 +93,14 @@ const ReceiveMainTable = ({
                   <tr
                     key={item.id}
                     onClick={() => setSelectedReceiveId(item.id)}
-                    className={`group transition-all cursor-pointer border-b border-gray-50 last:border-0 hover:bg-orange-50/30 ${
-                      selectedReceiveId === item.id ? 'bg-orange-50/50' : 'bg-white'
-                    } ${isCancelled ? 'opacity-60' : ''}`}
+                    className={`group transition-all cursor-pointer border-b border-gray-50 last:border-0 hover:bg-orange-50/30 bg-white ${isCancelled ? 'opacity-60' : ''}`}
                   >
                     <td className="px-6 py-6">
                       <div className="flex flex-col">
                         <span className="font-bold text-orange-600 tracking-tight text-[15px]">{item.receive_id}</span>
                         <div className="flex gap-1.5 mt-1.5">
                           {item.condition && (
-                            <span className={`px-2 py-0.5 rounded-md text-[9px] font-black border uppercase tracking-tighter w-fit ${
+                            <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border uppercase tracking-widest w-fit ${
                               item.condition.includes('ใหม่') 
                                 ? 'bg-emerald-50 text-emerald-600 border-emerald-100' 
                                 : 'bg-slate-50 text-slate-500 border-slate-100'
@@ -110,7 +108,7 @@ const ReceiveMainTable = ({
                               {item.condition}
                             </span>
                           )}
-                          <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-tighter w-fit">
+                          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest w-fit">
                             {item.source_from || 'พร้อมขาย'} {item.vehicles?.length || 0} คัน
                           </span>
                         </div>

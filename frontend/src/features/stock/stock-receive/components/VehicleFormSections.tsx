@@ -4,7 +4,7 @@ import { TbInfoCircle, TbFolder } from 'react-icons/tb';
 import type { ReceiveVehicleFormData } from '../types';
 
 const currentYear = new Date().getFullYear();
-const yearOptions = Array.from({ length: currentYear - 1970 + 6 }, (_, i) => 1970 + i).reverse();
+const yearOptions = Array.from({ length: currentYear - 1970 + 2 }, (_, i) => 1970 + i).reverse();
 
 type Props = {
   condition: string;
@@ -28,7 +28,7 @@ const VehicleFormSections = ({
 }: Props) => {
   // 🎯 V3 Precision Styling - Balanced & Medium
   const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-700 transition-all shadow-sm";
-  const requiredInput = "w-full px-4 py-2.5 rounded-xl border border-amber-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-amber-50/20 font-semibold text-gray-800 transition-all shadow-sm ring-1 ring-amber-500/10";
+  const requiredInput = "w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-800 transition-all shadow-sm";
   const sideLabel = "w-[140px] shrink-0 text-right text-base font-semibold text-gray-700 leading-tight";
   const lookupBtn = "w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0";
 
@@ -50,55 +50,63 @@ const VehicleFormSections = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-16 gap-y-10 relative z-10">
-        <div className="space-y-7">
-          <div className="flex items-center gap-4">
-            <label className={sideLabel}>เลขตัวถัง <span className="text-rose-500">*</span></label>
-            <input type="text" value={vehicleForm.chassis_no} onChange={(e) => setVehicleForm(p => ({ ...p, chassis_no: e.target.value.toUpperCase() }))}
-              className={`${requiredInput} uppercase tracking-widest`} placeholder="เลขตัวถัง..." />
-          </div>
-          <div className="flex items-center gap-4">
-            <label className={sideLabel}>เลขเครื่อง <span className="text-rose-500">*</span></label>
-            <input type="text" value={vehicleForm.engine_no} onChange={(e) => setVehicleForm(p => ({ ...p, engine_no: e.target.value.toUpperCase() }))}
-              className={`${requiredInput} uppercase tracking-widest`} placeholder="เลขเครื่อง..." />
-          </div>
-          <div className="flex items-center gap-4">
-            <label className={sideLabel}>ทะเบียนรถ</label>
-            <input type="text" value={vehicleForm.license_plate} onChange={(e) => setVehicleForm(p => ({ ...p, license_plate: e.target.value }))} className={classicInput} />
-          </div>
-          <div className="flex items-center gap-4">
-            <label className={sideLabel}>สถานที่เก็บ</label>
-            <div className="flex-1 flex">
-              <input type="text" readOnly value={vehicleForm.location} onClick={onOpenStorageModal} className="w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-700 transition-all shadow-sm cursor-pointer caret-transparent rounded-r-none border-r-0" />
-              <button type="button" onClick={onOpenStorageModal} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
+        <div className="lg:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-10">
+          <div className="space-y-7">
+            <div className="flex items-center gap-4">
+              <label className={sideLabel}>เลขตัวถัง <span className="text-rose-500">*</span></label>
+              <input type="text" value={vehicleForm.chassis_no} onChange={(e) => setVehicleForm(p => ({ ...p, chassis_no: e.target.value.toUpperCase() }))}
+                className={`${requiredInput} uppercase tracking-widest`} placeholder="เลขตัวถัง..." />
+            </div>
+            <div className="flex items-center gap-4">
+              <label className={sideLabel}>เลขเครื่อง <span className="text-rose-500">*</span></label>
+              <input type="text" value={vehicleForm.engine_no} onChange={(e) => setVehicleForm(p => ({ ...p, engine_no: e.target.value.toUpperCase() }))}
+                className={`${requiredInput} uppercase tracking-widest`} placeholder="เลขเครื่อง..." />
+            </div>
+            <div className="flex items-center gap-4">
+              <label className={sideLabel}>ทะเบียนรถ</label>
+              <input type="text" value={vehicleForm.license_plate} onChange={(e) => setVehicleForm(p => ({ ...p, license_plate: e.target.value }))} className={classicInput} />
+            </div>
+            <div className="flex items-center gap-4">
+              <label className={sideLabel}>สถานที่เก็บ</label>
+              <div className="flex-1 flex">
+                <input type="text" readOnly value={vehicleForm.location} onClick={onOpenStorageModal} className="w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-700 transition-all shadow-sm cursor-pointer caret-transparent rounded-r-none border-r-0" />
+                <button type="button" onClick={onOpenStorageModal} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="space-y-7">
-          <div className="flex items-center gap-4">
-            <label className={sideLabel}>ยี่ห้อรถ <span className="text-rose-500">*</span></label>
-            <div className="flex-1 flex">
-              <input type="text" readOnly value={vehicleForm.brand} onClick={onOpenBrandModal} className="w-full px-4 py-2.5 rounded-xl border border-amber-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-amber-50/20 font-semibold text-gray-800 transition-all shadow-sm ring-1 ring-amber-500/10 cursor-pointer caret-transparent rounded-r-none border-r-0" />
-              <button type="button" onClick={onOpenBrandModal} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
+          <div className="space-y-7">
+            <div className="flex items-center gap-4">
+              <label className={sideLabel}>ยี่ห้อรถ <span className="text-rose-500">*</span></label>
+              <div className="flex-1 flex">
+                <input type="text" readOnly value={vehicleForm.brand} onClick={onOpenBrandModal} className="w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-800 transition-all shadow-sm cursor-pointer caret-transparent rounded-r-none border-r-0" />
+                <button type="button" onClick={onOpenBrandModal} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <label className={sideLabel}>รุ่นสินค้า <span className="text-rose-500">*</span></label>
+              <div className="flex-1 flex">
+                <input type="text" readOnly value={vehicleForm.model_desc} onClick={onOpenModelModal} className="w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-800 transition-all shadow-sm cursor-pointer caret-transparent rounded-r-none border-r-0" />
+                <button type="button" onClick={onOpenModelModal} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <label className={sideLabel}>สีตัวรถ <span className="text-rose-500">*</span></label>
+              <div className="flex-1 flex">
+                <input type="text" readOnly value={vehicleForm.color} onClick={onOpenColorModal} className="w-full px-4 py-2.5 rounded-xl border border-gray-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-800 transition-all shadow-sm cursor-pointer caret-transparent rounded-r-none border-r-0" />
+                <button type="button" onClick={onOpenColorModal} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <label className={sideLabel}>ประเภท (TH)</label>
+              <input type="text" value={vehicleForm.type_code} onChange={(e) => setVehicleForm(p => ({ ...p, type_code: e.target.value }))} className={classicInput} />
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <label className={sideLabel}>รุ่นสินค้า <span className="text-rose-500">*</span></label>
-            <div className="flex-1 flex">
-              <input type="text" readOnly value={vehicleForm.model_desc} onClick={onOpenModelModal} className="w-full px-4 py-2.5 rounded-xl border border-amber-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-amber-50/20 font-semibold text-gray-800 transition-all shadow-sm ring-1 ring-amber-500/10 cursor-pointer caret-transparent rounded-r-none border-r-0" />
-              <button type="button" onClick={onOpenModelModal} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <label className={sideLabel}>สีตัวรถ <span className="text-rose-500">*</span></label>
-            <div className="flex-1 flex">
-              <input type="text" readOnly value={vehicleForm.color} onClick={onOpenColorModal} className="w-full px-4 py-2.5 rounded-xl border border-amber-100 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-amber-50/20 font-semibold text-gray-800 transition-all shadow-sm ring-1 ring-amber-500/10 cursor-pointer caret-transparent rounded-r-none border-r-0" />
-              <button type="button" onClick={onOpenColorModal} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <label className={sideLabel}>ประเภท (TH)</label>
-            <input type="text" value={vehicleForm.type_code} onChange={(e) => setVehicleForm(p => ({ ...p, type_code: e.target.value }))} className={classicInput} />
+
+          <div className="col-span-1 lg:col-span-2 flex items-start gap-4 group/remark">
+            <label className={sideLabel}>หมายเหตุ</label>
+            <textarea rows={2} value={vehicleForm.remark} onChange={(e) => setVehicleForm(p => ({ ...p, remark: e.target.value }))}
+              className={`${classicInput} flex-1 resize-none bg-gray-50/30 hover:bg-white hover:border-accent-300 transition-all`} placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับตัวรถ..." />
           </div>
         </div>
 
@@ -109,7 +117,11 @@ const VehicleFormSections = ({
           </div>
           <div className="flex items-center gap-4">
             <label className={sideLabel}>ปีที่ผลิต</label>
-            <select value={vehicleForm.manufacture_year || ''} onChange={(e) => setVehicleForm(p => ({ ...p, manufacture_year: Number(e.target.value) }))} className={`${classicInput} cursor-pointer`}>
+            <select 
+              value={vehicleForm.manufacture_year || currentYear} 
+              onChange={(e) => setVehicleForm(p => ({ ...p, manufacture_year: Number(e.target.value) }))} 
+              className={`${classicInput} cursor-pointer`}
+            >
               <option value="">เลือกปีผลิต...</option>
               {yearOptions.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
@@ -162,55 +174,45 @@ const VehicleFormSections = ({
           </div>
 
           {condition === 'รถมือสอง' && (
-            <>
-              <div className="flex items-center gap-4">
-                <label className={sideLabel}>เกรดรถ</label>
-                <div className="flex-1 flex gap-3">
-                  <div className="relative flex-1">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-gray-400 uppercase tracking-widest pointer-events-none z-10 w-8 text-center">IN</span>
-                    <select value={vehicleForm.receive_condition || ''} onChange={(e) => setVehicleForm(p => ({ ...p, receive_condition: e.target.value }))} className={`${classicInput} pl-10 text-center bg-gray-50 cursor-pointer appearance-none`}>
-                      <option value="">-</option>
-                      <option value="A+">A+</option>
-                      <option value="A">A</option>
-                      <option value="B">B</option>
-                      <option value="C">C</option>
-                    </select>
-                  </div>
-                  <div className="relative flex-1">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-indigo-400 uppercase tracking-widest pointer-events-none z-10 w-8 text-center">OUT</span>
-                    <select value={vehicleForm.current_status || ''} onChange={(e) => setVehicleForm(p => ({ ...p, current_status: e.target.value }))} className={`${classicInput} pl-10 text-center bg-indigo-50 text-indigo-700 border-indigo-100 cursor-pointer appearance-none`}>
-                      <option value="">-</option>
-                      <option value="A+">A+</option>
-                      <option value="A">A</option>
-                      <option value="B">B</option>
-                      <option value="C">C</option>
-                    </select>
-                  </div>
+            <div className="flex items-center gap-4">
+              <label className={sideLabel}>เกรดรถ</label>
+              <div className="flex-1 flex gap-3">
+                <div className="relative flex-1">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-gray-400 uppercase tracking-widest pointer-events-none z-10 w-8 text-center">IN</span>
+                  <select value={vehicleForm.receive_condition || ''} onChange={(e) => setVehicleForm(p => ({ ...p, receive_condition: e.target.value }))} className={`${classicInput} pl-10 text-center bg-gray-50 cursor-pointer appearance-none`}>
+                    <option value="">-</option>
+                    <option value="A+">A+</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                  </select>
+                </div>
+                <div className="relative flex-1">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-indigo-400 uppercase tracking-widest pointer-events-none z-10 w-8 text-center">OUT</span>
+                  <select value={vehicleForm.current_status || ''} onChange={(e) => setVehicleForm(p => ({ ...p, current_status: e.target.value }))} className={`${classicInput} pl-10 text-center bg-indigo-50 text-indigo-700 border-indigo-100 cursor-pointer appearance-none`}>
+                    <option value="">-</option>
+                    <option value="A+">A+</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                  </select>
                 </div>
               </div>
-            </>
+            </div>
           )}
         </div>
       </div>
 
-      <div className="mt-12 pt-10 border-t border-gray-50 relative z-10 flex flex-col xl:flex-row items-start gap-8">
-        <div className="flex-1 w-full flex items-start gap-5">
-          <label className={sideLabel}>หมายเหตุ</label>
-          <textarea rows={2} value={vehicleForm.remark} onChange={(e) => setVehicleForm(p => ({ ...p, remark: e.target.value }))}
-            className={`${classicInput} flex-1 resize-none bg-gray-50/50 hover:bg-white transition-all`} placeholder="ระบุรายละเอียดเพิ่มเติม..." />
-        </div>
-
-        <div className="flex items-center justify-end gap-4 shrink-0 w-full xl:w-auto">
-          {editingVehicleId && (
-            <button type="button" onClick={onCancelEditVehicle} className="px-8 py-3.5 border border-gray-200 text-gray-400 rounded-2xl hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 text-[13px] font-semibold transition-all  shadow-sm">
-              ยกเลิกการแก้ไข
-            </button>
-          )}
-          <button type="button" onClick={onAddVehicle} disabled={!vehicleForm.chassis_no || !vehicleForm.engine_no}
-            className="px-14 py-4 bg-accent-600 text-white rounded-2xl hover:bg-accent-700 text-[14px] font-semibold flex items-center gap-3 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed  shadow-xl shadow-accent-500/20">
-            <FaPlus size={14} /> {editingVehicleId ? 'บันทึกการแก้ไข' : 'เพิ่มลงในรายการ'}
+      <div className="mt-12 pt-10 border-t border-gray-50 relative z-10 flex items-center justify-end gap-4 shrink-0 w-full">
+        {editingVehicleId && (
+          <button type="button" onClick={onCancelEditVehicle} className="px-8 py-3.5 border border-gray-200 text-gray-400 rounded-2xl hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 text-[13px] font-semibold transition-all  shadow-sm">
+            ยกเลิกการแก้ไข
           </button>
-        </div>
+        )}
+        <button type="button" onClick={onAddVehicle} disabled={!vehicleForm.chassis_no || !vehicleForm.engine_no}
+          className="px-14 py-4 bg-accent-600 text-white rounded-2xl hover:bg-accent-700 text-[14px] font-semibold flex items-center gap-3 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed  shadow-xl shadow-accent-500/20">
+          <FaPlus size={14} /> {editingVehicleId ? 'บันทึกการแก้ไข' : 'เพิ่มลงในรายการ'}
+        </button>
       </div>
     </div>
   );

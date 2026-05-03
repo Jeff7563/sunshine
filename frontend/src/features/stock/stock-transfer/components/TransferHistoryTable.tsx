@@ -76,7 +76,7 @@ const TransferHistoryTable = ({
                      <span className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[12px] font-bold border border-gray-200 shadow-sm">{item.vehicles?.length || 0} คัน</span>
                   </td>
                   <td className="px-6 py-6 text-center">
-                    <span className={`px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border shadow-sm ${item.status === 'completed' ? 'bg-orange-50 text-orange-600 border-orange-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
+                    <span className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border shadow-sm ${item.status === 'completed' ? 'bg-orange-50 text-orange-600 border-orange-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
                       {item.status === 'completed' ? 'โอนสำเร็จ' : 'ยกเลิก'}
                     </span>
                   </td>

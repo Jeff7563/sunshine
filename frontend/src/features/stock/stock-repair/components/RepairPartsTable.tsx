@@ -102,12 +102,12 @@ const RepairPartsTable = ({
                       </td>
                       <td className="px-8 py-4">
                         <div className="flex items-center justify-center bg-white rounded-xl px-2 py-1.5 border border-gray-100 shadow-sm focus-within:border-orange-400">
-                          <input type="number" value={line.quantity} onChange={e => updateLine(idx, 'quantity', Number(e.target.value))}
+                          <input type="text" value={line.quantity} onChange={e => updateLine(idx, 'quantity', Number(e.target.value.replace(/[^0-9.]/g, '')))}
                             className="w-full bg-transparent border-none focus:ring-0 text-center font-bold text-sm text-gray-700" />
                         </div>
                       </td>
                       <td className="px-8 py-4 text-right">
-                        <input type="number" value={line.unit_cost} onChange={e => updateLine(idx, 'unit_cost', Number(e.target.value))}
+                        <input type="text" value={line.unit_cost} onChange={e => updateLine(idx, 'unit_cost', Number(e.target.value.replace(/[^0-9.]/g, '')))}
                           className="w-full bg-transparent border-none focus:ring-0 text-right text-indigo-600 font-semibold text-sm tabular-nums" />
                       </td>
                       <td className={`px-8 py-4 text-right tabular-nums text-sm font-black bg-orange-50/40 ${isSelected ? 'text-orange-700' : 'text-orange-600'}`}>

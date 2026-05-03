@@ -13,7 +13,7 @@ const ApprovalReviewHeader = ({ formData }: ApprovalReviewHeaderProps) => {
     <div className="bg-white rounded-[3rem] p-12 border border-gray-100 shadow-sm relative overflow-hidden group/container max-w-[1600px] mx-auto">
       <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/20 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
       <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-        <div className="p-4 bg-gray-950 text-orange-500 rounded-2xl border border-gray-800 shadow-lg"><TbShieldCheck size={36} /></div>
+        <div className="p-4 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 shadow-sm"><TbShieldCheck size={36} /></div>
         <div>
           <h4 className="text-2xl font-bold text-gray-950 tracking-tight">รายละเอียดเอกสารขออนุมัติ</h4>
           <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] opacity-80">Transfer Approval Transaction Review</p>

@@ -1,4 +1,4 @@
-import { TbReceiptTax, TbTruckDelivery, TbUserCircle, TbCalendarStats, TbFolder } from 'react-icons/tb';
+import { TbReceiptTax, TbCar, TbUserCircle, TbCalendarStats, TbFolder } from 'react-icons/tb';
 import type { StockRepairFormData } from '../types';
 
 interface RepairInfoFormProps {
@@ -41,7 +41,7 @@ const RepairInfoForm = ({
 
         <div className="flex items-center gap-4 mb-10 border-b border-gray-50 pb-6 relative z-10">
           <div className="p-3 bg-orange-50 text-orange-600 rounded-2xl border border-orange-100 shadow-sm transition-transform group-hover/container:scale-110">
-            <TbTruckDelivery size={28} />
+            <TbCar size={28} />
           </div>
           <div>
             <h4 className="text-xl font-semibold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ (Repair JOB)</h4>

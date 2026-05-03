@@ -1,4 +1,4 @@
-import { TbTruckDelivery, TbShieldCheck, TbFileDescription, TbFolder } from 'react-icons/tb';
+import { TbCar, TbShieldCheck, TbFileDescription, TbFolder } from 'react-icons/tb';
 
 interface TransferHeaderFormProps {
   formData: any;
@@ -31,8 +31,8 @@ const TransferHeaderForm = ({
         
         {/* Title Section */}
         <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-          <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl">
-            <TbTruckDelivery size={36} />
+          <div className="w-16 h-16 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center border border-orange-100 shadow-sm">
+            <TbCar size={36} />
           </div>
           <div>
             <h2 className="text-2xl font-bold text-gray-950 tracking-tight">รายละเอียดใบโอนย้ายรถยนต์</h2>

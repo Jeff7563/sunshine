@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { FaArrowLeft, FaFloppyDisk, FaMagnifyingGlass } from 'react-icons/fa6';
-import { TbTruckDelivery, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, TbFolder } from 'react-icons/tb';
+import { TbCar, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, TbFolder } from 'react-icons/tb';
 import { InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
@@ -149,7 +149,7 @@ const StockReceivePage = () => {
             <div className="flex flex-col h-full bg-white">
                 <StickyFormHeader
                   title="บันทึกรับรถเข้าสต็อก"
-                  icon={TbTruckDelivery}
+                  icon={TbCar}
                   breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Form', active: true }]}
                   onBack={() => { resetForm(); setIsFormOpen(false); }}
                   onSave={handleSave}
@@ -186,7 +186,7 @@ const StockReceivePage = () => {
                   className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'receive' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}
                 >
                   <div className="flex items-center gap-2">
-                    <TbTruckDelivery size={18} />
+                    <TbCar size={18} />
                     ข้อมูลบิลรับสินค้า
                   </div>
                 </button>
@@ -294,7 +294,7 @@ const StockReceivePage = () => {
               <div className="relative z-10">
                 <div className="flex items-center gap-4 mb-8">
                   <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm">
-                    <TbTruckDelivery size={32} />
+                    <TbCar size={32} />
                   </div>
                   <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">การจัดการสต็อกและบิลรับรถเข้าพอร์ต</h1>
@@ -311,7 +311,7 @@ const StockReceivePage = () => {
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
-                        <TbFolder size={18} />
+                        <TbCar size={36} />
                       </div>
                       <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">บันทึกรับรถเข้าสต็อก</p>
                     </div>

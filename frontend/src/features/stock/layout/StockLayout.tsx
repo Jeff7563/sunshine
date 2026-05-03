@@ -1,11 +1,11 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
-  TbTruckDelivery,
+  TbCar,
   TbCurrencyBaht,
   TbTools,
   TbArrowsTransferDown,
   TbPackage,
-  TbTruckReturn,
+  TbArrowBackUp,
   TbFileReport,
   TbGridDots,
 } from 'react-icons/tb';
@@ -20,11 +20,11 @@ interface NavMenuItem {
 }
 
 const stockMenuItems: NavMenuItem[] = [
-  { id: 'receive', label: 'รับสินค้าเข้าสต็อก', icon: TbTruckDelivery, path: '/stock/receive' },
+  { id: 'receive', label: 'รับสินค้าเข้าสต็อก', icon: TbCar, path: '/stock/receive' },
   { id: 'cost', label: 'บันทึกต้นทุนสินค้ารับ', icon: TbCurrencyBaht, path: '/stock/cost' },
   { id: 'repair', label: 'บันทึกต้นทุนค่าซ่อมรถ', icon: TbTools, path: '/stock/repair' },
   { id: 'transfer', label: 'การโอนย้ายสต็อก', icon: TbArrowsTransferDown, path: '/stock/transfer' },
-  { id: 'recall', label: 'เรียกคืนรถ', icon: TbTruckReturn, path: '/stock/recall' },
+  { id: 'recall', label: 'เรียกคืนรถ', icon: TbArrowBackUp, path: '/stock/recall' },
   { id: 'report', label: 'รายงาน', icon: TbFileReport, path: '/stock/report' },
   { id: 'extras', label: 'เพิ่มเติม', icon: TbGridDots, path: '/stock/extras' },
   { id: 'inquiry', label: 'สอบถามสต็อก', icon: FaMagnifyingGlass, path: '/stock/inquiry' },
@@ -53,7 +53,7 @@ const StockLayout = () => {
           <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all">
             <div className="w-1 h-5 bg-orange-500 rounded-full group-hover:h-6 transition-all" />
             <div className="flex items-center gap-2">
-              <TbPackage className="w-5 h-5 text-orange-500" />
+              <TbCar className="w-5 h-5 text-orange-500" />
               <h3 className="font-bold text-sm whitespace-nowrap tracking-tight">
                 {activeItem?.label || 'ระบบจัดการสต็อก'}
               </h3>

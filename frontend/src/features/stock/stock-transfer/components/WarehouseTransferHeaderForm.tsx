@@ -25,7 +25,7 @@ const WarehouseTransferHeaderForm = ({
       <div className="bg-white rounded-[2.5rem] p-12 border border-gray-100 relative overflow-hidden group/container shadow-sm">
         <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/20 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
         <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-          <div className="w-16 h-16 rounded-2xl bg-gray-950 text-orange-500 flex items-center justify-center border border-gray-800 shadow-xl">
+          <div className="w-16 h-16 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center border border-orange-100 shadow-sm">
             <TbBuildingWarehouse size={36} />
           </div>
           <div>

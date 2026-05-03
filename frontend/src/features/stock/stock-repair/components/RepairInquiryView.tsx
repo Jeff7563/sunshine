@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { FaArrowLeft, FaFileImport, FaMagnifyingGlass, FaListUl } from 'react-icons/fa6';
-import { TbClipboardList, TbTruckDelivery, TbSearch } from 'react-icons/tb';
+import { TbClipboardList, TbCar, TbSearch } from 'react-icons/tb';
 import { PageHeader, LookupModal, EmptyState } from '../../components';
 
 type RepairHistoryItem = {
@@ -113,36 +113,26 @@ const RepairInquiryView = ({ onBack }: Props) => {
 
           {/* Integrated Search Filter - Following "Search Receiving Document" Pattern */}
           <section className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden shadow-sm group">
+            {/* Modern Integrated Search Section */}
             <div className="p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden">
-               <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2 transition-all duration-700 group-hover:scale-110" />
-
-              {/* Left: Search Type Selection */}
-              <div className="flex flex-col gap-5 relative z-10">
+              <div className="flex flex-col gap-6 relative z-10">
                 <div className="flex items-center gap-4">
-                   <div className="p-3 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 shadow-inner"><TbSearch size={22} /></div>
-                   <div>
-                     <h3 className="text-lg font-bold text-gray-900 tracking-tight">ค้นหาข้อมูลประวัติการซ่อม</h3>
-                     <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">Query Historical Repair Records</p>
-                   </div>
+                  <div className="p-3 bg-gray-50 text-gray-400 rounded-xl border border-gray-100 shadow-sm">
+                    <FaListUl size={20} />
+                  </div>
+                  <h4 className="text-[19px] font-black text-gray-950 tracking-tight">ค้นหาข้อมูลประวัติการซ่อม</h4>
                 </div>
-                <div className="flex items-center gap-2 bg-gray-100 p-1.5 rounded-[1.25rem] w-fit border border-gray-200/50">
-                  <button
-                    onClick={() => setSearchType('chassis_no')}
-                    className={`px-8 py-2.5 rounded-xl text-[13px] font-bold transition-all ${
-                      searchType === 'chassis_no'
-                        ? 'bg-white text-orange-600 border border-orange-100 shadow-sm'
-                        : 'text-gray-400 hover:text-gray-600'
-                    }`}
+                
+                <div className="flex items-center gap-1 bg-gray-100/80 p-1 rounded-[1.5rem] w-fit border border-gray-200/50">
+                  <button 
+                    onClick={() => { setSearchType('chassis_no'); setSearchValue(''); }} 
+                    className={`px-8 py-3 rounded-[1.25rem] text-[13px] font-bold transition-all ${searchType === 'chassis_no' ? 'bg-white text-orange-600 shadow-md' : 'text-gray-400 hover:text-gray-500'}`}
                   >
                     หมายเลขตัวถัง
                   </button>
-                  <button
-                    onClick={() => setSearchType('job_no')}
-                    className={`px-8 py-2.5 rounded-xl text-[13px] font-bold transition-all ${
-                      searchType === 'job_no'
-                        ? 'bg-white text-orange-600 border border-orange-100 shadow-sm'
-                        : 'text-gray-400 hover:text-gray-600'
-                    }`}
+                  <button 
+                    onClick={() => { setSearchType('job_no'); setSearchValue(''); }} 
+                    className={`px-8 py-3 rounded-[1.25rem] text-[13px] font-bold transition-all ${searchType === 'job_no' ? 'bg-white text-orange-600 shadow-md' : 'text-gray-400 hover:text-gray-500'}`}
                   >
                     เลขที่ JOB
                   </button>
@@ -283,15 +273,22 @@ const RepairInquiryView = ({ onBack }: Props) => {
 
       <LookupModal
         open={isChassisModalOpen}
-        title="ค้นหาข้อมูลรถ (Chassis Lookup)"
-        columns={[
+        title={searchType === 'chassis_no' ? "ค้นหาข้อมูลรถ (Chassis Lookup)" : "ค้นหาข้อมูลเลขที่ JOB (Job Lookup)"}
+        columns={searchType === 'chassis_no' ? [
           { key: 'chassis_no', label: 'หมายเลขตัวถัง', width: '240px' },
           { key: 'license_plate', label: 'เลขทะเบียน' }
+        ] : [
+          { key: 'job_no', label: 'เลขที่ JOB', width: '200px' },
+          { key: 'job_date', label: 'วันที่รับงาน' },
+          { key: 'chassis_no', label: 'หมายเลขตัวถัง' }
         ]}
-        data={[{ chassis_no: 'MRHGB2120NY000001', license_plate: '1กข-1234' }]}
+        data={searchType === 'chassis_no' ? [
+          { chassis_no: 'MRHGB2120NY000001', license_plate: '1กข-1234' }
+        ] : [
+          { job_no: 'JOB-260429-001', job_date: '2026-04-29', chassis_no: 'MRHGB2120NY000001' }
+        ]}
         onSelect={(item) => {
-          setSearchValue(item.chassis_no);
-          setSearchType('chassis_no');
+          setSearchValue(searchType === 'chassis_no' ? item.chassis_no : item.job_no);
           setChassisModalOpen(false);
         }}
         onClose={() => setChassisModalOpen(false)}

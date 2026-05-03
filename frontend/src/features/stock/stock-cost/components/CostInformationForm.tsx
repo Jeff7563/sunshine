@@ -135,9 +135,9 @@ const CostInformationForm = ({
                       key={type.id}
                       type="button"
                       onClick={() => setFormData(p => ({ ...p, payment_type: type.id as any }))}
-                      className={`flex-1 py-1.5 text-sm font-semibold transition-all rounded-xl ${formData.payment_type === type.id
-                        ? 'bg-accent-600 text-white shadow-md'
-                        : 'text-gray-400 hover:text-gray-600'
+                      className={`flex-1 py-1.5 text-sm font-bold transition-all rounded-xl ${formData.payment_type === type.id
+                        ? 'bg-orange-500 text-white shadow-md scale-[1.02]'
+                        : 'text-gray-400 hover:text-orange-500 hover:bg-orange-50/30'
                         }`}
                     >
                       {type.label}
@@ -145,14 +145,14 @@ const CostInformationForm = ({
                   ))}
                 </div>
               </div>
-                <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] font-semibold text-gray-400 ml-1">จำนวนวัน (วัน)</span>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-2 group/ti-field">
+                  <label className="text-[13px] font-bold text-gray-600 ml-1">จำนวนวัน (วัน)</label>
                   <input type="text" inputMode="numeric" value={formData.credit_days || 0} onChange={(e) => setFormData(p => ({ ...p, credit_days: Number(e.target.value.replace(/[^0-9]/g, '')) }))} className={`${classicInput} ${formData.payment_type === 1 ? 'bg-gray-100/50 border-gray-100 text-gray-300' : ''}`} disabled={formData.payment_type === 1} />
                 </div>
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] font-semibold text-gray-400 ml-1">วันครบกำหนด</span>
-                  <div className="bg-gray-50 border border-gray-100 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-400 shadow-inner h-[42px] flex items-center">
+                <div className="flex flex-col gap-2 group/ti-field">
+                  <label className="text-[13px] font-bold text-gray-600 ml-1">วันครบกำหนด</label>
+                  <div className="flex-1 bg-gray-50 border border-gray-100 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-400 shadow-inner h-[42px] flex items-center">
                     {dueDate ? formatDisplayDate(dueDate) : '-'}
                   </div>
                 </div>
@@ -167,31 +167,37 @@ const CostInformationForm = ({
 
           {/* Tax Information Column (4 cols) */}
           <div className="xl:col-span-4">
-            <div className="h-full bg-emerald-50/30 rounded-3xl p-8 border border-emerald-100 shadow-sm relative overflow-hidden flex flex-col">
-              <div className="flex items-center gap-3 mb-8 border-b border-emerald-100 pb-5">
-                <div className="p-2.5 bg-emerald-500 text-white rounded-2xl shadow-lg shadow-emerald-100">
-                  <TbReceiptTax size={24} />
+            <div className="h-full bg-amber-50/20 rounded-[2.5rem] p-10 border border-amber-100 shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col group/tax">
+              {/* Decorative background accent */}
+              <div className="absolute top-0 right-0 w-40 h-40 bg-orange-200 rounded-full blur-[80px] opacity-10 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+
+              <div className="flex items-center gap-4 mb-10 border-b border-amber-100/50 pb-6 relative z-10">
+                <div className="p-3.5 bg-white text-orange-500 rounded-2xl border border-amber-100 shadow-sm transition-transform group-hover/tax:rotate-6">
+                  <TbReceiptTax size={26} />
                 </div>
-                <p className="text-lg font-semibold text-emerald-900">ข้อมูลภาษีซื้อ</p>
+                <div>
+                  <p className="text-xl font-bold text-gray-800 tracking-tight leading-none">ข้อมูลภาษีซื้อ</p>
+                  <p className="text-[11px] font-semibold text-amber-600 mt-1.5 uppercase tracking-widest opacity-70">Input Tax Information</p>
+                </div>
               </div>
 
-              <div className="space-y-6 relative z-10 flex-1">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-semibold text-emerald-600 ml-1">เลขใบกำกับภาษี</label>
-                  <input type="text" value={formData.tax_invoice_no || ''} onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))} className={`${classicInput} border-emerald-100 text-emerald-700`} />
+              <div className="space-y-7 relative z-10 flex-1">
+                <div className="flex flex-col gap-2 group/ti-field">
+                  <label className="text-[13px] font-bold text-gray-600 ml-1">เลขใบกำกับภาษี</label>
+                  <input type="text" value={formData.tax_invoice_no || ''} onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))} className={`${classicInput} !border-amber-100 focus:!border-orange-400 bg-white/80 group-hover/ti-field:border-orange-300 transition-colors uppercase`} placeholder="ระบุเลขใบกำกับ..." />
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-semibold text-emerald-600 ml-1">อัตราภาษี (VAT %)</label>
-                  <div className="flex p-1 bg-white border border-emerald-100 rounded-2xl shadow-inner">
+                <div className="flex flex-col gap-2 group/ti-field">
+                  <label className="text-[13px] font-bold text-gray-600 ml-1">อัตราภาษี (VAT %)</label>
+                  <div className="flex p-1 bg-white/80 border border-amber-100 rounded-2xl shadow-inner">
                     {[7, 0].map((rate) => (
                       <button
                         key={rate}
                         type="button"
                         onClick={() => setFormData(p => ({ ...p, vat_rate: rate }))}
-                        className={`flex-1 py-1.5 text-sm font-semibold transition-all rounded-xl ${formData.vat_rate === rate
-                          ? 'bg-emerald-600 text-white shadow-md'
-                          : 'text-emerald-400 hover:text-emerald-600'
+                        className={`flex-1 py-2 text-sm font-bold transition-all rounded-xl ${formData.vat_rate === rate
+                          ? 'bg-orange-500 text-white shadow-md scale-[1.02]'
+                          : 'text-orange-300 hover:text-orange-500 hover:bg-orange-50/50'
                           }`}
                       >
                         {rate}%
@@ -200,38 +206,35 @@ const CostInformationForm = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[11px] font-semibold text-emerald-600 ml-1">ลงวันที่ใบกำกับ</label>
-                    <input type="date" value={formData.tax_invoice_date || ''} onChange={(e) => setFormData(p => ({ ...p, tax_invoice_date: e.target.value }))} className={`${classicInput} border-emerald-100`} />
+                <div className="grid grid-cols-2 gap-5">
+                  <div className="flex flex-col gap-2 group/ti-field">
+                    <label className="text-[13px] font-bold text-gray-600 ml-1">ลงวันที่ใบกำกับ</label>
+                    <input type="date" value={formData.tax_invoice_date || ''} onChange={(e) => setFormData(p => ({ ...p, tax_invoice_date: e.target.value }))} className={`${classicInput} !border-amber-100 focus:!border-orange-400 bg-white/80 group-hover/ti-field:border-orange-300 transition-colors`} />
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[11px] font-semibold text-emerald-600 ml-1">วันที่ได้รับจริง</label>
-                    <input type="date" value={formData.tax_received_date || ''} onChange={(e) => setFormData(p => ({ ...p, tax_received_date: e.target.value }))} className={`${classicInput} border-emerald-100`} />
+                  <div className="flex flex-col gap-2 group/ti-field">
+                    <label className="text-[13px] font-bold text-gray-600 ml-1">วันที่ได้รับจริง</label>
+                    <input type="date" value={formData.tax_received_date || ''} onChange={(e) => setFormData(p => ({ ...p, tax_received_date: e.target.value }))} className={`${classicInput} !border-amber-100 focus:!border-orange-400 bg-white/80 group-hover/ti-field:border-orange-300 transition-colors`} />
                   </div>
                 </div>
 
-                <div className="pt-6 mt-2 border-t border-emerald-100 flex flex-col gap-2">
-                  <label className="text-[11px] font-semibold text-emerald-500 uppercase tracking-widest ml-1">สถานะเอกสาร</label>
-                  <div className="flex gap-2">
+                <div className="pt-8 mt-4 border-t border-amber-100/50 flex flex-col gap-3">
+                  <label className="text-[11px] font-bold text-amber-500 uppercase tracking-widest ml-1 opacity-70">สถานะเอกสาร (Doc Status)</label>
+                  <div className="flex gap-2.5">
                     {[
-                      { id: 'pending', label: 'รอดำเนินการ', bgColor: 'bg-amber-50', activeColor: 'bg-amber-500', borderColor: 'border-amber-100', text: 'text-amber-700' },
-                      { id: 'recorded', label: 'บันทึกแล้ว', bgColor: 'bg-emerald-50', activeColor: 'bg-emerald-600', borderColor: 'border-emerald-100', text: 'text-emerald-700' },
-                      { id: 'cancelled', label: 'ยกเลิก', bgColor: 'bg-rose-50', activeColor: 'bg-rose-500', borderColor: 'border-rose-100', text: 'text-rose-700' }
+                      { id: 'pending', label: 'รอดำเนินการ', activeColor: 'bg-orange-500', baseBg: 'bg-orange-50/50', baseText: 'text-orange-600', baseBorder: 'border-orange-100' },
+                      { id: 'recorded', label: 'บันทึกแล้ว', activeColor: 'bg-emerald-500', baseBg: 'bg-emerald-50/50', baseText: 'text-emerald-600', baseBorder: 'border-emerald-100' },
+                      { id: 'cancelled', label: 'ยกเลิก', activeColor: 'bg-rose-500', baseBg: 'bg-rose-50/50', baseText: 'text-rose-600', baseBorder: 'border-rose-100' }
                     ].map((status) => (
                       <button
                         key={status.id}
                         type="button"
                         onClick={() => setFormData(p => ({ ...p, status: status.id as any }))}
-                        className={`flex-1 flex flex-col items-center justify-center gap-1.5 py-3 rounded-2xl border transition-all  ${formData.status === status.id
-                            ? `${status.activeColor} text-white border-transparent shadow-lg shadow-${status.id === 'recorded' ? 'emerald' : status.id === 'cancelled' ? 'rose' : 'amber'}-100`
-                            : `${status.bgColor} ${status.borderColor} ${status.text} opacity-60 hover:opacity-100`
+                        className={`flex-1 flex flex-col items-center justify-center py-3.5 rounded-2xl border transition-all text-[11px] font-bold  ${formData.status === status.id
+                            ? `${status.activeColor} text-white border-transparent shadow-lg scale-[1.05]`
+                            : `${status.baseBg} ${status.baseBorder} ${status.baseText} opacity-40 hover:opacity-100 hover:scale-[1.02]`
                           }`}
                       >
-                        <span className="text-[11px] font-semibold whitespace-nowrap">{status.label}</span>
-                        {formData.status === status.id && (
-                          <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
-                        )}
+                        {status.label}
                       </button>
                     ))}
                   </div>

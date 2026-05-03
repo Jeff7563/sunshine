@@ -6,9 +6,9 @@ import {
   FaFloppyDisk, FaArrowLeft, FaPlus, FaXmark, FaListUl
 } from 'react-icons/fa6';
 import { 
-  TbTruckDelivery, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, 
-  TbCurrencyBaht, TbTruckReturn, TbCircleCheckFilled, TbCircle, TbArrowsTransferDown, 
-  TbFileCheck, TbTruck, TbClockHour4, TbSearch, TbFolder
+  TbCar, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, 
+  TbCurrencyBaht, TbArrowBackUp, TbCircleCheckFilled, TbCircle, TbArrowsTransferDown, 
+  TbFileCheck, TbTools, TbClockHour4, TbSearch, TbFolder
 } from 'react-icons/tb';
 
 const StockDesignSystemPage = () => {
@@ -369,7 +369,7 @@ const StockDesignSystemPage = () => {
               <div className="rounded-xl overflow-hidden border border-gray-200">
                 <div className="bg-[#004e4a] px-4 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <TbTruckReturn className="text-emerald-400" />
+                    <TbArrowBackUp className="text-emerald-400" />
                     <h3 className="text-white font-bold text-xs uppercase tracking-[0.15em]">รายการรถในสต็อก</h3>
                   </div>
                 </div>
@@ -428,9 +428,9 @@ const StockDesignSystemPage = () => {
             <div>
               <h3 className="text-sm font-bold text-gray-800 mb-4 pb-2 border-b border-gray-100">react-icons/tb (Tabler Icons)</h3>
               <div className="grid grid-cols-2 gap-4">
-                <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-indigo-50 rounded flex items-center justify-center text-indigo-600"><TbTruckDelivery /></div> TbTruckDelivery (Receive)</div>
+                <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-indigo-50 rounded flex items-center justify-center text-indigo-600"><TbCar /></div> TbCar (Receive)</div>
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-indigo-50 rounded flex items-center justify-center text-indigo-600"><TbCurrencyBaht /></div> TbCurrencyBaht (Cost)</div>
-                <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-indigo-50 rounded flex items-center justify-center text-indigo-600"><TbTruckReturn /></div> TbTruckReturn (Recall)</div>
+                <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-indigo-50 rounded flex items-center justify-center text-indigo-600"><TbArrowBackUp /></div> TbArrowBackUp (Recall)</div>
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-indigo-50 rounded flex items-center justify-center text-indigo-600"><TbArrowsTransferDown /></div> TbArrowsTransfer (Transfer)</div>
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-gray-50 rounded flex items-center justify-center"><TbFileDescription /></div> TbFileDescription (Tab รถ)</div>
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-gray-50 rounded flex items-center justify-center"><TbReceiptTax /></div> TbReceiptTax (ภาษี)</div>

@@ -45,88 +45,131 @@ const TransferReportCheckPage = () => {
         ]}
       />
 
-      {/* Filter Section */}
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-6">
-        <h3 className="font-semibold text-gray-800 flex items-center gap-2">
-          <TbFileDescription className="w-5 h-5 text-accent-500" /> เงื่อนไขการออกรายงาน
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Filter Section - Premium V4 Style */}
+      <section className="bg-white rounded-[2.5rem] shadow-xl shadow-gray-200/30 border border-gray-100 p-10 relative overflow-hidden group/filter">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50/50 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+        
+        <div className="flex items-center gap-4 mb-10 border-b border-gray-50 pb-8 relative z-10">
+          <div className="p-3.5 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 shadow-sm transition-transform group-hover/filter:rotate-3">
+             <TbFileDescription size={26} />
+          </div>
+          <div>
+            <h3 className="text-xl font-bold text-gray-900 tracking-tight leading-none">เงื่อนไขการออกรายงาน (Filter)</h3>
+            <p className="text-[11px] font-bold text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Report Generation Criteria & Parameters</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
           <div className="space-y-2">
-            <LookupField label="สาขาต้นทาง" value={activeBranches.find((b) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setFromBranchModalOpen(true)} />
+            <LookupField label="สาขาต้นทาง (Source Branch)" value={activeBranches.find((b) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setFromBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <LookupField label="สาขาปลายทาง" value={activeBranches.find((b) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setToBranchModalOpen(true)} />
+            <LookupField label="สาขาปลายทาง (Destination Branch)" value={activeBranches.find((b) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setToBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-600">ประเภทข้อมูล</label>
+            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">ประเภทข้อมูล (Data Type)</label>
             <select value={filters.data_type} onChange={(e) => setFilters((p) => ({ ...p, data_type: e.target.value as 'vehicle' | 'equipment' }))}
-              className={`${inputClass} bg-white cursor-pointer`}>
-              <option value="vehicle">รถจักรยานยนต์</option>
-              <option value="equipment">อุปกรณ์/ของแถม</option>
+              className={`${inputClass} bg-white cursor-pointer font-bold text-gray-700`}>
+              <option value="vehicle">รถจักรยานยนต์ / Motorcycles</option>
+              <option value="equipment">อุปกรณ์/ของแถม / Accessories</option>
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-600">เริ่มต้นวันที่</label>
+            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">เริ่มต้นวันที่ (From Date)</label>
             <input type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
-              className={inputClass} />
+              className={`${inputClass} font-bold text-gray-700`} />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-600">สิ้นสุดวันที่</label>
+            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สิ้นสุดวันที่ (To Date)</label>
             <input type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
-              className={inputClass} />
+              className={`${inputClass} font-bold text-gray-700`} />
           </div>
           <div className="flex items-end justify-end">
             <button onClick={() => window.print()}
-              className="bg-accent-600 text-white px-8 py-2.5 rounded-xl text-sm font-semibold shadow-md hover:bg-accent-700 transition-all flex items-center gap-2  border border-accent-500">
-              <FaPrint className="w-3.5 h-3.5" /> พิมพ์รายงาน / บันทึก
+              className="w-full lg:w-auto bg-orange-500 text-white px-10 py-3.5 rounded-2xl text-sm font-bold shadow-xl shadow-orange-500/20 hover:bg-orange-600 transition-all flex items-center justify-center gap-3 active:scale-95 border border-orange-400">
+              <FaPrint size={18} /> พิมพ์รายงาน / บันทึก (Print Report)
             </button>
           </div>
         </div>
       </section>
 
-      {/* Report Table */}
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-50 flex items-center justify-between bg-gray-50/10">
-          <h3 className="font-semibold text-gray-800">รายละเอียดการโอนย้ายสินค้าระหว่างสาขา (ตรวจสอบรายการ)</h3>
-          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">ทั้งหมด {filteredItems.length} รายการ / {totalVehicles} คัน</span>
+      {/* Report Table - Premium V4 Style */}
+      <section className="bg-white rounded-[2.5rem] shadow-xl shadow-gray-200/30 border border-gray-100 overflow-hidden mb-12">
+        <div className="bg-gray-950 px-10 py-6 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500">
+          <div className="flex items-center gap-4 text-white">
+             <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner">
+                <TbArrowsTransferDown size={24} />
+             </div>
+             <div>
+                <h3 className="font-bold text-xl tracking-tight leading-none">รายละเอียดการโอนย้ายสินค้าระหว่างสาขา</h3>
+                <p className="text-[10px] font-bold text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Inter-Branch Transfer Detailed Audit Report</p>
+             </div>
+          </div>
+          <span className="px-5 py-2.5 bg-orange-500/10 rounded-full border border-orange-500/20 text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] shadow-inner">รวมทั้งสิ้น {totalVehicles} คัน จาก {filteredItems.length} รายการ</span>
         </div>
+        
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-400 text-[11px] uppercase tracking-widest">
-              <tr>
-                <th className="px-4 py-3 font-semibold">เลขที่ใบโอน</th>
-                <th className="px-4 py-3 font-semibold">วันที่โอน</th>
-                <th className="px-4 py-3 font-semibold text-center">จากสาขา</th>
-                <th className="px-4 py-3 font-semibold text-center">ไปสาขา</th>
-                <th className="px-4 py-3 font-semibold">ยี่ห้อ</th>
-                <th className="px-4 py-3 font-semibold">รุ่น</th>
-                <th className="px-4 py-3 font-semibold">สี</th>
-                <th className="px-4 py-3 font-semibold">เลขตัวถัง</th>
-                <th className="px-4 py-3 font-semibold">เลขเครื่องยนต์</th>
-                <th className="px-4 py-3 font-semibold text-center">สถานะ</th>
+          <table className="w-full text-left text-sm border-collapse min-w-[1200px]">
+            <thead>
+              <tr className="bg-gray-50 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
+                <th className="px-10 py-5">เลขที่ใบโอน</th>
+                <th className="px-4 py-5 text-center">วันที่โอน</th>
+                <th className="px-4 py-5 text-center">จากสาขา</th>
+                <th className="px-4 py-5 text-center">ไปสาขา</th>
+                <th className="px-4 py-5">ยี่ห้อ / รุ่น</th>
+                <th className="px-4 py-5">สีรถ</th>
+                <th className="px-4 py-5">เลขตัวถัง (VIN)</th>
+                <th className="px-4 py-5">เลขเครื่องยนต์</th>
+                <th className="px-10 py-5 text-center">สถานะ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-gray-50">
               {filteredItems.length === 0 ? (
-                <tr><td colSpan={10} className="px-4 py-8 text-center text-gray-400">ไม่พบข้อมูล — กรุณาเลือกเงื่อนไขเพื่อออกรายงาน</td></tr>
+                <tr>
+                  <td colSpan={10} className="px-10 py-32 text-center">
+                     <div className="flex flex-col items-center gap-4 text-gray-200">
+                        <TbFileDescription size={64} />
+                        <p className="text-lg font-bold italic text-gray-300 uppercase tracking-widest leading-none">ไม่พบข้อมูลการโอนย้ายที่ระบุ</p>
+                        <p className="text-xs font-bold text-gray-300 uppercase tracking-widest opacity-50">Please adjust your search criteria</p>
+                     </div>
+                  </td>
+                </tr>
               ) : (
                 filteredItems.flatMap((item) =>
                   item.vehicles.map((v, idx) => (
-                    <tr key={`${item.id}-${v.id}`} className="hover:bg-gray-50 transition-all border-b border-gray-50 last:border-0">
-                      <td className="px-4 py-3 font-semibold text-accent-700">{idx === 0 ? item.transfer_code : ''}</td>
-                      <td className="px-4 py-3 font-medium text-gray-500">{idx === 0 ? formatDate(item.transfer_date) : ''}</td>
-                      <td className="px-4 py-3 font-medium text-gray-500 text-center">{idx === 0 ? item.from_branch_name : ''}</td>
-                      <td className="px-4 py-3 font-medium text-gray-500 text-center">{idx === 0 ? item.to_branch_name : ''}</td>
-                      <td className="px-4 py-3 font-semibold text-gray-900">{v.brand}</td>
-                      <td className="px-4 py-3 font-medium text-gray-700">{v.model}</td>
-                      <td className="px-4 py-3 font-medium text-gray-700">{v.color}</td>
-                      <td className="px-4 py-3  font-semibold text-gray-900 text-xs">{v.chassis_no}</td>
-                      <td className="px-4 py-3  text-gray-400 text-xs">{v.engine_no}</td>
-                      <td className="px-4 py-3 text-center">
+                    <tr key={`${item.id}-${v.id}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
+                      <td className="px-10 py-5 font-bold text-orange-600 tracking-tight text-[15px]">{idx === 0 ? item.transfer_code || item.transfer_no : ''}</td>
+                      <td className="px-4 py-5 font-bold text-gray-400 text-xs text-center tabular-nums">{idx === 0 ? formatDate(item.transfer_date) : ''}</td>
+                      <td className="px-4 py-5 text-center">
+                         {idx === 0 && (
+                            <div className="flex flex-col items-center">
+                               <span className="text-[13px] font-bold text-gray-700">{item.from_branch_name}</span>
+                               <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-0.5">Origin</span>
+                            </div>
+                         )}
+                      </td>
+                      <td className="px-4 py-5 text-center">
+                         {idx === 0 && (
+                            <div className="flex flex-col items-center">
+                               <span className="text-[13px] font-bold text-gray-700">{item.to_branch_name}</span>
+                               <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-0.5">Destination</span>
+                            </div>
+                         )}
+                      </td>
+                      <td className="px-4 py-5">
+                         <div className="flex flex-col leading-tight">
+                            <span className="font-bold text-gray-900 uppercase tracking-tight">{v.brand}</span>
+                            <span className="text-[11px] font-bold text-gray-500">{v.model || v.model_name}</span>
+                         </div>
+                      </td>
+                      <td className="px-4 py-5 font-bold text-gray-600 text-xs">{v.color}</td>
+                      <td className="px-4 py-5 font-bold text-gray-800 text-[14px] tracking-tight group-hover:text-orange-600 transition-colors uppercase">{v.chassis_no}</td>
+                      <td className="px-4 py-5 text-gray-400 font-bold text-[11px] tabular-nums uppercase">{v.engine_no}</td>
+                      <td className="px-10 py-5 text-center">
                         {idx === 0 && (
                           item.status === 'completed'
-                            ? <span className="px-2.5 py-0.5 bg-green-100 text-green-600 rounded-full text-[11px] font-semibold border border-green-200">สำเร็จ</span>
-                            : <span className="px-2.5 py-0.5 bg-accent-100 text-accent-600 rounded-full text-[11px] font-semibold border border-accent-200">ค้างส่ง</span>
+                            ? <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold border border-emerald-100 uppercase tracking-widest shadow-sm">✓ สำเร็จ</span>
+                            : <span className="px-3 py-1 bg-orange-50 text-orange-600 rounded-full text-[10px] font-bold border border-orange-100 uppercase tracking-widest shadow-sm">◷ ค้างส่ง</span>
                         )}
                       </td>
                     </tr>
@@ -135,10 +178,22 @@ const TransferReportCheckPage = () => {
               )}
             </tbody>
             {filteredItems.length > 0 && (
-              <tfoot className="bg-gray-50 font-semibold text-sm border-t-2 border-gray-100">
+              <tfoot className="bg-gray-50 font-bold text-sm border-t-2 border-gray-100">
                 <tr>
-                  <td colSpan={4} className="px-4 py-4 text-right text-gray-400 uppercase tracking-widest text-[11px] font-semibold">สรุปยอดรวมรายการ</td>
-                  <td colSpan={6} className="px-4 py-4 text-gray-900 font-semibold">{filteredItems.length} รายการ / {totalVehicles} คัน</td>
+                  <td colSpan={4} className="px-10 py-6 text-right text-gray-400 uppercase tracking-[0.2em] text-[10px] font-bold border-r border-gray-100">Summary Totals</td>
+                  <td colSpan={6} className="px-10 py-6">
+                     <div className="flex items-center gap-10">
+                        <div className="flex items-baseline gap-2">
+                           <span className="text-xl font-black text-gray-900">{filteredItems.length}</span>
+                           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">รายการโอนย้าย (Docs)</span>
+                        </div>
+                        <div className="w-px h-6 bg-gray-200" />
+                        <div className="flex items-baseline gap-2">
+                           <span className="text-xl font-black text-orange-600">{totalVehicles}</span>
+                           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">คัน (Units)</span>
+                        </div>
+                     </div>
+                  </td>
                 </tr>
               </tfoot>
             )}
