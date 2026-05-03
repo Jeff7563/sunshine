@@ -24,7 +24,6 @@ export interface LookupModalProps {
 
 const PAGE_SIZE = 20;
 
-
 const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = false }: LookupModalProps) => {
   const [searchColumn, setSearchColumn] = useState(columns[0]?.key ?? '');
   const [searchText, setSearchText] = useState('');
@@ -100,15 +99,11 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
-      {/* Backdrop */}
       <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={onClose} />
 
-      {/* Modal */}
       <div className="relative bg-white rounded-2xl shadow-[0_22px_58px_rgba(15,23,42,0.2)] border border-orange-100 w-full max-w-3xl overflow-hidden animate-in fade-in zoom-in">
-        {/* Header */}
         <div className="flex items-start justify-between px-5 sm:px-6 py-4 border-b border-orange-100 bg-gradient-to-r from-orange-50 via-white to-slate-50 gap-3">
           <div>
-           
             <h3 className="text-lg font-black text-slate-900 mt-1">{title}</h3>
             <p className="text-xs text-slate-500 mt-1">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
           </div>
@@ -117,9 +112,6 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
           </button>
         </div>
 
-        
-
-        {/* Search Bar */}
         <div className="px-5 sm:px-6 py-4 bg-slate-50/70 border-b border-orange-100">
           <div className="flex flex-col lg:flex-row lg:items-center gap-3">
             <label className="text-sm font-semibold text-slate-600 whitespace-nowrap">ค้นหาตาม</label>
@@ -158,7 +150,6 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
           </div>
         </div>
 
-        {/* Data Table */}
         <div ref={tableContainerRef} className="max-h-[360px] overflow-auto bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider sticky top-0 z-[1]">
@@ -225,7 +216,6 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
           </table>
         </div>
 
-        {/* Footer with pagination */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 sm:px-6 py-4 border-t border-orange-100 bg-slate-50/70">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
             <p className="text-xs text-slate-500">

@@ -12,6 +12,7 @@ interface LookupInputProps {
   lookupColumns: LookupColumn[];
   lookupData: Record<string, unknown>[];
   lookupTitle: string;
+  required?: boolean;
 }
 
 const LookupInput = ({
@@ -24,6 +25,7 @@ const LookupInput = ({
   lookupColumns,
   lookupData,
   lookupTitle,
+  required = false,
 }: LookupInputProps) => {
   const [showModal, setShowModal] = useState(false);
 
@@ -36,6 +38,7 @@ const LookupInput = ({
     <div>
       <label className="block text-sm font-semibold text-gray-600 mb-1.5">
         {label}
+        {required && <span className="text-red-500 ml-1">*</span>}
       </label>
       <div className="flex w-full group">
         <input

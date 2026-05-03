@@ -111,12 +111,12 @@ const BrandSetup = () => {
       <SetupTableSection
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหา Brand ID, ชื่อยี่ห้อ, หมายเหตุ..."
+        searchPlaceholder="ค้นหา รหัสสินค้า, ชื่อยี่ห้อ, หมายเหตุ..."
         pagination={pagination}
         colSpan={5}
         tableHeader={
           <tr>
-            <th className="px-6 py-4 font-bold">Brand ID</th>
+            <th className="px-6 py-4 font-bold">รหัสสินค้า</th>
             <th className="px-6 py-4 font-bold">ชื่อยี่ห้อสินค้า</th>
             <th className="px-6 py-4 font-bold">หมายเหตุ</th>
             <th className="px-6 py-4 font-bold text-center">สถานะ</th>

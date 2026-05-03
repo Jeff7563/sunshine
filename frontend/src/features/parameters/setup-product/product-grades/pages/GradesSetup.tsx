@@ -73,20 +73,29 @@ const GradesSetup = () => {
       )}
 
       {/* Table with direction filter */}
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-50 flex items-center justify-between gap-4">
-          <h3 className="font-bold flex items-center gap-2 text-gray-700">
-            <FaListUl className="text-orangeUKH w-4 h-4" />
-            รายการข้อมูลที่บันทึกแล้ว
-          </h3>
-          <div className="w-80">
+      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        {/* Dark title bar */}
+        <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
+            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+              <FaListUl className="text-orange-400 w-3.5 h-3.5" />
+              รายการข้อมูลที่บันทึกแล้ว
+            </h3>
+          </div>
+          <span className="text-white text-xs font-bold">{filteredItems.length} รายการ</span>
+        </div>
+
+        {/* Search bar strip */}
+        <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
+          <div className="w-72">
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาชื่อเกรด, รายละเอียด..." />
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+            <thead className="bg-gray-50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
               <tr>
                 <th className="px-6 py-4 font-bold">Grade ID</th>
                 <th className="px-6 py-4 font-bold">ชื่อเกรดสินค้า</th>
@@ -95,19 +104,19 @@ const GradesSetup = () => {
                 <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 text-sm">
+            <tbody className="divide-y divide-gray-50 text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={6} className="px-6 py-12 text-center text-gray-400 font-medium">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
               ) : (
                 (pagination.pagedItems as GradeItem[]).map((item) => (
-                  <tr key={item.grade_id} className="hover:bg-orange-50/30 transition-all">
-                    <td className="px-6 py-4 font-medium text-gray-900">{item.grade_id}</td>
-                    <td className="px-6 py-4 text-gray-600 font-medium">{item.grade_name}</td>
-                    <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.grade_description || '-'}</td>
+                  <tr key={item.grade_id} className="hover:bg-orange-50/40 transition-all">
+                    <td className="px-6 py-4 font-medium text-gray-700">{item.grade_id}</td>
+                    <td className="px-6 py-4 text-gray-700 font-semibold">{item.grade_name}</td>
+                    <td className="px-6 py-4 text-gray-500 font-medium max-w-xs truncate">{item.grade_description || '-'}</td>
                     <td className="px-6 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
                     <td className="px-4 py-4 text-center">
                       <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.grade_id)} />

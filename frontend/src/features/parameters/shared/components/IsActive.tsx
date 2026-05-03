@@ -11,7 +11,7 @@ const IsActive = ({ value, onChange, label = 'สถานะการใช้�
       <div
         onClick={() => onChange(!value)}
         className={`relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full transition-colors duration-200 ${
-          value ? 'bg-green-500' : 'bg-gray-300'
+          value ? 'bg-orange-500' : 'bg-gray-300'
         }`}
       >
         <span
@@ -20,7 +20,7 @@ const IsActive = ({ value, onChange, label = 'สถานะการใช้�
           }`}
         />
       </div>
-      <span className={`text-sm ${value ? 'text-green-600' : 'text-red-500'}`}>
+      <span className={`text-sm font-semibold ${value ? 'text-orange-500' : 'text-gray-400'}`}>
         {value ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
       </span>
     </div>
