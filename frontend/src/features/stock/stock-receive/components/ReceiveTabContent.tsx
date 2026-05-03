@@ -1,12 +1,12 @@
-import type { Dispatch, SetStateAction } from 'react';
-import { FaBoxOpen } from 'react-icons/fa6';
-import { TbReceiptTax, TbTruckDelivery } from 'react-icons/tb';
+import { TbReceiptTax, TbTruckDelivery, TbFolder } from 'react-icons/tb';
 import type { StockReceiveFormData } from '../types';
 
 type BranchOption = { id: number; branch_name: string; };
 type WarehouseOption = { id: number; warehouse_name: string; };
 type CreditorOption = { supplier_id: string; creditor_name: string; };
 type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; };
+
+import type { Dispatch, SetStateAction } from 'react';
 
 type Props = {
   formData: StockReceiveFormData;
@@ -51,8 +51,8 @@ const ReceiveTabContent = ({
   // 🎯 High-Contrast Premium Styling
   const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all";
   const requiredInput = `${classicInput}`;
-  const sideLabel = "w-[120px] shrink-0 text-right text-[13px] font-semibold text-gray-700 leading-tight";
-  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-200 flex items-center justify-center hover:border-accent-300 transition-all  group";
+  const sideLabel = "w-[140px] shrink-0 text-right text-base font-semibold text-gray-700 leading-tight";
+  const lookupBtn = "w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0";
 
   return (
     <div className="bg-transparent flex flex-col gap-6">
@@ -99,18 +99,18 @@ const ReceiveTabContent = ({
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>สาขาที่รับ <span className="text-red-500">*</span></label>
               <div className="flex-1 flex flex-col">
-                <div className="flex gap-2">
-                  <input type="text" readOnly value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} className={`${requiredInput} cursor-pointer group-hover/field:border-accent-300 transition-colors caret-transparent`} onClick={onOpenBranchModal} />
-                  <button type="button" onClick={onOpenBranchModal} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+                <div className="flex">
+                  <input type="text" readOnly value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all cursor-pointer group-hover/field:border-accent-300 caret-transparent rounded-r-none border-r-0" onClick={onOpenBranchModal} />
+                  <button type="button" onClick={onOpenBranchModal} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
                 </div>
                 {errors.branch_id && <span className="text-[10px] text-red-500 mt-1 font-semibold uppercase tracking-widest">{errors.branch_id}</span>}
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>คลังสินค้า</label>
-              <div className="flex-1 flex gap-2">
-                <input type="text" readOnly value={activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} ${formData.branch_id === 0 ? 'bg-gray-50 text-gray-400 border-gray-100 opacity-50' : 'cursor-pointer group-hover/field:border-accent-300 transition-colors caret-transparent'}`} onClick={formData.branch_id !== 0 ? onOpenWarehouseModal : undefined} disabled={formData.branch_id === 0} />
-                <button type="button" onClick={onOpenWarehouseModal} disabled={formData.branch_id === 0} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+              <div className="flex-1 flex">
+                  <input type="text" readOnly value={activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name ?? ''} className={`w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all ${formData.branch_id === 0 ? 'bg-gray-50 text-gray-400 border-gray-100 opacity-50' : 'cursor-pointer group-hover/field:border-accent-300 caret-transparent'} rounded-r-none border-r-0`} onClick={formData.branch_id !== 0 ? onOpenWarehouseModal : undefined} disabled={formData.branch_id === 0} />
+                  <button type="button" onClick={onOpenWarehouseModal} disabled={formData.branch_id === 0} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">
@@ -141,13 +141,13 @@ const ReceiveTabContent = ({
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>รหัสเจ้าหนี้</label>
               <div className="flex-1 flex flex-col">
-                <div className="flex gap-2">
+                <div className="flex">
                   <input type="text" value={formData.supplier_id} onChange={(e) => {
                     const code = e.target.value;
                     const matched = creditorOptions.find(c => (c.supplier_id || '').toLowerCase() === (code || '').trim().toLowerCase());
                     setFormData(p => ({ ...p, supplier_id: code, creditor_name: matched?.creditor_name ?? p.creditor_name }));
-                  }} className={`${classicInput} group-hover/field:border-accent-300 transition-colors uppercase`} />
-                  <button type="button" onClick={onOpenCreditorModal} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+                  }} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all group-hover/field:border-accent-300 uppercase rounded-r-none border-r-0" />
+                  <button type="button" onClick={onOpenCreditorModal} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
                 </div>
                 {!hasCreditorMatch && <span className="text-[10px] text-amber-600 mt-1 font-semibold uppercase italic tracking-wide">⚠️ ไม่พบข้อมูลเจ้าหนี้</span>}
               </div>

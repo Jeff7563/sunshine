@@ -68,7 +68,7 @@ const RepairMainTable = ({
                   <td className="px-8 py-6 text-center text-[11px] font-bold text-gray-300">{(currentPage - 1) * pageSize + idx + 1}</td>
                   <td className="px-6 py-6" onClick={() => onEdit(item)}>
                     <div className="flex flex-col">
-                      <span className="font-bold text-orange-600 font-mono tracking-tight text-[15px] group-hover:text-orange-700 transition-colors uppercase">{item.job_no}</span>
+                      <span className="font-bold text-orange-600 tracking-tight text-[15px] group-hover:text-orange-700 transition-colors uppercase">{item.job_no}</span>
                       <div className="flex items-center gap-1.5 mt-1">
                         <TbCalendar className="w-3 h-3 text-gray-400" />
                         <span className="text-[10px] font-bold text-gray-400 tracking-widest">{item.record_date}</span>

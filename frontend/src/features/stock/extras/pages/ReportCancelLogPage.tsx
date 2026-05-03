@@ -135,10 +135,10 @@ const ReportCancelLogPage = () => {
                 ) : (
                   paginatedLogs.map((log: CancelLogItem) => (
                     <tr key={log.id} className="hover:bg-orange-50/30 transition-all group border-b border-gray-50 last:border-0 cursor-pointer">
-                      <td className="px-8 py-6 font-bold text-orange-600 font-mono tracking-tight text-[15px]">
+                      <td className="px-8 py-6 font-bold text-orange-600  tracking-tight text-[15px]">
                         {log.cancel_no}
                       </td>
-                      <td className="px-6 py-6 font-bold text-gray-500 font-mono text-[14px]">
+                      <td className="px-6 py-6 font-bold text-gray-500  text-[14px]">
                         {log.cancel_date}
                       </td>
                       <td className="px-6 py-6">
@@ -146,7 +146,7 @@ const ReportCancelLogPage = () => {
                           {getDocTypeLabel(log.cancel_type)}
                         </span>
                       </td>
-                      <td className="px-6 py-6 font-bold text-indigo-700 font-mono text-[14px]">
+                      <td className="px-6 py-6 font-bold text-indigo-700  text-[14px]">
                         {log.ref_doc_no}
                       </td>
                       <td className="px-8 py-6">

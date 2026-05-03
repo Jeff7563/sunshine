@@ -205,7 +205,7 @@ const ReportInventoryPage = () => {
                     {paginatedResults.map((v, i) => (
                       <tr key={`${v.chassis_no}-${i}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
                         <td className="px-10 py-6 text-[11px] font-bold text-gray-300 group-hover:text-orange-500 transition-colors">{(currentPage - 1) * pageSize + i + 1}</td>
-                        <td className="px-6 py-6 font-mono text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
+                        <td className="px-6 py-6  text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
                         <td className="px-6 py-6">
                           <div className="flex flex-col">
                             <span className="text-[14px] font-bold text-orange-600 uppercase tracking-tight leading-none mb-1">{v.brand} {v.model_desc}</span>

@@ -240,8 +240,8 @@ const RepairCostPage = () => {
                 <div className="flex justify-end pt-4">
                    <div className="w-full sm:w-96 bg-gray-50/50 rounded-[2rem] p-8 border border-gray-100 space-y-5 shadow-inner relative overflow-hidden group/summary">
                       <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
-                      <div className="flex justify-between text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none"><span>Sub-Total (Excl. VAT)</span><span className="text-gray-700 font-mono text-[14px]">{goodsValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-                      <div className="flex justify-between text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none"><span>Tax Amount ({formData.vat_rate}%)</span><span className="text-gray-700 font-mono text-[14px]">{vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                      <div className="flex justify-between text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none"><span>Sub-Total (Excl. VAT)</span><span className="text-gray-700 text-[14px]">{goodsValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                      <div className="flex justify-between text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none"><span>Tax Amount ({formData.vat_rate}%)</span><span className="text-gray-700 text-[14px]">{vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
                       <div className="pt-5 border-t border-gray-200 flex justify-between items-center relative z-10">
                          <span className="font-bold text-[12px] text-gray-950 uppercase tracking-[0.15em] group-hover/summary:text-orange-500 transition-colors">Grand Total Net</span>
                          <div className="text-right">
@@ -293,7 +293,7 @@ const RepairCostPage = () => {
                 <tr key={item.id} className="hover:bg-orange-50/30 group text-sm border-b border-gray-50 last:border-0 transition-all">
                   <td className="px-8 py-5 font-bold text-gray-950 tracking-tight">{item.job_no}</td>
                   <td className="px-8 py-5">
-                    <div className="font-bold text-gray-800 leading-none mb-1.5 tracking-tight font-mono">{item.chassis_no}</div>
+                    <div className="font-bold text-gray-800 leading-none mb-1.5 tracking-tight">{item.chassis_no}</div>
                     <div className="inline-block px-2 py-0.5 bg-orange-50 text-orange-600 rounded-md text-[10px] font-bold border border-orange-100 uppercase tracking-widest">{item.license_plate}</div>
                   </td>
                   <td className="px-8 py-5 text-center text-[13px] font-bold text-gray-500 tabular-nums">{item.record_date}</td>

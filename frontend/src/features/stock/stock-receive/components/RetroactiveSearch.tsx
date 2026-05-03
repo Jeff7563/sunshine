@@ -63,7 +63,7 @@ const RetroactiveSearch = ({
               onChange={(e) => setSearchValue(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && onSearch()}
               placeholder={searchType === 'receive_id' ? 'ระบุเลขที่รับเข้า...' : 'ระบุ VIN 17 หลัก...'} 
-              className="bg-white border-2 border-gray-100 pl-6 pr-24 py-4 rounded-[1.5rem] text-[15px] font-bold text-gray-800 w-full sm:w-[400px] outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-mono placeholder:text-gray-300 shadow-sm group-hover/field:border-orange-200"
+              className="bg-white border-2 border-gray-100 pl-6 pr-24 py-4 rounded-[1.5rem] text-[15px] font-bold text-gray-800 w-full sm:w-[400px] outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all  placeholder:text-gray-300 shadow-sm group-hover/field:border-orange-200"
             />
             <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
               {onLookup && (

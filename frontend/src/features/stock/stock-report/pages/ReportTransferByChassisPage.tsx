@@ -103,15 +103,15 @@ const ReportTransferByChassisPage = () => {
               ) : (
                 filteredTransfers.map((v, idx) => (
                   <tr key={`${v.chassis_no}-${idx}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                    <td className="px-10 py-5 font-mono text-[14px] font-bold text-gray-950 tracking-tight leading-none">{v.chassis_no}</td>
-                    <td className="px-4 py-5 font-mono text-[12px] text-gray-400 font-bold">{v.engine_no}</td>
+                    <td className="px-10 py-5  text-[14px] font-bold text-gray-950 tracking-tight leading-none">{v.chassis_no}</td>
+                    <td className="px-4 py-5  text-[12px] text-gray-400 font-bold">{v.engine_no}</td>
                     <td className="px-4 py-5">
                         <div className="flex flex-col">
                             <span className="text-[14px] font-bold text-gray-950 uppercase tracking-tight leading-none mb-1">{v.brand} {v.model}</span>
                             <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</span>
                         </div>
                     </td>
-                    <td className="px-4 py-5 text-orange-600 font-bold text-[14px] font-mono tracking-tight">{v.transfer_no}</td>
+                    <td className="px-4 py-5 text-orange-600 font-bold text-[14px]  tracking-tight">{v.transfer_no}</td>
                     <td className="px-4 py-5 text-gray-700 font-bold text-[14px]">{v.transfer_date}</td>
                     <td className="px-4 py-5 text-gray-700 font-bold text-[14px]">{v.from_branch_name}</td>
                     <td className="px-10 py-5 text-center">

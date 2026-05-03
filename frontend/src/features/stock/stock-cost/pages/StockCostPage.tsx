@@ -202,7 +202,7 @@ const StockCostPage = () => {
                 </button>
                 <div className="flex-1" />
                 <div className="flex items-center pr-10">
-                  <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic font-mono">
+                  <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">
                     {editingId ? `Edit / ${formData.cost_code}` : 'New Transaction'}
                   </span>
                 </div>
@@ -288,11 +288,13 @@ const StockCostPage = () => {
                     <TbCurrencyBaht size={32} />
                   </div>
                   <div>
+                  <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">ระบบบันทึกต้นทุนและจัดการพอร์ตภาษีซื้อ</h1>
-                    <p className="mt-0.5 text-sm font-medium text-gray-400">Motorcycle Cost Management / Purchase Tax Ledger</p>
+                    <p className="mt-0.5 text-sm font-medium text-gray-400">การจัดการต้นทุนรถจักรยานยนต์และภาษีซื้อ</p>
+                  </div>
                   </div>
                 </div>
-                <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
+                <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                   {/* Card 1: บันทึกต้นทุนใหม่ */}
                   <button onClick={() => handleNew(true)} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm">
@@ -309,7 +311,7 @@ const StockCostPage = () => {
             {/* Summary Row - Standard V4 Badge Style */}
             <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
               {[
-                { label: 'ยอดเงินทุนสะสม (ล้าน)', value: (items.reduce((s, i) => s + (i.status === 'recorded' ? (Number(i.total_amount_inc_tax) || 0) : 0), 0) / 1000000).toFixed(2), unit: 'M', color: 'orange', status: 'all', bg: 'bg-orange-50' },
+                { label: 'ยอดเงินทุนสะสม', value: items.reduce((s, i) => s + (i.status === 'recorded' ? (Number(i.total_amount_inc_tax) || 0) : 0), 0).toLocaleString(), unit: 'บาท', color: 'orange', status: 'all', bg: 'bg-orange-50' },
                 { label: 'เอกสารค้างบันทึก', value: items.filter(i => i.status === 'pending').length, unit: 'บิล', color: 'amber', status: 'pending', bg: 'bg-amber-50' },
                 { label: 'บันทึกสำเร็จวันนี้', value: items.filter(i => i.status === 'recorded').length, unit: 'บิล', color: 'emerald', status: 'recorded', bg: 'bg-emerald-50' },
                 { label: 'ยกเลิกรายการ', value: items.filter(i => i.status === 'cancelled').length, unit: 'บิล', color: 'gray', status: 'cancelled', bg: 'bg-gray-50' },
@@ -337,7 +339,7 @@ const StockCostPage = () => {
                     <TbFileDescription size={24} />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-white tracking-tight">บันทึกข้อมูลต้นทุนสินค้ารับ (Cost Logs)</h3>
+                    <h3 className="text-xl font-bold text-white tracking-tight">บันทึกข้อมูลต้นทุนสินค้ารับ</h3>
                     <p className="text-[11px] font-medium text-gray-400 mt-0.5 uppercase tracking-widest">ประวัติรายการต้นทุนรายคันและเลขที่อ้างอิงใบกำกับภาษี</p>
                   </div>
                 </div>

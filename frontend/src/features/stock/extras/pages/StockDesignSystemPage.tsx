@@ -3,12 +3,12 @@ import { Alert } from '@/utils/sweetalert';
 import { PageHeader } from '../../components';
 import { TbPalette, TbTypography, TbHandClick, TbAlertCircle, TbTags, TbChecks, TbTable, TbIcons } from 'react-icons/tb';
 import { 
-  FaFloppyDisk, FaArrowLeft, FaBoxOpen, FaPlus, FaXmark, FaListUl
+  FaFloppyDisk, FaArrowLeft, FaPlus, FaXmark, FaListUl
 } from 'react-icons/fa6';
 import { 
   TbTruckDelivery, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, 
   TbCurrencyBaht, TbTruckReturn, TbCircleCheckFilled, TbCircle, TbArrowsTransferDown, 
-  TbFileCheck, TbTruck, TbClockHour4, TbSearch
+  TbFileCheck, TbTruck, TbClockHour4, TbSearch, TbFolder
 } from 'react-icons/tb';
 
 const StockDesignSystemPage = () => {
@@ -59,8 +59,8 @@ const StockDesignSystemPage = () => {
                 <p className="text-[13px] font-semibold text-gray-700">ปุ่มต่างๆ / ข้อความเน้น / Label แบบไม่ Uppercase</p>
               </div>
               <div className="border-b border-gray-100 pb-4">
-                <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-1">text-[13px] font-semibold uppercase tracking-wide</p>
-                <p className="text-[13px] font-semibold text-gray-400 uppercase tracking-wide">Label ของ Input Form</p>
+                <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-1">text-base font-semibold (V4 Standard)</p>
+                <p className="text-base font-semibold text-gray-700">Label ของ Input Form / ปุ่มสำคัญ</p>
               </div>
               <div className="border-b border-gray-100 pb-4">
                 <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-1">text-[12px] font-medium</p>
@@ -313,7 +313,7 @@ const StockDesignSystemPage = () => {
               <div className="rounded-xl overflow-hidden border border-gray-200">
                 <div className="bg-emerald-950 px-4 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <FaBoxOpen className="text-emerald-400" />
+                    <TbFolder className="text-emerald-400" />
                     <h3 className="text-white font-bold text-xs uppercase tracking-wide">รายการสินค้า</h3>
                   </div>
                 </div>
@@ -385,12 +385,12 @@ const StockDesignSystemPage = () => {
                     <tbody>
                       <tr className="border-b border-gray-50 hover:bg-slate-50/50 transition-all">
                         <td className="px-4 py-3"><input type="checkbox" className="rounded" /></td>
-                        <td className="px-4 py-3 text-sm font-mono text-gray-800">MLH-12345</td>
+                        <td className="px-4 py-3 text-sm  text-gray-800">MLH-12345</td>
                         <td className="px-4 py-3 text-sm text-gray-800">Pending</td>
                       </tr>
                       <tr className="border-b border-emerald-100 bg-emerald-50/40 transition-all">
                         <td className="px-4 py-3"><input type="checkbox" defaultChecked className="rounded text-emerald-500 focus:ring-emerald-500" /></td>
-                        <td className="px-4 py-3 text-sm font-mono text-emerald-800 font-semibold">MLH-99999</td>
+                        <td className="px-4 py-3 text-sm  text-emerald-800 font-semibold">MLH-99999</td>
                         <td className="px-4 py-3 text-sm text-emerald-800 font-semibold">Selected</td>
                       </tr>
                     </tbody>
@@ -419,7 +419,7 @@ const StockDesignSystemPage = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-gray-50 rounded flex items-center justify-center"><FaFloppyDisk /></div> FaFloppyDisk (ปุ่มบันทึก)</div>
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-gray-50 rounded flex items-center justify-center"><FaArrowLeft /></div> FaArrowLeft (ปุ่มกลับ)</div>
-                <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-gray-50 rounded flex items-center justify-center"><FaBoxOpen /></div> FaBoxOpen (Dashboard)</div>
+                <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-gray-50 rounded flex items-center justify-center"><TbFolder /></div> TbFolder (Dashboard/Lookup)</div>
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-gray-50 rounded flex items-center justify-center"><FaPlus /></div> FaPlus (ปุ่มเพิ่ม)</div>
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-gray-50 rounded flex items-center justify-center"><FaXmark /></div> FaXmark (ยกเลิกตัวกรอง)</div>
                 <div className="flex items-center gap-3 text-sm text-gray-600"><div className="w-8 h-8 bg-gray-50 rounded flex items-center justify-center"><FaListUl /></div> FaListUl (หัวตารางประวัติ)</div>

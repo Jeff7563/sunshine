@@ -114,17 +114,17 @@ const StockWarehousePage = () => {
         <div className="p-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <div className="space-y-2">
-              <label className="text-sm font-bold text-gray-700 mb-1.5 block">รหัสคลัง <span className="text-orange-500">*</span></label>
+              <label className="text-base font-semibold text-gray-700 mb-1.5 block">รหัสคลัง <span className="text-orange-500">*</span></label>
               <input type="text" value={formData.warehouse_code} onChange={(e) => setFormData((p) => ({ ...p, warehouse_code: e.target.value }))}
                 className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-medium" placeholder="เช่น WH-001" />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-bold text-gray-700 mb-1.5 block">ชื่อคลัง <span className="text-orange-500">*</span></label>
+              <label className="text-base font-semibold text-gray-700 mb-1.5 block">ชื่อคลัง <span className="text-orange-500">*</span></label>
               <input type="text" value={formData.warehouse_name} onChange={(e) => setFormData((p) => ({ ...p, warehouse_name: e.target.value }))}
                 className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-medium" placeholder="ชื่อคลังสินค้า" />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-bold text-gray-700 mb-1.5 block">สาขา <span className="text-orange-500">*</span></label>
+              <label className="text-base font-semibold text-gray-700 mb-1.5 block">สาขา <span className="text-orange-500">*</span></label>
               <select value={formData.branch_id} onChange={(e) => setFormData((p) => ({ ...p, branch_id: Number(e.target.value) }))}
                 className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-medium cursor-pointer">
                 <option value={0}>-- เลือกสาขา --</option>
@@ -138,12 +138,12 @@ const StockWarehousePage = () => {
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-bold text-gray-700 mb-1.5 block">ตำแหน่ง/ที่ตั้ง</label>
+              <label className="text-base font-semibold text-gray-700 mb-1.5 block">ตำแหน่ง/ที่ตั้ง</label>
               <input type="text" value={formData.location} onChange={(e) => setFormData((p) => ({ ...p, location: e.target.value }))}
                 className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-medium" placeholder="ที่ตั้งคลัง" />
             </div>
             <div className="space-y-2 flex items-end gap-3 pb-2">
-              <label className="text-sm font-bold text-gray-700 flex items-center gap-2 cursor-pointer group">
+              <label className="text-base font-semibold text-gray-700 flex items-center gap-2 cursor-pointer group">
                 <input type="checkbox" checked={formData.is_active} onChange={(e) => setFormData((p) => ({ ...p, is_active: e.target.checked }))}
                   className="w-5 h-5 rounded-lg border-gray-300 text-orange-500 focus:ring-orange-500 cursor-pointer transition-all " />
                 เปิดใช้งาน
@@ -166,7 +166,7 @@ const StockWarehousePage = () => {
               <FaListUl className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white tracking-tight">รายการคลังสินค้า (Warehouse List)</h3>
+              <h3 className="text-lg font-bold text-white tracking-tight">รายการคลังสินค้า</h3>
               <p className="text-[11px] font-medium text-gray-400 mt-0.5 uppercase tracking-widest">Master data of all storage locations</p>
             </div>
           </div>
@@ -191,7 +191,7 @@ const StockWarehousePage = () => {
               ) : (
                 paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-orange-50/30 transition-all group border-b border-gray-50 last:border-0 cursor-pointer" onClick={() => handleEdit(item)}>
-                    <td className="px-6 py-6 font-bold text-orange-600 font-mono tracking-tight text-[15px]">{item.warehouse_code}</td>
+                    <td className="px-6 py-6 font-bold text-orange-600 tracking-tight text-[15px]">{item.warehouse_code}</td>
                     <td className="px-6 py-6 font-bold text-gray-800 text-[14px]">{item.warehouse_name}</td>
                     <td className="px-6 py-6 font-bold text-gray-800 text-[14px]">{item.branch_name || '-'}</td>
                     <td className="px-6 py-6 text-gray-500 font-bold text-xs">{item.location}</td>

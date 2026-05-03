@@ -64,7 +64,7 @@ const TransferHistoryPage = () => {
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'all' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
             <div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none mb-2">ทั้งหมด (Total)</p>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none mb-2">ทั้งหมด</p>
               <p className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'all' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.totalTransfers}</p>
             </div>
           </div>
@@ -72,7 +72,7 @@ const TransferHistoryPage = () => {
         <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6 flex items-center gap-4 group">
           <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500 transition-all shadow-inner"><TbTruck size={24} /></div>
           <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">จำนวนรถ (Vehicles)</p>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">จำนวนรถ</p>
             <p className="text-2xl font-bold text-gray-950 tracking-tight leading-none">{summary.totalVehicles} <span className="text-sm font-bold text-gray-300 uppercase tracking-widest ml-1">Cars</span></p>
           </div>
         </div>
@@ -81,7 +81,7 @@ const TransferHistoryPage = () => {
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'completed' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
             <div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">โอนแล้ว (Sent)</p>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">โอนแล้ว</p>
               <p className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'completed' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.completed}</p>
             </div>
           </div>
@@ -91,7 +91,7 @@ const TransferHistoryPage = () => {
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'cancelled' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbClockHour4 size={24} /></div>
             <div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">ยกเลิก (Void)</p>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">ยกเลิก</p>
               <p className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'cancelled' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.cancelled}</p>
             </div>
           </div>
@@ -124,7 +124,7 @@ const TransferHistoryPage = () => {
         <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><FaListUl size={18} /></div>
-            <h3 className="text-white font-bold text-[15px] tracking-[0.05em] uppercase">รายการประวัติโอนย้าย <span className="text-gray-500 font-medium ml-2 opacity-60">Transfer Logs</span></h3>
+            <h3 className="text-white font-bold text-[15px] tracking-[0.05em] uppercase">รายการประวัติโอนย้าย</h3>
           </div>
           <div className="px-5 py-2 bg-orange-500/10 rounded-full border border-orange-500/20 backdrop-blur-md">
             <span className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em]">Archived Data</span>
@@ -148,7 +148,7 @@ const TransferHistoryPage = () => {
               ) : (
                 paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-orange-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
-                    <td className="px-8 py-5 font-bold text-orange-600 tracking-tight font-mono">{item.transfer_code}</td>
+                    <td className="px-8 py-5 font-bold text-orange-600 tracking-tight">{item.transfer_code}</td>
                     <td className="px-6 py-5 font-bold text-gray-500 tabular-nums">{formatDate(item.transfer_date)}</td>
                     <td className="px-6 py-5">
                       <div className="flex flex-col">

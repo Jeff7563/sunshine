@@ -99,7 +99,7 @@ const ReceiveMainTable = ({
                   >
                     <td className="px-6 py-6">
                       <div className="flex flex-col">
-                        <span className="font-bold text-orange-600 font-mono tracking-tight text-[15px]">{item.receive_id}</span>
+                        <span className="font-bold text-orange-600 tracking-tight text-[15px]">{item.receive_id}</span>
                         <div className="flex gap-1.5 mt-1.5">
                           {item.condition && (
                             <span className={`px-2 py-0.5 rounded-md text-[9px] font-black border uppercase tracking-tighter w-fit ${

@@ -66,7 +66,7 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title }: VoidModa
             </div>
             <div className="grid grid-cols-3 items-center gap-4">
               <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest text-right">Reference No.</span>
-              <div className="col-span-2 px-5 py-3 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-rose-600 font-mono tracking-tight shadow-inner">
+              <div className="col-span-2 px-5 py-3 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-rose-600  tracking-tight shadow-inner">
                 {docNo}
               </div>
             </div>

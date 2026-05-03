@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { FaBoxOpen } from 'react-icons/fa6';
-import { TbShieldCheck, TbX } from 'react-icons/tb';
+import { TbShieldCheck, TbX, TbFolder } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader } from '../../components';
 import type { TransferApprovalVehicle, TransferApprovalItem } from '../types';
@@ -89,19 +88,19 @@ const TransferApprovalPage = () => {
               <div className="p-4 bg-gray-950 text-orange-500 rounded-[1.5rem] shadow-xl shadow-gray-900/10 border border-gray-800"><TbShieldCheck size={36} /></div>
               <div>
                 <h2 className="text-3xl font-bold text-gray-950 tracking-tight">รายการรออนุมัติโอนย้าย</h2>
-                <p className="mt-1 text-sm font-bold text-orange-500 uppercase tracking-[0.2em]">Pending Transfer Approval Dashboard</p>
+                <p className="mt-1 text-sm font-bold text-orange-500 uppercase tracking-[0.2em]">รายการรออนุมัติโอนย้าย</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-              <SummarySmallCard label="Items Waiting" value={pendingApprovals.length} />
-              <SummarySmallCard label="Processed Today" value={0} />
-              <SummarySmallCard label="Rejected Today" value={0} />
+              <SummarySmallCard label="รายการรออนุมัติ" value={pendingApprovals.length} />
+              <SummarySmallCard label="ประมวลผลวันนี้" value={0} />
+              <SummarySmallCard label="ปฏิเสธวันนี้" value={0} />
             </div>
 
             <div className="rounded-[2rem] border border-gray-100 overflow-hidden shadow-inner bg-white group/table">
               <div className="bg-gray-950 px-8 py-5 border-b-2 border-orange-500 flex items-center justify-between">
-                <span className="text-[12px] font-bold text-white uppercase tracking-[0.2em]">Queue List</span>
+                <span className="text-[12px] font-bold text-white uppercase tracking-[0.2em]">รายการคิวรอ</span>
                 <span className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] opacity-60">Database Updated: Live</span>
               </div>
               <table className="w-full text-left border-collapse">
@@ -119,7 +118,7 @@ const TransferApprovalPage = () => {
                   {pendingApprovals.map((item) => (
                     <tr key={item.id} className="group/row hover:bg-orange-50/30 cursor-pointer border-transparent" onClick={() => handleSelect(item)}>
                       <td className="px-10 py-6">
-                        <span className="font-black text-orange-600 font-mono tracking-tight group-hover/row:text-orange-700">{item.transfer_no}</span>
+                        <span className="font-black text-orange-600 tracking-tight group-hover/row:text-orange-700">{item.transfer_no}</span>
                       </td>
                       <td className="px-6 py-6 text-center text-[13px] font-bold text-gray-500 tabular-nums">{item.transfer_date}</td>
                       <td className="px-6 py-6">
@@ -171,8 +170,8 @@ const TransferApprovalPage = () => {
         <div className="bg-white rounded-[3rem] border border-gray-100 shadow-sm overflow-hidden max-w-[1600px] mx-auto group/table">
           <div className="bg-gray-950 px-10 py-6 flex items-center justify-between border-b-2 border-orange-500">
             <div className="flex items-center gap-4">
-              <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><FaBoxOpen size={24} /></div>
-              <h3 className="text-white font-bold text-[16px] tracking-tight uppercase">รายการรถที่โอนย้ายในเอกสารฉบับนี้ <span className="text-gray-500 font-medium ml-2 opacity-60">Vehicle List</span></h3>
+              <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbFolder size={24} /></div>
+              <h3 className="text-white font-bold text-[16px] tracking-tight uppercase">รายการรถที่โอนย้ายในเอกสารฉบับนี้</h3>
             </div>
             <span className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] bg-orange-500/10 px-4 py-2 rounded-full border border-orange-500/20">Validated Selection</span>
           </div>
@@ -202,8 +201,8 @@ const TransferApprovalPage = () => {
                       <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</div>
                     </td>
                     <td className="px-6 py-5 text-center text-[13px] font-bold text-gray-400">{v.engine_size} CC</td>
-                    <td className="px-6 py-5 font-mono text-[14px] font-black text-orange-600 tracking-tight">{v.chassis_no}</td>
-                    <td className="px-6 py-5 font-mono text-[12px] font-bold text-gray-400 opacity-60">{v.engine_no}</td>
+                    <td className="px-6 py-5 text-[14px] font-black text-orange-600 tracking-tight">{v.chassis_no}</td>
+                    <td className="px-6 py-5 text-[12px] font-bold text-gray-400 opacity-60">{v.engine_no}</td>
                     <td className="px-6 py-5 text-center">
                       <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-[0.15em] shadow-sm ${v.transfer_status === 'PS' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-500 border border-gray-200'}`}>พร้อมขาย</span>
                     </td>

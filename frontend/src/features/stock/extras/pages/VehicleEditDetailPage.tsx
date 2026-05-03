@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { FaFloppyDisk, FaBoxOpen } from 'react-icons/fa6';
-import { TbEdit, TbPlus, TbSettingsCode, TbLayoutColumns } from 'react-icons/tb';
+import { FaFloppyDisk } from 'react-icons/fa6';
+import { TbEdit, TbPlus, TbSettingsCode, TbLayoutColumns, TbFolder } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal } from '../../components';
 import type { VehicleEditDetailFormData } from '../types';
@@ -38,10 +38,10 @@ const VehicleEditDetailPage = () => {
       handleNew();
    };
 
-   const sideLabel = "w-36 text-right text-[13px] font-bold text-slate-700 tracking-tight shrink-0";
+   const sideLabel = "w-36 text-right text-base font-semibold text-slate-700 tracking-tight shrink-0";
    const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold text-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all";
    const readOnlyInput = "w-full px-4 py-2.5 rounded-xl border border-gray-100 text-[14px] font-bold text-slate-500 bg-gray-50/50 outline-none cursor-default";
-   const lookupBtn = "px-4 bg-gray-50 border border-gray-200 rounded-xl hover:bg-white hover:text-indigo-600 hover:border-indigo-300 flex items-center justify-center transition-all  text-slate-400";
+   const lookupBtn = "w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0";
 
    const GradeRadioRow = ({ label, value, onChange, name }: { label: string, value: string, onChange: (v: string) => void, name: string }) => (
       <div className="flex items-center gap-6">
@@ -61,7 +61,7 @@ const VehicleEditDetailPage = () => {
    );
 
    return (
-      <div className="   relative min-h-0 bg-white font-sans text-slate-900 antialiased">
+      <div className="   relative min-h-0 bg-white text-slate-900 antialiased">
          <div className="flex flex-col h-full overflow-y-auto pb-10">
             {/* Header */}
             <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-5 border-b border-slate-100 flex items-center justify-between gap-4 shrink-0">
@@ -91,23 +91,23 @@ const VehicleEditDetailPage = () => {
                         <div className="space-y-6">
                            <div className="flex items-center gap-5">
                               <label className={sideLabel}>เลขตัวถัง <span className="text-rose-600">*</span></label>
-                              <div className="flex-1 flex gap-2">
-                                 <input readOnly value={formData.chassis_no} placeholder="ค้นหาใบรับรถ..." className={`${classicInput} font-mono bg-indigo-50/20 border-indigo-50 text-indigo-700 cursor-pointer`} onClick={() => setModal('chassis', true)} />
-                                 <button onClick={() => setModal('chassis', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
+                              <div className="flex-1 flex">
+                                 <input readOnly value={formData.chassis_no} placeholder="ค้นหาใบรับรถ..." className={`${classicInput} bg-indigo-50/20 border-indigo-50 text-indigo-700 cursor-pointer rounded-r-none border-r-0`} onClick={() => setModal('chassis', true)} />
+                                 <button onClick={() => setModal('chassis', true)} className={lookupBtn}><TbFolder size={18} /></button>
                               </div>
                            </div>
-                           <div className="flex items-center gap-5"><label className={sideLabel}>เลขเครื่อง</label><input value={formData.engine_no} onChange={e => setFormData(p => ({ ...p, engine_no: e.target.value }))} className={`${classicInput} font-mono`} /></div>
+                           <div className="flex items-center gap-5"><label className={sideLabel}>เลขเครื่อง</label><input value={formData.engine_no} onChange={e => setFormData(p => ({ ...p, engine_no: e.target.value }))} className={`${classicInput}`} /></div>
                            <div className="flex items-center gap-5"><label className={sideLabel}>ยี่ห้อรถ</label>
-                              <div className="flex-1 flex gap-2"><input value={formData.brand} readOnly className={readOnlyInput} /><button onClick={() => setModal('brand', true)} className={lookupBtn}><FaBoxOpen size={18} /></button></div>
+                              <div className="flex-1 flex"><input value={formData.brand} readOnly className={`${readOnlyInput} rounded-r-none border-r-0`} /><button onClick={() => setModal('brand', true)} className={lookupBtn}><TbFolder size={18} /></button></div>
                            </div>
                            <div className="flex items-center gap-5"><label className={sideLabel}>รุ่น (Model)</label>
-                              <div className="flex-1 flex gap-2"><input value={formData.model} readOnly className={readOnlyInput} /><button onClick={() => setModal('model', true)} className={lookupBtn}><FaBoxOpen size={18} /></button></div>
+                              <div className="flex-1 flex"><input value={formData.model} readOnly className={`${readOnlyInput} rounded-r-none border-r-0`} /><button onClick={() => setModal('model', true)} className={lookupBtn}><TbFolder size={18} /></button></div>
                            </div>
                            <div className="flex items-center gap-5"><label className={sideLabel}>แบบ (Type)</label>
-                              <div className="flex-1 flex gap-2"><input value={formData.type_code} readOnly className={readOnlyInput} /><button onClick={() => setModal('type', true)} className={lookupBtn}><FaBoxOpen size={18} /></button></div>
+                              <div className="flex-1 flex"><input value={formData.type_code} readOnly className={`${readOnlyInput} rounded-r-none border-r-0`} /><button onClick={() => setModal('type', true)} className={lookupBtn}><TbFolder size={18} /></button></div>
                            </div>
                            <div className="flex items-center gap-5"><label className={sideLabel}>สีรถ (Color)</label>
-                              <div className="flex-1 flex gap-2"><input value={formData.color} readOnly className={readOnlyInput} /><button onClick={() => setModal('color', true)} className={lookupBtn}><FaBoxOpen size={18} /></button></div>
+                              <div className="flex-1 flex"><input value={formData.color} readOnly className={`${readOnlyInput} rounded-r-none border-r-0`} /><button onClick={() => setModal('color', true)} className={lookupBtn}><TbFolder size={18} /></button></div>
                            </div>
                            <div className="flex items-center gap-5">
                               <label className={sideLabel}>สถานะ (N/O)</label>
@@ -117,7 +117,7 @@ const VehicleEditDetailPage = () => {
                               </div>
                            </div>
                            <div className="flex items-center gap-5"><label className={sideLabel}>รหัสผู้รับรถ</label>
-                              <div className="flex-1 flex gap-2"><input value={formData.receiver_code} onChange={e => setFormData(p => ({ ...p, receiver_code: e.target.value }))} className={classicInput} /><button onClick={() => setModal('receiver', true)} className={lookupBtn}><FaBoxOpen size={18} /></button></div>
+                              <div className="flex-1 flex"><input value={formData.receiver_code} onChange={e => setFormData(p => ({ ...p, receiver_code: e.target.value }))} className={`${classicInput} rounded-r-none border-r-0`} /><button onClick={() => setModal('receiver', true)} className={lookupBtn}><TbFolder size={18} /></button></div>
                            </div>
                         </div>
                      </div>

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { FaMagnifyingGlass, FaArrowLeft } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbArrowsTransferDown } from 'react-icons/tb';
 
@@ -58,8 +58,8 @@ const TransferVehicleSelection = <T extends Vehicle>({
               <TbBuildingWarehouse size={24} />
             </div>
             <div>
-              <h4 className="font-bold text-[16px] tracking-tight uppercase">
-                {sourceTitle} <span className="text-gray-500 font-medium ml-2 opacity-60">Source Stock</span>
+              <h4 className="font-bold text-xl tracking-tight uppercase">
+                {sourceTitle}
               </h4>
               <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">
                 Total: {sourceVehicles.length} Units
@@ -110,7 +110,7 @@ const TransferVehicleSelection = <T extends Vehicle>({
                     <div className="text-[14px] font-bold text-gray-600">{v.color}</div>
                   </td>
                   <td className="px-5 py-5 text-center font-bold text-gray-400 tabular-nums">{v.engine_size || '-'} CC</td>
-                  <td className="px-6 py-5 font-mono font-bold text-orange-600 bg-orange-50/40 text-[15px] tracking-tight">{v.chassis_no}</td>
+                  <td className="px-6 py-5  font-bold text-orange-600 bg-orange-50/40 text-[15px] tracking-tight">{v.chassis_no}</td>
                   <td className="px-5 py-5 text-center">
                     <div className="flex flex-col items-center gap-1">
                       <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>{v.condition}</span>
@@ -142,11 +142,11 @@ const TransferVehicleSelection = <T extends Vehicle>({
           <div className="flex items-center gap-4 text-white">
             <div className="p-2.5 bg-orange-600/50 border border-white/20 rounded-xl text-white shadow-inner"><TbArrowsTransferDown size={24} /></div>
             <div>
-              <h4 className="font-bold text-[16px] tracking-tight uppercase">{targetTitle} <span className="text-orange-100 font-medium ml-2 opacity-60">Selection List</span></h4>
+              <h4 className="font-bold text-xl tracking-tight uppercase">{targetTitle}</h4>
               <p className="text-[10px] font-bold text-white mt-0.5 uppercase tracking-[0.2em] leading-none">Queue: {targetVehicles.length} Units</p>
             </div>
           </div>
-          <span className="text-[10px] font-bold bg-white/20 text-white px-5 py-2.5 rounded-full border border-white/30 uppercase tracking-[0.2em] leading-none">TRANSFER QUEUE</span>
+          <span className="text-[10px] font-bold bg-white/20 text-white px-5 py-2.5 rounded-full border border-white/30 uppercase tracking-[0.2em] leading-none">คิวโอนย้าย</span>
         </div>
         <div className="flex-1 overflow-auto">
           <table className="w-full text-left text-sm border-collapse min-w-[1300px]">
@@ -178,7 +178,7 @@ const TransferVehicleSelection = <T extends Vehicle>({
                     <div className="text-[14px] font-bold text-gray-600">{v.color}</div>
                   </td>
                   <td className="px-5 py-5 text-center font-bold text-gray-400 tabular-nums">{v.engine_size || '-'} CC</td>
-                  <td className="px-6 py-5 font-mono font-bold text-orange-600 bg-orange-50/40 text-[15px] tracking-tight">{v.chassis_no}</td>
+                  <td className="px-6 py-5  font-bold text-orange-600 bg-orange-50/40 text-[15px] tracking-tight">{v.chassis_no}</td>
                   <td className="px-5 py-5 text-center">
                     <div className="flex flex-col items-center gap-1">
                       <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-orange-500 text-white shadow-sm uppercase tracking-widest">{v.condition}</span>

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 
 interface SummaryCardProps {
   label: string;
@@ -25,10 +25,10 @@ interface TransferSummaryCardsProps {
 
 const TransferSummaryCards = ({ items }: TransferSummaryCardsProps) => {
   const cards = [
-    { label: 'โอนย้ายทั้งหมด', value: items.length, unit: 'รายการ', color: 'orange', bg: 'bg-orange-50' },
-    { label: 'โอนสำเร็จแล้ว', value: items.filter(i => i.status === 'completed').length, unit: 'รายการ', color: 'emerald', bg: 'bg-emerald-50' },
-    { label: 'รอดำเนินการ', value: items.filter(i => i.status !== 'completed').length, unit: 'รายการ', color: 'amber', bg: 'bg-amber-50' },
-    { label: 'จำนวนรถรวม', value: items.reduce((acc, i) => acc + (i.vehicles?.length || 0), 0), unit: 'คัน', color: 'gray', bg: 'bg-gray-50' },
+    { label: 'รายการโอนทั้งหมด', value: items.length, unit: 'รายการ', color: 'orange', bg: 'bg-orange-50' },
+    { label: 'รายการที่สำเร็จ', value: items.filter(i => i.status === 'completed').length, unit: 'รายการ', color: 'emerald', bg: 'bg-emerald-50' },
+    { label: 'รายการที่ค้างส่ง', value: items.filter(i => i.status !== 'completed').length, unit: 'รายการ', color: 'amber', bg: 'bg-amber-50' },
+    { label: 'จำนวนรถทั้งหมด', value: items.reduce((acc, i) => acc + (i.vehicles?.length || 0), 0), unit: 'คัน', color: 'gray', bg: 'bg-gray-50' },
   ];
 
   return (

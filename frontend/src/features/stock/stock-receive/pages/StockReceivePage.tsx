@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { FaArrowLeft, FaBoxOpen, FaFloppyDisk, FaMagnifyingGlass } from 'react-icons/fa6';
-import { TbTruckDelivery, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
+import { FaArrowLeft, FaFloppyDisk, FaMagnifyingGlass } from 'react-icons/fa6';
+import { TbTruckDelivery, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, TbFolder } from 'react-icons/tb';
 import { InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
@@ -207,7 +207,7 @@ const StockReceivePage = () => {
                 </button>
                 <div className="flex-1" />
                 <div className="flex items-center pr-10">
-                  <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic font-mono">
+                  <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">
                     {editingId ? `Edit / ${formData.receive_id}` : 'New Transaction'}
                   </span>
                 </div>
@@ -311,7 +311,7 @@ const StockReceivePage = () => {
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
-                        <FaBoxOpen size={18} />
+                        <TbFolder size={18} />
                       </div>
                       <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">บันทึกรับรถเข้าสต็อก</p>
                     </div>
@@ -366,7 +366,7 @@ const StockReceivePage = () => {
                     <TbFileDescription size={24} />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-white tracking-tight">รายงานการรับสินค้า (Receive Logs)</h3>
+                    <h3 className="text-xl font-bold text-white tracking-tight">รายงานการรับสินค้า</h3>
                     <p className="text-[11px] font-medium text-gray-400 mt-0.5 uppercase tracking-widest">ประวัติการรับรถและเอกสารอ้างอิงทั้งหมดในระบบ</p>
                   </div>
                 </div>

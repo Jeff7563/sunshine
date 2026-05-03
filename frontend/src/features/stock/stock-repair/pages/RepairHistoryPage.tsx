@@ -143,7 +143,7 @@ const RepairHistoryPage = () => {
                     <tr key={item.id} className="hover:bg-orange-50/40 transition-all group/row border-b border-gray-50 last:border-0">
                       <td className="px-10 py-5"><span className="text-[14px] font-bold text-gray-900 group-hover/row:text-orange-600 transition-colors">{item.job_no}</span></td>
                       <td className="px-6 py-5 text-gray-500 text-[13px] font-bold tabular-nums">{formatDate(item.record_date)}</td>
-                      <td className="px-6 py-5 font-mono text-[13px] font-bold text-gray-500 tracking-tight">{item.chassis_no}</td>
+                      <td className="px-6 py-5 text-[13px] font-bold text-gray-500 tracking-tight">{item.chassis_no}</td>
                       <td className="px-6 py-5 text-right tabular-nums text-[14px] font-bold text-gray-700">{fmt(subtotal)}</td>
                       <td className="px-6 py-5 text-right tabular-nums text-[12px] font-bold text-gray-400 tracking-tight">{fmt(subtotal * 0.07)}</td>
                       <td className="px-6 py-5 text-right tabular-nums text-[16px] font-bold text-orange-600 bg-orange-50/20 group-hover/row:bg-orange-50 transition-colors">{fmt(total)}</td>

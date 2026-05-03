@@ -156,8 +156,8 @@ const ReportInTransitPage = () => {
                     {paginatedInTransit.map((v, i) => (
                       <tr key={`${v.transfer_no}-${v.chassis_no}-${i}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group cursor-pointer">
                         <td className="px-10 py-6 text-[11px] font-bold text-gray-300 group-hover:text-orange-500 transition-colors">{(currentPage - 1) * pageSize + i + 1}</td>
-                        <td className="px-6 py-6 font-mono text-[14px] font-bold text-orange-600 tracking-tight">{v.transfer_no}</td>
-                        <td className="px-6 py-6 text-[13px] font-bold text-gray-600 font-mono">{v.transfer_date}</td>
+                        <td className="px-6 py-6  text-[14px] font-bold text-orange-600 tracking-tight">{v.transfer_no}</td>
+                        <td className="px-6 py-6 text-[13px] font-bold text-gray-600 ">{v.transfer_date}</td>
                         <td className="px-6 py-6 text-[13px] font-bold text-gray-700">{v.from_branch_name}</td>
                         <td className="px-6 py-6 text-[13px] font-bold text-gray-700">{v.to_branch_name}</td>
                         <td className="px-6 py-6">
@@ -166,7 +166,7 @@ const ReportInTransitPage = () => {
                                 <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</span>
                             </div>
                         </td>
-                        <td className="px-6 py-6 font-mono text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
+                        <td className="px-6 py-6  text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
                         <td className="px-10 py-6 text-center">
                           <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">In-Transit</span>
                         </td>

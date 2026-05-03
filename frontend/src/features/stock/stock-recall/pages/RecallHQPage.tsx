@@ -118,7 +118,7 @@ const RecallHQPage = () => {
                   </div>
                   <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">เรียกเก็บรถเข้าสำนักงานใหญ่</h1>
-                    <p className="mt-0.5 text-sm font-medium text-gray-400">Inventory Management / Branch Vehicle Recall System</p>
+                    <p className="mt-0.5 text-sm font-medium text-gray-400">ระบบเรียกเก็บรถจากสาขา</p>
                   </div>
                 </div>
 
@@ -185,7 +185,7 @@ const RecallHQPage = () => {
                   <TbTruckReturn size={24} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-white tracking-tight">ประวัติการเรียกเก็บล่าสุด (Recall History)</h3>
+                  <h3 className="text-xl font-bold text-gray-900 tracking-tight text-white">ประวัติการเรียกเก็บล่าสุด</h3>
                   <p className="text-[11px] font-medium text-gray-400 mt-0.5 uppercase tracking-widest">รายการบันทึกเรียกเก็บรถเข้าสำนักงานใหญ่ทั้งหมดในระบบ</p>
                 </div>
               </div>
@@ -220,7 +220,7 @@ const RecallHQPage = () => {
                       <tr><td colSpan={6} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">ไม่พบประวัติการเรียกเก็บในระบบ</td></tr>
                     ) : paginatedHistory.map((item) => (
                       <tr key={item.id} className="hover:bg-orange-50/30 transition-all group cursor-pointer border-b border-gray-50 last:border-0" onClick={() => { setForm({ recall_no: item.recall_no, recall_date: item.recall_date, from_branch_id: item.from_branch_name, created_by: item.created_by, remark: '' }); setIsNew(false); setViewMode('form'); }}>
-                        <td className="px-8 py-6 font-bold text-orange-600 font-mono tracking-tight text-[15px]">{item.recall_no}</td>
+                        <td className="px-8 py-6 font-bold text-orange-600 tracking-tight text-[15px]">{item.recall_no}</td>
                         <td className="px-6 py-6 font-bold text-gray-500 tabular-nums text-[14px]">{item.recall_date}</td>
                         <td className="px-6 py-6 font-bold text-gray-800 text-[14px]">{item.from_branch_name}</td>
                         <td className="px-6 py-6">
@@ -284,12 +284,12 @@ const RecallHQPage = () => {
           <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden group/form">
             <div className="bg-gray-950 px-8 py-4 flex items-center gap-3 border-b-2 border-orange-500">
               <div className="p-1.5 bg-gray-900 rounded-lg text-orange-500 border border-gray-800 shadow-inner"><TbTruckReturn size={18} /></div>
-              <span className="text-[13px] font-bold text-white uppercase tracking-[0.2em]">ข้อมูลใบเรียกเก็บรถ (General Information)</span>
+              <span className="text-[13px] font-bold text-white uppercase tracking-[0.2em]">ข้อมูลใบเรียกเก็บรถ</span>
             </div>
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {/* Recall No */}
               <div className="space-y-2 group/field">
-                <label className="text-[13px] font-bold text-gray-700 leading-tight">เลขที่เรียกกลับ <span className="text-orange-500">*</span></label>
+                <label className="text-base font-semibold text-gray-700 leading-tight">เลขที่เรียกกลับ <span className="text-orange-500">*</span></label>
                 <input
                   value={form.recall_no}
                   onChange={e => setForm(p => ({ ...p, recall_no: e.target.value }))}
@@ -298,7 +298,7 @@ const RecallHQPage = () => {
               </div>
               {/* Recall Date */}
               <div className="space-y-2 group/field">
-                <label className="text-[13px] font-bold text-gray-700 leading-tight">วันที่เรียกเก็บ</label>
+                <label className="text-base font-semibold text-gray-700 leading-tight">วันที่เรียกเก็บ</label>
                 <input
                   type="date"
                   value={form.recall_date}
@@ -308,39 +308,39 @@ const RecallHQPage = () => {
               </div>
               {/* From Branch */}
               <div className="space-y-2 group/field">
-                <label className="text-[13px] font-bold text-gray-700 leading-tight">สาขาที่รถอยู่</label>
-                <div className="flex gap-2">
+                <label className="text-base font-semibold text-gray-700 leading-tight">สาขาที่รถอยู่</label>
+                <div className="flex">
                   <input
                     readOnly
                     value={form.from_branch_id}
                     placeholder="เลือกสาขาที่บันทึกรถ..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 outline-none bg-white cursor-pointer caret-transparent group-hover/field:border-orange-200 shadow-sm transition-all"
+                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 outline-none bg-white cursor-pointer caret-transparent group-hover/field:border-orange-200 shadow-sm transition-all rounded-r-none border-r-0"
                     onClick={() => setModal('branch', true)}
                   />
-                  <button onClick={() => setModal('branch', true)} className="px-3 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 hover:border-orange-400 text-gray-300 hover:text-orange-500 transition-all shadow-sm">
-                    <FaPlus size={14} />
+                  <button onClick={() => setModal('branch', true)} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0">
+                    <TbFolder size={18} />
                   </button>
                 </div>
               </div>
               {/* Staff */}
               <div className="space-y-2 group/field">
-                <label className="text-[13px] font-bold text-gray-700 leading-tight">ผู้ทำรายการ</label>
-                <div className="flex gap-2">
+                <label className="text-base font-semibold text-gray-700 leading-tight">ผู้ทำรายการ</label>
+                <div className="flex">
                   <input
                     readOnly
                     value={form.created_by}
                     placeholder="ระบุพนักงานผู้ทำรายการ..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 outline-none bg-white cursor-pointer caret-transparent group-hover/field:border-orange-200 shadow-sm transition-all"
+                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 outline-none bg-white cursor-pointer caret-transparent group-hover/field:border-orange-200 shadow-sm transition-all rounded-r-none border-r-0"
                     onClick={() => setModal('staff', true)}
                   />
-                  <button onClick={() => setModal('staff', true)} className="px-3 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 hover:border-orange-400 text-gray-300 hover:text-orange-500 transition-all shadow-sm">
-                    <FaPlus size={14} />
+                  <button onClick={() => setModal('staff', true)} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0">
+                    <TbFolder size={18} />
                   </button>
                 </div>
               </div>
               {/* Remark */}
               <div className="space-y-2 md:col-span-2 group/field">
-                <label className="text-[13px] font-bold text-gray-700 leading-tight">หมายเหตุ</label>
+                <label className="text-base font-semibold text-gray-700 leading-tight">หมายเหตุ</label>
                 <textarea
                   value={form.remark}
                   onChange={e => setForm(p => ({ ...p, remark: e.target.value }))}
@@ -356,13 +356,13 @@ const RecallHQPage = () => {
           <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden group/table">
             <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500">
               <div className="flex items-center gap-6">
-                <h3 className="text-white font-bold text-[13px] tracking-[0.15em] uppercase">รายการรถในสต็อก <span className="text-gray-500 font-medium ml-2 opacity-60">(Vehicle Inventory)</span></h3>
+                <h3 className="text-white font-bold text-[13px] tracking-[0.15em] uppercase">รายการรถในสต็อก</h3>
                 <select
                   value={whFilter}
                   onChange={(e) => setWhFilter(e.target.value)}
                   className="bg-gray-900 text-white border border-gray-800 rounded-lg px-4 py-1.5 text-[11px] font-bold outline-none focus:bg-gray-800 transition-all cursor-pointer backdrop-blur-md shadow-inner"
                 >
-                  <option value="all" className="text-gray-300">ทั้งหมดทุกคลัง (All Warehouses)</option>
+                  <option value="all" className="text-gray-300">ทั้งหมดทุกคลัง</option>
                   {Array.from(new Set(vehicles.map(v => v.warehouse_id))).map(id => (
                     <option key={id} value={id} className="text-gray-300">{id} - {vehicles.find(v => v.warehouse_id === id)?.warehouse_name}</option>
                   ))}
@@ -414,8 +414,8 @@ const RecallHQPage = () => {
                               {isSelected && <FaCheck size={12} />}
                             </div>
                           </td>
-                          <td className="px-6 py-6 font-bold text-orange-600 font-mono tracking-tight text-[15px]">{v.chassis_no}</td>
-                          <td className="px-6 py-6 font-bold text-gray-400 font-mono text-[12px]">{v.engine_no}</td>
+                          <td className="px-6 py-6 font-bold text-orange-600 tracking-tight text-[15px]">{v.chassis_no}</td>
+                          <td className="px-6 py-6 font-bold text-gray-400 text-[12px]">{v.engine_no}</td>
                           <td className="px-6 py-6 font-bold text-gray-700 text-[14px]">{v.license_plate || '-'}</td>
                           <td className="px-6 py-6">
                             <div className="flex flex-col gap-1.5">

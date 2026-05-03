@@ -49,7 +49,7 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
                     value={searchTerm} 
                     onChange={(e) => setSearchTerm(e.target.value)} 
                     placeholder="ระบุหมายเลขตัวถัง..." 
-                    className="bg-white pl-11 pr-12 py-3 rounded-xl text-sm w-full md:w-[400px] outline-none border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all font-mono font-bold text-gray-700 shadow-sm" 
+                    className="bg-white pl-11 pr-12 py-3 rounded-xl text-sm w-full md:w-[400px] outline-none border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all  font-bold text-gray-700 shadow-sm" 
                   />
                   {searchTerm && (
                     <button 
@@ -107,7 +107,7 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
                       <td className="px-10 py-5 font-bold text-gray-800 text-sm group-hover:text-orange-600 transition-colors">{item.job_no}</td>
                       <td className="px-6 py-5 text-gray-500 text-xs font-bold">{item.record_date}</td>
                       <td className="px-6 py-5 text-center text-xs font-bold text-gray-400">{item.branch_id}</td>
-                      <td className="px-6 py-5 font-mono text-xs font-bold text-gray-500 group-hover:text-orange-600 transition-colors uppercase tracking-tight">{item.chassis_no}</td>
+                      <td className="px-6 py-5  text-xs font-bold text-gray-500 group-hover:text-orange-600 transition-colors uppercase tracking-tight">{item.chassis_no}</td>
                       <td className="px-6 py-5 text-right font-bold text-gray-600 tabular-nums text-sm">{subtotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                       <td className="px-6 py-5 text-right font-bold text-gray-400 tabular-nums text-xs">{(subtotal * 0.07).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                       <td className="px-6 py-5 text-right font-bold text-indigo-600 tabular-nums text-sm bg-indigo-50/20 group-hover:bg-indigo-50/50 transition-colors">{(subtotal * 1.07).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>

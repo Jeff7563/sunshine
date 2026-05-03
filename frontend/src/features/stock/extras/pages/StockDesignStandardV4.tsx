@@ -240,7 +240,7 @@ const StockDesignStandardV4 = () => {
               ].map((t, i) => (
                 <div key={i} className="flex items-center justify-between border-b border-gray-100 pb-4">
                   <p className={t.cls}>{t.desc}</p>
-                  <span className="text-xs font-mono text-orange-500 bg-orange-50 px-3 py-1.5 rounded-lg shrink-0 ml-6 border border-orange-100">{t.label}</span>
+                  <span className="text-xs  text-orange-500 bg-orange-50 px-3 py-1.5 rounded-lg shrink-0 ml-6 border border-orange-100">{t.label}</span>
                 </div>
               ))}
             </div>

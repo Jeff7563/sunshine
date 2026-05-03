@@ -206,7 +206,7 @@ const ReportReceiveSummaryPage = () => {
                   <tbody className="divide-y divide-gray-50">
                     {processedData.map((row) => (
                       <tr key={row.creditor_code} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                        <td className="px-10 py-4 font-mono text-[14px] font-bold text-orange-600 tracking-tight">{row.creditor_code}</td>
+                        <td className="px-10 py-4  text-[14px] font-bold text-orange-600 tracking-tight">{row.creditor_code}</td>
                         <td className="px-5 py-4 text-[15px] font-bold text-gray-950">{row.creditor_name}</td>
                         <td className="px-10 py-4 text-center font-bold text-gray-900 bg-gray-50/30 group-hover:bg-orange-500 group-hover:text-white transition-all rounded-lg">{row.count}</td>
                         <td className="px-10 py-4 text-right font-bold text-gray-950 tabular-nums text-[16px]">{row.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>

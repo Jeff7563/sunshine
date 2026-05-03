@@ -148,7 +148,7 @@ const StockInquiryPage = () => {
               ) : (
                 paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-orange-50/30 transition-all group border-b border-gray-50 last:border-0 cursor-pointer">
-                    <td className="px-6 py-6 font-bold text-orange-600 font-mono tracking-tight text-[15px]">{item.item_code}</td>
+                    <td className="px-6 py-6 font-bold text-orange-600 tracking-tight text-[15px]">{item.item_code}</td>
                     <td className="px-6 py-6 font-bold text-gray-800 text-[14px]">{item.vehicle_name}</td>
                     <td className="px-6 py-6">
                       <div className="flex flex-col">

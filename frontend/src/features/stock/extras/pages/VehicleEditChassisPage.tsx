@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { FaBoxOpen } from 'react-icons/fa6';
-import { TbReplace, TbPlus, TbDatabaseImport, TbNotes } from 'react-icons/tb';
+import { TbReplace, TbPlus, TbDatabaseImport, TbNotes, TbFolder } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal } from '../../components';
 import type { VehicleEditChassisFormData } from '../types';
@@ -46,12 +45,12 @@ const VehicleEditChassisPage = () => {
       });
    };
 
-   const sideLabel = "w-36 text-right text-[13px] font-bold text-slate-700 tracking-tight shrink-0";
+   const sideLabel = "w-36 text-right text-base font-semibold text-slate-700 tracking-tight shrink-0";
    const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold text-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all";
-   const lookupBtn = "px-4 bg-gray-50 border border-gray-200 rounded-xl hover:bg-white hover:text-indigo-600 hover:border-indigo-300 flex items-center justify-center transition-all  text-slate-400";
+   const lookupBtn = "w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0";
 
    return (
-      <div className="   relative min-h-0 bg-white font-sans text-slate-900 antialiased">
+      <div className="   relative min-h-0 bg-white text-slate-900 antialiased">
          <div className="flex flex-col h-full overflow-y-auto pb-10">
             {/* Header with Recorder/Date Info */}
             <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-5 border-b border-slate-100 flex items-center justify-between gap-4 shrink-0">
@@ -79,15 +78,15 @@ const VehicleEditChassisPage = () => {
                         <div className="space-y-8">
                            <div className="space-y-3">
                               <label className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] ml-2">เลขตัวถังปัจจุบัน (CURRENT)</label>
-                              <div className="flex gap-2">
-                                 <input readOnly value={formData.chassis_no_old} placeholder="เลือกเลขตัวถังจากระบบ..." className={`${classicInput} font-mono bg-indigo-50/20 border-indigo-50 text-indigo-700 cursor-pointer`} onClick={() => setModal('chassis', true)} />
-                                 <button onClick={() => setModal('chassis', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
+                               <div className="flex">
+                                 <input readOnly value={formData.chassis_no_old} placeholder="เลือกเลขตัวถังจากระบบ..." className={`${classicInput} bg-indigo-50/20 border-indigo-50 text-indigo-700 cursor-pointer rounded-r-none border-r-0`} onClick={() => setModal('chassis', true)} />
+                                 <button onClick={() => setModal('chassis', true)} className={lookupBtn}><TbFolder size={18} /></button>
                               </div>
                            </div>
                            <div className="flex justify-center py-2"><TbReplace size={28} className="rotate-90 text-slate-200" /></div>
                            <div className="space-y-3">
                               <label className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] ml-2">เลขตัวถังใหม่ (NEW ID)</label>
-                              <input value={formData.chassis_no_new} onChange={e => setFormData(p => ({ ...p, chassis_no_new: e.target.value.toUpperCase() }))} placeholder="ระบุหมายเลขใหม่..." className={`${classicInput} border-emerald-100 focus:border-emerald-500 font-mono text-emerald-700`} />
+                               <input value={formData.chassis_no_new} onChange={e => setFormData(p => ({ ...p, chassis_no_new: e.target.value.toUpperCase() }))} placeholder="ระบุหมายเลขใหม่..." className={`${classicInput} border-emerald-100 focus:border-emerald-500 text-emerald-700`} />
                            </div>
                         </div>
 
@@ -114,7 +113,7 @@ const VehicleEditChassisPage = () => {
                         </div>
                         <div className="space-y-6">
                            <div className="flex items-center gap-5"><label className={sideLabel}>ประเภทการขาย</label><input value={formData.sale_type} onChange={e => setFormData(p => ({ ...p, sale_type: e.target.value }))} className={classicInput} /></div>
-                           <div className="flex items-center gap-5"><label className={sideLabel}>เลขที่สัญญา</label><input value={formData.contract_no} onChange={e => setFormData(p => ({ ...p, contract_no: e.target.value }))} className={`${classicInput} font-mono`} /></div>
+                           <div className="flex items-center gap-5"><label className={sideLabel}>เลขที่สัญญา</label><input value={formData.contract_no} onChange={e => setFormData(p => ({ ...p, contract_no: e.target.value }))} className={`${classicInput}`} /></div>
                            <div className="flex items-center gap-5"><label className={sideLabel}>รหัสลูกค้า</label><input value={formData.customer_code} onChange={e => setFormData(p => ({ ...p, customer_code: e.target.value }))} className={classicInput} /></div>
                            <div className="flex items-center gap-5"><label className={sideLabel}>เลขใบกำกับภาษี</label><input value={formData.tax_invoice_no} onChange={e => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))} className={classicInput} /></div>
 

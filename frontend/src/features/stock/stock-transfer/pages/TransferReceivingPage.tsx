@@ -120,8 +120,8 @@ const TransferReceivingPage = () => {
                   <div className="flex items-center gap-5 text-white">
                     <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbPackageImport size={24} /></div>
                     <div>
-                        <h3 className="text-[16px] font-bold tracking-tight uppercase">รายการสินค้าที่ตรวจสอบและรับเข้า <span className="text-gray-500 font-medium ml-2 opacity-60">Verified Units</span></h3>
-                        <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Status: Ready for Inventory</p>
+                        <h3 className="text-[16px] font-bold tracking-tight uppercase">รายการสินค้าที่ตรวจสอบและรับเข้า</h3>
+                        <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">สถานะ: พร้อมเข้าคลังสินค้า</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4"><span className="text-[10px] font-bold bg-orange-500/10 text-orange-500 px-5 py-2.5 rounded-full border border-orange-500/20 uppercase tracking-[0.2em] leading-none">Total: {vehicles.length} Units</span></div>
@@ -147,7 +147,7 @@ const TransferReceivingPage = () => {
                         <tr key={v.id} className="group hover:bg-orange-50/30 border-b border-gray-100 last:border-0">
                           <td className="px-10 py-6">
                             <div className="flex flex-col">
-                              <span className="font-mono text-[15px] font-bold text-orange-600 tracking-tight">{v.chassis_no}</span>
+                              <span className="text-[15px] font-bold text-orange-600 tracking-tight">{v.chassis_no}</span>
                               <div className="flex flex-wrap gap-1.5 mt-1">
                                 <span className="text-[9px] font-black text-orange-600 bg-orange-50 border border-orange-100 px-2 py-0.5 rounded w-fit tracking-widest uppercase shadow-sm">Verified V4</span>
                                 <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit">พร้อมขาย 1 คัน</span>
@@ -163,7 +163,7 @@ const TransferReceivingPage = () => {
                             <div className="text-[14px] font-bold text-gray-800">{v.color}</div>
                           </td>
                           <td className="px-6 py-6 text-sm font-bold text-gray-400 tabular-nums">{v.engine_size} CC</td>
-                          <td className="px-6 py-6 font-mono text-[13px] font-bold text-gray-400">{v.engine_no || '-'}</td>
+                          <td className="px-6 py-6 text-[13px] font-bold text-gray-400">{v.engine_no || '-'}</td>
                           <td className="px-6 py-6 text-center"><span className="px-3 py-1 bg-gray-950 text-orange-500 rounded-lg text-[10px] font-bold border border-gray-800 uppercase tracking-widest shadow-lg">{v.transfer_status || 'PS'}</span></td>
                           <td className="px-6 py-6 text-center">{agingBadge(v.aging_days)}</td>
                           <td className="px-10 py-6 text-center"><button onClick={() => handleDelete(v.id)} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl border border-transparent hover:border-orange-100 shadow-inner" title="ลบรายการ"><TbTrash size={20} /></button></td>
@@ -181,8 +181,8 @@ const TransferReceivingPage = () => {
       <LookupModal open={modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('dispatch_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
       <LookupModal open={modals.receiveBranch} title="สาขารับงาน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('receiving_branch_id', b.id); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
       <LookupModal open={modals.warehouse} title="คลังสินค้า" data={activeWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('warehouse', false); }} onClose={() => setModal('warehouse', false)} />
-      <LookupModal open={modals.sender} title="เจ้าหน้าที่ส่งโอน" data={[{ id: 1, emp_code: 'S01', name: 'นายมานะ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('sender_staff_id', s.emp_code); setModal('sender', false); }} onClose={() => setModal('sender', false)} />
-      <LookupModal open={modals.receiver} title="พนักงานรับของ" data={[{ id: 1, emp_code: 'R01', name: 'นายปิติ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', s.emp_code); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
+      <LookupModal open={modals.sender} title="เจ้าหน้าที่ส่งโอน" data={[{ id: 1, emp_code: 'S01', name: 'นายมานะ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('sender_staff_id', `${s.emp_code} - ${s.name}`); setModal('sender', false); }} onClose={() => setModal('sender', false)} />
+      <LookupModal open={modals.receiver} title="พนักงานรับของ" data={[{ id: 1, emp_code: 'R01', name: 'นายปิติ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
       <ScrollToTop />
     </div>
   );

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { TbFileDescription } from 'react-icons/tb';
 import { SearchBar, Pagination } from '../../components';
 
@@ -58,7 +58,7 @@ const TransferHistoryTable = ({
                 <tr><td colSpan={6} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลประวัติการโอนย้ายในระบบ</td></tr>
               ) : items.map((item) => (
                 <tr key={item.id} className="hover:bg-orange-50/30 group cursor-pointer border-b border-gray-50 last:border-0" onClick={() => onRowClick(item)}>
-                  <td className="px-6 py-6 font-black text-orange-600 font-mono tracking-tight text-[15px]">{item.transfer_no}</td>
+                  <td className="px-6 py-6 font-black text-orange-600 tracking-tight text-[15px]">{item.transfer_no}</td>
                   <td className="px-4 py-6 text-center font-bold text-gray-500 tabular-nums">{item.transfer_date}</td>
                   <td className="px-4 py-6">
                     <div className="flex flex-col">

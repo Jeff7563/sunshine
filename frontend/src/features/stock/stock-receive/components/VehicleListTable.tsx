@@ -9,7 +9,7 @@ type Props = {
   onDeleteVehicle: (id: number) => void;
 };
 
-const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDeleteVehicle }: Props) => {
+const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle }: Props) => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -61,7 +61,7 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
             ) : (
               currentItems.map((v, idx) => (
                 <tr key={v.id} className={`hover:bg-gray-50/50 transition-colors ${editingVehicleId === v.id ? 'bg-amber-50/50' : ''}`}>
-                  <td className="px-3 py-4 text-center text-[12px] text-gray-400 font-mono font-medium">{startIndex + idx + 1}</td>
+                  <td className="px-3 py-4 text-center text-[12px] text-gray-400 font-medium">{startIndex + idx + 1}</td>
                   <td className="px-3 py-4">
                     <div className="flex flex-col min-w-[120px]">
                       <span className="font-semibold text-gray-900 text-[14px]">{v.brand}</span>
@@ -71,13 +71,13 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                   <td className="px-3 py-4 text-center">
                     <div className="flex flex-col">
                       <span className="font-semibold text-gray-500 text-[12px]">{v.engine_size ? `${v.engine_size}` : '-'}</span>
-                      <span className="text-[11px] font-semibold text-indigo-500 font-mono">{v.manufacture_year || '-'}</span>
+                      <span className="text-[11px] font-semibold text-indigo-500">{v.manufacture_year || '-'}</span>
                     </div>
                   </td>
                   <td className="px-3 py-4">
                     <div className="flex flex-col leading-tight min-w-[140px]">
-                      <span className="font-semibold text-blue-600 font-mono text-[13px] tracking-tight">{v.chassis_no}</span>
-                      <span className="text-[11px] font-semibold text-gray-400 font-mono">{v.engine_no}</span>
+                      <span className="font-semibold text-blue-600 text-[13px] tracking-tight">{v.chassis_no}</span>
+                      <span className="text-[11px] font-semibold text-gray-400">{v.engine_no}</span>
                     </div>
                   </td>
                   <td className="px-3 py-4 text-center">
@@ -106,11 +106,11 @@ const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDele
                     <div className="flex justify-center gap-2">
                        <div className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-xl border border-gray-100 text-[11px] font-semibold">
                           <span className="text-gray-300 uppercase scale-90">In</span>
-                          <span className="text-gray-600 font-mono">{v.receive_condition || '-'}</span>
+                          <span className="text-gray-600">{v.receive_condition || '-'}</span>
                        </div>
                        <div className="flex items-center gap-1 bg-indigo-50 px-2 py-1 rounded-xl border border-indigo-100 text-[11px] font-semibold">
                           <span className="text-indigo-300 uppercase scale-90">Out</span>
-                          <span className="text-indigo-600 font-mono">{v.current_status || '-'}</span>
+                          <span className="text-indigo-600">{v.current_status || '-'}</span>
                        </div>
                     </div>
                   </td>

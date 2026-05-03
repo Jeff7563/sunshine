@@ -158,11 +158,11 @@ const ReportReceiveTransferPage = () => {
                     {processedData.map((v, i) => (
                       <tr key={`${v.transfer_no}-${i}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
                         <td className="px-10 py-4 text-[11px] font-bold text-gray-300 group-hover:text-orange-500 transition-colors">{i + 1}</td>
-                        <td className="px-5 py-4 font-mono text-[14px] font-bold text-orange-600 tracking-tight">{v.transfer_no}</td>
+                        <td className="px-5 py-4  text-[14px] font-bold text-orange-600 tracking-tight">{v.transfer_no}</td>
                         <td className="px-5 py-4 text-[13px] font-bold text-gray-600">{v.transfer_date}</td>
                         <td className="px-6 py-4 text-[13px] font-bold text-gray-700">{v.from_branch_name}</td>
                         <td className="px-6 py-4 text-[14px] font-bold text-gray-950 uppercase tracking-tight">{v.brand} {v.model}</td>
-                        <td className="px-6 py-4 font-mono text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
+                        <td className="px-6 py-4  text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
                         <td className="px-10 py-4 text-center">
                           {v.status === 'completed' ? (
                             <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest shadow-sm">โอนแล้ว</span>

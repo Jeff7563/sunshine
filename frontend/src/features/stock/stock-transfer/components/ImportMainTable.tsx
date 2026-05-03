@@ -50,7 +50,7 @@ const ImportMainTable = ({
             ) : (
               paginatedItems.map((r) => (
                 <tr key={r.id} className="hover:bg-orange-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
-                  <td className="px-10 py-5 font-bold text-gray-950 font-mono tracking-tight">{r.import_code}</td>
+                  <td className="px-10 py-5 font-bold text-gray-950  tracking-tight">{r.import_code}</td>
                   <td className="px-6 py-5 font-bold text-gray-500 tabular-nums">{r.import_date}</td>
                   <td className="px-6 py-5 text-orange-600 font-bold">{r.transfer_code}</td>
                   <td className="px-6 py-5">

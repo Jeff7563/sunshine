@@ -29,19 +29,19 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
     try {
       const { exportRawToExcel } = await import('../../utils/excelUtils');
       const exportData = data.map((item, idx) => ({
-        '?????': idx + 1,
-        '?????????????': formatDate(item.tax_invoice_date),
-        '?????????????': item.tax_invoice_no,
-        '????????????': item.cost_code,
-        '????????': item.creditor_name,
-        '????': item.branch_name,
-        '??????????????': item.amount_before_tax,
-        '???????????????': item.vat_amount,
-        '???????????': item.total_amount_inc_tax,
+        'ลำดับ': idx + 1,
+        'วันที่ใบกำกับภาษี': formatDate(item.tax_invoice_date),
+        'เลขที่ใบกำกับภาษี': item.tax_invoice_no,
+        'เลขที่อ้างอิงต้นทุน': item.cost_code,
+        'ผู้จำหน่าย': item.creditor_name,
+        'สาขา': item.branch_name,
+        'มูลค่าสินค้า/บริการ': item.amount_before_tax,
+        'จำนวนภาษีมูลค่าเพิ่ม': item.vat_amount,
+        'จำนวนเงินรวมภาษี': item.total_amount_inc_tax,
       }));
-      exportRawToExcel(exportData, `??????????????_${filters.date_from}_to_${filters.date_to}.xlsx`);
+      exportRawToExcel(exportData, `รายงานภาษีซื้อ_${filters.date_from}_to_${filters.date_to}.xlsx`);
     } catch (error) {
-      alert('??????????????? Excel ???');
+      alert('ไม่สามารถส่งออกไฟล์ Excel ได้');
     }
   };
 
@@ -57,9 +57,9 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
             <TbArrowLeft size={20} />
           </button>
           <div>
-            <h2 className="text-xl font-semibold text-gray-800">?????????????? (Purchase Tax Report)</h2>
+            <h2 className="text-xl font-semibold text-gray-800">รายงานภาษีซื้อ</h2>
             <p className="text-xs font-medium text-gray-400 mt-0.5">
-              ?????????? {formatDate(filters.date_from)} - {formatDate(filters.date_to)} | ????: {branchName}
+              ประจำวันที่ {formatDate(filters.date_from)} - {formatDate(filters.date_to)} | สาขา: {branchName}
             </p>
           </div>
         </div>
@@ -69,13 +69,13 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
             onClick={handlePrint}
             className="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50 flex items-center gap-2 transition-all "
           >
-            <TbPrinter size={18} /> ???????????
+            <TbPrinter size={18} /> พิมพ์รายงาน
           </button>
           <button
             onClick={handleExportExcel}
             className="px-6 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 flex items-center gap-2 shadow-lg shadow-emerald-100 transition-all "
           >
-            <TbDownload size={18} /> ?????? Excel
+            <TbDownload size={18} /> ส่งออก Excel
           </button>
         </div>
       </div>
@@ -83,19 +83,19 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
       {/* ?? Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center group hover:border-blue-200 transition-all">
-          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">?????????????????</span>
+          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">ยอดมูลค่าสินค้า/บริการ</span>
           <span className="text-2xl font-semibold text-gray-700 tracking-tight tabular-nums">
             {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
           </span>
         </div>
         <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center group hover:border-emerald-200 transition-all">
-          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">??????????????????</span>
+          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">ยอดภาษีมูลค่าเพิ่ม</span>
           <span className="text-2xl font-semibold text-emerald-600 tracking-tight tabular-nums">
             {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
           </span>
         </div>
         <div className="bg-white p-6 rounded-2xl border border-blue-100 shadow-sm bg-gradient-to-br from-blue-50/30 to-white flex flex-col items-center text-center group hover:border-blue-300 transition-all">
-          <span className="text-[10px] font-semibold text-blue-400 uppercase tracking-widest mb-1">???????????????</span>
+          <span className="text-[10px] font-semibold text-blue-400 uppercase tracking-widest mb-1">ยอดเงินรวมทั้งสิ้น</span>
           <span className="text-2xl font-semibold text-blue-700 tracking-tight tabular-nums">
             {totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
           </span>
@@ -108,21 +108,21 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-gray-50/50 border-b border-gray-100 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
-                <th className="px-6 py-4 w-12 text-center">#</th>
-                <th className="px-6 py-4">?????????????</th>
-                <th className="px-6 py-4">?????????????</th>
-                <th className="px-6 py-4">???????? (Supplier)</th>
-                <th className="px-6 py-4">??????????????????</th>
-                <th className="px-6 py-4 text-right">??????????????</th>
-                <th className="px-6 py-4 text-right">????????</th>
-                <th className="px-6 py-4 text-right font-semibold text-gray-800">???????????</th>
+                <th className="px-6 py-4 w-12 text-center">ลำดับ</th>
+                <th className="px-6 py-4">วันที่ใบกำกับ</th>
+                <th className="px-6 py-4">เลขที่ใบกำกับภาษี</th>
+                <th className="px-6 py-4">ผู้จำหน่าย</th>
+                <th className="px-6 py-4">เลขอ้างอิงต้นทุน</th>
+                <th className="px-6 py-4 text-right">มูลค่าสินค้า</th>
+                <th className="px-6 py-4 text-right">ภาษีซื้อ</th>
+                <th className="px-6 py-4 text-right font-semibold text-gray-800">ยอดรวมสุทธิ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {data.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-6 py-20 text-center text-gray-400 italic">
-                    -- ??????????????????????????????????????? --
+                    -- ไม่พบข้อมูลภาษีซื้อตามเงื่อนไขที่ระบุ --
                   </td>
                 </tr>
               ) : (
@@ -131,7 +131,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
                     <td className="px-6 py-4 text-center text-xs font-semibold text-gray-300">{idx + 1}</td>
                     <td className="px-6 py-4 font-medium text-gray-600">{formatDate(item.tax_invoice_date)}</td>
                     <td className="px-6 py-4">
-                      <span className="px-2.5 py-1 bg-accent-50 text-accent-700 rounded-lg font-mono text-xs border border-accent-100 uppercase tracking-tighter">
+                      <span className="px-2.5 py-1 bg-accent-50 text-accent-700 rounded-lg  text-xs border border-accent-100 uppercase tracking-tighter">
                         {item.tax_invoice_no}
                       </span>
                     </td>
@@ -160,7 +160,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
             {data.length > 0 && (
               <tfoot className="bg-gray-50/30 border-t border-gray-100 font-semibold">
                 <tr>
-                  <td colSpan={5} className="px-6 py-5 text-right uppercase tracking-[0.2em] text-[10px] text-gray-400">Total Sum / ???????????</td>
+                  <td colSpan={5} className="px-6 py-5 text-right uppercase tracking-[0.2em] text-[10px] text-gray-400">สรุปยอดรวมรายการ</td>
                   <td className="px-6 py-5 text-right tabular-nums text-gray-800">
                     {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>

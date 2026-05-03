@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { TbShieldCheck } from 'react-icons/tb';
 
 interface ApprovalReviewHeaderProps {
@@ -16,13 +16,13 @@ const ApprovalReviewHeader = ({ formData }: ApprovalReviewHeaderProps) => {
         <div className="p-4 bg-gray-950 text-orange-500 rounded-2xl border border-gray-800 shadow-lg"><TbShieldCheck size={36} /></div>
         <div>
           <h4 className="text-2xl font-bold text-gray-950 tracking-tight">รายละเอียดเอกสารขออนุมัติ</h4>
-          <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] opacity-80 font-mono">Transfer Approval Transaction Review</p>
+          <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] opacity-80">Transfer Approval Transaction Review</p>
         </div>
       </div>
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-20 gap-y-7 relative z-10">
         <div className="space-y-6">
           <div className="flex items-center gap-4 group/field"><label className={sideLabel}>เลขที่อนุมัติ</label><div className={`${readOnlyValue} bg-orange-50/30 text-orange-600 border-orange-100`}>{formData.approval_no || '-'}</div></div>
-          <div className="flex items-center gap-4 group/field"><label className={sideLabel}>เลขที่ใบโอนย้าย</label><div className={`${readOnlyValue} font-mono tracking-tight`}>{formData.transfer_no || '-'}</div></div>
+          <div className="flex items-center gap-4 group/field"><label className={sideLabel}>เลขที่ใบโอนย้าย</label><div className={`${readOnlyValue} tracking-tight`}>{formData.transfer_no || '-'}</div></div>
           <div className="flex items-center gap-4 group/field"><label className={sideLabel}>วันที่โอนย้าย</label><div className={readOnlyValue}>{formData.transfer_date || '-'}</div></div>
           <div className="flex items-center gap-4 group/field"><label className={sideLabel}>วันที่รับโอน</label><div className={readOnlyValue}>{formData.receive_date || 'รอยันยืนวันที่รับจากปลายทาง'}</div></div>
         </div>

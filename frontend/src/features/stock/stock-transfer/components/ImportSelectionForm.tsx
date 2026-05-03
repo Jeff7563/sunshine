@@ -57,7 +57,7 @@ const ImportSelectionForm = ({
         {selectedTransfer && (
           <div className="space-y-6    ">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-8 bg-gray-50/50 rounded-[2rem] border border-gray-100 shadow-inner">
-              <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">เลขที่โอน</p><p className="font-bold text-gray-950 font-mono tracking-tight text-[16px]">{selectedTransfer.transfer_code}</p></div>
+              <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">เลขที่โอน</p><p className="font-bold text-gray-950  tracking-tight text-[16px]">{selectedTransfer.transfer_code}</p></div>
               <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">วันที่โอน</p><p className="font-bold text-gray-800 tabular-nums">{selectedTransfer.transfer_date}</p></div>
               <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">จากสาขา/คลัง</p><p className="font-bold text-gray-800">{selectedTransfer.from_branch_name}</p><p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">{selectedTransfer.from_warehouse_name}</p></div>
               <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">ไปยังสาขา/คลัง</p><p className="font-bold text-gray-800">{selectedTransfer.to_branch_name}</p><p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">{selectedTransfer.to_warehouse_name}</p></div>
@@ -97,8 +97,8 @@ const ImportSelectionForm = ({
                           <div className="text-[13px] font-bold text-gray-600">{v.color}</div>
                         </td>
                         <td className="px-6 py-4 text-center text-[13px] font-bold text-gray-400 tabular-nums">{v.cc}</td>
-                        <td className="px-6 py-4 font-mono text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
-                        <td className="px-8 py-4 font-mono text-[12px] font-bold text-gray-400 opacity-60 group-hover/row:opacity-100 transition-opacity">{v.engine_no}</td>
+                        <td className="px-6 py-4  text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
+                        <td className="px-8 py-4  text-[12px] font-bold text-gray-400 opacity-60 group-hover/row:opacity-100 transition-opacity">{v.engine_no}</td>
                       </tr>
                     ))}
                   </tbody>

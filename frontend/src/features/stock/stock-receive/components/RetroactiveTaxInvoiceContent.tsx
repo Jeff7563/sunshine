@@ -165,7 +165,7 @@ const RetroactiveTaxInvoiceContent = () => {
                 <TbHash className="inline w-3 h-3 mr-0.5" />
                 เลขที่รับเข้า
               </label>
-              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800 font-mono`}>
+              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800 `}>
                 {receiveDoc.receive_id}
               </div>
             </div>

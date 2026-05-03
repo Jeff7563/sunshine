@@ -70,7 +70,7 @@ const RetroactiveVehicleTable = ({
                   />
                 </td>
                 <td className="px-6 py-4">
-                  <span className="font-mono text-[14px] font-bold text-gray-800 tracking-tight">{v.chassis_no}</span>
+                  <span className="text-[14px] font-bold text-gray-800 tracking-tight">{v.chassis_no}</span>
                 </td>
                 <td className="px-6 py-4">
                   <span className="text-[14px] font-bold text-gray-600">{v.model_name}</span>

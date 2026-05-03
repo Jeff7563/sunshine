@@ -211,7 +211,7 @@ const StockRepairPage = () => {
                 </button>
                 <div className="flex-1" />
                 <div className="flex items-center pr-10">
-                   <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic font-mono">
+                   <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">
                     {editingId ? `Edit / ${formData.job_no}` : 'New Transaction'}
                    </span>
                 </div>

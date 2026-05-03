@@ -1,6 +1,5 @@
-﻿import React from 'react';
-import { FaBoxOpen } from 'react-icons/fa6';
-import { TbPackageImport } from 'react-icons/tb';
+import React from 'react';
+import { TbPackageImport, TbFolder } from 'react-icons/tb';
 
 interface ReceivingHeaderFormProps {
   formData: any;
@@ -17,9 +16,10 @@ const ReceivingHeaderForm = ({
   activeBranches,
   activeWarehouses
 }: ReceivingHeaderFormProps) => {
-  const sideLabel = "w-[130px] xl:w-[150px] shrink-0 text-right text-[13px] font-bold text-gray-500 leading-tight uppercase tracking-wide";
-  const classicInput = "w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white shadow-sm";
-  const lookupBtn = "px-4 bg-gray-950 text-orange-500 border border-gray-800 rounded-xl hover:bg-orange-50 hover:text-white flex items-center justify-center shadow-lg shadow-gray-900/10 transition-all";
+  const sideLabel = "w-[130px] xl:w-[150px] shrink-0 text-right text-base font-semibold text-gray-700 leading-tight uppercase tracking-wide";
+  const classicInput = "w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm";
+  const lookupInput = "w-full px-4 py-2.5 bg-white border border-gray-200 rounded-l-xl text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm cursor-pointer";
+  const lookupBtn = "px-5 bg-orange-500 text-white rounded-r-xl hover:bg-orange-600 transition-all flex items-center justify-center border border-orange-500 shadow-lg shadow-orange-200/20";
 
   return (
     <div className="p-8">
@@ -31,7 +31,7 @@ const ReceivingHeaderForm = ({
           </div>
           <div>
             <h2 className="text-2xl font-bold text-gray-950 tracking-tight">รายละเอียดการรับเข้าสินค้าจากการโอนย้าย</h2>
-            <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] opacity-80 font-mono leading-none">Inter-Branch Stock Receiving Entry</p>
+            <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] opacity-80 leading-none">Inter-Branch Stock Receiving Entry</p>
           </div>
         </div>
         
@@ -43,7 +43,7 @@ const ReceivingHeaderForm = ({
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>เลขที่ใบโอนย้าย <span className="text-orange-500 font-black">*</span></label>
-              <input value={formData.transfer_no} onChange={e => handleInputChange('transfer_no', e.target.value)} className={`${classicInput} font-mono tracking-tight bg-gray-50/50 group-hover/field:border-orange-500`} placeholder="เอกสารอ้างอิงต้นทาง..." />
+              <input value={formData.transfer_no} onChange={e => handleInputChange('transfer_no', e.target.value)} className={`${classicInput} tracking-tight bg-gray-50/50 group-hover/field:border-orange-500`} placeholder="เอกสารอ้างอิงต้นทาง..." />
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>วันที่รับโอนย้าย <span className="text-orange-500 font-black">*</span></label>
@@ -51,39 +51,39 @@ const ReceivingHeaderForm = ({
             </div>
             <div className="flex items-center gap-4 group/field pt-4 border-t border-gray-50">
               <label className={sideLabel}>สาขาต้นทาง</label>
-              <div className="flex-1 flex gap-2">
-                <input readOnly value={activeBranches.find(b => b.id === formData.dispatch_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer group-hover/field:border-orange-500 placeholder:text-gray-300 font-bold`} onClick={() => setModal('dispatchBranch', true)} placeholder="สาขาต้นทาง..." />
-                <button onClick={() => setModal('dispatchBranch', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
+              <div className="flex-1 flex">
+                <input readOnly value={activeBranches.find(b => b.id === formData.dispatch_branch_id)?.branch_name ?? ''} className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm cursor-pointer rounded-r-none border-r-0" onClick={() => setModal('dispatchBranch', true)} placeholder="สาขาต้นทาง..." />
+                <button onClick={() => setModal('dispatchBranch', true)} className="w-12 bg-orange-500 text-white rounded-r-xl hover:bg-orange-600 transition-all flex items-center justify-center border border-orange-500 shadow-lg shadow-orange-200/20 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>สาขาปลายทาง</label>
-              <div className="flex-1 flex gap-2">
-                <input readOnly value={activeBranches.find(b => b.id === formData.receiving_branch_id)?.branch_name ?? ''} className={`${classicInput} cursor-pointer group-hover/field:border-orange-500 placeholder:text-gray-300 font-bold`} onClick={() => setModal('receiveBranch', true)} placeholder="สาขาปลายทาง..." />
-                <button onClick={() => setModal('receiveBranch', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
+              <div className="flex-1 flex">
+                <input readOnly value={activeBranches.find(b => b.id === formData.receiving_branch_id)?.branch_name ?? ''} className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm cursor-pointer rounded-r-none border-r-0" onClick={() => setModal('receiveBranch', true)} placeholder="สาขาปลายทาง..." />
+                <button onClick={() => setModal('receiveBranch', true)} className="w-12 bg-orange-500 text-white rounded-r-xl hover:bg-orange-600 transition-all flex items-center justify-center border border-orange-500 shadow-lg shadow-orange-200/20 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
           </div>
           <div className="space-y-7">
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>โอนให้คลัง</label>
-              <div className="flex-1 flex gap-2">
-                <input readOnly value={activeWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} className={`${classicInput} cursor-pointer group-hover/field:border-orange-500 bg-orange-50/20 border-orange-100 placeholder:text-gray-300 font-bold`} onClick={() => setModal('warehouse', true)} placeholder="เลือกคลังรับเข้า..." />
-                <button onClick={() => setModal('warehouse', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
+              <div className="flex-1 flex">
+                <input readOnly value={activeWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''} className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm cursor-pointer rounded-r-none border-r-0 bg-orange-50/20 border-orange-100" onClick={() => setModal('warehouse', true)} placeholder="เลือกคลังรับเข้า..." />
+                <button onClick={() => setModal('warehouse', true)} className="w-12 bg-orange-500 text-white rounded-r-xl hover:bg-orange-600 transition-all flex items-center justify-center border border-orange-500 shadow-lg shadow-orange-200/20 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>พนักงานผู้โอน</label>
-              <div className="flex-1 flex gap-2">
-                <input readOnly value={formData.sender_staff_id} className={`${classicInput} cursor-pointer group-hover/field:border-orange-500 placeholder:text-gray-300 font-bold`} onClick={() => setModal('sender', true)} placeholder="เจ้าหน้าที่ต้นทาง..." />
-                <button onClick={() => setModal('sender', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
+              <div className="flex-1 flex">
+                <input readOnly value={formData.sender_staff_id} className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm cursor-pointer rounded-r-none border-r-0" onClick={() => setModal('sender', true)} placeholder="เจ้าหน้าที่ต้นทาง..." />
+                <button onClick={() => setModal('sender', true)} className="w-12 bg-orange-500 text-white rounded-r-xl hover:bg-orange-600 transition-all flex items-center justify-center border border-orange-500 shadow-lg shadow-orange-200/20 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>พนักงานรับโอน</label>
-              <div className="flex-1 flex gap-2">
-                <input readOnly value={formData.receiver_staff_id} className={`${classicInput} cursor-pointer group-hover/field:border-orange-500 bg-orange-50/20 border-orange-100 placeholder:text-gray-300 font-bold`} onClick={() => setModal('receiver', true)} placeholder="เจ้าหน้าที่ปลายทาง..." />
-                <button onClick={() => setModal('receiver', true)} className={lookupBtn}><FaBoxOpen size={18} /></button>
+              <div className="flex-1 flex">
+                <input readOnly value={formData.receiver_staff_id} className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm cursor-pointer rounded-r-none border-r-0 bg-orange-50/20 border-orange-100" onClick={() => setModal('receiver', true)} placeholder="เจ้าหน้าที่ปลายทาง..." />
+                <button onClick={() => setModal('receiver', true)} className="w-12 bg-orange-500 text-white rounded-r-xl hover:bg-orange-600 transition-all flex items-center justify-center border border-orange-500 shadow-lg shadow-orange-200/20 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">

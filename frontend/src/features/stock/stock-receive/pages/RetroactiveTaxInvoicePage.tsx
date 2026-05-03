@@ -162,7 +162,7 @@ const RetroactiveTaxInvoicePage = () => {
               <div className="p-10 grid grid-cols-1 md:grid-cols-3 gap-10 relative z-10">
                 <div className="space-y-3 group/field">
                   <label className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">เลขที่รับเข้า (RECEIVE ID)</label>
-                  <div className="w-full rounded-[24px] border border-orange-100 bg-orange-50/20 px-6 py-4 text-[16px] text-orange-700 font-bold tracking-tight font-mono outline-none group-hover/field:bg-orange-50 transition-all shadow-inner">
+                  <div className="w-full rounded-[24px] border border-orange-100 bg-orange-50/20 px-6 py-4 text-[16px] text-orange-700 font-bold tracking-tight outline-none group-hover/field:bg-orange-50 transition-all shadow-inner">
                     {receiveDoc.receive_id}
                   </div>
                 </div>
