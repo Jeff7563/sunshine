@@ -176,7 +176,7 @@ const SalesLayout = () => {
               <TbChevronRight className="w-3.5 h-3.5 text-gray-400" />
             </div>
 
-            <div className="absolute left-full top-0 z-[60] hidden group-hover/item:block pl-1">
+            <div className="absolute left-full top-0 z-[200] hidden group-hover/item:block pl-1">
               <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-1 w-max">
                 {renderDropdownItems(child.children!, level + 1)}
               </div>

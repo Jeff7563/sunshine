@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
 	FaFloppyDisk, FaPlus, FaTrash,
 	FaPencil, FaCircleCheck, FaChevronDown,
@@ -15,7 +14,7 @@ import { LookupField, LookupModal, Pagination, SearchBar, InquiryButton } from '
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { useSetupBranch } from '../../../parameters';
-import type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinanceItem, SalesFinancePaymentItem } from '../type';
+import type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinanceItem, SalesFinancePaymentItem } from '../types';
 
 const inputCls =
 	'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium';
@@ -99,59 +98,6 @@ const emptyForm = (): SalesFinanceFormData => ({
 	pratimaCost: 0,
 });
 
-interface ModalProps {
-	title: string;
-	open: boolean;
-	onClose: () => void;
-	children: React.ReactNode;
-	maxWidth?: string;
-}
-
-const Modal = ({ title, open, onClose, children, maxWidth = 'max-w-2xl' }: ModalProps) => {
-	useEffect(() => {
-		if (!open) return undefined;
-		const html = document.documentElement;
-		const body = document.body;
-		const prevHtmlOverflow = html.style.overflow;
-		const prevBodyOverflow = body.style.overflow;
-		const prevBodyOverscroll = body.style.overscrollBehavior;
-		html.style.overflow = 'hidden';
-		body.style.overflow = 'hidden';
-		body.style.overscrollBehavior = 'none';
-		return () => {
-			html.style.overflow = prevHtmlOverflow;
-			body.style.overflow = prevBodyOverflow;
-			body.style.overscrollBehavior = prevBodyOverscroll;
-		};
-	}, [open]);
-
-	if (!open) return null;
-	return createPortal(
-		<div className="fixed inset-0 z-[10000] flex items-center justify-center p-4">
-			<div className="absolute inset-0 bg-black/40" onClick={onClose} />
-			<section
-				onWheel={(e) => e.stopPropagation()}
-				className={`relative w-full ${maxWidth} rounded-2xl bg-white border border-gray-100 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col`}
-			>
-				<header className="px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-gray-50">
-					<h3 className="text-lg font-black text-gray-800 flex items-center gap-2">
-						<TbReceipt2 className="text-accent-500 w-5 h-5" /> {title}
-					</h3>
-					<button
-						onClick={onClose}
-						className="w-8 h-8 rounded-lg hover:bg-white border border-transparent hover:border-gray-200 shadow-sm transition-all flex items-center justify-center text-gray-500 bg-gray-100"
-					>
-						<FaTimes />
-					</button>
-				</header>
-				<div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-					{children}
-				</div>
-			</section>
-		</div>,
-		document.body,
-	);
-};
 
 interface CollapsibleSectionProps {
 	title: string;
@@ -252,7 +198,7 @@ const SalesFinancePage = () => {
 		),
 	]);
 
-	const [isFormOpen, setIsFormOpen] = useState(false);
+	const [viewMode, setViewMode] = useState<'dashboard' | 'finance_form'>('dashboard');
 	const [activeTab, setActiveTab] = useState<'customer' | 'accessories' | 'pricing' | 'activities' | 'payment'>('customer');
 	const [editingId, setEditingId] = useState<number | null>(null);
 	const [searchTerm, setSearchTerm] = useState('');
@@ -295,10 +241,6 @@ const SalesFinancePage = () => {
 			title,
 			text,
 			icon,
-			didOpen: () => {
-				const container = Swal.getContainer();
-				if (container) container.style.zIndex = '12000';
-			},
 		});
 
 	const resetForm = () => {
@@ -311,7 +253,7 @@ const SalesFinancePage = () => {
 		resetForm();
 		setField('saleDocumentNo', `SF-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`);
 		setActiveTab('customer');
-		setIsFormOpen(true);
+		setViewMode('finance_form');
 	};
 
 	const openEdit = (id: number) => {
@@ -321,7 +263,7 @@ const SalesFinancePage = () => {
 		setFormData({ ...item });
 		setSelectedOrderId(id);
 		setActiveTab('customer');
-		setIsFormOpen(true);
+		setViewMode('finance_form');
 	};
 
 	const handleSave = () => {
@@ -346,7 +288,7 @@ const SalesFinancePage = () => {
 			setItems((prev) => [...prev, buildItem(payload, Date.now(), 'pending')]);
 			fireOnTop('สำเร็จ', 'บันทึกรายการขายไฟแนนซ์เรียบร้อย', 'success');
 		}
-		setIsFormOpen(false);
+		setViewMode('dashboard');
 	};
 
 	const handleDelete = async (id: number) => {
@@ -424,8 +366,10 @@ const SalesFinancePage = () => {
 	const salesActivityLookupData = Array.from(new Set(items.map((item) => item.salesActivity).filter(Boolean))).map((salesActivity) => ({ salesActivity }));
 	const referrerLookupData = Array.from(new Set(items.map((item) => item.referrer).filter(Boolean))).map((referrer) => ({ referrer }));
 
-	return (
-		<div className="space-y-6">
+	const renderContent = () => {
+		if (viewMode === 'dashboard') {
+			return (
+				<div className="space-y-6">
 			<section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
 				<div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
 				<div className="relative z-10">
@@ -565,14 +509,13 @@ const SalesFinancePage = () => {
 					/>
 				</div>
 			</section>
+		</div>
 
-			<Modal
-				title="บันทึกการขายไฟแนนซ์"
-				open={isFormOpen}
-				onClose={() => setIsFormOpen(false)}
-				maxWidth="max-w-[72rem]"
-			>
-				<div className="flex flex-col h-full min-h-0 bg-gray-50/30">
+			);
+		}
+
+		return (
+			<div className="flex flex-col h-full min-h-0 bg-gray-50/30">
 					<div className="flex border-b border-gray-200 bg-white px-2 pt-2 overflow-x-auto">
 						{[
 							{ key: 'customer', label: 'รายละเอียดผู้ซื้อรถ', icon: <TbUser className="w-4 h-4 opacity-80" /> },
@@ -994,16 +937,21 @@ const SalesFinancePage = () => {
 								<FaFloppyDisk className="w-3.5 h-3.5" /> บันทึกข้อมูล
 							</button>
 							<div className="w-[1px] h-6 bg-gray-300 mx-2" />
-							<button type="button" onClick={() => { resetForm(); setIsFormOpen(false); }} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-white bg-gray-50 text-sm font-bold text-gray-700 transition-colors">
-								ยกเลิก
-							</button>
-							<button type="button" onClick={() => setIsFormOpen(false)} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 bg-white text-sm font-bold text-gray-700 transition-all">
+						<button type="button" onClick={() => { resetForm(); setViewMode('dashboard'); }} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-white bg-gray-50 text-sm font-bold text-gray-700 transition-colors">
+							ยกเลิก
+						</button>
+						<button type="button" onClick={() => setViewMode('dashboard')} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 bg-white text-sm font-bold text-gray-700 transition-all">
 								ออก
 							</button>
 						</div>
 					</div>
 				</div>
-			</Modal>
+		);
+	};
+
+	return (
+		<div className="relative min-h-0"> 
+			{renderContent()}
 
 			<LookupModal open={branchModalOpen} title="เลือกสาขา" columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branchLookupData} onClose={() => setBranchModalOpen(false)} onSelect={(row) => { setField('branch_id', Number(row.id ?? 0)); setBranchModalOpen(false); }} />
 			<LookupModal open={bookingModalOpen} title="เลือกใบจอง" columns={[{ key: 'bookingNo', label: 'เลขที่ใบจอง' }]} data={bookingLookupData} onClose={() => setBookingModalOpen(false)} onSelect={(row) => { setField('bookingNo', String(row.bookingNo ?? '')); setBookingModalOpen(false); }} />

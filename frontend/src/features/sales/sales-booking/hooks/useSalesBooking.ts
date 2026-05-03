@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { SalesBookingFormData, SalesBookingItem } from '../types';
+import type { SalesBookingFormData, SalesBookingItem } from '../../types';
 
 // ─── Mock seed data ────────────────────────────────────────────────────────────
 
@@ -29,8 +29,8 @@ const MOCK_ITEMS: SalesBookingItem[] = [
     vehicle_discount: 2000,
     vehicle_net: 50000,
     accessories: [
-      { id: 101, code: 'ACC-001', name: 'หมวกกันน็อก', is_gift: 'Y', quantity: 1, unit_price: 800, discount: 0, source: 'internal' },
-      { id: 102, code: 'ACC-002', name: 'กล่องท้าย', is_gift: 'N', quantity: 1, unit_price: 1200, discount: 100, source: 'external' },
+      { id: 101, code: 'ACC-001', name: 'หมวกกันน็อก', is_gift: 'Y', quantity: 1, unit_price: 800,  discount: 0,   source: 'internal' },
+      { id: 102, code: 'ACC-002', name: 'กล่องท้าย',   is_gift: 'N', quantity: 1, unit_price: 1200, discount: 100, source: 'external' },
     ],
     accessory_total: 1900,
     grand_total: 51900,
@@ -71,75 +71,64 @@ const MOCK_ITEMS: SalesBookingItem[] = [
   },
 ];
 
+// ─── Helper ────────────────────────────────────────────────────────────────────
+
+const calcTotals = (form: SalesBookingFormData) => {
+  const vehicle_net = form.vehicle_price - form.vehicle_discount;
+  const accessory_total = form.accessories.reduce(
+    (sum, a) => sum + (a.unit_price * a.quantity - a.discount),
+    0,
+  );
+  return {
+    vehicle_net,
+    accessory_total,
+    grand_total: vehicle_net + accessory_total,
+  };
+};
+
 // ─── Hook ──────────────────────────────────────────────────────────────────────
 
 export const useSalesBooking = () => {
   const [items, setItems] = useState<SalesBookingItem[]>(MOCK_ITEMS);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const calcTotals = (form: SalesBookingFormData) => {
-    const vehicle_net = form.vehicle_price - form.vehicle_discount;
-    const accessory_total = form.accessories.reduce(
-      (sum, a) => sum + (a.unit_price * a.quantity - a.discount),
-      0,
-    );
-    const grand_total = vehicle_net + accessory_total;
-    return { vehicle_net, accessory_total, grand_total };
-  };
 
   const addItem = (form: SalesBookingFormData) => {
-    try {
-      setLoading(true);
-      const { vehicle_net, accessory_total, grand_total } = calcTotals(form);
-      const newItem: SalesBookingItem = {
-        id: Date.now(),
-        ...form,
-        vehicle_net,
-        accessory_total,
-        grand_total,
-        status: 'pending',
-        created_at: new Date().toISOString(),
-      };
-      setItems((prev) => [newItem, ...prev]);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add booking');
-    } finally {
-      setLoading(false);
-    }
+    const totals = calcTotals(form);
+    const newItem: SalesBookingItem = {
+      ...form,
+      ...totals,
+      id: Date.now(),
+      status: 'pending',
+      created_at: new Date().toISOString(),
+    };
+    setItems((prev) => [newItem, ...prev]);
   };
 
   const updateItem = (id: number, form: SalesBookingFormData) => {
-    try {
-      setLoading(true);
-      const { vehicle_net, accessory_total, grand_total } = calcTotals(form);
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === id
-            ? { ...item, ...form, vehicle_net, accessory_total, grand_total, updated_at: new Date().toISOString() }
-            : item,
-        ),
-      );
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update booking');
-    } finally {
-      setLoading(false);
-    }
+    const totals = calcTotals(form);
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, ...form, ...totals, updated_at: new Date().toISOString() }
+          : item,
+      ),
+    );
   };
 
   const deleteItem = (id: number) => {
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: 'cancelled' as const } : item)),
+      prev.map((item) =>
+        item.id === id ? { ...item, status: 'cancelled' as const } : item,
+      ),
     );
   };
 
   const completeItem = (id: number) => {
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: 'completed' as const } : item)),
+      prev.map((item) =>
+        item.id === id ? { ...item, status: 'completed' as const } : item,
+      ),
     );
   };
 
-  return { items, loading, error, addItem, updateItem, deleteItem, completeItem };
+  return { items, addItem, updateItem, deleteItem, completeItem };
 };
