@@ -7,6 +7,7 @@ export interface PaginationProps {
   onPageChange: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
   pageSizeOptions?: number[];
+  extraLeftContent?: React.ReactNode;
 }
 
 const Pagination = ({
@@ -16,6 +17,7 @@ const Pagination = ({
   onPageChange,
   onPageSizeChange,
   pageSizeOptions = [10, 20, 50, 100],
+  extraLeftContent,
 }: PaginationProps) => {
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
@@ -42,6 +44,7 @@ const Pagination = ({
     <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/30">
       {/* Left: Page size selector + item count */}
       <div className="flex items-center gap-4 text-sm text-gray-500">
+        {extraLeftContent && <div className="flex-shrink-0">{extraLeftContent}</div>}
         {onPageSizeChange && (
           <div className="flex items-center gap-2">
             <span>แสดง</span>
