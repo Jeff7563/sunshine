@@ -12,13 +12,14 @@ import {
     TbBox, TbTruckDelivery, TbTrendingDown, 
     TbPlus, TbSearch, TbFileText, TbPrinter, TbDownload,
     TbArrowLeft, TbCheck,
-    TbCurrencyDollar, TbHistory
+    TbCurrencyDollar, TbHistory, TbTruckReturn, TbBuildingWarehouse
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';   
 import ProductSalesPage from '../sales/ProductSalesPage';
 import ProductManagementPage from './ProductManagementPage';
 import OrderTrackingPage from './OrderTrackingPage';
+import WarehouseStatusPage from './WarehouseStatusPage';
 
 type GiftCategory = 'ของแถม' | 'อะไหล่';
 
@@ -59,7 +60,7 @@ const GiftSpareStockPage = () => {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const initialView = (searchParams.get('view') as any) || 'dashboard';
-    const [view, setView] = useState<'dashboard' | 'cut-pending' | 'front-sale' | 'depreciation' | 'import' | 'management' | 'track-order'>(initialView);
+    const [view, setView] = useState<'dashboard' | 'cut-pending' | 'front-sale' | 'depreciation' | 'import' | 'management' | 'track-order' | 'warehouse-status'>(initialView);
     const [items, setItems] = useState<GiftStockItem[]>(initialItems);
     const [search, setSearch] = useState('');
     const [showDiscontinued, setShowDiscontinued] = useState(true);
@@ -173,12 +174,14 @@ const GiftSpareStockPage = () => {
                         <h2 className="text-2xl font-bold text-gray-800">บันทึกด่วน</h2>
                     </div>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
                         {[
                             { label: 'รับสินค้าเข้า', icon: TbTruckDelivery, desc: 'บันทึกรับของแถมใหม่', color: 'bg-white border-gray-200 text-orange-600', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/receive') },
                             { label: 'ติดตามใบสั่งซื้อ', icon: TbSearch, desc: 'เช็กสถานะการจัดส่ง', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => setView('track-order') },
-                            { label: 'ตัดของแถมค้าง', icon: TbPlus, desc: 'จ่ายของตามสัญญา/Port', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/backlog') },
-                            { label: 'ขายของหน้าร้าน', icon: TbCurrencyDollar, desc: 'ขายปลีกตัดสต๊อกทันที', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => setView('front-sale') },
+                            { label: 'เบิกของแถม', icon: TbPlus, desc: 'จ่ายของตามสัญญา/Port', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/withdrawal') },
+                            { label: 'ส่งคืนผู้จำหน่าย', icon: TbTruckReturn, desc: 'บันทึกส่งของคืน Vendor', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/return-vendor') },
+                            { label: 'ขายหน้าร้าน', icon: TbCurrencyDollar, desc: 'ขายปลีกตัดสต๊อกทันที', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => setView('front-sale') },
+                            { label: 'สถานะคลังทั้งหมด', icon: TbBuildingWarehouse, desc: 'เช็กยอดแยกตามสาขา', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => setView('warehouse-status') },
                             { label: 'บันทึกค่าเสื่อม', icon: TbTrendingDown, desc: 'ปรับลดมูลค่าสินค้าชำรุด', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/depreciation') },
                         ].map((act, i) => (
                             <button 
@@ -495,6 +498,10 @@ const GiftSpareStockPage = () => {
             setSearchParams({});
             setView('dashboard');
         }} />;
+    }
+
+    if (view === 'warehouse-status') {
+        return <WarehouseStatusPage />;
     }
 
     // --- SUB-VIEWS (Forms) ---

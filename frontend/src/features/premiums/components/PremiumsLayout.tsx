@@ -42,6 +42,7 @@ const premiumMenuItems: NavMenuItem[] = [
       { path: '/premiums/receive', label: 'รับสินค้าเข้า (GR)' },
       { path: '/premiums/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน' },
       { path: '/premiums/withdrawal', label: 'เบิกสินค้า (Picking Slip)' },
+      { path: '/premiums/return-vendor', label: 'ส่งคืนผู้จำหน่าย (Return Note)' },
       { path: '/premiums/return-exchange', label: 'รับคืน/เปลี่ยนสินค้า' },
     ],
   },

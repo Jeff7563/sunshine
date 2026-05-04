@@ -4,7 +4,6 @@
  * ตามรูปแบบของหน้าบันทึกจ่ายค้างของแถม
  */
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { 
     TbArrowsLeftRight, TbPlus, TbSearch, TbFileText, 
@@ -34,7 +33,6 @@ interface TransferVehicleItem {
 }
 
 const WarehouseTransferPage = () => {
-    const navigate = useNavigate();
     
     // Navigation State: 'list' or 'entry'
     const [view, setView] = useState<'list' | 'entry'>('list');
