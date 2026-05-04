@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
@@ -41,6 +41,17 @@ const ReportReceiveSummaryPage = () => {
 
   const [stockStatus, setStockStatus] = useState<StockStatusFilter>('all');
   const [printType, setPrintType] = useState<PrintType>('horizontal');
+  const [shouldScroll, setShouldScroll] = useState(false);
+
+  useEffect(() => {
+    if (shouldScroll) {
+      const timer = setTimeout(() => {
+        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setShouldScroll(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldScroll]);
 
   const [modals, setModals] = useState({
     receive_status: false, creditor: false, brand: false, product_type: false,
@@ -152,9 +163,7 @@ const ReportReceiveSummaryPage = () => {
           <button
             onClick={() => {
               setProcessedData(summaryRows);
-              setTimeout(() => {
-                resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }, 100);
+              setShouldScroll(true);
             }}
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
           >

@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbReportAnalytics, TbFilter, TbPrinter, TbDownload, TbUser, TbPlayerPlay, TbHistory, TbX, TbChartBar } from 'react-icons/tb';
@@ -74,6 +74,17 @@ const ReportStockCancellationPage = () => {
   const [processedData, setProcessedData] = useState<CancelLogItem[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [shouldScroll, setShouldScroll] = useState(false);
+
+  useEffect(() => {
+    if (shouldScroll && processedData.length > 0) {
+      const timer = setTimeout(() => {
+        tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setShouldScroll(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [processedData, shouldScroll]);
 
   const filteredLogs = mockLogs.filter((log) => {
     if (filters?.date_from && log.cancel_date.split(' ')[0] < filters.date_from) return false;
@@ -118,7 +129,7 @@ const ReportStockCancellationPage = () => {
           <button 
             onClick={() => {
               setProcessedData(filteredLogs);
-              setTimeout(() => tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+              setShouldScroll(true);
             }} 
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 shadow-lg shadow-orange-200/50 transition-all"
           >

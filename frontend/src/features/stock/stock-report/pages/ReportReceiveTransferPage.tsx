@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
@@ -35,6 +35,18 @@ const ReportReceiveTransferPage = () => {
 
   const [dataType, setDataType] = useState<DataTypeFilter>('vehicle');
   const [printType, setPrintType] = useState<PrintType>('horizontal');
+  const [shouldScroll, setShouldScroll] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+
+  useEffect(() => {
+    if (shouldScroll) {
+      const timer = setTimeout(() => {
+        tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setShouldScroll(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldScroll]);
 
   const [modals, setModals] = useState({
     from_branch: false, to_branch: false,
@@ -104,7 +116,8 @@ const ReportReceiveTransferPage = () => {
           <button 
             onClick={() => {
               setProcessedData(allVehicles);
-              setTimeout(() => tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+              setShowResults(true);
+              setShouldScroll(true);
             }} 
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
           >
@@ -135,64 +148,74 @@ const ReportReceiveTransferPage = () => {
             <LookupInput label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
           </div>
           {/* Result Table Section */}
-          {processedData.length > 0 && (
+          {showResults && (
             <div ref={tableRef} className="mt-8 print-section">
-              <DashboardMainTable
-                title="ผลลัพธ์การโอนย้ายสินค้า"
-                subtitle={`รวมทั้งสิ้น: ${processedData.length} รายการ`}
-                icon={TbChartBar}
-                data={processedData}
-                columns={[
-                  {
-                    header: '#',
-                    width: '60px',
-                    align: 'center',
-                    render: (_, idx) => <span className="text-gray-400 font-bold">{idx + 1}</span>
-                  },
-                  {
-                    header: 'เลขที่ใบโอน',
-                    key: 'transfer_no',
-                    render: (row) => <span className="text-orange-600 font-bold tracking-tight">{row.transfer_no}</span>
-                  },
-                  {
-                    header: 'วันที่โอน',
-                    key: 'transfer_date',
-                    render: (row) => <span className="text-gray-600 font-bold">{row.transfer_date}</span>
-                  },
-                  {
-                    header: 'สาขาต้นทาง',
-                    key: 'from_branch_name',
-                    render: (row) => <span className="text-gray-700 font-bold">{row.from_branch_name}</span>
-                  },
-                  {
-                    header: 'รถ (ยี่ห้อ/รุ่น)',
-                    render: (row) => <span className="text-gray-950 font-bold uppercase tracking-tight">{row.brand} {row.model}</span>
-                  },
-                  {
-                    header: 'สีรถ',
-                    render: (row) => <span className="text-gray-400 font-bold uppercase tracking-widest">{row.color}</span>
-                  },
-                  {
-                    header: 'เลขตัวถัง (VIN)',
-                    render: (row) => <span className="text-gray-950 font-bold tracking-tight">{row.chassis_no}</span>
-                  },
-                  {
-                    header: 'สถานะ',
-                    align: 'center',
-                    render: (row) => row.status === 'completed' ? (
-                      <span className="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest shadow-sm">โอนแล้ว</span>
-                    ) : (
-                      <span className="px-3 py-1 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest shadow-sm">รอโอน</span>
-                    )
+              {processedData.length > 0 ? (
+                <DashboardMainTable
+                  title="ผลลัพธ์การโอนย้ายสินค้า"
+                  subtitle={`รวมทั้งสิ้น: ${processedData.length} รายการ`}
+                  icon={TbChartBar}
+                  data={processedData}
+                  columns={[
+                    {
+                      header: '#',
+                      width: '60px',
+                      align: 'center',
+                      render: (_, idx) => <span className="text-gray-400 font-bold">{idx + 1}</span>
+                    },
+                    {
+                      header: 'เลขที่ใบโอน',
+                      key: 'transfer_no',
+                      render: (row) => <span className="text-orange-600 font-bold tracking-tight">{row.transfer_no}</span>
+                    },
+                    {
+                      header: 'วันที่โอน',
+                      key: 'transfer_date',
+                      render: (row) => <span className="text-gray-600 font-bold">{row.transfer_date}</span>
+                    },
+                    {
+                      header: 'สาขาต้นทาง',
+                      key: 'from_branch_name',
+                      render: (row) => <span className="text-gray-700 font-bold">{row.from_branch_name}</span>
+                    },
+                    {
+                      header: 'รถ (ยี่ห้อ/รุ่น)',
+                      render: (row) => <span className="text-gray-950 font-bold uppercase tracking-tight">{row.brand} {row.model}</span>
+                    },
+                    {
+                      header: 'สีรถ',
+                      render: (row) => <span className="text-gray-400 font-bold uppercase tracking-widest">{row.color}</span>
+                    },
+                    {
+                      header: 'เลขตัวถัง (VIN)',
+                      render: (row) => <span className="text-gray-950 font-bold tracking-tight">{row.chassis_no}</span>
+                    },
+                    {
+                      header: 'สถานะ',
+                      align: 'center',
+                      render: (row) => row.status === 'completed' ? (
+                        <span className="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest shadow-sm">โอนแล้ว</span>
+                      ) : (
+                        <span className="px-3 py-1 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest shadow-sm">รอโอน</span>
+                      )
+                    }
+                  ]}
+                  footer={
+                    <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
+                      <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</span>
+                      <span className="text-[20px] font-bold text-orange-600 tracking-tighter uppercase">{processedData.length} คัน</span>
+                    </div>
                   }
-                ]}
-                footer={
-                  <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
-                    <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</span>
-                    <span className="text-[20px] font-bold text-orange-600 tracking-tighter uppercase">{processedData.length} คัน</span>
+                />
+              ) : (
+                <div className="bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200 p-20 text-center">
+                  <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-400">
+                    <TbFilter size={40} />
                   </div>
-                }
-              />
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">ไม่พบข้อมูลตามเงื่อนไขที่ระบุ</h3>
+                  <p className="text-gray-500 font-medium">กรุณาตรวจสอบการเลือกวันที่หรือสาขาอีกครั้ง</p>
+                </div>
+              )}
             </div>
           )}
         </div>

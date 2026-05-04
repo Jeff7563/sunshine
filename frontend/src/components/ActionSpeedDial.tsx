@@ -72,6 +72,11 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction }) 
       <div ref={menuRef} className="fixed bottom-8 left-8 z-[9999] w-14 h-14">
         {/* Action Menu (Radial Arc) */}
         {displayedActions.map((action, idx) => {
+          // Calculate angle for each button in a 90-degree arc
+          // If 1 button: 90 deg
+          // If 2 buttons: 90, 0 deg
+          // If 3 buttons: 90, 45, 0 deg
+          // If 4 buttons: 90, 60, 30, 0 deg
           const total = displayedActions.length;
           const angle = total === 1 ? 90 : 90 - (idx * (90 / (total - 1)));
           const radian = (angle * Math.PI) / 180;

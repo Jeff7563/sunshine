@@ -96,7 +96,7 @@ const reportCategories = [
         description: 'ตรวจสอบประวัติการยกเลิกเอกสารรับเข้าและโอนย้ายทั้งหมด',
         icon: TbHistory,
         color: 'rose',
-        path: '/stock/report/cancellation',
+        path: '/stock/report/cancel-log',
       }
     ]
   }
