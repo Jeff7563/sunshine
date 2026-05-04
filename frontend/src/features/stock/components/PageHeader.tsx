@@ -9,7 +9,7 @@ interface BreadcrumbItem {
 interface PageHeaderProps {
   icon: IconType;
   title: string;
-  breadcrumbs: BreadcrumbItem[];
+  breadcrumbs?: BreadcrumbItem[];
 }
 
 const PageHeader = ({ icon: Icon, title, breadcrumbs }: PageHeaderProps) => (

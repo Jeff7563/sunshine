@@ -4,7 +4,7 @@ import { TbTools, TbFileCheck, TbCurrencyBaht, TbBuildingWarehouse, TbHistory, T
 import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/sweetalert';
 import { useStockRepair } from '../hooks/useStockRepair';
-import { PageHeader, Pagination, LookupModal, DashboardMainTable } from '../../components';
+import { PageHeader, Pagination, LookupModal, DashboardMainTable } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 import { usePagination } from '../../hooks/usePagination';
 import type { StockRepairItem, RepairLineItem } from '../types';
@@ -33,7 +33,9 @@ const RepairHistoryPage = () => {
       try {
         const data = event.target?.result;
         const workbook = XLSX.read(data, { type: 'binary' });
-        const json: any[] = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+        const firstSheetName = workbook.SheetNames[0];
+        if (!firstSheetName) return;
+        const json: any[] = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheetName]);
         if (json.length === 0) return;
         const lastId = Math.max(...items.map((i: StockRepairItem) => i.id), 0);
         const importedItems: StockRepairItem[] = json.map((row: any, index: number) => {
@@ -41,7 +43,7 @@ const RepairHistoryPage = () => {
           return {
             id: lastId + index + 1, job_no: row['job_no'] || `IMP-${Date.now()}-${index}`,
             record_date: new Date().toISOString().split('T')[0], branch_id: 1, chassis_no: row['chassis_no'] || '',
-            brand: row['brand'] || '', model: row['model'] || '', sub_model: '', color: '', license_plate: '',
+            brand: row['brand'] || '', model_desc: row['model'] || '', sub_model: '', color: '', license_plate: '',
             staff_id: 'SYSTEM', mechanic_id: 'M001', vat_rate: 7, current_status: 'A',
             repair_items: [{ id: Date.now() + index, item_name: 'นำเข้าจาก Excel', quantity: 1, unit_cost: subtotal, vat_amount: subtotal * 0.07, total_inc_vat: subtotal * 1.07 }]
           };

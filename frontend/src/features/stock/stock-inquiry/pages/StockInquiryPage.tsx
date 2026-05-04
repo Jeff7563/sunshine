@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { PageHeader, SearchBar, Pagination, SummaryCard, ScrollToTop, DashboardMainTable, ActionSpeedDial } from '../../components';
+import { Alert } from '@/utils/sweetalert';
+import { PageHeader, SearchBar, Pagination, SummaryCard, ScrollToTop, DashboardMainTable, ActionSpeedDial } from '@/components';
 import { TbSearch } from 'react-icons/tb';
 import { useStockInquiry } from '../hooks/useStockInquiry';
 import { usePagination } from '../../hooks/usePagination';
@@ -135,7 +136,7 @@ const StockInquiryPage = () => {
       />
       <ScrollToTop />
       <ActionSpeedDial 
-        onAction={(action) => {
+        onAction={(action: string) => {
           Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
         }} 
       />

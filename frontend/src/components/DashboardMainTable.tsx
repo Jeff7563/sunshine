@@ -15,7 +15,7 @@ export interface ColumnDefinition<T> {
 interface DashboardMainTableProps<T> {
   // Header Props
   title: string;
-  subtitle: string;
+  subtitle?: string;
   icon: IconType;
   headerActions?: React.ReactNode;
 

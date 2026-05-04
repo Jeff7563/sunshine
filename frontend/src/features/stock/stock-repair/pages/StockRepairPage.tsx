@@ -4,7 +4,7 @@ import { FaPlus, FaFloppyDisk, FaArrowLeft, FaMagnifyingGlass } from 'react-icon
 import { TbTools, TbUserCircle, TbCalendarSearch, TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbFolder } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader, SummaryCard, DashboardMainTable, ActionSpeedDial } from '../../components';
+import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader, SummaryCard, DashboardMainTable, ActionSpeedDial } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
 import type { StockRepairFormData, RepairLineFormData } from '../types';
 import { Alert } from '@/utils/sweetalert';
@@ -100,8 +100,9 @@ const StockRepairPage = () => {
       const todayJobs = items
         .filter(i => i.job_no?.startsWith(prefix))
         .map(i => {
-          const parts = i.job_no.split('-');
-          return parseInt(parts[parts.length - 1]) || 0;
+          const parts = i.job_no ? i.job_no.split('-') : [];
+          const lastPart = parts[parts.length - 1];
+          return parseInt(lastPart || '0') || 0;
         });
       const nextNum = (Math.max(0, ...todayJobs) + 1).toString().padStart(3, '0');
       const newJobNo = `${prefix}${nextNum}`;
@@ -444,7 +445,7 @@ const StockRepairPage = () => {
       <ScrollToTop />
       <ActionSpeedDial 
         actions={['export_excel', 'print_form']}
-        onAction={(action) => {
+        onAction={(action: string) => {
           if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
           if (action === 'export_excel') Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel');
         }} 

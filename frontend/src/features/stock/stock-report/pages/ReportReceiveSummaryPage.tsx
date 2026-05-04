@@ -131,6 +131,11 @@ const ReportReceiveSummaryPage = () => {
             <PageHeader
               icon={TbChartBar}
               title="รายงานสรุปการรับสินค้า"
+              breadcrumbs={[
+                { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
+                { label: 'รายงาน', onClick: () => navigate('/stock/report') },
+                { label: 'รายงานสรุปการรับสินค้า', active: true }
+              ]}
             />
             <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
             </div>

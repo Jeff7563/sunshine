@@ -5,7 +5,7 @@ import { Alert } from '@/utils/sweetalert';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, ScrollToTop } from '../../components';
+import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, ScrollToTop } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
 import type { ImportRecord } from '../types';
 import ImportSummaryCards from '../components/ImportSummaryCards';
@@ -163,7 +163,7 @@ const TransferImportPage = () => {
       />
       <ScrollToTop />
       <ActionSpeedDial 
-        onAction={(action) => {
+        onAction={(action: string) => {
           Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
         }} 
       />

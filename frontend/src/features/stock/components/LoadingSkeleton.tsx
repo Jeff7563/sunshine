@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 
 interface SkeletonProps {
   className?: string;
@@ -41,7 +41,7 @@ export const CardSkeleton = () => (
   </div>
 );
 
-export const DashboardSkeleton = () => (
+export const LoadingSkeleton = () => (
   <div className="space-y-8 p-8 animate-in fade-in duration-500">
     {/* Summary Cards */}
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
@@ -68,3 +68,5 @@ export const DashboardSkeleton = () => (
     </div>
   </div>
 );
+
+export const DashboardSkeleton = LoadingSkeleton;

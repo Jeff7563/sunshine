@@ -76,9 +76,9 @@ const ReportStockCancellationPage = () => {
   const [pageSize, setPageSize] = useState(10);
 
   const filteredLogs = mockLogs.filter((log) => {
-    if (filters.date_from && log.cancel_date.split(' ')[0] < filters.date_from) return false;
-    if (filters.date_to && log.cancel_date.split(' ')[0] > filters.date_to) return false;
-    if (filters.doc_type !== 'all' && log.doc_type !== filters.doc_type) return false;
+    if (filters?.date_from && log.cancel_date.split(' ')[0] < filters.date_from) return false;
+    if (filters?.date_to && log.cancel_date.split(' ')[0] > filters.date_to) return false;
+    if (filters?.doc_type !== 'all' && log.doc_type !== filters.doc_type) return false;
     return true;
   });
 

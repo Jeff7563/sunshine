@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { FaArrowLeft, FaFloppyDisk, FaMagnifyingGlass, FaPencil, FaTrash } from 'react-icons/fa6';
-import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, TbFolder, TbBan } from 'react-icons/tb';
-import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ActionSpeedDial } from '@/components';
+import { FaPencil, FaTrash } from 'react-icons/fa6';
+import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbCalendarSearch, TbBan } from 'react-icons/tb';
+import { ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ActionSpeedDial } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
@@ -499,7 +499,7 @@ const StockReceivePage = () => {
       <ScrollToTop />
       <ActionSpeedDial 
         actions={['print_form']} 
-        onAction={(action) => {
+        onAction={(action: string) => {
           if (action === 'print_form') {
             Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
           }

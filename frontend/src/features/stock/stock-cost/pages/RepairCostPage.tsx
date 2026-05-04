@@ -317,7 +317,7 @@ const RepairCostPage = () => {
       
       <ActionSpeedDial 
         actions={['export_excel', 'print_form']} 
-        onAction={(action) => {
+        onAction={(action: string) => {
           if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
           if (action === 'export_excel') Alert.success('ส่งออกข้อมูลสำเร็จ', 'ระบบได้ทำการส่งออกไฟล์ Excel เรียบร้อยแล้ว');
         }} 
