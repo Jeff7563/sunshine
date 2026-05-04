@@ -50,10 +50,10 @@ const StockLayout = () => {
       <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40]">
         <div className="flex items-center">
           {/* Brand - McLaren Inspired Style */}
-          <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all">
-            <div className="w-1 h-5 bg-orange-500 rounded-full group-hover:h-6 transition-all" />
-            <div className="flex items-center gap-2">
-              <h3 className="font-bold text-sm whitespace-nowrap tracking-tight">
+          <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">
+            <div className="w-1 h-5 bg-orange-500 rounded-full group-hover:h-6 transition-all shrink-0" />
+            <div className="flex items-center gap-2 min-w-0">
+              <h3 className="font-bold text-sm truncate tracking-tight uppercase">
                 {activeItem?.label || 'ระบบจัดการสต็อก'}
               </h3>
             </div>

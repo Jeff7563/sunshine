@@ -1,6 +1,6 @@
 // Standardized UI V4 (Re-exported from global components)
+export { default as PageHeader } from './PageHeader';
 export { 
-    PageHeader, 
     DashboardMainTable, 
     SummaryCard, 
     LookupModal, 

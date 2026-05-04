@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbEdit, TbPlus, TbSettingsCode, TbLayoutColumns, TbFolder } from 'react-icons/tb';
+import { TbEdit, TbPlus, TbSettingsCode, TbLayoutColumns, TbFolder, TbCar, TbFileText, TbSettings } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal, ScrollToTop } from '../../components';
 import type { VehicleEditDetailFormData } from '../types';
@@ -61,111 +61,275 @@ const VehicleEditDetailPage = () => {
       </div>
    );
 
+   const SidebarSection = ({ title, children }: { title: string, children: React.ReactNode }) => (
+      <div className="space-y-4">
+         <div className="flex items-center gap-2.5 px-1">
+            <div className="w-1 h-5 bg-orange-500 rounded-full" />
+            <h4 className="text-base font-semibold text-slate-800 tracking-tight">{title}</h4>
+         </div>
+         <div className="space-y-3">
+            {children}
+         </div>
+      </div>
+   );
+
+   const SidebarButton = ({ label, active, onClick }: { label: string, active: boolean, onClick: () => void }) => (
+      <button
+         onClick={onClick}
+         className={`w-full flex items-center gap-4 px-6 py-4 rounded-3xl transition-all duration-300 relative overflow-hidden
+            ${active
+               ? 'bg-slate-950 text-white shadow-xl shadow-slate-200'
+               : 'bg-white text-slate-500 border border-slate-100 hover:border-orange-200 hover:bg-orange-50/30'}`}
+      >
+         {active && (
+            <div className="w-1.5 h-5 bg-orange-500 rounded-full shrink-0" />
+         )}
+         <span className={`text-base font-semibold tracking-tight ${!active ? 'pl-5.5' : ''}`}>{label}</span>
+      </button>
+   );
+
    return (
-      <div className="   relative min-h-0 bg-white text-slate-900 antialiased overflow-hidden flex flex-col h-full">
-         <div ref={scrollRef} className="flex flex-col h-full overflow-y-auto pb-10">
-            {/* Header */}
-            <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-5 border-b border-slate-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
-               <div className="flex items-center gap-4">
-                  <PageHeader icon={TbEdit} title="แก้ไขรายละเอียดรถ (FChgEngno)" breadcrumbs={[{ label: 'เพิ่มเติม' }, { label: 'แก้ไขข้อมูลรถ', active: true }]} />
-                  <div className="w-px h-8 bg-slate-100 mx-2" />
-                  <button type="button" onClick={handleNew} className="px-5 py-2.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-xl font-bold text-[13px] flex items-center gap-2 hover:bg-emerald-100 transition-all shadow-sm">
-                     <TbPlus size={20} /> รายการใหม่
-                  </button>
-               </div>
-               <button onClick={handleSubmit} className="px-10 py-3.5 bg-orange-500 text-white rounded-xl hover:bg-orange-600 text-[15px] font-bold flex items-center gap-2 transition-all  shadow-xl shadow-orange-200/50 border border-orange-400"><FaFloppyDisk className="w-5 h-5" /> บันทึกการแก้ไข</button>
+      <div className="relative min-h-screen bg-[#fcfdfe] text-slate-900 antialiased overflow-hidden flex flex-col h-full">
+         <div ref={scrollRef} className="flex flex-col h-full overflow-y-auto pb-20">
+            {/* Page Header V4 */}
+            <div className="bg-white border-b border-slate-100 px-6 lg:px-8 py-5">
+               <PageHeader
+                  icon={TbEdit}
+                  title="แก้ไขรายละเอียดรถ"
+                  onBack={() => window.history.back()}
+                  extra={
+                     <div className="flex items-center gap-3">
+                        <button onClick={handleNew} className="px-6 py-2.5 border-2 border-orange-200 bg-orange-50/50 rounded-xl text-sm font-bold text-orange-600 hover:bg-orange-50 transition-all flex items-center gap-2">
+                           <TbPlus size={18} /> เริ่มรายการใหม่
+                        </button>
+                        <button onClick={handleSubmit} className="px-8 py-2.5 bg-orange-500 text-white rounded-xl hover:bg-orange-600 text-sm font-bold shadow-lg shadow-orange-200/50 transition-all flex items-center gap-2">
+                           <FaFloppyDisk size={18} /> บันทึกข้อมูล
+                        </button>
+                     </div>
+                  }
+               />
             </div>
 
-            {/* Content */}
-            <div className="p-12">
-               <div className="max-w-7xl mx-auto space-y-16">
+            {/* Compact Content Area */}
+            <div className="p-6 lg:p-8 max-w-[1580px] mx-auto w-full">
+               <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
 
-                  {/* Main Form Grid */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-20 gap-y-12">
-
-                     {/* Left Column */}
-                     <div className="space-y-10">
-                        <div className="flex items-center gap-3 pb-4 border-b-2 border-orange-50">
-                           <TbLayoutColumns size={24} className="text-orange-500" />
-                           <h4 className="text-[16px] font-bold text-slate-800 uppercase tracking-tight">ข้อมูลประจำตัวรถ</h4>
+                  {/* Left Column: Dense Form (9 Cols) */}
+                  <div className="xl:col-span-9 space-y-6">
+                     
+                     {/* Category 1: Transfer Info (Top Header Section - 3 Cols) */}
+                     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+                           <TbLayoutColumns className="text-orange-500" size={20} />
+                           <span className="text-base font-semibold text-slate-800 tracking-tight">ข้อมูลการแจ้งย้าย</span>
                         </div>
-                        <div className="space-y-6">
-                           <div className="flex items-center gap-5">
-                              <label className={sideLabel}>เลขตัวถัง <span className="text-rose-600">*</span></label>
-                              <div className="flex-1 flex">
-                                 <input readOnly value={formData.chassis_no} placeholder="ค้นหาใบรับรถ..." className={`${classicInput} bg-orange-50/20 border-orange-50 text-orange-700 cursor-pointer rounded-r-none border-r-0`} onClick={() => setModal('chassis', true)} />
-                                 <button onClick={() => setModal('chassis', true)} className={lookupBtn}><TbFolder size={18} /></button>
-                              </div>
+                        <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6">
+                           <div className="space-y-2">
+                              <label className="text-base font-semibold text-slate-500 ml-1">เลขที่แจ้งย้าย</label>
+                              <input value={formData.transfer_no} onChange={e => setFormData(p => ({ ...p, transfer_no: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:border-orange-500 transition-all" />
                            </div>
-                           <div className="flex items-center gap-5"><label className={sideLabel}>เลขเครื่อง</label><input value={formData.engine_no} onChange={e => setFormData(p => ({ ...p, engine_no: e.target.value }))} className={`${classicInput}`} /></div>
-                           <div className="flex items-center gap-5"><label className={sideLabel}>ยี่ห้อรถ</label>
-                              <div className="flex-1 flex"><input value={formData.brand} readOnly className={`${readOnlyInput} rounded-r-none border-r-0`} /><button onClick={() => setModal('brand', true)} className={lookupBtn}><TbFolder size={18} /></button></div>
+                           <div className="space-y-2">
+                              <label className="text-base font-semibold text-slate-500 ml-1">เลขอ้างอิง</label>
+                              <input value={formData.ref_no} onChange={e => setFormData(p => ({ ...p, ref_no: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:border-orange-500 transition-all" />
                            </div>
-                           <div className="flex items-center gap-5"><label className={sideLabel}>รุ่น (Model)</label>
-                              <div className="flex-1 flex"><input value={formData.model} readOnly className={`${readOnlyInput} rounded-r-none border-r-0`} /><button onClick={() => setModal('model', true)} className={lookupBtn}><TbFolder size={18} /></button></div>
-                           </div>
-                           <div className="flex items-center gap-5"><label className={sideLabel}>แบบ (Type)</label>
-                              <div className="flex-1 flex"><input value={formData.type_code} readOnly className={`${readOnlyInput} rounded-r-none border-r-0`} /><button onClick={() => setModal('type', true)} className={lookupBtn}><TbFolder size={18} /></button></div>
-                           </div>
-                           <div className="flex items-center gap-5"><label className={sideLabel}>สีรถ (Color)</label>
-                              <div className="flex-1 flex"><input value={formData.color} readOnly className={`${readOnlyInput} rounded-r-none border-r-0`} /><button onClick={() => setModal('color', true)} className={lookupBtn}><TbFolder size={18} /></button></div>
-                           </div>
-                           <div className="flex items-center gap-5">
-                              <label className={sideLabel}>สถานะ (N/O)</label>
-                              <div className="flex gap-10 px-4">
-                                 <label className="flex items-center gap-3 cursor-pointer group"><input type="radio" checked={formData.status === 'N'} onChange={() => setFormData(p => ({ ...p, status: 'N' }))} className="w-5 h-5 text-orange-500 focus:ring-orange-500" /><span className="text-[14px] font-bold text-slate-700">รถใหม่</span></label>
-                                 <label className="flex items-center gap-3 cursor-pointer group"><input type="radio" checked={formData.status === 'O'} onChange={() => setFormData(p => ({ ...p, status: 'O' }))} className="w-5 h-5 text-orange-500 focus:ring-orange-500" /><span className="text-[14px] font-bold text-slate-700">รถเก่า</span></label>
-                              </div>
-                           </div>
-                           <div className="flex items-center gap-5"><label className={sideLabel}>รหัสผู้รับรถ</label>
-                              <div className="flex-1 flex"><input value={formData.receiver_code} onChange={e => setFormData(p => ({ ...p, receiver_code: e.target.value }))} className={`${classicInput} rounded-r-none border-r-0`} /><button onClick={() => setModal('receiver', true)} className={lookupBtn}><TbFolder size={18} /></button></div>
+                           <div className="space-y-2">
+                              <label className="text-base font-semibold text-slate-500 ml-1">วันที่แจ้งย้าย</label>
+                              <input type="date" value={formData.transfer_date} onChange={e => setFormData(p => ({ ...p, transfer_date: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:border-orange-500 transition-all" />
                            </div>
                         </div>
                      </div>
 
-                     {/* Right Column */}
-                     <div className="space-y-10">
-                        <div className="flex items-center gap-3 pb-4 border-b-2 border-slate-50">
-                           <TbSettingsCode size={24} className="text-slate-500" />
-                           <h4 className="text-[16px] font-bold text-slate-800 uppercase tracking-tight">เทคนิคและสัญญา</h4>
+                     {/* Category 2: Vehicle Identity (Dense 3-Column Grid) */}
+                     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+                           <TbCar className="text-orange-500" size={20} />
+                           <span className="text-base font-semibold text-slate-800 tracking-tight">ข้อมูลหลักของรถ</span>
                         </div>
-                        <div className="space-y-6">
-                           <div className="flex items-center gap-5"><label className={sideLabel}>เลขสัญญา</label><input value={formData.contract_no} onChange={e => setFormData(p => ({ ...p, contract_no: e.target.value }))} className={`${classicInput} font-bold text-emerald-700 bg-emerald-50/10 border-emerald-100`} /></div>
-                           <div className="grid grid-cols-2 gap-6">
-                              <div className="flex items-center gap-4"><label className="w-36 text-right text-[12px] font-bold text-slate-700 shrink-0">ประเภทการขาย</label><input value={formData.sale_type} onChange={e => setFormData(p => ({ ...p, sale_type: e.target.value }))} className={`${classicInput} text-center`} /></div>
-                              <div className="flex items-center gap-4"><label className="w-16 text-right text-[12px] font-bold text-slate-700 shrink-0">เลขไมล์</label><input type="number" value={formData.mileage} onChange={e => setFormData(p => ({ ...p, mileage: e.target.value }))} className={`${classicInput} text-right`} /></div>
-                           </div>
-                           <div className="grid grid-cols-2 gap-6">
-                              <div className="flex items-center gap-4"><label className="w-36 text-right text-[12px] font-bold text-slate-700 shrink-0">ขนาด (ซีซี)</label><input type="number" value={formData.engine_size} onChange={e => setFormData(p => ({ ...p, engine_size: e.target.value }))} className={`${classicInput} text-right`} /></div>
-                              <div className="flex items-center gap-4"><label className="w-16 text-right text-[12px] font-bold text-slate-700 shrink-0">กลุ่มสินค้า</label><input value={formData.product_group} onChange={e => setFormData(p => ({ ...p, product_group: e.target.value }))} className={classicInput} /></div>
-                           </div>
-                           <div className="pt-10 border-t-2 border-slate-50 space-y-6">
-                              <div className="grid grid-cols-2 gap-6">
-                                 <div className="flex items-center gap-4"><label className="w-36 text-right text-[12px] font-bold text-slate-700 shrink-0">เลขที่แจ้งย้าย</label><input value={formData.transfer_no} onChange={e => setFormData(p => ({ ...p, transfer_no: e.target.value }))} className={classicInput} /></div>
-                                 <div className="flex items-center gap-4"><label className="w-16 text-right text-[12px] font-bold text-slate-700 shrink-0">วันที่</label><input type="date" value={formData.transfer_date} onChange={e => setFormData(p => ({ ...p, transfer_date: e.target.value }))} className={classicInput} /></div>
+                        <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6">
+                           <div className="space-y-2">
+                              <label className="text-base font-semibold text-slate-500 ml-1">เลขตัวถัง <span className="text-rose-500">*</span></label>
+                              <div className="flex group shadow-sm rounded-xl overflow-hidden border border-slate-200 focus-within:border-orange-500 transition-all">
+                                 <input readOnly value={formData.chassis_no} className="w-full px-5 py-3 text-base font-semibold text-slate-800 outline-none bg-white cursor-pointer" onClick={() => setModal('chassis', true)} />
+                                 <button onClick={() => setModal('chassis', true)} className="w-14 bg-orange-500 text-white flex items-center justify-center shrink-0 transition-colors hover:bg-orange-600"><TbFolder size={22} /></button>
                               </div>
-                              <div className="flex items-center gap-5"><label className={sideLabel}>เลขอ้างอิง</label><input value={formData.ref_no} onChange={e => setFormData(p => ({ ...p, ref_no: e.target.value }))} className={`${classicInput} bg-slate-50/50`} /></div>
+                           </div>
+                           <div className="space-y-2">
+                              <label className="text-base font-semibold text-slate-500 ml-1">เลขเครื่องยนต์</label>
+                              <input value={formData.engine_no} onChange={e => setFormData(p => ({ ...p, engine_no: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none focus:border-orange-500 bg-white transition-all shadow-sm" />
+                           </div>
+                           <div className="space-y-2">
+                              <label className="text-base font-semibold text-slate-500 ml-1">ยี่ห้อรถ</label>
+                              <div className="flex group shadow-sm rounded-xl overflow-hidden border border-slate-100 bg-slate-50/30">
+                                 <input readOnly value={formData.brand} className="w-full px-5 py-3 text-base font-semibold text-slate-500 outline-none bg-transparent" />
+                                 <button onClick={() => setModal('brand', true)} className="w-14 bg-orange-500 text-white flex items-center justify-center shrink-0 transition-colors hover:bg-orange-600"><TbFolder size={22} /></button>
+                              </div>
+                           </div>
+                           <div className="space-y-2">
+                              <label className="text-base font-semibold text-slate-500 ml-1">รุ่น (Model)</label>
+                              <div className="flex group shadow-sm rounded-xl overflow-hidden border border-slate-100 bg-slate-50/30">
+                                 <input readOnly value={formData.model} className="w-full px-5 py-3 text-base font-semibold text-slate-500 outline-none bg-transparent" />
+                                 <button onClick={() => setModal('model', true)} className="w-14 bg-orange-500 text-white flex items-center justify-center shrink-0 transition-colors hover:bg-orange-600"><TbFolder size={22} /></button>
+                              </div>
+                           </div>
+                           <div className="space-y-2">
+                              <label className="text-base font-semibold text-slate-500 ml-1">แบบ (Type)</label>
+                              <div className="flex group shadow-sm rounded-xl overflow-hidden border border-slate-100 bg-slate-50/30">
+                                 <input readOnly value={formData.type_code} className="w-full px-5 py-3 text-base font-semibold text-slate-500 outline-none bg-transparent" />
+                                 <button onClick={() => setModal('type', true)} className="w-14 bg-orange-500 text-white flex items-center justify-center shrink-0 transition-colors hover:bg-orange-600"><TbFolder size={22} /></button>
+                              </div>
+                           </div>
+                           <div className="space-y-2">
+                              <label className="text-base font-semibold text-slate-500 ml-1">สีรถ (Color)</label>
+                              <div className="flex group shadow-sm rounded-xl overflow-hidden border border-slate-100 bg-slate-50/30">
+                                 <input readOnly value={formData.color} className="w-full px-5 py-3 text-base font-semibold text-slate-500 outline-none bg-transparent" />
+                                 <button onClick={() => setModal('color', true)} className="w-14 bg-orange-500 text-white flex items-center justify-center shrink-0 transition-colors hover:bg-orange-600"><TbFolder size={22} /></button>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Category 3: Sales & Contract */}
+                        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                           <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+                              <TbFileText className="text-blue-500" size={20} />
+                              <span className="text-base font-semibold text-slate-800 tracking-tight">สัญญาและการขาย</span>
+                           </div>
+                           <div className="p-8 space-y-5">
+                              <div className="grid grid-cols-2 gap-5">
+                                 <div className="space-y-2">
+                                    <label className="text-base font-semibold text-slate-500 ml-1">ประเภทการขาย</label>
+                                    <select value={formData.sale_type} onChange={e => setFormData(p => ({ ...p, sale_type: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:border-orange-500 transition-all">
+                                       <option value="C">C - ขายสด</option>
+                                       <option value="A">A - ส่งเอเย่นต์</option>
+                                       <option value="F">F - ส่งไฟแนนซ์</option>
+                                       <option value="H">H - เช่าซื้อ</option>
+                                    </select>
+                                 </div>
+                                 <div className="space-y-2">
+                                    <label className="text-base font-semibold text-slate-500 ml-1">วันที่ขาย</label>
+                                    <input type="date" value={formData.sale_date} onChange={e => setFormData(p => ({ ...p, sale_date: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm" />
+                                 </div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-5">
+                                 <div className="space-y-2">
+                                    <label className="text-base font-semibold text-slate-500 ml-1">เลขที่สัญญา</label>
+                                    <input value={formData.contract_no} onChange={e => setFormData(p => ({ ...p, contract_no: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm" />
+                                 </div>
+                                 <div className="space-y-2">
+                                    <label className="text-base font-semibold text-slate-500 ml-1">รหัสผู้รับรถ</label>
+                                    <div className="flex group shadow-sm rounded-xl overflow-hidden border border-slate-200 focus-within:border-orange-500 transition-all">
+                                       <input readOnly value={formData.receiver_code} className="w-full px-5 py-3 text-base font-semibold text-slate-800 outline-none bg-white" />
+                                       <button onClick={() => setModal('receiver', true)} className="w-14 bg-orange-500 text-white flex items-center justify-center shrink-0 transition-colors hover:bg-orange-600"><TbFolder size={22} /></button>
+                                    </div>
+                                 </div>
+                              </div>
+                              <div className="space-y-2">
+                                 <label className="text-base font-semibold text-slate-500 ml-1">กลุ่มสินค้า</label>
+                                 <input value={formData.product_group} onChange={e => setFormData(p => ({ ...p, product_group: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm" />
+                              </div>
+                           </div>
+                        </div>
+
+                        {/* Category 4: Technical & Registration */}
+                        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                           <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+                              <TbSettings className="text-emerald-500" size={20} />
+                              <span className="text-base font-semibold text-slate-800 tracking-tight">เทคนิคและทะเบียน</span>
+                           </div>
+                           <div className="p-8 space-y-5">
+                              <div className="grid grid-cols-2 gap-5">
+                                 <div className="space-y-2">
+                                    <label className="text-base font-semibold text-slate-500 ml-1">VIN NO.</label>
+                                    <input value={formData.vin_no} onChange={e => setFormData(p => ({ ...p, vin_no: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm" />
+                                 </div>
+                                 <div className="space-y-2">
+                                    <label className="text-base font-semibold text-slate-500 ml-1">เลขทะเบียนรถ</label>
+                                    <input value={formData.vehicle_registration} onChange={e => setFormData(p => ({ ...p, vehicle_registration: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm" />
+                                 </div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-5">
+                                 <div className="space-y-2">
+                                    <label className="text-base font-semibold text-slate-500 ml-1">เลขที่กุญแจ</label>
+                                    <input value={formData.key_no} onChange={e => setFormData(p => ({ ...p, key_no: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm" />
+                                 </div>
+                                 <div className="space-y-2">
+                                    <label className="text-base font-semibold text-slate-500 ml-1">เลขไมล์</label>
+                                    <input type="number" value={formData.mileage} onChange={e => setFormData(p => ({ ...p, mileage: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm" />
+                                 </div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-5">
+                                 <div className="space-y-2">
+                                    <label className="text-base font-semibold text-slate-500 ml-1">ขนาดเครื่องยนต์</label>
+                                    <input value={formData.engine_size} onChange={e => setFormData(p => ({ ...p, engine_size: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm" />
+                                 </div>
+                                 <div className="space-y-2">
+                                    <label className="text-base font-semibold text-slate-500 ml-1">เลขเครื่องยนต์ใหม่</label>
+                                    <input value={formData.new_engine_no} onChange={e => setFormData(p => ({ ...p, new_engine_no: e.target.value }))} className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm" />
+                                 </div>
+                              </div>
                            </div>
                         </div>
                      </div>
                   </div>
 
-                  {/* Bottom Row: Quality & Legend */}
-                  <div className="bg-slate-50/60 rounded-[40px] p-10 border border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-12 shadow-inner">
-                     <div className="space-y-8 flex-1">
-                        <GradeRadioRow label="เกรด (ขาเข้า)" value={formData.grade_in} onChange={(v) => setFormData(p => ({ ...p, grade_in: v }))} name="grade_in" />
-                        <GradeRadioRow label="เกรด (ขาออก)" value={formData.grade_out} onChange={(v) => setFormData(p => ({ ...p, grade_out: v }))} name="grade_out" />
-                     </div>
-                     <div className="w-px h-28 bg-slate-200 hidden lg:block" />
-                     <div className="flex-1">
-                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 ml-3">Sale Type Legend</p>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-[13px] font-bold text-slate-700">
-                           <div className="flex flex-col items-center gap-1 px-5 py-3 bg-white rounded-2xl border border-slate-100 shadow-sm"><span className="text-orange-500 text-[14px]">C:</span>ขายสด</div>
-                           <div className="flex flex-col items-center gap-1 px-5 py-3 bg-white rounded-2xl border border-slate-100 shadow-sm"><span className="text-orange-500 text-[14px]">A:</span>ส่งเอเย่นต์</div>
-                           <div className="flex flex-col items-center gap-1 px-5 py-3 bg-white rounded-2xl border border-slate-100 shadow-sm"><span className="text-orange-500 text-[14px]">F:</span>ส่งไฟแนนซ์</div>
-                           <div className="flex flex-col items-center gap-1 px-5 py-3 bg-white rounded-2xl border border-slate-100 shadow-sm"><span className="text-orange-500 text-[14px]">H:</span>เช่าซื้อ</div>
+                  {/* Right Column: Compact Sidebar (3 Cols) */}
+                  <div className="xl:col-span-3 space-y-8 border-l border-slate-100 pl-8">
+
+                     <SidebarSection title="สถานะรถ">
+                        <div className="space-y-3">
+                           <SidebarButton label="รถใหม่ (N)" active={formData.status === 'N'} onClick={() => setFormData(p => ({ ...p, status: 'N' }))} />
+                           <SidebarButton label="รถเก่า (O)" active={formData.status === 'O'} onClick={() => setFormData(p => ({ ...p, status: 'O' }))} />
                         </div>
-                     </div>
+                     </SidebarSection>
+
+                     <SidebarSection title="การจัดการเกรดรถ">
+                        <div className="space-y-6">
+                           <div className="space-y-2">
+                              <label className="text-base font-semibold text-slate-500 ml-1">เกรดขาเข้า</label>
+                              <select
+                                 value={formData.grade_in}
+                                 onChange={(e) => setFormData(p => ({ ...p, grade_in: e.target.value }))}
+                                 className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:border-orange-500 transition-all appearance-none cursor-pointer"
+                                 style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'%2394a3b8\' stroke-width=\'2.5\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'M19.5 8.25l-7.5 7.5-7.5-7.5\' /%3E%3C/svg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1.25rem center', backgroundSize: '1.2rem' }}
+                              >
+                                 <option value="">-- เลือกเกรด --</option>
+                                 {['A+', 'A', 'B', 'C', 'D'].map(g => (
+                                    <option key={g} value={g}>เกรด {g}</option>
+                                 ))}
+                              </select>
+                           </div>
+
+                           <div className="space-y-2">
+                              <label className="text-base font-semibold text-slate-500 ml-1">เกรดขาออก</label>
+                              <select
+                                 value={formData.grade_out}
+                                 onChange={(e) => setFormData(p => ({ ...p, grade_out: e.target.value }))}
+                                 className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:border-orange-500 transition-all appearance-none cursor-pointer"
+                                 style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'%2394a3b8\' stroke-width=\'2.5\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'M19.5 8.25l-7.5 7.5-7.5-7.5\' /%3E%3C/svg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1.25rem center', backgroundSize: '1.2rem' }}
+                              >
+                                 <option value="">-- เลือกเกรด --</option>
+                                 {['A+', 'A', 'B', 'C', 'D'].map(g => (
+                                    <option key={g} value={g}>เกรด {g}</option>
+                                 ))}
+                              </select>
+                           </div>
+                        </div>
+                     </SidebarSection>
+
+                     <SidebarSection title="Sale Type Legend">
+                        <div className="bg-slate-50/50 rounded-[2rem] p-6 border border-slate-100 space-y-4">
+                           {[
+                              { k: 'C', l: 'ขายสด' }, { k: 'A', l: 'ส่งเอเย่นต์' },
+                              { k: 'F', l: 'ส่งไฟแนนซ์' }, { k: 'H', l: 'เช่าซื้อ' }
+                           ].map(s => (
+                              <div key={s.k} className="flex items-center gap-4 group">
+                                 <div className="w-10 h-10 flex items-center justify-center bg-white rounded-xl border border-slate-200 text-base font-black text-orange-500 shadow-sm group-hover:scale-110 transition-transform">{s.k}</div>
+                                 <span className="text-base font-semibold text-slate-600 tracking-tight">{s.l}</span>
+                              </div>
+                           ))}
+                        </div>
+                     </SidebarSection>
                   </div>
                </div>
             </div>
