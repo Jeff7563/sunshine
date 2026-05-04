@@ -7,7 +7,10 @@ import { calculateAgeFromBirthday } from '../utils/customerProfileUtils';
 
 const mapProfileItemToForm = (item: CustomerProfileItem): CustomerProfileForm => {
     const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...formValues } = item;
-    return formValues;
+    return {
+        ...customerProfileApi.getInitialForm(),
+        ...formValues,
+    };
 };
 
 export const useCustomerProfilePage = () => {

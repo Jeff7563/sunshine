@@ -1,4 +1,5 @@
 import CustomerAddressTab from '../components/CustomerAddressTab';
+import CustomerProfileCrmTab from '../components/CustomerProfileCrmTab';
 import CustomerProfileSidebar from '../components/CustomerProfileSidebar';
 import CustomerProfileTabs from '../components/CustomerProfileTabs';
 import FinancialContactSection from '../components/FinancialContactSection';
@@ -20,12 +21,9 @@ const CustomerProfilePage = () => {
         form,
         handleBirthdayChange,
         handleCustomerSelect,
-
+        handleSave,
         handleNameChange,
-
-
         loading,
-
         saving,
         setActiveTab,
         setField,
@@ -40,6 +38,8 @@ const CustomerProfilePage = () => {
 
                 {activeTab === 'address' ? (
                     <CustomerAddressTab />
+                ) : activeTab === 'crm' ? (
+                    <CustomerProfileCrmTab form={form} onFieldChange={setField} onSave={handleSave} saving={saving} />
                 ) : (
                     <div className="space-y-6">
 

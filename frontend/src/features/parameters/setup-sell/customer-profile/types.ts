@@ -72,6 +72,35 @@ export interface CustomerProfileFormFields {
 	redeemableScore: string;
 	earnedScore: string;
 	remarks: string;
+	gender: string;
+	educationLevel: string;
+	email1: string;
+	email2: string;
+	residenceType: string;
+	workplaceName: string;
+	jobTitle: string;
+	maritalStatus: string;
+	childrenCount: string;
+	driverLicenseNo: string;
+	familyIncome: string;
+	spouseBirthdate: string;
+	child1Birthdate: string;
+	child2Birthdate: string;
+	child3Birthdate: string;
+	child4Birthdate: string;
+	spouseFirstName: string;
+	spouseLastName: string;
+	spouseIdCard: string;
+	intendedBrand: string;
+	intendedModel: string;
+	intendedVariant: string;
+	intendedExteriorColor: string;
+	intendedInteriorColor: string;
+	intendedRoofColor: string;
+	bookingDate: string;
+	purchaseDate: string;
+	accessories: string;
+	crmRemark: string;
 }
 
 export interface CustomerProfileForm extends CustomerProfileFormFields {}
