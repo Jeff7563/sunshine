@@ -1,9 +1,8 @@
 import { TbIdBadge2 } from 'react-icons/tb';
-import LookupInput from '../../../../../components/LookupInput';
 import { OCCUPATION_LOOKUP_DATA } from '../mocks/lookupData';
-import FormInput from '../../../shared/components/FormInput';
 import type { CustomerProfileForm } from '../types';
-import { getLookupDisplay } from '../utils/customerProfileUtils';
+import CustomerProfileFormInput from './CustomerProfileFormInput';
+import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
 import { inputCls } from './uiClasses';
 
@@ -17,7 +16,7 @@ const PersonalDetailsSection = ({ form, onFieldChange, onBirthdayChange }: Perso
     <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <SectionHeader title="ข้อมูลส่วนตัวและอาชีพ" sub="Personal Details" icon={TbIdBadge2} />
         <div className="bg-white p-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <FormInput
+            <CustomerProfileFormInput
                 label="ชื่อเล่น"
                 value={form.nickname}
                 onChange={(value) => onFieldChange('nickname', String(value))}
@@ -60,7 +59,7 @@ const PersonalDetailsSection = ({ form, onFieldChange, onBirthdayChange }: Perso
             </div>
 
             <div className="lg:col-span-2">
-                <FormInput
+                <CustomerProfileFormInput
                     label="ออกโดย"
                     value={form.issuedBy}
                     onChange={(value) => onFieldChange('issuedBy', String(value))}
@@ -102,25 +101,24 @@ const PersonalDetailsSection = ({ form, onFieldChange, onBirthdayChange }: Perso
                 </select>
             </div>
 
-            <div className="space-y-1.5">
-                <LookupInput
-                    label="รหัสอาชีพ"
-                    placeholder="เลือกรหัสอาชีพ"
-                    value={form.occupationCode}
-                    displayValue={getLookupDisplay(form.occupationCode, OCCUPATION_LOOKUP_DATA, 'occupation_code', 'occupation_name')}
-                    onChange={(value) => onFieldChange('occupationCode', value)}
-                    onSelect={(item) => onFieldChange('occupationCode', String(item.occupation_code ?? ''))}
-                    lookupColumns={[
-                        { key: 'occupation_code', label: 'รหัสอาชีพ', width: '150px' },
-                        { key: 'occupation_name', label: 'ชื่ออาชีพ' },
-                    ]}
-                    lookupData={OCCUPATION_LOOKUP_DATA}
-                    lookupTitle="ค้นหารหัสอาชีพ"
-                />
-            </div>
+            <CustomerProfileLookupField
+                label="รหัสอาชีพ"
+                placeholder="เลือกรหัสอาชีพ"
+                value={form.occupationCode}
+                valueKey="occupation_code"
+                labelKey="occupation_name"
+                onChange={(value) => onFieldChange('occupationCode', value)}
+                onSelect={(item) => onFieldChange('occupationCode', String(item.occupation_code ?? ''))}
+                columns={[
+                    { key: 'occupation_code', label: 'รหัสอาชีพ', width: '150px' },
+                    { key: 'occupation_name', label: 'ชื่ออาชีพ' },
+                ]}
+                data={OCCUPATION_LOOKUP_DATA}
+                title="ค้นหารหัสอาชีพ"
+            />
 
             <div className="lg:col-span-3">
-                <FormInput
+                <CustomerProfileFormInput
                     label="ที่ทำงาน"
                     value={form.workplace}
                     onChange={(value) => onFieldChange('workplace', String(value))}

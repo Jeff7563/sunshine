@@ -1,32 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
 import { TbDeviceFloppy, TbEraser, TbFocusCentered, TbMap2, TbPhoto, TbPlus } from 'react-icons/tb';
-import LookupInput from '../../../../../components/LookupInput';
-import FormInput from '../../../shared/components/FormInput';
-import { Alert } from '../../../../../utils/sweetalert';
-import { THAI_ADDRESS_DATA } from '../mocks/addressData';
-import type { ThaiTambon } from '../types';
-import type { CustomerAddress } from '../types';
+import CustomerProfileFormInput from './CustomerProfileFormInput';
+import CustomerProfileLookupField from './CustomerProfileLookupField';
+import { useCustomerAddressForm } from '../hooks/useCustomerAddressForm';
 import { numCls } from './uiClasses';
-
-/* ─── helpers ─── */
-const emptyAddress = (): CustomerAddress => ({
-    id: Date.now(),
-    houseNo: '',
-    soi: '',
-    road: '',
-    village: '',
-    tambonCode: '',
-    tambonName: '',
-    amphurCode: '',
-    amphurName: '',
-    provinceCode: '',
-    provinceName: '',
-    zipCode: '',
-    phone: '',
-    fax: '',
-    remarks: '',
-    mapImageUrl: '',
-});
 
 const TAMBON_COLUMNS = [
     { key: 'tambonCode', label: 'รหัสตำบล', width: '130px' },
@@ -43,171 +19,33 @@ const PROVINCE_COLUMNS = [
     { key: 'provinceName', label: 'ชื่อจังหวัด' },
 ];
 
+
 /* ─── component ─── */
 const CustomerAddressTab = () => {
-    const initialAddress = emptyAddress();
-    const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
-    const [selectedId, setSelectedId] = useState<number | null>(null);
-    const [draftAddress, setDraftAddress] = useState<CustomerAddress>(initialAddress);
-    const [zoomOpen, setZoomOpen] = useState(false);
-
-    const fileRef = useRef<HTMLInputElement>(null);
-
-    const selectedAddress = selectedId !== null ? (addresses.find((a) => a.id === selectedId) ?? null) : null;
-    const current = draftAddress;
-    const idx = selectedId !== null ? addresses.findIndex((a) => a.id === selectedId) : -1;
-    const isCreatingNew = selectedId === null;
-    const hasDraftContent = Object.entries(draftAddress).some(([key, value]) => key !== 'id' && value !== '');
-    const hasUnsavedChanges = isCreatingNew
-        ? hasDraftContent
-        : JSON.stringify(selectedAddress) !== JSON.stringify(draftAddress);
-
-    useEffect(() => {
-        if (!selectedAddress) return;
-        setDraftAddress(selectedAddress);
-    }, [selectedAddress]);
-
-    /* ─── update current address field ─── */
-    const setField = <K extends keyof CustomerAddress>(field: K, value: CustomerAddress[K]) => {
-        setDraftAddress((prev) => ({ ...prev, [field]: value }));
-    };
-
-    /* ─── add / delete ─── */
-    const handleAdd = () => {
-        setSelectedId(null);
-        setDraftAddress(emptyAddress());
-    };
-
-    const handleSave = () => {
-        if (!hasUnsavedChanges) return;
-
-        if (isCreatingNew) {
-            setAddresses((prev) => [...prev, draftAddress]);
-            setSelectedId(draftAddress.id);
-            Alert.success('บันทึกข้อมูลที่อยู่เรียบร้อย');
-            return;
-        }
-
-        setAddresses((prev) => prev.map((a) => (a.id === selectedId ? draftAddress : a)));
-        Alert.success('บันทึกการแก้ไขที่อยู่เรียบร้อย');
-    };
-
-    const handleDelete = async () => {
-        if (selectedId === null) {
-            setDraftAddress(emptyAddress());
-            Alert.info('ล้างข้อมูลรายการใหม่เรียบร้อย');
-            return;
-        }
-
-        const result = await Alert.confirmDelete('ต้องการลบข้อมูลที่อยู่นี้จริงใช่ไหม');
-        if (!result.isConfirmed) return;
-
-        setAddresses((prev) => {
-            const next = prev.filter((a) => a.id !== selectedId);
-            const fallback = next[Math.max(0, idx - 1)] ?? null;
-            if (fallback) {
-                setSelectedId(fallback.id);
-                setDraftAddress(fallback);
-            } else {
-                setSelectedId(null);
-                setDraftAddress(emptyAddress());
-            }
-            return next;
-        });
-        Alert.success('ลบข้อมูลที่อยู่เรียบร้อย');
-    };
-
-    /* ─── tambon lookup data: filter by amphurCode if amphur selected ─── */
-    const tambonLookupData = (): ThaiTambon[] => {
-        if (current.amphurCode)
-            return THAI_ADDRESS_DATA.filter((t) => t.amphurCode === current.amphurCode);
-        return THAI_ADDRESS_DATA;
-    };
-
-    /* ─── tambon select: set tambon only, amphur will auto-filter ─── */
-    const handleTambonSelect = (item: Record<string, unknown>) => {
-        const t = item as unknown as ThaiTambon;
-        setDraftAddress((prev) => ({ ...prev, tambonCode: t.tambonCode, tambonName: t.tambonName }));
-    };
-
-    /* ─── amphur lookup data:
-         - ถ้ามีตำบล → กรองเฉพาะอำเภอที่ตำบลนั้นสังกัด (join by tambonCode)
-         - ถ้ามีจังหวัด → กรองอำเภอทั้งหมดในจังหวัดนั้น
-         - ไม่มีทั้งคู่ → แสดงทั้งหมด ─── */
-    const amphurLookupData = (): ThaiTambon[] => {
-        let source = THAI_ADDRESS_DATA;
-        if (current.tambonCode)
-            source = THAI_ADDRESS_DATA.filter((t) => t.tambonCode === current.tambonCode);
-        else if (current.provinceCode)
-            source = THAI_ADDRESS_DATA.filter((t) => t.provinceCode === current.provinceCode);
-        const seen = new Set<string>();
-        return source.filter((t) => {
-            if (seen.has(t.amphurCode)) return false;
-            seen.add(t.amphurCode);
-            return true;
-        });
-    };
-
-    /* ─── amphur select: set amphur + auto-fill province, reset tambon if it doesn't belong ─── */
-    const handleAmphurSelect = (item: Record<string, unknown>) => {
-        const t = item as unknown as ThaiTambon;
-        const tambonBelongs = current.tambonCode
-            ? THAI_ADDRESS_DATA.some((r) => r.tambonCode === current.tambonCode && r.amphurCode === t.amphurCode)
-            : false;
-        setDraftAddress((prev) => ({
-            ...prev,
-            tambonCode: tambonBelongs ? prev.tambonCode : '',
-            tambonName: tambonBelongs ? prev.tambonName : '',
-            amphurCode: t.amphurCode,
-            amphurName: t.amphurName,
-            provinceCode: t.provinceCode,
-            provinceName: t.provinceName,
-        }));
-    };
-
-    /* ─── province lookup data:
-         - ถ้ามีอำเภอ → กรองเฉพาะจังหวัดที่อำเภอนั้นสังกัด (join by amphurCode)
-         - ไม่มี → แสดงทั้งหมด ─── */
-    const provinceLookupData = (): ThaiTambon[] => {
-        const source = current.amphurCode
-            ? THAI_ADDRESS_DATA.filter((t) => t.amphurCode === current.amphurCode)
-            : THAI_ADDRESS_DATA;
-        const seen = new Set<string>();
-        return source.filter((t) => {
-            if (seen.has(t.provinceCode)) return false;
-            seen.add(t.provinceCode);
-            return true;
-        });
-    };
-
-    /* ─── province select: set province only, reset amphur+tambon if they don't belong ─── */
-    const handleProvinceSelect = (item: Record<string, unknown>) => {
-        const t = item as unknown as ThaiTambon;
-        const amphurBelongs = current.amphurCode
-            ? THAI_ADDRESS_DATA.some((r) => r.amphurCode === current.amphurCode && r.provinceCode === t.provinceCode)
-            : false;
-        const tambonBelongs = amphurBelongs && current.tambonCode
-            ? THAI_ADDRESS_DATA.some((r) => r.tambonCode === current.tambonCode && r.amphurCode === current.amphurCode)
-            : false;
-        setDraftAddress((prev) => ({
-            ...prev,
-            tambonCode: tambonBelongs ? prev.tambonCode : '',
-            tambonName: tambonBelongs ? prev.tambonName : '',
-            amphurCode: amphurBelongs ? prev.amphurCode : '',
-            amphurName: amphurBelongs ? prev.amphurName : '',
-            provinceCode: t.provinceCode,
-            provinceName: t.provinceName,
-        }));
-    };
-
-    /* ─── map image upload ─── */
-    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const url = URL.createObjectURL(file);
-        setField('mapImageUrl', url);
-        e.target.value = '';
-    };
+    const {
+        addresses,
+        current,
+        fileRef,
+        handleAdd,
+        handleAmphurSelect,
+        handleDelete,
+        handleImageUpload,
+        handleProvinceSelect,
+        handleSave,
+        handleTambonSelect,
+        hasDraftContent,
+        hasUnsavedChanges,
+        idx,
+        isCreatingNew,
+        provinceLookupData,
+        selectedId,
+        setField,
+        setSelectedId,
+        tambonLookupData,
+        amphurLookupData,
+        zoomOpen,
+        setZoomOpen,
+    } = useCustomerAddressForm();
 
     return (
         <div className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">
@@ -265,10 +103,7 @@ const CustomerAddressTab = () => {
                                         {addresses.map((addr, i) => (
                                             <tr
                                                 key={addr.id}
-                                                onClick={() => {
-                                                    setSelectedId(addr.id);
-                                                    setDraftAddress(addr);
-                                                }}
+                                                onClick={() => setSelectedId(addr.id)}
                                                 className={`cursor-pointer border-t border-gray-100 transition-colors ${addr.id === selectedId
                                                     ? 'bg-orange-50 font-semibold text-orange-700'
                                                     : 'bg-white text-gray-700 hover:bg-gray-50'
@@ -314,25 +149,25 @@ const CustomerAddressTab = () => {
                                     />
                                 </div>
 
-                                <FormInput
+                                <CustomerProfileFormInput
                                     label="บ้านเลขที่"
                                     value={current.houseNo}
                                     onChange={(v) => setField('houseNo', String(v))}
                                     placeholder="เช่น 123/45"
                                 />
-                                <FormInput
+                                <CustomerProfileFormInput
                                     label="ซอย"
                                     value={current.soi}
                                     onChange={(v) => setField('soi', String(v))}
                                     placeholder="ระบุซอย"
                                 />
-                                <FormInput
+                                <CustomerProfileFormInput
                                     label="ถนน"
                                     value={current.road}
                                     onChange={(v) => setField('road', String(v))}
                                     placeholder="ระบุถนน"
                                 />
-                                <FormInput
+                                <CustomerProfileFormInput
                                     label="หมู่บ้าน / หมู่ที่"
                                     value={current.village}
                                     onChange={(v) => setField('village', String(v))}
@@ -340,72 +175,64 @@ const CustomerAddressTab = () => {
                                 />
 
                                 {/* ตำบล — กรองตามอำเภอที่เลือก */}
-                                <div className="space-y-1.5 sm:col-span-2 xl:col-span-3">
-                                    <LookupInput
-                                        label={
-                                            current.amphurCode
-                                                ? `ตำบล `
-                                                : 'ตำบล'
-                                        }
+                                <div className="sm:col-span-2 xl:col-span-3">
+                                    <CustomerProfileLookupField
+                                        label="ตำบล"
                                         placeholder="ค้นหาชื่อตำบล"
                                         value={current.tambonName}
                                         displayValue={current.tambonName}
-                                        onChange={(v) => setField('tambonName', String(v))}
+                                        valueKey="tambonName"
+                                        labelKey="tambonName"
+                                        onChange={(value) => setField('tambonName', value)}
                                         onSelect={handleTambonSelect}
-                                        lookupColumns={TAMBON_COLUMNS}
-                                        lookupData={tambonLookupData()}
-                                        lookupTitle="ค้นหาตำบล"
+                                        columns={TAMBON_COLUMNS}
+                                        data={tambonLookupData}
+                                        title="ค้นหาตำบล"
                                     />
                                 </div>
 
                                 {/* อำเภอ — กรองตามตำบล (forward) หรือจังหวัด (reverse) */}
-                                <div className="space-y-1.5 sm:col-span-2 xl:col-span-3">
-                                    <LookupInput
-                                        label={
-                                            current.tambonCode
-                                                ? `อำเภอ `
-                                                : current.provinceCode
-                                                    ? `อำเภอ `
-                                                    : 'อำเภอ'
-                                        }
+                                <div className="sm:col-span-2 xl:col-span-3">
+                                    <CustomerProfileLookupField
+                                        label="อำเภอ"
                                         placeholder="ค้นหาชื่ออำเภอ"
                                         value={current.amphurName}
                                         displayValue={current.amphurName}
-                                        onChange={(v) => setField('amphurName', String(v))}
+                                        valueKey="amphurName"
+                                        labelKey="amphurName"
+                                        onChange={(value) => setField('amphurName', value)}
                                         onSelect={handleAmphurSelect}
-                                        lookupColumns={AMPHUR_COLUMNS}
-                                        lookupData={amphurLookupData()}
-                                        lookupTitle="ค้นหาอำเภอ"
+                                        columns={AMPHUR_COLUMNS}
+                                        data={amphurLookupData}
+                                        title="ค้นหาอำเภอ"
                                     />
                                 </div>
 
                                 {/* จังหวัด — กรองตามอำเภอที่เลือก */}
-                                <div className="space-y-1.5 sm:col-span-2 xl:col-span-3">
-                                    <LookupInput
-                                        label={
-                                            current.amphurCode
-                                                ? `จังหวัด `
-                                                : 'จังหวัด'
-                                        }
+                                <div className="sm:col-span-2 xl:col-span-3">
+                                    <CustomerProfileLookupField
+                                        label="จังหวัด"
                                         placeholder="ค้นหาชื่อจังหวัด"
                                         value={current.provinceName}
                                         displayValue={current.provinceName}
-                                        onChange={(v) => setField('provinceName', String(v))}
+                                        valueKey="provinceName"
+                                        labelKey="provinceName"
+                                        onChange={(value) => setField('provinceName', value)}
                                         onSelect={handleProvinceSelect}
-                                        lookupColumns={PROVINCE_COLUMNS}
-                                        lookupData={provinceLookupData()}
-                                        lookupTitle="ค้นหาจังหวัด"
+                                        columns={PROVINCE_COLUMNS}
+                                        data={provinceLookupData}
+                                        title="ค้นหาจังหวัด"
                                     />
                                 </div>
 
-                                <FormInput
+                                <CustomerProfileFormInput
                                     label="รหัสไปรษณีย์"
                                     value={current.zipCode}
                                     onChange={(v) => setField('zipCode', String(v))}
                                     placeholder="XXXXX"
                                     type="text"
                                 />
-                                <FormInput
+                                <CustomerProfileFormInput
                                     label="โทรศัพท์"
                                     value={current.phone}
                                     onChange={(v) => setField('phone', String(v))}
@@ -416,7 +243,7 @@ const CustomerAddressTab = () => {
 
                                 {/* หมายเหตุ */}
                                 <div className="sm:col-span-2 xl:col-span-3">
-                                    <FormInput
+                                    <CustomerProfileFormInput
                                         label="หมายเหตุ"
                                         value={current.remarks}
                                         onChange={(v) => setField('remarks', String(v))}

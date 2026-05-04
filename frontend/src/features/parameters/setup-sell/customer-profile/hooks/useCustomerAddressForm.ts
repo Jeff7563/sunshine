@@ -1,0 +1,273 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert } from '../../../../../utils/sweetalert';
+import { THAI_ADDRESS_DATA } from '../mocks/addressData';
+import type { CustomerAddress, ThaiTambon } from '../types';
+
+const createEmptyAddress = (): CustomerAddress => ({
+    id: Date.now(),
+    houseNo: '',
+    soi: '',
+    road: '',
+    village: '',
+    tambonCode: '',
+    tambonName: '',
+    amphurCode: '',
+    amphurName: '',
+    provinceCode: '',
+    provinceName: '',
+    zipCode: '',
+    phone: '',
+    fax: '',
+    remarks: '',
+    mapImageUrl: '',
+});
+
+const revokeObjectUrl = (url: string) => {
+    if (url.startsWith('blob:')) {
+        URL.revokeObjectURL(url);
+    }
+};
+
+export const useCustomerAddressForm = () => {
+    const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+    const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [draftAddress, setDraftAddress] = useState<CustomerAddress>(() => createEmptyAddress());
+    const [zoomOpen, setZoomOpen] = useState(false);
+
+    const fileRef = useRef<HTMLInputElement>(null);
+    const objectUrlsRef = useRef<Set<string>>(new Set());
+
+    const selectedAddress = useMemo(
+        () => (selectedId !== null ? (addresses.find((address) => address.id === selectedId) ?? null) : null),
+        [addresses, selectedId]
+    );
+    const current = draftAddress;
+    const idx = useMemo(
+        () => (selectedId !== null ? addresses.findIndex((address) => address.id === selectedId) : -1),
+        [addresses, selectedId]
+    );
+    const isCreatingNew = selectedId === null;
+    const hasDraftContent = useMemo(
+        () => Object.entries(draftAddress).some(([key, value]) => key !== 'id' && value !== ''),
+        [draftAddress]
+    );
+    const hasUnsavedChanges = useMemo(
+        () => (isCreatingNew ? hasDraftContent : JSON.stringify(selectedAddress) !== JSON.stringify(draftAddress)),
+        [draftAddress, hasDraftContent, isCreatingNew, selectedAddress]
+    );
+
+    const tambonLookupData = useMemo(() => {
+        if (current.amphurCode) {
+            return THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === current.amphurCode);
+        }
+
+        return THAI_ADDRESS_DATA;
+    }, [current.amphurCode]);
+
+    const amphurLookupData = useMemo(() => {
+        let source = THAI_ADDRESS_DATA;
+
+        if (current.tambonCode) {
+            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.tambonCode === current.tambonCode);
+        } else if (current.provinceCode) {
+            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.provinceCode === current.provinceCode);
+        }
+
+        const seen = new Set<string>();
+        return source.filter((tambon) => {
+            if (seen.has(tambon.amphurCode)) {
+                return false;
+            }
+
+            seen.add(tambon.amphurCode);
+            return true;
+        });
+    }, [current.provinceCode, current.tambonCode]);
+
+    const provinceLookupData = useMemo(() => {
+        const source = current.amphurCode
+            ? THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === current.amphurCode)
+            : THAI_ADDRESS_DATA;
+        const seen = new Set<string>();
+
+        return source.filter((tambon) => {
+            if (seen.has(tambon.provinceCode)) {
+                return false;
+            }
+
+            seen.add(tambon.provinceCode);
+            return true;
+        });
+    }, [current.amphurCode]);
+
+    useEffect(() => {
+        if (selectedAddress) {
+            setDraftAddress(selectedAddress);
+        }
+    }, [selectedAddress]);
+
+    useEffect(() => {
+        return () => {
+            objectUrlsRef.current.forEach((url) => revokeObjectUrl(url));
+            objectUrlsRef.current.clear();
+        };
+    }, []);
+
+    const setField = useCallback(function setField<K extends keyof CustomerAddress>(field: K, value: CustomerAddress[K]) {
+        setDraftAddress((prev) => ({ ...prev, [field]: value }));
+    }, []);
+
+    const resetDraft = useCallback(() => {
+        setSelectedId(null);
+        setDraftAddress(createEmptyAddress());
+    }, []);
+
+    const releaseTrackedUrl = useCallback((url: string) => {
+        if (!objectUrlsRef.current.has(url)) {
+            return;
+        }
+
+        revokeObjectUrl(url);
+        objectUrlsRef.current.delete(url);
+    }, []);
+
+    const handleAdd = useCallback(() => {
+        if (selectedId === null) {
+            releaseTrackedUrl(draftAddress.mapImageUrl);
+        }
+
+        resetDraft();
+    }, [draftAddress.mapImageUrl, releaseTrackedUrl, resetDraft, selectedId]);
+
+    const handleSave = useCallback(() => {
+        if (!hasUnsavedChanges) {
+            return;
+        }
+
+        if (isCreatingNew) {
+            setAddresses((prev) => [...prev, draftAddress]);
+            setSelectedId(draftAddress.id);
+            Alert.success('บันทึกข้อมูลที่อยู่เรียบร้อย');
+            return;
+        }
+
+        const previousMapImageUrl = selectedAddress?.mapImageUrl ?? '';
+        setAddresses((prev) => prev.map((address) => (address.id === selectedId ? draftAddress : address)));
+        if (previousMapImageUrl && previousMapImageUrl !== draftAddress.mapImageUrl) {
+            releaseTrackedUrl(previousMapImageUrl);
+        }
+        Alert.success('บันทึกการแก้ไขที่อยู่เรียบร้อย');
+    }, [draftAddress, hasUnsavedChanges, isCreatingNew, releaseTrackedUrl, selectedAddress, selectedId]);
+
+    const handleDelete = useCallback(async () => {
+        if (selectedId === null) {
+            releaseTrackedUrl(draftAddress.mapImageUrl);
+            resetDraft();
+            Alert.info('ล้างข้อมูลรายการใหม่เรียบร้อย');
+            return;
+        }
+
+        const result = await Alert.confirmDelete('ต้องการลบข้อมูลที่อยู่นี้จริงใช่ไหม');
+        if (!result.isConfirmed) {
+            return;
+        }
+
+        const addressToDelete = selectedAddress;
+        const nextAddresses = addresses.filter((address) => address.id !== selectedId);
+        const fallback = nextAddresses[Math.max(0, idx - 1)] ?? null;
+
+        setAddresses(nextAddresses);
+        if (fallback) {
+            setSelectedId(fallback.id);
+            setDraftAddress(fallback);
+        } else {
+            resetDraft();
+        }
+
+        if (addressToDelete?.mapImageUrl) {
+            releaseTrackedUrl(addressToDelete.mapImageUrl);
+        }
+        Alert.success('ลบข้อมูลที่อยู่เรียบร้อย');
+    }, [addresses, draftAddress.mapImageUrl, idx, releaseTrackedUrl, resetDraft, selectedAddress, selectedId]);
+
+    const handleTambonSelect = useCallback((item: Record<string, unknown>) => {
+        const tambon = item as ThaiTambon;
+        setDraftAddress((prev) => ({ ...prev, tambonCode: tambon.tambonCode, tambonName: tambon.tambonName }));
+    }, []);
+
+    const handleAmphurSelect = useCallback((item: Record<string, unknown>) => {
+        const amphur = item as ThaiTambon;
+        const tambonBelongs = current.tambonCode
+            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === current.tambonCode && record.amphurCode === amphur.amphurCode)
+            : false;
+        setDraftAddress((prev) => ({
+            ...prev,
+            tambonCode: tambonBelongs ? prev.tambonCode : '',
+            tambonName: tambonBelongs ? prev.tambonName : '',
+            amphurCode: amphur.amphurCode,
+            amphurName: amphur.amphurName,
+            provinceCode: amphur.provinceCode,
+            provinceName: amphur.provinceName,
+        }));
+    }, [current.tambonCode]);
+
+    const handleProvinceSelect = useCallback((item: Record<string, unknown>) => {
+        const province = item as ThaiTambon;
+        const amphurBelongs = current.amphurCode
+            ? THAI_ADDRESS_DATA.some((record) => record.amphurCode === current.amphurCode && record.provinceCode === province.provinceCode)
+            : false;
+        const tambonBelongs = amphurBelongs && current.tambonCode
+            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === current.tambonCode && record.amphurCode === current.amphurCode)
+            : false;
+        setDraftAddress((prev) => ({
+            ...prev,
+            tambonCode: tambonBelongs ? prev.tambonCode : '',
+            tambonName: tambonBelongs ? prev.tambonName : '',
+            amphurCode: amphurBelongs ? prev.amphurCode : '',
+            amphurName: amphurBelongs ? prev.amphurName : '',
+            provinceCode: province.provinceCode,
+            provinceName: province.provinceName,
+        }));
+    }, [current.amphurCode, current.tambonCode]);
+
+    const handleImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) {
+            return;
+        }
+
+        if (selectedId === null && draftAddress.mapImageUrl) {
+            releaseTrackedUrl(draftAddress.mapImageUrl);
+        }
+
+        const url = URL.createObjectURL(file);
+        objectUrlsRef.current.add(url);
+        setField('mapImageUrl', url);
+        event.target.value = '';
+    }, [draftAddress.mapImageUrl, releaseTrackedUrl, selectedId, setField]);
+
+    return {
+        addresses,
+        current,
+        fileRef,
+        handleAdd,
+        handleAmphurSelect,
+        handleDelete,
+        handleImageUpload,
+        handleProvinceSelect,
+        handleSave,
+        handleTambonSelect,
+        hasDraftContent,
+        hasUnsavedChanges,
+        idx,
+        isCreatingNew,
+        provinceLookupData,
+        selectedId,
+        setField,
+        setSelectedId,
+        tambonLookupData,
+        amphurLookupData,
+        zoomOpen,
+        setZoomOpen,
+    };
+};
