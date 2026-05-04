@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { TbReplace, TbPlus, TbDatabaseImport, TbNotes, TbFolder } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { PageHeader, LookupModal } from '../../components';
+import { PageHeader, LookupModal, ScrollToTop } from '../../components';
 import type { VehicleEditChassisFormData } from '../types';
 
 const emptyForm: VehicleEditChassisFormData = {
@@ -11,6 +11,7 @@ const emptyForm: VehicleEditChassisFormData = {
 };
 
 const VehicleEditChassisPage = () => {
+   const scrollRef = useRef<HTMLDivElement>(null);
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({ ...emptyForm });
    const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
    const [modals, setModals] = useState({ chassis: false });

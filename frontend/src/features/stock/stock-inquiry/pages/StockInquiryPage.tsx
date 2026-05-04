@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { ScrollToTop } from '../../components';
+import { PageHeader, SearchBar, Pagination, SummaryCard, ScrollToTop } from '../../components';
 import { TbSearch } from 'react-icons/tb';
 import { useStockInquiry } from '../hooks/useStockInquiry';
-import { PageHeader, SearchBar, Pagination } from '../../components';
 import { usePagination } from '../../hooks/usePagination';
 
 const StockInquiryPage = () => {
@@ -50,56 +49,44 @@ const StockInquiryPage = () => {
         ]}
       />
 
-      {/* Summary Cards (clickable for status filter) */}
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <button onClick={() => setStatusFilter('all')}
-          className={`bg-white rounded-3xl border p-8 text-left transition-all group ${statusFilter === 'all' ? 'border-orange-500 shadow-xl shadow-orange-200/40' : 'border-gray-100 hover:border-gray-300 shadow-sm'}`}>
-          <div className="flex items-center justify-between mb-4">
-            <div className={`p-3 rounded-2xl transition-all ${statusFilter === 'all' ? 'bg-orange-500 text-white shadow-lg shadow-orange-200/50' : 'bg-gray-50 text-gray-400 group-hover:bg-orange-50 group-hover:text-orange-500'}`}>
-               <TbSearch size={24} />
-            </div>
-            <span className="text-[10px] font-bold text-gray-300 uppercase tracking-[0.2em]">All Inventory</span>
-          </div>
-          <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">รถทั้งหมด</p>
-          <p className="text-3xl font-bold text-gray-900 mt-1 tabular-nums">{items.length}</p>
-        </button>
-
-        <button onClick={() => setStatusFilter('in_stock')}
-          className={`bg-white rounded-3xl border p-8 text-left transition-all group ${statusFilter === 'in_stock' ? 'border-emerald-500 shadow-xl shadow-emerald-100/40' : 'border-gray-100 hover:border-gray-300 shadow-sm'}`}>
-          <div className="flex items-center justify-between mb-4">
-            <div className={`p-3 rounded-2xl transition-all ${statusFilter === 'in_stock' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-200/50' : 'bg-gray-50 text-gray-400 group-hover:bg-emerald-50 group-hover:text-emerald-500'}`}>
-               <TbSearch size={24} />
-            </div>
-            <span className="text-[10px] font-bold text-gray-300 uppercase tracking-[0.2em]">Ready to Sell</span>
-          </div>
-          <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">ในสต็อก</p>
-          <p className="text-3xl font-bold text-emerald-600 mt-1 tabular-nums">{inStockCount}</p>
-        </button>
-
-        <button onClick={() => setStatusFilter('sold')}
-          className={`bg-white rounded-3xl border p-8 text-left transition-all group ${statusFilter === 'sold' ? 'border-blue-500 shadow-xl shadow-blue-100/40' : 'border-gray-100 hover:border-gray-300 shadow-sm'}`}>
-          <div className="flex items-center justify-between mb-4">
-            <div className={`p-3 rounded-2xl transition-all ${statusFilter === 'sold' ? 'bg-blue-500 text-white shadow-lg shadow-blue-200/50' : 'bg-gray-50 text-gray-400 group-hover:bg-blue-50 group-hover:text-blue-500'}`}>
-               <TbSearch size={24} />
-            </div>
-            <span className="text-[10px] font-bold text-gray-300 uppercase tracking-[0.2em]">Dispatched</span>
-          </div>
-          <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">ขายแล้ว</p>
-          <p className="text-3xl font-bold text-blue-600 mt-1 tabular-nums">{soldCount}</p>
-        </button>
-
-        <button onClick={() => setStatusFilter('reserved')}
-          className={`bg-white rounded-3xl border p-8 text-left transition-all group ${statusFilter === 'reserved' ? 'border-purple-500 shadow-xl shadow-purple-100/40' : 'border-gray-100 hover:border-gray-300 shadow-sm'}`}>
-          <div className="flex items-center justify-between mb-4">
-            <div className={`p-3 rounded-2xl transition-all ${statusFilter === 'reserved' ? 'bg-purple-500 text-white shadow-lg shadow-purple-200/50' : 'bg-gray-50 text-gray-400 group-hover:bg-purple-50 group-hover:text-purple-500'}`}>
-               <TbSearch size={24} />
-            </div>
-            <span className="text-[10px] font-bold text-gray-300 uppercase tracking-[0.2em]">Reserved</span>
-          </div>
-          <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">จอง</p>
-          <p className="text-3xl font-bold text-purple-600 mt-1 tabular-nums">{reservedCount}</p>
-        </button>
+        <SummaryCard
+          icon={TbSearch}
+          label="All Inventory"
+          value={items.length}
+          unit="รถทั้งหมด"
+          color="orange"
+          isActive={statusFilter === 'all'}
+          onClick={() => setStatusFilter('all')}
+        />
+        <SummaryCard
+          icon={TbSearch}
+          label="Ready to Sell"
+          value={inStockCount}
+          unit="ในสต็อก"
+          color="emerald"
+          isActive={statusFilter === 'in_stock'}
+          onClick={() => setStatusFilter('in_stock')}
+        />
+        <SummaryCard
+          icon={TbSearch}
+          label="Dispatched"
+          value={soldCount}
+          unit="ขายแล้ว"
+          color="blue"
+          isActive={statusFilter === 'sold'}
+          onClick={() => setStatusFilter('sold')}
+        />
+        <SummaryCard
+          icon={TbSearch}
+          label="Reserved"
+          value={reservedCount}
+          unit="จอง"
+          color="purple"
+          isActive={statusFilter === 'reserved'}
+          onClick={() => setStatusFilter('reserved')}
+        />
       </div>
 
       {/* Search */}
@@ -129,10 +116,12 @@ const StockInquiryPage = () => {
             <thead>
               <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
                 <th className="px-6 py-4">รหัสรถ</th>
-                <th className="px-6 py-4">ยี่ห้อ / รุ่น</th>
-                <th className="px-6 py-4">เลขตัวถัง / เลขเครื่อง</th>
+                <th className="px-6 py-4">รถ (ยี่ห้อ/รุ่น)</th>
+                <th className="px-6 py-4">เลขตัวถัง</th>
+                <th className="px-6 py-4">เลขเครื่อง</th>
                 <th className="px-6 py-4">สีรถ</th>
-                <th className="px-6 py-4">คลังสินค้า / สาขา</th>
+                <th className="px-6 py-4">คลังสินค้า</th>
+                <th className="px-6 py-4">สาขา</th>
                 <th className="px-6 py-4 text-right">ราคาทุน (VAT)</th>
                 <th className="px-6 py-4 text-right">ราคาขาย</th>
                 <th className="px-6 py-4 text-center">สถานะ</th>
@@ -141,34 +130,26 @@ const StockInquiryPage = () => {
             <tbody className="divide-y divide-gray-50 uppercase tracking-tight">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">
+                  <td colSpan={10} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">
                     ไม่พบข้อมูลรถในสต็อก
                   </td>
                 </tr>
               ) : (
                 paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-orange-50/30 transition-all group border-b border-gray-50 last:border-0 cursor-pointer">
-                    <td className="px-6 py-6 font-bold text-orange-600 tracking-tight text-[15px]">{item.item_code}</td>
-                    <td className="px-6 py-6 font-bold text-gray-800 text-[14px]">{item.vehicle_name}</td>
-                    <td className="px-6 py-6">
-                      <div className="flex flex-col">
-                        <span className="font-bold text-gray-700 text-[13px]">{item.chassis_no}</span>
-                        <span className="text-[10px] font-bold text-gray-400 mt-0.5">{item.engine_no}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-6 font-bold text-gray-600 text-[13px]">{item.color}</td>
-                    <td className="px-6 py-6">
-                       <div className="flex flex-col">
-                        <span className="font-bold text-gray-700 text-[13px]">{item.warehouse_name}</span>
-                        <span className="text-[10px] font-bold text-gray-400 mt-0.5">{item.branch_name}</span>
-                      </div>
-                    </td>
+                    <td className="px-6 py-6 text-base font-semibold text-orange-600 tracking-tight">{item.item_code}</td>
+                    <td className="px-6 py-6 text-base font-semibold text-gray-800">{item.vehicle_name}</td>
+                    <td className="px-6 py-6 text-base font-semibold text-gray-700">{item.chassis_no}</td>
+                    <td className="px-6 py-6 text-base font-semibold text-gray-500">{item.engine_no}</td>
+                    <td className="px-6 py-6 text-base font-semibold text-gray-600">{item.color}</td>
+                    <td className="px-6 py-6 text-base font-semibold text-gray-700">{item.warehouse_name}</td>
+                    <td className="px-6 py-6 text-base font-semibold text-gray-500">{item.branch_name}</td>
                     <td className="px-6 py-6 text-right">
-                      <span className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[13px] font-bold border border-gray-200 shadow-sm tabular-nums">
+                      <span className="text-base font-semibold text-gray-700 tabular-nums">
                         {item.cost_price.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                       </span>
                     </td>
-                    <td className="px-6 py-6 text-right font-bold text-orange-600 tabular-nums text-[14px]">
+                    <td className="px-6 py-6 text-right text-base font-semibold text-orange-600 tabular-nums">
                       {item.sell_price.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="px-6 py-6 text-center">{statusBadge(item.status)}</td>

@@ -79,15 +79,13 @@ const ReportInTransitPage = () => {
           <PageHeader icon={TbChartBar} title="รายงาน Stock Intransit" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'In-Transit', active: true }]} />
         </div>
 
-        <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-8 py-2 bg-gray-900 rounded-2xl border border-gray-800 shadow-lg">
-          <div className="flex items-center gap-3 group/meta">
-            <div className="p-1.5 bg-gray-800 rounded-lg border border-gray-700 text-orange-500 group-hover/meta:bg-orange-500 group-hover/meta:text-white transition-all">
-              <TbUser size={18} />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-0.5">ผู้ออกรายงาน</span>
-              <span className="text-[12px] font-bold text-white uppercase tracking-tight">{userName}</span>
-            </div>
+        <div className="hidden xl:flex items-center gap-3 px-5 py-2 bg-gray-50/50 rounded-2xl border border-gray-100 transition-all hover:bg-gray-100">
+          <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400">
+            <TbUser size={16} />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้ออกรายงาน</span>
+            <span className="text-[12px] font-bold text-gray-800 tracking-tight">{userName}</span>
           </div>
         </div>
 
@@ -147,7 +145,8 @@ const ReportInTransitPage = () => {
                       <th className="px-6 py-4">วันที่โอน</th>
                       <th className="px-6 py-4">ต้นทาง (From)</th>
                       <th className="px-6 py-4">ปลายทาง (To)</th>
-                      <th className="px-6 py-4">ยี่ห้อ / รุ่น / สี</th>
+                      <th className="px-6 py-4">รถ (ยี่ห้อ/รุ่น)</th>
+                      <th className="px-6 py-4">สีรถ</th>
                       <th className="px-6 py-4">เลขตัวถัง (VIN)</th>
                       <th className="px-10 py-4 text-center">สถานะ (Status)</th>
                     </tr>
@@ -155,18 +154,14 @@ const ReportInTransitPage = () => {
                   <tbody className="divide-y divide-gray-50 uppercase tracking-tight">
                     {paginatedInTransit.map((v, i) => (
                       <tr key={`${v.transfer_no}-${v.chassis_no}-${i}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group cursor-pointer">
-                        <td className="px-10 py-6 text-[11px] font-bold text-gray-300 group-hover:text-orange-500 transition-colors">{(currentPage - 1) * pageSize + i + 1}</td>
-                        <td className="px-6 py-6  text-[14px] font-bold text-orange-600 tracking-tight">{v.transfer_no}</td>
-                        <td className="px-6 py-6 text-[13px] font-bold text-gray-600 ">{v.transfer_date}</td>
-                        <td className="px-6 py-6 text-[13px] font-bold text-gray-700">{v.from_branch_name}</td>
-                        <td className="px-6 py-6 text-[13px] font-bold text-gray-700">{v.to_branch_name}</td>
-                        <td className="px-6 py-6">
-                            <div className="flex flex-col">
-                                <span className="text-[14px] font-bold text-gray-950 uppercase tracking-tight leading-none mb-1">{v.brand} {v.model}</span>
-                                <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</span>
-                            </div>
-                        </td>
-                        <td className="px-6 py-6  text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
+                        <td className="px-10 py-6 text-base font-semibold text-gray-300 group-hover:text-orange-500 transition-colors">{(currentPage - 1) * pageSize + i + 1}</td>
+                        <td className="px-6 py-6 text-base font-semibold text-orange-600 tracking-tight">{v.transfer_no}</td>
+                        <td className="px-6 py-6 text-base font-semibold text-gray-600 ">{v.transfer_date}</td>
+                        <td className="px-6 py-6 text-base font-semibold text-gray-700">{v.from_branch_name}</td>
+                        <td className="px-6 py-6 text-base font-semibold text-gray-700">{v.to_branch_name}</td>
+                        <td className="px-6 py-6 text-base font-semibold text-gray-950 uppercase tracking-tight leading-none">{v.brand} {v.model}</td>
+                        <td className="px-6 py-6 text-base font-semibold text-gray-400 uppercase tracking-widest">{v.color}</td>
+                        <td className="px-6 py-6 text-base font-semibold text-gray-950 tracking-tight">{v.chassis_no}</td>
                         <td className="px-10 py-6 text-center">
                           <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">In-Transit</span>
                         </td>

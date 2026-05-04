@@ -228,10 +228,30 @@ const StockTransferPage = () => {
           </div>
           <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-            <QuickActionCard icon={FaPlus} title="สร้างใบโอนใหม่" desc="เปิดเอกสารบันทึกการโอนย้ายรถข้ามไปสาขาอื่น" onClick={() => handleNew(true)} />
-            <QuickActionCard icon={TbBuildingWarehouse} title="โอนย้ายคลัง" desc="โอนย้ายรถระหว่างคลังภายในสาขาเดียวกัน" onClick={() => navigate('/stock/transfer/warehouse')} />
-            <QuickActionCard icon={TbPackageImport} title="รับรถโอนย้าย" desc="บันทึกรับรถที่โอนย้ายมาจากสาขาอื่นเข้าคลัง" onClick={() => navigate('/stock/transfer/receiving')} />
-            <QuickActionCard icon={TbShieldCheck} title="อนุมัติโอนย้าย" desc="ตรวจสอบและอนุมัติเอกสารโอนย้ายทั้งหมด" onClick={() => navigate('/stock/transfer/approval')} />
+            <QuickActionCard 
+              icon={FaPlus} 
+              title="สร้างใบโอนใหม่" 
+              desc="เปิดเอกสารบันทึกการโอนย้ายรถข้ามไปสาขาอื่น" 
+              onClick={() => handleNew(true)} 
+            />
+            <QuickActionCard 
+              icon={TbBuildingWarehouse} 
+              title="โอนย้ายคลัง" 
+              desc="โอนย้ายรถระหว่างคลังภายในสาขาเดียวกัน" 
+              onClick={() => navigate('/stock/transfer/warehouse')} 
+            />
+            <QuickActionCard 
+              icon={TbPackageImport} 
+              title="รับรถโอนย้าย" 
+              desc="บันทึกรับรถที่โอนย้ายมาจากสาขาอื่นเข้าคลัง" 
+              onClick={() => navigate('/stock/transfer/receiving')} 
+            />
+            <QuickActionCard 
+              icon={TbShieldCheck} 
+              title="อนุมัติโอนย้าย" 
+              desc="ตรวจสอบและอนุมัติเอกสารโอนย้ายทั้งหมด" 
+              onClick={() => navigate('/stock/transfer/approval')} 
+            />
           </div>
         </div>
       </section>
@@ -249,16 +269,21 @@ const StockTransferPage = () => {
   );
 };
 
-const QuickActionCard = ({ icon: Icon, title, desc, onClick }: any) => (
-  <button onClick={onClick} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md group shadow-sm transition-all">
-    <div className="flex items-center gap-3 mb-3">
-      <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white shadow-inner border border-orange-200 group-hover:border-orange-600 transition-all">
-        <Icon size={18} />
+const QuickActionCard = ({ icon: Icon, title, desc, onClick }: any) => {
+  return (
+    <button 
+      onClick={onClick} 
+      className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm"
+    >
+      <div className="flex items-center gap-3 mb-3">
+        <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
+          <Icon size={18} />
+        </div>
+        <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">{title}</p>
       </div>
-      <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700">{title}</p>
-    </div>
-    <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500">{desc}</p>
-  </button>
-);
+      <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">{desc}</p>
+    </button>
+  );
+};
 
 export default StockTransferPage;

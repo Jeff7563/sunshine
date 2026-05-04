@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { FaArrowLeft, FaFloppyDisk, FaMagnifyingGlass } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, TbFolder } from 'react-icons/tb';
-import { InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader } from '../../components';
+import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
@@ -337,25 +337,42 @@ const StockReceivePage = () => {
 
             {/* Summary Row - Standard V4 Badge Style */}
             <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-              {[
-                { label: 'รถทั้งหมดในสต็อก', value: totalVehicles, unit: 'คัน', color: 'orange', status: 'all', bg: 'bg-orange-50' },
-                { label: 'ใบรับรถสะสม (ทั้งหมด)', value: items.length, unit: 'บิล', color: 'gray', status: 'all', bg: 'bg-gray-50' },
-                { label: 'ยืนยันการรับแล้ว', value: items.filter(i => i.status === 'received').length, unit: 'บิล', color: 'emerald', status: 'received', bg: 'bg-emerald-50' },
-                { label: 'รอโอนย้าย/ตรวจสอบ', value: items.filter(i => i.status === 'pending').length, unit: 'บิล', color: 'amber', status: 'pending', bg: 'bg-amber-50' },
-              ].map((card, i) => (
-                <button
-                  key={i}
-                  onClick={() => setStatusFilter(card.status as any)}
-                  className={`bg-white rounded-3xl shadow-sm border p-8 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-xl hover:shadow-gray-200/40 group ${statusFilter === card.status ? `border-orange-300 ring-4 ring-orange-500/10` : `border-gray-100`}`}
-                >
-                  <div className={`absolute top-0 right-0 w-20 h-20 ${card.bg} rounded-full blur-[40px] opacity-40 -translate-y-1/2 translate-x-1/2`} />
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest relative z-10">{card.label}</p>
-                  <p className={`text-3xl font-bold mt-2 tabular-nums relative z-10 tracking-tight ${card.color === 'orange' ? 'text-orange-600' : card.color === 'gray' ? 'text-gray-700' : `text-${card.color}-600`}`}>
-                    {card.value}
-                    <span className="text-base font-bold text-gray-200 italic ml-1">{card.unit}</span>
-                  </p>
-                </button>
-              ))}
+              <SummaryCard
+                icon={TbBuildingWarehouse}
+                label="รถทั้งหมดในสต็อก"
+                value={totalVehicles}
+                unit="คัน"
+                color="orange"
+                isActive={statusFilter === 'all'}
+                onClick={() => setStatusFilter('all')}
+              />
+              <SummaryCard
+                icon={TbFileDescription}
+                label="ใบรับรถสะสม (ทั้งหมด)"
+                value={items.length}
+                unit="บิล"
+                color="blue"
+                isActive={statusFilter === 'all'}
+                onClick={() => setStatusFilter('all')}
+              />
+              <SummaryCard
+                icon={TbBuildingWarehouse}
+                label="ยืนยันการรับแล้ว"
+                value={items.filter(i => i.status === 'received').length}
+                unit="บิล"
+                color="emerald"
+                isActive={statusFilter === 'received'}
+                onClick={() => setStatusFilter('received')}
+              />
+              <SummaryCard
+                icon={TbFolder}
+                label="รอโอนย้าย/ตรวจสอบ"
+                value={items.filter(i => i.status === 'pending').length}
+                unit="บิล"
+                color="amber"
+                isActive={statusFilter === 'pending'}
+                onClick={() => setStatusFilter('pending')}
+              />
             </section>
 
             {/* Main Table Container */}
@@ -382,8 +399,11 @@ const StockReceivePage = () => {
                     data={inquiryRows}
                     onSelect={handleEdit}
                     customTrigger={(onClick) => (
-                      <button onClick={onClick} className="px-5 py-2 border-2 border-gray-700 rounded-xl bg-gray-900 hover:bg-gray-800 text-sm font-bold text-white flex items-center gap-2 transition-all  shadow-lg shadow-black/20">
-                        <FaMagnifyingGlass size={16} /> สอบถาม
+                      <button 
+                        onClick={onClick} 
+                        className="px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors"
+                      >
+                        <FaMagnifyingGlass size={16} /> สอบถามข้อมูล
                       </button>
                     )}
                   />

@@ -5,10 +5,12 @@ import { FaPlus, FaFloppyDisk, FaArrowLeft, FaMagnifyingGlass } from 'react-icon
 import { TbCurrencyBaht, TbReceiptTax, TbFileDescription, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import {
   SearchBar,
-  InquiryButton,
-  PageHeader,
+  LookupModal,
   ScrollToTop,
-  StickyFormHeader
+  StickyFormHeader,
+  SummaryCard,
+  InquiryButton,
+  PageHeader
 } from '../../components';
 import CostMainTable from '../components/CostMainTable';
 import CostInformationForm from '../components/CostInformationForm';
@@ -83,7 +85,7 @@ const StockCostPage = () => {
   };
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
   const [reportView, setReportView] = useState(false);
   const [reportFilters, setReportFilters] = useState<PurchaseTaxReportFilter | null>(null);
 
@@ -115,15 +117,6 @@ const StockCostPage = () => {
   const [pageSize, setPageSize] = useState(10);
   const totalItems = filteredItems.length;
   const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  const formatMetaDate = (dateStr?: string) => {
-    if (!dateStr) return '-';
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    const datePart = d.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    const timePart = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
-    return `${datePart} ${timePart}`;
-  };
 
   const statusBadge = (status: string) => {
     const base = "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm border whitespace-nowrap";
@@ -308,27 +301,44 @@ const StockCostPage = () => {
               </div>
             </section>
 
-            {/* Summary Row - Standard V4 Badge Style */}
+            {/* Summary Row */}
             <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-              {[
-                { label: 'ยอดเงินทุนสะสม', value: items.reduce((s, i) => s + (i.status === 'recorded' ? (Number(i.total_amount_inc_tax) || 0) : 0), 0).toLocaleString(), unit: 'บาท', color: 'orange', status: 'all', bg: 'bg-orange-50' },
-                { label: 'เอกสารค้างบันทึก', value: items.filter(i => i.status === 'pending').length, unit: 'บิล', color: 'amber', status: 'pending', bg: 'bg-amber-50' },
-                { label: 'บันทึกสำเร็จวันนี้', value: items.filter(i => i.status === 'recorded').length, unit: 'บิล', color: 'emerald', status: 'recorded', bg: 'bg-emerald-50' },
-                { label: 'ยกเลิกรายการ', value: items.filter(i => i.status === 'cancelled').length, unit: 'บิล', color: 'gray', status: 'cancelled', bg: 'bg-gray-50' },
-              ].map((card, i) => (
-                <button
-                  key={i}
-                  onClick={() => setStatusFilter(card.status as any)}
-                  className={`bg-white rounded-3xl shadow-sm border p-8 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-xl hover:shadow-gray-200/40 group ${statusFilter === card.status ? `border-orange-300 ring-4 ring-orange-500/10` : `border-gray-100`}`}
-                >
-                  <div className={`absolute top-0 right-0 w-20 h-20 ${card.bg} rounded-full blur-[40px] opacity-40 -translate-y-1/2 translate-x-1/2 transition-all`} />
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest relative z-10">{card.label}</p>
-                  <p className={`text-3xl font-bold mt-2 tabular-nums relative z-10 tracking-tight ${card.color === 'orange' ? 'text-orange-600' : card.color === 'gray' ? 'text-gray-700' : `text-${card.color}-600`}`}>
-                    {card.value}
-                    <span className="text-base font-bold text-gray-200 italic ml-1">{card.unit}</span>
-                  </p>
-                </button>
-              ))}
+              <SummaryCard
+                icon={TbCurrencyBaht}
+                label="ยอดเงินทุนสะสม"
+                value={items.reduce((s, i) => s + (i.status === 'recorded' ? (Number(i.total_amount_inc_tax) || 0) : 0), 0).toLocaleString()}
+                unit="บาท"
+                color="orange"
+                isActive={statusFilter === 'all'}
+                onClick={() => setStatusFilter('all')}
+              />
+              <SummaryCard
+                icon={TbFileDescription}
+                label="เอกสารค้างบันทึก"
+                value={items.filter(i => i.status === 'pending').length}
+                unit="บิล"
+                color="amber"
+                isActive={statusFilter === 'pending'}
+                onClick={() => setStatusFilter('pending')}
+              />
+              <SummaryCard
+                icon={TbCurrencyBaht}
+                label="บันทึกสำเร็จวันนี้"
+                value={items.filter(i => i.status === 'recorded').length}
+                unit="บิล"
+                color="emerald"
+                isActive={statusFilter === 'recorded'}
+                onClick={() => setStatusFilter('recorded')}
+              />
+              <SummaryCard
+                icon={TbCurrencyBaht}
+                label="ยกเลิกรายการ"
+                value={items.filter(i => i.status === 'cancelled').length}
+                unit="บิล"
+                color="gray"
+                isActive={statusFilter === 'cancelled'}
+                onClick={() => setStatusFilter('cancelled')}
+              />
             </section>
 
             {/* Main Table Section */}

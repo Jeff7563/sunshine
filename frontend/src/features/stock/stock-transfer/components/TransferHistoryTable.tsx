@@ -44,39 +44,33 @@ const TransferHistoryTable = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
-              <tr className="bg-gray-50 text-[11px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100">
+              <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
                 <th className="px-6 py-5">เลขที่ใบโอนย้าย</th>
                 <th className="px-4 py-5 text-center">วันที่บันทึก</th>
-                <th className="px-4 py-5">คลังสินค้าต้นทาง</th>
-                <th className="px-4 py-5">คลังสินค้าปลายทาง</th>
+                <th className="px-4 py-5">สาขาต้นทาง</th>
+                <th className="px-4 py-5">คลังต้นทาง</th>
+                <th className="px-4 py-5">สาขาปลายทาง</th>
+                <th className="px-4 py-5">คลังปลายทาง</th>
                 <th className="px-4 py-5 text-center">จำนวนรถ</th>
                 <th className="px-6 py-5 text-center">สถานะ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {items.length === 0 ? (
-                <tr><td colSpan={6} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลประวัติการโอนย้ายในระบบ</td></tr>
+                <tr><td colSpan={8} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลประวัติการโอนย้ายในระบบ</td></tr>
               ) : items.map((item) => (
                 <tr key={item.id} className="hover:bg-orange-50/30 group cursor-pointer border-b border-gray-50 last:border-0" onClick={() => onRowClick(item)}>
-                  <td className="px-6 py-6 font-black text-orange-600 tracking-tight text-[15px]">{item.transfer_no}</td>
-                  <td className="px-4 py-6 text-center font-bold text-gray-500 tabular-nums">{item.transfer_date}</td>
-                  <td className="px-4 py-6">
-                    <div className="flex flex-col">
-                      <span className="text-[14px] font-bold text-gray-800">{item.from_branch_name}</span>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{item.from_warehouse_name}</span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-6">
-                    <div className="flex flex-col">
-                      <span className="text-[14px] font-bold text-gray-800">{item.to_branch_name}</span>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{item.to_warehouse_name}</span>
-                    </div>
-                  </td>
+                  <td className="px-6 py-6 text-base font-semibold text-orange-600 tracking-tight">{item.transfer_no}</td>
+                  <td className="px-4 py-6 text-center text-base font-semibold text-gray-500 tabular-nums">{item.transfer_date}</td>
+                  <td className="px-4 py-6 text-base font-semibold text-gray-800">{item.from_branch_name}</td>
+                  <td className="px-4 py-6 text-base font-semibold text-gray-500">{item.from_warehouse_name}</td>
+                  <td className="px-4 py-6 text-base font-semibold text-gray-800">{item.to_branch_name}</td>
+                  <td className="px-4 py-6 text-base font-semibold text-gray-500">{item.to_warehouse_name}</td>
                   <td className="px-4 py-6 text-center">
-                     <span className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[12px] font-bold border border-gray-200 shadow-sm">{item.vehicles?.length || 0} คัน</span>
+                     <span className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm">{item.vehicles?.length || 0} คัน</span>
                   </td>
                   <td className="px-6 py-6 text-center">
-                    <span className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border shadow-sm ${item.status === 'completed' ? 'bg-orange-50 text-orange-600 border-orange-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
+                    <span className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border shadow-sm ${item.status === 'completed' ? 'bg-orange-50 text-orange-600 border-orange-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
                       {item.status === 'completed' ? 'โอนสำเร็จ' : 'ยกเลิก'}
                     </span>
                   </td>

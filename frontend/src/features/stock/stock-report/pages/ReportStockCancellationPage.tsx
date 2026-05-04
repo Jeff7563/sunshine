@@ -167,8 +167,11 @@ const ReportStockCancellationPage = () => {
                 <table className="w-full text-left border-collapse min-w-[1200px]">
                   <thead>
                     <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
-                      <th className="px-10 py-4">วันที่ยกเลิก / ผู้ยกเลิก</th>
-                      <th className="px-6 py-4">เลขที่ / วันที่เอกสาร</th>
+                      <th className="px-10 py-4">วันที่ยกเลิก</th>
+                      <th className="px-6 py-4">ผู้ยกเลิก</th>
+                      <th className="px-6 py-4">เลขที่เอกสาร</th>
+                      <th className="px-6 py-4">วันที่เอกสาร</th>
+                      <th className="px-6 py-4">ประเภท</th>
                       <th className="px-6 py-4">เลขตัวถัง</th>
                       <th className="px-6 py-4 text-right">จำนวนเงิน</th>
                       <th className="px-6 py-4">เลขที่สัญญา</th>
@@ -179,25 +182,27 @@ const ReportStockCancellationPage = () => {
                     {paginatedLogs.map((log, i) => (
                       <tr key={log.id} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
                         <td className="px-10 py-6">
-                          <div className="flex flex-col">
-                            <span className="text-[14px] font-bold text-gray-950 leading-none mb-1">{log.cancel_date}</span>
-                            <span className="text-[11px] font-bold text-gray-400 tracking-widest italic">{log.cancelled_by}</span>
-                          </div>
+                          <span className="text-base font-semibold text-gray-950">{log.cancel_date}</span>
                         </td>
                         <td className="px-6 py-6">
-                          <div className="flex flex-col">
-                            <span className="text-[14px] font-bold text-orange-600 leading-none mb-1">{log.ref_doc_no}</span>
-                            <span className="text-[11px] font-bold text-gray-400 tracking-widest">{log.doc_date}</span>
-                            <span className="text-[9px] font-bold bg-gray-100 px-1.5 py-0.5 rounded mt-1 w-fit text-gray-500">{getDocTypeLabel(log.doc_type)}</span>
-                          </div>
+                          <span className="text-base font-semibold text-gray-500">{log.cancelled_by}</span>
                         </td>
-                        <td className="px-6 py-6 text-[14px] font-bold text-gray-800 tracking-tight">{log.chassis_no}</td>
-                        <td className="px-6 py-6 text-[14px] font-bold text-gray-950 text-right">
+                        <td className="px-6 py-6">
+                          <span className="text-base font-semibold text-orange-600">{log.ref_doc_no}</span>
+                        </td>
+                        <td className="px-6 py-6">
+                          <span className="text-base font-semibold text-gray-700">{log.doc_date}</span>
+                        </td>
+                        <td className="px-6 py-6">
+                          <span className="text-sm font-semibold bg-gray-100 px-2.5 py-1 rounded text-gray-500">{getDocTypeLabel(log.doc_type)}</span>
+                        </td>
+                        <td className="px-6 py-6 text-base font-semibold text-gray-800 tracking-tight">{log.chassis_no}</td>
+                        <td className="px-6 py-6 text-base font-semibold text-gray-950 text-right tabular-nums">
                           {log.amount > 0 ? log.amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) : '-'}
                         </td>
-                        <td className="px-6 py-6 text-[13px] font-bold text-gray-600">{log.contract_no}</td>
+                        <td className="px-6 py-6 text-base font-semibold text-gray-600">{log.contract_no}</td>
                         <td className="px-10 py-6">
-                           <p className="text-[13px] font-bold text-gray-700 leading-tight bg-gray-50 p-3 rounded-xl border border-gray-100 group-hover:bg-white transition-all">{log.cancel_reason}</p>
+                           <p className="text-sm font-semibold text-gray-700 leading-tight bg-gray-50 p-4 rounded-2xl border border-gray-100 group-hover:bg-white transition-all">{log.cancel_reason}</p>
                         </td>
                       </tr>
                     ))}

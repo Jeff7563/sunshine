@@ -80,15 +80,13 @@ const ReportReceiveTransferPage = () => {
           <PageHeader icon={TbReportAnalytics} title="รายงานการโอนย้ายสินค้าออกจากสาขา" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Receive Transfer', active: true }]} />
         </div>
 
-        <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-8 py-2 bg-gray-900 rounded-2xl border border-gray-800 shadow-lg">
-          <div className="flex items-center gap-3 group/meta">
-            <div className="p-1.5 bg-gray-800 rounded-lg border border-gray-700 text-orange-500 group-hover/meta:bg-orange-500 group-hover/meta:text-white transition-all">
-              <TbUser size={18} />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-0.5">ผู้ออกรายงาน</span>
-              <span className="text-[12px] font-bold text-white uppercase tracking-tight">{userName}</span>
-            </div>
+        <div className="hidden xl:flex items-center gap-3 px-5 py-2 bg-gray-50/50 rounded-2xl border border-gray-100 transition-all hover:bg-gray-100">
+          <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400">
+            <TbUser size={16} />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้ออกรายงาน</span>
+            <span className="text-[12px] font-bold text-gray-800 tracking-tight">{userName}</span>
           </div>
         </div>
 
@@ -137,19 +135,20 @@ const ReportReceiveTransferPage = () => {
                         <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Total: {processedData.length} รายการ</p>
                     </div>
                   </div>
-                  <div className="px-5 py-2 bg-orange-500/10 rounded-full border border-orange-500/20 backdrop-blur-md">
-                    <span className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] whitespace-nowrap">V4 Premium Report View</span>
+                  <div className="px-5 py-2 bg-white rounded-full border border-gray-100 shadow-sm">
+                    <span className="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] whitespace-nowrap">V4 Premium Report View</span>
                   </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[1000px]">
-                  <thead className="sticky top-0 z-20 bg-gray-50/95 backdrop-blur-md border-b border-gray-100">
-                    <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
+                  <thead className="sticky top-0 z-20">
+                    <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
                       <th className="px-10 py-5 w-16">#</th>
-                      <th className="px-5 py-5">เลขที่ใบโอน (Transfer No.)</th>
-                      <th className="px-5 py-5">วันที่โอน</th>
+                      <th className="px-6 py-5">เลขที่ใบโอน (Transfer No.)</th>
+                      <th className="px-6 py-5">วันที่โอน</th>
                       <th className="px-6 py-5">สาขาต้นทาง (From)</th>
-                      <th className="px-6 py-5">ยี่ห้อ / รุ่น / สี</th>
+                      <th className="px-6 py-5">รถ (ยี่ห้อ/รุ่น)</th>
+                      <th className="px-6 py-5">สีรถ</th>
                       <th className="px-6 py-5">เลขตัวถัง (VIN)</th>
                       <th className="px-10 py-5 text-center">สถานะ (Status)</th>
                     </tr>
@@ -157,17 +156,18 @@ const ReportReceiveTransferPage = () => {
                   <tbody className="divide-y divide-gray-50">
                     {processedData.map((v, i) => (
                       <tr key={`${v.transfer_no}-${i}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                        <td className="px-10 py-4 text-[11px] font-bold text-gray-300 group-hover:text-orange-500 transition-colors">{i + 1}</td>
-                        <td className="px-5 py-4  text-[14px] font-bold text-orange-600 tracking-tight">{v.transfer_no}</td>
-                        <td className="px-5 py-4 text-[13px] font-bold text-gray-600">{v.transfer_date}</td>
-                        <td className="px-6 py-4 text-[13px] font-bold text-gray-700">{v.from_branch_name}</td>
-                        <td className="px-6 py-4 text-[14px] font-bold text-gray-950 uppercase tracking-tight">{v.brand} {v.model}</td>
-                        <td className="px-6 py-4  text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
-                        <td className="px-10 py-4 text-center">
+                        <td className="px-10 py-5 text-base font-semibold text-gray-300 group-hover:text-orange-500 transition-colors">{i + 1}</td>
+                        <td className="px-6 py-5 text-base font-semibold text-orange-600 tracking-tight">{v.transfer_no}</td>
+                        <td className="px-6 py-5 text-base font-semibold text-gray-600">{v.transfer_date}</td>
+                        <td className="px-6 py-5 text-base font-semibold text-gray-700">{v.from_branch_name}</td>
+                        <td className="px-6 py-5 text-base font-semibold text-gray-950 uppercase tracking-tight leading-none">{v.brand} {v.model}</td>
+                        <td className="px-6 py-5 text-base font-semibold text-gray-400 uppercase tracking-widest">{v.color}</td>
+                        <td className="px-6 py-5 text-base font-semibold text-gray-950 tracking-tight">{v.chassis_no}</td>
+                        <td className="px-10 py-5 text-center">
                           {v.status === 'completed' ? (
-                            <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest shadow-sm">โอนแล้ว</span>
+                            <span className="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest shadow-sm">โอนแล้ว</span>
                           ) : (
-                            <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest shadow-sm pulse-subtle">รอโอน</span>
+                            <span className="px-3 py-1 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest shadow-sm pulse-subtle">รอโอน</span>
                           )}
                         </td>
                       </tr>

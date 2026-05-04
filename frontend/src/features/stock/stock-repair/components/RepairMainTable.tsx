@@ -46,39 +46,43 @@ const RepairMainTable = ({
         <table className="w-full text-left">
           <thead>
             <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
-              <th className="px-8 py-4 text-center">No.</th>
-              <th className="px-6 py-4">JOB Reference</th>
-              <th className="px-6 py-4">Vehicle Details</th>
-              <th className="px-6 py-4">Assigned Technician</th>
-              <th className="px-6 py-4 text-right">Landed Cost (Total)</th>
-              <th className="px-6 py-4 text-center">Status</th>
-              <th className="px-6 py-4 text-right">Action</th>
+              <th className="px-8 py-5 text-center">ลำดับ</th>
+              <th className="px-6 py-5">เลขที่ JOB</th>
+              <th className="px-6 py-5">วันที่</th>
+              <th className="px-6 py-5">เลขตัวถัง</th>
+              <th className="px-6 py-5">รถ / ทะเบียน</th>
+              <th className="px-6 py-5">ผู้รับผิดชอบ</th>
+              <th className="px-6 py-5 text-right">Net Amount</th>
+              <th className="px-6 py-5 text-right">VAT (7%)</th>
+              <th className="px-6 py-5 text-right">Grand Total</th>
+              <th className="px-6 py-5 text-center">สถานะ</th>
+              <th className="px-6 py-5 text-right">เครื่องมือ</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50 uppercase tracking-tight">
             {paginatedItems.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">
+                <td colSpan={11} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">
                   ไม่พบประวัติการทำรายการในระบบ
                 </td>
               </tr>
             ) : (
               paginatedItems.map((item, idx) => (
                 <tr key={item.id} className="hover:bg-orange-50/30 transition-all group border-b border-gray-50 last:border-0 cursor-pointer">
-                  <td className="px-8 py-6 text-center text-[11px] font-bold text-gray-300">{(currentPage - 1) * pageSize + idx + 1}</td>
+                  <td className="px-8 py-6 text-center text-sm font-semibold text-gray-400">{(currentPage - 1) * pageSize + idx + 1}</td>
                   <td className="px-6 py-6" onClick={() => onEdit(item)}>
-                    <div className="flex flex-col">
-                      <span className="font-bold text-orange-600 tracking-tight text-[15px] group-hover:text-orange-700 transition-colors uppercase">{item.job_no}</span>
-                      <div className="flex items-center gap-1.5 mt-1">
-                        <TbCalendar className="w-3 h-3 text-gray-400" />
-                        <span className="text-[10px] font-bold text-gray-400 tracking-widest">{item.record_date}</span>
-                      </div>
-                    </div>
+                    <span className="text-base font-semibold text-orange-600 tracking-tight group-hover:text-orange-700 transition-colors uppercase">{item.job_no}</span>
+                  </td>
+                  <td className="px-6 py-6">
+                    <span className="text-base font-semibold text-gray-700">{item.record_date}</span>
                   </td>
                   <td className="px-6 py-6" onClick={() => onEdit(item)}>
+                    <span className="text-base font-semibold text-gray-800 tracking-tight">{item.chassis_no}</span>
+                  </td>
+                  <td className="px-6 py-6">
                     <div className="flex flex-col">
-                      <span className="font-bold text-gray-800 text-[14px] tracking-tight">{item.chassis_no}</span>
-                      <span className="text-[10px] font-bold text-gray-400 mt-1 uppercase tracking-widest">{item.brand} {item.model_desc} • {item.license_plate || 'N/A'}</span>
+                      <span className="text-base font-semibold text-gray-800 tracking-tight">{item.brand} {item.model_desc}</span>
+                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{item.license_plate || 'N/A'}</span>
                     </div>
                   </td>
                   <td className="px-6 py-6">
@@ -86,11 +90,21 @@ const RepairMainTable = ({
                       <div className="w-8 h-8 rounded-xl bg-gray-100 border border-white flex items-center justify-center text-[11px] font-bold text-gray-500 shadow-sm transition-all group-hover:bg-orange-500 group-hover:text-white group-hover:border-orange-600">
                         {item.mechanic_id?.charAt(0) || 'M'}
                       </div>
-                      <span className="text-[14px] font-bold text-gray-800 tracking-tight">{item.mechanic_id || 'Not Assigned'}</span>
+                      <span className="text-base font-semibold text-gray-800 tracking-tight">{item.mechanic_id || 'Not Assigned'}</span>
                     </div>
                   </td>
                   <td className="px-6 py-6 text-right">
-                    <span className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[13px] font-bold border border-gray-200 shadow-sm tabular-nums">
+                    <span className="text-base font-semibold text-gray-700 tabular-nums">
+                      {(item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                    </span>
+                  </td>
+                  <td className="px-6 py-6 text-right">
+                    <span className="text-base font-semibold text-gray-500 tabular-nums">
+                      {(item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost * (item.vat_rate / 100)), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                    </span>
+                  </td>
+                  <td className="px-6 py-6 text-right">
+                    <span className="text-base font-semibold text-gray-950 tabular-nums">
                       {(item.repair_items || []).reduce((s: number, i: any) => s + (i.quantity * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                     </span>
                   </td>
@@ -116,8 +130,11 @@ const RepairMainTable = ({
 
       <div className="bg-gray-50/80 px-10 py-8 flex flex-col md:flex-row md:items-center justify-between border-t border-gray-100 gap-8">
         <div className="flex items-center gap-4">
-          <button onClick={onNew} className="px-8 py-4 bg-gray-950 text-orange-500 border border-gray-800 rounded-2xl text-sm font-bold hover:bg-orange-500 hover:text-white flex items-center gap-3 shadow-xl shadow-gray-900/10">
-            <TbPlus size={20} /> เพิ่มรายการ (Add Job)
+          <button 
+            onClick={onNew} 
+            className="px-10 py-4 bg-orange-500 text-white rounded-2xl text-[15px] font-black flex items-center gap-3 active:bg-orange-600"
+          >
+            <TbPlus size={22} /> เพิ่มรายการ (Add Job)
           </button>
         </div>
 

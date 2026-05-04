@@ -55,8 +55,10 @@ const CostMainTable = ({
         <table className="w-full text-left">
           <thead>
             <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
-              <th className="px-6 py-4">เลขที่เอกสาร / วันที่</th>
-              <th className="px-6 py-4">ใบรับ / บจก.ผู้จำหน่าย</th>
+              <th className="px-6 py-4">เลขที่เอกสาร</th>
+              <th className="px-6 py-4">วันที่</th>
+              <th className="px-6 py-4">ใบรับ</th>
+              <th className="px-6 py-4">บจก.ผู้จำหน่าย</th>
               <th className="px-6 py-4">เจ้าหนี้</th>
               <th className="px-6 py-4 text-center">เลขใบกำกับภาษี</th>
               <th className="px-6 py-4 text-right">ยอดสุทธิรวม VAT</th>
@@ -67,7 +69,7 @@ const CostMainTable = ({
           <tbody className="divide-y divide-gray-50">
             {paginatedItems.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">
+                <td colSpan={9} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">
                   ไม่พบข้อมูลเอกสารต้นทุนในระบบ
                 </td>
               </tr>
@@ -82,9 +84,8 @@ const CostMainTable = ({
                     }`}
                   >
                     <td className="px-6 py-6">
-                       <div className="flex flex-col">
-                        <span className={`font-bold tracking-tight text-[15px] ${isCancelled ? 'text-gray-400' : 'text-orange-600'}`}>{item.cost_code}</span>
-                        <span className="text-[10px] font-bold text-gray-400 mt-1">{new Date(item.record_date).toLocaleDateString('th-TH')}</span>
+                      <div className="flex flex-col">
+                        <span className={`text-base font-semibold tracking-tight ${isCancelled ? 'text-gray-400' : 'text-orange-600'}`}>{item.cost_code}</span>
                         {item.cancel_reason && (
                           <div className="mt-2 text-[10px] text-red-500 font-semibold bg-red-50 px-1.5 py-0.5 rounded border border-red-100 inline-block">
                             ยกเลิก: {item.cancel_reason}
@@ -93,22 +94,25 @@ const CostMainTable = ({
                       </div>
                     </td>
                     <td className="px-6 py-6">
-                      <div className="flex flex-col">
-                        <span className={`text-[14px] font-bold ${isCancelled ? 'text-gray-400' : 'text-blue-600'}`}>{item.receive_ref_no}</span>
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1 truncate max-w-[200px]" title={item.creditor_name}>
-                          {item.creditor_name}
-                        </span>
-                      </div>
+                      <span className="text-base font-semibold text-gray-700">{new Date(item.record_date).toLocaleDateString('th-TH')}</span>
                     </td>
                     <td className="px-6 py-6">
-                      <span className="text-gray-500 font-bold uppercase tracking-tight bg-gray-50 border border-gray-100 px-2 py-1 rounded-lg text-[10px]">
+                      <span className={`text-base font-semibold ${isCancelled ? 'text-gray-400' : 'text-blue-600'}`}>{item.receive_ref_no}</span>
+                    </td>
+                    <td className="px-6 py-6">
+                      <span className="text-base font-semibold text-gray-700 truncate max-w-[200px]" title={item.creditor_name}>
+                        {item.creditor_name}
+                      </span>
+                    </td>
+                    <td className="px-6 py-6">
+                      <span className="text-gray-500 font-semibold uppercase tracking-tight bg-gray-50 border border-gray-100 px-2 py-1 rounded-lg text-sm">
                         {item.supplier_id}
                       </span>
                     </td>
                     <td className="px-6 py-6 text-center">
                       {item.tax_invoice_no ? (
                         <div className="flex flex-col items-center">
-                          <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border shadow-sm tracking-tighter ${isCancelled ? 'bg-gray-50 text-gray-400 border-gray-200' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
+                          <span className={`text-base font-semibold px-2.5 py-1 rounded-lg border shadow-sm tracking-tighter ${isCancelled ? 'bg-gray-50 text-gray-400 border-gray-200' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
                             {item.tax_invoice_no}
                           </span>
                           <span className="text-[9px] font-bold text-gray-300 uppercase tracking-widest mt-1">
@@ -119,7 +123,7 @@ const CostMainTable = ({
                         <span className="text-gray-300 font-bold italic">-</span>
                       )}
                     </td>
-                    <td className={`px-6 py-6 text-right font-bold tabular-nums text-[15px] tracking-tight ${isCancelled ? 'text-gray-400 line-through' : 'text-gray-800'}`}>
+                    <td className={`px-6 py-6 text-right font-semibold tabular-nums text-base tracking-tight ${isCancelled ? 'text-gray-400 line-through' : 'text-gray-800'}`}>
                       {(item.total_amount_inc_tax || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="px-6 py-6 text-center">{statusBadge(item.status)}</td>

@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { FaFloppyDisk } from 'react-icons/fa6';
 import { TbEdit, TbPlus, TbSettingsCode, TbLayoutColumns, TbFolder } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { PageHeader, LookupModal } from '../../components';
+import { PageHeader, LookupModal, ScrollToTop } from '../../components';
 import type { VehicleEditDetailFormData } from '../types';
 
 const emptyForm: VehicleEditDetailFormData = {
@@ -15,6 +15,7 @@ const emptyForm: VehicleEditDetailFormData = {
 };
 
 const VehicleEditDetailPage = () => {
+   const scrollRef = useRef<HTMLDivElement>(null);
    const [formData, setFormData] = useState<VehicleEditDetailFormData>({
       ...emptyForm,
       status: 'N',
@@ -62,7 +63,7 @@ const VehicleEditDetailPage = () => {
 
    return (
       <div className="   relative min-h-0 bg-white text-slate-900 antialiased overflow-hidden flex flex-col h-full">
-         <div className="flex flex-col h-full overflow-y-auto pb-10">
+         <div ref={scrollRef} className="flex flex-col h-full overflow-y-auto pb-10">
             {/* Header */}
             <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-5 border-b border-slate-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
                <div className="flex items-center gap-4">

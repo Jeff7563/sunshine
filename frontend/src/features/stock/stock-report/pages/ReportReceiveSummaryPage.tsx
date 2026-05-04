@@ -117,15 +117,13 @@ const ReportReceiveSummaryPage = () => {
           <PageHeader icon={TbChartBar} title="รายงานสรุปการรับสินค้า" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Receive Summary', active: true }]} />
         </div>
 
-        <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-8 py-2 bg-gray-900 rounded-2xl border border-gray-800 shadow-lg">
-          <div className="flex items-center gap-3 group/meta">
-            <div className="p-1.5 bg-gray-800 rounded-lg border border-gray-700 text-orange-500 group-hover/meta:bg-orange-500 group-hover/meta:text-white transition-all">
-              <TbUser size={18} />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-0.5">ผู้ออกรายงาน</span>
-              <span className="text-[12px] font-bold text-white uppercase tracking-tight">{userName}</span>
-            </div>
+        <div className="hidden xl:flex items-center gap-3 px-5 py-2 bg-gray-50/50 rounded-2xl border border-gray-100 transition-all hover:bg-gray-100">
+          <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400">
+            <TbUser size={16} />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้ออกรายงาน</span>
+            <span className="text-[12px] font-bold text-gray-800 tracking-tight">{userName}</span>
           </div>
         </div>
 
@@ -196,20 +194,22 @@ const ReportReceiveSummaryPage = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[800px]">
                   <thead className="sticky top-0 z-20 bg-gray-50/95 backdrop-blur-md border-b border-gray-100">
-                    <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-                      <th className="px-10 py-5">รหัสเจ้าหนี้ (Code)</th>
-                      <th className="px-5 py-5">ชื่อเจ้าหนี้ (Supplier Name)</th>
+                    <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
+                      <th className="px-10 py-5 w-16">#</th>
+                      <th className="px-6 py-5">รหัสเจ้าหนี้</th>
+                      <th className="px-6 py-5">ชื่อเจ้าหนี้ (Supplier)</th>
                       <th className="px-10 py-5 text-center">จำนวนคัน</th>
                       <th className="px-10 py-5 text-right">ยอดรวมราคาทุน (THB)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
-                    {processedData.map((row) => (
-                      <tr key={row.creditor_code} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                        <td className="px-10 py-4  text-[14px] font-bold text-orange-600 tracking-tight">{row.creditor_code}</td>
-                        <td className="px-5 py-4 text-[15px] font-bold text-gray-950">{row.creditor_name}</td>
-                        <td className="px-10 py-4 text-center font-bold text-gray-900 bg-gray-50/30 group-hover:bg-orange-500 group-hover:text-white transition-all rounded-lg">{row.count}</td>
-                        <td className="px-10 py-4 text-right font-bold text-gray-950 tabular-nums text-[16px]">{row.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                    {processedData.map((row, i) => (
+                      <tr key={`${row.creditor_code}-${i}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
+                        <td className="px-10 py-5 text-base font-semibold text-gray-300 group-hover:text-orange-500 transition-colors">{i + 1}</td>
+                        <td className="px-6 py-5 text-base font-semibold text-orange-600 tracking-tight uppercase">{row.creditor_code}</td>
+                        <td className="px-6 py-5 text-base font-semibold text-gray-700">{row.creditor_name}</td>
+                        <td className="px-6 py-5 text-center text-base font-semibold text-gray-950 tabular-nums">{row.count.toLocaleString()}</td>
+                        <td className="px-10 py-5 text-right text-base font-semibold text-gray-950 tabular-nums">{(row.total || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                       </tr>
                     ))}
                   </tbody>
