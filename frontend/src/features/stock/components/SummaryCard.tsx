@@ -124,8 +124,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       disabled={!onClick}
       className={`
         relative overflow-hidden
-        bg-white rounded-[2rem] p-7
-        flex items-center gap-6
+        bg-white rounded-xl p-6
+        flex items-center gap-5
         border-2
         ${isActive 
           ? `${colors.activeBorder} bg-white` 
@@ -136,26 +136,26 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
     >
       {/* Icon Section */}
       <div className={`
-        relative z-10 p-5 rounded-2xl shrink-0
+        relative z-10 p-4 rounded-lg shrink-0
         ${colors.iconBg} ${colors.iconText}
       `}>
-        <Icon size={32} />
+        <Icon size={28} />
       </div>
 
       {/* Content Section */}
       <div className="relative z-10 text-left flex-1 min-w-0">
-        <p className="text-[14px] font-bold text-gray-400 mb-1 whitespace-nowrap uppercase tracking-widest leading-none">
+        <p className="text-[13px] font-bold text-gray-400 mb-1.5 whitespace-nowrap uppercase tracking-widest leading-none">
           {label}
         </p>
         <div className="flex items-baseline gap-2">
           {isLoading ? (
-            <div className="h-9 w-20 bg-gray-100 rounded-xl mt-1" />
+            <div className="h-8 w-20 bg-gray-100 rounded-lg mt-1" />
           ) : (
             <>
-              <span className={`text-[36px] font-black tabular-nums tracking-tighter leading-none ${colors.text}`}>
+              <span className={`text-[30px] font-black tabular-nums tracking-tight leading-none ${colors.text}`}>
                 {value}
               </span>
-              <span className="text-[13px] font-bold text-gray-300 uppercase tracking-wider">
+              <span className="text-[12px] font-bold text-gray-300 uppercase tracking-wider">
                 {unit}
               </span>
             </>

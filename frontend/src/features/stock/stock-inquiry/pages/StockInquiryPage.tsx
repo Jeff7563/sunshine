@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PageHeader, SearchBar, Pagination, SummaryCard, ScrollToTop } from '../../components';
+import { PageHeader, SearchBar, Pagination, SummaryCard, ScrollToTop, DashboardMainTable } from '../../components';
 import { TbSearch } from 'react-icons/tb';
 import { useStockInquiry } from '../hooks/useStockInquiry';
 import { usePagination } from '../../hooks/usePagination';
@@ -89,84 +89,50 @@ const StockInquiryPage = () => {
         />
       </div>
 
-      {/* Search */}
-      <div className="flex items-center gap-4">
-        <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาชื่อรถ, รหัส, เลขตัวถัง..." />
-      </div>
 
-      {/* Table */}
-      <section className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500">
-          <div className="flex items-center gap-4">
-            <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner">
-              <TbSearch size={24} />
-            </div>
-            <div>
-              <h3 className="text-xl font-bold text-white tracking-tight">รายละเอียดสต็อกรายคัน (Inventory Detail)</h3>
-              <p className="text-[11px] font-medium text-gray-400 mt-0.5 uppercase tracking-widest">ข้อมูลรถทั้งหมดในสต็อก พร้อมรายละเอียดราคาและคลังที่เก็บ</p>
-            </div>
-          </div>
-          <div className="bg-gray-900 px-4 py-1.5 rounded-xl border border-gray-800 text-xs font-bold text-orange-500 shadow-inner">
-            พบ {filteredItems.length} รายการ
-          </div>
-        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
-                <th className="px-6 py-4">รหัสรถ</th>
-                <th className="px-6 py-4">รถ (ยี่ห้อ/รุ่น)</th>
-                <th className="px-6 py-4">เลขตัวถัง</th>
-                <th className="px-6 py-4">เลขเครื่อง</th>
-                <th className="px-6 py-4">สีรถ</th>
-                <th className="px-6 py-4">คลังสินค้า</th>
-                <th className="px-6 py-4">สาขา</th>
-                <th className="px-6 py-4 text-right">ราคาทุน (VAT)</th>
-                <th className="px-6 py-4 text-right">ราคาขาย</th>
-                <th className="px-6 py-4 text-center">สถานะ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50 uppercase tracking-tight">
-              {filteredItems.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">
-                    ไม่พบข้อมูลรถในสต็อก
-                  </td>
-                </tr>
-              ) : (
-                paginatedItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-orange-50/30 transition-all group border-b border-gray-50 last:border-0 cursor-pointer">
-                    <td className="px-6 py-6 text-base font-semibold text-orange-600 tracking-tight">{item.item_code}</td>
-                    <td className="px-6 py-6 text-base font-semibold text-gray-800">{item.vehicle_name}</td>
-                    <td className="px-6 py-6 text-base font-semibold text-gray-700">{item.chassis_no}</td>
-                    <td className="px-6 py-6 text-base font-semibold text-gray-500">{item.engine_no}</td>
-                    <td className="px-6 py-6 text-base font-semibold text-gray-600">{item.color}</td>
-                    <td className="px-6 py-6 text-base font-semibold text-gray-700">{item.warehouse_name}</td>
-                    <td className="px-6 py-6 text-base font-semibold text-gray-500">{item.branch_name}</td>
-                    <td className="px-6 py-6 text-right">
-                      <span className="text-base font-semibold text-gray-700 tabular-nums">
-                        {item.cost_price.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                      </span>
-                    </td>
-                    <td className="px-6 py-6 text-right text-base font-semibold text-orange-600 tabular-nums">
-                      {item.sell_price.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className="px-6 py-6 text-center">{statusBadge(item.status)}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-        <Pagination
-          currentPage={currentPage}
-          totalItems={totalItems}
-          pageSize={pageSize}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
-        />
-      </section>
+      <DashboardMainTable
+        title="รายละเอียดสต็อกรายคัน (Inventory Detail)"
+        subtitle="ข้อมูลรถทั้งหมดในสต็อก พร้อมรายละเอียดราคาและคลังที่เก็บ"
+        icon={TbSearch}
+        headerActions={
+          <>
+            <div className="bg-gray-900 px-4 py-1.5 rounded-xl border border-gray-800 text-xs font-bold text-orange-500 shadow-inner">
+              พบ {filteredItems.length} รายการ
+            </div>
+            <div className="w-px h-8 bg-gray-800"></div>
+            <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาชื่อรถ, รหัส, เลขตัวถัง..." />
+          </>
+        }
+        data={paginatedItems}
+        columns={[
+          { header: 'รหัสรถ', key: 'item_code', className: 'text-orange-600 font-bold' },
+          { header: 'รถ (ยี่ห้อ/รุ่น)', key: 'vehicle_name' },
+          { header: 'เลขตัวถัง', key: 'chassis_no' },
+          { header: 'เลขเครื่อง', key: 'engine_no', className: 'text-gray-600' },
+          { header: 'สีรถ', key: 'color', className: 'text-gray-700' },
+          { header: 'คลังสินค้า', key: 'warehouse_name' },
+          { header: 'สาขา', key: 'branch_name', className: 'text-gray-600' },
+          { 
+            header: 'ราคาทุน (VAT)', 
+            align: 'right',
+            render: (item) => <span className="text-base font-semibold text-gray-950 tabular-nums">{item.cost_price.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+          },
+          { 
+            header: 'ราคาขาย', 
+            align: 'right',
+            render: (item) => <span className="text-base font-bold text-orange-600 tabular-nums">{item.sell_price.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+          },
+          { header: 'สถานะ', align: 'center', render: (item) => statusBadge(item.status) }
+        ]}
+        pagination={{
+          currentPage,
+          totalItems,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: setPageSize
+        }}
+      />
       <ScrollToTop />
     </div>
   );

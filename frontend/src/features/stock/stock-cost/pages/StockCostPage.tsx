@@ -10,9 +10,12 @@ import {
   StickyFormHeader,
   SummaryCard,
   InquiryButton,
-  PageHeader
+  PageHeader,
+  DashboardMainTable
 } from '../../components';
-import CostMainTable from '../components/CostMainTable';
+import { formatDate } from '../../utils/formatDate';
+import { FaPencil, FaTrash } from 'react-icons/fa6';
+import { TbBan } from 'react-icons/tb';
 import CostInformationForm from '../components/CostInformationForm';
 import CostVehicleForm from '../components/CostVehicleForm';
 import CostLookupModals from '../components/CostLookupModals';
@@ -25,7 +28,7 @@ const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', { 
+    return date.toLocaleString('th-TH', {
       year: 'numeric', month: 'short', day: 'numeric',
       hour: '2-digit', minute: '2-digit'
     });
@@ -281,10 +284,7 @@ const StockCostPage = () => {
                     <TbCurrencyBaht size={32} />
                   </div>
                   <div>
-                  <div>
-                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">ระบบบันทึกต้นทุนและจัดการพอร์ตภาษีซื้อ</h1>
-                    <p className="mt-0.5 text-sm font-medium text-gray-400">การจัดการต้นทุนรถจักรยานยนต์และภาษีซื้อ</p>
-                  </div>
+                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">ระบบบันทึกต้นทุน</h1>
                   </div>
                 </div>
                 <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน</h3>
@@ -342,18 +342,11 @@ const StockCostPage = () => {
             </section>
 
             {/* Main Table Section */}
-            <section className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm">
-              <div className="bg-gray-950 px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500">
-                <div className="flex items-center gap-4">
-                  <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner">
-                    <TbFileDescription size={24} />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-white tracking-tight">บันทึกข้อมูลต้นทุนสินค้ารับ</h3>
-                    <p className="text-[11px] font-medium text-gray-400 mt-0.5 uppercase tracking-widest">ประวัติรายการต้นทุนรายคันและเลขที่อ้างอิงใบกำกับภาษี</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
+            <DashboardMainTable
+              title="บันทึกข้อมูลต้นทุนสินค้ารับ"
+              icon={TbFileDescription}
+              headerActions={
+                <>
                   <InquiryButton
                     title="สอบถามเอกสารต้นทุน"
                     columns={[{ key: 'cost_code', label: 'เลขที่เอกสาร' }, { key: 'receive_ref_no', label: 'เลขที่ใบรับ' }, { key: 'creditor_name', label: 'ผู้จำหน่าย' }]}
@@ -361,18 +354,83 @@ const StockCostPage = () => {
                   />
                   <div className="w-px h-8 bg-gray-800"></div>
                   <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาบันทึกต้นทุน..." />
-                </div>
-              </div>
-              <div className="p-8 bg-white">
-
-              <CostMainTable
-                items={filteredItems} paginatedItems={paginatedItems} onEdit={handleEdit} onDelete={handleDelete}
-                onCancelRequest={requestCancel} statusBadge={statusBadge}
-                currentPage={currentPage} totalItems={totalItems} pageSize={pageSize}
-                onPageChange={setCurrentPage} onPageSizeChange={setPageSize}
-              />
-              </div>
-            </section>
+                </>
+              }
+              data={paginatedItems}
+              onRowClick={handleEdit}
+              columns={[
+                {
+                  header: 'เลขที่รับ',
+                  key: 'receive_ref_no',
+                  width: '12%',
+                  render: (item) => <span className={`text-sm font-bold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-400' : 'text-orange-600'} tracking-tight`}>{item.receive_ref_no}</span>
+                },
+                {
+                  header: 'ใบกำกับ',
+                  key: 'tax_invoice_no',
+                  width: '12%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.tax_invoice_no || '-'}</span>
+                },
+                {
+                  header: 'วันที่รับ',
+                  key: 'receive_date',
+                  width: '12%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</span>
+                },
+                { header: 'สาขา', key: 'branch_id', width: '12%', render: (item) => <span className="text-sm font-semibold text-gray-950">{branches.find(b => b.id === item.branch_id)?.branch_name || '-'}</span> },
+                {
+                  header: 'เจ้าหนี้',
+                  width: '20%',
+                  render: (item) => <span className="text-sm font-bold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</span>
+                },
+                {
+                  header: 'เลขที่ใบส่ง',
+                  key: 'delivery_no',
+                  width: '12%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-600 whitespace-nowrap">{item.delivery_no || '-'}</span>
+                },
+                {
+                  header: 'จำนวนคัน',
+                  align: 'center',
+                  width: '8%',
+                  render: (item) => <span className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-bold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</span>
+                },
+                { header: 'สถานะ', align: 'center', width: '10%', render: (item) => statusBadge(item.status) },
+                {
+                  header: 'เครื่องมือ',
+                  align: 'right',
+                  width: '10%',
+                  render: (item) => {
+                    const isCancelled = item.status === 'cancelled';
+                    return (
+                      <div className="flex justify-end gap-2 transition-all">
+                        <button onClick={(e) => { e.stopPropagation(); handleEdit(item); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn"><FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /></button>
+                        {!isCancelled && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกบันทึกต้นทุนนี้ใช่หรือไม่?').then((result) => {
+                                if (result.isConfirmed) requestCancel(item.id, 'User Cancelled');
+                              });
+                            }}
+                            className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn"
+                          >
+                            <FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  }
+                }
+              ]}
+              pagination={{
+                currentPage,
+                totalItems,
+                pageSize,
+                onPageChange: setCurrentPage,
+                onPageSizeChange: setPageSize
+              }}
+            />
           </div>
         );
     }

@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { FaArrowLeft, FaFloppyDisk, FaMagnifyingGlass } from 'react-icons/fa6';
-import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, TbFolder } from 'react-icons/tb';
-import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar } from '../../components';
+import { FaArrowLeft, FaFloppyDisk, FaMagnifyingGlass, FaPencil, FaTrash } from 'react-icons/fa6';
+import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, TbFolder, TbBan } from 'react-icons/tb';
+import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ColumnDefinition } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
-import ReceiveMainTable from '../components/ReceiveMainTable';
 import ReceiveLookupModals from '../components/ReceiveLookupModals';
 import RetroactiveTaxInvoiceContent from '../components/RetroactiveTaxInvoiceContent';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
@@ -104,10 +103,11 @@ const StockReceivePage = () => {
   };
 
   const statusBadge = (status: string) => {
+    const base = "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm border whitespace-nowrap";
     switch (status) {
-      case 'received': return <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-bold border border-emerald-200">✓ รับแล้ว</span>;
-      case 'pending': return <span className="px-3 py-1 bg-amber-50 text-amber-600 rounded-full text-xs font-bold border border-amber-200">◷ รอรับ</span>;
-      case 'cancelled': return <span className="px-3 py-1 bg-red-50 text-red-500 rounded-full text-xs font-bold border border-red-200">✕ ยกเลิก</span>;
+      case 'received': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ รับสินค้าแล้ว</span>;
+      case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ รอดำเนินการ</span>;
+      case 'cancelled': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิกรายการ</span>;
       default: return null;
     }
   };
@@ -119,7 +119,7 @@ const StockReceivePage = () => {
     if (!dateStr) return '-';
     try {
       const date = new Date(dateStr);
-      return date.toLocaleString('th-TH', { 
+      return date.toLocaleString('th-TH', {
         year: 'numeric', month: 'short', day: 'numeric',
         hour: '2-digit', minute: '2-digit'
       });
@@ -139,6 +139,7 @@ const StockReceivePage = () => {
     return () => window.removeEventListener('pathname-click', handleNavClick);
   }, [setIsFormOpen, setIsRetroModalOpen, resetForm]);
 
+
   const viewMode = isRetroModalOpen ? 'retro' : isFormOpen ? 'receive' : 'dashboard';
 
   const renderContent = () => {
@@ -147,37 +148,37 @@ const StockReceivePage = () => {
         return (
           <div>
             <div className="flex flex-col h-full bg-white">
-                <StickyFormHeader
-                  title="บันทึกรับรถเข้าสต็อก"
-                  icon={TbBuildingWarehouse}
-                  breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Form', active: true }]}
-                  onBack={() => { resetForm(); setIsFormOpen(false); }}
-                  onSave={handleSave}
-                  onExit={() => setIsFormOpen(false)}
-                  onNew={() => handleNew(false)}
-                  recorderName={formData.created_by || userName || '-'}
-                  recordDate={formatMetaDate(formData.created_date) || '-'}
-                  docNo={formData.receive_id || '--'}
-                  docLabel="Receive ID"
-                  saveLabel="บันทึกข้อมูล"
-                  leftActions={
-                    <InquiryButton
-                      title="สอบถามใบรับรถเข้าสต็อก"
-                      columns={[
-                        { key: 'receive_id', label: 'เลขที่ใบรับ' },
-                        { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
-                        { key: 'receive_date_display', label: 'วันที่รับ' },
-                        { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
-                        { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
-                        { key: 'chassis_no', label: 'เลขตัวถัง' },
-                      ]}
-                      data={inquiryRows}
-                      selectedRowId={selectedReceiveId}
-                      selectOnRowClick
-                      onSelect={handleEdit}
-                    />
-                  }
-                />
+              <StickyFormHeader
+                title="บันทึกรับรถเข้าสต็อก"
+                icon={TbBuildingWarehouse}
+                breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Form', active: true }]}
+                onBack={() => { resetForm(); setIsFormOpen(false); }}
+                onSave={handleSave}
+                onExit={() => setIsFormOpen(false)}
+                onNew={() => handleNew(false)}
+                recorderName={formData.created_by || userName || '-'}
+                recordDate={formatMetaDate(formData.created_date) || '-'}
+                docNo={formData.receive_id || '--'}
+                docLabel="Receive ID"
+                saveLabel="บันทึกข้อมูล"
+                leftActions={
+                  <InquiryButton
+                    title="สอบถามใบรับรถเข้าสต็อก"
+                    columns={[
+                      { key: 'receive_id', label: 'เลขที่ใบรับ' },
+                      { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
+                      { key: 'receive_date_display', label: 'วันที่รับ' },
+                      { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
+                      { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
+                      { key: 'chassis_no', label: 'เลขตัวถัง' },
+                    ]}
+                    data={inquiryRows}
+                    selectedRowId={selectedReceiveId}
+                    selectOnRowClick
+                    onSelect={handleEdit}
+                  />
+                }
+              />
 
               <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
                 <button
@@ -269,7 +270,7 @@ const StockReceivePage = () => {
                 icon={TbReceiptTax}
                 breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Retroactive' }]}
                 onBack={() => setIsRetroModalOpen(false)}
-                onSave={() => {}} // Handle save for retro if needed
+                onSave={() => { }}
                 onExit={() => setIsRetroModalOpen(false)}
                 recorderName={userName}
                 recordDate={formatDate(new Date())}
@@ -287,7 +288,6 @@ const StockReceivePage = () => {
       default:
         return (
           <div className="space-y-6 p-8">
-            {/* 🧾 Dashboard Header Container - McLaren Style */}
             <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
 
@@ -298,13 +298,11 @@ const StockReceivePage = () => {
                   </div>
                   <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">การจัดการสต็อกและบิลรับรถเข้าพอร์ต</h1>
-                    <p className="mt-0.5 text-sm font-medium text-gray-400">Inventory Management / Stock Receive Dashboard</p>
                   </div>
                 </div>
 
-                <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
+                <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                  {/* Card 1: บันทึกรับรถ */}
                   <button
                     onClick={() => handleNew(true)}
                     className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm"
@@ -318,7 +316,6 @@ const StockReceivePage = () => {
                     <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์</p>
                   </button>
 
-                  {/* Card 2: ใบกำกับย้อนหลัง */}
                   <button
                     onClick={() => { setIsFormOpen(false); setIsRetroModalOpen(true); }}
                     className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm"
@@ -335,11 +332,10 @@ const StockReceivePage = () => {
               </div>
             </section>
 
-            {/* Summary Row - Standard V4 Badge Style */}
             <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
               <SummaryCard
                 icon={TbBuildingWarehouse}
-                label="รถทั้งหมดในสต็อก"
+                label="รถใหม่ในสต็อก"
                 value={totalVehicles}
                 unit="คัน"
                 color="orange"
@@ -348,7 +344,7 @@ const StockReceivePage = () => {
               />
               <SummaryCard
                 icon={TbFileDescription}
-                label="ใบรับรถสะสม (ทั้งหมด)"
+                label="บิลรับรถทั้งหมด"
                 value={items.length}
                 unit="บิล"
                 color="blue"
@@ -356,7 +352,7 @@ const StockReceivePage = () => {
                 onClick={() => setStatusFilter('all')}
               />
               <SummaryCard
-                icon={TbBuildingWarehouse}
+                icon={TbCalendarSearch}
                 label="ยืนยันการรับแล้ว"
                 value={items.filter(i => i.status === 'received').length}
                 unit="บิล"
@@ -365,64 +361,105 @@ const StockReceivePage = () => {
                 onClick={() => setStatusFilter('received')}
               />
               <SummaryCard
-                icon={TbFolder}
-                label="รอโอนย้าย/ตรวจสอบ"
-                value={items.filter(i => i.status === 'pending').length}
+                icon={TbBan}
+                label="ยกเลิกรายการ"
+                value={items.filter(i => i.status === 'cancelled').length}
                 unit="บิล"
-                color="amber"
-                isActive={statusFilter === 'pending'}
-                onClick={() => setStatusFilter('pending')}
+                color="red"
+                isActive={statusFilter === 'cancelled'}
+                onClick={() => setStatusFilter('cancelled')}
               />
             </section>
 
-            {/* Main Table Container */}
-            <section className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm">
-              <div className="bg-gray-950 px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500">
-                <div className="flex items-center gap-4">
-                  <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner">
-                    <TbFileDescription size={24} />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-white tracking-tight">รายงานการรับสินค้า</h3>
-                    <p className="text-[11px] font-medium text-gray-400 mt-0.5 uppercase tracking-widest">ประวัติการรับรถและเอกสารอ้างอิงทั้งหมดในระบบ</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
+            <DashboardMainTable
+              title="รายงานการรับสินค้า"
+              icon={TbFileDescription}
+              headerActions={
+                <>
                   <InquiryButton
                     title="สอบถามใบรับรถเข้าสต็อก"
                     columns={[
                       { key: 'receive_id', label: 'เลขที่ใบรับ' },
+                      { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
                       { key: 'receive_date_display', label: 'วันที่รับ' },
-                      { key: 'creditor_name', label: 'ผู้จำหน่าย' },
-                      { key: 'chassis_no', label: 'เลขตัวถัง', width: '300px' },
+                      { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
                     ]}
                     data={inquiryRows}
                     onSelect={handleEdit}
-                    customTrigger={(onClick) => (
-                      <button 
-                        onClick={onClick} 
-                        className="px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors"
-                      >
-                        <FaMagnifyingGlass size={16} /> สอบถามข้อมูล
-                      </button>
-                    )}
                   />
                   <div className="w-px h-8 bg-gray-800"></div>
                   <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขรับ, เลขเครื่อง..." />
-                </div>
-              </div>
-              <div className="p-8 bg-white">
-
-              <ReceiveMainTable
-                filteredItems={filteredItems} paginatedItems={paginatedItems} selectedReceiveId={selectedReceiveId}
-                setSelectedReceiveId={setSelectedReceiveId} onEdit={handleEdit} onDelete={handleDelete}
-                onCancelRequest={handleCancelRequest} statusBadge={statusBadge} branches={activeBranches}
-                warehouses={activeWarehouses} currentPage={currentPage} totalItems={filteredItems.length}
-                pageSize={pageSize} onPageChange={setCurrentPage}
-                onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }}
-              />
-              </div>
-            </section>
+                </>
+              }
+              data={paginatedItems}
+              onRowClick={handleEdit}
+              columns={[
+                {
+                  header: 'เลขที่ใบรับ',
+                  key: 'receive_id',
+                  width: '15%',
+                  render: (item) => <span className="text-sm font-bold text-orange-600 tracking-tight whitespace-nowrap">{item.receive_id}</span>
+                },
+                {
+                  header: 'วันที่รับ',
+                  key: 'receive_date',
+                  width: '15%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</span>
+                },
+                {
+                  header: 'เลขที่ใบส่ง',
+                  key: 'delivery_no',
+                  width: '15%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</span>
+                },
+                {
+                  header: 'ผู้จำหน่าย',
+                  width: '25%',
+                  render: (item) => <span className="text-sm font-bold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</span>
+                },
+                {
+                  header: 'จำนวนรถ',
+                  align: 'center',
+                  width: '10%',
+                  render: (item) => <span className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-bold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</span>
+                },
+                { header: 'สถานะ', align: 'center', width: '10%', render: (item) => statusBadge(item.status) },
+                {
+                  header: 'เครื่องมือ',
+                  align: 'right',
+                  width: '10%',
+                  render: (item) => (
+                    <div className="flex justify-end gap-2 transition-all">
+                      <button onClick={(e) => { e.stopPropagation(); handleEdit(item); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn"><FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /></button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (item.status === 'cancelled') {
+                            Alert.confirm('ลบรายการถาวร?', 'คุณต้องการลบรายการที่ยกเลิกแล้วนี้ออกจากระบบใช่หรือไม่?').then((result) => {
+                              if (result.isConfirmed) handleDelete(item.id);
+                            });
+                          } else {
+                            Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกรายการรับสินค้านี้ใช่หรือไม่?').then((result) => {
+                              if (result.isConfirmed) handleCancelRequest(item.id);
+                            });
+                          }
+                        }}
+                        className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn"
+                      >
+                        <FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                      </button>
+                    </div>
+                  )
+                }
+              ]}
+              pagination={{
+                currentPage,
+                totalItems: filteredItems.length,
+                pageSize,
+                onPageChange: setCurrentPage,
+                onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
+              }}
+            />
           </div>
         );
     }

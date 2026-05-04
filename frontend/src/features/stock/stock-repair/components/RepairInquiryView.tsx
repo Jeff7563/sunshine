@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { FaArrowLeft, FaFileImport, FaMagnifyingGlass, FaListUl } from 'react-icons/fa6';
-import { TbClipboardList, TbBuildingWarehouse, TbSearch } from 'react-icons/tb';
-import { PageHeader, LookupModal, EmptyState } from '../../components';
+import { TbClipboardList } from 'react-icons/tb';
+import { DashboardMainTable, LookupModal } from '../../components';
 
 type RepairHistoryItem = {
   job_no: string;
@@ -169,105 +169,86 @@ const RepairInquiryView = ({ onBack }: Props) => {
             </div>
           </section>
 
-          {/* Table Container - Refined (No Black Header) */}
-          <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/20 overflow-hidden flex flex-col">
-            <div className="bg-gray-50/50 px-10 py-7 flex items-center justify-between border-b border-gray-100">
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-white border border-gray-200 rounded-2xl text-gray-900 shadow-sm">
-                  <TbClipboardList size={24} />
+          <DashboardMainTable
+            title="ประวัติการซ่อมและเบิกอะไหล่"
+            subtitle="Repair Activities & Parts Withdrawal History"
+            icon={TbClipboardList}
+            headerActions={
+              <span className="px-5 py-2 bg-gray-950 text-white rounded-full text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-gray-200/50">
+                {filteredItems.length} Records Found
+              </span>
+            }
+            data={filteredItems}
+            columns={[
+              { 
+                header: 'No.', 
+                align: 'center',
+                render: (_, idx) => <span className="text-[11px] font-black text-gray-300 group-hover:text-orange-400 transition-colors">{(idx ?? 0) + 1}</span>
+              },
+              { 
+                header: 'Job Number', 
+                key: 'job_no',
+                render: (item) => (
+                  <span className="px-3 py-1 bg-gray-50 text-gray-900 rounded-lg text-[13px] font-black border border-gray-100 group-hover:bg-white group-hover:border-orange-200 group-hover:text-orange-600 transition-all">
+                    {item.job_no}
+                  </span>
+                )
+              },
+              { header: 'Record Date', key: 'job_date', render: (item) => <span className="text-[13px] font-bold text-gray-500 tabular-nums">{item.job_date}</span> },
+              { header: 'Branch', key: 'branch_code', render: (item) => <span className="text-[12px] font-bold text-gray-400 italic">{item.branch_code}</span> },
+              { header: 'Chassis Number', key: 'chassis_no', render: (item) => <span className="text-[14px] font-black text-gray-600 italic tracking-tight">{item.chassis_no}</span> },
+              { 
+                header: 'Cost (Net)', 
+                align: 'right',
+                render: (item) => <span className="text-[14px] font-black text-gray-700 tabular-nums">{item.cost_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+              },
+              { 
+                header: 'Tax (Vat)', 
+                align: 'right',
+                render: (item) => <span className="text-[14px] font-black text-gray-400 tabular-nums">{item.tax_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+              },
+              { 
+                header: 'Total Amount', 
+                align: 'right',
+                render: (item) => <span className="text-[15px] font-black text-emerald-600 tabular-nums bg-emerald-50/10 group-hover:bg-emerald-50/20 transition-colors px-2 py-1 rounded-lg">{item.total_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+              },
+              { header: 'Recorder', key: 'staff_code', render: (item) => <span className="text-[12px] font-bold text-gray-500 uppercase tracking-widest">{item.staff_code}</span> },
+              { header: 'Mechanic', key: 'mechanic_code', render: (item) => <span className="text-[12px] font-bold text-gray-500 uppercase tracking-widest">{item.mechanic_code}</span> },
+              { header: 'Cancel By', key: 'canceller_name', render: (item) => <span className="text-[12px] font-bold text-rose-400 italic">{item.canceller_name || '-'}</span> },
+            ]}
+            footer={
+              <div className="bg-gray-950 border-t-2 border-orange-500 px-10 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="flex items-center gap-4">
+                  <div className="w-11 h-11 bg-gray-900 border border-gray-800 rounded-xl flex items-center justify-center text-orange-500 shadow-inner">
+                     <TbClipboardList size={24} />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] block mb-0.5">Inquiry History Summary</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl font-black text-white">{filteredItems.length}</span>
+                      <span className="text-[10px] font-bold text-gray-600 uppercase tracking-widest">Records Found</span>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-gray-900 tracking-tight">ประวัติการซ่อมและเบิกอะไหล่</h3>
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mt-1">Repair Activities & Parts Withdrawal History</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                 <span className="px-5 py-2 bg-gray-950 text-white rounded-full text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-gray-200/50">
-                   {filteredItems.length} Records Found
-                 </span>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto custom-scrollbar">
-              <table className="w-full text-left border-collapse min-w-[1300px]">
-                <thead>
-                  <tr className="bg-gray-50/80 text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                    <th className="px-8 py-5 w-20 text-center">No.</th>
-                    <th className="px-6 py-5">Job Number</th>
-                    <th className="px-6 py-5">Record Date</th>
-                    <th className="px-6 py-5">Branch</th>
-                    <th className="px-6 py-5">Chassis Number</th>
-                    <th className="px-6 py-5 text-right">Cost (Net)</th>
-                    <th className="px-6 py-5 text-right">Tax (Vat)</th>
-                    <th className="px-6 py-5 text-right">Total Amount</th>
-                    <th className="px-6 py-5">Recorder</th>
-                    <th className="px-6 py-5">Mechanic</th>
-                    <th className="px-6 py-5 text-rose-500">Cancel By</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50">
-                  {filteredItems.length > 0 ? filteredItems.map((item, idx) => (
-                    <tr key={idx} className="hover:bg-orange-50/20 transition-all group">
-                      <td className="px-8 py-5 text-center text-[11px] font-black text-gray-300 group-hover:text-orange-400 transition-colors">{idx + 1}</td>
-                      <td className="px-6 py-5">
-                        <span className="px-3 py-1 bg-gray-50 text-gray-900 rounded-lg text-[13px] font-black border border-gray-100 group-hover:bg-white group-hover:border-orange-200 group-hover:text-orange-600 transition-all">
-                          {item.job_no}
-                        </span>
-                      </td>
-                      <td className="px-6 py-5 text-[13px] font-bold text-gray-500 tabular-nums">{item.job_date}</td>
-                      <td className="px-6 py-5 text-[12px] font-bold text-gray-400 italic">{item.branch_code}</td>
-                      <td className="px-6 py-5 text-[14px] font-black text-gray-600 italic tracking-tight">{item.chassis_no}</td>
-                      <td className="px-6 py-5 text-[14px] font-black text-gray-700 text-right tabular-nums">{item.cost_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                      <td className="px-6 py-5 text-[14px] font-black text-gray-400 text-right tabular-nums">{item.tax_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                      <td className="px-6 py-5 text-[15px] font-black text-emerald-600 text-right tabular-nums bg-emerald-50/10 group-hover:bg-emerald-50/20 transition-colors">{item.total_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                      <td className="px-6 py-5 text-[12px] font-bold text-gray-500 uppercase tracking-widest">{item.staff_code}</td>
-                      <td className="px-6 py-5 text-[12px] font-bold text-gray-500 uppercase tracking-widest">{item.mechanic_code}</td>
-                      <td className="px-6 py-5 text-[12px] font-bold text-rose-400 italic">{item.canceller_name || '-'}</td>
-                    </tr>
-                  )) : (
-                    <tr>
-                      <td colSpan={11} className="px-10 py-24">
-                        <EmptyState description="ไม่พบประวัติการซ่อมบำรุงสำหรับหมายเลขตัวถังหรือเลขที่ JOB ที่ระบุ" />
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Total Footer Row - Premium Dark Style (More Compact) */}
-            <div className="bg-gray-950 border-t-2 border-orange-500 px-10 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="flex items-center gap-4">
-                <div className="w-11 h-11 bg-gray-900 border border-gray-800 rounded-xl flex items-center justify-center text-orange-500 shadow-inner">
-                   <TbClipboardList size={24} />
-                </div>
-                <div>
-                  <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] block mb-0.5">Inquiry History Summary</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl font-black text-white">{filteredItems.length}</span>
-                    <span className="text-[10px] font-bold text-gray-600 uppercase tracking-widest">Records Found</span>
+                
+                <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
+                  <div className="text-right">
+                    <span className="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] block mb-1">Net Cost Amount</span>
+                    <span className="text-lg font-black text-gray-400 tabular-nums">฿{totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-[9px] font-black text-orange-500 uppercase tracking-[0.2em] block mb-1">Vat 7% Total</span>
+                    <span className="text-lg font-black text-orange-600 tabular-nums">฿{totalTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  </div>
+                  <div className="text-right px-8 py-3 bg-gray-900 border border-gray-800 rounded-2xl shadow-xl relative overflow-hidden group/grandtotal">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
+                    <span className="text-[9px] font-black text-orange-500 uppercase tracking-[0.2em] block mb-1 relative z-10">Grand Total Amount</span>
+                    <span className="text-2xl font-black text-white tabular-nums relative z-10 tracking-tight">฿{grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                 </div>
               </div>
-              
-              <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
-                <div className="text-right">
-                  <span className="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] block mb-1">Net Cost Amount</span>
-                  <span className="text-lg font-black text-gray-400 tabular-nums">฿{totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                </div>
-                <div className="text-right">
-                  <span className="text-[9px] font-black text-orange-500 uppercase tracking-[0.2em] block mb-1">Vat 7% Total</span>
-                  <span className="text-lg font-black text-orange-600 tabular-nums">฿{totalTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                </div>
-                <div className="text-right px-8 py-3 bg-gray-900 border border-gray-800 rounded-2xl shadow-xl relative overflow-hidden group/grandtotal">
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
-                  <span className="text-[9px] font-black text-orange-500 uppercase tracking-[0.2em] block mb-1 relative z-10">Grand Total Amount</span>
-                  <span className="text-2xl font-black text-white tabular-nums relative z-10 tracking-tight">฿{grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
+            }
+          />
         </div>
       </div>
 
