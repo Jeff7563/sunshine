@@ -4,6 +4,10 @@ import CustomerProfileLookupField from './CustomerProfileLookupField';
 import { useCustomerAddressForm } from '../hooks/useCustomerAddressForm';
 import { numCls } from './uiClasses';
 
+type CustomerAddressTabProps = {
+    addressForm: ReturnType<typeof useCustomerAddressForm>;
+};
+
 const TAMBON_COLUMNS = [
     { key: 'tambonCode', label: 'รหัสตำบล', width: '130px' },
     { key: 'tambonName', label: 'ชื่อตำบล' },
@@ -21,7 +25,7 @@ const PROVINCE_COLUMNS = [
 
 
 /* ─── component ─── */
-const CustomerAddressTab = () => {
+const CustomerAddressTab = ({ addressForm }: CustomerAddressTabProps) => {
     const {
         addresses,
         current,
@@ -45,7 +49,7 @@ const CustomerAddressTab = () => {
         amphurLookupData,
         zoomOpen,
         setZoomOpen,
-    } = useCustomerAddressForm();
+    } = addressForm;
 
     return (
         <div className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">

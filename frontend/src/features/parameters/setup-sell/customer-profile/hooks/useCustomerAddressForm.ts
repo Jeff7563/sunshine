@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from '../../../../../utils/sweetalert';
 import { THAI_ADDRESS_DATA } from '../mocks/addressData';
-import type { CustomerAddress, ThaiTambon } from '../types';
+import type { CustomerAddress, CustomerAddressOrderItem, CustomerAddressOrderKey, ThaiTambon } from '../types';
+
+const ADDRESS_ORDER_ITEMS: Array<Pick<CustomerAddressOrderItem, 'key' | 'label'>> = [
+    { key: 'mailing', label: 'ที่อยู่ส่งจดหมาย' },
+    { key: 'registered', label: 'ตามทะเบียนบ้าน' },
+    { key: 'current', label: 'ที่อยู่ปัจจุบัน' },
+];
 
 const createEmptyAddress = (): CustomerAddress => ({
     id: Date.now(),
@@ -32,6 +38,9 @@ export const useCustomerAddressForm = () => {
     const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [draftAddress, setDraftAddress] = useState<CustomerAddress>(() => createEmptyAddress());
+    const [addressOrder, setAddressOrder] = useState<CustomerAddressOrderItem[]>(() =>
+        ADDRESS_ORDER_ITEMS.map((item) => ({ ...item, addressId: null }))
+    );
     const [zoomOpen, setZoomOpen] = useState(false);
 
     const fileRef = useRef<HTMLInputElement>(null);
@@ -105,6 +114,15 @@ export const useCustomerAddressForm = () => {
             setDraftAddress(selectedAddress);
         }
     }, [selectedAddress]);
+
+    useEffect(() => {
+        setAddressOrder((prev) =>
+            prev.map((item) => ({
+                ...item,
+                addressId: item.addressId !== null && addresses.some((address) => address.id === item.addressId) ? item.addressId : null,
+            }))
+        );
+    }, [addresses]);
 
     useEffect(() => {
         return () => {
@@ -246,11 +264,17 @@ export const useCustomerAddressForm = () => {
         event.target.value = '';
     }, [draftAddress.mapImageUrl, releaseTrackedUrl, selectedId, setField]);
 
+    const handleAddressOrderChange = useCallback((key: CustomerAddressOrderKey, addressId: number | null) => {
+        setAddressOrder((prev) => prev.map((item) => (item.key === key ? { ...item, addressId } : item)));
+    }, []);
+
     return {
+        addressOrder,
         addresses,
         current,
         fileRef,
         handleAdd,
+        handleAddressOrderChange,
         handleAmphurSelect,
         handleDelete,
         handleImageUpload,

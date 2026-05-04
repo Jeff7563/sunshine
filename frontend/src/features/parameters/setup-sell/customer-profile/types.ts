@@ -29,6 +29,14 @@ export interface CustomerAddress {
     mapImageUrl: string;
 }
 
+export type CustomerAddressOrderKey = 'mailing' | 'registered' | 'current';
+
+export interface CustomerAddressOrderItem {
+	key: CustomerAddressOrderKey;
+	label: string;
+	addressId: number | null;
+}
+
 export type OrganizationType = 'head-office' | 'branch';
 
 export type CustomerProfileTab = 'history' | 'address' | 'crm';

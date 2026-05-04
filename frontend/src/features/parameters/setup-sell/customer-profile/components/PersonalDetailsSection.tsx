@@ -123,6 +123,8 @@ const PersonalDetailsSection = ({ form, onFieldChange, onBirthdayChange }: Perso
                     value={form.workplace}
                     onChange={(value) => onFieldChange('workplace', String(value))}
                     placeholder="ระบุที่ทำงาน"
+                    type='textarea'
+                    rows={4}
                 />
             </div>
         </div>
