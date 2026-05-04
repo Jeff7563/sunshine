@@ -29,6 +29,7 @@ interface StickyFormHeaderProps {
   saveLabel?: string;
   extraActions?: React.ReactNode;
   leftActions?: React.ReactNode;
+  topOffset?: string; // ระยะห่างจากด้านบน (เช่น 'top-[64px]')
 }
 
 const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
@@ -50,9 +51,10 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   saveLabel = 'บันทึกข้อมูล',
   extraActions,
   leftActions,
+  topOffset = 'top-0', // Default เป็น top-0 แต่สามารถปรับเปลี่ยนได้
 }) => {
   return (
-    <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+    <div className={`sticky ${topOffset} z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm`}>
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
           <button

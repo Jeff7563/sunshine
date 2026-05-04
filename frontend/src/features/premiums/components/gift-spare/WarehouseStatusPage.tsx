@@ -11,7 +11,6 @@ import Swal from 'sweetalert2';
 import { 
     TbBuildingWarehouse, 
     TbAlertTriangle, 
-    TbSearch, 
     TbChevronRight,
     TbPlus,
     TbCheck,
@@ -27,6 +26,7 @@ import {
     TbInfoCircle,
     TbX
 } from 'react-icons/tb';
+import { PageHeader, SearchBar, ScrollToTop } from '../../../stock/components';
 
 interface WarehouseStock {
     id: number;
@@ -137,41 +137,35 @@ const WarehouseStatusPage: React.FC = () => {
     if (view === 'list') {
         return (
             <div className="space-y-6 animate-in fade-in duration-700">
-                {/* Header Section */}
-                <section className="bg-white rounded-xl border border-gray-200 p-8 shadow-sm relative overflow-hidden">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-                        <div className="flex items-center gap-5">
-                            <div className="p-4 bg-[#0f172a] text-orange-500 rounded-xl shadow-lg">
-                                <TbBuildingWarehouse size={32} />
-                            </div>
-                            <div>
-                                <h1 className="text-xl font-bold text-gray-900">สถานะคลังสินค้าทั้งหมด</h1>
-                                <p className="text-xs font-normal text-gray-400 mt-1">ภาพรวมสุขภาพคลังสินค้าและการกระจายสต๊อก (Warehouse Health & Distribution)</p>
-                            </div>
-                        </div>
+                {/* Header Section Standard V4 */}
+                <section className="bg-white rounded-[2rem] border border-slate-100 p-8 shadow-sm relative overflow-hidden">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
+                        <PageHeader 
+                            icon={TbBuildingWarehouse} 
+                            title="สถานะคลังสินค้าทั้งหมด" 
+                            breadcrumbs={[
+                                { label: 'พรีเมียม / ของแถม' },
+                                { label: 'สถานะคลังสินค้า', active: true }
+                            ]} 
+                        />
                         <div className="flex items-center gap-3">
-                            <div className="flex bg-gray-100 p-1 rounded-lg border border-gray-200 shadow-inner">
-                                <button onClick={() => setViewMode('grid')} className={`p-2 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutGrid size={18} /></button>
-                                <button onClick={() => setViewMode('table')} className={`p-2 rounded-md transition-all ${viewMode === 'table' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutList size={18} /></button>
+                            <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200 shadow-inner shrink-0">
+                                <button onClick={() => setViewMode('grid')} className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutGrid size={20} /></button>
+                                <button onClick={() => setViewMode('table')} className={`p-2 rounded-lg transition-all ${viewMode === 'table' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutList size={20} /></button>
                             </div>
-                            <button onClick={() => setView('add')} className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-xl font-semibold text-sm hover:bg-orange-700 transition-all shadow-lg active:scale-95">
-                                <TbPlus size={20} /> เพิ่มคลังสินค้าใหม่
+                            <button onClick={() => setView('add')} className="flex items-center gap-2 px-6 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95">
+                                <TbPlus size={22} /> เพิ่มคลังสินค้าใหม่
                             </button>
                         </div>
                     </div>
 
-                    <div className="mt-8 flex flex-col md:flex-row gap-6 items-end justify-between border-t border-gray-100 pt-8">
-                        <div className="flex flex-col gap-2 w-full md:w-80">
-                            <span className="text-sm font-semibold text-gray-500 ml-1">ค้นหาคลังสินค้า</span>
-                            <div className="relative group">
-                                <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors" size={18} />
-                                <input 
-                                    className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-orange-500 outline-none text-base font-semibold shadow-sm transition-all"
-                                    placeholder="พิมพ์ชื่อคลัง หรือสถานที่..."
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                />
-                            </div>
+                    <div className="mt-8 flex flex-col md:flex-row gap-6 items-center justify-between border-t border-slate-50 pt-8">
+                        <div className="w-full md:w-96">
+                            <SearchBar 
+                                value={search}
+                                onChange={(val) => setSearch(val)}
+                                placeholder="พิมพ์ชื่อคลัง หรือสถานที่..."
+                            />
                         </div>
                         
                         <div className="flex items-center gap-8">
@@ -333,6 +327,7 @@ const WarehouseStatusPage: React.FC = () => {
                         </div>
                     </div>
                 </div>
+                <ScrollToTop />
             </div>
         );
     }

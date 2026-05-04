@@ -10,6 +10,7 @@ import {
   TbChevronDown,
   TbBox,
   TbPlus,
+  TbSettings,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
@@ -83,6 +84,18 @@ const premiumMenuItems: NavMenuItem[] = [
       { path: '/premiums/reports/adjustment', label: 'รายงานการปรับปรุง' },
       { path: '/premiums/reports/non-moving', label: 'รายงานสินค้าที่ไม่เคลื่อนไหว' },
       { path: '/premiums/reports/promotion-performance', label: 'รายงานผลโปรโมชัน' },
+    ],
+  },
+  {
+    id: 'setup',
+    label: 'ตั้งค่าระบบ',
+    icon: TbSettings,
+    path: '/premiums/setup/brands',
+    children: [
+      { path: '/premiums/setup/brands', label: 'Setup ยี่ห้อสินค้า' },
+      { path: '/premiums/setup/product-groups', label: 'Setup กลุ่มสินค้า' },
+      { path: '/premiums/setup/product-master', label: 'แฟ้มสินค้าหลัก' },
+      { path: '/premiums/setup/product-branch', label: 'แฟ้มสินค้าเฉพาะสาขา' },
     ],
   },
 ];
@@ -192,7 +205,7 @@ const PremiumsLayout = () => {
                       ref={dropdownRef}
                       onMouseEnter={handleDropdownEnter}
                       onMouseLeave={handleDropdownLeave}
-                      className="absolute top-full left-0 z-50 pt-1"
+                      className="absolute top-full left-0 z-[100] pt-1"
                     >
                       <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 min-w-[200px] overflow-hidden">
                         <div className="px-4 py-2 border-b border-gray-50">
@@ -206,7 +219,7 @@ const PremiumsLayout = () => {
                                 key={child.path}
                                 to={child.path}
                                 onClick={() => setHoveredMenu(null)}
-                                className={`flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-150
+                                className={`flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-150 whitespace-nowrap
                                   ${isActive
                                     ? 'bg-orange-50 text-orange-700 font-semibold'
                                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'

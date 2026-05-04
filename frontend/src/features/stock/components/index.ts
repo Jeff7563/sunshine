@@ -1,26 +1,32 @@
-// Standardized UI V4 (Re-exported from global components)
+/**
+ * ═══ Standardized UI V4 (Global Components) ═══
+ * คอมโพเนนต์มาตรฐานที่ดึงมาจากส่วนกลาง (@/components) เพื่อคุมธีม V4 ให้เหมือนกันทั้งระบบ
+ */
 export { 
-    PageHeader, 
-    DashboardMainTable, 
-    SummaryCard, 
-    LookupModal, 
-    LookupField, 
-    LookupInput,
-    Pagination, 
-    ScrollToTop, 
-    EmptyState,
-    LoadingSkeleton,
-    DashboardSkeleton,
-    Skeleton,
-    TableSkeleton,
-    CardSkeleton,
-    StickyFormHeader,
-    InquiryButton,
-    SearchBar,
-    ActionSpeedDial
+    PageHeader,           // ส่วนหัวหน้าจอ (Icon, Title, Breadcrumbs)
+    DashboardMainTable,   // ตารางหลักสำหรับหน้า Dashboard/Inquiry
+    SummaryCard,          // การ์ดสรุปตัวเลขสถิติ (Total, Success, Pending)
+    LookupModal,          // ป๊อปอัพค้นหาข้อมูลมาตรฐาน (ใช้คู่กับตาราง)
+    LookupField,          // ช่องกรอกข้อมูลที่คลิกแล้วเปิด LookupModal (แบบต่อท้าย)
+    LookupInput,          // อินพุตสำหรับการค้นหาข้อมูล Lookup
+    Pagination,           // แถบเลขหน้าสำหรับตาราง (Next, Prev, Page numbers)
+    ScrollToTop,          // ปุ่มลอยสำหรับกดกลับขึ้นไปด้านบนหน้าจอ
+    EmptyState,           // หน้าจอแสดงเมื่อไม่พบข้อมูล (มีรูปภาพและข้อความประกอบ)
+    LoadingSkeleton,      // ตัว Loading พื้นฐาน
+    DashboardSkeleton,    // โครงร่าง Loading สำหรับหน้า Dashboard ทั้งหน้า
+    Skeleton,             // บล็อก Loading พื้นฐานสำหรับสร้าง Skeleton เอง
+    TableSkeleton,        // โครงร่าง Loading สำหรับตาราง
+    CardSkeleton,         // โครงร่าง Loading สำหรับการ์ด
+    StickyFormHeader,     // ส่วนหัวของฟอร์มที่ติดหนึบ (Sticky) อยู่ด้านบนเสมอ
+    InquiryButton,        // ปุ่มกดสำหรับ "สอบถามข้อมูล" (Inquiry)
+    SearchBar,            // แถบค้นหาข้อมูล (Input + Search Icon)
+    ActionSpeedDial       // ปุ่มแอ็กชันลอยที่กดแล้วมีเมนูย่อยบานออกมา
 } from '@/components';
 
-// Stock-Specific Components (Keeping locally for now)
-export { default as Modal } from './Modal';
-export { default as VoidModal } from './VoidModal';
-export { default as DocumentActionDropup } from './DocumentActionDropup';
+/**
+ * ═══ Stock-Specific Components ═══
+ * คอมโพเนนต์ที่ออกแบบมาใช้เฉพาะงานในโมดูลสต็อก (Stock Module)
+ */
+export { default as Modal } from './Modal';                   // ป๊อปอัพทั่วไปที่ใช้ในหน้าสต็อก
+export { default as VoidModal } from './VoidModal';           // ป๊อปอัพสำหรับ "ยกเลิกเอกสาร" (Void/Cancel) พร้อมเหตุผล
+export { default as DocumentActionDropup } from './DocumentActionDropup'; // เมนูรวมคำสั่งเอกสาร (พิมพ์, แก้ไข, ลบ) แบบเด้งขึ้น

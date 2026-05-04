@@ -12,6 +12,7 @@ import {
     TbReceipt, TbInfoCircle
 } from 'react-icons/tb';
 import * as XLSX from 'xlsx';
+import { PageHeader, DashboardMainTable, ScrollToTop, SearchBar, StickyFormHeader } from '../../../stock/components';
 
 const PremiumsWithdrawalPage = () => {
     // Navigation State
@@ -108,104 +109,105 @@ const PremiumsWithdrawalPage = () => {
         return (
             <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
                 <div className="max-w-[1600px] mx-auto space-y-8">
-                    {/* Header Section */}
-                    <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
-                        <div className="flex items-center gap-5">
-                            <div className="w-12 h-12 bg-orange-600 flex items-center justify-center rounded-2xl shadow-lg shadow-orange-200">
-                                <TbClipboardList className="text-white" size={28} />
-                            </div>
-                            <div className="flex flex-col">
-                                <h1 className="text-2xl font-black text-slate-800 tracking-tight">บันทึกใบเบิกสินค้า (Picking Slip)</h1>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Manage Premiums & Spare Parts Withdrawal</p>
-                            </div>
-                        </div>
+                    {/* Header Section Standard V4 */}
+                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+                        <PageHeader 
+                            icon={TbClipboardList} 
+                            title="บันทึกใบเบิกสินค้า (Picking Slip)" 
+                            breadcrumbs={[
+                                { label: 'พรีเมียม / ของแถม' },
+                                { label: 'ใบเบิกสินค้า', active: true }
+                            ]} 
+                        />
                         <div className="flex items-center gap-3 w-full md:w-auto">
-                            <button onClick={() => setView('entry')} className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-black text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-200 active:scale-95">
+                            <button 
+                                onClick={() => setView('entry')} 
+                                className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
+                            >
                                 <TbPlus size={20} /> เบิกสินค้าใหม่
                             </button>
-                            <button onClick={exportToExcel} className="p-3.5 bg-white border border-slate-200 text-slate-400 hover:text-emerald-600 hover:border-emerald-200 rounded-2xl transition-all shadow-sm hover:shadow-emerald-50 active:scale-95">
+                            <button 
+                                onClick={exportToExcel} 
+                                className="p-3.5 bg-white border border-slate-200 text-slate-400 hover:text-emerald-600 hover:border-emerald-200 rounded-2xl transition-all shadow-sm hover:shadow-emerald-50 active:scale-95"
+                                title="Export History"
+                            >
                                 <TbDownload size={22} />
                             </button>
                         </div>
                     </div>
 
-                    {/* Table Section */}
-                    <div className="bg-white border border-slate-200 rounded-[32px] shadow-sm overflow-hidden flex flex-col">
-                        <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row justify-between items-center gap-6 bg-slate-50/30">
-                            <h3 className="text-xl font-black text-slate-800 tracking-tight">รายการใบเบิกล่าสุด</h3>
-                            <div className="relative w-full md:w-96 group">
-                                <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-orange-500 transition-colors" size={20} />
-                                <input 
-                                    className="w-full pl-12 pr-6 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 placeholder:text-slate-300 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all"
-                                    placeholder="ค้นหาเลขที่ใบเบิก..."
+                    {/* History Table Standard V4 */}
+                    <DashboardMainTable 
+                        title="รายการใบเบิกล่าสุด"
+                        subtitle="Recent Picking Slips History"
+                        icon={TbClipboardList}
+                        data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.customer.toLowerCase().includes(search.toLowerCase()))}
+                        columns={[
+                            { 
+                                header: 'เลขที่ใบเบิก', 
+                                key: 'docNo', 
+                                className: 'text-orange-600 font-black tracking-tight group-hover:underline',
+                                width: '180px'
+                            },
+                            { header: 'วันที่เบิก', key: 'date', width: '140px' },
+                            { header: 'ชื่อลูกค้า', key: 'customer' },
+                            { 
+                                header: 'ยอดรวม', 
+                                render: (item: any) => item.total.toLocaleString(), 
+                                align: 'right', 
+                                className: 'font-black text-slate-900' 
+                            },
+                            { 
+                                header: 'สถานะ', 
+                                render: (item: any) => (
+                                    <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm">
+                                        {item.status}
+                                    </span>
+                                ),
+                                align: 'center'
+                            }
+                        ]}
+                        headerActions={
+                            <div className="relative w-full md:w-96">
+                                <SearchBar 
                                     value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    onChange={(val) => setSearch(val)}
+                                    placeholder="ค้นหาเลขที่ใบเบิก, ชื่อลูกค้า..."
                                 />
                             </div>
-                        </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left">
-                                <thead className="bg-slate-50/50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50">
-                                    <tr>
-                                        <th className="px-8 py-5">เลขที่ใบเบิก</th>
-                                        <th className="px-8 py-5">วันที่เบิก</th>
-                                        <th className="px-8 py-5">ชื่อลูกค้า</th>
-                                        <th className="px-8 py-5 text-right">ยอดรวม</th>
-                                        <th className="px-8 py-5 text-center">สถานะ</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-50 text-sm font-bold">
-                                    {records.map(r => (
-                                        <tr key={r.id} className="hover:bg-orange-50/30 transition-colors cursor-pointer group" onClick={() => setView('entry')}>
-                                            <td className="px-8 py-6 text-orange-600 font-black tracking-tight">{r.docNo}</td>
-                                            <td className="px-8 py-6 text-slate-500">{r.date}</td>
-                                            <td className="px-8 py-6 text-slate-800">{r.customer}</td>
-                                            <td className="px-8 py-6 text-right font-black text-slate-900">{r.total.toLocaleString()}</td>
-                                            <td className="px-8 py-6 text-center">
-                                                <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm">
-                                                    {r.status}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                        }
+                        onRowClick={() => setView('entry')}
+                    />
                 </div>
+                <ScrollToTop />
             </div>
         );
     }
 
     // --- VIEW: ENTRY ---
     return (
-        <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
-            <div className="max-w-[1600px] mx-auto space-y-8 flex flex-col">
-                
-                {/* Header Actions */}
-                <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
-                    <div className="flex items-center gap-5">
-                        <div className="w-12 h-12 bg-orange-100 text-orange-600 flex items-center justify-center rounded-2xl shadow-sm border border-orange-200">
-                            <TbClipboardList size={28} />
-                        </div>
-                        <div className="flex flex-col">
-                            <h1 className="text-2xl font-black text-slate-800 tracking-tight">บันทึกใบเบิกสินค้า</h1>
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1 tracking-[0.2em]">Create New Picking Slip</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-3 w-full md:w-auto">
-                        <button onClick={() => setView('list')} className="p-3.5 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-2xl transition-all shadow-sm active:scale-95">
-                            <TbX size={22} />
-                        </button>
-                        <div className="w-px h-10 bg-slate-100 mx-2" />
-                        <button onClick={() => {}} className="px-8 py-3.5 bg-white border border-slate-200 text-slate-700 rounded-2xl font-black text-sm hover:bg-slate-50 transition-all shadow-sm active:scale-95 flex items-center gap-3">
-                            <TbPlus size={20} className="text-orange-500" /> เริ่มรายการใหม่
-                        </button>
-                        <button onClick={submitWithdrawal} className="px-10 py-3.5 bg-orange-600 text-white rounded-2xl font-black text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-200 active:scale-95 flex items-center gap-3">
-                            <TbCheck size={20} /> บันทึกข้อมูล
-                        </button>
-                    </div>
-                </div>
+        <div className="bg-[#f8fafc] min-h-screen font-sans">
+            {/* 📍 Sticky Header Standard V4 */}
+            <StickyFormHeader 
+                title="บันทึกใบเบิกสินค้า (Picking Slip)"
+                icon={TbClipboardList}
+                breadcrumbs={[
+                    { label: 'พรีเมียม / ของแถม' },
+                    { label: 'ใบเบิกสินค้า', onClick: () => setView('list') },
+                    { label: 'แบบฟอร์มบันทึก', active: true }
+                ]}
+                onBack={() => setView('list')}
+                onSave={submitWithdrawal}
+                onExit={() => setView('list')}
+                onNew={() => {}} // Reset logic if needed
+                recorderName="SP137 (แอดมิน)"
+                recordDate="22 เม.ย. 2569"
+                docNo={form.docNo}
+                docLabel="เลขที่เอกสารเบิก"
+                topOffset="top-[64px]"
+            />
+
+            <div className="max-w-[1600px] mx-auto p-10 space-y-10 flex flex-col">
 
                 {/* Tabs */}
                 <div className="flex bg-white p-1.5 rounded-3xl border border-slate-200 shadow-sm w-fit">

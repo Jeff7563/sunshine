@@ -5,11 +5,13 @@
 import { useState } from 'react';
 import Swal from 'sweetalert2';
 import { 
-    TbTruckDelivery, TbPlus, TbSearch, TbX, TbDownload,
-    TbFolder, TbFileText, TbUser, TbCalendar
+    TbSearch, TbPlus,
+    TbTruckDelivery, TbUser,
+    TbX, TbFileText, TbCalendar,
+    TbFolder, TbDownload
 } from 'react-icons/tb';
-import { FaQuestionCircle, FaSave } from 'react-icons/fa';
 import * as XLSX from 'xlsx';
+import { PageHeader, DashboardMainTable, ScrollToTop, SearchBar, StickyFormHeader } from '../../../stock/components';
 
 const PremiumsReceivePage = () => {
     // Navigation State: 'list' or 'entry'
@@ -110,82 +112,80 @@ const PremiumsReceivePage = () => {
         return (
             <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
                 <div className="max-w-[1600px] mx-auto space-y-8">
-                    {/* Header Section */}
-                    <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
-                        <div className="flex items-center gap-5">
-                            <div className="w-12 h-12 bg-orange-600 flex items-center justify-center rounded-2xl shadow-lg shadow-orange-200">
-                                <TbTruckDelivery className="text-white" size={28} />
-                            </div>
-                            <div className="flex flex-col">
-                                <h1 className="text-2xl font-black text-slate-800 tracking-tight">บันทึกรับสินค้าเข้าสต็อก</h1>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Manage Premiums & Spare Parts Receiving</p>
-                            </div>
-                        </div>
+                    {/* Header Section Standard V4 */}
+                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+                        <PageHeader 
+                            icon={TbTruckDelivery} 
+                            title="บันทึกรับสินค้าเข้าสต็อก" 
+                            breadcrumbs={[
+                                { label: 'พรีเมียม / ของแถม' },
+                                { label: 'รับสินค้าเข้าสต็อก', active: true }
+                            ]} 
+                        />
                         <div className="flex items-center gap-3 w-full md:w-auto">
                             <button 
                                 onClick={() => setView('entry')} 
-                                className="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3 bg-orange-600 text-white rounded-2xl text-sm font-black hover:bg-orange-700 transition-all shadow-lg shadow-orange-200 active:scale-95"
+                                className="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3.5 bg-orange-600 text-white rounded-2xl text-sm font-bold hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
                             >
-                                <TbPlus size={18} /> รับสินค้าใหม่
+                                <TbPlus size={20} /> รับสินค้าใหม่
                             </button>
                             <button 
                                 onClick={exportToExcel} 
-                                className="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3 bg-white border border-slate-200 text-slate-600 rounded-2xl text-sm font-black hover:bg-slate-50 transition-all shadow-sm active:scale-95"
+                                className="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3.5 bg-white border border-slate-200 text-slate-600 rounded-2xl text-sm font-bold hover:bg-slate-50 transition-all shadow-sm active:scale-95"
                             >
-                                <TbDownload size={18} /> Export
+                                <TbDownload size={20} /> Export
                             </button>
                         </div>
                     </div>
 
-                    <div className="bg-white border border-slate-200 rounded-[32px] shadow-sm overflow-hidden">
-                        <div className="px-10 py-6 flex flex-col md:flex-row justify-between items-center gap-6 border-b border-slate-50">
-                            <h3 className="font-black text-slate-800 text-lg uppercase tracking-tight">รายการล่าสุด</h3>
+                    {/* History Table Standard V4 */}
+                    <DashboardMainTable 
+                        title="รายการประวัติการรับสินค้า"
+                        subtitle="Recent Premiums Receiving History"
+                        icon={TbFileText}
+                        data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.supplier.toLowerCase().includes(search.toLowerCase()))}
+                        columns={[
+                            { 
+                                header: 'เลขที่ใบรับ', 
+                                key: 'docNo', 
+                                className: 'text-orange-600 font-bold group-hover:underline',
+                                width: '180px'
+                            },
+                            { header: 'วันที่รับ', key: 'receiveDate', width: '140px' },
+                            { header: 'ผู้จำหน่าย', key: 'supplier' },
+                            { header: 'จำนวน', key: 'qty', align: 'right', className: 'font-bold text-slate-900' },
+                            { 
+                                header: 'คลัง', 
+                                render: (item: any) => (
+                                    <span className="px-3 py-1 bg-slate-50 text-slate-500 rounded-lg text-[10px] font-bold border border-slate-100 uppercase">
+                                        {item.warehouse}
+                                    </span>
+                                ),
+                                align: 'center'
+                            },
+                            { 
+                                header: 'สถานะ', 
+                                render: (item: any) => (
+                                    <span className="px-4 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold border border-emerald-100 uppercase">
+                                        {item.status}
+                                    </span>
+                                ),
+                                align: 'center'
+                            }
+                        ]}
+                        headerActions={
                             <div className="relative w-full md:w-96">
-                                <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-                                <input 
-                                    className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none transition-all placeholder:text-slate-300"
-                                    placeholder="ค้นหาเลขที่ใบรับ..."
+                                <SearchBar 
                                     value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    onChange={(val) => setSearch(val)}
+                                    placeholder="ค้นหาเลขที่ใบรับ, ชื่อผู้จำหน่าย..."
                                 />
                             </div>
-                        </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left">
-                                <thead className="bg-slate-50/50 text-slate-400 text-[10px] font-black uppercase tracking-widest border-b border-slate-100">
-                                    <tr>
-                                        <th className="px-10 py-5">เลขที่ใบรับ</th>
-                                        <th className="px-6 py-5">วันที่รับ</th>
-                                        <th className="px-6 py-5">ผู้จำหน่าย</th>
-                                        <th className="px-6 py-5 text-right">จำนวน</th>
-                                        <th className="px-6 py-5 text-center">คลัง</th>
-                                        <th className="px-6 py-5 text-center">สถานะ</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-50 text-sm font-bold">
-                                    {records.map(r => (
-                                        <tr key={r.id} className="hover:bg-orange-50/20 transition-all cursor-pointer group" onClick={() => setView('entry')}>
-                                            <td className="px-10 py-5 font-black text-orange-600 group-hover:underline">{r.docNo}</td>
-                                            <td className="px-6 py-5 text-slate-500">{r.receiveDate}</td>
-                                            <td className="px-6 py-5 text-slate-700">{r.supplier}</td>
-                                            <td className="px-6 py-5 text-right font-black text-slate-900">{r.qty}</td>
-                                            <td className="px-6 py-5 text-center">
-                                                <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-black border border-slate-200 uppercase">
-                                                    {r.warehouse}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-5 text-center">
-                                                <span className="px-4 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black border border-emerald-100 uppercase">
-                                                    {r.status}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                        }
+                        onRowClick={() => setView('entry')}
+                    />
                 </div>
+                <ScrollToTop />
             </div>
         );
     }
@@ -193,80 +193,40 @@ const PremiumsReceivePage = () => {
     // --- VIEW: ENTRY ---
     return (
         <div className="bg-[#f8fafc] min-h-screen pb-20 font-sans">
-            {/* Top Action Header */}
-            <div className="flex flex-wrap lg:flex-nowrap justify-between items-center px-10 py-6 bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm gap-6">
-                <div className="flex items-center gap-10">
-                    {/* Title area */}
-                    <div className="flex items-center gap-4 pr-10 border-r border-slate-100">
-                        <div className="p-3 bg-orange-100 text-orange-600 rounded-2xl">
-                            <TbTruckDelivery size={28} />
-                        </div>
-                        <div>
-                            <h1 className="text-2xl font-black text-slate-800 tracking-tight">บันทึกรับสินค้าเข้าสต็อก</h1>
-                            <p className="text-[10px] font-black text-orange-500 uppercase tracking-widest mt-1">
-                                Receiving Goods / <span className="text-slate-400">Entry Form</span>
-                            </p>
-                        </div>
-                    </div>
+            {/* 📍 Sticky Header Standard V4 */}
+            <StickyFormHeader 
+                title="บันทึกรับสินค้าเข้าสต็อก"
+                icon={TbTruckDelivery}
+                breadcrumbs={[
+                    { label: 'พรีเมียม / ของแถม' },
+                    { label: 'รับสินค้าเข้าสต็อก', onClick: () => setView('list') },
+                    { label: 'แบบฟอร์มบันทึก', active: true }
+                ]}
+                onBack={() => setView('list')}
+                onSave={submitReceive}
+                onExit={() => setView('list')}
+                onNew={handleNewTransaction}
+                onInquiry={() => setShowInquiryModal(true)}
+                recorderName="SP137 (แอดมิน)"
+                recordDate="30 เม.ย. 2569 07:00"
+                docNo={form.receiveNo}
+                docLabel="เลขที่เอกสารรับ"
+                topOffset="top-[64px]"
+            />
 
-                    {/* Info Cards */}
-                    <div className="flex items-center gap-10">
-                        <div className="flex items-center gap-3 hidden xl:flex">
-                            <div className="p-2 bg-slate-50 rounded-xl border border-slate-100 text-slate-400">
-                                <TbUser size={20} />
-                            </div>
-                            <div>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-0.5">ผู้บันทึก</p>
-                                <p className="text-sm font-black text-slate-700">ไม่ระบุ</p>
-                            </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-3 hidden xl:flex">
-                            <div className="p-2 bg-slate-50 rounded-xl border border-slate-100 text-slate-400">
-                                <TbCalendar size={20} />
-                            </div>
-                            <div>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-0.5">วันที่บันทึก</p>
-                                <p className="text-sm font-black text-slate-700 tracking-tight">30 เม.ย. 2569 07:00</p>
-                            </div>
-                        </div>
-
-                        <div className="pl-10 border-l border-slate-100">
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-0.5">เลขที่เอกสารรับ</p>
-                            <p className="text-xl font-black text-orange-600 leading-none">{form.receiveNo}</p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex items-center gap-3">
-                    <button onClick={() => setShowInquiryModal(true)} className="flex items-center gap-2 px-5 py-3 text-slate-500 text-sm font-black hover:text-orange-600 transition-colors">
-                        <FaQuestionCircle size={16} /> สอบถาม
-                    </button>
-                    <button onClick={handleNewTransaction} className="flex items-center gap-2 px-6 py-3 bg-orange-50 text-orange-600 text-sm font-black rounded-2xl hover:bg-orange-100 transition-all border border-orange-100/50">
-                        <TbPlus size={20} /> เริ่มรายการใหม่
-                    </button>
-                    <div className="w-px h-10 bg-slate-100 mx-2" />
-                    <button onClick={() => setView('list')} className="px-8 py-3 bg-rose-500 text-white text-sm font-black rounded-2xl hover:bg-rose-600 transition-all shadow-lg shadow-rose-200">
-                        ยกเลิกรายการ
-                    </button>
-                    <button onClick={submitReceive} className="flex items-center gap-2 px-10 py-3 bg-orange-600 text-white text-sm font-black rounded-2xl hover:bg-orange-700 transition-all shadow-lg shadow-orange-200">
-                        <FaSave size={18} /> บันทึกข้อมูล
-                    </button>
-                </div>
-            </div>
+            <div className="max-w-[1600px] mx-auto p-10 space-y-10">
 
             {/* Navigation Tabs */}
             <div className="flex gap-8 px-14 border-b border-slate-200 bg-white shadow-sm">
                 <button 
                     onClick={() => setReceiveTab('receive')}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all ${receiveTab === 'receive' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${receiveTab === 'receive' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbTruckDelivery size={20} /> รับสินค้าเข้าสต็อก
                 </button>
                 <button 
                     onClick={() => setReceiveTab('items')}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all ${receiveTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${receiveTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbFileText size={20} /> รายการสินค้า
                 </button>
@@ -274,7 +234,7 @@ const PremiumsReceivePage = () => {
 
             <div className="max-w-[1600px] mx-auto px-10 mt-10">
                 {receiveTab === 'receive' ? (
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
                         
                         {/* Left & Middle Column (Card 1) */}
                         <div className="lg:col-span-8 bg-white border border-slate-200 shadow-sm rounded-[32px] p-12 relative overflow-hidden">
@@ -287,8 +247,8 @@ const PremiumsReceivePage = () => {
                                     <TbTruckDelivery size={32} />
                                 </div>
                                 <div>
-                                    <h2 className="text-2xl font-black text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารรับสินค้า</h2>
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 italic">Header Information & Vendor Data</p>
+                                    <h2 className="text-2xl font-bold text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารรับสินค้า</h2>
+                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Header Information & Vendor Data</p>
                                 </div>
                             </div>
 
@@ -320,7 +280,7 @@ const PremiumsReceivePage = () => {
                                                 value={field.val} 
                                                 readOnly={field.readonly}
                                                 onChange={(e) => setForm({...form, [field.key]: e.target.value})} 
-                                                className={`w-full px-4 py-2.5 rounded-xl text-sm font-black outline-none transition-all ${field.readonly ? 'bg-slate-50 text-slate-500 border border-slate-100 border-dashed' : 'bg-white border border-slate-200 focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 text-slate-800 shadow-sm'}`}
+                                                className={`w-full px-4 py-2.5 rounded-xl text-sm font-bold outline-none transition-all ${field.readonly ? 'bg-slate-50 text-slate-500 border border-slate-100 border-dashed' : 'bg-white border border-slate-200 focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 text-slate-800 shadow-sm'}`}
                                             />
                                             {field.icon && (
                                                 <button 
@@ -338,30 +298,30 @@ const PremiumsReceivePage = () => {
 
                         {/* Right Column (Card 2) */}
                         <div className="lg:col-span-4 flex flex-col gap-8">
-                            <div className="bg-orange-600 border border-orange-500 shadow-xl shadow-orange-200/50 rounded-[32px] p-10 flex flex-col space-y-10 relative overflow-hidden">
+                            <div className="bg-orange-600 border border-orange-500 shadow-xl shadow-orange-200/50 rounded-[32px] p-10 flex flex-col space-y-10 relative">
                                 <div className="absolute top-0 right-0 p-6 text-white/10 pointer-events-none">
                                     <TbFileText size={100} />
                                 </div>
 
                                 <div className="space-y-2 pb-6 border-b border-orange-500/30 relative z-10">
-                                    <p className="text-[10px] font-black text-orange-100 uppercase tracking-widest">เลขที่เอกสารรับ</p>
-                                    <p className="text-3xl font-black text-white tracking-tight leading-none">{form.receiveNo}</p>
+                                    <p className="text-[10px] font-bold text-orange-100 uppercase tracking-wider">เลขที่เอกสารรับ</p>
+                                    <p className="text-3xl font-bold text-white tracking-tight leading-none">{form.receiveNo}</p>
                                 </div>
 
                                 <div className="space-y-4 relative z-10">
-                                    <p className="text-[10px] font-black text-orange-100 uppercase tracking-widest block flex items-center gap-2">
+                                    <p className="text-[10px] font-bold text-orange-100 uppercase tracking-wider block flex items-center gap-2">
                                         <TbUser size={14} /> ประเภทการชำระ
                                     </p>
                                     <div className="grid grid-cols-2 gap-2 p-1.5 bg-white/10 rounded-2xl border border-white/10 backdrop-blur-md">
                                         <button 
                                             onClick={() => setForm({...form, paymentType: 'cash'})}
-                                            className={`py-3 rounded-xl text-xs font-black transition-all ${form.paymentType === 'cash' ? 'bg-white text-orange-600 shadow-lg' : 'text-orange-100 hover:text-white'}`}
+                                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'cash' ? 'bg-white text-orange-600 shadow-lg' : 'text-orange-100 hover:text-white'}`}
                                         >
                                             เงินสด
                                         </button>
                                         <button 
                                             onClick={() => setForm({...form, paymentType: 'credit'})}
-                                            className={`py-3 rounded-xl text-xs font-black transition-all ${form.paymentType === 'credit' ? 'bg-white text-orange-600 shadow-lg' : 'text-orange-100 hover:text-white'}`}
+                                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'credit' ? 'bg-white text-orange-600 shadow-lg' : 'text-orange-100 hover:text-white'}`}
                                         >
                                             เครดิต
                                         </button>
@@ -369,19 +329,19 @@ const PremiumsReceivePage = () => {
                                 </div>
 
                                 <div className="space-y-4 relative z-10">
-                                    <p className="text-[10px] font-black text-orange-100 uppercase tracking-widest block flex items-center gap-2">
+                                    <p className="text-[10px] font-bold text-orange-100 uppercase tracking-wider block flex items-center gap-2">
                                         <TbCalendar size={14} /> ป้อนจำนวนเงินแบบ
                                     </p>
                                     <div className="grid grid-cols-2 gap-2 p-1.5 bg-white/10 rounded-2xl border border-white/10 backdrop-blur-md">
                                         <button 
                                             onClick={() => setForm({...form, vatType: 'include'})}
-                                            className={`py-3 rounded-xl text-[11px] font-black transition-all ${form.vatType === 'include' ? 'bg-white text-orange-600 shadow-md' : 'text-orange-100 hover:text-white'}`}
+                                            className={`py-3 rounded-xl text-[11px] font-bold transition-all ${form.vatType === 'include' ? 'bg-white text-orange-600 shadow-md' : 'text-orange-100 hover:text-white'}`}
                                         >
                                             รวม VAT
                                         </button>
                                         <button 
                                             onClick={() => setForm({...form, vatType: 'exclude'})}
-                                            className={`py-3 rounded-xl text-[11px] font-black transition-all ${form.vatType === 'exclude' ? 'bg-white text-orange-600 shadow-md' : 'text-orange-100 hover:text-white'}`}
+                                            className={`py-3 rounded-xl text-[11px] font-bold transition-all ${form.vatType === 'exclude' ? 'bg-white text-orange-600 shadow-md' : 'text-orange-100 hover:text-white'}`}
                                         >
                                             แยก VAT
                                         </button>
@@ -390,7 +350,7 @@ const PremiumsReceivePage = () => {
 
 
                                 <div className="space-y-3 relative z-10">
-                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block flex items-center gap-2">
+                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block flex items-center gap-2">
                                         <TbFileText size={14} /> หมายเหตุเพิ่มเติม
                                     </label>
                                     <textarea 
@@ -401,7 +361,7 @@ const PremiumsReceivePage = () => {
                                     />
                                 </div>
                                 
-                                <button onClick={() => { setSupplierSearch(''); setShowSupplierModal(true); }} className="w-full py-4 bg-amber-100 text-amber-700 border border-amber-200 rounded-2xl text-sm font-black hover:bg-amber-200 transition-all shadow-sm flex items-center justify-center gap-3 active:scale-95 relative z-10">
+                                <button onClick={() => { setSupplierSearch(''); setShowSupplierModal(true); }} className="w-full py-4 bg-amber-100 text-amber-700 border border-amber-200 rounded-2xl text-sm font-bold hover:bg-amber-200 transition-all shadow-sm flex items-center justify-center gap-3 active:scale-95 relative z-10">
                                     <TbFolder size={20} /> ค้นหาเจ้าหนี้ / ผู้จำหน่าย
                                 </button>
                             </div>
@@ -410,11 +370,12 @@ const PremiumsReceivePage = () => {
                 ) : (
                     <div className="bg-white rounded-[40px] border border-slate-200 p-24 text-center shadow-sm">
                         <TbFileText size={100} className="mx-auto text-slate-100 mb-6" />
-                        <h3 className="text-2xl font-black text-slate-800 mb-2 tracking-tight">รายการสินค้าในใบรับ</h3>
+                        <h3 className="text-2xl font-bold text-slate-800 mb-2 tracking-tight">รายการสินค้าในใบรับ</h3>
                         <p className="text-sm font-bold text-slate-400 max-w-sm mx-auto italic">ระบบจัดการรายการสินค้าอะไหล่และของแถมที่รับเข้าคลังสินค้า</p>
                     </div>
                 )}
             </div>
+        </div>
 
             {/* Modal Components (Typography Update) */}
             {showInquiryModal && (
@@ -423,8 +384,8 @@ const PremiumsReceivePage = () => {
                     <div className="relative w-full max-w-6xl bg-white rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                         <div className="p-10 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                             <div>
-                                <h3 className="text-2xl font-black text-slate-800 tracking-tight">สอบถามใบรับรถเข้าสต็อก</h3>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Stock Receiving Query System</p>
+                                <h3 className="text-2xl font-bold text-slate-800 tracking-tight">สอบถามใบรับรถเข้าสต็อก</h3>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Stock Receiving Query System</p>
                             </div>
                             <button onClick={() => setShowInquiryModal(false)} className="p-3 bg-white text-slate-400 hover:text-rose-500 rounded-2xl transition-all shadow-sm border border-slate-200">
                                 <TbX size={24} />
@@ -434,8 +395,8 @@ const PremiumsReceivePage = () => {
                         <div className="p-10 bg-white space-y-8">
                             <div className="flex flex-col md:flex-row items-center gap-6 bg-slate-50/50 p-6 rounded-3xl border border-slate-100">
                                 <div className="flex items-center gap-4">
-                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest shrink-0">ค้นหาจาก</span>
-                                    <select className="h-12 px-5 bg-white border border-slate-200 rounded-2xl text-sm font-black text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm min-w-[180px]">
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">ค้นหาจาก</span>
+                                    <select className="h-12 px-5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm min-w-[180px]">
                                         <option>เลขที่ใบรับ</option>
                                         <option>วันที่รับ</option>
                                         <option>ผู้จำหน่าย</option>
@@ -449,14 +410,14 @@ const PremiumsReceivePage = () => {
                                         placeholder="พิมพ์คำค้นหา..." 
                                     />
                                 </div>
-                                <button className="h-12 px-10 bg-slate-900 text-white rounded-2xl text-sm font-black hover:bg-slate-800 transition-all shadow-xl shadow-slate-200 flex items-center gap-3">
+                                <button className="h-12 px-10 bg-slate-900 text-white rounded-2xl text-sm font-bold hover:bg-slate-800 transition-all shadow-xl shadow-slate-200 flex items-center gap-3">
                                     <TbSearch size={20} /> ค้นหา
                                 </button>
                             </div>
 
                             <div className="border border-slate-100 rounded-[32px] overflow-hidden shadow-sm">
                                 <table className="w-full text-left">
-                                    <thead className="bg-slate-50/50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                                    <thead className="bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
                                         <tr>
                                             <th className="px-6 py-5">เลขที่ใบรับ</th>
                                             <th className="px-6 py-5">วันที่รับ</th>
@@ -468,12 +429,12 @@ const PremiumsReceivePage = () => {
                                     <tbody className="text-sm font-bold text-slate-700">
                                         {records.map((r, index) => (
                                             <tr key={index} className="hover:bg-orange-50/50 border-b border-slate-50 transition-colors cursor-pointer group" onDoubleClick={() => setShowInquiryModal(false)}>
-                                                <td className="px-6 py-5 font-black text-orange-600 group-hover:underline">{r.receiveNo || r.docNo}</td>
+                                                <td className="px-6 py-5 font-bold text-orange-600 group-hover:underline">{r.receiveNo || r.docNo}</td>
                                                 <td className="px-6 py-5 text-slate-500">{r.receiveDate}</td>
                                                 <td className="px-6 py-5 text-slate-800">{r.supplier || r.supplierName}</td>
-                                                <td className="px-6 py-5 text-right font-black text-slate-900">{r.qty}</td>
+                                                <td className="px-6 py-5 text-right font-bold text-slate-900">{r.qty}</td>
                                                 <td className="px-6 py-5 text-center">
-                                                    <span className={`px-4 py-1 rounded-full text-[10px] font-black uppercase border ${r.status === 'เรียบร้อย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
+                                                    <span className={`px-4 py-1 rounded-full text-[10px] font-bold uppercase border ${r.status === 'เรียบร้อย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
                                                         {r.status || 'รอดำเนินการ'}
                                                     </span>
                                                 </td>
@@ -484,12 +445,12 @@ const PremiumsReceivePage = () => {
                             </div>
 
                             <div className="flex justify-between items-center pt-4">
-                                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                                     {records.length} รายการ — <span className="text-orange-500 italic underline">Double Click เพื่อเลือก</span>
                                 </span>
                                 <div className="flex gap-4">
-                                    <button onClick={() => setShowInquiryModal(false)} className="px-8 py-3 text-sm font-black text-slate-400 hover:text-slate-800 transition-all uppercase tracking-widest">ยกเลิก</button>
-                                    <button disabled className="px-12 py-3 bg-slate-100 text-slate-300 rounded-2xl text-sm font-black cursor-not-allowed uppercase tracking-widest">ตกลงเลือก</button>
+                                    <button onClick={() => setShowInquiryModal(false)} className="px-8 py-3 text-sm font-bold text-slate-400 hover:text-slate-800 transition-all uppercase tracking-wider">ยกเลิก</button>
+                                    <button disabled className="px-12 py-3 bg-slate-100 text-slate-300 rounded-2xl text-sm font-bold cursor-not-allowed uppercase tracking-wider">ตกลงเลือก</button>
                                 </div>
                             </div>
                         </div>
@@ -508,8 +469,8 @@ const PremiumsReceivePage = () => {
                                     <TbFolder size={24} className="text-white" />
                                 </div>
                                 <div>
-                                    <h3 className="text-2xl font-black text-white tracking-tight">ค้นหาเจ้าหนี้ / ผู้จำหน่าย</h3>
-                                    <p className="text-[10px] font-black text-orange-200 uppercase tracking-widest mt-1">Vendor & Supplier Database</p>
+                                    <h3 className="text-2xl font-bold text-white tracking-tight">ค้นหาเจ้าหนี้ / ผู้จำหน่าย</h3>
+                                    <p className="text-[10px] font-bold text-orange-200 uppercase tracking-wider mt-1">Vendor & Supplier Database</p>
                                 </div>
                             </div>
                             <button onClick={() => setShowSupplierModal(false)} className="p-3 bg-orange-500 text-orange-200 hover:text-white rounded-2xl transition-all border border-orange-400">
@@ -526,14 +487,14 @@ const PremiumsReceivePage = () => {
                                     value={supplierSearch}
                                     onChange={(e) => setSupplierSearch(e.target.value)}
                                     placeholder="ค้นหารหัส, ชื่อบริษัท, เลขประจำตัวผู้เสียภาษี..."
-                                    className="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-black text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm placeholder:text-slate-300"
+                                    className="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm placeholder:text-slate-300"
                                 />
                             </div>
                         </div>
 
                         <div className="overflow-auto max-h-[450px] px-10 pt-4">
                             <table className="w-full text-left">
-                                <thead className="bg-white text-[10px] font-black text-slate-400 uppercase tracking-widest sticky top-0 z-10 border-b border-slate-100">
+                                <thead className="bg-white text-[10px] font-bold text-slate-400 uppercase tracking-wider sticky top-0 z-10 border-b border-slate-100">
                                     <tr>
                                         <th className="px-6 py-4">รหัส</th>
                                         <th className="px-6 py-4">ชื่อบริษัท / สาขา</th>
@@ -556,13 +517,13 @@ const PremiumsReceivePage = () => {
                                                 setShowSupplierModal(false);
                                             }}
                                         >
-                                            <td className="px-6 py-5 font-black text-orange-600 group-hover:underline">{s.code}</td>
+                                            <td className="px-6 py-5 font-bold text-orange-600 group-hover:underline">{s.code}</td>
                                             <td className="px-6 py-5">
-                                                <p className="font-black text-slate-800">{s.name}</p>
+                                                <p className="font-bold text-slate-800">{s.name}</p>
                                                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">{s.branch}</p>
                                             </td>
                                             <td className="px-6 py-5 text-center">
-                                                <span className="px-3 py-1 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-black border border-blue-100 uppercase">{s.credit} วัน</span>
+                                                <span className="px-3 py-1 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-bold border border-blue-100 uppercase">{s.credit} วัน</span>
                                             </td>
                                             <td className="px-6 py-5 text-slate-500 font-bold tracking-tight">{s.tel}</td>
                                             <td className="px-6 py-5 text-slate-400 font-mono text-[11px]">{s.taxId}</td>
@@ -573,10 +534,10 @@ const PremiumsReceivePage = () => {
                         </div>
 
                         <div className="flex justify-between items-center px-10 py-8 border-t border-slate-100 bg-slate-50/50">
-                            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{filteredSuppliers.length} รายการ — <span className="text-orange-500 underline italic">Double Click เพื่อเลือก</span></span>
+                            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{filteredSuppliers.length} รายการ — <span className="text-orange-500 underline italic">Double Click เพื่อเลือก</span></span>
                             <button
                                 onClick={() => setShowSupplierModal(false)}
-                                className="px-8 py-3 bg-white border border-slate-200 text-slate-500 rounded-2xl text-sm font-black hover:bg-slate-100 transition-all uppercase tracking-widest"
+                                className="px-8 py-3 bg-white border border-slate-200 text-slate-500 rounded-2xl text-sm font-bold hover:bg-slate-100 transition-all uppercase tracking-wider"
                             >
                                 ปิดหน้าต่าง
                             </button>

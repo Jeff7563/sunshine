@@ -15,16 +15,13 @@ import {
     TbFileText, 
     TbHistory,
     TbAlertCircle,
-    TbArrowLeft,
-    TbCheck,
     TbInfoCircle,
     TbCalendar,
     TbUser,
     TbPackage,
-    TbSettings,
-    TbDownload,
-    TbPrinter
+    TbSettings
 } from 'react-icons/tb';
+import { PageHeader, DashboardMainTable, ScrollToTop, SearchBar, StickyFormHeader, SummaryCard } from '../../../stock/components';
 
 const PremiumsAdjustmentPage = () => {
     // Navigation State: 'list' or 'entry'
@@ -84,161 +81,124 @@ const PremiumsAdjustmentPage = () => {
     // --- VIEW: LIST (HISTORY) ---
     if (view === 'list') {
         return (
-            <div className="min-h-screen bg-gray-50/50 -mt-6 -mx-6 px-8 py-8 animate-in fade-in duration-500 space-y-8">
-                {/* Header Dashboard */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                    <div className="flex items-center gap-5">
-                        <div className="p-4 bg-orange-600 text-white rounded-[24px] shadow-xl shadow-orange-600/20 -rotate-3">
-                            <TbAdjustments size={36} />
-                        </div>
-                        <div>
-                            <h1 className="text-2xl font-bold text-gray-800">ปรับปรุงสต๊อกสินค้า</h1>
-                            <p className="text-sm font-semibold text-gray-400 mt-1">Manual Inventory Adjustment</p>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
+            <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
+                <div className="max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-500">
+                    
+                    {/* Header Standard V4 */}
+                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+                        <PageHeader 
+                            icon={TbAdjustments} 
+                            title="ปรับปรุงสต๊อกสินค้า" 
+                            breadcrumbs={[
+                                { label: 'พรีเมียม / ของแถม' },
+                                { label: 'ปรับปรุงสต๊อกสินค้า', active: true }
+                            ]} 
+                        />
                         <button 
                             onClick={() => setView('entry')}
-                            className="flex items-center gap-3 px-8 py-4 bg-gray-900 text-white rounded-[20px] text-base font-semibold shadow-lg shadow-gray-200 hover:bg-black transition-all active:scale-95 group"
+                            className="flex items-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
                         >
-                            <TbPlus size={24} className="group-hover:rotate-90 transition-transform duration-300" />
-                            สร้างใบปรับปรุงยอดใหม่
+                            <TbPlus size={22} /> สร้างใบปรับปรุงยอดใหม่
                         </button>
                     </div>
-                </div>
 
-                {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {[
-                        { label: 'ปรับปรุงเดือนนี้', value: '14 ครั้ง', icon: TbHistory, color: 'text-blue-600', bg: 'bg-blue-50' },
-                        { label: 'มูลค่าการปรับปรุง', value: '฿12,450', icon: TbPackage, color: 'text-orange-600', bg: 'bg-orange-50' },
-                        { label: 'พนักงานที่ทำรายการ', value: '4 ท่าน', icon: TbUser, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-                    ].map((stat, i) => (
-                        <div key={i} className="bg-white p-6 rounded-[32px] border border-gray-100 shadow-sm flex items-center gap-5">
-                            <div className={`p-4 ${stat.bg} ${stat.color} rounded-2xl`}>
-                                <stat.icon size={28} />
-                            </div>
-                            <div>
-                                <p className="text-base font-semibold text-gray-400">{stat.label}</p>
-                                <p className="text-2xl font-bold text-gray-800 mt-1">{stat.value}</p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                    {/* Stats Grid Standard V4 */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <SummaryCard 
+                            icon={TbHistory} 
+                            label="ปรับปรุงเดือนนี้" 
+                            value="14" 
+                            unit="ครั้ง" 
+                            color="blue" 
+                        />
+                        <SummaryCard 
+                            icon={TbPackage} 
+                            label="มูลค่าการปรับปรุง" 
+                            value="12,450" 
+                            unit="บาท" 
+                            color="orange" 
+                        />
+                        <SummaryCard 
+                            icon={TbUser} 
+                            label="พนักงานที่ทำรายการ" 
+                            value="4" 
+                            unit="ท่าน" 
+                            color="emerald" 
+                        />
+                    </div>
 
-                {/* Main Content Table */}
-                <section className="bg-white rounded-[40px] border border-gray-100 shadow-sm overflow-hidden">
-                    <div className="p-8 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                            <div className="w-2 h-8 bg-orange-500 rounded-full" />
-                            <h3 className="text-xl font-semibold text-gray-800">ประวัติการปรับปรุงสินค้า</h3>
-                        </div>
-                        
-                        <div className="flex items-center gap-3">
-                            <div className="relative group">
-                                <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-orange-500 transition-colors" />
-                                <input
+                    {/* History Table Standard V4 */}
+                    <DashboardMainTable 
+                        title="ประวัติการปรับปรุงสินค้า"
+                        subtitle="Manual Stock Adjustment History"
+                        icon={TbFileText}
+                        data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()))}
+                        columns={[
+                            { 
+                                header: 'เลขที่ใบปรับปรุง', 
+                                key: 'docNo', 
+                                className: 'text-orange-600 font-bold tracking-tight group-hover:underline',
+                                width: '180px'
+                            },
+                            { header: 'วันที่', key: 'date', width: '140px' },
+                            { header: 'พนักงาน', key: 'staff', width: '120px' },
+                            { header: 'เหตุผลการปรับปรุง', key: 'reason' },
+                            { 
+                                header: 'มูลค่ารวม', 
+                                render: (item: any) => item.totalValue.toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+                                align: 'right',
+                                className: 'font-bold text-slate-900'
+                            },
+                            { 
+                                header: 'สถานะ', 
+                                render: (item: any) => (
+                                    <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold uppercase tracking-wider border border-emerald-100 shadow-sm">
+                                        {item.status}
+                                    </span>
+                                ),
+                                align: 'center'
+                            }
+                        ]}
+                        headerActions={
+                            <div className="relative w-full md:w-96">
+                                <SearchBar 
                                     value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    onChange={(val) => setSearch(val)}
                                     placeholder="ค้นหาเลขที่เอกสาร..."
-                                    className="text-base font-semibold w-full md:w-80 pl-12 pr-6 py-3.5 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all outline-none shadow-inner"
                                 />
                             </div>
-                            <button className="p-3.5 bg-white border border-gray-100 text-gray-400 hover:text-emerald-600 hover:border-emerald-100 rounded-2xl transition-all shadow-sm">
-                                <TbDownload size={22} />
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left">
-                            <thead className="text-sm font-semibold">
-                                <tr className="bg-gray-50/30">
-                                    <th className="px-8 py-5 text-gray-400">เลขที่ใบปรับปรุง</th>
-                                    <th className="px-8 py-5 text-gray-400">วันที่</th>
-                                    <th className="px-8 py-5 text-gray-400">ผู้บันทึก</th>
-                                    <th className="px-8 py-5 text-gray-400">สาเหตุการปรับปรุง</th>
-                                    <th className="px-8 py-5 text-gray-400 text-right">รวมมูลค่า</th>
-                                    <th className="px-8 py-5 text-gray-400 text-center">จัดการ</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-50 text-sm font-semibold">
-                                {records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase())).map((record) => (
-                                    <tr key={record.id} className="hover:bg-orange-50/30 transition-colors group">
-                                        <td className="px-8 py-6">
-                                            <span className="text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-100">
-                                                {record.docNo}
-                                            </span>
-                                        </td>
-                                        <td className="px-8 py-6 text-gray-500">{record.date}</td>
-                                        <td className="px-8 py-6">
-                                            <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg border border-gray-200">
-                                                {record.staff}
-                                            </span>
-                                        </td>
-                                        <td className="px-8 py-6 text-gray-500 max-w-xs truncate">{record.reason}</td>
-                                        <td className="px-8 py-6 text-right text-gray-900">
-                                            {record.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                        </td>
-                                        <td className="px-8 py-6 text-center">
-                                            <div className="flex items-center justify-center gap-2">
-                                                <button className="p-2.5 hover:bg-white hover:shadow-md rounded-xl text-gray-300 hover:text-orange-600 transition-all">
-                                                    <TbFileText size={20} />
-                                                </button>
-                                                <button className="p-2.5 hover:bg-white hover:shadow-md rounded-xl text-gray-300 hover:text-emerald-600 transition-all">
-                                                    <TbPrinter size={20} />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+                        }
+                        onRowClick={() => setView('entry')}
+                    />
+                </div>
+                <ScrollToTop />
             </div>
         );
     }
-
     // --- VIEW: ENTRY (FORM) ---
     return (
-        <div className="min-h-screen bg-gray-50/50 -mt-6 -mx-6 px-8 py-8 animate-in slide-in-from-bottom-8 duration-700">
-            {/* Top Control Header */}
-            <div className="max-w-7xl mx-auto mb-8 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <button 
-                        onClick={() => setView('list')}
-                        className="p-4 bg-white border border-gray-100 text-gray-400 hover:text-orange-600 rounded-[24px] shadow-sm hover:shadow-md transition-all active:scale-90"
-                    >
-                        <TbArrowLeft size={28} />
-                    </button>
-                    <div>
-                        <h2 className="text-2xl font-bold text-gray-800">บันทึกการปรับปรุงสินค้า</h2>
-                        <div className="flex items-center gap-2 mt-1">
-                            <span className="text-sm font-semibold text-orange-500">Stock Adjustment</span>
-                            <div className="w-1 h-1 rounded-full bg-gray-300" />
-                            <span className="text-sm font-semibold text-gray-400">ระบุรายการเพิ่ม/ลดยอดสต๊อก</span>
-                        </div>
-                    </div>
-                </div>
+        <div className="bg-[#f8fafc] min-h-screen font-sans">
+            {/* 📍 Sticky Header Standard V4 */}
+            <StickyFormHeader 
+                title="บันทึกการปรับปรุงสินค้า (Stock Adjustment)"
+                icon={TbAdjustments}
+                breadcrumbs={[
+                    { label: 'พรีเมียม / ของแถม' },
+                    { label: 'ปรับปรุงสต๊อกสินค้า', onClick: () => setView('list') },
+                    { label: 'แบบฟอร์มบันทึก', active: true }
+                ]}
+                onBack={() => setView('list')}
+                onSave={submitAdjustment}
+                onExit={() => setView('list')}
+                onNew={() => {}} 
+                recorderName="SP137 (แอดมิน)"
+                recordDate="24 เม.ย. 2569"
+                docNo="AJ-2404XXXX"
+                docLabel="เลขที่ใบปรับปรุง"
+                topOffset="top-[64px]"
+            />
 
-                <div className="flex items-center gap-3">
-                    <button 
-                        onClick={() => setView('list')}
-                        className="px-6 py-3.5 bg-white border border-gray-100 text-gray-500 rounded-2xl text-base font-semibold hover:bg-rose-50 hover:text-rose-600 hover:border-rose-100 transition-all shadow-sm"
-                    >
-                        ยกเลิก
-                    </button>
-                    <button 
-                        onClick={submitAdjustment}
-                        className="flex items-center gap-3 px-10 py-3.5 bg-gray-900 text-white rounded-2xl text-base font-semibold shadow-lg shadow-gray-200 hover:bg-black transition-all active:scale-95 group"
-                    >
-                        <TbCheck size={20} className="group-hover:scale-125 transition-transform" />
-                        ยืนยันบันทึกรายการ
-                    </button>
-                </div>
-            </div>
+            <div className="max-w-[1600px] mx-auto p-10 space-y-10 flex flex-col">
 
             {/* Centered Main Form Card */}
             <div className="max-w-7xl mx-auto">
@@ -409,6 +369,7 @@ const PremiumsAdjustmentPage = () => {
                     </div>
                 </div>
             </div>
+        </div>
 
             {/* Footer Tag */}
             <div className="max-w-7xl mx-auto mt-8 flex items-center justify-center gap-3 opacity-30">

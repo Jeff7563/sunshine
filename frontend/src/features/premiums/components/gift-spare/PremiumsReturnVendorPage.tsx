@@ -7,12 +7,12 @@
  */
 import React, { useState } from 'react';
 import { 
-    TbSearch, TbPlus, TbTrash, TbDeviceFloppy, 
-    TbX, TbPrinter, TbArrowBackUp, TbCalendar,
+    TbSearch, TbPlus, TbCalendar,
     TbUser, TbFileText, TbTruckReturn, TbPackage,
-    TbReceipt, TbNote, TbBuildingStore
+    TbReceipt, TbNote, TbBuildingStore, TbBox
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
+import { StickyFormHeader } from '../../../stock/components';
 
 const PremiumsReturnVendorPage: React.FC = () => {
     // Navigation & State
@@ -41,252 +41,202 @@ const PremiumsReturnVendorPage: React.FC = () => {
         });
     };
 
-    return (
-        <div className="flex flex-col h-full bg-slate-50 font-sans text-slate-800">
-            {/* Header Area */}
-            <div className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shadow-sm">
-                <div className="flex items-center gap-3">
-                    <div className="p-2 bg-orange-100 text-orange-600 rounded-lg">
-                        <TbTruckReturn size={24} />
-                    </div>
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight text-slate-900">บันทึกส่งของคืนผู้จำหน่าย</h1>
-                        <p className="text-xs text-slate-500 font-medium">Purchase Return to Vendor Management</p>
-                    </div>
-                </div>
-                <div className="flex items-center gap-2">
-                    <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors border border-slate-200">
-                        <TbPrinter size={16} />
-                        พิมพ์ใบส่งคืน
-                    </button>
-                </div>
-            </div>
-
-            {/* Tab Navigation */}
-            <div className="px-6 mt-4">
-                <div className="flex gap-1 p-1 bg-slate-200/50 rounded-xl w-fit">
-                    <button 
-                        onClick={() => setActiveTab('info')}
-                        className={`px-6 py-2 text-sm font-bold rounded-lg transition-all flex items-center gap-2 ${activeTab === 'info' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:bg-slate-200'}`}
-                    >
-                        <TbFileText size={18} />
-                        ใบส่งคืนผู้จำหน่าย
-                    </button>
-                    <button 
-                        onClick={() => setActiveTab('items')}
-                        className={`px-6 py-2 text-sm font-bold rounded-lg transition-all flex items-center gap-2 ${activeTab === 'items' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:bg-slate-200'}`}
-                    >
-                        <TbPackage size={18} />
-                        รายการสินค้าที่ส่งคืน
-                    </button>
-                </div>
-            </div>
-
-            {/* Main Content Area */}
-            <div className="flex-1 overflow-auto p-6 pt-4">
-                {activeTab === 'info' ? (
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div className="p-6">
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                {/* Column 1 */}
-                                <div className="space-y-4">
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1">สาขาที่ส่งคืน</label>
-                                        <div className="relative">
-                                            <input type="text" className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm font-semibold" placeholder="ค้นหาสาขา..." defaultValue="01" />
-                                            <TbBuildingStore className="absolute left-3 top-2.5 text-slate-400" size={18} />
-                                        </div>
-                                    </div>
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1">เลขที่ Invoice</label>
-                                        <div className="relative">
-                                            <input type="text" className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm font-semibold" placeholder="ระบุเลขที่ Invoice..." />
-                                            <TbReceipt className="absolute left-3 top-2.5 text-slate-400" size={18} />
-                                        </div>
-                                    </div>
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1">วันที่ Invoice</label>
-                                        <div className="relative">
-                                            <input type="date" className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm font-semibold" />
-                                            <TbCalendar className="absolute left-3 top-2.5 text-slate-400" size={18} />
-                                        </div>
-                                    </div>
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1">รหัสพนักงาน</label>
-                                        <div className="relative">
-                                            <input type="text" className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm font-semibold" placeholder="ค้นหาพนักงาน..." />
-                                            <TbUser className="absolute left-3 top-2.5 text-slate-400" size={18} />
-                                        </div>
-                                    </div>
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1">วันครบดีล</label>
-                                        <div className="relative">
-                                            <input type="date" className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm font-semibold" />
-                                            <TbCalendar className="absolute left-3 top-2.5 text-slate-400" size={18} />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Column 2 */}
-                                <div className="space-y-4">
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1 text-orange-600">วันที่คืนสินค้า</label>
-                                        <div className="relative">
-                                            <input type="date" className="w-full pl-9 pr-4 py-2 bg-orange-50/50 border border-orange-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm font-black text-orange-700" />
-                                            <TbCalendar className="absolute left-3 top-2.5 text-orange-500" size={18} />
-                                        </div>
-                                    </div>
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1">อ้างถึงใบกำกับ</label>
-                                        <div className="relative">
-                                            <input type="text" className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm font-semibold" placeholder="ระบุเลขที่ใบกำกับ..." />
-                                            <TbFileText className="absolute left-3 top-2.5 text-slate-400" size={18} />
-                                        </div>
-                                    </div>
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1">รหัสเจ้าหนี้</label>
-                                        <div className="relative">
-                                            <input type="text" className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm font-semibold" placeholder="เลือกเจ้าหนี้..." />
-                                            <TbUser className="absolute left-3 top-2.5 text-slate-400" size={18} />
-                                        </div>
-                                    </div>
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1">เลขที่ใบลดหนี้ (CN)</label>
-                                        <div className="relative">
-                                            <input type="text" className="w-full pl-9 pr-4 py-2 bg-blue-50 border border-blue-100 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm font-bold text-blue-700" placeholder="Auto Generate หรือระบุเอง..." />
-                                            <TbFileText className="absolute left-3 top-2.5 text-blue-400" size={18} />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Column 3 */}
-                                <div className="space-y-4">
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1">เลขที่ใบส่งคืน</label>
-                                        <div className="relative">
-                                            <input type="text" className="w-full px-4 py-2 bg-slate-100 border border-slate-200 rounded-lg text-sm font-black text-slate-700" defaultValue="01R2-150300002" readOnly />
-                                        </div>
-                                    </div>
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1">วันที่ใบกำกับ</label>
-                                        <div className="relative">
-                                            <input type="date" className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm font-semibold" />
-                                            <TbCalendar className="absolute left-3 top-2.5 text-slate-400" size={18} />
-                                        </div>
-                                    </div>
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1">อัตราภาษี (%)</label>
-                                        <div className="relative">
-                                            <input type="number" className="w-full pl-9 pr-12 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm font-semibold text-right" defaultValue="7.00" />
-                                            <span className="absolute left-3 top-2.5 text-slate-400 text-sm font-bold">%</span>
-                                            <span className="absolute right-3 top-2.5 text-slate-400 text-[10px] font-bold">VAT</span>
-                                        </div>
-                                    </div>
-                                    <div className="group">
-                                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 block ml-1 text-blue-600">วันที่ใบลดหนี้</label>
-                                        <div className="relative">
-                                            <input type="date" className="w-full pl-9 pr-4 py-2 bg-blue-50/50 border border-blue-100 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm font-semibold" />
-                                            <TbCalendar className="absolute left-3 top-2.5 text-blue-400" size={18} />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Bottom Fields (Reason & VAT Mode) */}
-                            <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col md:flex-row gap-8">
-                                <div className="flex-1">
-                                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 block ml-1">สาเหตุการส่งคืน</label>
-                                    <div className="relative">
-                                        <textarea 
-                                            rows={4} 
-                                            className="w-full pl-9 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm font-medium leading-relaxed" 
-                                            placeholder="ระบุสาเหตุการส่งคืนสินค้า เช่น สินค้าชำรุด, สั่งรหัสผิด ฯลฯ"
-                                        ></textarea>
-                                        <TbNote className="absolute left-3 top-3.5 text-slate-400" size={20} />
-                                    </div>
-                                </div>
-                                <div className="w-full md:w-72">
-                                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 block ml-1 text-center md:text-left">ป้อนจำนวนเงินแบบ</label>
-                                    <div className="p-2 bg-slate-50 border border-slate-200 rounded-xl flex flex-col gap-2">
-                                        <button 
-                                            onClick={() => setVatMode('include')}
-                                            className={`flex items-center justify-between px-4 py-3 rounded-lg border transition-all ${vatMode === 'include' ? 'bg-white border-orange-500 text-orange-700 shadow-sm ring-1 ring-orange-500' : 'bg-transparent border-transparent text-slate-500 hover:bg-white/50'}`}
-                                        >
-                                            <span className="text-sm font-bold">รวม VAT</span>
-                                            <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${vatMode === 'include' ? 'border-orange-500 bg-orange-500' : 'border-slate-300'}`}>
-                                                {vatMode === 'include' && <div className="w-2 h-2 bg-white rounded-full"></div>}
-                                            </div>
-                                        </button>
-                                        <button 
-                                            onClick={() => setVatMode('exclude')}
-                                            className={`flex items-center justify-between px-4 py-3 rounded-lg border transition-all ${vatMode === 'exclude' ? 'bg-white border-orange-500 text-orange-700 shadow-sm ring-1 ring-orange-500' : 'bg-transparent border-transparent text-slate-500 hover:bg-white/50'}`}
-                                        >
-                                            <span className="text-sm font-bold">แยก VAT</span>
-                                            <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${vatMode === 'exclude' ? 'border-orange-500 bg-orange-500' : 'border-slate-300'}`}>
-                                                {vatMode === 'exclude' && <div className="w-2 h-2 bg-white rounded-full"></div>}
-                                            </div>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                ) : (
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-12 text-center">
-                        <div className="mx-auto w-24 h-24 bg-slate-100 text-slate-300 rounded-full flex items-center justify-center mb-4">
-                            <TbPackage size={48} />
-                        </div>
-                        <h3 className="text-lg font-bold text-slate-800">ยังไม่มีรายการสินค้า</h3>
-                        <p className="text-sm text-slate-500 mt-1 max-w-xs mx-auto">กดปุ่ม "เพิ่ม" ที่แถบเมนูด้านล่าง เพื่อเริ่มใส่รายการสินค้าที่ต้องการส่งคืน</p>
-                        <button className="mt-6 px-6 py-2 bg-orange-600 text-white rounded-lg text-sm font-bold hover:bg-orange-700 transition-all flex items-center gap-2 mx-auto">
-                            <TbPlus size={18} />
-                            เพิ่มรายการสินค้า
-                        </button>
+    // Helper Components
+    const FormRow = ({ label, children, icon: Icon }: any) => (
+        <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 group">
+            <label className="text-sm font-bold text-slate-600 md:w-36 lg:w-44 shrink-0">{label}</label>
+            <div className="flex-1 relative">
+                {children}
+                {Icon && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-300 group-focus-within:text-orange-500 transition-colors pointer-events-none">
+                        <Icon size={16} />
                     </div>
                 )}
             </div>
+        </div>
+    );
 
-            {/* Bottom Sticky Action Bar */}
-            <div className="bg-white border-t border-slate-200 px-6 py-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
-                <div className="flex flex-wrap items-center justify-center md:justify-between gap-4">
-                    <div className="flex items-center gap-2">
-                        <button className="p-2.5 text-slate-500 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-all border border-slate-200" title="พิมพ์">
-                            <TbPrinter size={22} />
-                        </button>
-                    </div>
+    const InputNew = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
+        <input 
+            {...props}
+            className={`w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm ${props.readOnly ? 'bg-slate-50 text-slate-500 cursor-not-allowed border-dashed' : ''} ${props.className || ''}`}
+        />
+    );
 
-                    <div className="flex items-center gap-2">
-                        <button className="flex items-center gap-2 px-6 py-2.5 bg-slate-800 text-white rounded-xl text-sm font-bold hover:bg-slate-900 transition-all shadow-sm">
-                            <TbPlus size={18} />
-                            เพิ่ม
-                        </button>
-                        <button className="flex items-center gap-2 px-6 py-2.5 bg-white text-rose-600 border border-rose-100 rounded-xl text-sm font-bold hover:bg-rose-50 transition-all shadow-sm">
-                            <TbTrash size={18} />
-                            ลบ
-                        </button>
-                        <button className="flex items-center gap-2 px-6 py-2.5 bg-white text-blue-600 border border-blue-100 rounded-xl text-sm font-bold hover:bg-blue-50 transition-all shadow-sm">
-                            <TbSearch size={18} />
-                            สอบถาม
-                        </button>
-                        <div className="h-8 w-px bg-slate-200 mx-2"></div>
-                        <button 
-                            onClick={handleSave}
-                            className="flex items-center gap-2 px-8 py-2.5 bg-orange-600 text-white rounded-xl text-sm font-bold hover:bg-orange-700 transition-all shadow-md shadow-orange-200"
-                        >
-                            <TbDeviceFloppy size={18} />
-                            บันทึก
-                        </button>
-                        <button className="flex items-center gap-2 px-6 py-2.5 bg-white text-slate-500 border border-slate-200 rounded-xl text-sm font-bold hover:bg-slate-100 transition-all">
-                            <TbX size={18} />
-                            ยกเลิก
-                        </button>
-                        <button className="flex items-center gap-2 px-6 py-2.5 bg-slate-100 text-slate-600 rounded-xl text-sm font-bold hover:bg-slate-200 transition-all border border-slate-200">
-                            <TbArrowBackUp size={18} />
-                            ออก
-                        </button>
-                    </div>
-                </div>
+    return (
+        <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans text-slate-800">
+            <StickyFormHeader 
+                title="บันทึกส่งของคืนผู้จำหน่าย"
+                icon={TbTruckReturn}
+                onBack={() => {}}
+                onSave={handleSave}
+                onExit={() => {}}
+                onNew={() => {}}
+                onInquiry={() => {}}
+                recorderName="SP137 (แอดมิน)"
+                recordDate="30 เม.ย. 2569 07:00"
+                docNo="01R2-150300002"
+                docLabel="เลขที่ใบส่งคืน"
+                topOffset="top-[64px]"
+                breadcrumbs={[
+                    { label: 'พรีเมียม / ของแถม' },
+                    { label: 'ส่งคืนสินค้า' },
+                    { label: 'ส่งคืนผู้จำหน่าย', active: true }
+                ]}
+            />
+
+            {/* Navigation Tabs */}
+            <div className="flex gap-8 px-14 border-b border-slate-200 bg-white shadow-sm">
+                {[
+                    { id: 'info', label: 'ใบส่งคืนผู้จำหน่าย', icon: TbFileText },
+                    { id: 'items', label: 'รายการสินค้าที่ส่งคืน', icon: TbPackage }
+                ].map(tab => (
+                    <button 
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id as any)}
+                        className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === tab.id ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    >
+                        <tab.icon size={20} />
+                        {tab.label}
+                    </button>
+                ))}
             </div>
+
+            {/* Main Content Area */}
+            <main className="flex-1 p-10 overflow-auto">
+                <div className="max-w-[1600px] mx-auto">
+                    {activeTab === 'info' ? (
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                            
+                            {/* Left Section: Main Form */}
+                            <div className="lg:col-span-8 flex flex-col gap-8">
+                                <div className="bg-white rounded-[40px] border border-slate-200 shadow-sm overflow-hidden p-12 relative">
+                                    <div className="absolute top-0 right-0 p-10 text-slate-50 opacity-10 pointer-events-none">
+                                        <TbTruckReturn size={160} />
+                                    </div>
+                                    
+                                    <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
+                                        <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                                            <TbFileText size={32} />
+                                        </div>
+                                        <div>
+                                            <h2 className="text-2xl font-bold text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารส่งคืน</h2>
+                                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Return Header Information & Vendor Details</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
+                                        <FormRow label="สาขาที่ส่งคืน" icon={TbBuildingStore}>
+                                            <InputNew value="01" readOnly />
+                                        </FormRow>
+                                        <FormRow label="วันที่ส่งคืน" icon={TbCalendar}>
+                                            <InputNew type="date" />
+                                        </FormRow>
+                                        <FormRow label="เลขที่ Invoice" icon={TbReceipt}>
+                                            <InputNew placeholder="ระบุเลขที่ Invoice..." />
+                                        </FormRow>
+                                        <FormRow label="อ้างถึงใบกำกับ" icon={TbFileText}>
+                                            <InputNew placeholder="ระบุเลขที่ใบกำกับ..." />
+                                        </FormRow>
+                                        <FormRow label="วันที่ Invoice" icon={TbCalendar}>
+                                            <InputNew type="date" />
+                                        </FormRow>
+                                        <FormRow label="รหัสเจ้าหนี้" icon={TbUser}>
+                                            <div className="flex gap-2 relative">
+                                                <input 
+                                                    placeholder="เลือกเจ้าหนี้..."
+                                                    className="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl text-sm font-bold text-orange-600 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all placeholder:text-orange-300"
+                                                />
+                                                <button className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-orange-400 hover:text-orange-600 transition-colors">
+                                                    <TbSearch size={20} />
+                                                </button>
+                                            </div>
+                                        </FormRow>
+                                        <FormRow label="รหัสพนักงาน" icon={TbUser}>
+                                            <InputNew placeholder="ค้นหาพนักงาน..." />
+                                        </FormRow>
+                                        <FormRow label="เลขที่ใบลดหนี้ (CN)" icon={TbFileText}>
+                                            <InputNew placeholder="Auto Generate หรือระบุเอง..." className="bg-blue-50 border-blue-100 text-blue-600 focus:ring-blue-500/10 focus:border-blue-500" />
+                                        </FormRow>
+                                        <FormRow label="วันครบดีล" icon={TbCalendar}>
+                                            <InputNew type="date" />
+                                        </FormRow>
+                                        <FormRow label="วันที่ใบกำกับ" icon={TbCalendar}>
+                                            <InputNew type="date" />
+                                        </FormRow>
+                                        <FormRow label="อัตราภาษี (%)" icon={TbBox}>
+                                            <div className="relative">
+                                                <InputNew type="number" defaultValue="7.00" className="text-right pr-12" />
+                                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">%</span>
+                                            </div>
+                                        </FormRow>
+                                        <FormRow label="วันที่ใบลดหนี้" icon={TbCalendar}>
+                                            <InputNew type="date" />
+                                        </FormRow>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Right Section: Summary & Actions */}
+                            <div className="lg:col-span-4 flex flex-col gap-10">
+                                <div className="bg-orange-600 border border-orange-500 shadow-xl shadow-orange-200/50 rounded-[40px] p-10 flex flex-col space-y-10 relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 p-6 text-white/10 pointer-events-none">
+                                        <TbTruckReturn size={100} />
+                                    </div>
+
+                                    <div className="space-y-2 pb-6 border-b border-orange-500/30 relative z-10">
+                                        <p className="text-[10px] font-bold text-orange-200 uppercase tracking-wider">เลขที่ใบส่งคืนสินค้า</p>
+                                        <p className="text-3xl font-bold text-white tracking-tight leading-none">01R2-150300002</p>
+                                    </div>
+
+                                    <div className="space-y-4 relative z-10">
+                                        <p className="text-[10px] font-bold text-orange-100 uppercase tracking-wider flex items-center gap-2">
+                                            <TbReceipt size={14} /> ป้อนจำนวนเงินแบบ
+                                        </p>
+                                        <div className="grid grid-cols-2 gap-2 p-1.5 bg-orange-700/30 rounded-2xl border border-orange-500/30 backdrop-blur-sm">
+                                            <button 
+                                                onClick={() => setVatMode('include')}
+                                                className={`py-3 rounded-xl text-xs font-bold transition-all ${vatMode === 'include' ? 'bg-white text-orange-600 shadow-md ring-1 ring-white/50' : 'text-orange-100 hover:text-white'}`}
+                                            >
+                                                รวม VAT
+                                            </button>
+                                            <button 
+                                                onClick={() => setVatMode('exclude')}
+                                                className={`py-3 rounded-xl text-xs font-bold transition-all ${vatMode === 'exclude' ? 'bg-white text-orange-600 shadow-md ring-1 ring-white/50' : 'text-orange-100 hover:text-white'}`}
+                                            >
+                                                แยก VAT
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-3 relative z-10">
+                                        <label className="text-[10px] font-bold text-orange-100 uppercase tracking-wider flex items-center gap-2">
+                                            <TbNote size={14} /> สาเหตุการส่งคืน
+                                        </label>
+                                        <textarea 
+                                            rows={5}
+                                            className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-3xl text-sm font-bold text-white placeholder:text-orange-200/50 outline-none focus:ring-4 focus:ring-white/10 focus:border-white/30 transition-all resize-none shadow-inner"
+                                            placeholder="ระบุสาเหตุการส่งคืน..."
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="bg-white rounded-[40px] border border-slate-200 shadow-sm p-24 text-center">
+                            <div className="mx-auto w-32 h-32 bg-slate-50 text-slate-200 rounded-full flex items-center justify-center mb-8 border border-slate-100">
+                                <TbPackage size={64} className="opacity-20" />
+                            </div>
+                            <h3 className="text-2xl font-bold text-slate-800 mb-2 tracking-tight">ยังไม่มีรายการสินค้าที่ส่งคืน</h3>
+                            <p className="text-sm text-slate-400 font-bold max-w-xs mx-auto italic underline decoration-slate-200 underline-offset-4 tracking-wide mb-10">กรุณาเพิ่มรายการสินค้าที่ต้องการส่งคืนผู้จำหน่าย</p>
+                            <button className="px-10 py-4 bg-slate-900 text-white rounded-2xl text-sm font-bold hover:bg-slate-800 transition-all shadow-xl shadow-slate-200 flex items-center gap-3 mx-auto active:scale-95">
+                                <TbPlus size={22} /> เพิ่มรายการสินค้า
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </main>
+
         </div>
     );
 };

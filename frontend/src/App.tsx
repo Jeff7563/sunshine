@@ -22,6 +22,7 @@ import PremiumsBacklogPage from './features/premiums/components/gift-spare/Premi
 import PremiumsPriceUpdatePage from './features/premiums/components/gift-spare/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from './features/premiums/components/gift-spare/InventoryDepreciationPage';
 import PremiumsReturnVendorPage from './features/premiums/components/gift-spare/PremiumsReturnVendorPage';
+import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from './features/premiums/components/setup';
 import {
   ReceiveReportPage,
   StockBalanceReportPage,
@@ -225,6 +226,10 @@ function App() {
               <Route path="depreciation" element={<InventoryDepreciationPage />} />
               <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
               <Route path="promotions" element={<SalesPromotionPage />} />
+              <Route path="setup/brands" element={<BrandSetupPage />} />
+              <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
+              <Route path="setup/product-master" element={<ProductMasterPage />} />
+              <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
               <Route path="reports">
                 <Route index element={<PremiumReportsOverview />} />
                 <Route path="receive" element={<ReceiveReportPage />} />

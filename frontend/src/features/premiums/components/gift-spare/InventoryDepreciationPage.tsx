@@ -11,14 +11,12 @@ import {
     TbTrendingDown, 
     TbSearch, 
     TbPlus, 
-    TbTrash, 
     TbHistory,
-    TbArrowLeft,
-    TbCheck,
     TbX,
-    TbPrinter,
-    TbDownload
+    TbFileText,
+    TbCalendar
 } from 'react-icons/tb';
+import { PageHeader, DashboardMainTable, ScrollToTop, SearchBar, StickyFormHeader, SummaryCard } from '../../../stock/components';
 
 const InventoryDepreciationPage = () => {
     // Navigation State: 'list' or 'entry'
@@ -103,120 +101,151 @@ const InventoryDepreciationPage = () => {
     // --- VIEW: LIST (HISTORY) ---
     if (view === 'list') {
         return (
-            <div className="min-h-screen bg-gray-50/50 -mt-6 -mx-6 px-8 py-8 animate-in fade-in duration-500 space-y-8">
-                {/* Header Section */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                    <div className="flex items-center gap-5">
-                        <div className="p-4 bg-orange-600 text-white rounded-lg shadow-xl shadow-orange-600/10">
-                            <TbTrendingDown size={32} />
-                        </div>
-                        <div>
-                            <h1 className="text-2xl font-bold text-gray-800">บันทึกค่าเสื่อมสภาพสินค้า</h1>
-                            <p className="text-sm font-semibold text-gray-400 mt-0.5">Inventory Depreciation Record</p>
-                        </div>
-                    </div>
-                    <div className="flex gap-3">
+            <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
+                <div className="max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-700">
+                    
+                    {/* Header Standard V4 */}
+                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+                        <PageHeader 
+                            icon={TbTrendingDown} 
+                            title="บันทึกตัดค่าเสื่อมสินค้า" 
+                            breadcrumbs={[
+                                { label: 'พรีเมียม / ของแถม' },
+                                { label: 'ตัดค่าเสื่อมสินค้า', active: true }
+                            ]} 
+                        />
                         <button 
                             onClick={() => setView('entry')}
-                            className="flex items-center gap-3 px-8 py-3 bg-orange-600 text-white rounded font-bold shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 group tracking-wide"
+                            className="flex items-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
                         >
-                            <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
-                            บันทึกค่าเสื่อมสภาพใหม่
+                            <TbPlus size={22} /> บันทึกตัดค่าเสื่อมใหม่
                         </button>
                     </div>
-                </div>
 
-                {/* History Table */}
-                <section className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-                    <div className="p-6 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-                             <div className="w-1 h-5 bg-orange-500 rounded-full" />
-                             รายการล่าสุด
-                        </h3>
-                        <div className="flex items-center gap-3">
-                            <div className="relative group w-80">
-                                <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                                <input
+                    {/* Stats Grid Standard V4 */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <SummaryCard 
+                            icon={TbHistory} 
+                            label="ตัดเสื่อมเดือนนี้" 
+                            value="12" 
+                            unit="ครั้ง" 
+                            color="orange" 
+                        />
+                        <SummaryCard 
+                            icon={TbTrendingDown} 
+                            label="มูลค่าที่ตัดเสื่อม" 
+                            value="5,770" 
+                            unit="บาท" 
+                            color="red" 
+                        />
+                        <SummaryCard 
+                            icon={TbFileText} 
+                            label="รายการรอยืนยัน" 
+                            value="2" 
+                            unit="รายการ" 
+                            color="blue" 
+                        />
+                    </div>
+
+                    {/* History Table Standard V4 */}
+                    <DashboardMainTable 
+                        title="รายการตัดค่าเสื่อมล่าสุด"
+                        subtitle="Recent Inventory Depreciation History"
+                        icon={TbFileText}
+                        data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()))}
+                        columns={[
+                            { 
+                                header: 'เลขที่เอกสาร', 
+                                render: (item: any) => (
+                                    <div className="flex flex-col">
+                                        <span className="text-orange-600 font-black tracking-tight group-hover:underline">{item.docNo}</span>
+                                        <div className="flex items-center gap-2 text-slate-400 text-[10px] mt-0.5">
+                                            <TbCalendar size={12} />
+                                            <span>{item.date}</span>
+                                        </div>
+                                    </div>
+                                ),
+                                width: '180px'
+                            },
+                            { header: 'พนักงานบันทึก', key: 'staff', width: '140px' },
+                            { header: 'คลัง / สาขา', key: 'branch', align: 'center', width: '120px' },
+                            { 
+                                header: 'จำนวนรายการ', 
+                                render: (item: any) => `${item.itemsCount} รายการ`,
+                                align: 'center',
+                                width: '140px'
+                            },
+                            { 
+                                header: 'มูลค่ารวมที่ลดลง', 
+                                render: (item: any) => item.totalValue.toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+                                align: 'right',
+                                className: 'font-black text-rose-600'
+                            },
+                            { 
+                                header: 'สถานะ', 
+                                render: (item: any) => (
+                                    <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm">
+                                        {item.status}
+                                    </span>
+                                ),
+                                align: 'center'
+                            }
+                        ]}
+                        headerActions={
+                            <div className="relative w-full md:w-96">
+                                <SearchBar 
                                     value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    onChange={(val) => setSearch(val)}
                                     placeholder="ค้นหาเลขที่เอกสาร..."
-                                    className="text-base font-semibold w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-orange-100 focus:border-orange-500 outline-none transition-all"
                                 />
                             </div>
-                            <button className="p-2.5 bg-white border border-gray-300 text-gray-400 hover:text-emerald-600 rounded transition-all shadow-sm active:scale-95">
-                                <TbDownload size={20} />
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left">
-                            <thead className="bg-gray-50 text-sm font-semibold text-gray-500">
-                                <tr>
-                                    <th className="px-6 py-4">เลขที่เอกสาร</th>
-                                    <th className="px-6 py-4 text-center">วันที่บันทึก</th>
-                                    <th className="px-6 py-4 text-center">คลัง/สาขา</th>
-                                    <th className="px-6 py-4 text-center">จำนวนรายการ</th>
-                                    <th className="px-6 py-4 text-right">มูลค่ารวมที่ลดลง</th>
-                                    <th className="px-6 py-4 text-center">สถานะ</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100 text-sm font-semibold">
-                                {records.map((r) => (
-                                    <tr key={r.id} className="hover:bg-orange-50/20 transition-colors group cursor-pointer" onClick={() => setView('entry')}>
-                                        <td className="px-6 py-4 text-orange-600 group-hover:underline">{r.docNo}</td>
-                                        <td className="px-6 py-4 text-gray-500 text-center">{r.date}</td>
-                                        <td className="px-6 py-4 text-center">
-                                            <span className="px-2.5 py-1 bg-gray-100 text-gray-500 rounded border border-gray-200">
-                                                {r.branch}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-center text-gray-800">{r.itemsCount}</td>
-                                        <td className="px-6 py-4 text-right text-rose-600">
-                                            - {r.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                        </td>
-                                        <td className="px-6 py-4 text-center">
-                                            <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full border border-emerald-100">
-                                                {r.status}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+                        }
+                        onRowClick={() => setView('entry')}
+                    />
+                </div>
+                <ScrollToTop />
             </div>
         );
     }
 
     // --- VIEW: ENTRY (FORM) ---
     return (
-        <div className="p-6 bg-gray-100 min-h-screen">
-            <div className="max-w-full mx-auto bg-white border border-gray-300 rounded shadow-md overflow-hidden flex flex-col">
-                {/* Header Section */}
-                <div className="bg-gray-200 px-4 py-2 border-b border-gray-300 flex justify-between items-center">
-                    <div className="flex items-center gap-2">
-                        <h2 className="text-2xl font-bold text-gray-700">บันทึกค่าเสื่อมสภาพสินค้าพรีเมียม</h2>
-                    </div>
-                    <button onClick={() => setView('list')} className="text-gray-500 hover:text-red-600 transition-colors">
-                        <TbX size={18} />
-                    </button>
-                </div>
+        <div className="bg-[#f8fafc] min-h-screen font-sans">
+            {/* 📍 Sticky Header Standard V4 */}
+            <StickyFormHeader 
+                title="บันทึกค่าเสื่อมสภาพสินค้า (Inventory Depreciation)"
+                icon={TbTrendingDown}
+                breadcrumbs={[
+                    { label: 'พรีเมียม / ของแถม' },
+                    { label: 'ตัดค่าเสื่อมสินค้า', onClick: () => setView('list') },
+                    { label: 'แบบฟอร์มบันทึก', active: true }
+                ]}
+                onBack={() => setView('list')}
+                onSave={submitDepreciation}
+                onInquiry={() => setShowInquiryModal(true)}
+                onExit={() => setView('list')}
+                onNew={() => {}} 
+                recorderName="SP137 (แอดมิน)"
+                recordDate="29 เม.ย. 2569"
+                docNo="DP-2604XXXX"
+                docLabel="เลขที่เอกสาร"
+                topOffset="top-[64px]"
+            />
 
-                {/* Tabs */}
-                <div className="flex bg-gray-50 border-b border-gray-300">
+            <div className="max-w-[1600px] mx-auto p-10 space-y-10 flex flex-col">
+                {/* Tabs Section Standard V4 */}
+                <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex">
                     <button 
                         onClick={() => setEntryTab('info')}
-                        className={`px-8 py-3 text-base font-semibold border-r border-gray-300 ${entryTab === 'info' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
+                        className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${entryTab === 'info' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
                     >
-                        บันทึกค่าเสื่อมสภาพ
+                        <TbFileText size={22} /> ข้อมูลการตัดค่าเสื่อม
                     </button>
                     <button 
                         onClick={() => setEntryTab('items')}
-                        className={`px-8 py-3 text-base font-semibold border-r border-gray-300 ${entryTab === 'items' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600' : 'text-gray-500 hover:bg-gray-100'}`}
+                        className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${entryTab === 'items' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
                     >
-                        รายการสินค้า
+                        <TbTrendingDown size={22} /> รายการสินค้า
                     </button>
                 </div>
 
@@ -347,23 +376,6 @@ const InventoryDepreciationPage = () => {
                     )}
                 </div>
 
-                {/* Footer Buttons (Matching Screenshot) */}
-                <div className="bg-[#0f172a] p-4 flex justify-between items-center">
-                    <div className="flex gap-2">
-                        <button className="p-2.5 bg-slate-800 text-slate-400 rounded hover:text-white transition-all border border-slate-700 shadow-sm"><TbPrinter size={20} /></button>
-                        <button className="p-2.5 bg-slate-800 text-slate-400 rounded hover:text-white transition-all border border-slate-700 shadow-sm"><TbPrinter size={20} /></button>
-                        <button className="p-2.5 bg-slate-800 text-slate-400 rounded hover:text-white transition-all border border-slate-700 shadow-sm"><TbHistory size={20} /></button>
-                    </div>
-                    <div className="flex gap-2.5">
-                        <button onClick={() => setView('entry')} className="flex items-center gap-2.5 px-8 py-2.5 bg-orange-600 text-white rounded text-base font-semibold hover:bg-orange-700 transition-all shadow-lg active:scale-95"><TbPlus size={18} /> เพิ่ม</button>
-                        <button className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-slate-500 rounded text-base font-semibold cursor-not-allowed border border-slate-600"><TbTrash size={18} /> ลบ</button>
-                        <button onClick={() => setShowInquiryModal(true)} className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-white rounded text-base font-semibold hover:bg-slate-600 border border-slate-600 shadow-sm active:scale-95"><TbSearch size={18} /> สอบถาม</button>
-                        <button onClick={submitDepreciation} className="flex items-center gap-2.5 px-10 py-2.5 bg-emerald-600 text-white rounded text-base font-semibold hover:bg-emerald-700 shadow-lg active:scale-95"><TbCheck size={18} /> บันทึก</button>
-                        <button onClick={() => setView('list')} className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-white rounded text-base font-semibold hover:bg-slate-600 border border-slate-600 shadow-sm active:scale-95"><TbX size={18} /> ยกเลิก</button>
-                        <button onClick={() => setView('list')} className="flex items-center gap-2.5 px-8 py-2.5 bg-slate-700 text-white rounded text-base font-semibold hover:bg-slate-600 border border-slate-600 shadow-sm active:scale-95"><TbArrowLeft size={18} /> ออก</button>
-                    </div>
-                </div>
-
                 {/* Inquiry Modal (Styled like Receive Page) */}
                 {showInquiryModal && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
@@ -412,7 +424,7 @@ const InventoryDepreciationPage = () => {
                                             </tr>
                                         </thead>
                                         <tbody className="text-sm font-semibold">
-                                            {mockProducts.map((p, i) => (
+                                            {mockProducts.map((p: any, i: number) => (
                                                 <tr key={i} className="hover:bg-orange-50/50 border-b border-gray-50 transition-colors cursor-pointer group" onDoubleClick={() => { setSelectedItemCode(p.code); setShowInquiryModal(false); }}>
                                                     <td className="px-4 py-3 text-orange-600 border-r border-gray-50">{p.code}</td>
                                                     <td className="px-4 py-3 text-gray-700 border-r border-gray-50">{p.name}</td>
@@ -441,6 +453,5 @@ const InventoryDepreciationPage = () => {
         </div>
     );
 };
-
 
 export default InventoryDepreciationPage;

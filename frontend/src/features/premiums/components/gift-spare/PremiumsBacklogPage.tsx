@@ -7,12 +7,15 @@
  */
 import React, { useState } from 'react';
 import { 
-    TbSearch, TbPlus, TbTrash, TbPrinter, 
-    TbBox, TbTruckDelivery, TbUser,
+    TbSearch, TbPlus, TbTrash, 
+    TbTruckDelivery, TbUser,
     TbCheck, TbX, TbInfoCircle, TbCalendar,
     TbSettings, TbFileText,
-    TbArrowLeft
+    TbClipboardCheck,
+    TbHistory,
+    TbBox
 } from 'react-icons/tb';
+import { PageHeader, DashboardMainTable, ScrollToTop, SearchBar, StickyFormHeader, SummaryCard } from '../../../stock/components';
 import Swal from 'sweetalert2';
 
 const PremiumsBacklogPage: React.FC = () => {
@@ -52,157 +55,145 @@ const PremiumsBacklogPage: React.FC = () => {
     // --- VIEW: LIST (HISTORY) ---
     if (view === 'list') {
         return (
-            <div className="space-y-8 animate-in fade-in duration-700">
-                {/* Header Section */}
-                <section className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm relative overflow-hidden">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-                        <div className="flex items-center gap-5">
-                            <div className="p-4 bg-[#0f172a] text-orange-500 rounded-2xl shadow-xl">
-                                <TbTruckDelivery size={32} />
-                            </div>
-                            <div>
-                                <h1 className="text-2xl font-bold text-gray-900">บันทึกจ่ายค้างของแถม</h1>
-                                <p className="text-sm font-semibold text-gray-400 mt-1">การติดตามและบันทึกการจ่ายค้างของแถม (Backlog Distribution)</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <button onClick={() => setView('entry')} className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-xl font-semibold text-sm hover:bg-orange-700 transition-all shadow-lg active:scale-95">
-                                <TbPlus size={20} /> บันทึกจ่ายค้างใหม่
-                            </button>
-                        </div>
+            <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
+                <div className="max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-700">
+                    
+                    {/* Header Standard V4 */}
+                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+                        <PageHeader 
+                            icon={TbTruckDelivery} 
+                            title="บันทึกจ่ายค้างของแถม" 
+                            breadcrumbs={[
+                                { label: 'พรีเมียม / ของแถม' },
+                                { label: 'จ่ายค้างของแถม', active: true }
+                            ]} 
+                        />
+                        <button 
+                            onClick={() => setView('entry')}
+                            className="flex items-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
+                        >
+                            <TbPlus size={22} /> บันทึกจ่ายค้างใหม่
+                        </button>
                     </div>
 
-                    <div className="mt-8 flex flex-col md:flex-row gap-6 items-end justify-between border-t border-gray-100 pt-8">
-                        <div className="flex flex-col gap-2 w-full md:w-80">
-                            <span className="text-base font-semibold text-gray-400 ml-1">ค้นหาเลขที่เอกสาร</span>
-                            <div className="relative group">
-                                <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors" size={18} />
-                                <input 
-                                    className="text-base font-semibold w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-50 outline-none shadow-sm transition-all"
-                                    placeholder="พิมพ์เลขที่เอกสาร, ชื่อลูกค้า..."
+                    {/* Stats Grid Standard V4 */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <SummaryCard 
+                            icon={TbHistory} 
+                            label="ค้างจ่ายสะสม" 
+                            value="42" 
+                            unit="รายการ" 
+                            color="orange" 
+                        />
+                        <SummaryCard 
+                            icon={TbClipboardCheck} 
+                            label="จ่ายแล้ววันนี้" 
+                            value="5" 
+                            unit="รายการ" 
+                            color="emerald" 
+                        />
+                        <SummaryCard 
+                            icon={TbUser} 
+                            label="ลูกค้าที่รอของ" 
+                            value="18" 
+                            unit="คน" 
+                            color="blue" 
+                        />
+                    </div>
+
+                    {/* History Table Standard V4 */}
+                    <DashboardMainTable 
+                        title="รายการใบจ่ายค้างล่าสุด"
+                        subtitle="Recent Backlog Distribution History"
+                        icon={TbFileText}
+                        data={[
+                            { id: 1, docNo: 'BL-26040001', date: '22/04/2026', customer: 'สมชาย ใจดี', chassis: 'TH-1234567890', itemsCount: 2, status: 'จ่ายแล้ว' },
+                            { id: 2, docNo: 'BL-26040002', date: '22/04/2026', customer: 'สมหญิง รักดี', chassis: 'TH-0987654321', itemsCount: 3, status: 'จ่ายแล้ว' },
+                            { id: 3, docNo: 'BL-26040003', date: '22/04/2026', customer: 'วิชัย กล้าหาญ', chassis: 'TH-1122334455', itemsCount: 2, status: 'จ่ายแล้ว' },
+                        ].filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.customer.toLowerCase().includes(search.toLowerCase()))}
+                        columns={[
+                            { 
+                                header: 'เลขที่เอกสาร', 
+                                render: (item: any) => (
+                                    <div className="flex flex-col">
+                                        <span className="text-orange-600 font-bold tracking-tight group-hover:underline">{item.docNo}</span>
+                                        <div className="flex items-center gap-2 text-slate-400 text-[10px] mt-0.5">
+                                            <TbCalendar size={12} />
+                                            <span>{item.date}</span>
+                                        </div>
+                                    </div>
+                                ),
+                                width: '180px'
+                            },
+                            { 
+                                header: 'ข้อมูลลูกค้า / เลขตัวถัง', 
+                                render: (item: any) => (
+                                    <div className="flex flex-col">
+                                        <span className="text-slate-800 font-bold">{item.customer}</span>
+                                        <span className="text-blue-500 text-xs font-bold tracking-tighter mt-0.5 uppercase">{item.chassis}</span>
+                                    </div>
+                                )
+                            },
+                            { 
+                                header: 'จำนวนรายการ', 
+                                render: (item: any) => `${item.itemsCount} รายการ`,
+                                align: 'right', 
+                                className: 'font-bold text-slate-900' 
+                            },
+                            { 
+                                header: 'สถานะ', 
+                                render: (item: any) => (
+                                    <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold uppercase tracking-wider border border-emerald-100 shadow-sm">
+                                        {item.status}
+                                    </span>
+                                ),
+                                align: 'center'
+                            }
+                        ]}
+                        headerActions={
+                            <div className="relative w-full md:w-96">
+                                <SearchBar 
                                     value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    onChange={(val) => setSearch(val)}
+                                    placeholder="ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..."
                                 />
                             </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-8">
-                            <div className="flex flex-col items-end gap-1">
-                                <span className="text-base font-semibold text-gray-400">ค้างจ่ายสะสม</span>
-                                <span className="text-2xl font-bold text-orange-600">42 <span className="text-sm font-semibold text-gray-300">รายการ</span></span>
-                            </div>
-                            <div className="w-px h-8 bg-gray-100" />
-                            <div className="flex flex-col items-end gap-1">
-                                <span className="text-base font-semibold text-gray-400">จ่ายแล้ววันนี้</span>
-                                <span className="text-2xl font-bold text-emerald-500">5 <span className="text-sm font-semibold text-gray-300">รายการ</span></span>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <div className="mt-4 pb-12">
-                    <div className="bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden">
-                        <table className="w-full text-left border-collapse">
-                            <thead className="text-sm font-semibold">
-                                <tr className="bg-slate-50 text-slate-500 border-b border-gray-200">
-                                    <th className="px-8 py-4">วันที่จ่าย / เลขที่เอกสาร</th>
-                                    <th className="px-8 py-4">ข้อมูลลูกค้า / เลขตัวถัง</th>
-                                    <th className="px-8 py-4 text-right">จำนวนรายการ</th>
-                                    <th className="px-8 py-4 text-center">สถานะ</th>
-                                    <th className="px-8 py-4 text-center">จัดการ</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100 text-sm font-semibold">
-                                {[1, 2, 3].map((i) => (
-                                    <tr key={i} className="hover:bg-orange-50/50 transition-all group border-b border-gray-50 last:border-0">
-                                        <td className="px-8 py-6">
-                                            <div className="flex flex-col">
-                                                <span className="text-gray-800 mb-1.5 group-hover:text-orange-600 transition-colors">BL-2604000{i}</span>
-                                                <div className="flex items-center gap-2 text-gray-400">
-                                                    <TbCalendar size={12} />
-                                                    <span>22/04/2026</span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <div className="flex flex-col">
-                                                <span className="text-gray-800">สมชาย ใจดี</span>
-                                                <span className="text-blue-500 mt-1">TH-1234567890</span>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6 text-right">
-                                            <span className="text-gray-900">{i + 1} รายการ</span>
-                                        </td>
-                                        <td className="px-8 py-6 text-center">
-                                            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100">
-                                                จ่ายแล้ว
-                                            </span>
-                                        </td>
-                                        <td className="px-8 py-6 text-center">
-                                            <div className="flex items-center justify-center gap-2">
-                                                <button className="p-3 bg-gray-50 rounded-xl text-gray-400 hover:bg-orange-600 hover:text-white transition-all shadow-inner">
-                                                    <TbFileText size={20} />
-                                                </button>
-                                                <button className="p-3 bg-gray-50 rounded-xl text-gray-400 hover:bg-emerald-600 hover:text-white transition-all shadow-inner">
-                                                    <TbPrinter size={20} />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {/* Dark Footer Summary */}
-                    <div className="bg-[#0f172a] rounded-3xl px-10 py-6 flex items-center justify-between text-white border-t border-slate-800 shadow-xl mt-8">
-                        <div className="flex items-center gap-12">
-                            <div className="flex flex-col gap-1">
-                                <span className="text-sm font-semibold text-slate-400">จำนวนค้างจ่ายทั้งหมด</span>
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-2xl font-bold text-orange-400">42</span>
-                                    <span className="text-sm font-semibold text-slate-400 ml-0.5">รายการ</span>
-                                </div>
-                            </div>
-                            <div className="w-px h-10 bg-slate-800" />
-                            <div className="flex flex-col gap-1">
-                                <span className="text-sm font-semibold text-slate-400">ลูกค้าที่รอของ</span>
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-2xl font-bold text-blue-400">18</span>
-                                    <span className="text-sm font-semibold text-slate-400 ml-0.5">คน</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="flex flex-col items-end gap-1">
-                            <span className="text-sm font-semibold text-slate-400">สถานะระบบการจ่ายค้าง</span>
-                            <div className="flex items-baseline gap-2">
-                                <span className="text-xl font-semibold text-emerald-400">ระบบทำงานปกติ (Active)</span>
-                            </div>
-                        </div>
-                    </div>
+                        }
+                        onRowClick={() => setView('entry')}
+                    />
                 </div>
+                <ScrollToTop />
             </div>
         );
     }
 
     // --- VIEW: ENTRY (FORM) ---
     return (
-        <div className="min-h-screen bg-gray-100/50 -mt-6 -mx-6 p-4 animate-in slide-in-from-bottom-8 duration-700">
-            {/* Modal Container Style */}
-            <div className="bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-w-[1600px] mx-auto min-h-[85vh]">
-                
-                {/* Header Section */}
-                <header className="bg-slate-100/80 px-8 py-3 border-b border-gray-200 flex justify-between items-center">
-                    <div className="flex flex-col">
-                        <h1 className="text-2xl font-bold text-slate-800">บันทึกจ่ายค้างของแถม (Backlog Distribution Record)</h1>
-                    </div>
-                    <button onClick={() => setView('list')} className="p-1 hover:bg-white rounded transition-colors text-slate-400">
-                        <TbX size={20} />
-                    </button>
-                </header>
+        <div className="bg-[#f8fafc] min-h-screen font-sans">
+            {/* 📍 Sticky Header Standard V4 */}
+            <StickyFormHeader 
+                title="บันทึกจ่ายค้างของแถม (Backlog Distribution)"
+                icon={TbTruckDelivery}
+                breadcrumbs={[
+                    { label: 'พรีเมียม / ของแถม' },
+                    { label: 'จ่ายค้างของแถม', onClick: () => setView('list') },
+                    { label: 'แบบฟอร์มบันทึก', active: true }
+                ]}
+                onBack={() => setView('list')}
+                onSave={submitBacklog}
+                onInquiry={() => setShowInquiryModal(true)}
+                onExit={() => setView('list')}
+                onNew={() => {}} 
+                recorderName="SP137 (แอดมิน)"
+                recordDate="25 เม.ย. 2569"
+                docNo="BL-2604XXXX"
+                docLabel="เลขที่ใบจ่ายค้าง"
+                topOffset="top-[64px]"
+            />
 
-                {/* Tabs Section */}
-                <div className="bg-white border-b border-gray-100 flex items-end">
+            <div className="max-w-[1600px] mx-auto p-10 space-y-10 flex flex-col">
+                {/* Tabs Section Standard V4 */}
+                <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex">
                     <button 
                         onClick={() => setActiveTab('info')}
                         className={`px-10 py-3 text-base font-semibold transition-all border-r border-gray-50 ${activeTab === 'info' ? 'bg-white text-orange-600 border-t-2 border-t-orange-500' : 'text-gray-400 hover:text-gray-600'}`}
@@ -349,43 +340,6 @@ const PremiumsBacklogPage: React.FC = () => {
                     )}
                 </div>
 
-                {/* Footer Action Bar Section */}
-                <footer className="bg-slate-800 p-3 flex justify-between items-center shadow-inner">
-                    <div className="flex gap-2 ml-4">
-                        <button className="p-2.5 bg-slate-700 text-slate-400 hover:text-white rounded-lg transition-all shadow-sm">
-                            <TbPrinter size={18} />
-                        </button>
-                        <button className="p-2.5 bg-slate-700 text-slate-400 hover:text-white rounded-lg transition-all shadow-sm">
-                            <TbFileText size={18} />
-                        </button>
-                        <button className="p-2.5 bg-slate-700 text-slate-400 hover:text-white rounded-lg transition-all shadow-sm">
-                            <TbPrinter size={18} />
-                        </button>
-                    </div>
-
-                    <div className="flex gap-2">
-                        <button onClick={() => setView('entry')} className="flex items-center gap-2 px-6 py-2.5 bg-orange-600 text-white rounded-lg text-base font-semibold hover:bg-orange-700 transition-all shadow-lg shadow-orange-950/20 active:scale-95">
-                            <TbPlus size={16} /> <span>เพิ่ม</span>
-                        </button>
-                        <button className="flex items-center gap-2 px-6 py-2.5 bg-slate-700 text-slate-300 rounded-lg text-base font-semibold hover:bg-slate-600 transition-all active:scale-95 shadow-sm">
-                            <TbTrash size={16} /> <span>ลบ</span>
-                        </button>
-                        <button onClick={() => setShowInquiryModal(true)} className="flex items-center gap-2 px-6 py-2.5 bg-slate-700 text-slate-300 rounded-lg text-base font-semibold hover:bg-slate-600 transition-all active:scale-95 shadow-sm">
-                            <TbSearch size={16} /> <span>สอบถาม</span>
-                        </button>
-                        <button onClick={submitBacklog} className="flex items-center gap-2 px-8 py-2.5 bg-emerald-600 text-white rounded-lg text-base font-semibold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-950/20 active:scale-95">
-                            <TbCheck size={16} /> <span>บันทึก</span>
-                        </button>
-                        <button onClick={() => setView('list')} className="flex items-center gap-2 px-6 py-2.5 bg-slate-700 text-slate-300 rounded-lg text-base font-semibold hover:bg-slate-600 transition-all active:scale-95 shadow-sm">
-                            <TbX size={16} /> <span>ยกเลิก</span>
-                        </button>
-                        <button onClick={() => setView('list')} className="flex items-center gap-2 px-6 py-2.5 bg-slate-700 text-slate-300 rounded-lg text-base font-semibold hover:bg-slate-600 transition-all active:scale-95 shadow-sm">
-                            <TbArrowLeft size={16} /> <span>ออก</span>
-                        </button>
-                    </div>
-                </footer>
-            </div>
-
             {/* Modals styling... (Inquiry & Employee Select) */}
 
             {/* Modals styling... (Inquiry & Employee Select) */}
@@ -520,6 +474,7 @@ const PremiumsBacklogPage: React.FC = () => {
                 <p className="text-sm font-semibold text-gray-400">Backlog Gift Control Module • Sunshine System</p>
             </div>
         </div>
+    </div>
     );
 };
 

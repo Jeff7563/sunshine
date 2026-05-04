@@ -1,17 +1,11 @@
-<<<<<<< HEAD
 /**
  * หน้า "แก้ไขรายละเอียดรถ" (Edit Vehicle Details)
  * ทำหน้าที่: ใช้สำหรับแก้ไขข้อมูลทางเทคนิคของรถ เช่น เลขเครื่อง, ยี่ห้อ, รุ่น, แบบ, สี, และข้อมูลการแจ้งย้าย
  * ช่วยให้ผู้ใช้งานสามารถปรับปรุงข้อมูลรถในสต็อกให้ถูกต้องตามสภาพจริงหรือเอกสารที่อัปเดต
  */
-import { useState } from 'react';
-import { FaFloppyDisk, FaBoxOpen } from 'react-icons/fa6';
-import { TbEdit, TbPlus, TbSettingsCode, TbLayoutColumns } from 'react-icons/tb';
-=======
 import { useState, useRef } from 'react';
 import { FaFloppyDisk } from 'react-icons/fa6';
 import { TbEdit, TbPlus, TbSettingsCode, TbLayoutColumns, TbFolder } from 'react-icons/tb';
->>>>>>> cd9d754057a702096c7e72a96595b6e580124ce3
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal, ScrollToTop } from '../../components';
 import type { VehicleEditDetailFormData } from '../types';
