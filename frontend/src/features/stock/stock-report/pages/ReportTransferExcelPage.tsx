@@ -7,7 +7,7 @@ import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop } from '../../components';
+import { LookupModal, PageHeader, ScrollToTop } from '@/components';
 
 const ReportTransferExcelPage = () => {
   const navigate = useNavigate();

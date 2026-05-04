@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { FaArrowLeft, FaFloppyDisk, FaMagnifyingGlass, FaPencil, FaTrash } from 'react-icons/fa6';
-import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, TbFolder, TbBan } from 'react-icons/tb';
-import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ColumnDefinition, ActionSpeedDial } from '../../components';
+import { FaPencil, FaTrash } from 'react-icons/fa6';
+import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbCalendarSearch, TbBan } from 'react-icons/tb';
+import { ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ActionSpeedDial } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
@@ -92,7 +92,7 @@ const StockReceivePage = () => {
       license_plate: vehicle.license_plate ?? '',
       sub_model: vehicle.sub_model ?? '',
       type_code: vehicle.type_code ?? '',
-      tax_expire_date: vehicle.tax_expire_date ?? '',
+      Tax_Expire_Dat: vehicle.Tax_Expire_Dat ?? '',
       receive_condition: vehicle.receive_condition ?? '',
       current_status: vehicle.current_status ?? '',
       source_from: vehicle.source_from ?? '',
@@ -235,8 +235,7 @@ const StockReceivePage = () => {
                   <div>
                     <VehicleTabContent
                       receiveCondition={formData.condition} vehicleForm={vehicleForm} setVehicleForm={setVehicleForm}
-                      vehicleList={vehicleList} editingVehicleId={editingVehicleId} editingId={editingId}
-                      inputClass={inputClass} productTypes={productTypes}
+                      vehicleList={vehicleList} editingVehicleId={editingVehicleId}
                       onOpenBrandModal={() => setModalOpen('brand', true)} onOpenModelModal={() => setModalOpen('model', true)}
                       onOpenColorModal={() => setModalOpen('color', true)} onOpenStorageModal={() => setModalOpen('storage', true)}
                       onAddVehicle={() => {
@@ -251,8 +250,6 @@ const StockReceivePage = () => {
                       }}
                       onEditVehicle={handleEditVehicle} onDeleteVehicle={(id) => setVehicleList(prev => prev.filter(v => v.id !== id))}
                       onCancelEditVehicle={() => { setEditingVehicleId(null); setVehicleForm(prev => ({ ...prev, chassis_no: '', engine_no: '', license_plate: '' })); }}
-                      onBackToReceive={() => setActiveTab('receive')} onCancelForm={() => { resetForm(); setIsFormOpen(false); }}
-                      onSubmit={handleSave} onExport={handleExportExcel}
                     />
                   </div>
                 )}
@@ -373,6 +370,7 @@ const StockReceivePage = () => {
 
             <DashboardMainTable
               title="รายงานการรับสินค้า"
+              subtitle={`Total: ${items.length} Receipts | ${totalVehicles} Vehicles`}
               icon={TbFileDescription}
               headerActions={
                 <>
@@ -440,7 +438,20 @@ const StockReceivePage = () => {
                             });
                           } else {
                             Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกรายการรับสินค้านี้ใช่หรือไม่?').then((result) => {
-                              if (result.isConfirmed) handleCancelRequest(item.id);
+                              if (result.isConfirmed) {
+                                Alert.fire({
+                                  title: 'ระบุเหตุผลการยกเลิก',
+                                  input: 'text',
+                                  inputPlaceholder: 'กรุณาระบุเหตุผล...',
+                                  showCancelButton: true,
+                                  confirmButtonText: 'ยืนยันการยกเลิก',
+                                  cancelButtonText: 'ยกเลิก'
+                                }).then((inputResult) => {
+                                  if (inputResult.isConfirmed && inputResult.value) {
+                                    handleCancelRequest(item.id, inputResult.value);
+                                  }
+                                });
+                              }
                             });
                           }
                         }}
@@ -488,7 +499,7 @@ const StockReceivePage = () => {
       <ScrollToTop />
       <ActionSpeedDial 
         actions={['print_form']} 
-        onAction={(action) => {
+        onAction={(action: string) => {
           if (action === 'print_form') {
             Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
           }

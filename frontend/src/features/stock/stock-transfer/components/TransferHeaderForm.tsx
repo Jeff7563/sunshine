@@ -2,8 +2,8 @@ import { TbBuildingWarehouse, TbShieldCheck, TbFileDescription, TbFolder } from 
 
 interface TransferHeaderFormProps {
   formData: any;
-  handleInputChange: (key: string, value: any) => void;
-  setModal: (key: string, value: boolean) => void;
+  handleInputChange: (key: any, value: any) => void;
+  setModal: (key: any, value: boolean) => void;
   activeBranches: any[];
   fromWarehouses: any[];
   toWarehouses: any[];

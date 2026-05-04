@@ -7,7 +7,7 @@ import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop } from '../../components';
+import { LookupModal, PageHeader, ScrollToTop } from '@/components';
 
 type ProductStatus = 'new' | 'used' | 'all';
 

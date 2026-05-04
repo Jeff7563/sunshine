@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react';
+import { Alert } from '@/utils/sweetalert';
 import { FaListUl } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileCheck, TbBuildingWarehouse, TbClockHour4 } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { InquiryButton, PageHeader, SearchBar, Pagination, ActionSpeedDial, ScrollToTop } from '../../components';
+import { InquiryButton, PageHeader, SearchBar, Pagination, ActionSpeedDial, ScrollToTop } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 import { usePagination } from '../../hooks/usePagination';
 
@@ -184,7 +185,7 @@ const TransferHistoryPage = () => {
       </section>
       <ScrollToTop />
       <ActionSpeedDial 
-        onAction={(action) => {
+        onAction={(action: string) => {
           Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
         }} 
       />

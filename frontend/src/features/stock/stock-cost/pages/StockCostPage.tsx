@@ -374,9 +374,9 @@ const StockCostPage = () => {
                 },
                 {
                   header: 'วันที่รับ',
-                  key: 'receive_date',
+                  key: 'record_date',
                   width: '12%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</span>
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.record_date)}</span>
                 },
                 { header: 'สาขา', key: 'branch_id', width: '12%', render: (item) => <span className="text-sm font-semibold text-gray-950">{branches.find(b => b.id === item.branch_id)?.branch_name || '-'}</span> },
                 {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser, TbInfoCircle } from 'react-icons/tb';
+import { TbFileInvoice, TbReceipt } from 'react-icons/tb';
 import { FaFloppyDisk } from 'react-icons/fa6';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
@@ -30,7 +30,7 @@ const RetroactiveTaxInvoicePage = () => {
 
   const processFoundItem = (found: any) => {
     const doc: ReceiveDocument = {
-      receive_id: found.receive_code,
+      receive_id: found.receive_id,
       receive_date: found.receive_date,
       invoice_issuer_name: found.creditor_name
     };
@@ -55,7 +55,7 @@ const RetroactiveTaxInvoicePage = () => {
     }
     const searchStr = searchValue.trim().toUpperCase();
     if (searchType === 'receive_id') {
-      const found = items.find(item => item.receive_code.toUpperCase() === searchStr);
+      const found = items.find(item => item.receive_id.toUpperCase() === searchStr);
       if (!found) {
         Alert.error('ไม่พบเอกสาร', `ไม่พบเลขที่รับเข้า "${searchValue}"`);
         return;
@@ -73,10 +73,10 @@ const RetroactiveTaxInvoicePage = () => {
 
   const handleLookupSelect = (selected: any) => {
     if (searchType === 'receive_id') {
-      setSearchValue(selected.receive_code);
+      setSearchValue(selected.receive_id);
       processFoundItem(selected);
     } else {
-      const parent = items.find(i => i.receive_code === selected.receive_code);
+      const parent = items.find(i => i.receive_id === selected.receive_id);
       if (parent) {
         setSearchValue(selected.chassis_no);
         processFoundItem(parent);
@@ -228,12 +228,12 @@ const RetroactiveTaxInvoicePage = () => {
           data={
             searchType === 'receive_id'
             ? items.map(item => ({ ...item, total_vehicles: item.vehicles.length }))
-            : items.flatMap(item => item.vehicles.map(v => ({ ...v, receive_code: item.receive_code, receive_date: item.receive_date, creditor_name: item.creditor_name })))
+            : items.flatMap(item => item.vehicles.map(v => ({ ...v, receive_id: item.receive_id, receive_date: item.receive_date, creditor_name: item.creditor_name })))
           }
           columns={
             searchType === 'receive_id' 
-            ? [{ key: 'receive_code', label: 'เลขที่รับเข้า', width: '150px' }, { key: 'receive_date', label: 'วันที่รับเข้า' }, { key: 'creditor_name', label: 'เจ้าหนี้' }, { key: 'total_vehicles', label: 'จำนวนรถ' }]
-            : [{ key: 'chassis_no', label: 'หมายเลขตัวถัง', width: '200px' }, { key: 'model', label: 'รุ่นรถ', width: '150px' }, { key: 'receive_code', label: 'จากเลขที่รับ', width: '150px' }, { key: 'receive_date', label: 'วันที่รับเข้า' }]
+            ? [{ key: 'receive_id', label: 'เลขที่รับเข้า', width: '150px' }, { key: 'receive_date', label: 'วันที่รับเข้า' }, { key: 'creditor_name', label: 'เจ้าหนี้' }, { key: 'total_vehicles', label: 'จำนวนรถ' }]
+            : [{ key: 'chassis_no', label: 'หมายเลขตัวถัง', width: '200px' }, { key: 'model', label: 'รุ่นรถ', width: '150px' }, { key: 'receive_id', label: 'จากเลขที่รับ', width: '150px' }, { key: 'receive_date', label: 'วันที่รับเข้า' }]
           }
           onSelect={handleLookupSelect}
         />

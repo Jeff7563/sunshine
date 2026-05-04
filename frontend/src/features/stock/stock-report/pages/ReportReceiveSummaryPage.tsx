@@ -2,14 +2,13 @@ import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload, TbFolder } from 'react-icons/tb';
+import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '../../components';
-import { Alert } from '@/utils/sweetalert';
+import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 
 type StockStatusFilter = 'all' | 'new' | 'used';
 type PrintType = 'horizontal' | 'vertical';
@@ -84,10 +83,10 @@ const ReportReceiveSummaryPage = () => {
     });
   });
 
-  const summaryRows = Array.from(summaryMap.entries()).map(([code, data], idx) => ({ 
-    id: idx + 1, 
-    creditor_code: code, 
-    ...data 
+  const summaryRows = Array.from(summaryMap.entries()).map(([code, data], idx) => ({
+    id: idx + 1,
+    creditor_code: code,
+    ...data
   }));
   const grandTotal = summaryRows.reduce((s, r) => s + r.total, 0);
   const grandCount = summaryRows.reduce((s, r) => s + r.count, 0);
@@ -129,11 +128,16 @@ const ReportReceiveSummaryPage = () => {
         <div className="flex-1 flex items-center gap-3">
           <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
           <div className="flex items-baseline gap-4">
-            <PageHeader icon={TbChartBar} title="รายงานสรุปการรับสินค้า" />
+            <PageHeader
+              icon={TbChartBar}
+              title="รายงานสรุปการรับสินค้า"
+              breadcrumbs={[
+                { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
+                { label: 'รายงาน', onClick: () => navigate('/stock/report') },
+                { label: 'รายงานสรุปการรับสินค้า', active: true }
+              ]}
+            />
             <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
-              <TbUser size={14} />
-              <span className="text-[10px] font-bold uppercase tracking-widest leading-none">ผู้ออกรายงาน:</span>
-              <span className="text-[13px] font-bold text-gray-600 tracking-tight">{userName}</span>
             </div>
           </div>
         </div>
@@ -145,13 +149,13 @@ const ReportReceiveSummaryPage = () => {
           <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
-          <button 
+          <button
             onClick={() => {
               setProcessedData(summaryRows);
               setTimeout(() => {
                 resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }, 100);
-            }} 
+            }}
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
@@ -200,7 +204,7 @@ const ReportReceiveSummaryPage = () => {
             <div ref={resultRef} className="mt-8 print-section">
               <DashboardMainTable
                 title="สรุปผลการรับสินค้าแยกตามเจ้าหนี้"
-                subtitle={`Total: ${processedData.length} Suppliers | ${processedData.reduce((s, r) => s + r.count, 0)} Units`}
+                subtitle={`รวมทั้งสิ้น: ${processedData.length} ราย | ${processedData.reduce((s, r) => s + r.count, 0)} คัน`}
                 icon={TbChartBar}
                 data={processedData}
                 columns={[
@@ -235,16 +239,16 @@ const ReportReceiveSummaryPage = () => {
                   <div className="bg-gray-50/80 px-10 py-8 border-t-2 border-gray-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                       <div className="flex items-center gap-4">
-                        <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">Summary Totals:</span>
+                        <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</span>
                         <div className="px-4 py-2 bg-white rounded-xl border border-gray-100 shadow-inner">
-                          <span className="text-2xl font-black text-gray-950 tracking-tighter">{processedData.reduce((s, r) => s + r.count, 0)} Units</span>
+                          <span className="text-2xl font-black text-gray-950 tracking-tighter">{processedData.reduce((s, r) => s + r.count, 0)} คัน</span>
                         </div>
                       </div>
                       <div className="flex flex-col items-end">
-                        <span className="text-[10px] font-bold text-orange-500 uppercase tracking-widest leading-none mb-2">Grand Total Value</span>
+                        <span className="text-base font-semibold text-orange-500 mb-2">มูลค่าราคาทุนรวมสุทธิ</span>
                         <div className="flex items-baseline gap-2">
                           <span className="text-4xl font-black text-gray-950 tracking-tighter tabular-nums leading-none">{processedData.reduce((s, r) => s + r.total, 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                          <span className="text-sm font-bold text-gray-400 uppercase">THB</span>
+                          <span className="text-sm font-bold text-gray-400 uppercase">บาท</span>
                         </div>
                       </div>
                     </div>
@@ -302,9 +306,9 @@ const ReportReceiveSummaryPage = () => {
             </div>
           </div>
 
-          <div className="bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-emerald-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
-            <p className="text-[13px] font-bold text-emerald-800">{userName}</p>
+          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
+            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
           </div>
 
           {summaryRows.length > 0 && (
