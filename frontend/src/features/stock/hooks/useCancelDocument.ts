@@ -43,7 +43,7 @@ export const useCancelDocument = () => {
       setCancelLogs((prev) => [newLog, ...prev]);
       console.log('[CancelDocument] Cancelled:', newLog);
 
-      Alert.toast(`ยกเลิก ${docRefNo} เรียบร้อย`, 'success');
+      Alert.success(`ยกเลิก ${docRefNo} เรียบร้อย`);
 
       return newLog;
     },

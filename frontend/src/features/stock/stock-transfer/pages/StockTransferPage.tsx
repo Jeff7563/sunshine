@@ -142,7 +142,8 @@ const StockTransferPage = () => {
       setActiveTab('header');
       return;
     }
-    Alert.toast('บันทึกสำเร็จ', 'success');
+
+    Alert.success('บันทึกสำเร็จ');
     setViewMode('dashboard');
   };
 

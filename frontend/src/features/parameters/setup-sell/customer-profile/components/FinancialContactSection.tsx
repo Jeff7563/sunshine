@@ -1,6 +1,6 @@
 import { TbCashBanknote } from 'react-icons/tb';
-import FormInput from '../../../shared/components/FormInput';
 import type { CustomerProfileForm } from '../types';
+import CustomerProfileFormInput from './CustomerProfileFormInput';
 import SectionHeader from './SectionHeader';
 import { inputCls, numCls } from './uiClasses';
 
@@ -13,7 +13,7 @@ const FinancialContactSection = ({ form, onFieldChange }: FinancialContactSectio
     <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <SectionHeader title="ข้อมูลทางการเงินและติดต่อ" sub="Financial &amp; Contact" icon={TbCashBanknote} />
         <div className="bg-white p-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <FormInput
+            <CustomerProfileFormInput
                 label="วงเงินสินเชื่อ"
                 type="number"
                 value={form.creditLimit}
@@ -21,14 +21,14 @@ const FinancialContactSection = ({ form, onFieldChange }: FinancialContactSectio
                 placeholder="0.00"
             />
 
-            <FormInput
+            <CustomerProfileFormInput
                 label="เลขที่สมาชิก"
                 value={form.memberNo}
                 onChange={(value) => onFieldChange('memberNo', String(value))}
                 placeholder="ระบุเลขที่สมาชิก"
             />
 
-            <FormInput
+            <CustomerProfileFormInput
                 label="รายได้ต่อเดือน"
                 type="number"
                 value={form.monthlyIncome}
@@ -36,7 +36,7 @@ const FinancialContactSection = ({ form, onFieldChange }: FinancialContactSectio
                 placeholder="0.00"
             />
 
-            <FormInput
+            <CustomerProfileFormInput
                 label="รายได้พิเศษ"
                 type="number"
                 value={form.extraIncome}
@@ -44,7 +44,7 @@ const FinancialContactSection = ({ form, onFieldChange }: FinancialContactSectio
                 placeholder="0.00"
             />
 
-            <FormInput
+            <CustomerProfileFormInput
                 label="เบอร์โทรศัพท์มือถือ"
                 type="tel"
                 value={form.mobilePhone}
@@ -52,7 +52,7 @@ const FinancialContactSection = ({ form, onFieldChange }: FinancialContactSectio
                 placeholder="08X-XXX-XXXX"
             />
 
-            <FormInput
+            <CustomerProfileFormInput
                 label="Fax"
                 value={form.fax}
                 onChange={(value) => onFieldChange('fax', String(value))}
@@ -76,7 +76,7 @@ const FinancialContactSection = ({ form, onFieldChange }: FinancialContactSectio
                 </div>
             </div>
 
-            <FormInput
+            <CustomerProfileFormInput
                 label="ผู้ติดต่อ"
                 value={form.contactPerson}
                 onChange={(value) => onFieldChange('contactPerson', String(value))}
@@ -89,21 +89,21 @@ const FinancialContactSection = ({ form, onFieldChange }: FinancialContactSectio
                     <span className="text-xs font-bold text-orange-600 uppercase tracking-widest">ข้อมูลคะแนนสะสม</span>
                 </div>
                 <div className="grid grid-cols-3 gap-4 p-4 bg-orange-50/30">
-                    <FormInput
+                    <CustomerProfileFormInput
                         label="คะแนนสูงสุด"
                         type="number"
                         value={form.maxScore}
                         onChange={(value) => onFieldChange('maxScore', String(value))}
                         placeholder="0"
                     />
-                    <FormInput
+                    <CustomerProfileFormInput
                         label="คะแนนที่ถอนได้"
                         type="number"
                         value={form.redeemableScore}
                         onChange={(value) => onFieldChange('redeemableScore', String(value))}
                         placeholder="0"
                     />
-                    <FormInput
+                    <CustomerProfileFormInput
                         label="คะแนนที่ได้"
                         type="number"
                         value={form.earnedScore}
@@ -114,7 +114,7 @@ const FinancialContactSection = ({ form, onFieldChange }: FinancialContactSectio
             </div>
 
             <div className="lg:col-span-3">
-                <FormInput
+                <CustomerProfileFormInput
                     label="หมายเหตุ"
                     type="textarea"
                     rows={4}

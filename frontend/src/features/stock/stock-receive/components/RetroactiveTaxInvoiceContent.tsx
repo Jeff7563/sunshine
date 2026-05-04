@@ -126,7 +126,7 @@ const RetroactiveTaxInvoiceContent = () => {
 
     if (result.isConfirmed) {
       updateInvoices(receiveDoc.receive_id, vehicles, batchForm);
-      Alert.toast('บันทึกสำเร็จ', 'success');
+      Alert.success('บันทึกสำเร็จ');
       setReceiveDoc(null);
       setVehicles([]);
       setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: '' });

@@ -80,7 +80,7 @@ const TransferWarehousePage = () => {
       Alert.warning('ยังไม่ได้เลือกรถ', 'กรุณาเลือกรถอย่างน้อย 1 คันเพื่อทำการโอน');
       return;
     }
-    Alert.toast('บันทึกโอนคลังสำเร็จ', 'success');
+    Alert.success('บันทึกโอนคลังสำเร็จ');
     navigate('/stock/transfer');
   };
 

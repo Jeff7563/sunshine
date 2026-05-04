@@ -142,3 +142,51 @@ export const OCCUPATION_LOOKUP_DATA: Record<string, unknown>[] = [
   { occupation_code: 'OCC003', occupation_name: 'ข้าราชการ' },
   { occupation_code: 'OCC004', occupation_name: 'ฟรีแลนซ์' },
 ];
+
+export const RESIDENCE_LOOKUP_DATA: Record<string, unknown>[] = [
+  { residence_code: 'HOME', residence_name: 'บ้านของตนเอง' },
+  { residence_code: 'FAMILY', residence_name: 'อาศัยกับครอบครัว' },
+  { residence_code: 'RENT', residence_name: 'บ้านเช่า / คอนโดเช่า' },
+  { residence_code: 'DORM', residence_name: 'หอพัก / อพาร์ตเมนต์' },
+];
+
+export const MARITAL_STATUS_LOOKUP_DATA: Record<string, unknown>[] = [
+  { status_code: 'SINGLE', status_name: 'โสด' },
+  { status_code: 'MARRIED', status_name: 'สมรส' },
+  { status_code: 'DIVORCED', status_name: 'หย่า' },
+  { status_code: 'WIDOWED', status_name: 'หม้าย' },
+];
+
+export const SPOUSE_LOOKUP_DATA: Record<string, unknown>[] = [
+  { spouse_code: 'SP001', first_name: 'ศิริพร', last_name: 'ใจดี', full_name: 'ศิริพร ใจดี' },
+  { spouse_code: 'SP002', first_name: 'กมลชนก', last_name: 'ศรีสุข', full_name: 'กมลชนก ศรีสุข' },
+  { spouse_code: 'SP003', first_name: 'อรทัย', last_name: 'รุ่งเรือง', full_name: 'อรทัย รุ่งเรือง' },
+];
+
+export const VEHICLE_BRAND_LOOKUP_DATA: Record<string, unknown>[] = [
+  { brand_code: 'HONDA', brand_name: 'Honda' },
+  { brand_code: 'YAMAHA', brand_name: 'Yamaha' },
+  { brand_code: 'SUZUKI', brand_name: 'Suzuki' },
+  { brand_code: 'KAWASAKI', brand_name: 'Kawasaki' },
+];
+
+export const VEHICLE_MODEL_LOOKUP_DATA: Record<string, unknown>[] = [
+  { model_code: 'SCOOPY', model_name: 'Scoopy' },
+  { model_code: 'CLICK', model_name: 'Click 160' },
+  { model_code: 'NMAX', model_name: 'NMAX' },
+  { model_code: 'FAZZIO', model_name: 'Fazzio' },
+];
+
+export const VEHICLE_VARIANT_LOOKUP_DATA: Record<string, unknown>[] = [
+  { variant_code: 'STD', variant_name: 'Standard' },
+  { variant_code: 'ABS', variant_name: 'ABS' },
+  { variant_code: 'PREM', variant_name: 'Premium' },
+];
+
+export const VEHICLE_COLOR_LOOKUP_DATA: Record<string, unknown>[] = [
+  { color_code: 'BLACK', color_name: 'ดำ' },
+  { color_code: 'WHITE', color_name: 'ขาว' },
+  { color_code: 'RED', color_name: 'แดง' },
+  { color_code: 'BLUE', color_name: 'น้ำเงิน' },
+  { color_code: 'SILVER', color_name: 'เงิน' },
+];

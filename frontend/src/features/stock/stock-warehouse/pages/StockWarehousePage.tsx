@@ -45,7 +45,7 @@ const StockWarehousePage = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirm('ยืนยันการลบ', 'คุณต้องการลบข้อมูลคลังสินค้านี้หรือไม่?', 'warning');
+    const result = await Alert.confirmDelete('คุณต้องการลบข้อมูลคลังสินค้านี้หรือไม่?');
     if (!result.isConfirmed) return;
     await deleteItem(id);
   };
