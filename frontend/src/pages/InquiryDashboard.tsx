@@ -197,8 +197,18 @@ function InquiryDashboard() {
               </div>
             </div>
           </div>
-
-          
+          <div className="flex flex-wrap gap-3">
+            {inquiryCategories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => document.getElementById(cat.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                className="flex items-center gap-2 px-5 py-2.5 bg-gray-50 hover:bg-orangeUKH hover:text-white text-gray-600 rounded-2xl text-[13px] font-bold border border-gray-100 transition-all shadow-sm hover:shadow-lg hover:shadow-orange-200"
+              >
+                <cat.icon size={18} />
+                {cat.categoryLabel.replace('หมวด', '')}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -209,7 +219,7 @@ function InquiryDashboard() {
           const sectionIconClassName = `p-3 rounded-2xl shadow-sm border ${category.tone.softBg} ${category.tone.softBorder} ${category.tone.iconText}`;
 
           return (
-            <section key={category.id} className={`space-y-6 rounded-[32px] border bg-white p-6 shadow-sm md:p-8 ${category.tone.softBorder}`}>
+            <section key={category.id} id={category.id} className={`scroll-mt-28 space-y-6 rounded-[32px] border bg-white p-6 shadow-sm md:p-8 ${category.tone.softBorder}`}>
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-center gap-4 min-w-0">
                   <div className={sectionIconClassName}>

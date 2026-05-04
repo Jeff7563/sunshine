@@ -1,15 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader } from '../../components';
 import {
   TbPalette, TbTypography, TbHandClick, TbAlertCircle, TbTags, TbTable,
-  TbGridDots, TbIcons, TbInputSearch, TbChevronLeft, TbChevronRight,
-  TbTruckDelivery, TbTruckReturn, TbFileDescription, TbUserCircle, TbCircleCheckFilled,
-  TbCurrencyBaht, TbArrowsTransferDown, TbReceiptTax, TbCalendarSearch, TbSearch,
-  TbEdit, TbFileText, TbBox, TbHistory, TbTrash, TbReceipt, TbArrowsLeftRight, TbFolder, TbArrowLeft
+  TbGridDots, TbIcons, TbInputSearch, TbChevronLeft, TbChevronRight, TbChevronUp,
+  TbBuildingWarehouse, TbArrowBackUp, TbFileDescription, TbUserCircle, TbCircleCheckFilled,
+  TbCurrencyBaht, TbArrowsTransferDown, TbReceiptTax, TbCalendarSearch,
+  TbEdit, TbFileText, TbBox, TbHistory, TbTrash, TbReceipt, TbArrowsLeftRight, TbFolder
 } from 'react-icons/tb';
-import { FaFloppyDisk, FaArrowLeft, FaPlus, FaXmark, FaListUl } from 'react-icons/fa6';
+import { FaFloppyDisk, FaArrowLeft, FaPlus, FaXmark, FaListUl, FaMagnifyingGlass } from 'react-icons/fa6';
+import { EmptyState, TableSkeleton, Skeleton, DashboardSkeleton } from '../../components';
 
 /* ── Sunshine V4 Design Tokens ── */
 const V4 = {
@@ -37,7 +38,7 @@ const CodeBlock = ({ text }: { text: string }) => (
 );
 
 const QuickActionCard = ({ icon: Icon, title, desc }: { icon: any; title: string; desc: string }) => (
-  <button className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-5 py-5 hover:border-orange-300 hover:shadow-md transition-all active:scale-[0.98] group shadow-sm">
+  <button className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-5 py-5 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm">
     <div className="flex items-center gap-3 mb-3">
       <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
         <Icon size={18} />
@@ -93,7 +94,7 @@ const LookupModalMockup = ({ onClose }: { onClose?: () => void }) => {
           <option value="model">ชื่อรุ่น</option>
         </select>
         <div className="flex-1 relative">
-          <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+          <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
           <input
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -101,11 +102,11 @@ const LookupModalMockup = ({ onClose }: { onClose?: () => void }) => {
             className="w-full pl-11 pr-4 py-2.5 bg-white border border-orange-200 rounded-xl text-sm focus:ring-4 focus:ring-orange-500/10 outline-none"
           />
         </div>
-        <button className={`px-8 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-lg active:scale-95 ${searchTerm
+        <button className={`px-8 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-lg  ${searchTerm
           ? 'bg-orange-500 text-white border-orange-500 shadow-orange-200'
           : 'bg-white border-2 border-gray-200 text-gray-500 hover:bg-orange-500 hover:border-orange-500 hover:text-white shadow-none hover:shadow-orange-200'
           }`}>
-          <TbSearch size={18} /> ค้นหา
+          <FaMagnifyingGlass size={18} /> ค้นหา
         </button>
       </div>
 
@@ -155,14 +156,28 @@ const LookupModalMockup = ({ onClose }: { onClose?: () => void }) => {
 
 const StockDesignStandardV4 = () => {
   const [isLookupOpen, setIsLookupOpen] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  // Scroll listener for "Back to Top" button
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 400);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <>
       {/* Lookup Modal Overlay - Use React Portal to break out of all stacking contexts */}
       {isLookupOpen && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-gray-950/80 backdrop-blur-md animate-in fade-in duration-300" onClick={() => setIsLookupOpen(false)} />
-          <div className="relative z-10 animate-in zoom-in-95 duration-300">
+          <div className="absolute inset-0 bg-gray-950/80 backdrop-blur-md   " onClick={() => setIsLookupOpen(false)} />
+          <div className="relative z-10  -95 ">
             <LookupModalMockup onClose={() => setIsLookupOpen(false)} />
           </div>
         </div>,
@@ -225,7 +240,7 @@ const StockDesignStandardV4 = () => {
               ].map((t, i) => (
                 <div key={i} className="flex items-center justify-between border-b border-gray-100 pb-4">
                   <p className={t.cls}>{t.desc}</p>
-                  <span className="text-xs font-mono text-orange-500 bg-orange-50 px-3 py-1.5 rounded-lg shrink-0 ml-6 border border-orange-100">{t.label}</span>
+                  <span className="text-xs  text-orange-500 bg-orange-50 px-3 py-1.5 rounded-lg shrink-0 ml-6 border border-orange-100">{t.label}</span>
                 </div>
               ))}
             </div>
@@ -265,16 +280,16 @@ const StockDesignStandardV4 = () => {
                 <h3 className="text-sm font-bold text-gray-900 mb-6 pb-2 border-b border-gray-100">react-icons/tb (Tabler Icons)</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
                   {[
-                    { icon: TbTruckDelivery, label: 'TbTruckDelivery', desc: 'Receive' },
+                    { icon: TbBuildingWarehouse, label: 'TbBuildingWarehouse', desc: 'Receive' },
                     { icon: TbCurrencyBaht, label: 'TbCurrencyBaht', desc: 'Cost' },
-                    { icon: TbTruckReturn, label: 'TbTruckReturn', desc: 'Recall' },
+                    { icon: TbArrowBackUp, label: 'TbArrowBackUp', desc: 'Recall' },
                     { icon: TbArrowsTransferDown, label: 'TbArrowsTransferDown', desc: 'Transfer' },
                     { icon: TbFileDescription, label: 'TbFileDescription', desc: 'Tab รถ' },
                     { icon: TbReceiptTax, label: 'TbReceiptTax', desc: 'ภาษี' },
                     { icon: TbUserCircle, label: 'TbUserCircle', desc: 'ผู้บันทึก' },
                     { icon: TbCalendarSearch, label: 'TbCalendarSearch', desc: 'วันที่' },
                     { icon: TbCircleCheckFilled, label: 'TbCircleCheckFilled', desc: 'เลือก' },
-                    { icon: TbSearch, label: 'TbSearch', desc: 'Inquiry' },
+                    { icon: FaMagnifyingGlass, label: 'FaMagnifyingGlass', desc: 'Inquiry' },
                     { icon: TbFolder, label: 'TbFolder', desc: 'lookup' },
                   ].map((item, i) => (
                     <div key={i} className="flex items-center gap-3">
@@ -302,7 +317,7 @@ const StockDesignStandardV4 = () => {
           <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
             <SectionTitle icon={TbGridDots} title="Quick Actions (ทางลัด V4)" sub="ใช้โทนสีส้ม (Orange V4) คุมโทนทั้งชุด" />
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <QuickActionCard icon={TbTruckDelivery} title="รับรถเข้าสต็อก" desc="บันทึกรายการรถใหม่เข้าสาขา" />
+              <QuickActionCard icon={TbBuildingWarehouse} title="รับรถเข้าสต็อก" desc="บันทึกรายการรถใหม่เข้าสาขา" />
               <QuickActionCard icon={TbArrowsLeftRight} title="โอนรถไปสาขา" desc="จัดการย้ายสต็อกระหว่างสาขา" />
               <QuickActionCard icon={TbReceipt} title="บันทึกต้นทุนรถ" desc="ลงรายละเอียดราคาทุนและค่าจ้าง" />
               <QuickActionCard icon={TbHistory} title="คืนรถ HQ" desc="ทำรายการส่งรถกลับสำนักงานใหญ่" />
@@ -317,7 +332,7 @@ const StockDesignStandardV4 = () => {
               {/* Primary */}
               <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                 <p className="text-xs font-bold text-gray-500 mb-3">Primary (บันทึก / Action หลัก)</p>
-                <button className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50">
+                <button className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all  shadow-lg shadow-orange-200/50">
                   <FaFloppyDisk className="w-4 h-4" /> บันทึกข้อมูล
                 </button>
                 <CodeBlock text="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50" />
@@ -326,11 +341,11 @@ const StockDesignStandardV4 = () => {
               <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                 <p className="text-xs font-bold text-gray-500 mb-3">Secondary (เริ่มใหม่ / สอบถาม)</p>
                 <div className="flex gap-3">
-                  <button className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95">
+                  <button className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all ">
                     <FaPlus size={12} /> เริ่มรายการใหม่
                   </button>
-                  <button className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95">
-                    <TbSearch size={16} /> สอบถาม
+                  <button className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all ">
+                    <FaMagnifyingGlass size={16} /> สอบถาม
                   </button>
                 </div>
                 <CodeBlock text="border-2 border-orange-200 rounded-xl bg-orange-50 text-sm font-bold text-orange-600" />
@@ -338,7 +353,7 @@ const StockDesignStandardV4 = () => {
               {/* Danger */}
               <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                 <p className="text-xs font-bold text-gray-500 mb-3">Danger (ยกเลิก / ลบ)</p>
-                <button className="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold transition-all active:scale-95">
+                <button className="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold transition-all ">
                   ยกเลิกรายการ
                 </button>
                 <CodeBlock text="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold" />
@@ -347,8 +362,7 @@ const StockDesignStandardV4 = () => {
               <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                 <p className="text-xs font-bold text-gray-500 mb-3">Ghost (ออก / กลับ)</p>
                 <div className="flex gap-3">
-                  <button className="p-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
-                  <button className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95">ออก</button>
+                  <button className="p-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl transition-all "><FaArrowLeft size={16} /></button>
                 </div>
                 <CodeBlock text="border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600" />
               </div>
@@ -476,9 +490,9 @@ const StockDesignStandardV4 = () => {
                 </div>
 
                 <div className="flex items-center gap-1">
-                  <button className="p-2 text-gray-300 hover:text-orange-500 transition-all active:scale-90"><TbChevronLeft size={20} /></button>
+                  <button className="p-2 text-gray-300 hover:text-orange-500 transition-all "><TbChevronLeft size={20} /></button>
                   <button className="w-9 h-9 bg-orange-500 text-white rounded-xl font-bold shadow-lg shadow-orange-200 flex items-center justify-center transition-all hover:bg-orange-600">1</button>
-                  <button className="p-2 text-gray-300 hover:text-orange-500 transition-all active:scale-90"><TbChevronRight size={20} /></button>
+                  <button className="p-2 text-gray-300 hover:text-orange-500 transition-all "><TbChevronRight size={20} /></button>
                 </div>
               </div>
               <CodeBlock text="Header: bg-gray-950 / Row Hover: hover:bg-orange-50/40 / Active Page: bg-orange-500 rounded-xl" />
@@ -496,7 +510,7 @@ const StockDesignStandardV4 = () => {
                   <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 block px-1">เลือกแบบ / Type Selection</label>
                   <div className="flex">
                     <input onClick={() => setIsLookupOpen(true)} readOnly placeholder="เลือกแบบ..." className="flex-1 px-4 py-2.5 bg-white border border-gray-200 rounded-l-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all cursor-pointer" />
-                    <button onClick={() => setIsLookupOpen(true)} className="px-5 bg-orange-500 text-white rounded-r-xl hover:bg-orange-600 transition-all active:scale-95 flex items-center justify-center border border-orange-500">
+                    <button onClick={() => setIsLookupOpen(true)} className="px-5 bg-orange-500 text-white rounded-r-xl hover:bg-orange-600 transition-all  flex items-center justify-center border border-orange-500">
                       <TbFolder size={20} />
                     </button>
                   </div>
@@ -558,51 +572,60 @@ const COLORS = {
           {/* ═══ EXTRA COMPONENTS (V4 Implementation) ═══ */}
           <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
             <SectionTitle icon={TbGridDots} title="Extra Components (ส่วนประกอบเพิ่มเติม)" sub="ตัวอย่างสถานะว่าง, การโหลดข้อมูล และระบบ Tab มาตรฐาน V4" />
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
               {/* Empty State & Loading */}
               <div className="space-y-10">
                 {/* Empty State */}
                 <div className="space-y-4">
                   <p className="text-sm font-bold text-gray-700">1. Empty State (เมื่อไม่มีข้อมูล)</p>
-                  <div className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-3xl p-10 flex flex-col items-center justify-center text-center">
-                    <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4 border-4 border-white shadow-sm">
-                      <TbBox className="text-gray-300" size={40} />
-                    </div>
-                    <h4 className="text-base font-bold text-gray-900 mb-1">ไม่พบข้อมูลในรายการ</h4>
-                    <p className="text-sm text-gray-400 max-w-[240px] mb-6">ขณะนี้ยังไม่มีข้อมูลการรับรถเข้าสต็อก กรุณาเพิ่มรายการใหม่เพื่อเริ่มต้น</p>
-                    <button className="px-6 py-2 bg-white border-2 border-orange-200 text-orange-600 rounded-xl text-sm font-bold hover:bg-orange-500 hover:text-white hover:border-orange-500 transition-all active:scale-95 flex items-center gap-2">
-                      <FaPlus size={12} /> เพิ่มรายการใหม่
-                    </button>
+                  <div className="bg-white rounded-[2rem] border border-gray-100 p-2 shadow-sm">
+                    <EmptyState 
+                      onAction={() => Alert.info('Action Triggered')}
+                      description="ขณะนี้ยังไม่มีข้อมูลในรายการที่คุณเรียกดู กรุณาเพิ่มรายการใหม่เพื่อเริ่มต้นใช้งานในส่วนนี้"
+                    />
                   </div>
-                  <CodeBlock text="Icon: TbBox (gray-300) / Border: dashed gray-200 / BG: gray-50" />
+                  <CodeBlock text="<EmptyState onAction={handleNew} description='...' />" />
                 </div>
 
                 {/* Loading Skeleton */}
                 <div className="space-y-4">
                   <p className="text-sm font-bold text-gray-700">2. Loading Skeleton (สถานะโหลดข้อมูล)</p>
-                  <div className="bg-white border border-gray-100 rounded-2xl p-6 space-y-4 shadow-sm">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-gray-100 rounded-xl animate-pulse" />
-                      <div className="space-y-2 flex-1">
-                        <div className="h-4 bg-gray-100 rounded-md w-1/3 animate-pulse" />
-                        <div className="h-3 bg-gray-50 rounded-md w-1/2 animate-pulse" />
+                  <div className="bg-white border border-gray-100 rounded-3xl p-8 space-y-6 shadow-sm overflow-hidden">
+                    <div className="flex items-center gap-4">
+                      <Skeleton className="w-16 h-16 rounded-2xl" />
+                      <div className="space-y-3 flex-1">
+                        <Skeleton className="h-5 w-1/3" />
+                        <Skeleton className="h-4 w-1/2" />
                       </div>
                     </div>
-                    <div className="space-y-3 pt-4">
-                      <div className="h-10 bg-gray-50 rounded-xl w-full animate-pulse" />
-                      <div className="h-10 bg-gray-50 rounded-xl w-full animate-pulse" />
-                      <div className="h-10 bg-gray-50 rounded-xl w-full animate-pulse" />
+                    <div className="space-y-4">
+                      <TableSkeleton rows={3} cols={4} />
                     </div>
                   </div>
-                  <CodeBlock text="Classes: bg-gray-100/50 animate-pulse rounded-xl" />
+                  <CodeBlock text="<DashboardSkeleton /> | <TableSkeleton /> | <Skeleton />" />
+                </div>
+
+                {/* Back to Top */}
+                <div className="space-y-4">
+                  <p className="text-sm font-bold text-gray-700">3. Back to Top Button (ปุ่มนำทางขึ้นด้านบน)</p>
+                  <div className="flex items-center gap-6 p-6 bg-gray-50 rounded-2xl border border-gray-100">
+                    <div className="w-12 h-12 bg-orange-500 text-white rounded-xl shadow-lg flex items-center justify-center">
+                      <TbChevronUp size={24} />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-[13px] font-bold text-gray-700 mb-1">Scroll to Top Logic</p>
+                      <p className="text-[11px] text-gray-400">แสดงเมื่อ Scroll เกิน 400px / ใช้ smooth behavior</p>
+                      <CodeBlock text="fixed bottom-8 right-8 bg-orange-500 rounded-2xl  transition-all" />
+                    </div>
+                  </div>
                 </div>
               </div>
 
               {/* Tabs System */}
               <div className="space-y-8">
-                <p className="text-sm font-bold text-gray-700">3. V4 Tabs System (ระบบแท็บ)</p>
-                
+                <p className="text-sm font-bold text-gray-700">4. V4 Tabs System (ระบบแท็บ)</p>
+
                 {/* Visual Tab Mockup */}
                 <div className="bg-white border border-gray-100 rounded-2xl p-2 shadow-sm">
                   <div className="flex items-center gap-2 border-b border-gray-100 px-4">
@@ -647,6 +670,18 @@ const COLORS = {
 
         </div>
       </div>
+
+      {/* ═══ NAVIGATION BUTTONS ═══ */}
+      {showScrollTop && (
+        <button
+          onClick={scrollToTop}
+          className="fixed bottom-8 right-8 w-14 h-14 bg-orange-500 text-white rounded-2xl shadow-2xl flex items-center justify-center hover:bg-orange-600 transition-all   z-[90] group overflow-hidden"
+          title="Back to Top"
+        >
+          <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform " />
+          <TbChevronUp size={28} className="relative z-10" />
+        </button>
+      )}
     </>
   );
 };

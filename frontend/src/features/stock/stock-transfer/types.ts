@@ -255,3 +255,15 @@ export interface StockTransferItem extends TransferBranchFormData {
   created_by: string;
   created_date: string;
 }
+export interface ImportRecord {
+  id: number;
+  import_code: string;
+  import_date: string;
+  transfer_code: string;
+  from_branch_name: string;
+  from_warehouse_name: string;
+  to_branch_name: string;
+  to_warehouse_name: string;
+  vehicles: TransferVehicleItem[];
+  status: 'imported' | 'pending';
+}
