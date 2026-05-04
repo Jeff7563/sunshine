@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbReportAnalytics, TbFilter, TbPrinter, TbDownload, TbUser, TbPlayerPlay, TbHistory, TbX } from 'react-icons/tb';
-import { PageHeader, Pagination, ScrollToTop, EmptyState } from '../../components';
+import { PageHeader, ScrollToTop, DashboardMainTable } from '../../components';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
@@ -63,7 +63,7 @@ const ReportStockCancellationPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const auth = useAuth();
-  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ (Administrator)';
+  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({ 
     date_from: new Date().toISOString().split('T')[0], 
@@ -85,7 +85,7 @@ const ReportStockCancellationPage = () => {
   const paginatedLogs = processedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
-  const labelCls = 'text-[12px] font-bold text-gray-400 uppercase tracking-wider leading-tight mb-1 ml-1';
+  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   const getDocTypeLabel = (type: string) => {
     switch (type) {
@@ -101,15 +101,12 @@ const ReportStockCancellationPage = () => {
       <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
         <div className="flex-1 flex items-center gap-3">
           <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
-          <PageHeader icon={TbX} title="รายงานการยกเลิกเกี่ยวกับสต๊อกรถ" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Cancellation', active: true }]} />
-          
-          <div className="hidden xl:flex items-center gap-3 px-5 py-2 bg-gray-50/50 rounded-2xl border border-gray-100 transition-all hover:bg-gray-100">
-            <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400">
-              <TbUser size={16} />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้ออกรายงาน</span>
-              <span className="text-[12px] font-bold text-gray-800 tracking-tight">{userName}</span>
+          <div className="flex items-baseline gap-4">
+            <PageHeader icon={TbChartBar} title="รายงานการยกเลิกเกี่ยวกับสต๊อกรถ" />
+            <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
+              <TbUser size={14} />
+              <span className="text-[10px] font-bold uppercase tracking-widest leading-none">ผู้ออกรายงาน:</span>
+              <span className="text-[13px] font-bold text-gray-600 tracking-tight">{userName}</span>
             </div>
           </div>
         </div>
@@ -149,77 +146,56 @@ const ReportStockCancellationPage = () => {
           </div>
 
           {/* Result Table Section */}
-          {processedData.length > 0 ? (
-            <div ref={tableRef} className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden mt-8 print-section shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
-              <div className="bg-gray-950 px-10 py-6 flex items-center justify-between border-b-2 border-gray-800 relative">
-                <div className="flex items-center gap-5 text-white">
-                  <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbHistory size={24} /></div>
-                  <div>
-                    <h3 className="text-[16px] font-bold tracking-tight uppercase">รายการยกเลิกเอกสารสต๊อก <span className="text-gray-500 font-medium ml-2 opacity-60">Cancellation Logs</span></h3>
-                    <p className="text-[10px] font-bold text-orange-400 mt-0.5 uppercase tracking-[0.2em] leading-none">Total: {processedData.length} รายการ</p>
-                  </div>
-                </div>
-                <div className="px-5 py-2 bg-orange-500/10 rounded-full border border-orange-500/20 backdrop-blur-md">
-                  <span className="text-[10px] text-orange-400 font-bold uppercase tracking-[0.2em] whitespace-nowrap">V4 Premium Audit View</span>
-                </div>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[1200px]">
-                  <thead>
-                    <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
-                      <th className="px-10 py-4">วันที่ยกเลิก</th>
-                      <th className="px-6 py-4">ผู้ยกเลิก</th>
-                      <th className="px-6 py-4">เลขที่เอกสาร</th>
-                      <th className="px-6 py-4">วันที่เอกสาร</th>
-                      <th className="px-6 py-4">ประเภท</th>
-                      <th className="px-6 py-4">เลขตัวถัง</th>
-                      <th className="px-6 py-4 text-right">จำนวนเงิน</th>
-                      <th className="px-6 py-4">เลขที่สัญญา</th>
-                      <th className="px-10 py-4">สาเหตุที่ยกเลิก</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50 uppercase tracking-tight">
-                    {paginatedLogs.map((log, i) => (
-                      <tr key={log.id} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                        <td className="px-10 py-6">
-                          <span className="text-base font-semibold text-gray-950">{log.cancel_date}</span>
-                        </td>
-                        <td className="px-6 py-6">
-                          <span className="text-base font-semibold text-gray-500">{log.cancelled_by}</span>
-                        </td>
-                        <td className="px-6 py-6">
-                          <span className="text-base font-semibold text-orange-600">{log.ref_doc_no}</span>
-                        </td>
-                        <td className="px-6 py-6">
-                          <span className="text-base font-semibold text-gray-700">{log.doc_date}</span>
-                        </td>
-                        <td className="px-6 py-6">
-                          <span className="text-sm font-semibold bg-gray-100 px-2.5 py-1 rounded text-gray-500">{getDocTypeLabel(log.doc_type)}</span>
-                        </td>
-                        <td className="px-6 py-6 text-base font-semibold text-gray-800 tracking-tight">{log.chassis_no}</td>
-                        <td className="px-6 py-6 text-base font-semibold text-gray-950 text-right tabular-nums">
-                          {log.amount > 0 ? log.amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) : '-'}
-                        </td>
-                        <td className="px-6 py-6 text-base font-semibold text-gray-600">{log.contract_no}</td>
-                        <td className="px-10 py-6">
-                           <p className="text-sm font-semibold text-gray-700 leading-tight bg-gray-50 p-4 rounded-2xl border border-gray-100 group-hover:bg-white transition-all">{log.cancel_reason}</p>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <Pagination
-                currentPage={currentPage}
-                totalItems={processedData.length}
-                pageSize={pageSize}
-                onPageChange={setCurrentPage}
-                onPageSizeChange={setPageSize}
+          {processedData.length > 0 && (
+            <div ref={tableRef} className="mt-8 print-section">
+              <DashboardMainTable
+                title="รายการยกเลิกเอกสารสต๊อก"
+                subtitle={`Total: ${processedData.length} รายการ`}
+                icon={TbHistory}
+                data={paginatedLogs}
+                columns={[
+                  {
+                    header: 'วันที่ยกเลิก',
+                    render: (row) => <span className="text-base font-semibold text-gray-950">{row.cancel_date}</span>
+                  },
+                  {
+                    header: 'ผู้ยกเลิก',
+                    render: (row) => <span className="text-base font-semibold text-gray-500">{row.cancelled_by}</span>
+                  },
+                  {
+                    header: 'เลขที่เอกสาร',
+                    render: (row) => <span className="text-base font-semibold text-orange-600">{row.ref_doc_no}</span>
+                  },
+                  {
+                    header: 'วันที่เอกสาร',
+                    render: (row) => <span className="text-base font-semibold text-gray-700">{row.doc_date}</span>
+                  },
+                  {
+                    header: 'ประเภท',
+                    render: (row) => <span className="text-sm font-semibold bg-gray-100 px-2.5 py-1 rounded text-gray-500">{getDocTypeLabel(row.doc_type)}</span>
+                  },
+                  {
+                    header: 'เลขตัวถัง',
+                    render: (row) => <span className="text-base font-semibold text-gray-800 tracking-tight">{row.chassis_no}</span>
+                  },
+                  {
+                    header: 'จำนวนเงิน',
+                    align: 'right',
+                    render: (row) => <span className="text-base font-semibold text-gray-950 tabular-nums">{row.amount > 0 ? row.amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) : '-'}</span>
+                  },
+                  {
+                    header: 'สาเหตุที่ยกเลิก',
+                    render: (row) => <p className="text-sm font-semibold text-gray-700 leading-tight max-w-[200px] truncate" title={row.cancel_reason}>{row.cancel_reason}</p>
+                  }
+                ]}
+                pagination={{
+                  currentPage,
+                  totalItems: processedData.length,
+                  pageSize,
+                  onPageChange: setCurrentPage,
+                  onPageSizeChange: setPageSize
+                }}
               />
-            </div>
-          ) : (
-            <div className="mt-8">
-              <EmptyState description="ไม่พบข้อมูลรายงานตามเงื่อนไขที่ระบุ" />
             </div>
           )}
         </div>
@@ -229,7 +205,7 @@ const ReportStockCancellationPage = () => {
           <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3></div>
 
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">ประเภทเอกสารที่ยกเลิก</label>
+            <label className="text-base font-semibold text-gray-700 ml-1">ประเภทเอกสารที่ยกเลิก</label>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'all', label: 'ทั้งหมด' },
@@ -239,9 +215,13 @@ const ReportStockCancellationPage = () => {
                 <button 
                   key={val} 
                   onClick={() => setFilters(p => ({ ...p, doc_type: val }))} 
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${filters.doc_type === val ? 'bg-gray-950 text-white border-gray-800 shadow-xl shadow-gray-200' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'}`}
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
+                    filters.doc_type === val 
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                  }`}
                 >
-                  {filters.doc_type === val && <div className="w-1 h-4 bg-orange-500 rounded-full" />}
+                  {filters.doc_type === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
                   {label}
                 </button>
               ))}

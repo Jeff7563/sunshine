@@ -4,7 +4,7 @@ import { ScrollToTop } from '../../components';
 
 const reportCategories = [
   {
-    title: 'ระบบรับสินค้า (Receiving Reports)',
+    title: 'ระบบรับสินค้า',
     items: [
       {
         title: 'รายงานสรุปการรับสินค้า',
@@ -21,7 +21,7 @@ const reportCategories = [
         path: '/stock/report/receive-cost',
       },
       {
-        title: 'รายงานการรับสินค้า (Excel)',
+        title: 'รายงานการรับสินค้า',
         description: 'ส่งออกข้อมูลการรับสินค้าเข้าสต็อกเป็นไฟล์ Excel',
         icon: TbTableExport,
         color: 'emerald',
@@ -30,7 +30,7 @@ const reportCategories = [
     ]
   },
   {
-    title: 'ระบบสินค้าคงเหลือ (Inventory Reports)',
+    title: 'ระบบสินค้าคงเหลือ',
     items: [
       {
         title: 'รายงานสินค้าคงเหลือ',
@@ -40,7 +40,7 @@ const reportCategories = [
         path: '/stock/report/inventory',
       },
       {
-        title: 'รายงานสินค้าคงเหลือ (Excel)',
+        title: 'รายงานสินค้าคงเหลือ',
         description: 'ส่งออกข้อมูลยอดคงเหลือปัจจุบันแยกตามคลังเป็นไฟล์ Excel',
         icon: TbTableExport,
         color: 'indigo',
@@ -49,7 +49,7 @@ const reportCategories = [
     ]
   },
   {
-    title: 'ระบบการโอนย้าย (Transfer Reports)',
+    title: 'ระบบการโอนย้าย',
     items: [
       {
         title: 'รายงานการโอนย้ายสินค้าออกจากสาขา',
@@ -80,12 +80,24 @@ const reportCategories = [
         path: '/stock/report/transfer-chassis',
       },
       {
-        title: 'รายงานโอนย้ายรถ (Excel)',
+        title: 'รายงานโอนย้ายรถ',
         description: 'ส่งออกข้อมูลประวัติการโอนย้ายทั้งหมดเป็นไฟล์ Excel',
         icon: TbTableExport,
         color: 'blue',
         path: '/stock/report/transfer-excel',
       },
+    ]
+  },
+  {
+    title: 'ระบบตรวจสอบและประวัติ',
+    items: [
+      {
+        title: 'รายงานการยกเลิกเอกสารสต๊อก',
+        description: 'ตรวจสอบประวัติการยกเลิกเอกสารรับเข้าและโอนย้ายทั้งหมด',
+        icon: TbHistory,
+        color: 'rose',
+        path: '/stock/report/cancellation',
+      }
     ]
   }
 ];
@@ -104,8 +116,8 @@ const StockReportHubPage = () => {
                 <TbChartBar size={32} />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 tracking-tight">ศูนย์รวมรายงานสต็อกอัจฉริยะ</h1>
-                <p className="mt-0.5 text-sm font-medium text-gray-400">Inventory Management / Stock Reporting Intelligence Suite</p>
+                <h1 className="text-2xl font-bold text-gray-950 tracking-tight">ศูนย์รวมรายงานสต็อกอัจฉริยะ</h1>
+                <p className="mt-0.5 text-sm font-bold text-gray-400">Inventory Management & Stock Reporting Intelligence Suite</p>
               </div>
             </div>
 

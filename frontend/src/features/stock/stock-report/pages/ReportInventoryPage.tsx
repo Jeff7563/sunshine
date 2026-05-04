@@ -2,13 +2,14 @@ import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
+import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop } from '../../components';
+import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '../../components';
+import { usePagination } from '../../hooks/usePagination';
 import { Alert } from '@/utils/sweetalert';
 
 type SortOrder = 'by_model_type_color' | 'by_chassis' | 'by_receive_date' | 'by_product_group';
@@ -24,7 +25,7 @@ const ReportInventoryPage = () => {
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
-  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ (Administrator)';
+  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     date_as_of: new Date().toISOString().split('T')[0],
@@ -79,16 +80,25 @@ const ReportInventoryPage = () => {
   } = usePagination(processedData);
 
   const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
-  const labelCls = 'text-[12px] font-bold text-gray-400 uppercase tracking-wider leading-tight mb-1 ml-1';
+  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="flex flex-col group/field">
       <label className={labelCls}>{label}</label>
-      <div className="relative">
-        <input readOnly value={value} placeholder="-- ทั้งหมด --" onClick={onClick} className={`${inputCls} cursor-pointer pr-12`} />
-        <div className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 bg-gray-50 text-gray-400 group-hover/field:text-orange-500 group-hover/field:bg-orange-50 rounded-lg transition-all border border-transparent group-hover/field:border-orange-100">
-            <TbCopy size={16} />
-        </div>
+      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
+        <input 
+          readOnly 
+          value={value} 
+          placeholder="-- ทั้งหมด --" 
+          onClick={onClick} 
+          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
+        />
+        <button 
+          onClick={onClick}
+          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+        >
+          <TbFolder size={20} />
+        </button>
       </div>
     </div>
   );
@@ -112,16 +122,13 @@ const ReportInventoryPage = () => {
       <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
         <div className="flex-1 flex items-center gap-3">
           <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
-          <PageHeader icon={TbChartBar} title="รายงานสินค้าคงเหลือ(รถ) เพื่อเช็คสต๊อค" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Inventory', active: true }]} />
-        </div>
-        
-        <div className="hidden xl:flex items-center gap-3 px-5 py-2 bg-gray-50/50 rounded-2xl border border-gray-100 transition-all hover:bg-gray-100">
-          <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400">
-            <TbUser size={16} />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้ออกรายงาน</span>
-            <span className="text-[12px] font-bold text-gray-800 tracking-tight">{userName}</span>
+          <div className="flex items-baseline gap-4">
+            <PageHeader icon={TbChartBar} title="รายงานสินค้าคงเหลือ(รถ) เพื่อเช็คสต๊อค" />
+            <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
+              <TbUser size={14} />
+              <span className="text-[10px] font-bold uppercase tracking-widest leading-none">ผู้ออกรายงาน:</span>
+              <span className="text-[13px] font-bold text-gray-600 tracking-tight">{userName}</span>
+            </div>
           </div>
         </div>
 
@@ -174,67 +181,63 @@ const ReportInventoryPage = () => {
 
           {/* Result Table Section */}
           {processedData.length > 0 && (
-            <div className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden mt-8 print-section shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
-              <div className="bg-gray-950 px-10 py-6 flex items-center justify-between border-b-2 border-orange-500 relative">
-                  <div className="flex items-center gap-5 text-white">
-                    <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbChartBar size={24} /></div>
-                    <div>
-                        <h3 className="text-[16px] font-bold tracking-tight uppercase">ผลลัพธ์รายงานสินค้าคงเหลือ <span className="text-gray-500 font-medium ml-2 opacity-60">Result Output</span></h3>
-                        <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Total: {processedData.length} รายการ</p>
-                    </div>
+            <div className="mt-8 print-section">
+              <DashboardMainTable
+                title="ผลลัพธ์รายงานสินค้าคงเหลือ"
+                subtitle={`Total: ${processedData.length} รายการ`}
+                icon={TbChartBar}
+                data={paginatedResults.map((v, i) => ({ ...v, id: i }))}
+                columns={[
+                  {
+                    header: '#',
+                    width: '60px',
+                    align: 'center',
+                    render: (_, i) => <span className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</span>
+                  },
+                  {
+                    header: 'เลขตัวถัง (VIN)',
+                    render: (v) => <span className="text-gray-950 font-bold tracking-tight">{v.chassis_no}</span>
+                  },
+                  {
+                    header: 'รถ (ยี่ห้อ/รุ่น)',
+                    render: (v) => <span className="text-orange-600 font-bold">{v.brand} {v.model_desc}</span>
+                  },
+                  {
+                    header: 'สีรถ',
+                    render: (v) => <span className="text-gray-500 font-bold">{v.color}</span>
+                  },
+                  {
+                    header: 'คลังสินค้า',
+                    render: (v) => <span className="text-gray-700 font-bold">{v.warehouse_name || '-'}</span>
+                  },
+                  {
+                    header: 'สถานะ',
+                    align: 'center',
+                    render: (v) => v.stock_status ? (
+                      <span className="px-3 py-1 rounded-lg text-xs font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">
+                        {v.stock_status}
+                      </span>
+                    ) : '-'
+                  },
+                  {
+                    header: 'อายุสต็อก (วัน)',
+                    align: 'center',
+                    render: (v) => agingBadge(v.aging_days)
+                  }
+                ]}
+                pagination={{
+                  currentPage,
+                  totalItems: totalResults,
+                  pageSize,
+                  onPageChange: setCurrentPage,
+                  onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
+                }}
+                footer={
+                  <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
+                    <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">Summary:</span>
+                    <span className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{processedData.length} Units</span>
                   </div>
-                  <div className="px-5 py-2 bg-orange-500/10 rounded-full border border-orange-500/20 backdrop-blur-md">
-                    <span className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] whitespace-nowrap">V4 Premium Report View</span>
-                  </div>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[1000px]">
-                  <thead>
-                    <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
-                      <th className="px-10 py-4 w-16">#</th>
-                      <th className="px-6 py-4">เลขตัวถัง (VIN)</th>
-                      <th className="px-6 py-4">รถ (ยี่ห้อ/รุ่น)</th>
-                      <th className="px-6 py-4">สีรถ</th>
-                      <th className="px-6 py-4">คลังสินค้า</th>
-                      <th className="px-6 py-4 text-center">สถานะ</th>
-                      <th className="px-10 py-4 text-center">อายุสต็อก (วัน)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50 uppercase tracking-tight">
-                    {paginatedResults.map((v, i) => (
-                      <tr key={`${v.chassis_no}-${i}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                        <td className="px-10 py-6 text-base font-semibold text-gray-300 group-hover:text-orange-500 transition-colors">{(currentPage - 1) * pageSize + i + 1}</td>
-                        <td className="px-6 py-6 text-base font-semibold text-gray-950 tracking-tight">{v.chassis_no}</td>
-                        <td className="px-6 py-6 text-base font-semibold text-orange-600">{v.brand} {v.model_desc}</td>
-                        <td className="px-6 py-6 text-base font-semibold text-gray-500">{v.color}</td>
-                        <td className="px-6 py-6 text-base font-semibold text-gray-700">{v.warehouse_name || '-'}</td>
-                        <td className="px-6 py-6 text-center">
-                          {v.stock_status ? (
-                             <span className="px-3 py-1 rounded-lg text-xs font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">
-                               {v.stock_status}
-                             </span>
-                          ) : '-'}
-                        </td>
-                        <td className="px-10 py-6 text-center">{agingBadge(v.aging_days)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot className="bg-gray-50/80 border-t-2 border-gray-100">
-                    <tr>
-                      <td colSpan={6} className="px-10 py-6 text-right">
-                        <span className="text-[12px] font-bold text-gray-400 uppercase tracking-widest mr-4">Summary:</span>
-                        <span className="text-[20px] font-bold text-orange-600 tracking-tighter uppercase">{processedData.length} Units</span>
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-              <Pagination
-                currentPage={currentPage}
-                totalItems={totalResults}
-                pageSize={pageSize}
-                onPageChange={setCurrentPage}
-                onPageSizeChange={setPageSize}
+                }
               />
             </div>
           )}
@@ -246,36 +249,69 @@ const ReportInventoryPage = () => {
 
           {/* การเรียงรายงาน */}
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">การเรียงลำดับ</label>
+            <label className="text-base font-semibold text-gray-700 ml-1">การเรียงลำดับ</label>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'by_receive_date', label: 'วันที่รับสินค้า' },
                 { val: 'by_product_group', label: 'กลุ่มสินค้า' }
               ].map(({ val, label }) => (
-                <button key={val} onClick={() => setSortOrder(val as SortOrder)} className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 ${sortOrder === val ? 'bg-gray-950 text-orange-500 border-gray-800 shadow-xl shadow-gray-200' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'}`}>{label}</button>
+                <button 
+                  key={val} 
+                  onClick={() => setSortOrder(val as SortOrder)} 
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
+                    sortOrder === val 
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                  }`}
+                >
+                  {sortOrder === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {label}
+                </button>
               ))}
             </div>
           </div>
 
           {/* การวางแนว */}
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">การวางแนวพิมพ์</label>
+            <label className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</label>
             <div className="grid grid-cols-1 gap-2">
               {[
-                { val: 'horizontal', label: 'แนวนอน (Horizontal)' },
-                { val: 'vertical', label: 'แนวตั้ง (Vertical)' }
+                { val: 'horizontal', label: 'แนวนอน' },
+                { val: 'vertical', label: 'แนวตั้ง' }
               ].map(({ val, label }) => (
-                <button key={val} onClick={() => setPrintType(val as PrintType)} className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 ${printType === val ? 'bg-gray-950 text-orange-500 border-gray-800 shadow-xl shadow-gray-200' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'}`}>{label}</button>
+                <button 
+                  key={val} 
+                  onClick={() => setPrintType(val as PrintType)} 
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
+                    printType === val 
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                  }`}
+                >
+                  {printType === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {label}
+                </button>
               ))}
             </div>
           </div>
 
           {/* สถานะสินค้า */}
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">สถานะสินค้า</label>
+            <label className="text-base font-semibold text-gray-700 ml-1">สถานะสินค้า</label>
             <div className="grid grid-cols-1 gap-2">
               {stockStatusOptions.map(({ val, label }) => (
-                <button key={val} onClick={() => setStockStatus(val)} className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 ${stockStatus === val ? 'bg-orange-500 text-white border-orange-400 shadow-xl shadow-orange-100' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'}`}>{label}</button>
+                <button 
+                  key={val} 
+                  onClick={() => setStockStatus(val)} 
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
+                    stockStatus === val 
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                  }`}
+                >
+                  {stockStatus === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {label}
+                </button>
               ))}
             </div>
           </div>

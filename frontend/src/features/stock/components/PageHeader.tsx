@@ -1,4 +1,4 @@
-﻿import type { IconType } from 'react-icons';
+import type { IconType } from 'react-icons';
 
 interface BreadcrumbItem {
   label: string;
@@ -18,7 +18,7 @@ const PageHeader = ({ icon: Icon, title, breadcrumbs }: PageHeaderProps) => (
     <div>
       <h2 className="text-xl font-bold text-gray-900 tracking-tight">{title}</h2>
       <nav className="flex text-[12px] text-gray-400 gap-2 mt-1">
-        {breadcrumbs.map((item, idx) => (
+        {breadcrumbs?.map((item, idx) => (
           <span key={idx} className="flex items-center">
             {idx > 0 && <span className="mx-2 text-gray-300">/</span>}
             <span 

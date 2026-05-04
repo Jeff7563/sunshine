@@ -2,13 +2,13 @@ import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
+import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop } from '../../components';
+import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 
 type SortOrder = 'by_receive_chassis' | 'by_date' | 'by_chassis' | 'by_brand_model';
@@ -25,7 +25,7 @@ const ReportReceiveCostPage = () => {
   const { items: warehouses } = useStockWarehouse();
   const { models, colors } = useMotorcycleCategories();
   const auth = useAuth();
-  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ (Administrator)';
+  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     date_from: '', date_to: '',
@@ -67,16 +67,25 @@ const ReportReceiveCostPage = () => {
 
   const totalCost = processedData.reduce((s, v) => s + (v.cost_price ?? 0), 0);
   const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
-  const labelCls = 'text-[12px] font-bold text-gray-400 uppercase tracking-wider leading-tight mb-1 ml-1';
+  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="flex flex-col group/field">
       <label className={labelCls}>{label}</label>
-      <div className="relative">
-        <input readOnly value={value} placeholder="-- ทั้งหมด --" onClick={onClick} className={`${inputCls} cursor-pointer pr-12`} />
-        <div className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 bg-gray-50 text-gray-400 group-hover/field:text-orange-500 group-hover/field:bg-orange-50 rounded-lg transition-all border border-transparent group-hover/field:border-orange-100">
-            <TbCopy size={16} />
-        </div>
+      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
+        <input 
+          readOnly 
+          value={value} 
+          placeholder="-- ทั้งหมด --" 
+          onClick={onClick} 
+          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
+        />
+        <button 
+          onClick={onClick}
+          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+        >
+          <TbFolder size={20} />
+        </button>
       </div>
     </div>
   );
@@ -92,16 +101,13 @@ const ReportReceiveCostPage = () => {
       <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
         <div className="flex-1 flex items-center gap-3">
           <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
-          <PageHeader icon={TbReportAnalytics} title="รายงานการรับสินค้าเพื่อดูราคาทุน" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Receive Cost', active: true }]} />
-        </div>
-
-        <div className="hidden xl:flex items-center gap-3 px-5 py-2 bg-gray-50/50 rounded-2xl border border-gray-100 transition-all hover:bg-gray-100">
-          <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400">
-            <TbUser size={16} />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-0.5">ผู้ออกรายงาน</span>
-            <span className="text-[12px] font-bold text-gray-800 tracking-tight">{userName}</span>
+          <div className="flex items-baseline gap-4">
+            <PageHeader icon={TbChartBar} title="รายงานการรับสินค้าเพื่อดูราคาทุน" />
+            <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
+              <TbUser size={14} />
+              <span className="text-[10px] font-bold uppercase tracking-widest leading-none">ผู้ออกรายงาน:</span>
+              <span className="text-[13px] font-bold text-gray-600 tracking-tight">{userName}</span>
+            </div>
           </div>
         </div>
 
@@ -159,62 +165,65 @@ const ReportReceiveCostPage = () => {
 
           {/* Result Table Section */}
           {processedData.length > 0 && (
-            <div className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden mt-8 print-section shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
-              <div className="bg-gray-950 px-10 py-6 flex items-center justify-between border-b-2 border-orange-500 relative">
-                  <div className="flex items-center gap-5 text-white">
-                    <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbReportAnalytics size={24} /></div>
-                    <div>
-                        <h3 className="text-[16px] font-bold tracking-tight uppercase">ผลลัพธ์ราคาทุนสินค้า <span className="text-gray-500 font-medium ml-2 opacity-60">Cost Analysis</span></h3>
-                        <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Total: {processedData.length} Units | Value: {totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} THB</p>
+            <div className="mt-8 print-section">
+              <DashboardMainTable
+                title="ผลลัพธ์ราคาทุนสินค้า"
+                subtitle={`Total: ${processedData.length} Units | Value: ${totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} THB`}
+                icon={TbReportAnalytics}
+                data={processedData.map((v, i) => ({ ...v, id: i }))}
+                columns={[
+                  {
+                    header: '#',
+                    width: '60px',
+                    align: 'center',
+                    render: (_, i) => <span className="text-gray-400 font-bold">{i + 1}</span>
+                  },
+                  {
+                    header: 'เลขที่รับสินค้า',
+                    render: (v) => <span className="text-orange-600 font-bold tracking-tight">{v.receive_id}</span>
+                  },
+                  {
+                    header: 'วันที่รับ',
+                    render: (v) => <span className="text-gray-600 font-bold tabular-nums">{formatDate(v.receive_date)}</span>
+                  },
+                  {
+                    header: 'เจ้าหนี้ (Supplier)',
+                    render: (v) => <span className="text-gray-700 font-bold">{v.creditor_name}</span>
+                  },
+                  {
+                    header: 'เลขตัวถัง (VIN)',
+                    render: (v) => <span className="text-gray-950 font-bold tracking-tight">{v.chassis_no}</span>
+                  },
+                  {
+                    header: 'รถ (ยี่ห้อ/รุ่น)',
+                    render: (v) => <span className="text-gray-950 font-bold uppercase tracking-tight">{v.brand} {v.model_desc}</span>
+                  },
+                  {
+                    header: 'ราคาทุน (Cost)',
+                    align: 'right',
+                    render: (v) => <span className="text-gray-950 font-bold tabular-nums group-hover:text-orange-600 transition-colors">{(v.cost_price ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                  }
+                ]}
+                footer={
+                  <div className="bg-gray-50/80 px-10 py-8 border-t-2 border-gray-100">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                      <div className="flex items-center gap-4">
+                        <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">Total {processedData.length} Units:</span>
+                        <div className="px-4 py-2 bg-white rounded-xl border border-gray-100 shadow-inner">
+                          <span className="text-2xl font-black text-gray-950 tracking-tighter">{processedData.length} Units</span>
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end">
+                        <span className="text-[10px] font-bold text-orange-500 uppercase tracking-widest leading-none mb-2">Grand Total Cost</span>
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-4xl font-black text-gray-950 tracking-tighter tabular-nums leading-none">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                          <span className="text-sm font-bold text-gray-400 uppercase">THB</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  <div className="px-5 py-2 bg-orange-500/10 rounded-full border border-orange-500/20 backdrop-blur-md">
-                    <span className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] whitespace-nowrap">V4 Premium Cost View</span>
-                  </div>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[1200px]">
-                  <thead className="sticky top-0 z-20 bg-gray-50/95 backdrop-blur-md border-b border-gray-100">
-                    <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-                      <th className="px-10 py-5 w-16">#</th>
-                      <th className="px-5 py-5">เลขที่รับสินค้า</th>
-                      <th className="px-5 py-5">วันที่รับ</th>
-                      <th className="px-6 py-5">เจ้าหนี้ (Supplier)</th>
-                      <th className="px-6 py-5">เลขตัวถัง (VIN)</th>
-                      <th className="px-6 py-5">รถ (ยี่ห้อ/รุ่น)</th>
-                      <th className="px-6 py-5">สีรถ</th>
-                      <th className="px-10 py-5 text-right">ราคาทุน (Cost)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {processedData.map((v, i) => (
-                      <tr key={`${v.chassis_no}-${i}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                        <td className="px-10 py-4 text-base font-semibold text-gray-300 group-hover:text-orange-500 transition-colors">{i + 1}</td>
-                        <td className="px-5 py-4 text-base font-semibold text-orange-600 tracking-tight">{v.receive_id}</td>
-                        <td className="px-5 py-4 text-base font-semibold text-gray-600 tabular-nums">{formatDate(v.receive_date)}</td>
-                        <td className="px-6 py-4 text-base font-semibold text-gray-700">{v.creditor_name}</td>
-                        <td className="px-6 py-4 text-base font-semibold text-gray-950 tracking-tight">{v.chassis_no}</td>
-                        <td className="px-6 py-4 text-base font-semibold text-gray-950 uppercase tracking-tight leading-none">{v.brand} {v.model_desc}</td>
-                        <td className="px-6 py-4 text-base font-semibold text-gray-500 uppercase tracking-widest">{v.color}</td>
-                        <td className="px-10 py-4 text-right text-base font-semibold text-gray-950 tabular-nums group-hover:text-orange-600 transition-colors">{(v.cost_price ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot className="bg-gray-50/80 border-t-2 border-gray-100 relative">
-                    <tr>
-                      <td colSpan={6} className="px-10 py-6 text-right">
-                         <span className="text-[12px] font-bold text-gray-400 uppercase tracking-widest mr-4">Total {processedData.length} Units:</span>
-                      </td>
-                      <td className="px-10 py-6 text-right">
-                         <div className="flex flex-col items-end">
-                            <span className="text-[10px] font-bold text-orange-500 uppercase tracking-widest leading-none mb-1">Grand Total Cost</span>
-                            <span className="text-[24px] font-bold text-gray-950 tracking-tighter tabular-nums leading-none">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                         </div>
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
+                }
+              />
             </div>
           )}
         </div>
@@ -225,50 +234,94 @@ const ReportReceiveCostPage = () => {
 
           {/* การเรียงรายงาน */}
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">การเรียงลำดับ</label>
+            <label className="text-base font-semibold text-gray-700 ml-1">การเรียงลำดับ</label>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'by_receive_chassis', label: 'ใบรับ, เลขตัวถัง' },
                 { val: 'by_date', label: 'วันที่ใบรับ' }
               ].map(({ val, label }) => (
-                <button key={val} onClick={() => setSortOrder(val as SortOrder)} className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 ${sortOrder === val ? 'bg-gray-950 text-orange-500 border-gray-800 shadow-xl shadow-gray-200' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'}`}>{label}</button>
+                <button 
+                  key={val} 
+                  onClick={() => setSortOrder(val as SortOrder)} 
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
+                    sortOrder === val 
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                  }`}
+                >
+                  {sortOrder === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {label}
+                </button>
               ))}
             </div>
           </div>
 
           {/* สถานะรถ */}
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">สถานะรถ</label>
+            <label className="text-base font-semibold text-gray-700 ml-1">สถานะรถ</label>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'all', label: 'ทั้งหมด' },
                 { val: 'new', label: 'รถใหม่' },
                 { val: 'used', label: 'รถเก่า' }
               ].map(({ val, label }) => (
-                <button key={val} onClick={() => setStockStatus(val as StockStatusFilter)} className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 ${stockStatus === val ? 'bg-orange-500 text-white border-orange-400 shadow-xl shadow-orange-100' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'}`}>{label}</button>
+                <button 
+                  key={val} 
+                  onClick={() => setStockStatus(val as StockStatusFilter)} 
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
+                    stockStatus === val 
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                  }`}
+                >
+                  {stockStatus === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {label}
+                </button>
               ))}
             </div>
           </div>
 
           {/* การวางแนว */}
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">การวางแนวพิมพ์</label>
+            <label className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</label>
             <div className="grid grid-cols-1 gap-2">
               {[
-                { val: 'horizontal', label: 'แนวนอน (Horizontal)' },
-                { val: 'vertical', label: 'แนวตั้ง (Vertical)' }
+                { val: 'horizontal', label: 'แนวนอน' },
+                { val: 'vertical', label: 'แนวตั้ง' }
               ].map(({ val, label }) => (
-                <button key={val} onClick={() => setPrintType(val as PrintType)} className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 ${printType === val ? 'bg-gray-950 text-orange-500 border-gray-800 shadow-xl shadow-gray-200' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'}`}>{label}</button>
+                <button 
+                  key={val} 
+                  onClick={() => setPrintType(val as PrintType)} 
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
+                    printType === val 
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                  }`}
+                >
+                  {printType === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {label}
+                </button>
               ))}
             </div>
           </div>
 
           {/* สถานะสินค้า source_frc */}
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">Source Filter</label>
+            <label className="text-base font-semibold text-gray-700 ml-1">ตัวกรองแหล่งที่มา</label>
             <div className="grid grid-cols-1 gap-2">
               {sourceFrcOptions.map(({ val, label }) => (
-                <button key={val} onClick={() => setSourceFrc(val)} className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 ${sourceFrc === val ? 'bg-orange-500 text-white border-orange-400 shadow-xl shadow-orange-100' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'}`}>{label}</button>
+                <button 
+                  key={val} 
+                  onClick={() => setSourceFrc(val)} 
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
+                    sourceFrc === val 
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                  }`}
+                >
+                  {sourceFrc === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {label}
+                </button>
               ))}
             </div>
           </div>
