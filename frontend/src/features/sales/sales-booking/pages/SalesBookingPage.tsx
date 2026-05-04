@@ -5,8 +5,8 @@ import {
   FaCircleCheck, FaChevronDown,
   FaArrowLeft, FaFloppyDisk,
 } from 'react-icons/fa6';
-import { FaSearch } from 'react-icons/fa';
-import { TbReceipt, TbUser, TbTool, TbCar, TbGift, TbCalendarSearch, TbUserCircle } from 'react-icons/tb';
+import { FaSearch, FaTimes } from 'react-icons/fa';
+import { TbReceipt, TbUser, TbTool, TbCar, TbGift, TbCalendarSearch, TbUserCircle , TbFolder } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 import { useSalesBooking } from '../hooks/useSalesBooking';
@@ -18,25 +18,53 @@ import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import type { SalesBookingFormData, SalesAccessoryItem } from '../../types';
 
+const WAREHOUSE_OPTIONS = [
+  { code: 'WH-01', name: 'โกดังเก็บของ 01' },
+  { code: 'WH-02', name: 'โกดังเก็บของ 02' },
+  { code: 'WH-03', name: 'โกดังเก็บของ 03' },
+];
 const PRODUCT_TYPE_OPTIONS = [
-  { code: 'รถจักรยานยนต์', name: 'รถจักรยานยนต์' },
-  { code: 'รถยนต์', name: 'รถยนต์' },
-  { code: 'รถไฟฟ้า', name: 'รถไฟฟ้า' },
-  { code: 'สกูตเตอร์', name: 'สกูตเตอร์' },
+  { code: '1', name: 'รถจักรยานยนต์' },
+  { code: '2', name: 'รถยนต์' },
+  { code: '3', name: 'รถไฟฟ้า' },
+  { code: '4', name: 'สกูตเตอร์' },
 ];
 
 const VEHICLE_STATUS_OPTIONS = [
-  { code: 'พร้อมจำหน่าย', name: 'พร้อมจำหน่าย' },
-  { code: 'รอนำเข้า', name: 'รอนำเข้า' },
-  { code: 'จองแล้ว', name: 'จองแล้ว' },
-  { code: 'ส่งมอบแล้ว', name: 'ส่งมอบแล้ว' },
+  { code: '1', name: 'พร้อมจำหน่าย' },
+  { code: '2', name: 'รอนำเข้า' },
+  { code: '3', name: 'จองแล้ว' },
+  { code: '4', name: 'ส่งมอบแล้ว' },
 ];
 
-const PREFIX_OPTIONS = [
-  { code: 'นาย', name: 'นาย' },
-  { code: 'นาง', name: 'นาง' },
-  { code: 'นางสาว', name: 'นางสาว' },
+const VEHICLE_BRAND_OPTIONS = [
+  { code: '1', name: 'Honda' },
+  { code: '2', name: 'Yamaha' },
+  { code: '3', name: 'Suzuki' },
+  { code: '4', name: 'Kawasaki' },
+]; 
+const VEHICLE_MODEL_OPTIONS = [
+  { code: '1', name: 'CB150R' },
+  { code: '2', name: 'NMAX' },
+  { code: '3', name: 'Ninja 300' },
 ];
+const VEHICLE_STYLE_OPTIONS = [
+  { code: '1', name: 'รถยึด' },
+  { code: '2', name: 'รถคืน' },
+  { code: '3', name: 'รถรางวัล' },
+];
+const VEHICLE_SIZE_OPTIONS = [
+  { code: '1', name: '300 cc' },
+  { code: '2', name: '500 cc' },
+  { code: '3', name: '750 cc' },
+];
+const PREFIX_OPTIONS = [
+  { code: '01', name: 'นาย' },
+  { code: '02', name: 'นาง' },
+  { code: '03', name: 'นางสาว' },
+];
+
+
 
 // ─── Empty States ──────────────────────────────────────────────────────────────
 
@@ -54,6 +82,10 @@ const emptyForm: SalesBookingFormData = {
   salesperson_code: '',
   tax_rate: 7,
   product_type: '',
+  vehicle_model: '',
+  vehicle_brand: '',
+  warehouse_code: '',
+  vehicle_style: '',
   brand: '',
   model: '',
   variant: '',
@@ -76,11 +108,35 @@ const emptyAccessory: Omit<SalesAccessoryItem, 'id'> = {
   source: 'internal',
 };
 
+const emptyCustomerDetailMockup: CustomerDetailMockup = {
+  firstName: '',
+  lastName: '',
+  address: '',
+  street: '',
+  subdistrict: '',
+  district: '',
+  province: '',
+  postalCode: '',
+  phone: '',
+};
+
 // ─── Collapsible Section ───────────────────────────────────────────────────────
 
 interface CollapsibleSectionProps {
   title: string; subtitle?: string; icon: React.ReactNode;
   badge?: string; defaultOpen?: boolean; children: React.ReactNode;
+}
+
+interface CustomerDetailMockup {
+  firstName: string;
+  lastName: string;
+  address: string;
+  street: string;
+  subdistrict: string;
+  district: string;
+  province: string;
+  postalCode: string;
+  phone: string;
 }
 
 const CollapsibleSection = ({ title, subtitle, icon, badge, defaultOpen = true, children }: CollapsibleSectionProps) => {
@@ -144,17 +200,42 @@ const StatusBadge = ({ status }: { status: string }) => {
   );
 };
 
+const generateMockBookingCode = (existingCodes: string[]) => {
+  const year = new Date().getFullYear();
+  const prefix = `BK-${year}-`;
+  const used = new Set(existingCodes.filter(Boolean));
+
+  const currentYearSeq = existingCodes
+    .map((code) => {
+      const match = code.match(new RegExp(`^BK-${year}-(\\d{4})$`));
+      return match ? Number(match[1]) : 0;
+    })
+    .filter((seq) => Number.isFinite(seq));
+
+  let nextSeq = (currentYearSeq.length ? Math.max(...currentYearSeq) : 0) + 1;
+  let candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`;
+
+  while (used.has(candidate)) {
+    nextSeq += 1;
+    candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`;
+  }
+
+  return candidate;
+};
+
 // ─── Main Component ────────────────────────────────────────────────────────────
 
 const SalesBookingPage = () => {
   const { items, addItem, updateItem, deleteItem, completeItem } = useSalesBooking();
   const { items: branches } = useSetupBranch();
-  const { colors } = useMotorcycleCategories();
+  const { colors,  } = useMotorcycleCategories();
+  
   const colorLookupData = colors.map((c) => ({
     id: c.color_id,
     color_id: c.color_id,
     color_name: c.color_name,
   }));
+
 
   // ── View Mode (same pattern as StockRepairPage) ──
   const [viewMode, setViewMode] = useState<'dashboard' | 'booking_form'>('dashboard');
@@ -164,12 +245,14 @@ const SalesBookingPage = () => {
   const [selectedBookingId, setSelectedBookingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesBookingFormData>({ ...emptyForm });
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
+  const [customerDetailOpen, setCustomerDetailOpen] = useState(false);
+  const [customerDetail, setCustomerDetail] = useState<CustomerDetailMockup>({ ...emptyCustomerDetailMockup });
 
   // ── Modals state (lookup modals only — no form modal) ──
   const [modals, setModals] = useState({
     branch: false, customer: false, quotation: false, creditApproval: false,
-    prefix: false, booker: false, salesperson: false, productType: false, vehicleStatus: false,
-    color: false,
+    prefix: false, booker: false, salesperson: false, productType: false, vehicleStatus: false, vehicleModel: false,
+    vehicleBrand: false, warehouse: false, size: false, vehicleStyle: false, color: false,
   });
   const setModalOpen = (key: keyof typeof modals, open: boolean) =>
     setModals(prev => ({ ...prev, [key]: open }));
@@ -204,9 +287,20 @@ const SalesBookingPage = () => {
     setEditingId(null);
   };
 
+  const openCustomerDetailPopup = () => {
+    setCustomerDetail((prev) => ({
+      ...prev,
+      firstName: formData.first_name ?? '',
+      lastName: formData.last_name ?? '',
+    }));
+    setCustomerDetailOpen(true);
+  };
+
   const handleNew = (isQuickAction = false) => {
     const reset = () => {
+      const nextBookingCode = generateMockBookingCode(items.map((item) => item.booking_code));
       resetForm();
+      setFormData((prev) => ({ ...prev, booking_code: nextBookingCode }));
       setViewMode('booking_form');
       setActiveTab('booker');
     };
@@ -231,7 +325,9 @@ const SalesBookingPage = () => {
       quotation_no: item.quotation_no, credit_approval_no: item.credit_approval_no,
       prefix: item.prefix, first_name: item.first_name, last_name: item.last_name,
       booker_code: item.booker_code, salesperson_code: item.salesperson_code,
-      tax_rate: item.tax_rate, product_type: item.product_type,
+      tax_rate: item.tax_rate, product_type: item.product_type, vehicle_brand: item.vehicle_brand,
+      vehicle_model: item.vehicle_model, warehouse_code: item.warehouse_code,
+      vehicle_style: item.vehicle_style,
       brand: item.brand, model: item.model, variant: item.variant,
       color: item.color, size: item.size, vehicle_status: item.vehicle_status,
       vehicle_price: item.vehicle_price, vehicle_discount: item.vehicle_discount,
@@ -485,7 +581,14 @@ const SalesBookingPage = () => {
                           />
                         </Field>
                         <Field label="เลขที่ใบจอง *">
-                          <input type="text" value={formData.booking_code} onChange={(e) => set({ booking_code: e.target.value })} className={inputCls} placeholder="BK-2024-001" />
+                          <input
+                            type="text"
+                            value={formData.booking_code}
+                            readOnly
+                            className={readOnlyCls}
+                            //ระบบจะ Generate เลขที่จองให้เอง โดยอิงจากเลขที่จองที่มีอยู่แล้วในระบบ เพื่อให้แน่ใจว่าไม่ซ้ำกัน
+                            placeholder="18RV-2605000001"
+                          />
                         </Field>
                         <Field label="วันที่รับจอง *">
                           <input type="date" value={formData.booking_date} onChange={(e) => set({ booking_date: e.target.value })} className={inputCls} />
@@ -499,15 +602,33 @@ const SalesBookingPage = () => {
                         <Field label="เลขที่ใบอนุมัติสินเชื่อ">
                           <LookupField label="" value={formData.credit_approval_no} placeholder="เลือกใบอนุมัติสินเชื่อ" onClick={() => setModalOpen('creditApproval', true)} />
                         </Field>
+
                         <Field label="คำนำหน้า *">
                           <LookupField label="" value={formData.prefix} placeholder="เลือกคำนำหน้า" onClick={() => setModalOpen('prefix', true)} />
                         </Field>
                         <Field label="ชื่อจริง *">
                           <input type="text" value={formData.first_name} onChange={(e) => set({ first_name: e.target.value })} className={inputCls} placeholder="ชื่อจริง" />
                         </Field>
-                        <Field label="นามสกุล *">
-                          <input type="text" value={formData.last_name} onChange={(e) => set({ last_name: e.target.value })} className={inputCls} placeholder="นามสกุล" />
-                        </Field>
+                      <div>
+                          <div className="flex items-center justify-between mb-1">
+                                <label className={labelCls}>นามสกุล *</label>
+                          <button
+                            type="button"
+                            onClick={openCustomerDetailPopup}
+                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-600 text-[11px] font-semibold hover:bg-indigo-100 transition-colors"
+                                  >
+                             <TbUser className="w-3 h-3" />
+                                รายละเอียดผู้จอง
+                                  </button>
+                                   </div>
+                                      <input
+                                     type="text"
+                                     value={formData.last_name}
+                                     onChange={(e) => set({ last_name: e.target.value })}
+                                     className={inputCls}
+                                     placeholder="นามสกุล"
+                                           />
+                                   </div>
                         <Field label="รหัสผู้รับจอง">
                           <LookupField label="" value={formData.booker_code} placeholder="เลือกผู้รับจอง" onClick={() => setModalOpen('booker', true)} />
                         </Field>
@@ -546,28 +667,34 @@ const SalesBookingPage = () => {
                             <input type="text" value={formData.variant} onChange={(e) => set({ variant: e.target.value })} className={inputCls} placeholder="เลขถังรถ" />
                           </Field>
                           <Field label="รหัสคลังสินค้า">
-                            <LookupField label="" value={(formData as any).warehouse_code ?? ''} placeholder="เลือกคลังสินค้า" onClick={() => {}} />
+                          <LookupField label="" value={WAREHOUSE_OPTIONS.find((p) => p.code === formData.warehouse_code)?.name ?? ''} placeholder="เลือกคลังสินค้า" onClick={() => setModalOpen('warehouse', true)} />
                           </Field>
                         </div>
 
-                        <div className="border-t border-dashed border-gray-200 pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+                        <div className="rounded-l-xl border-gray-200 pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+                         
                           <Field label="ประเภทสินค้า">
-                            <LookupField label="" value={PRODUCT_TYPE_OPTIONS.find((p) => p.code === formData.product_type)?.name ?? ''} placeholder="เลือกประเภท" onClick={() => setModalOpen('productType', true)} />
+                            <LookupField label="" value={PRODUCT_TYPE_OPTIONS.find((p) => p.code === formData.product_type)?.name ?? ''} 
+                            placeholder="เลือกประเภท" onClick={() => setModalOpen('productType', true)} />
                           </Field>
+
+                               
+
                           <Field label="ยี่ห้อ">
-                            <LookupField label="" value={formData.brand} placeholder="เลือกยี่ห้อ" onClick={() => set({ brand: '' })} />
+                            <LookupField label="" value={VEHICLE_BRAND_OPTIONS.find((p) => p.code === formData.vehicle_brand)?.name ?? ''} placeholder="เลือกยี่ห้อ" onClick={() => setModalOpen('vehicleBrand', true)} />
+                   
                           </Field>
                           <Field label="รุ่น">
-                            <LookupField label="" value={formData.model} placeholder="เลือกรุ่น" onClick={() => set({ model: '' })} />
+                           <LookupField label="" value={VEHICLE_MODEL_OPTIONS.find((p) => p.code === formData.vehicle_model)?.name ?? ''} placeholder="เลือกรุ่น" onClick={() => setModalOpen('vehicleModel', true)} />
                           </Field>
                           <Field label="แบบ">
-                            <LookupField label="" value={formData.variant} placeholder="เลือกแบบ" onClick={() => set({ variant: '' })} />
+                             <LookupField label="" value={VEHICLE_STYLE_OPTIONS.find((p) => p.code === formData.vehicle_style)?.name ?? ''} placeholder="เลือกแบบ" onClick={() => setModalOpen('vehicleStyle', true)} />
                           </Field>
                           <Field label="สี">
                             <LookupField label="" value={formData.color} placeholder="เลือกสี" onClick={() => setModalOpen('color', true)} />
                           </Field>
                           <Field label="ขนาด (cc)">
-                            <LookupField label="" value={formData.size} placeholder="เลือกขนาด" onClick={() => set({ size: '' })} />
+                            <LookupField label="" value={VEHICLE_SIZE_OPTIONS.find((p) => p.code === formData.size)?.name ?? ''} placeholder="เลือกขนาด" onClick={() => setModalOpen('size', true)} />
                           </Field>
                           <Field label="สถานะ">
                             <LookupField label="" value={VEHICLE_STATUS_OPTIONS.find((s) => s.code === formData.vehicle_status)?.name ?? ''} placeholder="เลือกสถานะ" onClick={() => setModalOpen('vehicleStatus', true)} />
@@ -934,21 +1061,130 @@ const SalesBookingPage = () => {
         data={salespersonLookupData} onClose={() => setModalOpen('salesperson', false)}
         onSelect={(row) => { set({ salesperson_code: String(row.salesperson_code ?? '') }); setModalOpen('salesperson', false); }}
       />
+      <LookupModal open={modals.warehouse} title="เลือกคลังสินค้า"
+        columns={[{ key: 'code', label: 'รหัสคลังสินค้า' }, { key: 'name', label: 'ชื่อคลังสินค้า' }]}
+        data={WAREHOUSE_OPTIONS} onClose={() => setModalOpen('warehouse', false)}
+        onSelect={(row) => { set({ warehouse_code: String(row.code ?? '') }); setModalOpen('warehouse', false); }}
+      />
       <LookupModal open={modals.productType} title="เลือกประเภทสินค้า"
         columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
         data={PRODUCT_TYPE_OPTIONS} onClose={() => setModalOpen('productType', false)}
         onSelect={(row) => { set({ product_type: String(row.code) }); setModalOpen('productType', false); }}
       />
+       <LookupModal open={modals.vehicleBrand} title="เลือกยี่ห้อรถ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={VEHICLE_BRAND_OPTIONS} onClose={() => setModalOpen('vehicleBrand', false)}
+        onSelect={(row) => { set({ vehicle_brand: String(row.code) }); setModalOpen('vehicleBrand', false); }}
+      />
+       <LookupModal open={modals.vehicleModel} title="เลือกรุ่นรถ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={VEHICLE_MODEL_OPTIONS} onClose={() => setModalOpen('vehicleModel', false)}
+        onSelect={(row) => { set({ vehicle_model: String(row.code) }); setModalOpen('vehicleModel', false); }}
+      />
+        <LookupModal open={modals.vehicleStyle} title="เลือกแบบรถ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={VEHICLE_STYLE_OPTIONS} onClose={() => setModalOpen('vehicleStyle', false)}
+        onSelect={(row) => { set({ vehicle_style: String(row.code) }); setModalOpen('vehicleStyle', false); }}
+      />
+      
       <LookupModal open={modals.color} title="เลือกสี"
         columns={[{ key: 'color_id', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]}
         data={colorLookupData} onClose={() => setModalOpen('color', false)}
         onSelect={(row) => { set({ color: String(row.color_name ?? '') }); setModalOpen('color', false); }}
       />
+     <LookupModal open={modals.size} title="เลือกขนาด (cc)"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ขนาด (cc)' }]}
+        data={VEHICLE_SIZE_OPTIONS}
+        onClose={() => setModalOpen('size', false)}
+        onSelect={(row) => { set({ size: String(row.code ?? '') }); setModalOpen('size', false); }}
+       />
       <LookupModal open={modals.vehicleStatus} title="เลือกสถานะรถ"
         columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
         data={VEHICLE_STATUS_OPTIONS} onClose={() => setModalOpen('vehicleStatus', false)}
         onSelect={(row) => { set({ vehicle_status: String(row.code) }); setModalOpen('vehicleStatus', false); }}
       />
+
+      {customerDetailOpen && (
+        <div className="fixed inset-0 z-[120] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl bg-white rounded-2xl border border-gray-100 shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-gray-800">รายละเอียดผู้จอง</h3>
+                <p className="text-xs text-gray-400 mt-0.5">ข้อมูลรายละเอียดชื่อและที่อยู่สำหรับการแสดงผลตัวอย่าง</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCustomerDetailOpen(false)}
+                className="w-9 h-9 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-500 flex items-center justify-center transition-colors"
+              >
+                <FaTimes />
+              </button>
+            </div>
+            <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+  {/* ── ชื่อ-นามสกุล: ดึงจาก formData อัตโนมัติ ── */}
+   <Field label="คำนำหน้า">
+    <div className={readOnlyCls}>
+      {formData.prefix || <span className={readOnlyCls}>นางสาว</span>}
+    </div>
+  </Field>
+  <Field label="ชื่อ">
+    <div className={readOnlyCls}>
+      {formData.first_name || <span className={readOnlyCls}>เนตรนภา</span>}
+    </div>
+  </Field>
+  <Field label="นามสกุล">
+    <div className={readOnlyCls}>
+      {formData.last_name || <span className={readOnlyCls}>ณ สกลนคร</span>}
+    </div>
+  </Field>
+  <div className="sm:col-span-2 lg:col-span-3">
+    <Field label="ที่อยู่">
+      <div className={readOnlyCls}>123/4 หมู่ 5 ซอยลาดพร้าว 87</div>
+    </Field>
+  </div>
+  <Field label="ถนน">
+    <div className={readOnlyCls}>ลาดพร้าว</div>
+  </Field>
+  <Field label="ตำบล">
+    <div className={readOnlyCls}>คลองเจ้าคุณสิงห์</div>
+  </Field>
+  <Field label="อำเภอ">
+    <div className={readOnlyCls}>วังทองหลาง</div>
+  </Field>
+  <Field label="จังหวัด">
+    <div className={readOnlyCls}>กรุงเทพมหานคร</div>
+  </Field>
+  <Field label="รหัสไปรษณีย์">
+    <div className={readOnlyCls}>10310</div>
+  </Field>
+  <Field label="โทรศัพท์">
+    <div className={readOnlyCls}>081-234-5678</div>
+  </Field>
+</div>
+            <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  set({ first_name: customerDetail.firstName, last_name: customerDetail.lastName });
+                  setCustomerDetailOpen(false);
+                }}
+                className="px-5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors"
+              >
+                รูปภาพ
+              </button>
+              <button
+                type="button"
+                onClick={() => setCustomerDetailOpen(false)}
+                className="px-5 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-100 transition-colors"
+              >
+                ปิด
+              </button>
+              
+            </div>
+          </div>
+        </div>
+      )}
 
       <ScrollToTop />
     </div>

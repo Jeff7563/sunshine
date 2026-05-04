@@ -30,6 +30,10 @@ export interface SalesBookingFormData {
   salesperson_code: string;
   tax_rate: number;
   product_type: string;
+  vehicle_brand: string;
+  vehicle_model: string;
+  warehouse_code: string;
+  vehicle_style: string;
   brand: string;
   model: string;
   variant: string;

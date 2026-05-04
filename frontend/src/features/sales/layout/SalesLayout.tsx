@@ -9,6 +9,7 @@ import {
   TbFileReport,
   TbStatusChange,
   TbArrowsShuffle,
+  TbSettings,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
@@ -85,7 +86,8 @@ const salesMenuItems: NavMenuItem[] = [
 
     { id: 'report', label: 'รายงาน', icon: TbFileReport, path: '/sales/report' },
 
-    { id: 'report', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '#' },
+          //ยังไม่ทำ activity ยังไม่รู้ว่าการรายงานการเคลื่อนไหวมีอะไรบ้าง
+    { id: 'activity', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '#' },
 
   {
     id: 'history',
@@ -93,6 +95,20 @@ const salesMenuItems: NavMenuItem[] = [
     icon: TbHistory,
     path: '/sales/history',
   },
+
+           //ยังไม่ทำ tools
+   {
+  id: 'tools',
+  label: 'เครื่องมืออื่น ๆ',
+  icon: TbSettings,
+  children: [
+    { path: '#', label: 'สร้าง Dawnpay กรณียกเลิกใบเสร็จ' },
+    { path: '#', label: 'แก้ไขต้นทุนขายส่ง' },
+    { path: '#', label: 'ปรับปรุง EFRATE' },
+  
+
+  ],
+},
 ];
 
 const SalesLayout = () => {
