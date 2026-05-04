@@ -130,8 +130,13 @@ const RecallHQPage = () => {
                 <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm">
                   <TbArrowBackUp size={32} />
                 </div>
-                <div>
+                <div className="flex items-baseline gap-4">
                   <h1 className="text-2xl font-bold text-gray-900 tracking-tight">เรียกเก็บรถเข้าสำนักงานใหญ่</h1>
+                  <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
+                    <TbUserCircle size={14} />
+                    <span className="text-[10px] font-bold uppercase tracking-widest leading-none">ผู้ออกรายงาน:</span>
+                    <span className="text-[13px] font-bold text-gray-600 tracking-tight">{userName}</span>
+                  </div>
                 </div>
               </div>
               <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
