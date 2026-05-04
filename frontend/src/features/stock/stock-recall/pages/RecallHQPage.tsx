@@ -1,9 +1,9 @@
 import { useState, useRef } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { FaFloppyDisk, FaArrowLeft, FaXmark, FaPlus, FaCheck } from 'react-icons/fa6';
+import { FaFloppyDisk, FaArrowLeft, FaXmark, FaPlus, FaCheck, FaPencil, FaTrash } from 'react-icons/fa6';
 import { TbArrowBackUp, TbUserCircle, TbCalendarSearch, TbCircleCheckFilled, TbCircle, TbFolder } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { PageHeader, LookupModal, VoidModal, ScrollToTop, SearchBar, Pagination, StickyFormHeader, DashboardMainTable } from '../../components';
+import { PageHeader, LookupModal, VoidModal, ScrollToTop, SearchBar, Pagination, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial } from '../../components';
 import type { StockStatus } from '../../types';
 import type { RecallVehicle, RecallFormData } from '../../stock-transfer/types';
 
@@ -40,16 +40,27 @@ const RecallHQPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isNew, setIsNew] = useState(true);
   const [form, setForm] = useState<RecallFormData>({ recall_no: '', recall_date: today, from_branch_id: '', created_by: '', remark: '' });
-  const [vehicles] = useState<RecallVehicle[]>([...mockVehicles]);
-  const [historyItems] = useState([...mockHistory]);
+  const [vehicles, setVehicles] = useState<RecallVehicle[]>([...mockVehicles]);
+  const [historyItems, setHistoryItems] = useState([...mockHistory]);
   const [whFilter, setWhFilter] = useState('all');
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [modals, setModals] = useState({ branch: false, staff: false, void: false });
+  const [statusFilter, setStatusFilter] = useState('all');
 
   // Pagination for History
+  const filteredHistoryItems = historyItems.filter(item => {
+    const matchesSearch = item.recall_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.from_branch_name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' ||
+      (statusFilter === 'pending' && item.status === 'pending') ||
+      (statusFilter === 'completed' && item.status === 'completed') ||
+      (statusFilter === 'cancelled' && item.status === 'cancelled');
+    return matchesSearch && matchesStatus;
+  });
+
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPageSize, setHistoryPageSize] = useState(10);
-  const paginatedHistory = historyItems.slice((historyPage - 1) * historyPageSize, historyPage * historyPageSize);
+  const paginatedHistory = filteredHistoryItems.slice((historyPage - 1) * historyPageSize, historyPage * historyPageSize);
 
   // Pagination for Vehicles (Form)
   const [vehiclePage, setVehiclePage] = useState(1);
@@ -60,9 +71,9 @@ const RecallHQPage = () => {
   const setModal = (key: keyof typeof modals, open: boolean) => setModals(prev => ({ ...prev, [key]: open }));
 
   const agingBadge = (days: number) => {
-    if (days > 180) return <span className="px-3 py-1.5 rounded-full text-[13px] font-bold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-tighter">DEAD STOCK ({days} วัน)</span>;
-    if (days > 90) return <span className="px-3 py-1.5 rounded-full text-[13px] font-bold bg-orange-50 text-orange-600 border border-orange-200 uppercase tracking-tighter">{days} วัน</span>;
-    return <span className="px-3 py-1.5 rounded-full text-[13px] font-bold bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-tighter">{days} วัน</span>;
+    if (days > 180) return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-tighter">DEAD STOCK ({days} วัน)</span>;
+    if (days > 90) return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-orange-50 text-orange-600 border border-orange-200 uppercase tracking-tighter">{days} วัน</span>;
+    return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-tighter">{days} วัน</span>;
   };
 
   const statusBadge = (status: StockStatus) => {
@@ -73,19 +84,19 @@ const RecallHQPage = () => {
       'รับซื้อ': 'bg-blue-50 text-blue-600 border-blue-100',
       'รถคืน': 'bg-red-50 text-red-500 border-red-100',
     };
-    return <span className={`px-4 py-1.5 rounded text-[13px] font-black border uppercase tracking-widest shadow-sm ${styles[status] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>{status}</span>;
+    return <span className={`px-4 py-1.5 rounded text-sm font-semibold border uppercase tracking-widest shadow-sm ${styles[status] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>{status}</span>;
   };
 
   const docStatusBadge = (status: string) => {
-    const base = "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm border whitespace-nowrap";
-    if (status === 'completed') return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200 px-4 py-1.5 text-[13px]`}>✓ เสร็จสิ้น</span>;
-    return <span className={`${base} bg-gray-50 text-gray-400 border-gray-200 px-4 py-1.5 text-[13px]`}>ยกเลิก</span>;
+    const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap";
+    if (status === 'completed') return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200 px-4 py-1.5`}>✓ เสร็จสิ้น</span>;
+    return <span className={`${base} bg-gray-50 text-gray-400 border-gray-200 px-4 py-1.5`}>ยกเลิก</span>;
   };
 
   const conditionBadge = (condition: string) => {
-    const base = "px-2.5 py-1 rounded text-[11px] font-bold shadow-sm whitespace-nowrap";
-    if (condition === 'ใหม่' || condition === 'รถใหม่') return <span className={`${base} bg-emerald-600 text-white px-3 py-1.5 text-[13px]`}>รถใหม่</span>;
-    return <span className={`${base} bg-slate-500 text-white px-3 py-1.5 text-[13px]`}>มือสอง</span>;
+    const base = "px-2.5 py-1 rounded text-sm font-semibold shadow-sm whitespace-nowrap";
+    if (condition === 'ใหม่' || condition === 'รถใหม่') return <span className={`${base} bg-emerald-600 text-white px-3 py-1.5`}>รถใหม่</span>;
+    return <span className={`${base} bg-slate-500 text-white px-3 py-1.5`}>มือสอง</span>;
   };
 
   const handleNew = () => {
@@ -121,10 +132,9 @@ const RecallHQPage = () => {
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900 tracking-tight">เรียกเก็บรถเข้าสำนักงานใหญ่</h1>
-                  <p className="mt-0.5 text-sm font-medium text-gray-400">ระบบเรียกเก็บรถจากสาขา</p>
                 </div>
               </div>
-              <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
+              <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                 <button
                   onClick={handleNew}
@@ -134,45 +144,51 @@ const RecallHQPage = () => {
                     <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
                       <FaPlus size={18} />
                     </div>
-                    <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">เริ่มรายการใหม่</p>
+                    <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">เริ่มรายการใหม่</p>
                   </div>
-                  <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิดใบเรียกกลับรถจากทุกสาขา เข้าสู่สต็อกส่วนกลาง HQ</p>
-                </button>
-                <button
-                  onClick={() => document.getElementById('recall-history')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="text-left rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm"
-                >
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2.5 bg-gray-100 text-gray-500 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
-                      <TbArrowBackUp size={18} />
-                    </div>
-                    <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">ตรวจสอบประวัติ</p>
-                  </div>
-                  <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ดูรายการที่เคยเรียกเก็บทั้งหมด พร้อมสถานะการดำเนินงาน</p>
+                  <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิดใบเรียกกลับรถจากทุกสาขา เข้าสู่สต็อกส่วนกลาง HQ</p>
                 </button>
               </div>
             </div>
           </section>
 
           <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-            {[
-              { label: 'รถที่เรียกเก็บแล้ว', value: vehicles.length, unit: 'คัน', color: 'orange', bg: 'bg-orange-50' },
-              { label: 'รอดำเนินการ', value: 0, unit: 'รายการ', color: 'amber', bg: 'bg-amber-50' },
-              { label: 'มูลค่าสต็อกเรียกเก็บ', value: '0.00', unit: 'MB', color: 'gray', bg: 'bg-gray-50' },
-              { label: 'เจ้าหน้าที่รับผิดชอบ', value: '3', unit: 'คน', color: 'emerald', bg: 'bg-emerald-50' },
-            ].map((card, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-xl hover:shadow-orange-200/40 group"
-              >
-                <div className={`absolute top-0 right-0 w-20 h-20 ${card.bg} rounded-full blur-[40px] opacity-40 -translate-y-1/2 translate-x-1/2`} />
-                <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest relative z-10">{card.label}</p>
-                <p className={`text-3xl font-bold mt-2 tabular-nums relative z-10 tracking-tight ${card.color === 'orange' ? 'text-orange-600' : card.color === 'gray' ? 'text-gray-700' : `text-${card.color}-600`}`}>
-                  {card.value}
-                  <span className="text-base font-bold text-gray-200 italic ml-1">{card.unit}</span>
-                </p>
-              </div>
-            ))}
+            <SummaryCard
+              icon={TbArrowBackUp}
+              label="รายการทั้งหมด"
+              value={historyItems.length}
+              unit="รายการ"
+              color="orange"
+              isActive={statusFilter === 'all'}
+              onClick={() => setStatusFilter('all')}
+            />
+            <SummaryCard
+              icon={TbCalendarSearch}
+              label="เสร็จสิ้นแล้ว"
+              value={historyItems.filter(i => i.status === 'completed').length}
+              unit="รายการ"
+              color="emerald"
+              isActive={statusFilter === 'completed'}
+              onClick={() => setStatusFilter('completed')}
+            />
+            <SummaryCard
+              icon={FaXmark}
+              label="ยกเลิกรายการ"
+              value={historyItems.filter(i => i.status === 'cancelled').length}
+              unit="รายการ"
+              color="red"
+              isActive={statusFilter === 'cancelled'}
+              onClick={() => setStatusFilter('cancelled')}
+            />
+            <SummaryCard
+              icon={TbUserCircle}
+              label="เจ้าหน้าที่รับผิดชอบ"
+              value="3"
+              unit="คน"
+              color="blue"
+              isActive={statusFilter === 'staff'}
+              onClick={() => setStatusFilter('staff')}
+            />
           </section>
 
           <DashboardMainTable
@@ -204,24 +220,67 @@ const RecallHQPage = () => {
                 render: (item) => (
                   <div className="flex flex-col">
                     <span className="text-base font-semibold text-gray-950">{item.created_by}</span>
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">STAFF</span>
+                    <span className="text-sm font-semibold text-gray-400 uppercase tracking-widest">STAFF</span>
                   </div>
                 )
               },
               {
                 header: 'จำนวนรถ',
                 align: 'center',
-                render: (item) => <span className="bg-gray-50 text-gray-950 px-3 py-1 rounded-lg text-sm font-bold border border-gray-200 shadow-sm">{item.total_vehicles} คัน</span>
+                render: (item) => <span className="bg-gray-50 text-gray-950 px-3 py-1 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm">{item.total_vehicles} คัน</span>
               },
               {
                 header: 'สถานะ',
                 align: 'center',
                 render: (item) => docStatusBadge(item.status)
+              },
+              {
+                header: 'เครื่องมือ',
+                align: 'right',
+                width: '10%',
+                render: (item) => (
+                  <div className="flex justify-end gap-2 transition-all">
+                    <button 
+                      onClick={(e) => { 
+                        e.stopPropagation(); 
+                        setForm(item); 
+                        setVehicles((item as any).vehicles || mockVehicles); 
+                        setViewMode('form'); 
+                      }} 
+                      className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn"
+                    >
+                      <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (item.status === 'cancelled') {
+                          Alert.confirm('ลบรายการถาวร?', 'คุณต้องการลบรายการที่ยกเลิกแล้วนี้ออกจากระบบใช่หรือไม่?').then((result) => {
+                            if (result.isConfirmed) {
+                              setHistoryItems(prev => prev.filter(i => i.id !== item.id));
+                              Alert.toast('ลบรายการสำเร็จ', 'success');
+                            }
+                          });
+                        } else {
+                          Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกใบเรียกเก็บรถนี้ใช่หรือไม่?').then((result) => {
+                            if (result.isConfirmed) {
+                              setHistoryItems(prev => prev.map(i => i.id === item.id ? { ...i, status: 'cancelled' } : i));
+                              Alert.toast('ยกเลิกรายการสำเร็จ', 'success');
+                            }
+                          });
+                        }
+                      }}
+                      className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn"
+                    >
+                      <FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                    </button>
+                  </div>
+                )
               }
             ]}
             pagination={{
               currentPage: historyPage,
-              totalItems: historyItems.length,
+              totalItems: filteredHistoryItems.length,
               pageSize: historyPageSize,
               onPageChange: setHistoryPage,
               onPageSizeChange: (size) => { setHistoryPageSize(size); setHistoryPage(1); }
@@ -237,7 +296,7 @@ const RecallHQPage = () => {
     <div className="relative min-h-0 flex flex-col h-full bg-gray-50/30">
 
       <StickyFormHeader
-        title="เรียกเก็บรถ (Recall)"
+        title="เรียกเก็บรถ"
         icon={TbArrowBackUp}
         breadcrumbs={[{ label: 'Recall' }, { label: 'Form', active: true }]}
         onBack={() => setViewMode('dashboard')}
@@ -266,7 +325,6 @@ const RecallHQPage = () => {
             </div>
             <div>
               <h2 className="text-2xl font-bold text-gray-950 tracking-tight">ข้อมูลใบเรียกเก็บรถ</h2>
-              <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] leading-none">Recall Information Entry</p>
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 relative z-10">
@@ -276,7 +334,7 @@ const RecallHQPage = () => {
               <input
                 value={form.recall_no}
                 onChange={e => setForm(p => ({ ...p, recall_no: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all group-hover/field:border-orange-200 shadow-sm"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all group-hover/field:border-orange-200 shadow-sm"
               />
             </div>
             {/* Recall Date */}
@@ -286,7 +344,7 @@ const RecallHQPage = () => {
                 type="date"
                 value={form.recall_date}
                 onChange={e => setForm(p => ({ ...p, recall_date: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all group-hover/field:border-orange-200 shadow-sm"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all group-hover/field:border-orange-200 shadow-sm"
               />
             </div>
             {/* From Branch */}
@@ -297,7 +355,7 @@ const RecallHQPage = () => {
                   readOnly
                   value={form.from_branch_id}
                   placeholder="เลือกสาขาที่บันทึกรถ..."
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 outline-none bg-white cursor-pointer caret-transparent group-hover/field:border-orange-200 shadow-sm transition-all rounded-r-none border-r-0"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 outline-none bg-white cursor-pointer caret-transparent group-hover/field:border-orange-200 shadow-sm transition-all rounded-r-none border-r-0"
                   onClick={() => setModal('branch', true)}
                 />
                 <button onClick={() => setModal('branch', true)} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0">
@@ -313,7 +371,7 @@ const RecallHQPage = () => {
                   readOnly
                   value={form.created_by}
                   placeholder="ระบุพนักงานผู้ทำรายการ..."
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 outline-none bg-white cursor-pointer caret-transparent group-hover/field:border-orange-200 shadow-sm transition-all rounded-r-none border-r-0"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 outline-none bg-white cursor-pointer caret-transparent group-hover/field:border-orange-200 shadow-sm transition-all rounded-r-none border-r-0"
                   onClick={() => setModal('staff', true)}
                 />
                 <button onClick={() => setModal('staff', true)} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0">
@@ -328,7 +386,7 @@ const RecallHQPage = () => {
                 value={form.remark}
                 onChange={e => setForm(p => ({ ...p, remark: e.target.value }))}
                 rows={2}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all resize-none group-hover/field:border-orange-200 shadow-sm"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all resize-none group-hover/field:border-orange-200 shadow-sm"
                 placeholder="ระบุรายละเอียดเพิ่มเติม..."
               />
             </div>
@@ -339,11 +397,11 @@ const RecallHQPage = () => {
         <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden group/table">
           <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500">
             <div className="flex items-center gap-6">
-              <h3 className="text-white font-bold text-[13px] tracking-[0.15em] uppercase">รายการรถในสต็อก</h3>
+              <h3 className="text-white font-semibold text-base tracking-widest uppercase">รายการรถในสต็อก</h3>
               <select
                 value={whFilter}
                 onChange={(e) => setWhFilter(e.target.value)}
-                className="bg-gray-900 text-white border border-gray-800 rounded-lg px-4 py-1.5 text-[11px] font-bold outline-none focus:bg-gray-800 transition-all cursor-pointer backdrop-blur-md shadow-inner"
+                className="bg-gray-900 text-white border border-gray-800 rounded-lg px-4 py-1.5 text-sm font-semibold outline-none focus:bg-gray-800 transition-all cursor-pointer backdrop-blur-md shadow-inner"
               >
                 <option value="all" className="text-gray-300">ทั้งหมดทุกคลัง</option>
                 {Array.from(new Set(vehicles.map(v => v.warehouse_id))).map(id => (
@@ -354,7 +412,7 @@ const RecallHQPage = () => {
             {selectedIds.size > 0 && (
               <button
                 onClick={() => setSelectedIds(new Set())}
-                className="px-5 py-2 bg-white/5 border border-white/10 text-white rounded-xl text-[11px] font-bold hover:bg-orange-500 hover:border-orange-500 transition-all flex items-center gap-2 shadow-sm"
+                className="px-5 py-2 bg-white/5 border border-white/10 text-white rounded-xl text-sm font-semibold hover:bg-orange-500 hover:border-orange-500 transition-all flex items-center gap-2 shadow-sm"
               >
                 <FaXmark size={12} className="text-orange-500 group-hover:text-white" /> ล้างการเลือก ({selectedIds.size} คัน)
               </button>
@@ -364,12 +422,14 @@ const RecallHQPage = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="bg-gray-50/80 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
+                <tr className="bg-gray-50/80 text-base font-semibold text-gray-500 uppercase tracking-widest border-b border-gray-100">
                   <th className="px-6 py-4 w-14 text-center">เลือก</th>
                   <th className="px-6 py-4">เลขตัวถัง</th>
                   <th className="px-6 py-4">เลขเครื่อง</th>
                   <th className="px-6 py-4">ทะเบียน</th>
-                  <th className="px-6 py-4">ยี่ห้อ / รุ่น / สี</th>
+                  <th className="px-6 py-4">ยี่ห้อ</th>
+                  <th className="px-6 py-4">รุ่น</th>
+                  <th className="px-6 py-4">สี</th>
                   <th className="px-6 py-4 text-center">รหัสคลัง</th>
                   <th className="px-6 py-4 text-center">อายุสต็อก</th>
                   <th className="px-6 py-4 text-center">สถานะ</th>
@@ -378,7 +438,7 @@ const RecallHQPage = () => {
               </thead>
               <tbody className="divide-y divide-gray-50 uppercase tracking-tight">
                 {filteredVehicles.length === 0 ? (
-                  <tr><td colSpan={9} className="px-8 py-20 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลรถในคลัง</td></tr>
+                  <tr><td colSpan={11} className="px-8 py-20 text-center text-gray-500 font-bold italic opacity-60">ไม่พบข้อมูลรถในคลัง</td></tr>
                 ) : (
                   paginatedVehicles.map((v) => {
                     const isSelected = selectedIds.has(v.id);
@@ -397,22 +457,21 @@ const RecallHQPage = () => {
                             {isSelected && <FaCheck size={10} />}
                           </div>
                         </td>
-                        <td className="px-6 py-6 font-bold text-orange-600 tracking-tight text-[15px]">{v.chassis_no}</td>
-                        <td className="px-6 py-6 font-bold text-gray-400 text-[12px]">{v.engine_no}</td>
-                        <td className="px-6 py-6 font-bold text-gray-700 text-[14px]">{v.license_plate || '-'}</td>
+                        <td className="px-6 py-6 font-semibold text-orange-600 tracking-tight text-sm">{v.chassis_no}</td>
+                        <td className="px-6 py-6 font-semibold text-gray-600 text-sm">{v.engine_no}</td>
+                        <td className="px-6 py-6 font-semibold text-gray-700 text-sm">{v.license_plate || '-'}</td>
                         <td className="px-6 py-6">
-                          <div className="flex flex-col gap-1.5">
-                            <div className="flex items-center gap-2">
-                              {conditionBadge((v as any).condition)}
-                              <span className="text-[14px] font-bold text-gray-800">{v.brand_name} {v.model_name}</span>
-                            </div>
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.color_name}</span>
+                          <div className="flex items-center gap-2">
+                            {conditionBadge((v as any).condition)}
+                            <span className="text-sm font-semibold text-gray-800">{v.brand_name}</span>
                           </div>
                         </td>
-                        <td className="px-6 py-6 text-center text-[13px] font-bold text-gray-400">{v.warehouse_id}</td>
+                        <td className="px-6 py-6 text-sm font-semibold text-gray-800">{v.model_name}</td>
+                        <td className="px-6 py-6 text-sm font-semibold text-gray-600 uppercase tracking-widest">{v.color_name}</td>
+                        <td className="px-6 py-6 text-center text-sm font-semibold text-gray-600">{v.warehouse_id}</td>
                         <td className="px-6 py-6 text-center">{agingBadge(v.aging_days)}</td>
                         <td className="px-6 py-6 text-center">{statusBadge(v.stock_status)}</td>
-                        <td className="px-6 py-6 text-center text-[10px] font-bold text-gray-400 tabular-nums">{v.status_date || '-'}</td>
+                        <td className="px-6 py-6 text-center text-sm font-semibold text-gray-600 tabular-nums">{v.status_date || '-'}</td>
                       </tr>
                     );
                   })
@@ -430,9 +489,9 @@ const RecallHQPage = () => {
           />
 
           <div className="bg-gray-50/80 px-10 py-5 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest leading-none">รวมทั้งหมด {filteredVehicles.length} คัน</span>
+            <span className="text-sm font-semibold text-gray-600 uppercase tracking-widest leading-none">รวมทั้งหมด {filteredVehicles.length} คัน</span>
             {whFilter !== 'all' && (
-              <button onClick={() => setWhFilter('all')} className="text-[11px] font-bold text-orange-500 hover:text-orange-700 uppercase tracking-[0.2em] underline underline-offset-8 transition-colors">
+              <button onClick={() => setWhFilter('all')} className="text-sm font-semibold text-orange-500 hover:text-orange-700 uppercase tracking-widest underline underline-offset-8 transition-colors">
                 ล้างตัวกรองคลัง
               </button>
             )}
@@ -444,6 +503,11 @@ const RecallHQPage = () => {
       <LookupModal open={modals.staff} title="เลือกพนักงาน" data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={s => { setForm(p => ({ ...p, created_by: s.emp_code })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
       <VoidModal open={modals.void} onClose={() => setModal('void', false)} onConfirm={handleVoid} docNo={form.recall_no} docType="ใบเรียกเก็บรถ" title="ปิดใบเรียกเก็บ" />
       <ScrollToTop containerRef={scrollRef} />
+      <ActionSpeedDial 
+        onAction={(action) => {
+          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
+        }} 
+      />
     </div>
   );
 };

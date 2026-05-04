@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbShieldCheck, TbX, TbFolder } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { StickyFormHeader } from '../../components';
+import { StickyFormHeader, ActionSpeedDial, ScrollToTop } from '../../components';
 import type { TransferApprovalVehicle, TransferApprovalItem } from '../types';
 
 import ApprovalReviewHeader from '../components/ApprovalReviewHeader';
@@ -87,8 +87,7 @@ const TransferApprovalPage = () => {
             <div className="flex items-center gap-5 mb-12">
               <div className="p-4 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 shadow-sm"><TbShieldCheck size={36} /></div>
               <div>
-                <h2 className="text-3xl font-bold text-gray-950 tracking-tight">รายการรออนุมัติโอนย้าย</h2>
-                <p className="mt-1 text-sm font-bold text-orange-500 uppercase tracking-[0.2em]">รายการรออนุมัติโอนย้าย</p>
+                <h1 className="text-2xl font-bold text-gray-950 tracking-tight">รายการรออนุมัติโอนย้าย</h1>
               </div>
             </div>
 
@@ -100,12 +99,12 @@ const TransferApprovalPage = () => {
 
             <div className="rounded-[2rem] border border-gray-100 overflow-hidden shadow-inner bg-white group/table">
               <div className="bg-gray-950 px-8 py-5 border-b-2 border-orange-500 flex items-center justify-between">
-                <span className="text-[12px] font-bold text-white uppercase tracking-[0.2em]">รายการคิวรอ</span>
+                <span className="text-xl font-semibold text-white tracking-tight">รายการคิวรอ</span>
                 <span className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] opacity-60">Database Updated: Live</span>
               </div>
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-gray-50 text-[11px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100">
+                  <tr className="bg-gray-50 text-base font-semibold text-gray-400 border-b border-gray-100">
                     <th className="px-10 py-6">เลขที่ใบโอนย้าย</th>
                     <th className="px-6 py-6 text-center">วันที่โอน</th>
                     <th className="px-6 py-6">จากสาขา/คลัง</th>
@@ -118,9 +117,9 @@ const TransferApprovalPage = () => {
                   {pendingApprovals.map((item) => (
                     <tr key={item.id} className="group/row hover:bg-orange-50/30 cursor-pointer border-transparent" onClick={() => handleSelect(item)}>
                       <td className="px-10 py-6">
-                        <span className="font-black text-orange-600 tracking-tight group-hover/row:text-orange-700">{item.transfer_no}</span>
+                        <span className="font-semibold text-orange-600 tracking-tight group-hover/row:text-orange-700 text-sm">{item.transfer_no}</span>
                       </td>
-                      <td className="px-6 py-6 text-center text-[13px] font-bold text-gray-500 tabular-nums">{item.transfer_date}</td>
+                      <td className="px-6 py-6 text-center text-sm font-semibold text-gray-500 tabular-nums">{item.transfer_date}</td>
                       <td className="px-6 py-6">
                         <div className="flex flex-col">
                           <span className="text-[14px] font-bold text-gray-800">Branch {item.dispatch_branch_id}</span>
@@ -133,9 +132,9 @@ const TransferApprovalPage = () => {
                           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">WH {item.to_warehouse_id}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-6 text-center font-bold text-gray-950 bg-gray-50/50 group-hover/row:bg-orange-500/5">{item.vehicles.length} คัน</td>
+                      <td className="px-6 py-6 text-center font-semibold text-gray-950 text-sm bg-gray-50/50 group-hover/row:bg-orange-500/5">{item.vehicles.length} คัน</td>
                       <td className="px-10 py-6 text-center">
-                        <button className="px-6 py-2 bg-orange-500 text-white rounded-xl font-bold text-[12px] hover:bg-orange-600 shadow-md shadow-orange-200/50 uppercase tracking-widest border border-orange-400">Review</button>
+                        <button className="px-6 py-2 bg-orange-500 text-white rounded-xl font-semibold text-sm hover:bg-orange-600 shadow-md shadow-orange-200/50 border border-orange-400">Review</button>
                       </td>
                     </tr>
                   ))}
@@ -144,6 +143,12 @@ const TransferApprovalPage = () => {
             </div>
           </div>
         </section>
+        <ScrollToTop />
+        <ActionSpeedDial 
+          onAction={(action) => {
+            Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
+          }} 
+        />
       </div>
     );
   }
@@ -171,14 +176,13 @@ const TransferApprovalPage = () => {
           <div className="bg-gray-950 px-10 py-6 flex items-center justify-between border-b-2 border-orange-500">
             <div className="flex items-center gap-4">
               <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbFolder size={24} /></div>
-              <h3 className="text-white font-bold text-[16px] tracking-tight uppercase">รายการรถที่โอนย้ายในเอกสารฉบับนี้</h3>
+              <h3 className="text-white font-semibold text-xl tracking-tight">รายการรถที่โอนย้ายในเอกสารฉบับนี้</h3>
             </div>
-            <span className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] bg-orange-500/10 px-4 py-2 rounded-full border border-orange-500/20">Validated Selection</span>
           </div>
           <div className="overflow-x-auto min-h-[300px]">
             <table className="w-full text-left border-collapse min-w-[1200px]">
               <thead>
-                <tr className="bg-gray-50 text-[11px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100">
+                <tr className="bg-gray-50 text-base font-semibold text-gray-400 border-b border-gray-100">
                   <th className="px-10 py-6 w-16 text-center">#</th>
                   <th className="px-6 py-6">ยี่ห้อ</th>
                   <th className="px-6 py-6">รุ่นรถ</th>
@@ -194,20 +198,20 @@ const TransferApprovalPage = () => {
                   <tr><td colSpan={8} className="px-8 py-24 text-center text-gray-300 font-bold italic tracking-tight uppercase opacity-60">-- ไม่พบข้อมูลรถในเอกสาร --</td></tr>
                 ) : vehicles.map((v, i) => (
                   <tr key={v.id} className="hover:bg-orange-50/30 border-b border-gray-50 last:border-0 group/row">
-                    <td className="px-10 py-5 text-[12px] font-bold text-gray-300 text-center">{i + 1}</td>
-                    <td className="px-6 py-5 text-[14px] font-bold text-gray-800">{v.brand}</td>
+                    <td className="px-10 py-5 text-sm font-semibold text-gray-300 text-center">{i + 1}</td>
+                    <td className="px-6 py-5 text-sm font-semibold text-gray-800">{v.brand}</td>
                     <td className="px-6 py-5">
-                      <div className="font-bold text-gray-700 leading-none mb-1">{v.model_desc}</div>
-                      <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</div>
+                      <div className="font-semibold text-gray-700 leading-none mb-1 text-sm">{v.model_desc}</div>
+                      <div className="text-sm font-semibold text-gray-400 uppercase tracking-widest">{v.color}</div>
                     </td>
-                    <td className="px-6 py-5 text-center text-[13px] font-bold text-gray-400">{v.engine_size} CC</td>
-                    <td className="px-6 py-5 text-[14px] font-black text-orange-600 tracking-tight">{v.chassis_no}</td>
-                    <td className="px-6 py-5 text-[12px] font-bold text-gray-400 opacity-60">{v.engine_no}</td>
+                    <td className="px-6 py-5 text-center text-sm font-semibold text-gray-400">{v.engine_size} CC</td>
+                    <td className="px-6 py-5 text-sm font-semibold text-orange-600 tracking-tight">{v.chassis_no}</td>
+                    <td className="px-6 py-5 text-sm font-semibold text-gray-400 opacity-60">{v.engine_no}</td>
                     <td className="px-6 py-5 text-center">
-                      <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-[0.15em] shadow-sm ${v.transfer_status === 'PS' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-500 border border-gray-200'}`}>พร้อมขาย</span>
+                      <span className={`px-3 py-1 rounded-lg text-sm font-semibold uppercase tracking-[0.15em] shadow-sm ${v.transfer_status === 'PS' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-500 border border-gray-200'}`}>พร้อมขาย</span>
                     </td>
                     <td className="px-10 py-5 text-center">
-                      <span className={`px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-[0.1em] shadow-sm ${v.approved_status === 'Approved' ? 'bg-orange-500 text-white border border-orange-400 shadow-orange-200/50' : v.approved_status === 'Rejected' ? 'bg-gray-950 text-white border border-gray-800' : 'bg-orange-50 text-orange-600 border border-orange-200'}`}>
+                      <span className={`px-4 py-2 rounded-xl text-sm font-semibold uppercase tracking-[0.1em] shadow-sm ${v.approved_status === 'Approved' ? 'bg-orange-500 text-white border border-orange-400 shadow-orange-200/50' : v.approved_status === 'Rejected' ? 'bg-gray-950 text-white border border-gray-800' : 'bg-orange-50 text-orange-600 border border-orange-200'}`}>
                         {v.approved_status}
                       </span>
                     </td>
@@ -219,13 +223,19 @@ const TransferApprovalPage = () => {
           <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between"><span className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none">Created By Admin at {formData.created_date}</span><span className="text-[15px] font-bold text-orange-600 tracking-tight uppercase leading-none">{vehicles.length} Units Awaiting Decision</span></div>
         </div>
       </div>
+      <ScrollToTop />
+      <ActionSpeedDial 
+        onAction={(action) => {
+          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
+        }} 
+      />
     </div>
   );
 };
 
 const SummarySmallCard = ({ label, value }: any) => (
   <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center group/card hover:border-orange-200">
-    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">{label}</span>
+    <span className="text-base font-semibold text-gray-400 mb-3">{label}</span>
     <span className="text-4xl font-bold text-gray-950 group-hover/card:text-orange-600">{value}</span>
   </div>
 );

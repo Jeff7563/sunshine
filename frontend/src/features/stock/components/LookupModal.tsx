@@ -139,8 +139,8 @@ const LookupModal = ({
               <TbFolder className="text-orange-500" size={24} />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-white tracking-tight">{title}</h3>
-              <p className="text-xs font-medium text-gray-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
+              <h3 className="text-xl font-semibold text-white tracking-tight">{title}</h3>
+              <p className="text-sm font-semibold text-gray-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
             </div>
           </div>
           <button 
@@ -153,11 +153,11 @@ const LookupModal = ({
 
         {/* Search Bar */}
         <div className="p-6 bg-orange-50/20 border-b border-orange-100 flex items-center gap-4 shrink-0">
-          <span className="text-sm font-bold text-gray-700 whitespace-nowrap">ค้นหาตาม</span>
+          <span className="text-sm font-semibold text-gray-700 whitespace-nowrap">ค้นหาตาม</span>
           <select
             value={searchColumn}
             onChange={(e) => { setSearchColumn(e.target.value); setSearchText(''); setSelectedIdx(null); }}
-            className="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 outline-none focus:ring-2 focus:ring-orange-500/20 cursor-pointer"
+            className="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-orange-500/20 cursor-pointer"
           >
             {columns.map((col) => (
               <option key={col.key} value={col.key}>{col.label}</option>
@@ -171,13 +171,13 @@ const LookupModal = ({
               value={searchText}
               onChange={(e) => { setSearchText(e.target.value); setSelectedIdx(null); }}
               placeholder="พิมพ์คำค้นหา..."
-              className="w-full pl-11 pr-4 py-2.5 bg-white border border-orange-200 rounded-xl text-sm font-medium focus:ring-4 focus:ring-orange-500/10 outline-none"
+              className="w-full pl-11 pr-4 py-2.5 bg-white border border-orange-200 rounded-xl text-sm font-semibold focus:ring-4 focus:ring-orange-500/10 outline-none"
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
           </div>
           <button 
             onClick={handleSearch}
-            className={`px-8 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg ${
+            className={`px-8 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-lg ${
               searchText.trim()
                 ? 'bg-orange-500 text-white border border-orange-500 shadow-orange-200'
                 : 'bg-white border-2 border-gray-200 text-gray-500 hover:bg-orange-500 hover:border-orange-500 hover:text-white shadow-none hover:shadow-orange-200'
@@ -191,7 +191,7 @@ const LookupModal = ({
         <div className="flex-1 overflow-auto custom-scrollbar">
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 z-20">
-              <tr className="bg-gray-50 text-[11px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100">
+              <tr className="bg-gray-50 text-base font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100">
                 <th className="px-6 py-4">ลำดับ</th>
                 {columns.map((col) => (
                   <th 
@@ -212,7 +212,7 @@ const LookupModal = ({
                       <div className="p-4 bg-orange-50 text-orange-400 rounded-full">
                         <FaMagnifyingGlass size={32} />
                       </div>
-                      <p className="text-gray-400 font-bold text-sm tracking-tight uppercase">กรุณาพิมพ์คำค้นหาแล้วกดปุ่ม "ค้นหา" เพื่อแสดงข้อมูล</p>
+                      <p className="text-gray-400 font-semibold text-sm tracking-tight uppercase">กรุณาพิมพ์คำค้นหาแล้วกดปุ่ม "ค้นหา" เพื่อแสดงข้อมูล</p>
                     </div>
                   </td>
                 </tr>
@@ -234,13 +234,13 @@ const LookupModal = ({
                         : 'hover:bg-orange-50/50'
                     }`}
                   >
-                    <td className="px-6 py-4 text-sm text-gray-500 font-medium">
+                    <td className="px-6 py-4 text-sm text-gray-500 font-semibold">
                       {(safePage - 1) * PAGE_SIZE + idx + 1}
                     </td>
                     {columns.map((col) => (
                       <td 
                         key={col.key} 
-                        className={`px-6 py-4 text-sm font-bold ${
+                        className={`px-6 py-4 text-sm font-semibold ${
                           searchColumn === col.key 
                             ? 'bg-orange-50/40 text-orange-600' 
                             : 'text-gray-700'
@@ -259,7 +259,7 @@ const LookupModal = ({
         {/* Footer */}
         <div className="p-6 border-t border-gray-100 flex items-center justify-between shrink-0 bg-white">
           <div className="flex items-center gap-6">
-            <span className="text-xs text-gray-400 font-semibold">
+            <span className="text-sm text-gray-400 font-semibold">
               {totalItems} รายการ {selectedIdx !== null ? `— เลือกรายการที่ ${(safePage - 1) * PAGE_SIZE + selectedIdx + 1}` : selectOnRowClick ? '— คลิกเพื่อเลือก' : '— ดับเบิลคลิกเพื่อเลือก'}
             </span>
             
@@ -272,7 +272,7 @@ const LookupModal = ({
                 >
                   <FaMagnifyingGlass className="rotate-180" size={12} />
                 </button>
-                <span className="text-[11px] font-bold text-gray-700 min-w-[3rem] text-center">
+                <span className="text-sm font-semibold text-gray-700 min-w-[3rem] text-center">
                   {safePage} / {totalPages}
                 </span>
                 <button
@@ -289,14 +289,14 @@ const LookupModal = ({
           <div className="flex gap-2">
             <button 
               onClick={onClose} 
-              className="px-6 py-2 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-xl"
+              className="px-6 py-2 text-base font-semibold text-gray-500 hover:bg-gray-100 rounded-xl"
             >
               ยกเลิก
             </button>
             <button 
               onClick={handleConfirm}
               disabled={selectedIdx === null}
-              className={`px-10 py-2.5 rounded-xl text-sm font-bold shadow-lg ${
+              className={`px-10 py-2.5 rounded-xl text-base font-semibold shadow-lg ${
                 selectedIdx !== null
                   ? 'bg-orange-500 text-white shadow-orange-200 border border-orange-400'
                   : 'bg-orange-200 text-white cursor-not-allowed'

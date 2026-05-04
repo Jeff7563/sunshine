@@ -314,6 +314,14 @@ const RepairCostPage = () => {
       <LookupModal open={chassisModalOpen} title="ค้นหารถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={v => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
       <LookupModal open={staffModalOpen} title="เลือกพนักงาน" lazy data={mockStaff} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData({...formData, staff_id: s.emp_code}); setStaffModalOpen(false); }} onClose={() => setStaffModalOpen(false)} />
       <LookupModal open={mechanicModalOpen} title="เลือกช่าง" lazy data={mockMechanics} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={m => { setFormData({...formData, mechanic_id: m.emp_code}); setMechanicModalOpen(false); }} onClose={() => setMechanicModalOpen(false)} />
+      
+      <ActionSpeedDial 
+        actions={['export_excel', 'print_form']} 
+        onAction={(action) => {
+          if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
+          if (action === 'export_excel') Alert.success('ส่งออกข้อมูลสำเร็จ', 'ระบบได้ทำการส่งออกไฟล์ Excel เรียบร้อยแล้ว');
+        }} 
+      />
     </div>
   );
 };

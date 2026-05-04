@@ -28,7 +28,7 @@ const TransferHeaderForm = ({
     <div className="max-w-full space-y-10">
       <div className="bg-white rounded-[2.5rem] p-12 border border-gray-100 shadow-sm relative overflow-hidden group/container">
         <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/20 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-        
+
         {/* Title Section */}
         <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
           <div className="w-16 h-16 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center border border-orange-100 shadow-sm">
@@ -36,14 +36,12 @@ const TransferHeaderForm = ({
           </div>
           <div>
             <h2 className="text-2xl font-bold text-gray-950 tracking-tight">รายละเอียดใบโอนย้ายรถยนต์</h2>
-            <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] opacity-80 leading-none">Vehicle Transfer Entry Header</p>
           </div>
           <div className="ml-auto">
-            <span className={`px-4 py-1.5 rounded-xl text-sm font-bold border transition-all ${
-              formData.status === 'pending' ? 'bg-amber-50 text-amber-600 border-amber-200 shadow-sm shadow-amber-100' :
-              formData.status === 'approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-200 shadow-sm shadow-emerald-100' :
-              'bg-gray-50 text-gray-500 border-gray-200'
-            }`}>
+            <span className={`px-4 py-1.5 rounded-xl text-sm font-semibold border transition-all ${formData.status === 'pending' ? 'bg-amber-50 text-amber-600 border-amber-200 shadow-sm shadow-amber-100' :
+                formData.status === 'approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-200 shadow-sm shadow-emerald-100' :
+                  'bg-gray-50 text-gray-500 border-gray-200'
+              }`}>
               {formData.status === 'pending' ? 'รอดำเนินการ' : formData.status === 'approved' ? 'อนุมัติแล้ว' : formData.status}
             </span>
           </div>
@@ -53,18 +51,18 @@ const TransferHeaderForm = ({
           {/* Left Side: Document Metadata & Staff */}
           <div className="space-y-6">
             <div className="flex items-center gap-4 group/field">
-              <label className={sideLabel}>เลขที่โอนย้าย <span className="text-orange-500 font-black">*</span></label>
-              <div className="flex-1 bg-gray-50 border-2 border-gray-100 px-5 py-2.5 rounded-xl text-[14px] font-bold text-gray-400 tracking-tight shadow-inner">
+              <label className={sideLabel}>เลขที่โอนย้าย <span className="text-orange-500 font-semibold">*</span></label>
+              <div className="flex-1 bg-gray-50 border-2 border-gray-100 px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-400 tracking-tight shadow-inner">
                 {formData.transfer_no || 'SYSTEM GENERATED'}
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>วันที่โอนย้าย <span className="text-orange-500 font-black">*</span></label>
-              <input 
-                type="date" 
-                value={formData.transfer_date} 
-                onChange={e => handleInputChange('transfer_date', e.target.value)} 
-                className={`${classicInput} group-hover/field:border-orange-500`} 
+              <input
+                type="date"
+                value={formData.transfer_date}
+                onChange={e => handleInputChange('transfer_date', e.target.value)}
+                className={`${classicInput} group-hover/field:border-orange-500`}
               />
             </div>
             <div className="flex items-center gap-4 group/field">
@@ -123,17 +121,17 @@ const TransferHeaderForm = ({
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>ผู้ขนส่งสินค้า</label>
               <div className="flex-1 flex gap-3">
-                <input 
-                  value={formData.carrier_id1} 
-                  onChange={e => handleInputChange('carrier_id1', e.target.value)} 
-                  className={`${classicInput} group-hover/field:border-orange-500`} 
-                  placeholder="ผู้ขนส่งสินค้า 1" 
+                <input
+                  value={formData.carrier_id1}
+                  onChange={e => handleInputChange('carrier_id1', e.target.value)}
+                  className={`${classicInput} group-hover/field:border-orange-500`}
+                  placeholder="ผู้ขนส่งสินค้า 1"
                 />
-                <input 
-                  value={formData.carrier_id2} 
-                  onChange={e => handleInputChange('carrier_id2', e.target.value)} 
-                  className={`${classicInput} group-hover/field:border-orange-500`} 
-                  placeholder="ผู้ขนส่งสินค้า 2" 
+                <input
+                  value={formData.carrier_id2}
+                  onChange={e => handleInputChange('carrier_id2', e.target.value)}
+                  className={`${classicInput} group-hover/field:border-orange-500`}
+                  placeholder="ผู้ขนส่งสินค้า 2"
                 />
               </div>
             </div>
@@ -150,23 +148,23 @@ const TransferHeaderForm = ({
               <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl shadow-inner border border-orange-200">
                 <TbShieldCheck size={20} />
               </div>
-              <h5 className="text-[13px] font-bold text-orange-900 uppercase tracking-widest">การอนุมัติโอนย้าย</h5>
+              <h5 className="text-base font-semibold text-orange-900 uppercase tracking-widest">การอนุมัติโอนย้าย</h5>
             </div>
             <div className="grid grid-cols-2 gap-6 relative z-10">
               <div className="space-y-2">
-                <label className="text-[11px] font-bold text-orange-400 uppercase ml-1 tracking-wider">ผู้อนุมัติโอนย้าย</label>
+                <label className="text-sm font-semibold text-orange-400 uppercase ml-1 tracking-wider">ผู้อนุมัติโอนย้าย</label>
                 <div className="flex">
                   <input readOnly value={formData.approver_id} className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm cursor-pointer rounded-r-none border-r-0" onClick={() => setModal('approver', true)} placeholder="คลิกเพื่อเลือก..." />
                   <button onClick={() => setModal('approver', true)} className="w-12 bg-orange-500 text-white rounded-r-xl hover:bg-orange-600 transition-all flex items-center justify-center border border-orange-500 shadow-lg shadow-orange-200/20 shrink-0"><TbFolder size={14} /></button>
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-[11px] font-bold text-orange-400 uppercase ml-1 tracking-wider">วันที่อนุมัติ</label>
-                 <input 
-                  type="text" 
-                  value={formData.approved_date} 
-                  readOnly 
-                  className={`${classicInput} bg-white/60 border-orange-100 text-orange-600 cursor-not-allowed tracking-tighter`} 
+                <label className="text-sm font-semibold text-orange-400 uppercase ml-1 tracking-wider">วันที่อนุมัติ</label>
+                <input
+                  type="text"
+                  value={formData.approved_date}
+                  readOnly
+                  className={`${classicInput} bg-white/60 border-orange-100 text-orange-600 cursor-not-allowed tracking-tighter`}
                 />
               </div>
             </div>
@@ -174,7 +172,7 @@ const TransferHeaderForm = ({
           <div className="flex flex-col">
             <div className="flex items-center gap-2 mb-4 ml-1">
               <TbFileDescription className="text-gray-400" size={18} />
-              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">หมายเหตุการโอนย้าย</label>
+              <label className="text-sm font-semibold text-gray-400 uppercase tracking-widest">หมายเหตุการโอนย้าย</label>
             </div>
             <textarea
               value={formData.remark}

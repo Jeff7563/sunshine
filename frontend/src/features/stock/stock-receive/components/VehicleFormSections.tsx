@@ -42,10 +42,9 @@ const VehicleFormSections = ({
           <TbInfoCircle size={28} />
         </div>
         <div>
-          <h4 className="text-2xl font-semibold text-gray-800 tracking-tight">
+          <h4 className="text-2xl font-bold text-gray-800 tracking-tight">
             {editingVehicleId ? 'แก้ไขรายละเอียดรายการรถยนต์' : 'บันทึกรายละเอียดรถเข้าสต็อก'}
           </h4>
-          <p className="text-[13px] font-semibold text-gray-500 mt-1 leading-none">Vehicle Attributes & Identity Registration</p>
         </div>
       </div>
 
@@ -117,9 +116,9 @@ const VehicleFormSections = ({
           </div>
           <div className="flex items-center gap-4">
             <label className={sideLabel}>ปีที่ผลิต</label>
-            <select 
-              value={vehicleForm.manufacture_year || currentYear} 
-              onChange={(e) => setVehicleForm(p => ({ ...p, manufacture_year: Number(e.target.value) }))} 
+            <select
+              value={vehicleForm.manufacture_year || currentYear}
+              onChange={(e) => setVehicleForm(p => ({ ...p, manufacture_year: Number(e.target.value) }))}
               className={`${classicInput} cursor-pointer`}
             >
               <option value="">เลือกปีผลิต...</option>
@@ -141,15 +140,15 @@ const VehicleFormSections = ({
               <div className="flex-1 relative group/price">
                 <input type="text" inputMode="decimal" value={vehicleForm.sale_price_vat || ''} onChange={(e) => setVehicleForm(p => ({ ...p, sale_price_vat: Number(e.target.value.replace(/[^0-9.]/g, '')) }))}
                   className="w-full pl-4 pr-12 py-2.5 rounded-xl border border-emerald-100 text-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none bg-emerald-50/10 font-semibold text-emerald-700 transition-all text-right tabular-nums shadow-sm" />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-emerald-400 opacity-50 uppercase tracking-widest">THB</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-emerald-400 opacity-50 uppercase tracking-widest">THB</span>
               </div>
             </div>
             {vehicleForm.sale_price_vat > 0 && (
               <div className="flex justify-end gap-3 px-1">
-                <span className="text-[10px] font-medium text-gray-400 uppercase tracking-tight">
+                <span className="text-sm font-semibold text-gray-400 uppercase tracking-tight">
                   Net: {(vehicleForm.sale_price_vat / 1.07).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
-                <span className="text-[10px] font-medium text-emerald-500/70 uppercase tracking-tight">
+                <span className="text-sm font-semibold text-emerald-500/70 uppercase tracking-tight">
                   VAT(7%): {(vehicleForm.sale_price_vat - (vehicleForm.sale_price_vat / 1.07)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
@@ -178,7 +177,7 @@ const VehicleFormSections = ({
               <label className={sideLabel}>เกรดรถ</label>
               <div className="flex-1 flex gap-3">
                 <div className="relative flex-1">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-gray-400 uppercase tracking-widest pointer-events-none z-10 w-8 text-center">IN</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-400 uppercase tracking-widest pointer-events-none z-10 w-8 text-center">IN</span>
                   <select value={vehicleForm.receive_condition || ''} onChange={(e) => setVehicleForm(p => ({ ...p, receive_condition: e.target.value }))} className={`${classicInput} pl-10 text-center bg-gray-50 cursor-pointer appearance-none`}>
                     <option value="">-</option>
                     <option value="A+">A+</option>
@@ -188,7 +187,7 @@ const VehicleFormSections = ({
                   </select>
                 </div>
                 <div className="relative flex-1">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-indigo-400 uppercase tracking-widest pointer-events-none z-10 w-8 text-center">OUT</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-indigo-400 uppercase tracking-widest pointer-events-none z-10 w-8 text-center">OUT</span>
                   <select value={vehicleForm.current_status || ''} onChange={(e) => setVehicleForm(p => ({ ...p, current_status: e.target.value }))} className={`${classicInput} pl-10 text-center bg-indigo-50 text-indigo-700 border-indigo-100 cursor-pointer appearance-none`}>
                     <option value="">-</option>
                     <option value="A+">A+</option>
@@ -205,12 +204,12 @@ const VehicleFormSections = ({
 
       <div className="mt-12 pt-10 border-t border-gray-50 relative z-10 flex items-center justify-end gap-4 shrink-0 w-full">
         {editingVehicleId && (
-          <button type="button" onClick={onCancelEditVehicle} className="px-8 py-3.5 border border-gray-200 text-gray-400 rounded-2xl hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 text-[13px] font-semibold transition-all  shadow-sm">
+          <button type="button" onClick={onCancelEditVehicle} className="px-8 py-3.5 border border-gray-200 text-gray-400 rounded-2xl hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 text-base font-semibold transition-all  shadow-sm">
             ยกเลิกการแก้ไข
           </button>
         )}
         <button type="button" onClick={onAddVehicle} disabled={!vehicleForm.chassis_no || !vehicleForm.engine_no}
-          className="px-14 py-4 bg-accent-600 text-white rounded-2xl hover:bg-accent-700 text-[14px] font-semibold flex items-center gap-3 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed  shadow-xl shadow-accent-500/20">
+          className="px-14 py-4 bg-accent-600 text-white rounded-2xl hover:bg-accent-700 text-base font-semibold flex items-center gap-3 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed  shadow-xl shadow-accent-500/20">
           <FaPlus size={14} /> {editingVehicleId ? 'บันทึกการแก้ไข' : 'เพิ่มลงในรายการ'}
         </button>
       </div>

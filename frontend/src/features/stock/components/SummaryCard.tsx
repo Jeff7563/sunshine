@@ -144,7 +144,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
 
       {/* Content Section */}
       <div className="relative z-10 text-left flex-1 min-w-0">
-        <p className="text-[13px] font-bold text-gray-400 mb-1.5 whitespace-nowrap uppercase tracking-widest leading-none">
+        <p className="text-base font-semibold text-gray-600 mb-1 whitespace-nowrap leading-none">
           {label}
         </p>
         <div className="flex items-baseline gap-2">
@@ -152,10 +152,10 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
             <div className="h-8 w-20 bg-gray-100 rounded-lg mt-1" />
           ) : (
             <>
-              <span className={`text-[30px] font-black tabular-nums tracking-tight leading-none ${colors.text}`}>
+              <span className={`text-3xl font-bold tabular-nums tracking-tight leading-none ${colors.text}`}>
                 {value}
               </span>
-              <span className="text-[12px] font-bold text-gray-300 uppercase tracking-wider">
+              <span className="text-sm font-semibold text-gray-500">
                 {unit}
               </span>
             </>

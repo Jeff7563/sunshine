@@ -11,7 +11,8 @@ import {
   SummaryCard,
   InquiryButton,
   PageHeader,
-  DashboardMainTable
+  DashboardMainTable,
+  ActionSpeedDial
 } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import { FaPencil, FaTrash } from 'react-icons/fa6';
@@ -287,15 +288,15 @@ const StockCostPage = () => {
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">ระบบบันทึกต้นทุน</h1>
                   </div>
                 </div>
-                <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน</h3>
+                <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                   {/* Card 1: บันทึกต้นทุนใหม่ */}
                   <button onClick={() => handleNew(true)} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600"><FaPlus size={18} /></div>
-                      <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">บันทึกต้นทุนใหม่</p>
+                      <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">บันทึกต้นทุนใหม่</p>
                     </div>
-                    <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ลงรายละเอียดราคาทุนรายคัน อ้างอิงจากใบรับสินค้า</p>
+                    <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ลงรายละเอียดราคาทุนรายคัน อ้างอิงจากใบรับสินค้า</p>
                   </button>
                 </div>
               </div>
@@ -449,6 +450,14 @@ const StockCostPage = () => {
         creditorOptions={creditorOptions} onSelectCreditor={(row: any) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), supplier_id: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
       />
       <ScrollToTop />
+      <ActionSpeedDial 
+        actions={['receipt']}
+        onAction={(action) => {
+          if (action === 'receipt') {
+            Alert.info('กำลังเตรียมใบรับสินค้า...', 'ระบบกำลังประมวลผลเอกสารเพื่อดาวน์โหลด');
+          }
+        }} 
+      />
     </div>
   );
 };

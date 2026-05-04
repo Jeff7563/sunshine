@@ -6,7 +6,7 @@ import { Alert } from '@/utils/sweetalert';
 
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { InquiryButton, LookupModal, ScrollToTop, StickyFormHeader } from '../../components';
+import { InquiryButton, LookupModal, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '../../components';
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
@@ -136,6 +136,14 @@ const TransferWarehousePage = () => {
       <LookupModal open={modals.toWarehouse} title="เลือกคลังปลายทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
       <LookupModal open={modals.staff} title="เข้าพนักงานผู้โอน" data={[{ id: 1, emp_code: 'ES001', name: 'นายสมชาย' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('transfer_staff_id', `${s.emp_code} - ${s.name}`); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
       <ScrollToTop />
+      <ActionSpeedDial 
+        actions={['transfer_form']} 
+        onAction={(action) => {
+          if (action === 'transfer_form') {
+            Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
+          }
+        }} 
+      />
     </div>
   );
 };

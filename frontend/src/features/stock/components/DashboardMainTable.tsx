@@ -36,6 +36,7 @@ interface DashboardMainTableProps<T> {
     pageSizeOptions?: number[];
   };
   footer?: React.ReactNode;
+  isWhiteHeader?: boolean;
 }
 
 const DashboardMainTable = <T extends { id?: number | string }>({
@@ -49,24 +50,25 @@ const DashboardMainTable = <T extends { id?: number | string }>({
   emptyMessage = 'ไม่พบข้อมูลในระบบ',
   onRowClick,
   pagination,
-  footer
+  footer,
+  isWhiteHeader = false
 }: DashboardMainTableProps<T>) => {
   const Icon = icon;
 
   return (
     <section className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden shadow-sm transition-all hover:shadow-md">
-      {/* 🧾 Dashboard Header - Standard V4 Black Bar */}
-      <div className="bg-gray-950 px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500 relative overflow-hidden group">
+      {/* 🧾 Dashboard Header - Standard V4 Black Bar or White Variant */}
+      <div className={`${isWhiteHeader ? 'bg-white' : 'bg-gray-950'} px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500 relative overflow-hidden group`}>
         {/* Subtle Background Glow */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500 rounded-full blur-[100px] opacity-10 -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:opacity-20 transition-opacity" />
+        <div className={`absolute top-0 right-0 w-64 h-64 ${isWhiteHeader ? 'bg-orange-500/10' : 'bg-orange-500'} rounded-full blur-[100px] ${isWhiteHeader ? 'opacity-100' : 'opacity-10'} -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:opacity-20 transition-opacity`} />
         
         <div className="flex items-center gap-4 relative z-10">
-          <div className="p-3 bg-gray-900 border border-gray-800 rounded-2xl text-orange-500 shadow-inner group-hover:scale-105 transition-transform">
+          <div className={`p-3 ${isWhiteHeader ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-gray-900 border-gray-800 text-orange-500'} border rounded-2xl shadow-sm group-hover:scale-105 transition-transform`}>
             <Icon size={28} />
           </div>
           <div>
-            <h3 className="text-xl font-black text-white tracking-tight leading-tight">{title}</h3>
-            <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] opacity-80 leading-none">
+            <h3 className={`text-xl font-semibold ${isWhiteHeader ? 'text-gray-950' : 'text-white'} tracking-tight leading-tight`}>{title}</h3>
+            <p className={`text-sm font-semibold ${isWhiteHeader ? 'text-gray-400' : 'text-gray-400'} mt-1 uppercase tracking-widest opacity-80 leading-none`}>
               {subtitle}
             </p>
           </div>
@@ -123,7 +125,7 @@ const DashboardMainTable = <T extends { id?: number | string }>({
                   {columns.map((col, colIdx) => (
                     <td
                       key={colIdx}
-                      className={`px-6 py-6 text-base font-semibold text-gray-950 ${col.className || ''} ${
+                      className={`px-6 py-6 text-sm font-semibold text-gray-950 ${col.className || ''} ${
                         col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
                       }`}
                     >

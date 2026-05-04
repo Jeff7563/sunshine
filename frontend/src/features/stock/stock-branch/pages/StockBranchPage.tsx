@@ -5,7 +5,7 @@ import {
 import { TbBuildingStore } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { useStockBranch } from '../hooks/useStockBranch';
-import { PageHeader, SearchBar, Pagination, DashboardMainTable } from '../../components';
+import { PageHeader, SearchBar, Pagination, DashboardMainTable, ActionSpeedDial, ScrollToTop } from '../../components';
 import type { BranchFormData } from '../types';
 
 const emptyForm: BranchFormData = {
@@ -72,7 +72,6 @@ const StockBranchPage = () => {
               </div>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900 tracking-tight">จัดการข้อมูลสาขา</h1>
-                <p className="mt-0.5 text-sm font-medium text-gray-400">Inventory Management / Branch Master Data</p>
               </div>
             </div>
             <p className="text-gray-500 text-sm font-medium max-w-xl leading-relaxed">
@@ -105,8 +104,8 @@ const StockBranchPage = () => {
               <FaPencil className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-white tracking-tight">{editingId ? 'แก้ไขข้อมูลสาขา' : 'เพิ่มสาขาใหม่'}</h3>
-              <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] leading-none">Branch Details & Information</p>
+              <h3 className="text-xl font-semibold text-white tracking-tight">{editingId ? 'แก้ไขข้อมูลสาขา' : 'เพิ่มสาขาใหม่'}</h3>
+              <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] leading-none opacity-60">Branch Details & Information</p>
             </div>
           </div>
         </div>
@@ -115,7 +114,7 @@ const StockBranchPage = () => {
             <div className="space-y-2 group/field">
               <label className="text-base font-semibold text-gray-700 leading-tight">รหัสสาขา <span className="text-orange-500">*</span></label>
               <input type="text" value={formData.branch_code} onChange={(e) => setFormData((p) => ({ ...p, branch_code: e.target.value }))}
-                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-900 focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm" placeholder="เช่น BR-001" />
+                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-900 focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm" placeholder="เช่น BR-001" />
             </div>
             <div className="space-y-2 group/field">
               <label className="text-base font-semibold text-gray-700 leading-tight">ชื่อสาขา <span className="text-orange-500">*</span></label>
@@ -126,18 +125,18 @@ const StockBranchPage = () => {
               <label className="flex items-center gap-3 cursor-pointer group/check">
                 <input type="checkbox" checked={formData.is_active} onChange={(e) => setFormData((p) => ({ ...p, is_active: e.target.checked }))}
                   className="w-6 h-6 rounded-lg border-gray-300 text-orange-500 focus:ring-orange-500 cursor-pointer transition-all " />
-                <span className="text-base font-bold text-gray-700">เปิดใช้งาน</span>
+                <span className="text-base font-semibold text-gray-700">เปิดใช้งาน</span>
               </label>
             </div>
             <div className="space-y-2 lg:col-span-3 group/field">
               <label className="text-base font-semibold text-gray-700 leading-tight">ที่อยู่</label>
               <textarea rows={2} value={formData.address} onChange={(e) => setFormData((p) => ({ ...p, address: e.target.value }))}
-                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-900 focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm resize-none" placeholder="ที่อยู่สาขา" />
+                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-900 focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm resize-none" placeholder="ที่อยู่สาขา" />
             </div>
           </div>
           <div className="mt-10 flex items-center justify-end gap-4 border-t border-gray-50 pt-8">
             <button onClick={resetForm} className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-400 hover:text-gray-600 transition-all">ยกเลิก</button>
-            <button onClick={handleSubmit} disabled={submitting} className="px-8 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-black flex items-center gap-2 transition-all shadow-lg shadow-orange-200/50 disabled:opacity-50 active:scale-95">
+            <button onClick={handleSubmit} disabled={submitting} className="px-8 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-all shadow-lg shadow-orange-200/50 disabled:opacity-50 active:scale-95">
               <FaPlus size={14} /> {submitting ? 'กำลังบันทึก...' : editingId ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
             </button>
           </div>
@@ -152,7 +151,7 @@ const StockBranchPage = () => {
         data={paginatedItems}
         onRowClick={handleEdit}
         columns={[
-          { header: 'รหัสสาขา', key: 'branch_code', className: 'text-orange-600 font-bold' },
+          { header: 'รหัสสาขา', key: 'branch_code', className: 'text-orange-600' },
           { header: 'ชื่อสาขา', key: 'branch_name' },
           { header: 'ที่อยู่', key: 'address', className: 'text-gray-600 text-sm max-w-xs truncate' },
           { 
@@ -180,6 +179,12 @@ const StockBranchPage = () => {
           onPageChange: setCurrentPage,
           onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
         }}
+      />
+      <ScrollToTop />
+      <ActionSpeedDial 
+        onAction={(action) => {
+          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
+        }} 
       />
     </div>
   );

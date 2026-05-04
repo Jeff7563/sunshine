@@ -30,7 +30,6 @@ const TransferHistoryTable = ({
       headerActions={
         <>
           <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่โอน, สาขา..." />
-          <div className="px-5 py-2.5 bg-orange-500/10 rounded-full border border-orange-500/20 text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em]">Sync Live</div>
         </>
       }
       data={items}

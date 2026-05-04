@@ -5,14 +5,16 @@ import { TbArrowsTransferDown, TbCircleCheck, TbClock, TbTruck } from 'react-ico
 
 interface TransferSummaryCardsProps {
   items: any[];
+  statusFilter: string;
+  setStatusFilter: (status: string) => void;
 }
 
-const TransferSummaryCards = ({ items }: TransferSummaryCardsProps) => {
+const TransferSummaryCards = ({ items, statusFilter, setStatusFilter }: TransferSummaryCardsProps) => {
   const cards = [
-    { label: 'รายการโอนทั้งหมด', value: items.length, unit: 'รายการ', color: 'orange' as const, icon: TbArrowsTransferDown },
-    { label: 'รายการที่สำเร็จ', value: items.filter(i => i.status === 'completed').length, unit: 'รายการ', color: 'emerald' as const, icon: TbCircleCheck },
-    { label: 'รายการที่ค้างส่ง', value: items.filter(i => i.status !== 'completed').length, unit: 'รายการ', color: 'amber' as const, icon: TbClock },
-    { label: 'จำนวนรถทั้งหมด', value: items.reduce((acc, i) => acc + (i.vehicles?.length || 0), 0), unit: 'คัน', color: 'gray' as const, icon: TbTruck },
+    { label: 'รายการโอนทั้งหมด', value: items.length, unit: 'รายการ', color: 'orange' as const, icon: TbArrowsTransferDown, status: 'all' },
+    { label: 'รายการที่สำเร็จ', value: items.filter(i => i.status === 'completed').length, unit: 'รายการ', color: 'emerald' as const, icon: TbCircleCheck, status: 'completed' },
+    { label: 'รายการที่ยกเลิก', value: items.filter(i => i.status === 'cancelled').length, unit: 'รายการ', color: 'red' as const, icon: TbClock, status: 'cancelled' },
+    { label: 'จำนวนรถทั้งหมด', value: items.reduce((acc, i) => acc + (i.vehicles?.length || 0), 0), unit: 'คัน', color: 'gray' as const, icon: TbTruck, status: 'none' },
   ];
 
   return (
@@ -25,6 +27,8 @@ const TransferSummaryCards = ({ items }: TransferSummaryCardsProps) => {
           value={card.value}
           unit={card.unit}
           color={card.color}
+          isActive={statusFilter === card.status}
+          onClick={card.status !== 'none' ? () => setStatusFilter(card.status) : undefined}
         />
       ))}
     </section>

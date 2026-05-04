@@ -31,10 +31,9 @@ const ReceivingHeaderForm = ({
           </div>
           <div>
             <h2 className="text-2xl font-bold text-gray-950 tracking-tight">รายละเอียดการรับเข้าสินค้าจากการโอนย้าย</h2>
-            <p className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-[0.2em] opacity-80 leading-none">Inter-Branch Stock Receiving Entry</p>
           </div>
         </div>
-        
+
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-12 gap-y-8 relative z-10">
           <div className="space-y-7">
             <div className="flex items-center gap-4 group/field">

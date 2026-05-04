@@ -50,12 +50,8 @@ const RepairPartsTable = ({
               <TbFileDescription size={24} />
             </div>
             <div>
-              <h3 className="text-white font-bold text-[16px] tracking-tight uppercase">รายการสินค้าและค่าแรง <span className="text-gray-500 font-medium ml-2 opacity-60">Parts & Labor</span></h3>
-              <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Job Transaction Entry</p>
+              <h3 className="text-white font-semibold text-[16px] tracking-tight uppercase">รายการสินค้าและค่าแรง</h3>
             </div>
-          </div>
-          <div className="px-5 py-2.5 bg-orange-500/10 rounded-full border border-orange-500/20">
-            <span className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] leading-none">V4 Inventory selection</span>
           </div>
         </div>
 
@@ -63,7 +59,7 @@ const RepairPartsTable = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
-              <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
+              <tr className="text-base font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100">
                 <th className="px-8 py-5 w-20 text-center">เลือก</th>
                 <th className="px-8 py-5">รายการสินค้า</th>
                 <th className="px-8 py-5 text-center w-36">จำนวน</th>
@@ -110,7 +106,7 @@ const RepairPartsTable = ({
                         <input type="text" value={line.unit_cost} onChange={e => updateLine(idx, 'unit_cost', Number(e.target.value.replace(/[^0-9.]/g, '')))}
                           className="w-full bg-transparent border-none focus:ring-0 text-right text-indigo-600 font-semibold text-sm tabular-nums" />
                       </td>
-                      <td className={`px-8 py-4 text-right tabular-nums text-sm font-black bg-orange-50/40 ${isSelected ? 'text-orange-700' : 'text-orange-600'}`}>
+                      <td className={`px-8 py-4 text-right tabular-nums text-sm font-semibold bg-orange-50/40 ${isSelected ? 'text-orange-700' : 'text-orange-600'}`}>
                         {lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-8 py-4 text-center">
@@ -127,8 +123,8 @@ const RepairPartsTable = ({
         {/* Footer Area with Totals */}
         <div className="bg-gray-50/80 px-10 py-8 flex flex-col md:flex-row md:items-center justify-between border-t border-gray-100 gap-8">
           <div className="flex items-center gap-4">
-            <button onClick={addLine} className="px-8 py-4 bg-gray-950 text-orange-500 border border-gray-800 rounded-2xl text-sm font-bold hover:bg-orange-500 hover:text-white flex items-center gap-3 shadow-xl shadow-gray-900/10">
-              <TbPlus size={20} /> เพิ่มรายการ (Add Job)
+            <button onClick={addLine} className="px-8 py-4 bg-gray-950 text-orange-500 border border-gray-800 rounded-2xl text-sm font-semibold hover:bg-orange-500 hover:text-white flex items-center gap-3 shadow-xl shadow-gray-900/10">
+              <TbPlus size={20} /> เพิ่มรายการงานซ่อม
             </button>
             {selectedIndices.length > 0 && (
               <button onClick={() => { setRepairLines(repairLines.filter((_, i) => !selectedIndices.includes(i))); setSelectedIndices([]); }}
@@ -140,20 +136,20 @@ const RepairPartsTable = ({
 
           <div className="flex flex-wrap items-center justify-end gap-10">
             <div className="flex flex-col items-end gap-1.5">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none">Net Amount</span>
-              <div className="px-6 py-3 bg-white rounded-xl border border-gray-200 text-right tabular-nums text-sm font-bold text-gray-500 shadow-inner min-w-[160px]">
+              <span className="text-sm font-semibold text-gray-500 uppercase tracking-widest leading-none">ยอดรวมก่อนภาษี</span>
+              <div className="px-6 py-3 bg-white rounded-xl border border-gray-200 text-right tabular-nums text-sm font-semibold text-gray-400 shadow-inner min-w-[160px]">
                 {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
               </div>
             </div>
             <div className="flex flex-col items-end gap-1.5">
-              <span className="text-[10px] font-bold text-orange-500 uppercase tracking-[0.2em] leading-none">VAT (7%)</span>
-              <div className="px-6 py-3 bg-orange-50/50 rounded-xl border border-orange-100 text-right tabular-nums text-sm font-bold text-orange-600 shadow-inner min-w-[160px]">
+              <span className="text-sm font-semibold text-orange-500 uppercase tracking-widest leading-none">VAT (7%)</span>
+              <div className="px-6 py-3 bg-orange-50/50 rounded-xl border border-orange-100 text-right tabular-nums text-sm font-semibold text-orange-600 shadow-inner min-w-[160px]">
                 {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
               </div>
             </div>
             <div className="flex flex-col items-end gap-2">
-              <span className="text-[10px] font-bold text-gray-950 uppercase tracking-[0.2em] leading-none">Grand Total</span>
-              <div className="px-8 py-4 bg-white rounded-2xl border-4 border-orange-500 text-right tabular-nums text-[22px] font-black text-gray-950 shadow-xl shadow-orange-100 min-w-[220px]">
+              <span className="text-sm font-semibold text-gray-950 uppercase tracking-widest leading-none">ยอดรวมทั้งสิ้น</span>
+              <div className="px-8 py-4 bg-white rounded-2xl border-4 border-orange-500 text-right tabular-nums text-2xl font-semibold text-gray-950 shadow-xl min-w-[220px]">
                 {totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
               </div>
             </div>

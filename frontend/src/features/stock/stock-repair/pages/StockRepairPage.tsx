@@ -4,7 +4,7 @@ import { FaPlus, FaFloppyDisk, FaArrowLeft, FaMagnifyingGlass } from 'react-icon
 import { TbTools, TbUserCircle, TbCalendarSearch, TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbFolder } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader, SummaryCard, DashboardMainTable } from '../../components';
+import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader, SummaryCard, DashboardMainTable, ActionSpeedDial } from '../../components';
 import { usePagination } from '../../hooks/usePagination';
 import type { StockRepairFormData, RepairLineFormData } from '../types';
 import { Alert } from '@/utils/sweetalert';
@@ -173,11 +173,11 @@ const StockRepairPage = () => {
                 recorderName={formData.created_by || userName || '-'}
                 recordDate={formatMetaDate(formData.created_date) || '-'}
                 docNo={formData.job_no || '--'}
-                docLabel="Job Number"
+                docLabel="เลขที่ JOB"
                 saveLabel="บันทึกงานซ่อม"
                 leftActions={
                   <InquiryButton
-                    title="สอบถามรายการซ่อม (Repair Inquiry)"
+                    title="สอบถามรายการซ่อม"
                     columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
                     data={items}
                     onSelect={handleEdit}
@@ -214,7 +214,7 @@ const StockRepairPage = () => {
                 <div className="flex-1" />
                 <div className="flex items-center pr-10">
                   <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">
-                    {editingId ? `Edit / ${formData.job_no}` : 'New Transaction'}
+                    {editingId ? `แก้ไข / ${formData.job_no}` : 'รายการใหม่'}
                   </span>
                 </div>
               </div>
@@ -259,7 +259,7 @@ const StockRepairPage = () => {
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">การจัดการต้นทุนและประวัติงานซ่อม</h1>
                   </div>
                 </div>
-                <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
+                <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                   <button
                     onClick={() => handleNew(true)}
@@ -269,9 +269,9 @@ const StockRepairPage = () => {
                       <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
                         <FaPlus size={18} />
                       </div>
-                      <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">บันทึกงานซ่อมใหม่</p>
+                      <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">บันทึกงานซ่อมใหม่</p>
                     </div>
-                    <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิด JOB ใหม่และระบุรายการอะไหล่ที่ใช้สำหรับรถแต่ละคัน</p>
+                    <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิด JOB ใหม่และระบุรายการอะไหล่ที่ใช้สำหรับรถแต่ละคัน</p>
                   </button>
 
                   <button
@@ -282,9 +282,9 @@ const StockRepairPage = () => {
                       <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
                         <FaMagnifyingGlass size={18} />
                       </div>
-                      <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">สอบถามประวัติซ่อม</p>
+                      <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">สอบถามประวัติซ่อม</p>
                     </div>
-                    <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
+                    <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
                   </button>
                 </div>
               </div>
@@ -293,7 +293,7 @@ const StockRepairPage = () => {
             <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
               <SummaryCard
                 icon={TbTools}
-                label="Total JOB Records"
+                label="จำนวนงานซ่อมทั้งหมด"
                 value={items.length}
                 unit="รายการ"
                 color="orange"
@@ -302,7 +302,7 @@ const StockRepairPage = () => {
               />
               <SummaryCard
                 icon={TbTools}
-                label="Completed Jobs"
+                label="งานซ่อมที่เสร็จสิ้น"
                 value={items.filter(i => i.current_status === 'R' || i.current_status === 'B').length}
                 unit="รายการ"
                 color="emerald"
@@ -311,7 +311,7 @@ const StockRepairPage = () => {
               />
               <SummaryCard
                 icon={TbTools}
-                label="Pending Jobs"
+                label="งานซ่อมรอดำเนินการ"
                 value={items.filter(i => i.current_status === 'A').length}
                 unit="รายการ"
                 color="amber"
@@ -320,7 +320,7 @@ const StockRepairPage = () => {
               />
               <SummaryCard
                 icon={TbTools}
-                label="Cancelled Jobs"
+                label="รายการที่ยกเลิก"
                 value={items.filter(i => i.current_status === 'C').length}
                 unit="รายการ"
                 color="rose"
@@ -372,10 +372,10 @@ const StockRepairPage = () => {
                 {
                   header: 'ผู้รับผิดชอบ',
                   width: '10%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tracking-tight truncate">{item.mechanic_id || 'Not Assigned'}</span>
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tracking-tight truncate">{item.mechanic_id || 'ยังไม่ได้ระบุ'}</span>
                 },
                 {
-                  header: 'Net Amount',
+                  header: 'ยอดสุทธิ (ก่อนภาษี)',
                   align: 'right',
                   width: '8%',
                   render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
@@ -387,22 +387,22 @@ const StockRepairPage = () => {
                   render: (item) => <span className="text-sm font-semibold text-gray-500 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost * (item.vat_rate / 100)), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                 },
                 {
-                  header: 'Grand Total',
+                  header: 'ยอดรวมทั้งสิ้น',
                   align: 'right',
                   width: '8%',
-                  render: (item) => <span className="text-sm font-bold text-gray-950 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((s: number, i: any) => s + (i.quantity * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((s: number, i: any) => s + (i.quantity * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                 },
                 {
                   header: 'สถานะ',
                   align: 'center',
                   width: '8%',
                   render: (item) => {
-                    const base = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm border whitespace-nowrap";
+                    const base = "px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap";
                     switch (item.current_status) {
-                      case 'A': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ Open JOB</span>;
+                      case 'A': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ เปิดงานซ่อม</span>;
                       case 'R':
-                      case 'B': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ Completed</span>;
-                      case 'C': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ Cancelled</span>;
+                      case 'B': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ เสร็จสิ้น</span>;
+                      case 'C': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิก</span>;
                       default: return null;
                     }
                   }
@@ -442,6 +442,13 @@ const StockRepairPage = () => {
       <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData({ ...formData, staff_id: s.emp_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
       <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={m => { setFormData({ ...formData, mechanic_id: m.emp_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
       <ScrollToTop />
+      <ActionSpeedDial 
+        actions={['export_excel', 'print_form']}
+        onAction={(action) => {
+          if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
+          if (action === 'export_excel') Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel');
+        }} 
+      />
     </div>
   );
 };

@@ -11,4 +11,5 @@ export { default as SummaryCard } from './SummaryCard';
 export { default as StickyFormHeader } from './StickyFormHeader';
 export { default as EmptyState } from './EmptyState';
 export { default as DashboardMainTable } from './DashboardMainTable';
+export { default as ActionSpeedDial } from './ActionSpeedDial';
 export * from './LoadingSkeleton';

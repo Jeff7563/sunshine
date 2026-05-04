@@ -3,7 +3,8 @@ import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, LookupField, PageHeader } from '../../components';
+import { LookupModal, LookupField, PageHeader, ActionSpeedDial, ScrollToTop } from '../../components';
+import { Alert } from '@/utils/sweetalert';
 import { formatDate } from '../../utils/formatDate';
 
 const TransferReportAccountPage = () => {
@@ -230,6 +231,12 @@ const TransferReportAccountPage = () => {
         columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
         data={activeBranches as any[]} onClose={() => setToBranchModalOpen(false)}
         onSelect={(b) => { setFilters((p) => ({ ...p, to_branch_id: Number(b.id) })); setToBranchModalOpen(false); }} />
+      <ScrollToTop />
+      <ActionSpeedDial 
+        onAction={(action) => {
+          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
+        }} 
+      />
     </div>
   );
 };

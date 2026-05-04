@@ -28,12 +28,12 @@ const RetroactiveSearch = ({
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
              <div className="p-2 bg-gray-50 text-gray-400 rounded-xl border border-gray-100"><FaListUl size={18} /></div>
-             <h3 className="text-lg font-bold text-gray-900 tracking-tight">ค้นหาเอกสารรับเข้า</h3>
+             <h3 className="text-xl font-semibold text-gray-900 tracking-tight">ค้นหาเอกสารรับเข้า</h3>
           </div>
           <div className="flex items-center gap-2 bg-gray-100 p-1.5 rounded-[1.25rem] w-fit">
             <button
               onClick={() => setSearchType('receive_id')}
-              className={`px-6 py-2 rounded-xl text-[13px] font-bold transition-all ${
+              className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${
                 searchType === 'receive_id'
                   ? 'bg-white text-orange-600 border border-orange-100 shadow-sm'
                   : 'text-gray-400 hover:text-gray-600'
@@ -43,7 +43,7 @@ const RetroactiveSearch = ({
             </button>
             <button
               onClick={() => setSearchType('chassis_no')}
-              className={`px-6 py-2 rounded-xl text-[13px] font-bold transition-all ${
+              className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${
                 searchType === 'chassis_no'
                   ? 'bg-white text-orange-600 border border-orange-100 shadow-sm'
                   : 'text-gray-400 hover:text-gray-600'
@@ -63,7 +63,7 @@ const RetroactiveSearch = ({
               onChange={(e) => setSearchValue(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && onSearch()}
               placeholder={searchType === 'receive_id' ? 'ระบุเลขที่รับเข้า...' : 'ระบุ VIN 17 หลัก...'} 
-              className="bg-white border-2 border-gray-100 pl-6 pr-24 py-4 rounded-[1.5rem] text-[15px] font-bold text-gray-800 w-full sm:w-[400px] outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all  placeholder:text-gray-300 shadow-sm group-hover/field:border-orange-200"
+              className="bg-white border-2 border-gray-100 pl-6 pr-24 py-4 rounded-[1.5rem] text-sm font-semibold text-gray-800 w-full sm:w-[400px] outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all  placeholder:text-gray-300 shadow-sm group-hover/field:border-orange-200"
             />
             <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
               {onLookup && (
@@ -88,7 +88,7 @@ const RetroactiveSearch = ({
           {onImportExcel && (
             <button 
               onClick={onImportExcel}
-              className="bg-white text-gray-500 px-6 py-4 rounded-[1.5rem] text-[14px] font-bold border-2 border-gray-100 hover:bg-gray-50 hover:border-orange-200 transition-all flex items-center gap-3  shadow-sm"
+              className="bg-white text-gray-500 px-6 py-4 rounded-[1.5rem] text-base font-semibold border-2 border-gray-100 hover:bg-gray-50 hover:border-orange-200 transition-all flex items-center gap-3  shadow-sm"
             >
               <FaRegFileExcel size={18} className="text-emerald-600" /> Import Excel
             </button>

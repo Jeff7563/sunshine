@@ -60,7 +60,7 @@ const RepairInquiryView = ({ onBack }: Props) => {
   };
 
   const filteredItems = items.filter(item => {
-    if (!searchValue) return true;
+    if (!searchValue) return false;
     if (searchType === 'chassis_no') return item.chassis_no.toLowerCase().includes(searchValue.toLowerCase());
     if (searchType === 'job_no') return item.job_no.toLowerCase().includes(searchValue.toLowerCase());
     return true;
@@ -83,8 +83,8 @@ const RepairInquiryView = ({ onBack }: Props) => {
       {/* Top Bar - V4 Refined Style (No Black Bar) */}
       <div className="sticky top-0 z-50 bg-white/80 backdrop-blur-md px-8 py-4 border-b border-gray-100 flex items-center justify-between shadow-sm shrink-0">
         <div className="flex items-center gap-6">
-          <button 
-            onClick={onBack} 
+          <button
+            onClick={onBack}
             className="p-2.5 bg-white border border-gray-100 rounded-2xl text-gray-400 hover:text-orange-500 hover:border-orange-100 transition-all shadow-sm active:scale-95"
           >
             <FaArrowLeft size={14} />
@@ -102,7 +102,7 @@ const RepairInquiryView = ({ onBack }: Props) => {
             onClick={handleImportExcel}
             className="px-6 py-2.5 bg-white border border-gray-200 hover:border-emerald-500/50 hover:bg-emerald-50 text-gray-500 hover:text-emerald-600 rounded-xl text-[13px] font-bold flex items-center gap-2 transition-all active:scale-95 shadow-sm"
           >
-            <FaFileImport size={14} className="text-emerald-500" /> 
+            <FaFileImport size={14} className="text-emerald-500" />
             <span>Import Chassis List</span>
           </button>
         </div>
@@ -122,16 +122,16 @@ const RepairInquiryView = ({ onBack }: Props) => {
                   </div>
                   <h4 className="text-[19px] font-black text-gray-950 tracking-tight">ค้นหาข้อมูลประวัติการซ่อม</h4>
                 </div>
-                
+
                 <div className="flex items-center gap-1 bg-gray-100/80 p-1 rounded-[1.5rem] w-fit border border-gray-200/50">
-                  <button 
-                    onClick={() => { setSearchType('chassis_no'); setSearchValue(''); }} 
+                  <button
+                    onClick={() => { setSearchType('chassis_no'); setSearchValue(''); }}
                     className={`px-8 py-3 rounded-[1.25rem] text-[13px] font-bold transition-all ${searchType === 'chassis_no' ? 'bg-white text-orange-600 shadow-md' : 'text-gray-400 hover:text-gray-500'}`}
                   >
                     หมายเลขตัวถัง
                   </button>
-                  <button 
-                    onClick={() => { setSearchType('job_no'); setSearchValue(''); }} 
+                  <button
+                    onClick={() => { setSearchType('job_no'); setSearchValue(''); }}
                     className={`px-8 py-3 rounded-[1.25rem] text-[13px] font-bold transition-all ${searchType === 'job_no' ? 'bg-white text-orange-600 shadow-md' : 'text-gray-400 hover:text-gray-500'}`}
                   >
                     เลขที่ JOB
@@ -142,22 +142,22 @@ const RepairInquiryView = ({ onBack }: Props) => {
               {/* Right: Integrated Search Input */}
               <div className="flex items-center gap-4 relative z-10">
                 <div className="relative group/field">
-                  <input 
-                    type="text" 
-                    value={searchValue} 
+                  <input
+                    type="text"
+                    value={searchValue}
                     onChange={(e) => setSearchValue(e.target.value)}
-                    placeholder={searchType === 'chassis_no' ? 'ระบุหมายเลขตัวถัง...' : 'ระบุเลขที่ JOB...'} 
+                    placeholder={searchType === 'chassis_no' ? 'ระบุหมายเลขตัวถัง...' : 'ระบุเลขที่ JOB...'}
                     className="bg-white border-2 border-gray-100 pl-6 pr-24 py-4 rounded-[1.5rem] text-[15px] font-bold text-gray-800 w-full lg:w-[400px] outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all placeholder:text-gray-300 shadow-sm group-hover/field:border-orange-200"
                   />
                   <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
-                    <button 
+                    <button
                       onClick={() => setChassisModalOpen(true)}
                       className="w-10 h-10 bg-gray-50 text-gray-400 rounded-xl flex items-center justify-center hover:bg-white hover:text-orange-500 transition-all border border-gray-100 hover:border-orange-300 shadow-sm"
                       title="Lookup ข้อมูล"
                     >
                       <FaListUl size={16} />
                     </button>
-                    <button 
+                    <button
                       className="w-10 h-10 bg-orange-500 text-white rounded-xl flex items-center justify-center hover:bg-orange-600 transition-all border border-orange-400 shadow-lg shadow-orange-200/50"
                       title="ค้นหา"
                     >
@@ -171,79 +171,79 @@ const RepairInquiryView = ({ onBack }: Props) => {
 
           <DashboardMainTable
             title="ประวัติการซ่อมและเบิกอะไหล่"
-            subtitle="Repair Activities & Parts Withdrawal History"
+            isWhiteHeader={true}
             icon={TbClipboardList}
             headerActions={
-              <span className="px-5 py-2 bg-gray-950 text-white rounded-full text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-gray-200/50">
-                {filteredItems.length} Records Found
+              <span className="px-5 py-2 bg-orange-50 text-orange-600 rounded-full text-sm font-semibold uppercase tracking-widest border border-orange-100 shadow-sm">
+                พบข้อมูล {filteredItems.length} รายการ
               </span>
             }
             data={filteredItems}
             columns={[
-              { 
-                header: 'No.', 
+              {
+                header: 'ลำดับ',
                 align: 'center',
-                render: (_, idx) => <span className="text-[11px] font-black text-gray-300 group-hover:text-orange-400 transition-colors">{(idx ?? 0) + 1}</span>
+                render: (_, idx) => <span className="text-sm font-semibold text-gray-400 group-hover:text-orange-400 transition-colors">{(idx ?? 0) + 1}</span>
               },
-              { 
-                header: 'Job Number', 
+              {
+                header: 'เลขที่ JOB',
                 key: 'job_no',
                 render: (item) => (
-                  <span className="px-3 py-1 bg-gray-50 text-gray-900 rounded-lg text-[13px] font-black border border-gray-100 group-hover:bg-white group-hover:border-orange-200 group-hover:text-orange-600 transition-all">
+                  <span className="px-3 py-1 bg-gray-50 text-gray-900 rounded-lg text-sm font-semibold border border-gray-100 group-hover:bg-white group-hover:border-orange-200 group-hover:text-orange-600 transition-all">
                     {item.job_no}
                   </span>
                 )
               },
-              { header: 'Record Date', key: 'job_date', render: (item) => <span className="text-[13px] font-bold text-gray-500 tabular-nums">{item.job_date}</span> },
-              { header: 'Branch', key: 'branch_code', render: (item) => <span className="text-[12px] font-bold text-gray-400 italic">{item.branch_code}</span> },
+              { header: 'วันที่บันทึก', key: 'job_date', render: (item) => <span className="text-sm font-semibold text-gray-600 tabular-nums">{item.job_date}</span> },
+              { header: 'สาขา', key: 'branch_code', render: (item) => <span className="text-sm font-semibold text-gray-400 italic">{item.branch_code}</span> },
               { header: 'Chassis Number', key: 'chassis_no', render: (item) => <span className="text-[14px] font-black text-gray-600 italic tracking-tight">{item.chassis_no}</span> },
-              { 
-                header: 'Cost (Net)', 
+              {
+                header: 'Cost (Net)',
                 align: 'right',
                 render: (item) => <span className="text-[14px] font-black text-gray-700 tabular-nums">{item.cost_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
               },
-              { 
-                header: 'Tax (Vat)', 
+              {
+                header: 'Tax (Vat)',
                 align: 'right',
                 render: (item) => <span className="text-[14px] font-black text-gray-400 tabular-nums">{item.tax_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
               },
-              { 
-                header: 'Total Amount', 
+              {
+                header: 'จำนวนเงินรวม',
                 align: 'right',
-                render: (item) => <span className="text-[15px] font-black text-emerald-600 tabular-nums bg-emerald-50/10 group-hover:bg-emerald-50/20 transition-colors px-2 py-1 rounded-lg">{item.total_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                render: (item) => <span className="text-sm font-semibold text-emerald-600 tabular-nums bg-emerald-50/10 group-hover:bg-emerald-50/20 transition-colors px-2 py-1 rounded-lg">{item.total_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
               },
-              { header: 'Recorder', key: 'staff_code', render: (item) => <span className="text-[12px] font-bold text-gray-500 uppercase tracking-widest">{item.staff_code}</span> },
-              { header: 'Mechanic', key: 'mechanic_code', render: (item) => <span className="text-[12px] font-bold text-gray-500 uppercase tracking-widest">{item.mechanic_code}</span> },
-              { header: 'Cancel By', key: 'canceller_name', render: (item) => <span className="text-[12px] font-bold text-rose-400 italic">{item.canceller_name || '-'}</span> },
+              { header: 'ผู้บันทึก', key: 'staff_code', render: (item) => <span className="text-sm font-semibold text-gray-500 uppercase tracking-widest">{item.staff_code}</span> },
+              { header: 'ช่างซ่อม', key: 'mechanic_code', render: (item) => <span className="text-sm font-semibold text-gray-500 uppercase tracking-widest">{item.mechanic_code}</span> },
+              { header: 'ยกเลิกโดย', key: 'canceller_name', render: (item) => <span className="text-sm font-semibold text-rose-400 italic">{item.canceller_name || '-'}</span> },
             ]}
             footer={
-              <div className="bg-gray-950 border-t-2 border-orange-500 px-10 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="bg-white border-t-2 border-orange-500 px-10 py-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-[0_-4px_20px_-5px_rgba(0,0,0,0.05)]">
                 <div className="flex items-center gap-4">
-                  <div className="w-11 h-11 bg-gray-900 border border-gray-800 rounded-xl flex items-center justify-center text-orange-500 shadow-inner">
-                     <TbClipboardList size={24} />
+                  <div className="w-12 h-12 bg-gray-50 border border-gray-100 rounded-2xl flex items-center justify-center text-orange-500 shadow-inner">
+                    <TbClipboardList size={26} />
                   </div>
                   <div>
-                    <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] block mb-0.5">Inquiry History Summary</span>
+                    <span className="text-sm font-semibold text-gray-400 uppercase tracking-widest block mb-0.5">สรุปรายการประวัติการซ่อม</span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xl font-black text-white">{filteredItems.length}</span>
-                      <span className="text-[10px] font-bold text-gray-600 uppercase tracking-widest">Records Found</span>
+                      <span className="text-2xl font-bold text-gray-950 tracking-tight">{filteredItems.length}</span>
+                      <span className="text-sm font-semibold text-gray-300 uppercase tracking-widest">รายการที่พบ</span>
                     </div>
                   </div>
                 </div>
-                
-                <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
+
+                <div className="flex flex-wrap items-center gap-x-12 gap-y-6">
                   <div className="text-right">
-                    <span className="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] block mb-1">Net Cost Amount</span>
-                    <span className="text-lg font-black text-gray-400 tabular-nums">฿{totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                    <span className="text-sm font-semibold text-gray-400 uppercase tracking-widest block mb-1.5">ยอดรวมก่อนภาษี</span>
+                    <span className="text-xl font-bold text-gray-950 tabular-nums">฿{totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[9px] font-black text-orange-500 uppercase tracking-[0.2em] block mb-1">Vat 7% Total</span>
-                    <span className="text-lg font-black text-orange-600 tabular-nums">฿{totalTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                    <span className="text-sm font-semibold text-orange-400 uppercase tracking-widest block mb-1.5">ภาษีมูลค่าเพิ่ม (7%)</span>
+                    <span className="text-xl font-bold text-orange-600 tabular-nums">฿{totalTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
-                  <div className="text-right px-8 py-3 bg-gray-900 border border-gray-800 rounded-2xl shadow-xl relative overflow-hidden group/grandtotal">
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
-                    <span className="text-[9px] font-black text-orange-500 uppercase tracking-[0.2em] block mb-1 relative z-10">Grand Total Amount</span>
-                    <span className="text-2xl font-black text-white tabular-nums relative z-10 tracking-tight">฿{grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  <div className="text-right px-10 py-4 bg-orange-500 rounded-[1.5rem] shadow-xl shadow-orange-200 relative overflow-hidden group/grandtotal">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/20 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
+                    <span className="text-sm font-semibold text-orange-100 uppercase tracking-widest block mb-1.5 relative z-10">ยอดเงินรวมสุทธิ</span>
+                    <span className="text-3xl font-black text-white tabular-nums relative z-10 tracking-tighter">฿{grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                 </div>
               </div>

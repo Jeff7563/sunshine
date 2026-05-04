@@ -44,8 +44,7 @@ const RepairInfoForm = ({
             <TbTools size={28} />
           </div>
           <div>
-            <h4 className="text-xl font-semibold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ (Repair JOB)</h4>
-            <p className="text-[11px] font-semibold text-gray-600 uppercase tracking-[0.2em] mt-1">กรอกรายละเอียดเพื่อเปิด JOB งานซ่อมและบันทึกต้นทุนแฝง</p>
+            <h4 className="text-xl font-semibold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ</h4>
           </div>
         </div>
 
@@ -56,7 +55,7 @@ const RepairInfoForm = ({
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>เลขที่ JOB <span className="text-red-500">*</span></label>
               <div className="flex-1 bg-gray-50 border border-gray-100 px-5 py-3 rounded-xl text-sm font-semibold text-gray-400 italic shadow-inner">
-                {formData.job_no || 'SYSTEM GENERATED'}
+                {formData.job_no || 'ระบบสร้างอัตโนมัติ'}
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">
@@ -129,7 +128,7 @@ const RepairInfoForm = ({
           <div className="space-y-6">
             <div className="flex items-center gap-4 mb-4 border-l-4 border-indigo-400 pl-4">
               <TbUserCircle className="text-indigo-500" size={24} />
-              <h5 className="font-semibold text-gray-800 tracking-tight">ข้อมูลผู้รับผิดชอบ (Personnel)</h5>
+              <h5 className="font-semibold text-gray-800 tracking-tight">ข้อมูลผู้รับผิดชอบ (บุคลากร)</h5>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>ผู้บันทึก</label>
@@ -151,7 +150,7 @@ const RepairInfoForm = ({
           <div className="space-y-6">
             <div className="flex items-center gap-4 mb-4 border-l-4 border-emerald-400 pl-4">
               <TbReceiptTax className="text-emerald-500" size={24} />
-              <h5 className="font-semibold text-gray-800 tracking-tight">การตั้งค่าภาษี (VAT Settings)</h5>
+              <h5 className="font-semibold text-gray-800 tracking-tight">การตั้งค่าภาษี (ตั้งค่า VAT)</h5>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>อัตรา VAT (%)</label>

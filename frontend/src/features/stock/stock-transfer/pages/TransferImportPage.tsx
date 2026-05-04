@@ -5,7 +5,7 @@ import { Alert } from '@/utils/sweetalert';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, InquiryButton, PageHeader, SearchBar } from '../../components';
+import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, ScrollToTop } from '../../components';
 import { usePagination } from '../../hooks/usePagination';
 import type { ImportRecord } from '../types';
 import ImportSummaryCards from '../components/ImportSummaryCards';
@@ -160,6 +160,12 @@ const TransferImportPage = () => {
         data={pendingTransfers.map((t) => ({ ...t, vehicle_count: `${t.vehicles.length} คัน` }))}
         onClose={() => setTransferLookupOpen(false)}
         onSelect={(row) => { setSelectedTransferId(Number(row.id)); setTransferLookupOpen(false); }}
+      />
+      <ScrollToTop />
+      <ActionSpeedDial 
+        onAction={(action) => {
+          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
+        }} 
       />
     </div>
   );

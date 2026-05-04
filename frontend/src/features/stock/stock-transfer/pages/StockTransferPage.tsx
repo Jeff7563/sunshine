@@ -7,7 +7,7 @@ import { Alert } from '@/utils/sweetalert';
 
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton } from '../../components';
+import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial } from '../../components';
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
@@ -54,6 +54,7 @@ const StockTransferPage = () => {
   const [historySearchTerm, setHistorySearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [statusFilter, setStatusFilter] = useState('all');
 
   // --- Controllers (Hooks) ---
   const {
@@ -78,11 +79,16 @@ const StockTransferPage = () => {
     { id: 5, transfer_no: 'TRB-240423-033', transfer_date: '2024-04-23', from_branch_name: 'สาขาแม่สาย', from_warehouse_name: 'คลังชายแดน', to_branch_name: 'สาขาเชียงราย', to_warehouse_name: 'คลังกลาง', status: 'completed', vehicles: [] },
   ]);
 
-  const filteredHistory = useMemo(() => savedItems.filter((i: any) =>
-    (i.transfer_no || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
-    (i.from_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
-    (i.to_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase())
-  ), [savedItems, historySearchTerm]);
+  const filteredHistory = useMemo(() => savedItems.filter((i: any) => {
+    const matchesSearch = (i.transfer_no || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
+                         (i.from_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
+                         (i.to_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || 
+                         (statusFilter === 'completed' && i.status === 'completed') ||
+                         (statusFilter === 'cancelled' && i.status === 'cancelled') ||
+                         (statusFilter === 'pending' && i.status === 'pending');
+    return matchesSearch && matchesStatus;
+  }), [savedItems, historySearchTerm, statusFilter]);
 
   const paginatedHistory = useMemo(() => {
     return filteredHistory.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -209,6 +215,15 @@ const StockTransferPage = () => {
         <LookupModal open={modals.staff} title="เลือกพนักงานส่งโอน" data={[{ id: 1, emp_code: 'ES001', name: 'นายสมชาย ใจดี' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('transfer_staff_id', `${s.emp_code} - ${s.name}`); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
         <LookupModal open={modals.receiver} title="เลือกพนักงานรับโอน" data={[{ id: 1, emp_code: 'ER001', name: 'นายมานะ ขยันงาน' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
         <LookupModal open={modals.approver} title="เลือกผู้อนุมัติ" data={[{ id: 1, emp_code: 'APP001', name: 'ผู้จัดการ ประหยัด' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('approver_id', `${s.emp_code} - ${s.name}`); setModal('approver', false); }} onClose={() => setModal('approver', false)} />
+        <ScrollToTop />
+        <ActionSpeedDial 
+          actions={['transfer_form']} 
+          onAction={(action) => {
+            if (action === 'transfer_form') {
+              Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
+            }
+          }} 
+        />
       </div>
     );
   }
@@ -223,10 +238,9 @@ const StockTransferPage = () => {
             <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm"><TbArrowsTransferDown size={32} /></div>
             <div>
               <h1 className="text-2xl font-bold text-gray-900 tracking-tight">การจัดการโอนย้ายรถออกจากสาขา</h1>
-              <p className="mt-0.5 text-sm font-medium text-gray-400">Inventory Management / Stock Transfer</p>
             </div>
           </div>
-          <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
+          <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             <QuickActionCard 
               icon={FaPlus} 
@@ -256,7 +270,7 @@ const StockTransferPage = () => {
         </div>
       </section>
 
-      <TransferSummaryCards items={savedItems} />
+      <TransferSummaryCards items={savedItems} statusFilter={statusFilter} setStatusFilter={setStatusFilter} />
       
       <TransferHistoryTable
         items={paginatedHistory} searchTerm={historySearchTerm} setSearchTerm={setHistorySearchTerm}
@@ -265,6 +279,14 @@ const StockTransferPage = () => {
         onRowClick={item => { setFormData(item); setTargetVehicles(item.vehicles || []); setViewMode('form'); }}
       />
       <ScrollToTop />
+      <ActionSpeedDial 
+        actions={['transfer_form']} 
+        onAction={(action) => {
+          if (action === 'transfer_form') {
+            Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
+          }
+        }} 
+      />
     </div>
   );
 };
@@ -279,9 +301,9 @@ const QuickActionCard = ({ icon: Icon, title, desc, onClick }: any) => {
         <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
           <Icon size={18} />
         </div>
-        <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">{title}</p>
+        <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">{title}</p>
       </div>
-      <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">{desc}</p>
+      <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">{desc}</p>
     </button>
   );
 };

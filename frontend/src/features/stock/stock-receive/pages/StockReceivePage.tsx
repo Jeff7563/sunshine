@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { FaArrowLeft, FaFloppyDisk, FaMagnifyingGlass, FaPencil, FaTrash } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbUserCircle, TbCalendarSearch, TbFolder, TbBan } from 'react-icons/tb';
-import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ColumnDefinition } from '../../components';
+import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ColumnDefinition, ActionSpeedDial } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
@@ -103,7 +103,7 @@ const StockReceivePage = () => {
   };
 
   const statusBadge = (status: string) => {
-    const base = "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm border whitespace-nowrap";
+    const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap";
     switch (status) {
       case 'received': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ รับสินค้าแล้ว</span>;
       case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ รอดำเนินการ</span>;
@@ -112,7 +112,7 @@ const StockReceivePage = () => {
     }
   };
 
-  const inputClass = 'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-medium';
+  const inputClass = 'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-semibold';
   const labelClass = 'text-sm font-semibold text-gray-700 mb-1.5 block';
 
   const formatMetaDate = (dateStr?: string) => {
@@ -184,7 +184,7 @@ const StockReceivePage = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('receive')}
-                  className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'receive' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}
+                  className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'receive' ? 'text-orange-600 border-orange-500 font-semibold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}
                 >
                   <div className="flex items-center gap-2">
                     <TbBuildingWarehouse size={18} />
@@ -194,13 +194,13 @@ const StockReceivePage = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('vehicles')}
-                  className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'vehicles' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}
+                  className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'vehicles' ? 'text-orange-600 border-orange-500 font-semibold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}
                 >
                   <div className="flex items-center gap-2">
                     <TbFileDescription size={18} />
                     รายการเลขถังมวลรถ
                     {vehicleList.length > 0 && (
-                      <span className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">
+                      <span className="bg-gray-100 text-gray-500 rounded text-sm font-semibold px-1.5 py-0.5 ml-1">
                         {vehicleList.length}
                       </span>
                     )}
@@ -208,7 +208,7 @@ const StockReceivePage = () => {
                 </button>
                 <div className="flex-1" />
                 <div className="flex items-center pr-10">
-                  <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">
+                  <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-sm font-semibold text-orange-600 uppercase tracking-widest italic">
                     {editingId ? `Edit / ${formData.receive_id}` : 'New Transaction'}
                   </span>
                 </div>
@@ -301,7 +301,7 @@ const StockReceivePage = () => {
                   </div>
                 </div>
 
-                <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน</h3>
+                <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                   <button
                     onClick={() => handleNew(true)}
@@ -311,9 +311,9 @@ const StockReceivePage = () => {
                       <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
                         <TbBuildingWarehouse size={36} />
                       </div>
-                      <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">บันทึกรับรถเข้าสต็อก</p>
+                      <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">บันทึกรับรถเข้าสต็อก</p>
                     </div>
-                    <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์</p>
+                    <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์</p>
                   </button>
 
                   <button
@@ -324,9 +324,9 @@ const StockReceivePage = () => {
                       <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
                         <TbReceiptTax size={18} />
                       </div>
-                      <p className="font-bold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">ใบกำกับภาษีย้อนหลัง</p>
+                      <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">ใบกำกับภาษีย้อนหลัง</p>
                     </div>
-                    <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">บันทึกข้อมูลภาษีซื้อย้อนหลังสำหรับรถที่รับเข้าคลังไปแล้ว</p>
+                    <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">บันทึกข้อมูลภาษีซื้อย้อนหลังสำหรับรถที่รับเข้าคลังไปแล้ว</p>
                   </button>
                 </div>
               </div>
@@ -398,7 +398,7 @@ const StockReceivePage = () => {
                   header: 'เลขที่ใบรับ',
                   key: 'receive_id',
                   width: '15%',
-                  render: (item) => <span className="text-sm font-bold text-orange-600 tracking-tight whitespace-nowrap">{item.receive_id}</span>
+                  render: (item) => <span className="text-sm font-semibold text-orange-600 tracking-tight whitespace-nowrap">{item.receive_id}</span>
                 },
                 {
                   header: 'วันที่รับ',
@@ -415,13 +415,13 @@ const StockReceivePage = () => {
                 {
                   header: 'ผู้จำหน่าย',
                   width: '25%',
-                  render: (item) => <span className="text-sm font-bold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</span>
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</span>
                 },
                 {
                   header: 'จำนวนรถ',
                   align: 'center',
                   width: '10%',
-                  render: (item) => <span className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-bold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</span>
+                  render: (item) => <span className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</span>
                 },
                 { header: 'สถานะ', align: 'center', width: '10%', render: (item) => statusBadge(item.status) },
                 {
@@ -486,6 +486,14 @@ const StockReceivePage = () => {
         onSelectStorage={(row) => { setVehicleForm((p) => ({ ...p, storage_location: String(row.warehouse_code ?? row.warehouse_name ?? '') })); setModalOpen('storage', false); }}
       />
       <ScrollToTop />
+      <ActionSpeedDial 
+        actions={['print_form']} 
+        onAction={(action) => {
+          if (action === 'print_form') {
+            Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
+          }
+        }} 
+      />
     </div>
   );
 };
