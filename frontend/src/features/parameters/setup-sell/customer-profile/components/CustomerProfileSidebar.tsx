@@ -6,6 +6,7 @@ type CustomerProfileSidebarProps = {
     addresses: CustomerAddress[];
     addressOrder: CustomerAddressOrderItem[];
     onAddressOrderChange: (key: CustomerAddressOrderKey, addressId: number | null) => void;
+    onOpenAddressCreate: (key?: CustomerAddressOrderKey) => void;
 };
 
 const getAddressHeadline = (address: CustomerAddress) => {
@@ -41,7 +42,7 @@ const formatAddressOption = (address: CustomerAddress, index: number) => {
     return optionParts.join(' • ');
 };
 
-const CustomerProfileSidebar = ({ addresses, addressOrder, onAddressOrderChange }: CustomerProfileSidebarProps) => (
+const CustomerProfileSidebar = ({ addresses, addressOrder, onAddressOrderChange, onOpenAddressCreate }: CustomerProfileSidebarProps) => (
     <aside className="space-y-6">
         <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <SectionHeader title="Profile Picture" icon={TbCamera} />
@@ -85,7 +86,6 @@ const CustomerProfileSidebar = ({ addresses, addressOrder, onAddressOrderChange 
                                 value={item.addressId ?? ''}
                                 onChange={(event) => onAddressOrderChange(item.key, event.target.value ? Number(event.target.value) : null)}
                                 className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-orange-300 focus:ring-2 focus:ring-orange-100 disabled:bg-gray-100"
-                                disabled={addresses.length === 0}
                             >
                                 <option value="">{addresses.length === 0 ? 'ยังไม่มีข้อมูลที่อยู่ให้เลือก' : 'เลือกข้อมูลที่อยู่'}</option>
                                 {addresses.map((address, addressIndex) => (
@@ -94,6 +94,17 @@ const CustomerProfileSidebar = ({ addresses, addressOrder, onAddressOrderChange 
                                     </option>
                                 ))}
                             </select>
+
+                            <button
+                                type="button"
+                                onClick={() => onOpenAddressCreate(item.key)}
+                                className={`mt-3 w-full rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors ${addresses.length === 0
+                                    ? 'border-dashed border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100'
+                                    : 'border-orange-100 bg-white text-orange-600 hover:bg-orange-50'
+                                    }`}
+                            >
+                                {addresses.length === 0 ? 'เพิ่มที่อยู่แรก' : 'เพิ่มที่อยู่ใหม่'}
+                            </button>
 
                             {selectedAddress ? (
                                 <div className="mt-3 rounded-xl border border-orange-100 bg-white/90 p-3">

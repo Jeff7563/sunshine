@@ -5,6 +5,7 @@ import CustomerProfileTabs from '../components/CustomerProfileTabs';
 import FinancialContactSection from '../components/FinancialContactSection';
 import MainIdentitySection from '../components/MainIdentitySection';
 import PersonalDetailsSection from '../components/PersonalDetailsSection';
+import { ModalFrame } from '../../../../../components/ui/Modal';
 import type { CustomerProfileTab } from '../types';
 import { useCustomerAddressForm } from '../hooks/useCustomerAddressForm';
 import { useCustomerProfilePage } from '../hooks/useCustomerProfilePage';
@@ -67,10 +68,22 @@ const CustomerProfilePage = () => {
                                 addresses={addressForm.addresses}
                                 addressOrder={addressForm.addressOrder}
                                 onAddressOrderChange={addressForm.handleAddressOrderChange}
+                                onOpenAddressCreate={addressForm.openCreateModal}
                             />
                         </div>
                     </div>
                 )}
+
+                {addressForm.createModalOpen ? (
+                    <ModalFrame
+                        title="เพิ่มที่อยู่ลูกค้า"
+                        subtitle="บันทึกแล้วระบบจะผูกที่อยู่นี้เข้ากับหมวดที่เลือกจากหน้าเดิมให้ทันที"
+                        maxWidth="7xl"
+                        onClose={addressForm.closeCreateModal}
+                    >
+                        <CustomerAddressTab addressForm={addressForm} variant="modal" />
+                    </ModalFrame>
+                ) : null}
             </div>
         </div>
     );

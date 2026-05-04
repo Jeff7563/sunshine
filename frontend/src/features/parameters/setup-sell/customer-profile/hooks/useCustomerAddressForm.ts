@@ -41,6 +41,8 @@ export const useCustomerAddressForm = () => {
     const [addressOrder, setAddressOrder] = useState<CustomerAddressOrderItem[]>(() =>
         ADDRESS_ORDER_ITEMS.map((item) => ({ ...item, addressId: null }))
     );
+    const [createModalOpen, setCreateModalOpen] = useState(false);
+    const [pendingOrderKey, setPendingOrderKey] = useState<CustomerAddressOrderKey | null>(null);
     const [zoomOpen, setZoomOpen] = useState(false);
 
     const fileRef = useRef<HTMLInputElement>(null);
@@ -157,25 +159,140 @@ export const useCustomerAddressForm = () => {
         resetDraft();
     }, [draftAddress.mapImageUrl, releaseTrackedUrl, resetDraft, selectedId]);
 
-    const handleSave = useCallback(() => {
+    const openCreateModal = useCallback((orderKey?: CustomerAddressOrderKey) => {
+        if (selectedId === null) {
+            releaseTrackedUrl(draftAddress.mapImageUrl);
+        }
+
+        setPendingOrderKey(orderKey ?? null);
+        setCreateModalOpen(true);
+        resetDraft();
+    }, [draftAddress.mapImageUrl, releaseTrackedUrl, resetDraft, selectedId]);
+
+    const closeCreateModal = useCallback(() => {
+        setCreateModalOpen(false);
+        setPendingOrderKey(null);
+        if (selectedId === null) {
+            releaseTrackedUrl(draftAddress.mapImageUrl);
+            resetDraft();
+        }
+    }, [draftAddress.mapImageUrl, releaseTrackedUrl, resetDraft, selectedId]);
+
+    const applyAddressOrderSelection = useCallback((addressId: number, selectedKeys: CustomerAddressOrderKey[]) => {
+        const selectedKeySet = new Set(selectedKeys);
+
+        setAddressOrder((prev) => prev.map((item) => {
+            if (selectedKeySet.has(item.key)) {
+                return { ...item, addressId };
+            }
+
+            if (item.addressId === addressId) {
+                return { ...item, addressId: null };
+            }
+
+            return item;
+        }));
+    }, []);
+
+    const promptAddressOrderAssignment = useCallback(async (addressId: number) => {
+        const existingKeys = addressOrder
+            .filter((item) => item.addressId === addressId)
+            .map((item) => item.key);
+        const defaultKeys = existingKeys.length > 0
+            ? existingKeys
+            : pendingOrderKey
+                ? [pendingOrderKey]
+                : [];
+
+        const result = await Alert.fire({
+            title: 'ใช้ที่อยู่นี้กับรายการใดบ้าง',
+            html: `
+                <div class="space-y-3 text-left">
+                    <p class="text-sm text-slate-500">เลือกได้มากกว่า 1 รายการ ระบบจะใช้ค่าที่เลือกนี้ประกอบการบันทึกข้อมูลที่อยู่</p>
+                    <label class="flex items-center gap-3 rounded-xl border border-orange-100 px-3 py-2.5 text-sm text-slate-700">
+                        <input id="address-order-mailing" type="checkbox" class="h-4 w-4 accent-orange-500" ${defaultKeys.includes('mailing') ? 'checked' : ''} />
+                        <span>ที่อยู่ส่งจดหมาย</span>
+                    </label>
+                    <label class="flex items-center gap-3 rounded-xl border border-orange-100 px-3 py-2.5 text-sm text-slate-700">
+                        <input id="address-order-registered" type="checkbox" class="h-4 w-4 accent-orange-500" ${defaultKeys.includes('registered') ? 'checked' : ''} />
+                        <span>ตามทะเบียนบ้าน</span>
+                    </label>
+                    <label class="flex items-center gap-3 rounded-xl border border-orange-100 px-3 py-2.5 text-sm text-slate-700">
+                        <input id="address-order-current" type="checkbox" class="h-4 w-4 accent-orange-500" ${defaultKeys.includes('current') ? 'checked' : ''} />
+                        <span>ที่อยู่ปัจจุบัน</span>
+                    </label>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยันและบันทึก',
+            cancelButtonText: 'ยกเลิก',
+            focusConfirm: false,
+            preConfirm: () => {
+                const getChecked = (elementId: string) => {
+                    const input = document.getElementById(elementId) as HTMLInputElement | null;
+                    return input?.checked ?? false;
+                };
+
+                const selectedKeys: CustomerAddressOrderKey[] = [];
+
+                if (getChecked('address-order-mailing')) {
+                    selectedKeys.push('mailing');
+                }
+                if (getChecked('address-order-registered')) {
+                    selectedKeys.push('registered');
+                }
+                if (getChecked('address-order-current')) {
+                    selectedKeys.push('current');
+                }
+
+                return selectedKeys;
+            },
+        });
+
+        return result.isConfirmed && Array.isArray(result.value)
+            ? result.value as CustomerAddressOrderKey[]
+            : null;
+    }, [addressOrder, applyAddressOrderSelection, pendingOrderKey]);
+
+    const handleSave = useCallback(async () => {
         if (!hasUnsavedChanges) {
-            return;
+            return false;
+        }
+
+        const savedAddressId = draftAddress.id;
+
+        if (createModalOpen && pendingOrderKey) {
+            applyAddressOrderSelection(savedAddressId, [pendingOrderKey]);
+        } else {
+            const selectedKeys = await promptAddressOrderAssignment(savedAddressId);
+            if (selectedKeys === null) {
+                return false;
+            }
+
+            applyAddressOrderSelection(savedAddressId, selectedKeys);
         }
 
         if (isCreatingNew) {
             setAddresses((prev) => [...prev, draftAddress]);
             setSelectedId(draftAddress.id);
-            Alert.success('บันทึกข้อมูลที่อยู่เรียบร้อย');
-            return;
+            await Alert.success('บันทึกข้อมูลที่อยู่เรียบร้อย');
+        } else {
+            const previousMapImageUrl = selectedAddress?.mapImageUrl ?? '';
+            setAddresses((prev) => prev.map((address) => (address.id === selectedId ? draftAddress : address)));
+            if (previousMapImageUrl && previousMapImageUrl !== draftAddress.mapImageUrl) {
+                releaseTrackedUrl(previousMapImageUrl);
+            }
+            await Alert.success('บันทึกการแก้ไขที่อยู่เรียบร้อย');
         }
 
-        const previousMapImageUrl = selectedAddress?.mapImageUrl ?? '';
-        setAddresses((prev) => prev.map((address) => (address.id === selectedId ? draftAddress : address)));
-        if (previousMapImageUrl && previousMapImageUrl !== draftAddress.mapImageUrl) {
-            releaseTrackedUrl(previousMapImageUrl);
+        setPendingOrderKey(null);
+
+        if (createModalOpen) {
+            closeCreateModal();
         }
-        Alert.success('บันทึกการแก้ไขที่อยู่เรียบร้อย');
-    }, [draftAddress, hasUnsavedChanges, isCreatingNew, releaseTrackedUrl, selectedAddress, selectedId]);
+
+        return true;
+    }, [applyAddressOrderSelection, closeCreateModal, createModalOpen, draftAddress, hasUnsavedChanges, isCreatingNew, pendingOrderKey, promptAddressOrderAssignment, releaseTrackedUrl, selectedAddress, selectedId]);
 
     const handleDelete = useCallback(async () => {
         if (selectedId === null) {
@@ -271,7 +388,9 @@ export const useCustomerAddressForm = () => {
     return {
         addressOrder,
         addresses,
+        closeCreateModal,
         current,
+        createModalOpen,
         fileRef,
         handleAdd,
         handleAddressOrderChange,
@@ -285,6 +404,8 @@ export const useCustomerAddressForm = () => {
         hasUnsavedChanges,
         idx,
         isCreatingNew,
+        openCreateModal,
+        pendingOrderKey,
         provinceLookupData,
         selectedId,
         setField,
