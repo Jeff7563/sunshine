@@ -43,14 +43,24 @@ const SetupTableSection = ({
   const isEmpty = pagination.pagedItems.length === 0;
 
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-      {/* Section header with search */}
-      <div className="p-6 border-b border-gray-50 flex items-center justify-between gap-4">
-        <h3 className="font-bold flex items-center gap-2 text-gray-700">
-          <FaListUl className="text-orangeUKH w-4 h-4" />
-          รายการข้อมูลที่บันทึกแล้ว
-        </h3>
-        <div className="w-80">
+    <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      {/* Dark title bar — title left / item count right */}
+      <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
+          <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+            <FaListUl className="text-orange-400 w-3.5 h-3.5" />
+            รายการข้อมูลที่บันทึกแล้ว
+          </h3>
+        </div>
+        <span className="text-white text-xs font-bold">
+          {pagination.totalItems} รายการ
+        </span>
+      </div>
+
+      {/* Search bar — light strip below dark header */}
+      <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
+        <div className="w-72">
           <SearchFilter
             value={searchTerm}
             onChange={onSearchChange}
@@ -62,13 +72,13 @@ const SetupTableSection = ({
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-left">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+          <thead className="bg-gray-50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
             {tableHeader}
           </thead>
-          <tbody className="divide-y divide-gray-100 text-sm">
+          <tbody className="divide-y divide-gray-50 text-sm">
             {isEmpty ? (
               <tr>
-                <td colSpan={colSpan} className="px-6 py-8 text-center text-gray-400">
+                <td colSpan={colSpan} className="px-6 py-12 text-center text-gray-400 font-medium">
                   {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                 </td>
               </tr>

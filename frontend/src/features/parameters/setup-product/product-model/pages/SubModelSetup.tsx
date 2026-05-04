@@ -1,7 +1,7 @@
 import { FaSitemap } from 'react-icons/fa6';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import ModelLookup from '../../shared/components/ModelLookup';
+import LookupInput from '../../../../../components/LookupInput';
 import IsActive from '../../../shared/components/IsActive';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
@@ -16,6 +16,13 @@ import {
   SUB_MODEL_MOCK_DATA,
   SUB_MODEL_INITIAL_FORM,
 } from '../mocks/model.mocks';
+
+const getModelDisplay = (modelId: number) => {
+  if (!modelId) return '';
+  const selected = MAIN_MODEL_MOCK_DATA.find((item) => item.model_id === modelId);
+  if (!selected) return String(modelId);
+  return `${selected.model_id} - ${selected.model_name}`;
+};
 
 const SubModelSetup = () => {
   const {
@@ -72,21 +79,24 @@ const SubModelSetup = () => {
               onChange={(v) => updateField('sub_model_name', v as string)}
               required
             />
-            <ModelLookup
+            <LookupInput
               label="รุ่นสินค้าหลัก"
               placeholder="เลือกรุ่นสินค้าหลัก..."
-              modalTitle="เลือกรุ่นสินค้าหลัก"
               required
-              displayFormat={(item) => `${String(item.model_name)} (ID: ${String(item.model_id)})`}
-              data={MAIN_MODEL_MOCK_DATA as unknown as Record<string, unknown>[]}
-              columns={[
+              value={formData.model_id ? String(formData.model_id) : ''}
+              displayValue={getModelDisplay(formData.model_id)}
+              onChange={(value) => {
+                const parsed = Number(value);
+                updateField('model_id', Number.isNaN(parsed) ? 0 : parsed);
+              }}
+              onSelect={(item) => updateField('model_id', Number(item.model_id ?? 0))}
+              lookupColumns={[
                 { key: 'model_id', label: 'Model ID', width: '25%' },
                 { key: 'model_name', label: 'Model Name', width: '45%' },
                 { key: 'brand_id', label: 'Brand ID', width: '30%' },
               ]}
-              value={(MAIN_MODEL_MOCK_DATA.find((m) => m.model_id === formData.model_id) || null) as unknown as Record<string, unknown> | null}
-              onSelect={(item) => updateField('model_id', Number((item as Record<string, unknown>).model_id) as number)}
-              onClear={() => updateField('model_id', 0)}
+              lookupData={MAIN_MODEL_MOCK_DATA as unknown as Record<string, unknown>[]}
+              lookupTitle="เลือกรุ่นสินค้าหลัก"
             />
             <div className="md:col-span-2">
               <FormInput

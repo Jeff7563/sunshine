@@ -3,9 +3,9 @@ import { FaMagnifyingGlass, FaRotateLeft, FaEye } from 'react-icons/fa6';
 import { useInquirySellableStock } from '../hooks/useInquirySellableStock';
 import { inquirySellableStockApi } from '../services/inquirySellableStockApi';
 import type { SellableStockResult } from '../types';
-import type { LookupColumn } from '../../components/LookupModal';
-import LookupInput from '../../components/LookupInput';
-import Pagination from '../../components/Pagination';
+import type { LookupColumn } from '../../../../components/LookupModal';
+import LookupInput from '../../../../components/LookupInput';
+import Pagination from '../../../../components/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
 import { formatDateDMY } from '../../../../utils/format';
 

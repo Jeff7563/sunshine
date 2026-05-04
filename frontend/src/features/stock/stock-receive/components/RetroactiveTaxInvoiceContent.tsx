@@ -126,7 +126,7 @@ const RetroactiveTaxInvoiceContent = () => {
 
     if (result.isConfirmed) {
       updateInvoices(receiveDoc.receive_id, vehicles, batchForm);
-      Alert.toast('บันทึกสำเร็จ', 'success');
+      Alert.success('บันทึกสำเร็จ');
       setReceiveDoc(null);
       setVehicles([]);
       setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: '' });
@@ -137,8 +137,8 @@ const RetroactiveTaxInvoiceContent = () => {
   const allSelected = vehicles.length > 0 && vehicles.every(v => v.selected);
   const someSelected = vehicles.some(v => v.selected);
 
-  const labelCls = 'text-[11px] font-semibold text-gray-500 uppercase tracking-wider block mb-1.5 ml-1';
-  const inputCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-sm font-medium bg-white';
+  const labelCls = 'text-sm font-semibold text-gray-500 uppercase tracking-widest block mb-1.5 ml-1';
+  const inputCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-sm font-semibold bg-white';
   const readonlyCls = 'w-full px-4 py-2.5 rounded-xl border-2 border-dashed text-sm font-semibold flex items-center min-h-[42px]';
 
   return (
@@ -165,7 +165,7 @@ const RetroactiveTaxInvoiceContent = () => {
                 <TbHash className="inline w-3 h-3 mr-0.5" />
                 เลขที่รับเข้า
               </label>
-              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800 font-mono`}>
+              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800 `}>
                 {receiveDoc.receive_id}
               </div>
             </div>
@@ -219,8 +219,8 @@ const RetroactiveTaxInvoiceContent = () => {
       {vehicles.length === 0 && (
         <div className="rounded-2xl border-2 border-dashed border-gray-200 bg-white p-12 text-center">
           <TbFileInvoice className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-400 font-medium">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</p>
-          <p className="text-xs text-gray-300 mt-1">ทดลองค้นหาด้วยเลขที่ใบรับ เช่น RCV-2026-0001 หรือเลขตัวถังรถ</p>
+          <p className="text-gray-400 font-semibold text-sm">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</p>
+          <p className="text-sm font-semibold text-gray-300 mt-1">ทดลองค้นหาด้วยเลขที่ใบรับ เช่น RCV-2026-0001 หรือเลขตัวถังรถ</p>
         </div>
       )}
 

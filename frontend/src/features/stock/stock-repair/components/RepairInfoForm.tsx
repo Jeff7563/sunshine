@@ -1,5 +1,4 @@
-import { TbReceiptTax, TbTruckDelivery, TbUserCircle, TbCalendarStats } from 'react-icons/tb';
-import { FaBoxOpen } from 'react-icons/fa6';
+import { TbReceiptTax, TbTools, TbUserCircle, TbCalendarStats, TbFolder } from 'react-icons/tb';
 import type { StockRepairFormData } from '../types';
 
 interface RepairInfoFormProps {
@@ -24,8 +23,8 @@ const RepairInfoForm = ({
   // 🎯 High-Contrast Premium Styling
   const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm";
   const requiredInput = "w-full px-4 py-2.5 rounded-xl border border-indigo-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-indigo-50/20 font-semibold text-gray-900 transition-all shadow-sm";
-  const sideLabel = "w-[120px] shrink-0 text-right text-sm font-semibold text-gray-900 leading-tight";
-  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-all active:scale-95 shadow-sm";
+  const sideLabel = "w-[140px] shrink-0 text-right text-base font-semibold text-gray-700 leading-tight";
+  const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-all  shadow-sm";
 
   const grades = [
     { id: 'A+', label: 'เกรด A+', color: 'bg-emerald-600 shadow-emerald-200' },
@@ -42,11 +41,10 @@ const RepairInfoForm = ({
 
         <div className="flex items-center gap-4 mb-10 border-b border-gray-50 pb-6 relative z-10">
           <div className="p-3 bg-orange-50 text-orange-600 rounded-2xl border border-orange-100 shadow-sm transition-transform group-hover/container:scale-110">
-            <TbTruckDelivery size={28} />
+            <TbTools size={28} />
           </div>
           <div>
-            <h4 className="text-xl font-semibold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ (Repair JOB)</h4>
-            <p className="text-[11px] font-semibold text-gray-600 uppercase tracking-[0.2em] mt-1">กรอกรายละเอียดเพื่อเปิด JOB งานซ่อมและบันทึกต้นทุนแฝง</p>
+            <h4 className="text-xl font-semibold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ</h4>
           </div>
         </div>
 
@@ -57,7 +55,7 @@ const RepairInfoForm = ({
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>เลขที่ JOB <span className="text-red-500">*</span></label>
               <div className="flex-1 bg-gray-50 border border-gray-100 px-5 py-3 rounded-xl text-sm font-semibold text-gray-400 italic shadow-inner">
-                {formData.job_no || 'SYSTEM GENERATED'}
+                {formData.job_no || 'ระบบสร้างอัตโนมัติ'}
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">
@@ -66,16 +64,16 @@ const RepairInfoForm = ({
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>สาขาที่รับงาน <span className="text-red-500">*</span></label>
-              <div className="flex-1 flex gap-2">
-                <input type="text" readOnly value={branches.find(b => b.id === formData.branch_id)?.branch_name ?? ''} className={`${requiredInput} cursor-pointer caret-transparent group-hover/field:border-indigo-400 transition-colors`} onClick={() => setBranchModalOpen(true)} />
-                <button type="button" onClick={() => setBranchModalOpen(true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+              <div className="flex-1 flex">
+                <input type="text" readOnly value={branches.find(b => b.id === formData.branch_id)?.branch_name ?? ''} className="w-full px-4 py-2.5 rounded-xl border border-indigo-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-indigo-50/20 font-semibold text-gray-900 transition-all shadow-sm cursor-pointer caret-transparent group-hover/field:border-indigo-400 rounded-r-none border-r-0" onClick={() => setBranchModalOpen(true)} />
+                <button type="button" onClick={() => setBranchModalOpen(true)} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>หมายเลขตัวถัง <span className="text-red-500">*</span></label>
-              <div className="flex-1 flex gap-2">
-                <input type="text" value={formData.chassis_no} onChange={e => setFormData({ ...formData, chassis_no: e.target.value.toUpperCase() })} className={`${requiredInput} font-mono uppercase tracking-widest group-hover/field:border-indigo-400 transition-colors`} />
-                <button type="button" onClick={() => setChassisModalOpen(true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+              <div className="flex-1 flex">
+                <input type="text" value={formData.chassis_no} onChange={e => setFormData({ ...formData, chassis_no: e.target.value.toUpperCase() })} className="w-full px-4 py-2.5 rounded-xl border border-indigo-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-indigo-50/20 font-semibold text-gray-900 transition-all shadow-sm uppercase tracking-widest group-hover/field:border-indigo-400 rounded-r-none border-r-0" />
+                <button type="button" onClick={() => setChassisModalOpen(true)} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
           </div>
@@ -114,7 +112,7 @@ const RepairInfoForm = ({
                     key={g.id}
                     type="button"
                     onClick={() => setFormData({ ...formData, current_status: g.id as any })}
-                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${formData.current_status === g.id ? `${g.color} text-white shadow-lg scale-[1.05]` : 'text-gray-400 hover:text-gray-600'}`}
+                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all  ${formData.current_status === g.id ? `${g.color} text-white shadow-lg scale-[1.05]` : 'text-gray-400 hover:text-gray-600'}`}
                   >
                     {g.label}
                   </button>
@@ -130,20 +128,20 @@ const RepairInfoForm = ({
           <div className="space-y-6">
             <div className="flex items-center gap-4 mb-4 border-l-4 border-indigo-400 pl-4">
               <TbUserCircle className="text-indigo-500" size={24} />
-              <h5 className="font-semibold text-gray-800 tracking-tight">ข้อมูลผู้รับผิดชอบ (Personnel)</h5>
+              <h5 className="font-semibold text-gray-800 tracking-tight">ข้อมูลผู้รับผิดชอบ (บุคลากร)</h5>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>ผู้บันทึก</label>
-              <div className="flex-1 flex gap-2">
-                <input type="text" readOnly value={formData.staff_id} className={`${classicInput} cursor-pointer caret-transparent group-hover/field:border-accent-300 transition-colors`} onClick={() => setStaffModalOpen(true)} />
-                <button type="button" onClick={() => setStaffModalOpen(true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+              <div className="flex-1 flex">
+                <input type="text" readOnly value={formData.staff_id} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm cursor-pointer caret-transparent group-hover/field:border-accent-300 rounded-r-none border-r-0" onClick={() => setStaffModalOpen(true)} />
+                <button type="button" onClick={() => setStaffModalOpen(true)} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>ช่างประจำงาน</label>
-              <div className="flex-1 flex gap-2">
-                <input type="text" readOnly value={formData.mechanic_id} className={`${classicInput} cursor-pointer caret-transparent group-hover/field:border-accent-300 transition-colors`} onClick={() => setMechanicModalOpen(true)} />
-                <button type="button" onClick={() => setMechanicModalOpen(true)} className={lookupBtn}><FaBoxOpen size={14} className="text-gray-400" /></button>
+              <div className="flex-1 flex">
+                <input type="text" readOnly value={formData.mechanic_id} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm cursor-pointer caret-transparent group-hover/field:border-accent-300 rounded-r-none border-r-0" onClick={() => setMechanicModalOpen(true)} />
+                <button type="button" onClick={() => setMechanicModalOpen(true)} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
           </div>
@@ -152,7 +150,7 @@ const RepairInfoForm = ({
           <div className="space-y-6">
             <div className="flex items-center gap-4 mb-4 border-l-4 border-emerald-400 pl-4">
               <TbReceiptTax className="text-emerald-500" size={24} />
-              <h5 className="font-semibold text-gray-800 tracking-tight">การตั้งค่าภาษี (VAT Settings)</h5>
+              <h5 className="font-semibold text-gray-800 tracking-tight">การตั้งค่าภาษี (ตั้งค่า VAT)</h5>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>อัตรา VAT (%)</label>

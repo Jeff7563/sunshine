@@ -55,7 +55,7 @@ const ReceiveMainTable = ({
     }).then((result) => {
       if (result.isConfirmed) {
         onCancelRequest(item.id, result.value);
-        Alert.toast('ยกเลิกใบรับรถเรียบร้อยแล้ว', 'success');
+        Alert.success('ยกเลิกใบรับรถเรียบร้อยแล้ว');
       }
     });
   };
