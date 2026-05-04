@@ -60,7 +60,7 @@ const TransferApprovalPage = () => {
   const handleApprove = async () => {
     const result = await Alert.confirm('ยืนยันการอนุมัติ', `คุณต้องการอนุมัติเอกสารเลขที่ ${formData.transfer_no} หรือไม่?`, 'question');
     if (result.isConfirmed) {
-      Alert.toast('ดำเนินการอนุมัติสำเร็จ', 'success');
+      Alert.success('ดำเนินการอนุมัติสำเร็จ');
       setViewMode('list');
     }
   };
@@ -73,7 +73,7 @@ const TransferApprovalPage = () => {
       confirmButtonText: 'ยืนยันปฏิเสธ', cancelButtonText: 'ยกเลิก',
     });
     if (result.isConfirmed) {
-      Alert.toast('ปฏิเสธรายการแล้ว', 'info');
+      Alert.info('ปฏิเสธรายการแล้ว');
       setViewMode('list');
     }
   };

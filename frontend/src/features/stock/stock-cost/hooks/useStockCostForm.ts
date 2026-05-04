@@ -147,7 +147,7 @@ export const useStockCostForm = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirm('ยืนยันการลบ', 'คุณต้องการลบเอกสารต้นทุนนี้หรือไม่?', 'warning');
+    const result = await Alert.confirmDelete('คุณต้องการลบเอกสารต้นทุนนี้หรือไม่?');
     if (result.isConfirmed) deleteItem(id);
   };
 
@@ -181,7 +181,7 @@ export const useStockCostForm = () => {
 
     resetForm();
     setIsFormOpen(false);
-    Alert.toast('บันทึกสำเร็จ', 'success');
+    Alert.success('บันทึกสำเร็จ');
   };
 
   const filteredItems = items.filter(i => {

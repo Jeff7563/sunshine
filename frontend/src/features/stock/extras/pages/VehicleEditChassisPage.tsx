@@ -40,7 +40,7 @@ const VehicleEditChassisPage = () => {
       Alert.confirm('ยืนยันการเปลี่ยนเลขตัวถัง?', `ระบบจะทำการอัปเดตข้อมูลเลขตัวถังทุกตารางที่เกี่ยวข้อง (${formData.chassis_no_old} → ${formData.chassis_no_new})`).then((result) => {
          if (result.isConfirmed) {
             UpdateAllRelatedTables(formData.chassis_no_old, formData.chassis_no_new);
-            Alert.toast('บันทึกสำเร็จ', 'success');
+            Alert.success('บันทึกสำเร็จ');
             handleNew();
          }
       });
