@@ -47,7 +47,7 @@ const RepairHistoryPage = () => {
           };
         });
         setItems((prev: StockRepairItem[]) => [...prev, ...importedItems]);
-        Alert.toast(`นำเข้า ${importedItems.length} รายการ`, 'success');
+        Alert.success(`นำเข้า ${importedItems.length} รายการ`);
       } catch (error) { Alert.error('ข้อผิดพลาด', 'รูปแบบไฟล์ไม่ถูกต้อง'); }
     };
     reader.readAsBinaryString(file);

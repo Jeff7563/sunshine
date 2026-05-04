@@ -44,7 +44,7 @@ const CostMainTable = ({
     }).then((result) => {
       if (result.isConfirmed) {
         onCancelRequest(item.id, result.value);
-        Alert.toast('ยกเลิกบันทึกต้นทุนเรียบร้อยแล้ว', 'success');
+        Alert.success('ยกเลิกบันทึกต้นทุนเรียบร้อยแล้ว');
       }
     });
   };

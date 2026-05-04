@@ -64,12 +64,12 @@ const RecallHQPage = () => {
 
   const handleSave = () => {
     if (!form.recall_no) { Alert.warning('กรุณากรอกเลขที่เรียกกลับ'); return; }
-    Alert.toast('บันทึกสำเร็จ', 'success');
+    Alert.success('บันทึกสำเร็จ');
     setViewMode('dashboard');
   };
 
   const handleVoid = (_remark: string) => {
-    Alert.toast('ยกเลิกสำเร็จ', 'success');
+    Alert.success('ยกเลิกสำเร็จ');
     setModal('void', false);
     setViewMode('dashboard');
   };

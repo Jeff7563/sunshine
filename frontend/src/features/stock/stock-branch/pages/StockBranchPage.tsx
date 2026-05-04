@@ -39,7 +39,7 @@ const StockBranchPage = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirm('ยืนยันการลบ', 'คุณต้องการลบข้อมูลสาขานี้หรือไม่?', 'warning');
+    const result = await Alert.confirmDelete('คุณต้องการลบข้อมูลสาขานี้หรือไม่?');
     if (!result.isConfirmed) return;
     await deleteItem(id);
   };

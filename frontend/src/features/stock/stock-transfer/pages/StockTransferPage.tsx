@@ -211,7 +211,7 @@ const StockTransferPage = () => {
       return;
     }
 
-    Alert.toast('บันทึกสำเร็จ', 'success');
+    Alert.success('บันทึกสำเร็จ');
     setViewMode('dashboard');
   };
 

@@ -477,7 +477,7 @@ const StockDesignSystemPage = () => {
               Info Alert
             </button>
             <button 
-              onClick={() => Alert.confirm('ยืนยันการลบ?', 'คุณต้องการลบข้อมูลนี้ใช่หรือไม่').then((res) => { if(res.isConfirmed) Alert.success('ลบสำเร็จ'); })}
+              onClick={() => Alert.confirmDelete('คุณต้องการลบข้อมูลนี้ใช่หรือไม่').then((res) => { if(res.isConfirmed) Alert.success('ลบสำเร็จ'); })}
               className="px-4 py-3 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl font-semibold text-sm hover:bg-slate-100 transition-colors"
             >
               Confirm Alert

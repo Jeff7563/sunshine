@@ -70,7 +70,7 @@ const TransferReceivingPage = () => {
       Alert.warning('ข้อมูลไม่ครบ', 'กรุณาระบุเลขที่โอนและวันที่รับรถให้เรียบร้อย');
       return;
     }
-    Alert.toast('บันทึกรับโอนย้ายสำเร็จ', 'success');
+    Alert.success('บันทึกรับโอนย้ายสำเร็จ');
     navigate('/stock/transfer');
   };
 

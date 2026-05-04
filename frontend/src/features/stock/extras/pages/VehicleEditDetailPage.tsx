@@ -34,7 +34,7 @@ const VehicleEditDetailPage = () => {
          Alert.warning('กรุณาเลือกข้อมูลรถ', 'กรุณาระบุเลขตัวถังที่ต้องการแก้ไข');
          return;
       }
-      Alert.toast('บันทึกการแก้ไขสำเร็จ', 'success');
+      Alert.success('บันทึกการแก้ไขสำเร็จ');
       handleNew();
    };
 

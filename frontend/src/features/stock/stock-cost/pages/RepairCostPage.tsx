@@ -94,7 +94,7 @@ const RepairCostPage = () => {
     if (editingId) updateItem(editingId, formData, partList);
     else addItem(formData, partList);
     setIsFormOpen(false);
-    Alert.toast('บันทึกข้อมูลเรียบร้อย', 'success');
+    Alert.success('บันทึกข้อมูลเรียบร้อย');
   };
 
   const labelClass = 'text-sm font-semibold text-gray-600';
