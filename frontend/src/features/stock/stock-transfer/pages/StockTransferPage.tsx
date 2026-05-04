@@ -65,7 +65,7 @@ const StockTransferPage = () => {
   });
 
   const {
-    sourceVehicles, targetVehicles, filteredSource, selectedSourceIds, selectedTargetIds,
+    targetVehicles, filteredSource, selectedSourceIds, selectedTargetIds,
     searchTerm: stockSearchTerm, setSearchTerm: setStockSearchTerm,
     toggleSource, toggleTarget, moveToTarget, moveToSource, resetSelection, setSourceVehicles, setTargetVehicles
   } = useTransferVehicles<TransferBranchVehicle>([]);

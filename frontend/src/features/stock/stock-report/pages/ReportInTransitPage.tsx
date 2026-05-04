@@ -6,7 +6,7 @@ import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownlo
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '../../components';
+import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 
 type PrintType = 'horizontal' | 'vertical';
@@ -14,6 +14,7 @@ type PrintType = 'horizontal' | 'vertical';
 const ReportInTransitPage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
   const [processedData, setProcessedData] = useState<any[]>([]);
   const { items } = useStockTransfer();
   const { items: branches } = useStockBranch();
@@ -88,9 +89,6 @@ const ReportInTransitPage = () => {
           <div className="flex items-baseline gap-4">
             <PageHeader icon={TbChartBar} title="รายงาน Stock Intransit" />
             <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
-              <TbUser size={14} />
-              <span className="text-[10px] font-bold uppercase tracking-widest leading-none">ผู้ออกรายงาน:</span>
-              <span className="text-[13px] font-bold text-gray-600 tracking-tight">{userName}</span>
             </div>
           </div>
         </div>
@@ -102,7 +100,13 @@ const ReportInTransitPage = () => {
           <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
-          <button onClick={() => setProcessedData(inTransitVehicles)} className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50">
+          <button 
+            onClick={() => {
+              setProcessedData(inTransitVehicles);
+              setTimeout(() => tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+            }} 
+            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
+          >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>
         </div>
@@ -129,10 +133,10 @@ const ReportInTransitPage = () => {
 
           {/* Result Table Section */}
           {processedData.length > 0 && (
-            <div className="mt-8 print-section">
+            <div ref={tableRef} className="mt-8 print-section">
               <DashboardMainTable
                 title="ผลลัพธ์สินค้าระหว่างทาง"
-                subtitle={`Current Transit: ${processedData.length} Units`}
+                subtitle={`สินค้าระหว่างทางรวม: ${processedData.length} คัน`}
                 icon={TbChartBar}
                 data={paginatedInTransit.map((v, i) => ({ ...v, id: i }))}
                 columns={[
@@ -183,8 +187,8 @@ const ReportInTransitPage = () => {
                 }}
                 footer={
                   <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
-                    <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">In-Transit Summary:</span>
-                    <span className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{inTransitVehicles.length} Units</span>
+                    <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดระหว่างทางทั้งสิ้น:</span>
+                    <span className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{inTransitVehicles.length} คัน</span>
                   </div>
                 }
               />
@@ -233,7 +237,7 @@ const ReportInTransitPage = () => {
                   <span className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">In-Transit</span>
                   <div className="flex items-baseline gap-1">
                     <span className="text-[24px] font-bold text-white tracking-tighter">{processedData.length}</span>
-                    <span className="text-[10px] font-bold text-orange-500 uppercase">Units</span>
+                    <span className="text-[10px] font-bold text-orange-500 uppercase">คัน</span>
                   </div>
                 </div>
                 <div className="w-full h-px bg-gray-800" />

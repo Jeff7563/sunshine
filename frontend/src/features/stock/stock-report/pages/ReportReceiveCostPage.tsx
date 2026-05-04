@@ -2,13 +2,13 @@ import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload, TbFolder } from 'react-icons/tb';
+import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload, TbFolder, TbReportAnalytics } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '../../components';
+import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 
 type SortOrder = 'by_receive_chassis' | 'by_date' | 'by_chassis' | 'by_brand_model';
@@ -19,6 +19,7 @@ type PrintType = 'horizontal' | 'vertical';
 const ReportReceiveCostPage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
   const [processedData, setProcessedData] = useState<any[]>([]);
   const { items } = useStockReceive();
   const { items: branches } = useStockBranch();
@@ -104,9 +105,6 @@ const ReportReceiveCostPage = () => {
           <div className="flex items-baseline gap-4">
             <PageHeader icon={TbChartBar} title="รายงานการรับสินค้าเพื่อดูราคาทุน" />
             <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
-              <TbUser size={14} />
-              <span className="text-[10px] font-bold uppercase tracking-widest leading-none">ผู้ออกรายงาน:</span>
-              <span className="text-[13px] font-bold text-gray-600 tracking-tight">{userName}</span>
             </div>
           </div>
         </div>
@@ -118,7 +116,13 @@ const ReportReceiveCostPage = () => {
           <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
-          <button onClick={() => setProcessedData(allVehicles)} className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50">
+          <button 
+            onClick={() => {
+              setProcessedData(allVehicles);
+              setTimeout(() => tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+            }} 
+            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
+          >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>
         </div>
@@ -165,10 +169,10 @@ const ReportReceiveCostPage = () => {
 
           {/* Result Table Section */}
           {processedData.length > 0 && (
-            <div className="mt-8 print-section">
+            <div ref={tableRef} className="mt-8 print-section">
               <DashboardMainTable
                 title="ผลลัพธ์ราคาทุนสินค้า"
-                subtitle={`Total: ${processedData.length} Units | Value: ${totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} THB`}
+                subtitle={`รวมทั้งสิ้น: ${processedData.length} คัน | มูลค่ารวม: ${totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท`}
                 icon={TbReportAnalytics}
                 data={processedData.map((v, i) => ({ ...v, id: i }))}
                 columns={[
@@ -208,16 +212,16 @@ const ReportReceiveCostPage = () => {
                   <div className="bg-gray-50/80 px-10 py-8 border-t-2 border-gray-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                       <div className="flex items-center gap-4">
-                        <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">Total {processedData.length} Units:</span>
+                        <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</span>
                         <div className="px-4 py-2 bg-white rounded-xl border border-gray-100 shadow-inner">
-                          <span className="text-2xl font-black text-gray-950 tracking-tighter">{processedData.length} Units</span>
+                          <span className="text-2xl font-black text-gray-950 tracking-tighter">{processedData.length} คัน</span>
                         </div>
                       </div>
                       <div className="flex flex-col items-end">
-                        <span className="text-[10px] font-bold text-orange-500 uppercase tracking-widest leading-none mb-2">Grand Total Cost</span>
+                        <span className="text-base font-semibold text-orange-500 mb-2">มูลค่าราคาทุนรวมสุทธิ</span>
                         <div className="flex items-baseline gap-2">
                           <span className="text-4xl font-black text-gray-950 tracking-tighter tabular-nums leading-none">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                          <span className="text-sm font-bold text-gray-400 uppercase">THB</span>
+                          <span className="text-sm font-bold text-gray-400 uppercase">บาท</span>
                         </div>
                       </div>
                     </div>
@@ -325,9 +329,9 @@ const ReportReceiveCostPage = () => {
               ))}
             </div>
           </div>
-          <div className="bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-emerald-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้รับ</span></div>
-            <p className="text-[13px] font-bold text-emerald-800">{userName}</p>
+          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
+            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
           </div>
         </div>
       </div>

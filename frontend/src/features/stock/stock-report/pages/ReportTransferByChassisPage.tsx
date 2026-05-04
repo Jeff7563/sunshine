@@ -1,10 +1,10 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbChartBar, TbFileDescription, TbPrinter, TbDownload } from 'react-icons/tb';
+import { TbChartBar, TbFileDescription, TbPrinter, TbDownload, TbUser } from 'react-icons/tb';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
-import { PageHeader, ScrollToTop, DashboardMainTable } from '../../components';
+import { PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { exportRawToExcel } from '../../utils/excelUtils';
 
@@ -44,9 +44,6 @@ const ReportTransferByChassisPage = () => {
           <div className="flex items-baseline gap-4">
             <PageHeader icon={TbChartBar} title="รายงานการโอนย้ายตามเลขตัวถัง" />
             <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
-              <TbUser size={14} />
-              <span className="text-[10px] font-bold uppercase tracking-widest leading-none">ผู้ออกรายงาน:</span>
-              <span className="text-[13px] font-bold text-gray-600 tracking-tight">{userName}</span>
             </div>
           </div>
         </div>
@@ -85,7 +82,7 @@ const ReportTransferByChassisPage = () => {
         <section className="mt-8 print-section">
           <DashboardMainTable
             title="ประวัติการเคลื่อนย้ายรายคัน"
-            subtitle={`Total: ${filteredTransfers.length} รายการ`}
+            subtitle={`รวมทั้งสิ้น: ${filteredTransfers.length} รายการ`}
             icon={TbChartBar}
             data={filteredTransfers.map((v, idx) => ({ ...v, id: idx }))}
             columns={[
@@ -130,6 +127,12 @@ const ReportTransferByChassisPage = () => {
             ]}
           />
         </section>
+        <div className="max-w-[300px]">
+          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
+            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
+          </div>
+        </div>
       </div>
       <ScrollToTop containerRef={scrollRef} />
     </div>

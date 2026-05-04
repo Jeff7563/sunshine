@@ -1,8 +1,8 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbReportAnalytics, TbFilter, TbPrinter, TbDownload, TbUser, TbPlayerPlay, TbHistory, TbX } from 'react-icons/tb';
-import { PageHeader, ScrollToTop, DashboardMainTable } from '../../components';
+import { TbReportAnalytics, TbFilter, TbPrinter, TbDownload, TbUser, TbPlayerPlay, TbHistory, TbX, TbChartBar } from 'react-icons/tb';
+import { PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
@@ -104,9 +104,6 @@ const ReportStockCancellationPage = () => {
           <div className="flex items-baseline gap-4">
             <PageHeader icon={TbChartBar} title="รายงานการยกเลิกเกี่ยวกับสต๊อกรถ" />
             <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
-              <TbUser size={14} />
-              <span className="text-[10px] font-bold uppercase tracking-widest leading-none">ผู้ออกรายงาน:</span>
-              <span className="text-[13px] font-bold text-gray-600 tracking-tight">{userName}</span>
             </div>
           </div>
         </div>
@@ -150,7 +147,7 @@ const ReportStockCancellationPage = () => {
             <div ref={tableRef} className="mt-8 print-section">
               <DashboardMainTable
                 title="รายการยกเลิกเอกสารสต๊อก"
-                subtitle={`Total: ${processedData.length} รายการ`}
+                subtitle={`รวมทั้งสิ้น: ${processedData.length} รายการ`}
                 icon={TbHistory}
                 data={paginatedLogs}
                 columns={[

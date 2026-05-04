@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaFloppyDisk, FaArrowLeft, FaXmark, FaPlus, FaCheck, FaPencil, FaTrash } from 'react-icons/fa6';
-import { TbArrowBackUp, TbUserCircle, TbCalendarSearch, TbCircleCheckFilled, TbCircle, TbFolder } from 'react-icons/tb';
+import { TbArrowBackUp, TbUserCircle, TbCalendarSearch, TbFolder } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal, VoidModal, ScrollToTop, SearchBar, Pagination, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial } from '../../components';
 import type { StockStatus } from '../../types';
@@ -21,7 +21,7 @@ const formatMetaDate = (dateStr?: string) => {
 };
 
 const mockVehicles: RecallVehicle[] = [
-  { id: 1, chassis_no: 'MLHKF1107R5100001', engine_no: 'KF11E-1100001', license_plate: 'กข 1234', brand_name: 'HONDA', model_name: 'Wave 110i', color_name: 'แดง-ดำ', warehouse_id: 'W01', warehouse_name: 'คลังกลาง', transfer_no: '', aging_days: 45, stock_status: 'พร้อมขาย', status: 'มี', status_date: '2026-03-01', condition: 'ใหม่' },
+  { id: 1, chassis_no: 'MLHKF1107R5100001', engine_no: 'KF11E-1100001', license_plate: 'กข 1234', brand_name: 'HONDA', model_name: 'Wave 110i', color_name: 'แดง-ดำ', warehouse_id: 'W01', warehouse_name: 'คลังกลาง', transfer_no: '', aging_days: 45, stock_status: 'พร้อมขาย', status: 'มี', status_date: '2026-03-01' },
 ];
 
 const mockHistory = [
@@ -198,6 +198,7 @@ const RecallHQPage = () => {
 
           <DashboardMainTable
             title="ประวัติการเรียกเก็บล่าสุด"
+            subtitle={`Total: ${filteredHistoryItems.length} Transactions`}
             icon={TbArrowBackUp}
             headerActions={
               <SearchBar
@@ -208,7 +209,13 @@ const RecallHQPage = () => {
             }
             data={paginatedHistory}
             onRowClick={(item) => {
-              setForm({ recall_no: item.recall_no, recall_date: item.recall_date, from_branch_id: item.from_branch_name, created_by: item.created_by, remark: '' });
+              setForm({ 
+                recall_no: item.recall_no, 
+                recall_date: item.recall_date, 
+                from_branch_id: (item as any).from_branch_id || item.from_branch_name, 
+                created_by: item.created_by, 
+                remark: (item as any).remark || '' 
+              });
               setIsNew(false);
               setViewMode('form');
             }}
@@ -248,7 +255,13 @@ const RecallHQPage = () => {
                     <button 
                       onClick={(e) => { 
                         e.stopPropagation(); 
-                        setForm(item); 
+                        setForm({
+                          recall_no: item.recall_no,
+                          recall_date: item.recall_date,
+                          from_branch_id: (item as any).from_branch_id || item.from_branch_name,
+                          created_by: item.created_by,
+                          remark: (item as any).remark || ''
+                        }); 
                         setVehicles((item as any).vehicles || mockVehicles); 
                         setViewMode('form'); 
                       }} 

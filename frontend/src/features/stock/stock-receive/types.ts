@@ -18,6 +18,7 @@ export interface ReceiveVehicleItem {
   location: string;
   sale_price_vat: number;
   stock_status?: StockStatus;
+  condition?: string;
   aging_days?: number;
   receive_condition?: string | null;
   current_status?: string | null;

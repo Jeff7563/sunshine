@@ -4,6 +4,7 @@ import { TbClipboardList } from 'react-icons/tb';
 import { DashboardMainTable, LookupModal } from '../../components';
 
 type RepairHistoryItem = {
+  id: string | number;
   job_no: string;
   job_date: string;
   branch_code: string;
@@ -19,6 +20,7 @@ type RepairHistoryItem = {
 // Mock data based on the columns requested
 const mockHistory: RepairHistoryItem[] = [
   {
+    id: 1,
     job_no: 'JOB-260429-001',
     job_date: '2026-04-29',
     branch_code: 'B01',
@@ -171,6 +173,7 @@ const RepairInquiryView = ({ onBack }: Props) => {
 
           <DashboardMainTable
             title="ประวัติการซ่อมและเบิกอะไหล่"
+            subtitle={`Total: ${filteredItems.length} Records`}
             isWhiteHeader={true}
             icon={TbClipboardList}
             headerActions={
