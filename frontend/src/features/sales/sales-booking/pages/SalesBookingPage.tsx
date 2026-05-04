@@ -324,7 +324,7 @@ const SalesBookingPage = () => {
             <div className="flex flex-col h-full bg-white">
 
               {/* ── Sticky Top Bar ── */}
-              <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+              <div className="sticky top-0 z-62 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
                 <div className="flex-1 flex items-center gap-3">
                   <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
                     <button
@@ -419,7 +419,7 @@ const SalesBookingPage = () => {
               </div>
 
               {/* ── Tab Bar ── */}
-              <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
+              <div className="sticky top-[73px] z-62 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
                 {[
                   { key: 'booker' as const, label: 'รายละเอียดผู้จอง (Booker)', icon: <TbUser size={16} />, color: 'accent' },
                   { key: 'datacar' as const, label: 'รายละเอียดตัวรถ (Vehicle)', icon: <TbCar size={16} />, color: 'blue' },

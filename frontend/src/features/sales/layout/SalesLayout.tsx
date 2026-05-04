@@ -6,6 +6,9 @@ import {
   TbShoppingCart,
   TbChevronDown,
   TbChevronRight,
+  TbFileReport,
+  TbStatusChange,
+  TbArrowsShuffle,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
@@ -80,50 +83,9 @@ const salesMenuItems: NavMenuItem[] = [
   ],
 },
 
-{
-  id: 'document',
-  label: 'พิมพ์รายงาน',
-  icon: TbReceipt,
-  children: [
-    {
-      label: 'รายงานการจอง',
-      children: [
-        { path: '#', label: 'รายงานการจองรถ' },
-        { path: '#', label: 'รถจองไม่ระบุตัวถัง' },
-        { path: '#', label: 'รถจองยังไม่ได้ขาย' },
-        { path: '#', label: 'การขายรถจอง' },
-      ],
-    },
-       {
-      label: 'รายงานการขาย(ตรวจสอบ)',
-      children: [
-        { path: '#', label: 'ขายสด/เชื่อ' },
-        { path: '#', label: 'ขายผ่อน/เช่าซื้อ' },
-        { path: '#', label: 'ขายส่งไฟแนนซ์' },
-        { path: '#', label: 'ขายส่งเอเย่นต์' },
-        { path: '#', label: 'ผู้ค้ำประกันเช่าซื้อ' },
-      ],
-    },
-       {
-      label: 'รายงานการขาย(บัญชี)',
-      children: [
-        { path: '#', label: 'ขายสด/เชื่อ' },
-        { path: '#', label: 'ขายผ่อน/เช่าซื้อ' },
-        { path: '#', label: 'ขายส่งไฟแนนซ์' },
-        { path: '#', label: 'ขายส่งเอเย่นต์' },
-      ],
-    },
-    { path: '#', label: 'รายงานสถานะสัญญาเช่าซื้อ' },
-    { path: '#', label: 'ข้อมูลที่ย้ายออกแล้ว' },
-    { path: '#', label: 'รายงานประวัติลูกค้า' },
-    { path: '#', label: 'รายงานเปลี่ยนรหัสลูกค้า' },
-    { path: '#', label: 'รายงานการเบิกอุปกรณ์+ของแถม' },
-    { path: '#', label: 'รายงานสรุปสัญญานำส่งธนาคาร' },
-    { path: '#', label: 'รายงานสรุปรายได้ประจำเดือนรายสัญญา' },
-    { path: '#', label: 'รายงานการอนุมัติสินเชื่อ' },
-    
-  ],
-},
+    { id: 'report', label: 'รายงาน', icon: TbFileReport, path: '/sales/report' },
+
+    { id: 'report', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '#' },
 
   {
     id: 'history',

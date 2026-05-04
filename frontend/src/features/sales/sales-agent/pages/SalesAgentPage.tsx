@@ -196,7 +196,7 @@ const SalesAgentPage = () => {
             <div className="flex flex-col h-full bg-white">
 
               {/* ── Sticky Top Bar ── */}
-              <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+              <div className="sticky top top-0 z-80 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
                 <div className="flex-1 flex items-center gap-3">
                   <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
                     <button
@@ -293,7 +293,7 @@ const SalesAgentPage = () => {
               </div>
 
               {/* ── Tab Bar ── */}
-              <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
+              <div className="sticky top-[62px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
                 {tabs.map(({ key, label, icon, color, badge }) => {
                   const isActive = activeTab === key;
                   const colorMap = {

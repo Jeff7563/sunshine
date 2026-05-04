@@ -89,6 +89,7 @@ import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, V
 import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
+
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
@@ -96,6 +97,7 @@ import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from 
 import CustomerPage from './features/sales/customer/pages/Customerpage';
 import Mrr from './features/sales/components/mrr';
 import SalesCalculatePage from './features/sales/components/salepricecalculator';
+import { SalesReport } from './features/sales/sales-report/pages/SalesReportPage';
 import { SalesFinancePage } from './features/sales/sales-finance';
 import { SalesAgentPage } from './features/sales/sales-agent';
 import {
@@ -213,6 +215,7 @@ function App() {
               <Route path="mrr" element={<Mrr/>} />
               <Route path="calculate" element={<SalesCalculatePage />} />
               <Route path="history" element={<SalesHistoryPage />} />
+              <Route path="report" element={<SalesReport />} />
             </Route>
 
             {/* Inquiry */}

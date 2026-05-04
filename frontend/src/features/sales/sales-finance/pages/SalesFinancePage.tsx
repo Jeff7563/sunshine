@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
 	FaFloppyDisk, FaPlus, FaTrash,
-	FaPencil, FaCircleCheck, FaChevronDown,
+	FaPencil, FaCircleCheck, FaChevronDown, FaArrowLeft,
 } from 'react-icons/fa6';
 import { FaTimes } from 'react-icons/fa';
 import {
 	TbReceipt2, TbUser, TbTool, TbCurrencyBaht,
-	TbFileText, TbShield, TbReportMoney, TbGift,
+	TbFileText, TbShield, TbReportMoney, TbGift, TbCalendarSearch, TbUserCircle,
 } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
-import { LookupField, LookupModal, Pagination, SearchBar, InquiryButton } from '../../../stock/components';
+import { LookupField, LookupModal, Pagination, SearchBar, InquiryButton, PageHeader } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { useSetupBranch } from '../../../parameters';
@@ -516,7 +516,78 @@ const SalesFinancePage = () => {
 
 		return (
 			<div className="flex flex-col h-full min-h-0 bg-gray-50/30">
-					<div className="flex border-b border-gray-200 bg-white px-2 pt-2 overflow-x-auto">
+				<div className="sticky top-0 z-62 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+					<div className="flex-1 flex items-center gap-3">
+						<div className="flex items-center gap-2 pr-4 border-r border-gray-100">
+							<button
+								onClick={() => setViewMode('dashboard')}
+								className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"
+							>
+								<FaArrowLeft size={16} />
+							</button>
+							<PageHeader
+								icon={TbReceipt2}
+								title="บันทึกการขายไฟแนนซ์"
+								breadcrumbs={[{ label: 'Sales' }, { label: 'Finance', active: true }]}
+							/>
+						</div>
+
+						<button
+							type="button"
+							onClick={openNew}
+							className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
+						>
+							<div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div>
+							เริ่มรายการใหม่
+						</button>
+					</div>
+
+					<div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
+						<div className="flex items-center gap-3">
+							<div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm">
+								<TbUserCircle size={18} />
+							</div>
+							<div className="flex flex-col">
+								<span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
+								<span className="text-[12px] font-semibold text-gray-700">-</span>
+							</div>
+						</div>
+						<div className="w-px h-6 bg-gray-200/50" />
+						<div className="flex items-center gap-3">
+							<div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm">
+								<TbCalendarSearch size={18} />
+							</div>
+							<div className="flex flex-col">
+								<span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่สัญญา</span>
+								<span className="text-[12px] font-semibold text-gray-700">{formData.contractDate || '-'}</span>
+							</div>
+						</div>
+					</div>
+
+					<div className="flex items-center gap-2">
+						<div className="hidden lg:flex flex-col items-end mr-4">
+							<span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Finance No.</span>
+							<span className="text-[14px] font-medium text-gray-700 tracking-tight leading-none mt-1">{formData.saleDocumentNo || '--'}</span>
+						</div>
+						<div className="w-px h-6 bg-gray-200 mx-2" />
+						<button
+							type="button"
+							onClick={handleSave}
+							className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-medium flex items-center gap-2 transition-all active:scale-95 border border-emerald-500"
+						>
+							<FaFloppyDisk className="w-4 h-4" /> บันทึกการขาย
+						</button>
+						<button
+							type="button"
+							onClick={() => { resetForm(); setViewMode('dashboard'); }}
+							className="whitespace-nowrap px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-medium text-rose-500 transition-all active:scale-95 shadow-sm"
+						>
+							ออก
+						</button>
+					</div>
+				</div>
+
+					<div className="sticky top-[73px] z-40 flex border-b border-gray-200 bg-white px-2 pt-2 overflow-x-auto">
 						{[
 							{ key: 'customer', label: 'รายละเอียดผู้ซื้อรถ', icon: <TbUser className="w-4 h-4 opacity-80" /> },
 							{ key: 'accessories', label: 'อุปกรณ์ & ของแถม', icon: <TbGift className="w-4 h-4 opacity-80" />, count: accessories.length },
