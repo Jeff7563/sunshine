@@ -1,5 +1,5 @@
 import { TbFolder } from 'react-icons/tb';
-import LookupModal from '../../components/LookupModal';
+import LookupModal from '../../../../components/LookupModal';
 import type { InquiryResultItem } from '../../types';
 import { VEHICLE_LOOKUP_COLUMNS } from '../constants';
 import type { VehicleStockSearchType } from '../types';

@@ -73,6 +73,12 @@ const parametersMenuItems: NavMenuItem[] = [
     icon: TbBuildingWarehouse,
     path: '/parameters/setup-warehouse',
   },
+  {
+    id: 'sell-setup',
+    label: 'Setup ขาย',
+    icon: TbPackage,
+    path: '/parameters/setup-sell/customer-profile',
+  },
    {
     id: 'number-setup',
     label: 'Setup เลขที่เอกสาร',

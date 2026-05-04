@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbFilter, TbUser, TbCopy, TbTableExport } from 'react-icons/tb';
+import { TbFilter, TbUser, TbCopy, TbTableExport, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
@@ -18,7 +18,7 @@ const ReportInventoryExcelPage = () => {
   const { items: branches } = useStockBranch();
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
-  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ (Administrator)';
+  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     storage_status: '', storage_status_name: '',
@@ -65,32 +65,49 @@ const ReportInventoryExcelPage = () => {
     return true;
   });
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-semibold text-gray-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
-  const labelCls = 'text-[13px] font-semibold text-gray-700 leading-tight';
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
+  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-    <div className="space-y-2">
+    <div className="flex flex-col group/field">
       <label className={labelCls}>{label}</label>
-      <div className="relative">
-        <input readOnly value={value} placeholder="-- ทั้งหมด --" onClick={onClick} className={`${inputCls} cursor-pointer pr-10`} />
-        <TbCopy size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300" />
+      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
+        <input 
+          readOnly 
+          value={value} 
+          placeholder="-- ทั้งหมด --" 
+          onClick={onClick} 
+          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
+        />
+        <button 
+          onClick={onClick}
+          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+        >
+          <TbFolder size={20} />
+        </button>
       </div>
     </div>
   );
 
   return (
-    <div className="animate-in fade-in duration-500 flex flex-col h-full bg-white overflow-hidden">
+    <div className="flex flex-col h-full bg-white overflow-hidden">
       {/* Top Bar */}
-      <div className="shrink-0 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 bg-white">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
-          <div className="flex items-center gap-3">
-            <PageHeader icon={TbTableExport} title="รายงานสินค้าคงเหลือ ณ วันที่ (Excel)" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'Inventory Excel', active: true }]} />
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
+        <div className="flex-1 flex items-center gap-3">
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
+          <div className="flex items-baseline gap-4">
+            <PageHeader icon={TbTableExport} title="รายงานสินค้าคงเหลือ (Excel)" />
+            <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
+              <TbUser size={14} />
+              <span className="text-[10px] font-bold uppercase tracking-widest leading-none">ผู้ออกรายงาน:</span>
+              <span className="text-[13px] font-bold text-gray-600 tracking-tight">{userName}</span>
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => exportRawToExcel(allVehicles, 'InventoryExcelReport.xlsx')} className="flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[13px] font-bold border border-emerald-700 transition-all active:scale-95 shadow-sm shadow-emerald-200">
-            <div className="w-5 h-5 rounded-md bg-emerald-500/50 flex items-center justify-center font-semibold text-[10px] text-white shadow-sm"><TbTableExport size={14} /></div> Export Excel
+
+        <div className="flex items-center gap-3">
+          <button onClick={() => exportRawToExcel(allVehicles, 'InventoryExcelReport.xlsx')} className="flex items-center gap-3 px-8 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[13px] font-bold border border-emerald-500 transition-all  shadow-xl shadow-emerald-200/50">
+            <TbTableExport size={18} /> ส่งออกข้อมูล Excel
           </button>
         </div>
       </div>
@@ -100,22 +117,32 @@ const ReportInventoryExcelPage = () => {
         {/* Left: Form */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 border-r border-gray-100 flex flex-col">
           
-          <div className="grid grid-cols-2 gap-5 flex-1 content-start">
-            <LookupInput label="สถานที่เก็บ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
-            <div className="space-y-2"><label className={labelCls}>ณ วันที่</label><input type="date" value={filters.date_as_of} onChange={(e) => setFilters(p => ({ ...p, date_as_of: e.target.value }))} className={inputCls} /></div>
+          <div className="bg-white rounded-[2.5rem] border border-gray-100 p-10 shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
+            <div className="flex items-center gap-4 mb-8">
+                <div className="p-3 bg-gray-950 rounded-2xl text-orange-500 shadow-lg border border-gray-800"><TbFilter size={24} /></div>
+                <div>
+                    <h3 className="text-[16px] font-bold tracking-tight text-gray-950 uppercase">เงื่อนไขการส่งออกรายงาน <span className="text-gray-400 font-medium ml-2 opacity-60">Export Filters</span></h3>
+                    <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Pre-process and filter data for excel output</p>
+                </div>
+            </div>
 
-            <LookupInput label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
-            <LookupInput label="ยี่ห้อ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
+            <div className="grid grid-cols-2 gap-x-8 gap-y-6">
+                <LookupInput label="สถานที่เก็บ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
+                <div className="flex flex-col"><label className={labelCls}>ณ วันที่</label><input type="date" value={filters.date_as_of} onChange={(e) => setFilters(p => ({ ...p, date_as_of: e.target.value }))} className={inputCls} /></div>
 
-            <LookupInput label="รุ่น" value={filters.model_name} onClick={() => setModal('model', true)} />
-            <LookupInput label="แบบ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
+                <LookupInput label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
+                <LookupInput label="ยี่ห้อ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
 
-            <LookupInput label="สี" value={filters.color_name} onClick={() => setModal('color', true)} />
-            <div className="space-y-2"><label className={labelCls}>ขนาด {'>='}</label><input type="number" value={filters.engine_size_min} onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value }))} className={inputCls} min="0" /></div>
+                <LookupInput label="รุ่น" value={filters.model_name} onClick={() => setModal('model', true)} />
+                <LookupInput label="แบบ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
+
+                <LookupInput label="สี" value={filters.color_name} onClick={() => setModal('color', true)} />
+                <div className="flex flex-col"><label className={labelCls}>ขนาดเครื่องยนต์ {'>='}</label><input type="number" value={filters.engine_size_min} onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value }))} className={inputCls} min="0" /></div>
+            </div>
           </div>
 
           {/* Alert Panel */}
-          <div className="mt-8 p-6 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-4 animate-in slide-in-from-bottom-4 duration-500">
+          <div className="mt-8 p-6 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-4">
             <div className="p-2 bg-amber-500 text-white rounded-lg"><TbFilter size={20} /></div>
             <div>
               <h4 className="text-[14px] font-bold text-amber-900">คำแนะนำการออกรายงาน</h4>
@@ -128,42 +155,69 @@ const ReportInventoryExcelPage = () => {
         <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
           <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3></div>
           
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สถานะสินค้า</label>
-            <div className="space-y-1.5">
+          <div className="space-y-3">
+            <label className="text-base font-semibold text-gray-700 ml-1">สถานะสินค้า</label>
+            <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'all', label: 'ทั้งหมด' },
                 { val: 'new', label: 'ใหม่' },
                 { val: 'used', label: 'เก่า' }
               ].map(({ val, label }) => (
-                <button key={val} onClick={() => setProductStatus(val as ProductStatus)} className={`w-full text-left px-4 py-3 rounded-xl text-[14px] font-bold transition-all ${productStatus === val ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200' : 'text-gray-600 hover:bg-gray-50'}`}>{label}</button>
+                <button 
+                  key={val} 
+                  onClick={() => setProductStatus(val as ProductStatus)} 
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
+                    productStatus === val 
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                  }`}
+                >
+                  {productStatus === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {label}
+                </button>
               ))}
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">ข้อมูลรายงาน</label>
-            <div className="space-y-1.5">
+          <div className="space-y-3">
+            <label className="text-base font-semibold text-gray-700 ml-1">ข้อมูลจอง</label>
+            <div className="grid grid-cols-1 gap-2">
               {[
                 { val: false, label: 'ไม่รวมรถจอง' },
                 { val: true, label: 'รวมรถจอง' }
               ].map(({ val, label }) => (
-                <button key={String(val)} onClick={() => setIncludeReserved(val)} className={`w-full text-left px-4 py-3 rounded-xl text-[14px] font-bold transition-all ${includeReserved === val ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200' : 'text-gray-600 hover:bg-gray-50'}`}>{label}</button>
+                <button 
+                  key={String(val)} 
+                  onClick={() => setIncludeReserved(val)} 
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
+                    includeReserved === val 
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                  }`}
+                >
+                  {includeReserved === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {label}
+                </button>
               ))}
             </div>
           </div>
-          <div className="bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-emerald-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
-            <p className="text-[13px] font-bold text-emerald-800">{userName}</p>
+          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
+            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
           </div>
           
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">คาดการณ์ผลลัพธ์</label>
-            <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 shadow-inner">
+          <div className="space-y-3">
+            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">คาดการณ์ผลลัพธ์</label>
+            <div className="bg-gray-950 rounded-2xl border border-gray-800 p-5 space-y-4 shadow-xl">
               <div className="flex justify-between items-center">
-                <span className="text-[12px] font-bold text-gray-400">สินค้าคงเหลือ</span>
-                <span className="text-[14px] font-bold text-emerald-600">{allVehicles.length} คัน</span>
+                <span className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Inventory</span>
+                <div className="flex items-baseline gap-1">
+                    <span className="text-[24px] font-bold text-white tracking-tighter">{allVehicles.length}</span>
+                    <span className="text-[10px] font-bold text-orange-500 uppercase">Units</span>
+                </div>
               </div>
+              <div className="w-full h-px bg-gray-800" />
+              <p className="text-[10px] font-medium text-gray-400 italic text-center">ตัวเลขจริงอาจเปลี่ยนแปลงตามระบบ</p>
             </div>
           </div>
         </div>

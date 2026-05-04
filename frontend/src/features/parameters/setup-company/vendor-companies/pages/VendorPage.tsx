@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbBuildingStore } from 'react-icons/tb';
+import { TbEdit, TbTrash, TbX, TbBuildingStore } from 'react-icons/tb';
+import { FaPlus, FaFloppyDisk, FaListUl } from 'react-icons/fa6';
 import Swal from 'sweetalert2';
 
 import FormInput from '../../../shared/components/FormInput';
@@ -143,9 +144,9 @@ const VendorPage = () => {
         <div className="flex justify-end">
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95"
           >
-            <TbPlus className="w-4 h-4" />
+            <FaPlus size={12} />
             เพิ่มข้อมูล
           </button>
         </div>
@@ -284,7 +285,7 @@ const VendorPage = () => {
               <div
                 onClick={() => set('is_active')(!formData.is_active)}
                 className={`relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full transition-colors duration-200 ${
-                  formData.is_active ? 'bg-green-500' : 'bg-gray-300'
+                  formData.is_active ? 'bg-orange-500' : 'bg-gray-300'
                 }`}
               >
                 <span
@@ -293,7 +294,7 @@ const VendorPage = () => {
                   }`}
                 />
               </div>
-              <span className={`text-sm ${formData.is_active ? 'text-green-600' : 'text-red-500'}`}>
+              <span className={`text-sm font-semibold ${formData.is_active ? 'text-orange-500' : 'text-gray-400'}`}>
                 {formData.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
               </span>
             </div>
@@ -302,20 +303,20 @@ const VendorPage = () => {
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
             >
               {editingId !== null ? (
                 <>
-                  <TbEdit className="w-4 h-4" />
-                  บันทึกการแก้ไข
+                  <FaFloppyDisk className="w-4 h-4" />
+                  อัพเดตข้อมูล
                 </>
               ) : (
-                'บันทึกข้อมูล'
+                <><FaFloppyDisk className="w-4 h-4" />บันทึกข้อมูล</>
               )}
             </button>
             <button
               onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
             >
               <TbX className="w-4 h-4" />
               ยกเลิก
@@ -325,62 +326,49 @@ const VendorPage = () => {
       )}
 
       {/* Data Table */}
-      <FormSection
-        title="รายการผู้ขาย"
-        icon={TbBuildingStore}
-        rightContent={
-          <div className="w-80">
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อผู้ขาย, เบอร์โทร, เลขภาษี..."
-            />
+      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
+            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+              <FaListUl className="text-orange-400 w-3.5 h-3.5" />
+              รายการผู้ขาย
+            </h3>
           </div>
-        }
-      >
+          <span className="text-white text-xs font-bold">{filteredItems.length} รายการ</span>
+        </div>
+        <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
+          <div className="w-72">
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหารหัส, ชื่อผู้ขาย, เบอร์โทร, เลขภาษี..." />
+          </div>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  รหัสผู้ขาย
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  ชื่อผู้ขาย
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  ประเภทองค์กร
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  เบอร์โทรศัพท์
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  เครดิต (วัน)
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  สถานะ
-                </th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  จัดการ
-                </th>
+            <thead className="bg-gray-50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
+              <tr>
+                <th className="px-4 py-4 text-left">รหัสผู้ขาย</th>
+                <th className="px-4 py-4 text-left">ชื่อผู้ขาย</th>
+                <th className="px-4 py-4 text-left">ประเภทองค์กร</th>
+                <th className="px-4 py-4 text-left">เบอร์โทรศัพท์</th>
+                <th className="px-4 py-4 text-left">เครดิต (วัน)</th>
+                <th className="px-4 py-4 text-left">สถานะ</th>
+                <th className="px-4 py-4 text-center">จัดการ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-gray-50">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={7} className="px-6 py-12 text-center text-gray-400 font-medium">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
               ) : (
                 filteredItems.map((item) => (
-                  <tr key={item.vendor_id} className="hover:bg-gray-50/70 transition-colors">
-                    <td className="px-4 py-4 text-sm font-medium text-gray-900">{item.vendor_id}</td>
+                  <tr key={item.vendor_id} className="hover:bg-orange-50/40 transition-all">
+                    <td className="px-4 py-4 text-sm font-semibold text-gray-700">{item.vendor_id}</td>
                     <td className="px-4 py-4 text-sm text-gray-700">{item.vendor_name}</td>
                     <td className="px-4 py-4 text-sm text-gray-700">
-                      {item.org_type === 'head-office'
-                        ? 'สำนักงานใหญ่'
-                        : `สาขาที่ ${item.branch_no || '-'}`}
+                      {item.org_type === 'head-office' ? 'สำนักงานใหญ่' : `สาขาที่ ${item.branch_no || '-'}`}
                     </td>
                     <td className="px-4 py-4 text-sm text-gray-700">{item.phone_no}</td>
                     <td className="px-4 py-4 text-sm text-gray-700">{item.credit_term_days} วัน</td>
@@ -388,8 +376,8 @@ const VendorPage = () => {
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           item.is_active
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-gray-100 text-gray-500'
+                            ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                            : 'bg-gray-100 text-gray-500 border border-gray-200'
                         }`}
                       >
                         {item.is_active ? 'ใช้งาน' : 'ไม่ใช้งาน'}
@@ -399,14 +387,14 @@ const VendorPage = () => {
                       <div className="flex items-center justify-center gap-2">
                         <button
                           onClick={() => handleEdit(item)}
-                          className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+                          className="p-2 rounded-lg text-orange-500 hover:bg-orange-50 transition-colors"
                           title="แก้ไข"
                         >
                           <TbEdit className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(item.vendor_id)}
-                          className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+                          className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
                           title="ลบ"
                         >
                           <TbTrash className="w-4 h-4" />
@@ -419,7 +407,7 @@ const VendorPage = () => {
             </tbody>
           </table>
         </div>
-      </FormSection>
+      </section>
     </div>
   );
 };

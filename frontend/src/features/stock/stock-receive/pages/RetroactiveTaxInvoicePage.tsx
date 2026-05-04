@@ -110,17 +110,17 @@ const RetroactiveTaxInvoicePage = () => {
   };
 
   // 🚩 Standardized Sunshine Typography
-  const sideLabel = "text-[12px] font-bold text-slate-700 uppercase tracking-widest mb-2 block ml-1";
-  const classicInput = "w-full px-5 py-3 rounded-2xl border border-slate-100 bg-white text-sm font-bold text-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all shadow-sm";
+  const sideLabel = "text-[12px] font-bold text-gray-700 uppercase tracking-widest mb-2 block ml-1";
+  const classicInput = "w-full px-5 py-3 rounded-2xl border border-gray-100 bg-white text-sm font-bold text-gray-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm";
 
   const allSelected = vehicles.length > 0 && vehicles.every((v) => v.selected);
   const someSelected = vehicles.some((v) => v.selected);
 
   return (
-    <div className="animate-in fade-in duration-500 relative min-h-0 bg-white font-sans text-slate-900 antialiased">
+    <div className="   relative min-h-0 bg-white font-sans text-slate-900 antialiased">
       <div className="flex flex-col h-full overflow-y-auto pb-10">
         {/* Header */}
-        <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-5 border-b border-slate-100 flex items-center justify-between gap-4 shrink-0">
+        <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-5 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
           <PageHeader
             icon={TbFileInvoice}
             title="เพิ่มใบกำกับภาษีย้อนหลัง"
@@ -130,7 +130,7 @@ const RetroactiveTaxInvoicePage = () => {
               { label: 'เพิ่มใบกำกับภาษีย้อนหลัง', active: true },
             ]}
           />
-          <button onClick={handleSave} className="px-10 py-3.5 bg-indigo-600 text-white rounded-[24px] hover:bg-indigo-700 text-[15px] font-bold flex items-center gap-3 transition-all active:scale-95 border border-indigo-700"><FaFloppyDisk className="w-5 h-5" /> บันทึกข้อมูล</button>
+          <button onClick={handleSave} className="px-10 py-3.5 bg-orange-500 text-white rounded-2xl hover:bg-orange-600 text-[15px] font-bold flex items-center gap-3 transition-all  shadow-lg shadow-orange-200/50 border border-orange-400"><FaFloppyDisk className="w-5 h-5" /> บันทึกข้อมูล</button>
         </div>
 
         {/* Content */}
@@ -148,35 +148,33 @@ const RetroactiveTaxInvoicePage = () => {
 
           {/* Doc Info */}
           {receiveDoc && (
-            <section className="animate-in slide-in-from-top-4 duration-500 rounded-[40px] border border-slate-100 bg-white p-10 relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50/50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
-              
-              <div className="flex items-center gap-4 mb-10 pb-5 border-b border-slate-50 relative z-10">
-                <div className="p-4 bg-indigo-600 text-white rounded-3xl">
-                  <TbReceipt size={32} />
+            <section className="   rounded-[2.5rem] border border-gray-100 bg-white overflow-hidden group shadow-sm">
+              <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex items-center gap-4 relative z-10">
+                <div className="p-2 bg-gray-900 border border-gray-800 text-orange-500 rounded-xl shadow-inner">
+                  <TbReceipt size={24} />
                 </div>
                 <div>
-                   <h3 className="text-xl font-bold text-slate-900 tracking-tight">ข้อมูลเอกสารรับเข้า</h3>
-                   <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1">Source Document Information</p>
+                   <h3 className="text-lg font-bold text-white tracking-tight uppercase">ข้อมูลเอกสารรับเข้า</h3>
+                   <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] mt-0.5">Source Document Information</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-10 relative z-10">
-                <div className="space-y-3">
-                  <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest ml-1">เลขที่รับเข้า (RECEIVE ID)</label>
-                  <div className="w-full rounded-[24px] border border-indigo-100 bg-indigo-50/20 px-6 py-4 text-[16px] text-indigo-700 font-bold tracking-tight font-mono outline-none group-hover:bg-indigo-50 transition-all">
+              <div className="p-10 grid grid-cols-1 md:grid-cols-3 gap-10 relative z-10">
+                <div className="space-y-3 group/field">
+                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">เลขที่รับเข้า (RECEIVE ID)</label>
+                  <div className="w-full rounded-[24px] border border-orange-100 bg-orange-50/20 px-6 py-4 text-[16px] text-orange-700 font-bold tracking-tight outline-none group-hover/field:bg-orange-50 transition-all shadow-inner">
                     {receiveDoc.receive_id}
                   </div>
                 </div>
-                <div className="space-y-3">
-                  <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest ml-1">วันที่รับรถเข้าระบบ</label>
-                  <div className="w-full rounded-[24px] border border-indigo-100 bg-indigo-50/20 px-6 py-4 text-[16px] text-indigo-700 font-bold tracking-tight outline-none group-hover:bg-indigo-50 transition-all">
+                <div className="space-y-3 group/field">
+                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">วันที่รับรถเข้าระบบ</label>
+                  <div className="w-full rounded-[24px] border border-gray-100 bg-gray-50/30 px-6 py-4 text-[16px] text-gray-700 font-bold tracking-tight outline-none group-hover/field:bg-gray-100 transition-all">
                     {receiveDoc.receive_date}
                   </div>
                 </div>
-                <div className="space-y-3">
-                  <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest ml-1">ผู้ออกใบกำกับ (เจ้าหนี้)</label>
-                  <div className="w-full rounded-[24px] border border-indigo-100 bg-indigo-50/20 px-6 py-4 text-[16px] text-indigo-700 font-bold tracking-tight outline-none group-hover:bg-indigo-50 transition-all">
+                <div className="space-y-3 group/field">
+                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">ผู้ออกใบกำกับ (เจ้าหนี้)</label>
+                  <div className="w-full rounded-[24px] border border-gray-100 bg-gray-50/30 px-6 py-4 text-[16px] text-gray-700 font-bold tracking-tight outline-none group-hover/field:bg-gray-100 transition-all">
                     {receiveDoc.invoice_issuer_name || '-'}
                   </div>
                 </div>
@@ -186,7 +184,7 @@ const RetroactiveTaxInvoicePage = () => {
 
           {/* Batch Form & Table */}
           {vehicles.length > 0 && (
-            <div className="space-y-10 animate-in fade-in duration-700">
+            <div className="space-y-10   ">
                <RetroactiveBatchForm
                  batchForm={batchForm}
                  setBatchForm={setBatchForm}
@@ -212,12 +210,12 @@ const RetroactiveTaxInvoicePage = () => {
 
           {/* Empty State */}
           {!receiveDoc && (
-            <div className="animate-in zoom-in duration-700 rounded-[50px] border-2 border-dashed border-slate-100 bg-white py-32 text-center mt-10">
-              <div className="w-28 h-28 bg-slate-50 rounded-[40px] flex items-center justify-center mx-auto mb-8 border border-slate-100">
-                <TbFileInvoice className="w-14 h-14 text-slate-300" />
+            <div className="   rounded-[3rem] border-2 border-dashed border-gray-100 bg-white py-32 text-center mt-10 shadow-sm">
+              <div className="w-28 h-28 bg-gray-50 rounded-[40px] flex items-center justify-center mx-auto mb-8 border border-gray-100 shadow-inner">
+                <TbFileInvoice className="w-14 h-14 text-gray-200" />
               </div>
-              <h4 className="text-2xl font-bold text-slate-800">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</h4>
-              <p className="text-sm font-bold text-slate-400 mt-3 uppercase tracking-[0.2em]">ใช้เลขที่ใบรับ หรือ เลขตัวถังรถ ในการค้นหา</p>
+              <h4 className="text-2xl font-bold text-gray-900 tracking-tight">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</h4>
+              <p className="text-sm font-bold text-gray-400 mt-3 uppercase tracking-[0.2em] opacity-80">ใช้เลขที่ใบรับ หรือ เลขตัวถังรถ ในการค้นหา</p>
             </div>
           )}
         </div>

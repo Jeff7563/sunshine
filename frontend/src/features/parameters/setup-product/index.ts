@@ -16,8 +16,6 @@ export { StatusSetup } from './product-status';
 // Export shared UI primitives (internal to setup-product)
 export { default as FormInput } from './shared/components/FormInput';
 export { default as FormSection } from './shared/components/FormSection';
-export { default as SearchableDropdown } from './shared/components/SearchableDropdown';
-export { default as ModelLookup } from './shared/components/ModelLookup';
 export { default as StatusBadge } from './shared/components/StatusBadge';
 export { default as ActionButtons } from './shared/components/ActionButtons';
 export { default as SetupPageHeader } from './shared/components/SetupPageHeader';

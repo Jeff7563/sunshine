@@ -1,16 +1,17 @@
 import { useState, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { FaPlus, FaFloppyDisk, FaArrowLeft } from 'react-icons/fa6';
-import { TbTools, TbUserCircle, TbCalendarSearch, TbSearch } from 'react-icons/tb';
+import { FaPlus, FaFloppyDisk, FaArrowLeft, FaMagnifyingGlass } from 'react-icons/fa6';
+import { TbTools, TbUserCircle, TbCalendarSearch, TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbFolder } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop } from '../../components';
+import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader, SummaryCard, DashboardMainTable, ActionSpeedDial } from '../../components';
 import { usePagination } from '../../hooks/usePagination';
 import type { StockRepairFormData, RepairLineFormData } from '../types';
 import { Alert } from '@/utils/sweetalert';
+import { FaPencil, FaTrash } from 'react-icons/fa6';
+import { TbBan, TbPlus } from 'react-icons/tb';
 import RepairInfoForm from '../components/RepairInfoForm';
 import RepairPartsTable from '../components/RepairPartsTable';
-import RepairMainTable from '../components/RepairMainTable';
 import RepairInquiryView from '../components/RepairInquiryView';
 
 const emptyForm: StockRepairFormData = {
@@ -25,7 +26,7 @@ const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', { 
+    return date.toLocaleString('th-TH', {
       year: 'numeric', month: 'short', day: 'numeric',
       hour: '2-digit', minute: '2-digit'
     });
@@ -41,11 +42,11 @@ const StockRepairPage = () => {
   const { items: branches } = useStockBranch();
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
   const [activeTab, setActiveTab] = useState<'info' | 'parts'>('info');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'dashboard' | 'repair_form' | 'inquiry'>('dashboard');
-  
+
   const [modals, setModals] = useState({
     branch: false,
     chassis: false,
@@ -53,7 +54,7 @@ const StockRepairPage = () => {
     mechanic: false,
     jobs: false
   });
-  
+
   const setModalOpen = (key: keyof typeof modals, open: boolean) => {
     setModals(prev => ({ ...prev, [key]: open }));
   };
@@ -73,10 +74,11 @@ const StockRepairPage = () => {
   const filteredItems = useMemo(() => {
     return items.filter(i => {
       const matchesSearch = (i.job_no || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            (i.chassis_no || '').toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesStatus = statusFilter === 'all' || 
-                            (statusFilter === 'recorded' && i.current_status !== 'C') ||
-                            (statusFilter === 'pending' && i.current_status === 'A');
+        (i.chassis_no || '').toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesStatus = statusFilter === 'all' ||
+        (statusFilter === 'recorded' && i.current_status === 'R') ||
+        (statusFilter === 'pending' && i.current_status === 'A') ||
+        (statusFilter === 'cancelled' && i.current_status === 'C');
       return matchesSearch && matchesStatus;
     });
   }, [items, searchTerm, statusFilter]);
@@ -158,115 +160,77 @@ const StockRepairPage = () => {
     switch (viewMode) {
       case 'repair_form':
         return (
-          <div className="animate-in slide-in-from-bottom-4 duration-500">
+          <div>
             <div className="flex flex-col h-full bg-white">
-              <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm relative">
-                <div className="flex-1 flex items-center gap-3">
-                   <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
-                      <button onClick={() => setViewMode('dashboard')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90">
-                       <FaArrowLeft size={16} />
-                      </button>
-                      <PageHeader icon={TbTools} title="บันทึกต้นทุนซ่อม" breadcrumbs={[{ label: 'Repair' }, { label: 'Form', active: true }]} />
-                   </div>
-                   <button 
-                    type="button" 
-                    onClick={() => handleNew(false)} 
-                    className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
-                  >
-                    <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div> เริ่มรายการใหม่
-                  </button>
-                   <InquiryButton
-                     title="สอบถามรายการซ่อม (Repair Inquiry)"
-                     columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
-                     data={items}
-                     onSelect={handleEdit}
-                     customTrigger={(onClick) => (
-                       <button type="button" onClick={onClick} className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95">
-                         <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div> สอบถาม
-                       </button>
-                     )}
-                   />
-                </div>
-
-                <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
-                  <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-accent-500 transition-colors shadow-sm">
-                      <TbUserCircle size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-                      <span className="text-[12px] font-semibold text-gray-700">{formData.created_by || userName || '-'}</span>
-                    </div>
-                  </div>
-                  <div className="w-px h-6 bg-gray-200/50"></div>
-                  <div className="flex items-center gap-3 group/meta">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 group-hover/meta:text-blue-500 transition-colors shadow-sm">
-                      <TbCalendarSearch size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-                      <span className="text-[12px] font-semibold text-gray-700">{formatMetaDate(formData.created_date) || '-'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="hidden lg:flex flex-col items-end mr-4">
-                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Job Number</span>
-                    <span className="text-[14px] font-medium text-gray-700 tracking-tight leading-none mt-1">{formData.job_no || '--'}</span>
-                  </div>
-                  <div className="w-px h-6 bg-gray-200 mx-2"></div>
-                   <button type="button" onClick={handleSubmit} className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-medium flex items-center gap-2 transition-all active:scale-95 border border-emerald-500">
-                    <FaFloppyDisk className="w-4 h-4" /> บันทึกงานซ่อม
-                  </button>
-                  <button type="button" onClick={() => setViewMode('dashboard')} className="whitespace-nowrap px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-medium text-rose-500 transition-all active:scale-95 shadow-sm">
-                    ออก
-                  </button>
-                </div>
-              </div>
+              <StickyFormHeader
+                title="บันทึกต้นทุนซ่อม"
+                icon={TbTools}
+                breadcrumbs={[{ label: 'Stock' }, { label: 'Repair' }, { label: 'Form', active: true }]}
+                onBack={() => setViewMode('dashboard')}
+                onSave={handleSubmit}
+                onExit={() => setViewMode('dashboard')}
+                onNew={() => handleNew(false)}
+                recorderName={formData.created_by || userName || '-'}
+                recordDate={formatMetaDate(formData.created_date) || '-'}
+                docNo={formData.job_no || '--'}
+                docLabel="เลขที่ JOB"
+                saveLabel="บันทึกงานซ่อม"
+                leftActions={
+                  <InquiryButton
+                    title="สอบถามรายการซ่อม"
+                    columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
+                    data={items}
+                    onSelect={handleEdit}
+                  />
+                }
+              />
 
               <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
-                <button 
+                <button
                   type="button"
                   onClick={() => setActiveTab('info')}
-                  className={`flex items-center gap-3 px-10 py-4 text-sm font-medium transition-all border-b-4 rounded-t-2xl ${activeTab === 'info' ? 'border-accent-500 text-accent-700 bg-accent-50/50' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
+                  className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'info' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}
                 >
-                  <div className={`p-1.5 rounded-lg border transition-colors ${activeTab === 'info' ? 'bg-white border-accent-100 text-accent-500' : 'bg-gray-50 border-gray-100 text-gray-400'}`}>
-                    <TbTools size={16} />
+                  <div className="flex items-center gap-2">
+                    <TbTools size={18} />
+                    ข้อมูลการซ่อม (Info)
                   </div>
-                  ข้อมูลการซ่อม (Info)
                 </button>
-                <button type="button" onClick={() => setActiveTab('parts')} className={`flex items-center gap-3 px-10 py-4 text-sm font-medium transition-all border-b-4 rounded-t-2xl ${activeTab === 'parts' ? 'border-emerald-500 text-emerald-700 bg-emerald-50/50' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
-                  <div className={`p-1.5 rounded-lg border transition-colors ${activeTab === 'parts' ? 'bg-white border-emerald-100 text-emerald-500' : 'bg-gray-50 border-gray-100 text-gray-400'}`}>
-                    <TbTools size={16} />
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('parts')}
+                  className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'parts' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}
+                >
+                  <div className="flex items-center gap-2">
+                    <TbTools size={18} />
+                    รายการอะไหล่ (Parts)
+                    {repairLines.length > 0 && (
+                      <span className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">
+                        {repairLines.length}
+                      </span>
+                    )}
                   </div>
-                  รายการอะไหล่ (Parts)
-                  {repairLines.length > 0 && (
-                    <span className="bg-emerald-500 text-white text-[10px] font-semibold rounded-full w-5 h-5 flex items-center justify-center ml-2 shadow-sm">
-                      {repairLines.length}
-                    </span>
-                  )}
                 </button>
                 <div className="flex-1" />
                 <div className="flex items-center pr-10">
-                   <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
-                    {editingId ? `Edit / ${formData.job_no}` : 'New Transaction'}
-                   </span>
+                  <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">
+                    {editingId ? `แก้ไข / ${formData.job_no}` : 'รายการใหม่'}
+                  </span>
                 </div>
               </div>
 
               <div className="flex-1 min-h-0 bg-transparent p-8">
                 {activeTab === 'info' ? (
-                  <div className="animate-in fade-in duration-300">
+                  <div>
                     <RepairInfoForm
                       formData={formData} setFormData={setFormData}
                       branches={branches} setBranchModalOpen={() => setModalOpen('branch', true)}
                       setStaffModalOpen={() => setModalOpen('staff', true)} setMechanicModalOpen={() => setModalOpen('mechanic', true)}
-                      setChassisModalOpen={() => setModalOpen('chassis', true)} 
+                      setChassisModalOpen={() => setModalOpen('chassis', true)}
                     />
                   </div>
                 ) : (
-                  <div className="animate-in fade-in duration-300">
+                  <div>
                     <RepairPartsTable
                       repairLines={repairLines} setRepairLines={setRepairLines}
                       vatRate={formData.vat_rate}
@@ -283,90 +247,188 @@ const StockRepairPage = () => {
 
       default:
         return (
-          <div className="space-y-6 animate-in fade-in duration-500">
-             <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm">
-                      <TbTools size={28} />
-                    </div>
-                    <div>
-                      <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการต้นทุนและประวัติงานซ่อม</h2>
-                      <p className="mt-1 text-sm font-medium text-gray-500">ศูนย์กลางการบันทึกรายการซ่อม, เบิกอะไหล่รายคัน และตรวจสอบประวัติงานย้อนหลัง</p>
-                    </div>
+          <div className="space-y-6 p-8">
+            <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
+              <div className="relative z-10">
+                <div className="flex items-center gap-4 mb-8">
+                  <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm">
+                    <TbTools size={32} />
                   </div>
-                  <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน (Quick Actions)</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                    {/* Card 1: บันทึกงานซ่อมใหม่ */}
-                    <button onClick={() => handleNew(true)} className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group">
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600">
-                          <FaPlus size={18} />
-                        </div>
-                        <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกงานซ่อมใหม่</p>
-                      </div>
-                      <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">เปิด JOB ใหม่และระบุรายการอะไหล่ที่ใช้สำหรับรถแต่ละคัน</p>
-                    </button>
-
-                     {/* Card 2: สอบถามประวัติซ่อม (Repair Inquiry Page) */}
-                     <button onClick={() => setViewMode('inquiry')} className="text-left rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white px-5 py-5 hover:border-gray-300 hover:shadow-md transition-all active:scale-[0.98] group">
-                       <div className="flex items-center gap-3 mb-3">
-                         <div className="p-2.5 bg-gray-100 text-gray-700 rounded-lg group-hover:bg-gray-500 group-hover:text-white transition-colors shadow-inner border border-gray-200 group-hover:border-gray-600">
-                           <TbSearch size={18} />
-                         </div>
-                         <p className="font-semibold text-gray-800 text-[15px] group-hover:text-gray-700 transition-colors">สอบถามประวัติซ่อม</p>
-                       </div>
-                       <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
-                     </button>
-                  </div>
-                </div>
-             </section>
-
-             <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <button 
-                  onClick={() => setStatusFilter('all')}
-                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === 'all' ? 'border-accent-500 ring-2 ring-accent-500/20' : 'border-gray-100 hover:border-accent-300'}`}
-                >
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-accent-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
-                  <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">Total JOB Records</p>
-                  <p className="text-3xl font-medium text-accent-600 mt-2 relative z-10">{items.length} <span className="text-base font-medium text-accent-300 italic ml-1">รายการ</span></p>
-                </button>
-                <button 
-                  onClick={() => setStatusFilter('recorded')}
-                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === 'recorded' ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-gray-100 hover:border-emerald-300'}`}
-                >
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-                  <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">COMPLETED / เสร็จสิ้น</p>
-                  <p className="text-3xl font-medium text-emerald-600 mt-2 relative z-10">{items.filter(i => i.current_status !== 'A').length} <span className="text-base font-medium text-emerald-300 italic ml-1">รายการ</span></p>
-                </button>
-                <button 
-                  onClick={() => setStatusFilter('pending')}
-                  className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden transition-all hover:shadow-md active:scale-95 ${statusFilter === 'pending' ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-gray-100 hover:border-amber-300'}`}
-                >
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2 transition-all group-hover:scale-150" />
-                  <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">PROCESSING / กำลังทำ</p>
-                  <p className="text-3xl font-medium text-amber-600 mt-2 relative z-10">{items.filter(i => i.current_status === 'A').length} <span className="text-base font-medium text-amber-300 italic ml-1">รายการ</span></p>
-                </button>
-             </section>
-
-             <section className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                   <div>
-                    <h3 className="text-lg font-medium text-gray-800 tracking-tight">รายการงานซ่อมและต้นทุนสะสม</h3>
-                    <p className="text-xs font-medium text-gray-400 mt-0.5">กิจกรรมการซ่อมและการเบิกอะไหล่สะสมของรถแต่ละคัน</p>
-                  </div>
-                  <div className="flex items-center gap-4">
-                     <div className="flex items-center gap-1.5 p-1 bg-gray-50 border border-gray-200 rounded-xl">
-                        <button onClick={() => setStatusFilter('pending')} className={`px-4 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${statusFilter === 'pending' ? 'bg-white text-amber-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}>รอดำเนินการ</button>
-                        <button onClick={() => setStatusFilter('recorded')} className={`px-4 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${statusFilter === 'recorded' ? 'bg-white text-emerald-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}>เสร็จสิ้น</button>
-                     </div>
-                     <div className="w-[1px] h-8 bg-gray-200 mx-1"></div>
-                     <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลข JOB, เลขตัวถัง..." />
+                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">การจัดการต้นทุนและประวัติงานซ่อม</h1>
                   </div>
                 </div>
-                <RepairMainTable paginatedItems={paginatedItems} onEdit={handleEdit} onDelete={deleteItem} onCancelRequest={handleRequestCancel} currentPage={currentPage} totalItems={totalItems} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
+                <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                  <button
+                    onClick={() => handleNew(true)}
+                    className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm"
+                  >
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
+                        <FaPlus size={18} />
+                      </div>
+                      <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">บันทึกงานซ่อมใหม่</p>
+                    </div>
+                    <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิด JOB ใหม่และระบุรายการอะไหล่ที่ใช้สำหรับรถแต่ละคัน</p>
+                  </button>
+
+                  <button
+                    onClick={() => setViewMode('inquiry')}
+                    className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm"
+                  >
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
+                        <FaMagnifyingGlass size={18} />
+                      </div>
+                      <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">สอบถามประวัติซ่อม</p>
+                    </div>
+                    <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
+                  </button>
+                </div>
+              </div>
             </section>
+
+            <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+              <SummaryCard
+                icon={TbTools}
+                label="จำนวนงานซ่อมทั้งหมด"
+                value={items.length}
+                unit="รายการ"
+                color="orange"
+                isActive={statusFilter === 'all'}
+                onClick={() => setStatusFilter('all')}
+              />
+              <SummaryCard
+                icon={TbTools}
+                label="งานซ่อมที่เสร็จสิ้น"
+                value={items.filter(i => i.current_status === 'R' || i.current_status === 'B').length}
+                unit="รายการ"
+                color="emerald"
+                isActive={statusFilter === 'recorded'}
+                onClick={() => setStatusFilter('recorded')}
+              />
+              <SummaryCard
+                icon={TbTools}
+                label="งานซ่อมรอดำเนินการ"
+                value={items.filter(i => i.current_status === 'A').length}
+                unit="รายการ"
+                color="amber"
+                isActive={statusFilter === 'pending'}
+                onClick={() => setStatusFilter('pending')}
+              />
+              <SummaryCard
+                icon={TbTools}
+                label="รายการที่ยกเลิก"
+                value={items.filter(i => i.current_status === 'C').length}
+                unit="รายการ"
+                color="rose"
+                isActive={statusFilter === 'cancelled'}
+                onClick={() => setStatusFilter('cancelled')}
+              />
+            </section>
+
+            <DashboardMainTable
+              title="รายการงานซ่อมและต้นทุนสะสม"
+              icon={TbTools}
+              headerActions={
+                <>
+                  <div className="flex items-center gap-1.5 p-1 bg-gray-900 border border-gray-800 rounded-xl shadow-inner">
+                    <button onClick={() => setStatusFilter('pending')} className={`px-4 py-1.5 rounded-lg text-[11px] font-bold transition-all ${statusFilter === 'pending' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>รอดำเนินการ</button>
+                    <button onClick={() => setStatusFilter('recorded')} className={`px-4 py-1.5 rounded-lg text-[11px] font-bold transition-all ${statusFilter === 'recorded' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>เสร็จสิ้น</button>
+                    <button onClick={() => setStatusFilter('all')} className={`px-4 py-1.5 rounded-lg text-[11px] font-bold transition-all ${statusFilter === 'all' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>ทั้งหมด</button>
+                  </div>
+                  <div className="w-[1px] h-8 bg-gray-800 mx-1"></div>
+                  <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลข JOB, เลขตัวถัง..." />
+                </>
+              }
+              data={paginatedItems}
+              onRowClick={handleEdit}
+              columns={[
+                {
+                  header: 'เลขที่ JOB',
+                  key: 'job_no',
+                  width: '12%',
+                  render: (item) => <span className="text-sm font-bold text-orange-600 tracking-tight group-hover:text-orange-700 transition-colors uppercase whitespace-nowrap">{item.job_no}</span>
+                },
+                {
+                  header: 'วันที่',
+                  key: 'record_date',
+                  width: '10%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{item.record_date}</span>
+                },
+                {
+                  header: 'เลขตัวถัง',
+                  key: 'chassis_no',
+                  width: '15%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tracking-tight whitespace-nowrap">{item.chassis_no}</span>
+                },
+                {
+                  header: 'รถ / ทะเบียน',
+                  width: '15%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tracking-tight truncate max-w-[200px]" title={`${item.brand} ${item.model_desc}`}>{item.brand} {item.model_desc}</span>
+                },
+                {
+                  header: 'ผู้รับผิดชอบ',
+                  width: '10%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tracking-tight truncate">{item.mechanic_id || 'ยังไม่ได้ระบุ'}</span>
+                },
+                {
+                  header: 'ยอดสุทธิ (ก่อนภาษี)',
+                  align: 'right',
+                  width: '8%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                },
+                {
+                  header: 'VAT (7%)',
+                  align: 'right',
+                  width: '7%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-500 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost * (item.vat_rate / 100)), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                },
+                {
+                  header: 'ยอดรวมทั้งสิ้น',
+                  align: 'right',
+                  width: '8%',
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((s: number, i: any) => s + (i.quantity * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                },
+                {
+                  header: 'สถานะ',
+                  align: 'center',
+                  width: '8%',
+                  render: (item) => {
+                    const base = "px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap";
+                    switch (item.current_status) {
+                      case 'A': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ เปิดงานซ่อม</span>;
+                      case 'R':
+                      case 'B': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ เสร็จสิ้น</span>;
+                      case 'C': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิก</span>;
+                      default: return null;
+                    }
+                  }
+                },
+                {
+                  header: 'เครื่องมือ',
+                  align: 'right',
+                  width: '7%',
+                  render: (item) => (
+                    <div className="flex justify-end gap-2">
+                      <button onClick={(e) => { e.stopPropagation(); handleEdit(item); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn"><FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /></button>
+                      {item.current_status !== 'C' && (
+                        <button onClick={(e) => { e.stopPropagation(); handleRequestCancel(item.id); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn"><FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /></button>
+                      )}
+                    </div>
+                  )
+                }
+              ]}
+              pagination={{
+                currentPage,
+                totalItems,
+                pageSize,
+                onPageChange: setCurrentPage,
+                onPageSizeChange: setPageSize
+              }}
+            />
           </div>
         );
     }
@@ -380,6 +442,13 @@ const StockRepairPage = () => {
       <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData({ ...formData, staff_id: s.emp_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
       <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={m => { setFormData({ ...formData, mechanic_id: m.emp_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
       <ScrollToTop />
+      <ActionSpeedDial 
+        actions={['export_excel', 'print_form']}
+        onAction={(action) => {
+          if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
+          if (action === 'export_excel') Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel');
+        }} 
+      />
     </div>
   );
 };
