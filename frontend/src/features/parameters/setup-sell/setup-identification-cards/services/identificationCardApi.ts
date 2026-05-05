@@ -1,7 +1,6 @@
 import { clearStoredAuth, getStoredToken } from '../../../../../utils';
 import type {
   IdentificationCardItem,
-  IdentificationCardFormData,
   CreateIdentificationCardRequest,
   UpdateIdentificationCardRequest,
 } from '../types';
