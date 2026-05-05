@@ -14,7 +14,7 @@ interface CostInformationFormProps {
   setCreditorModalOpen: () => void;
   dueDate: string;
   editingId?: number | null;
-  userName?: string;
+  userName: string;
 }
 
 const CostInformationForm = ({
@@ -27,6 +27,7 @@ const CostInformationForm = ({
   setCreditorModalOpen,
   dueDate,
   editingId,
+  userName,
 }: CostInformationFormProps) => {
   // ?? Premium Standard Styling
 

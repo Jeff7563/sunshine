@@ -92,7 +92,8 @@ export const useStockReceiveForm = () => {
       if (sameYearItems.length > 0) {
         const nums = sameYearItems.map(i => {
           const parts = i.receive_id.split('-');
-          return parseInt(parts[parts.length - 1], 10);
+          const lastPart = parts[parts.length - 1];
+          return lastPart ? parseInt(lastPart, 10) : 0;
         }).filter(n => !isNaN(n));
         
         if (nums.length > 0) {
@@ -129,7 +130,7 @@ export const useStockReceiveForm = () => {
 
   useEffect(() => {
     if (!editingVehicleId && formData.source_from) {
-      setVehicleForm(prev => ({ ...prev, source_from: formData.source_from }));
+      setVehicleForm(prev => ({ ...prev, source_from: formData.source_from || 'พร้อมขาย' }));
     }
   }, [formData.source_from, editingVehicleId]);
 
@@ -235,7 +236,7 @@ export const useStockReceiveForm = () => {
       license_plate: v.license_plate ?? '',
       sub_model: v.sub_model ?? '',
       type_code: v.type_code ?? '',
-      tax_expire_date: v.tax_expire_date ?? '',
+      Tax_Expire_Dat: v.Tax_Expire_Dat ?? '',
       receive_condition: v.receive_condition ?? '',
       current_status: v.current_status ?? '',
       source_from: v.source_from ?? '',
@@ -270,7 +271,7 @@ export const useStockReceiveForm = () => {
       return;
     }
 
-    if (editingVehicleId !== null) {
+    if (editingVehicleId !== null && vehicleList[editingVehicleId]) {
       const newList = [...vehicleList];
       newList[editingVehicleId] = { ...vehicleForm, id: vehicleList[editingVehicleId].id };
       setVehicleList(newList);
@@ -278,7 +279,7 @@ export const useStockReceiveForm = () => {
     } else {
       setVehicleList(prev => [...prev, { ...vehicleForm, id: Date.now() }]);
     }
-    setVehicleForm({ ...emptyVehicleForm, created_by: userName, source_from: formData.source_from });
+    setVehicleForm({ ...emptyVehicleForm, created_by: userName, source_from: formData.source_from || 'พร้อมขาย' });
   };
 
   const handleImportExcel = (importedItems: ReceiveVehicleItem[]) => {

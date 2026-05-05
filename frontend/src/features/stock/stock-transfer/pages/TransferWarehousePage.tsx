@@ -188,6 +188,7 @@ const TransferWarehousePage = () => {
             <WarehouseTransferHeaderForm
               formData={formData} handleInputChange={handleInputChange} setModal={setModal}
               activeBranches={activeBranches} branchWarehouses={branchWarehouses}
+              userName={userName}
             />
           ) : (
             <TransferVehicleSelection

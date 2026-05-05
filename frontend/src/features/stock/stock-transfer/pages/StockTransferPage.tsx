@@ -311,13 +311,17 @@ const StockTransferPage = () => {
         </div>
       </section>
 
-      <TransferSummaryCards items={savedItems} statusFilter={statusFilter} setStatusFilter={setStatusFilter} />
+      <TransferSummaryCards
+        items={savedItems} statusFilter={statusFilter} setStatusFilter={setStatusFilter}
+        userName={userName}
+      />
 
       <TransferHistoryTable
         items={paginatedHistory} searchTerm={historySearchTerm} setSearchTerm={setHistorySearchTerm}
         branches={branches} warehouses={warehouses}
         currentPage={currentPage} pageSize={pageSize}
         onPageChange={setCurrentPage} onPageSizeChange={s => { setPageSize(s); setCurrentPage(1); }}
+        userName={userName}
         onRowClick={item => {
           setFormData(item);
           setEditingId(item.id);

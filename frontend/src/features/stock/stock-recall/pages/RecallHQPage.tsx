@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaFloppyDisk, FaArrowLeft, FaXmark, FaPlus, FaCheck, FaPencil, FaTrash } from 'react-icons/fa6';
-import { TbArrowBackUp, TbCalendarSearch, TbFolder, TbSortAscending, TbSortDescending, TbArrowsSort, TbSearch, TbChecklist, TbClockBolt } from 'react-icons/tb';
+import { TbArrowBackUp, TbCalendarSearch, TbFolder, TbSortAscending, TbSortDescending, TbArrowsSort, TbSearch, TbChecklist, TbClockBolt, TbUserCircle } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal, VoidModal, ScrollToTop, SearchBar, Pagination, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial } from '../../components';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import type { StockStatus } from '../../types';
 import type { StockBranch } from '../../stock-branch/types';
+import type { Account } from '@/features/auth/types';
 import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
@@ -47,8 +48,8 @@ const mockHistory: RecallHistoryItem[] = [
 const RecallHQPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const auth = useAuth();
-  const account = auth?.account;
-  const userName = account?.display_name || account?.username || 'User';
+  const account = auth?.account as Account | null;
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const { items: branches } = useStockBranch();
 

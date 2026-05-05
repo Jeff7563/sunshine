@@ -55,6 +55,9 @@ export type RepairLineFormData = Omit<RepairLineItem, 'id'>;
  * 🔐 AUTH TYPES
  */
 export interface AuthAccount {
+  acc_user?: string;
+  acc_fname?: string;
+  acc_lname?: string;
   username?: string;
   display_name?: string;
   role?: string;

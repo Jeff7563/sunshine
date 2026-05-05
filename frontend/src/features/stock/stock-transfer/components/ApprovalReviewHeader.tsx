@@ -5,9 +5,10 @@ import type { TransferApprovalItem } from '../types';
 
 interface ApprovalReviewHeaderProps {
   formData: TransferApprovalItem;
+  userName: string;
 }
 
-const ApprovalReviewHeader = ({ formData }: ApprovalReviewHeaderProps) => {
+const ApprovalReviewHeader = ({ formData, userName }: ApprovalReviewHeaderProps) => {
   const sideLabel = "w-[140px] shrink-0 text-right text-base font-semibold text-slate-500 leading-tight uppercase tracking-wide";
   const readOnlyValue = "flex-1 px-5 py-3 rounded-2xl bg-slate-50 border border-slate-100 text-sm font-semibold text-slate-800 shadow-inner group-hover/field:border-orange-200";
 

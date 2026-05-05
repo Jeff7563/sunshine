@@ -9,6 +9,7 @@ interface RepairInfoFormProps {
   setStaffModalOpen: (open: boolean) => void;
   setMechanicModalOpen: (open: boolean) => void;
   setChassisModalOpen: (open: boolean) => void;
+  userName: string;
 }
 
 const RepairInfoForm = ({
@@ -18,7 +19,8 @@ const RepairInfoForm = ({
   setBranchModalOpen,
   setStaffModalOpen,
   setMechanicModalOpen,
-  setChassisModalOpen
+  setChassisModalOpen,
+  userName
 }: RepairInfoFormProps) => {
   // 🎯 High-Contrast Premium Styling
   const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm";

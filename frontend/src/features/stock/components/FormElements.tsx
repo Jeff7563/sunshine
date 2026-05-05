@@ -22,7 +22,7 @@ const toDisplayDate = (val: string | number | readonly string[] | undefined): st
 };
 
 // Custom date input that shows dd/mm/yyyy but keeps yyyy-mm-dd value
-const DateInput: React.FC<FormInputProps> = ({ className, onChange, value, readOnly, disabled, ...rest }) => {
+const DateInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, onChange, value, readOnly, disabled, ...rest }) => {
   const hiddenRef = useRef<HTMLInputElement>(null);
   const displayValue = toDisplayDate(value as string);
 
@@ -93,7 +93,7 @@ export const FormInput: React.FC<FormInputProps> = ({
       </label>
       <div className={`flex-1 flex flex-col ${!isHorizontal ? 'w-full' : ''}`}>
         {isDate ? (
-          <DateInput className={className} {...props} />
+          <DateInput className={className} value={props.value} onChange={props.onChange} disabled={props.disabled} readOnly={props.readOnly} {...props} />
         ) : (
           <input 
             className={`w-full px-5 py-3 rounded-xl border ${error ? 'border-red-300 focus:border-red-500' : 'border-slate-200 focus:border-orange-500'} text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:ring-4 focus:ring-orange-500/10 transition-all ${className || ''}`}
@@ -114,10 +114,12 @@ interface LookupInputProps extends BaseFieldProps {
   disabled?: boolean;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   placeholder?: string;
+  className?: string;
+  icon?: React.ReactNode;
 }
 
 export const LookupInput: React.FC<LookupInputProps> = ({ 
-  label, value, onClick, required, readOnlyStyle, disabled, error, onChange, placeholder, orientation = 'vertical', labelWidth = 'w-[140px]'
+  label, value, onClick, required, readOnlyStyle, disabled, error, onChange, placeholder, orientation = 'vertical', labelWidth = 'w-[140px]', className, icon
 }) => {
   const isHorizontal = orientation === 'horizontal';
   const isEditable = !!onChange;
@@ -140,7 +142,7 @@ export const LookupInput: React.FC<LookupInputProps> = ({
           />
           {onClick && (
             <button onClick={onClick} disabled={disabled} type="button" className={`w-14 bg-orange-500 text-white flex items-center justify-center shrink-0 transition-colors ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:bg-orange-600'}`}>
-              <TbFolder size={22} />
+              {icon || <TbFolder size={22} />}
             </button>
           )}
         </div>

@@ -10,6 +10,7 @@ interface ReceivingHeaderFormProps {
   setModal: (key: string, value: boolean) => void;
   activeBranches: BranchItem[];
   activeWarehouses: WarehouseItem[];
+  userName: string;
 }
 
 const ReceivingHeaderForm = ({
@@ -17,7 +18,8 @@ const ReceivingHeaderForm = ({
   handleInputChange,
   setModal,
   activeBranches,
-  activeWarehouses
+  activeWarehouses,
+  userName
 }: ReceivingHeaderFormProps) => {
   const sideLabel = "w-[130px] xl:w-[150px] shrink-0 text-right text-base font-semibold text-gray-700 leading-tight uppercase tracking-wide";
   const classicInput = "w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm";

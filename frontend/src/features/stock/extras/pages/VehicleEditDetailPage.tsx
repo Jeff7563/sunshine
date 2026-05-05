@@ -7,13 +7,13 @@ import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } fro
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
-import type { 
-  VehicleEditDetailFormData, 
-  LookupVehicleItem, 
-  BrandItem, 
-  ModelItem, 
-  ColorItem, 
-  EmployeeItem 
+import type {
+  VehicleEditDetailFormData,
+  LookupVehicleItem,
+  BrandItem,
+  ModelItem,
+  ColorItem,
+  EmployeeItem
 } from '../types';
 
 const emptyForm: VehicleEditDetailFormData = {
@@ -41,7 +41,7 @@ const VehicleEditDetailPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { items: vehicles } = useStockReceive();
   const { brands, models, colors } = useMotorcycleCategories();
-  const { items: employees } = useEmployee();
+  const { data: employees } = useEmployee();
 
   const [formData, setFormData] = useState<VehicleEditDetailFormData>({
     ...emptyForm,
@@ -50,7 +50,7 @@ const VehicleEditDetailPage = () => {
     grade_out: 'B',
     sale_type: 'C'
   });
-  
+
   const [modals, setModals] = useState({ chassis: false, brand: false, model: false, type: false, color: false, receiver: false });
   const setModal = useCallback((k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v })), []);
 
@@ -74,7 +74,7 @@ const VehicleEditDetailPage = () => {
   return (
     <div className="relative min-h-screen bg-[#fcfdfe] text-slate-900 antialiased overflow-hidden flex flex-col h-full">
       <div ref={scrollRef} className="flex flex-col h-full overflow-y-auto pb-20">
-        
+
         <div className="bg-white border-b border-slate-100 px-6 lg:px-8 py-5">
           <PageHeader
             icon={TbEdit}
@@ -95,9 +95,9 @@ const VehicleEditDetailPage = () => {
 
         <div className="p-6 lg:p-8 max-w-[1580px] mx-auto w-full">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
-            
+
             <div className="xl:col-span-9 space-y-6">
-              
+
               <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                 <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
                   <TbLayoutColumns className="text-orange-500" size={20} />
@@ -192,28 +192,28 @@ const VehicleEditDetailPage = () => {
           </div>
         </div>
 
-        <LookupModal 
-          open={modals.chassis} title="ค้นหาและเลือกใบรับรถ" 
-          data={vehicles.flatMap(item => item.vehicles.map(v => ({ ...v, receive_id: item.receive_id })))} 
+        <LookupModal
+          open={modals.chassis} title="ค้นหาและเลือกใบรับรถ"
+          data={vehicles.flatMap(item => item.vehicles.map(v => ({ ...v, receive_id: item.receive_id })))}
           columns={[
-            { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, 
-            { key: 'brand', label: 'ยี่ห้อ' }, 
-            { key: 'model_desc', label: 'รุ่นรถ' }, 
+            { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
+            { key: 'brand', label: 'ยี่ห้อ' },
+            { key: 'model_desc', label: 'รุ่นรถ' },
             { key: 'status', label: 'สถานะ' }
-          ]} 
-          onSelect={(v: LookupVehicleItem) => { 
-            setFormData(p => ({ 
-              ...p, 
-              chassis_no: v.chassis_no, 
-              brand: v.brand ?? '', 
-              model: v.model_desc ?? '', 
-              color: v.color ?? '', 
+          ]}
+          onSelect={(v: LookupVehicleItem) => {
+            setFormData(p => ({
+              ...p,
+              chassis_no: v.chassis_no,
+              brand: v.brand ?? '',
+              model: v.model_desc ?? '',
+              color: v.color ?? '',
               engine_no: v.engine_no ?? '',
               vin_no: v.chassis_no
-            })); 
-            setModal('chassis', false); 
-          }} 
-          onClose={() => setModal('chassis', false)} 
+            }));
+            setModal('chassis', false);
+          }}
+          onClose={() => setModal('chassis', false)}
         />
         <LookupModal open={modals.brand} title="เลือกยี่ห้อรถ" data={brands} columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} onSelect={(v: BrandItem) => { setFormData(p => ({ ...p, brand: v.brand_name })); setModal('brand', false); }} onClose={() => setModal('brand', false)} />
         <LookupModal open={modals.model} title="เลือกรุ่นรถ" data={models.filter(m => !formData.brand || m.brand_name === formData.brand)} columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่น' }]} onSelect={(v: ModelItem) => { setFormData(p => ({ ...p, model: v.model_name })); setModal('model', false); }} onClose={() => setModal('model', false)} />

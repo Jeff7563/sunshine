@@ -65,7 +65,7 @@ const ReportStockCancellationPage = () => {
   const tableRef = useRef<HTMLDivElement>(null);
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : (account?.acc_user || 'แอดมินระบบ');
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({ 
     date_from: new Date().toISOString().split('T')[0], 
@@ -89,9 +89,9 @@ const ReportStockCancellationPage = () => {
   }, [processedData, shouldScroll]);
 
   const filteredLogs = mockLogs.filter((log) => {
-    if (filters?.date_from && log.cancel_date.split(' ')[0] < filters.date_from) return false;
-    if (filters?.date_to && log.cancel_date.split(' ')[0] > filters.date_to) return false;
-    if (filters?.doc_type !== 'all' && log.doc_type !== filters.doc_type) return false;
+    if (filters.date_from && log.cancel_date && (log.cancel_date.split(' ')[0] || '') < filters.date_from) return false;
+    if (filters.date_to && log.cancel_date && (log.cancel_date.split(' ')[0] || '') > filters.date_to) return false;
+    if (filters.doc_type !== 'all' && log.doc_type !== filters.doc_type) return false;
     return true;
   });
 

@@ -25,7 +25,7 @@ const ReportTransferByChassisPage = () => {
   const { items } = useStockTransfer();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : (account?.acc_user || 'แอดมินระบบ');
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
   
   const [searchTerm, setSearchTerm] = useState('');
   const [shouldScroll, setShouldScroll] = useState(false);

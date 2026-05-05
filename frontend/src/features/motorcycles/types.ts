@@ -9,7 +9,7 @@ export interface Motorcycle {
   cc: number;
   Model?: MotorcycleModel;
   Type?: MotorcycleType;
-  Coler?: MotorcycleColer;
+  Coler?: MotorcycleColor;
   Brand?: MotorcycleBrand;
 }
 
@@ -29,10 +29,12 @@ export interface MotorcycleType {
   type_name: string;
 }
 
-export interface MotorcycleColer {
+export interface MotorcycleColor {
   coler_id: number;
   coler_name: string;
 }
+
+export type MotorcycleColer = MotorcycleColor;
 
 export interface MotorcycleFormData {
   model_id: number;

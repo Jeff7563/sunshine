@@ -353,7 +353,7 @@ const RepairCostPage = () => {
         </table></div>
       </div>
 
-      <LookupModal open={branchModalOpen} title="เลือกสาขา" data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({...formData, branch_id: b.branch_id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
+      <LookupModal open={branchModalOpen} title="เลือกสาขา" data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({...formData, branch_id: b.branch_id || b.id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
       <LookupModal open={chassisModalOpen} title="ค้นหารถ" data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={(v: VehicleItem) => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
       <LookupModal open={staffModalOpen} title="เลือกพนักงาน" data={mockStaff} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: StaffItem) => { setFormData({...formData, staff_id: s.emp_code}); setStaffModalOpen(false); }} onClose={() => setStaffModalOpen(false)} />
       <LookupModal open={mechanicModalOpen} title="เลือกช่าง" data={mockMechanics} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: MechanicItem) => { setFormData({...formData, mechanic_id: m.emp_code}); setMechanicModalOpen(false); }} onClose={() => setMechanicModalOpen(false)} />

@@ -15,7 +15,8 @@ import RepairPartsTable from '../components/RepairPartsTable';
 import RepairInquiryView from '../components/RepairInquiryView';
 
 const emptyForm: StockRepairFormData = {
-  job_no: '', chassis_no: '', brand: '', model_desc: '', sub_model: '', color: '',
+  job_no: '', chassis_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
+  type_code: '', engine_size: '', condition: 'รถใหม่',
   license_plate: '', branch_id: 0, staff_id: '', mechanic_id: '',
   record_date: new Date().toISOString().split('T')[0] ?? '',
   vat_rate: 7, current_status: 'pending',
@@ -35,8 +36,8 @@ const formatMetaDate = (dateStr?: string) => {
 
 const StockRepairPage = () => {
   const auth = useAuth();
-  const account = auth?.account as AuthAccount;
-  const userName = account?.display_name || account?.username || 'User';
+  const account = auth?.account as AuthAccount | null;
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const { items, addItem, updateItem, deleteItem, requestCancel } = useStockRepair();
   const { items: branches } = useStockBranch();
@@ -242,6 +243,7 @@ const StockRepairPage = () => {
                       branches={branches} setBranchModalOpen={() => setModalOpen('branch', true)}
                       setStaffModalOpen={() => setModalOpen('staff', true)} setMechanicModalOpen={() => setModalOpen('mechanic', true)}
                       setChassisModalOpen={() => setModalOpen('chassis', true)}
+                      userName={userName}
                     />
                   </div>
                 ) : (

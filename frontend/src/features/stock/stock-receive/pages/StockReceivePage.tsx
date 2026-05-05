@@ -230,6 +230,7 @@ const StockReceivePage = () => {
                       errors={receiveErrors}
                       onClearError={(field) => setReceiveErrors((prev) => ({ ...prev, [field]: undefined }))}
                       onImportExcel={handleImportExcel}
+                      userName={userName}
                     />
                   </div>
                 ) : (

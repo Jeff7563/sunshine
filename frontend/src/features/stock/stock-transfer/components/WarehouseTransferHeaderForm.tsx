@@ -10,6 +10,7 @@ interface WarehouseTransferHeaderFormProps {
   setModal: (key: string, value: boolean) => void;
   activeBranches: BranchItem[];
   branchWarehouses: WarehouseItem[];
+  userName: string;
 }
 
 const WarehouseTransferHeaderForm = ({
@@ -17,7 +18,8 @@ const WarehouseTransferHeaderForm = ({
   handleInputChange,
   setModal,
   activeBranches,
-  branchWarehouses
+  branchWarehouses,
+  userName
 }: WarehouseTransferHeaderFormProps) => {
 
   return (

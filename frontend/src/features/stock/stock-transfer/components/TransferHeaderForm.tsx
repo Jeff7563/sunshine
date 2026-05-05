@@ -6,12 +6,13 @@ import type { BranchItem } from '../../stock-branch/types';
 import type { WarehouseItem } from '../../stock-warehouse/types';
 
 interface TransferHeaderFormProps {
-  formData: TransferBranchFormData;
-  handleInputChange: (key: keyof TransferBranchFormData, value: any) => void;
+  formData: any; // Using any to bridge transition between Omit types and full StockTransferItem
+  handleInputChange: (key: any, value: any) => void;
   setModal: (key: string, value: boolean) => void;
   activeBranches: BranchItem[];
   fromWarehouses: WarehouseItem[];
   toWarehouses: WarehouseItem[];
+  userName?: string;
 }
 
 const TransferHeaderForm = ({
@@ -21,6 +22,7 @@ const TransferHeaderForm = ({
   activeBranches,
   fromWarehouses,
   toWarehouses,
+  userName,
 }: TransferHeaderFormProps) => {
 
   return (

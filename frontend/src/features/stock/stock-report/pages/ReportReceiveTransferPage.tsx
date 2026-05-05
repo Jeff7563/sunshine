@@ -44,7 +44,7 @@ const ReportReceiveTransferPage = () => {
   const { items: warehouses } = useStockWarehouse();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : (account?.acc_user || 'แอดมินระบบ');
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     from_branch_id: '', from_branch_name: '',
@@ -78,19 +78,26 @@ const ReportReceiveTransferPage = () => {
   });
   const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
 
-  const allVehicles: BranchTransferVehicle[] = items
-    .flatMap((item: StockTransferItem) => item.vehicles.map((v) => ({
-      ...v,
-      transfer_no: item.transfer_no,
-      transfer_date: item.transfer_date,
-      from_branch_name: item.from_branch_name || '-',
-      status: item.status,
-    })))
-    .filter((v: BranchTransferVehicle) => {
-      if (filters.date_from && v.transfer_date < filters.date_from) return false;
-      if (filters.date_to && v.transfer_date > filters.date_to) return false;
-      return true;
-    });
+  const memoizedData = useMemo(() => {
+    return items
+      .flatMap((item: StockTransferItem) => item.vehicles.map((v) => ({
+        ...v,
+        model: v.model_name || v.model || v.model_desc || '-',
+        transfer_no: item.transfer_no,
+        transfer_date: item.transfer_date,
+        from_branch_name: item.from_branch_name || '-',
+        status: item.status,
+      })))
+      .filter((v: BranchTransferVehicle) => {
+        if (filters.date_from && v.transfer_date < filters.date_from) return false;
+        if (filters.date_to && v.transfer_date > filters.date_to) return false;
+        return true;
+      });
+  }, [items, filters]);
+
+  useEffect(() => {
+    setProcessedData(memoizedData);
+  }, [memoizedData]);
 
   const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
@@ -130,7 +137,7 @@ const ReportReceiveTransferPage = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={() => exportRawToExcel(allVehicles, 'ReceiveTransferReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
+          <button onClick={() => exportRawToExcel(processedData, 'ReceiveTransferReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
           <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
@@ -138,7 +145,6 @@ const ReportReceiveTransferPage = () => {
           </button>
           <button 
             onClick={() => {
-              setProcessedData(allVehicles);
               setShowResults(true);
               setShouldScroll(true);
             }} 
@@ -323,11 +329,11 @@ const ReportReceiveTransferPage = () => {
       </div>
 
       {/* Lookup Modals */}
-      <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b: StockBranch) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
-      <LookupModal open={modals.to_branch} title="เลือกสาขาปลายทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('to_branch', false)} onSelect={(b: StockBranch) => { setFilters(p => ({ ...p, to_branch_id: String(b.branch_id), to_branch_name: String(b.branch_name) })); setModal('to_branch', false); }} />
-      <LookupModal open={modals.from_warehouse} title="เลือกคลังต้นทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('from_warehouse', false)} onSelect={(w: StockWarehouse) => { setFilters(p => ({ ...p, from_warehouse_id: String(w.warehouse_id), from_warehouse_name: String(w.warehouse_name) })); setModal('from_warehouse', false); }} />
-      <LookupModal open={modals.to_warehouse} title="เลือกคลังปลายทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('to_warehouse', false)} onSelect={(w: StockWarehouse) => { setFilters(p => ({ ...p, to_warehouse_id: String(w.warehouse_id), to_warehouse_name: String(w.warehouse_name) })); setModal('to_warehouse', false); }} />
-      <LookupModal open={modals.product_type} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]} data={[]} onClose={() => setModal('product_type', false)} onSelect={(t: { code: string; name: string }) => { setFilters(p => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
+      <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
+      <LookupModal open={modals.to_branch} title="เลือกสาขาปลายทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('to_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, to_branch_id: String(b.branch_id), to_branch_name: String(b.branch_name) })); setModal('to_branch', false); }} />
+      <LookupModal open={modals.from_warehouse} title="เลือกคลังต้นทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('from_warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, from_warehouse_id: String(w.warehouse_id), from_warehouse_name: String(w.warehouse_name) })); setModal('from_warehouse', false); }} />
+      <LookupModal open={modals.to_warehouse} title="เลือกคลังปลายทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('to_warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, to_warehouse_id: String(w.warehouse_id), to_warehouse_name: String(w.warehouse_name) })); setModal('to_warehouse', false); }} />
+      <LookupModal open={modals.product_type} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]} data={[]} onClose={() => setModal('product_type', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
       <ScrollToTop containerRef={scrollRef} />
     </div>
   );

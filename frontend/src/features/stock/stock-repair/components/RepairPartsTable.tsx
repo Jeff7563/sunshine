@@ -20,7 +20,13 @@ const RepairPartsTable = ({
   const totalAmount = totalBeforeVat + totalVat;
 
   const addLine = () => {
-    setRepairLines([...repairLines, { item_name: '', quantity: 1, unit_cost: 0 }]);
+    setRepairLines([...repairLines, { 
+      item_name: '', 
+      quantity: 1, 
+      unit_cost: 0, 
+      item_vat: 0, 
+      total_inc_vat: 0 
+    }]);
   };
 
   const updateLine = (idx: number, key: keyof RepairLineFormData, val: string | number) => {

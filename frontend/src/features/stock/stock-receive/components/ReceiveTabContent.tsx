@@ -23,6 +23,9 @@ type Props = {
   onOpenCreditorModal: () => void;
   onClearError: (field: keyof ReceiveFormErrors) => void;
   onImportExcel: (items: ReceiveVehicleItem[]) => void;
+  userName: string;
+  inputClass?: string;
+  labelClass?: string;
 };
 
 const sourceOptions = [
@@ -36,7 +39,8 @@ const sourceOptions = [
 const ReceiveTabContent = ({
   formData, setFormData, activeBranches, activeWarehouses, creditorOptions,
   onOpenBranchModal, onOpenWarehouseModal, errors,
-  onOpenCreditorModal, onClearError, onImportExcel,
+  onOpenCreditorModal, onClearError, onImportExcel, userName,
+  inputClass, labelClass
 }: Props) => {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -80,40 +84,40 @@ const ReceiveTabContent = ({
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-x-14 gap-y-10 relative z-10">
           {/* Section 1: ข้อมูลหลักเอกสาร (Main Doc Info) */}
           <div className="xl:col-span-4 space-y-6">
-            <FormInput 
-              label="เลขที่ใบรับ" 
-              value={formData.receive_id || 'ระบบจะรันเลขให้อัตโนมัติ'} 
+            <FormInput
+              label="เลขที่ใบรับ"
+              value={formData.receive_id || 'ระบบจะรันเลขให้อัตโนมัติ'}
               readOnly
-              error={errors.receive_id} 
-              required 
-              orientation="horizontal" 
+              error={errors.receive_id}
+              required
+              orientation="horizontal"
               className="bg-gray-50 text-gray-500"
             />
-            <FormInput 
-              label="วันที่รับรถ" 
-              type="date" 
-              value={formData.receive_date} 
-              onChange={(e) => { setFormData((p) => ({ ...p, receive_date: e.target.value })); onClearError('receive_date'); }} 
-              error={errors.receive_date} 
-              required 
-              orientation="horizontal" 
+            <FormInput
+              label="วันที่รับรถ"
+              type="date"
+              value={formData.receive_date}
+              onChange={(e) => { setFormData((p) => ({ ...p, receive_date: e.target.value })); onClearError('receive_date'); }}
+              error={errors.receive_date}
+              required
+              orientation="horizontal"
             />
-            <LookupInput 
-              label="สาขาที่รับ" 
-              value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} 
-              onClick={onOpenBranchModal} 
-              error={errors.branch_id} 
-              required 
-              orientation="horizontal" 
+            <LookupInput
+              label="สาขาที่รับ"
+              value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''}
+              onClick={onOpenBranchModal}
+              error={errors.branch_id}
+              required
+              orientation="horizontal"
             />
-            <LookupInput 
-              label="คลังสินค้า" 
-              value={activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name ?? ''} 
-              onClick={formData.branch_id !== 0 ? onOpenWarehouseModal : undefined} 
-              disabled={formData.branch_id === 0} 
-              orientation="horizontal" 
+            <LookupInput
+              label="คลังสินค้า"
+              value={activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name ?? ''}
+              onClick={formData.branch_id !== 0 ? onOpenWarehouseModal : undefined}
+              disabled={formData.branch_id === 0}
+              orientation="horizontal"
             />
-            
+
             <div className="flex items-center gap-4 group/field">
               <label className="w-[140px] shrink-0 text-right text-base font-semibold text-slate-700 leading-tight">ประเภทรถ</label>
               <div className="flex-1 flex p-1 bg-gray-50 rounded-2xl border border-gray-200">
@@ -139,54 +143,44 @@ const ReceiveTabContent = ({
 
           {/* Section 2: ข้อมูลคู่ค้าและการจัดส่ง (Supplier & Delivery Info) */}
           <div className="xl:col-span-4 space-y-6">
-            <LookupInput 
-              label="รหัสเจ้าหนี้" 
-              value={formData.supplier_id} 
+            <LookupInput
+              label="รหัสเจ้าหนี้"
+              value={formData.supplier_id}
               onChange={(e) => {
                 const code = e.target.value;
                 const matched = creditorOptions.find(c => (c.supplier_id || '').toLowerCase() === (code || '').trim().toLowerCase());
                 setFormData(p => ({ ...p, supplier_id: code, creditor_name: matched?.creditor_name ?? p.creditor_name }));
-              }} 
-              onClick={onOpenCreditorModal} 
-              error={!hasCreditorMatch ? '⚠️ ไม่พบข้อมูลเจ้าหนี้' : undefined} 
-              orientation="horizontal" 
+              }}
+              onClick={onOpenCreditorModal}
+              error={!hasCreditorMatch ? '⚠️ ไม่พบข้อมูลเจ้าหนี้' : undefined}
+              orientation="horizontal"
             />
-            <FormInput 
-              label="ผู้ผลิตรถ" 
-              value={formData.creditor_name} 
-              onChange={(e) => setFormData((p) => ({ ...p, creditor_name: e.target.value }))} 
-              orientation="horizontal" 
+            <FormInput
+              label="ผู้ผลิตรถ"
+              value={formData.creditor_name}
+              onChange={(e) => setFormData((p) => ({ ...p, creditor_name: e.target.value }))}
+              orientation="horizontal"
             />
-            <FormSelect 
-              label="ประเภทที่มา" 
-              value={formData.source_from || 'พร้อมขาย'} 
-              onChange={(e) => setFormData({ ...formData, source_from: e.target.value })} 
-              options={sourceOptions} 
-              orientation="horizontal" 
+            <FormSelect
+              label="ประเภทที่มา"
+              value={formData.source_from || 'พร้อมขาย'}
+              onChange={(e) => setFormData({ ...formData, source_from: e.target.value })}
+              options={sourceOptions}
+              orientation="horizontal"
             />
-            <FormInput 
-              label="เลขใบส่งรถ" 
-              value={formData.delivery_no} 
-              onChange={(e) => setFormData((p) => ({ ...p, delivery_no: e.target.value }))} 
-              orientation="horizontal" 
+            <FormInput
+              label="เลขใบส่งรถ"
+              value={formData.delivery_no}
+              onChange={(e) => setFormData((p) => ({ ...p, delivery_no: e.target.value }))}
+              orientation="horizontal"
             />
-            <FormInput 
-              label="วันที่ส่งของ" 
-              type="date" 
-              value={formData.delivery_date} 
-              onChange={(e) => setFormData((p) => ({ ...p, delivery_date: e.target.value }))} 
-              orientation="horizontal" 
+            <FormInput
+              label="วันที่ส่งของ"
+              type="date"
+              value={formData.delivery_date}
+              onChange={(e) => setFormData((p) => ({ ...p, delivery_date: e.target.value }))}
+              orientation="horizontal"
             />
-            <div className="flex items-center gap-4 group/field">
-              <label className="w-[140px] shrink-0 text-right text-base font-semibold text-slate-700 leading-tight">หมายเหตุ (บิล)</label>
-              <textarea 
-                rows={1} 
-                value={formData.remark} 
-                onChange={(e) => setFormData((p) => ({ ...p, remark: e.target.value }))} 
-                className="w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:border-orange-500 transition-all flex-1 resize-none" 
-                placeholder="หมายเหตุรวมของบิลนี้..." 
-              />
-            </div>
           </div>
 
           {/* Tax Section - Styled like a premium sidebar Info card */}
@@ -205,28 +199,28 @@ const ReceiveTabContent = ({
               </div>
 
               <div className="space-y-7 relative z-10 flex-1 text-gray-900">
-                <FormInput 
-                  label="เลขที่ใบกำกับภาษี" 
-                  value={formData.invoice_no} 
-                  onChange={(e) => setFormData((p) => ({ ...p, invoice_no: e.target.value }))} 
-                  placeholder="ระบุเลขที่ใบกำกับภาษี..." 
-                  orientation="vertical" 
+                <FormInput
+                  label="เลขที่ใบกำกับภาษี"
+                  value={formData.invoice_no}
+                  onChange={(e) => setFormData((p) => ({ ...p, invoice_no: e.target.value }))}
+                  placeholder="ระบุเลขที่ใบกำกับภาษี..."
+                  orientation="vertical"
                   className="!border-amber-100 focus:!border-orange-400 bg-white/80 uppercase"
                 />
-                <FormInput 
-                  label="วันที่ใบกำกับภาษี" 
-                  type="date" 
-                  value={formData.invoice_date} 
-                  onChange={(e) => setFormData((p) => ({ ...p, invoice_date: e.target.value }))} 
-                  orientation="vertical" 
+                <FormInput
+                  label="วันที่ใบกำกับภาษี"
+                  type="date"
+                  value={formData.invoice_date}
+                  onChange={(e) => setFormData((p) => ({ ...p, invoice_date: e.target.value }))}
+                  orientation="vertical"
                   className="!border-amber-100 focus:!border-orange-400 bg-white/80"
                 />
-                <FormInput 
-                  label="ผู้ออกใบกำกับภาษี" 
-                  value={formData.invoice_issuer_name} 
-                  onChange={(e) => setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))} 
-                  placeholder="ชื่อบริษัทผู้ออกใบกำกับ..." 
-                  orientation="vertical" 
+                <FormInput
+                  label="ผู้ออกใบกำกับภาษี"
+                  value={formData.invoice_issuer_name}
+                  onChange={(e) => setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))}
+                  placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
+                  orientation="vertical"
                   className="!border-amber-100 focus:!border-orange-400 bg-white/80"
                 />
               </div>

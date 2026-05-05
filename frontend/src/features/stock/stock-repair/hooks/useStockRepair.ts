@@ -59,7 +59,7 @@ export const useStockRepair = () => {
         ...data,
         current_status: data.current_status || 'pending',
         repair_items,
-        created_by: account?.username || 'system',
+        created_by: account?.acc_user || 'system',
         created_date: new Date().toISOString()
       };
 
@@ -143,7 +143,7 @@ export const useStockRepair = () => {
       const payload = { 
         current_status: 'cancelled' as RepairStatus, 
         cancel_reason: reason,
-        cancelled_by: account?.username || 'system'
+        cancelled_by: account?.acc_user || 'system'
       };
 
       let updated;

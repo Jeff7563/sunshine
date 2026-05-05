@@ -79,7 +79,7 @@ const RetroactiveTaxInvoiceContent = () => {
   const handleLookupSelect = (selected: Record<string, any>) => {
     if (searchType === 'receive_id') {
       setSearchValue(selected.receive_id);
-      processFoundItem(selected);
+      processFoundItem(selected as StockReceiveItem);
     } else {
       const parent = items.find(i => i.receive_id === selected.receive_id);
       if (parent) {
@@ -252,7 +252,7 @@ const RetroactiveTaxInvoiceContent = () => {
             ]
           : [
               { key: 'chassis_no', label: 'หมายเลขตัวถัง', width: '200px' },
-              { key: 'model', label: 'รุ่นรถ', width: '150px' },
+              { key: 'model_desc', label: 'รุ่นรถ', width: '150px' },
               { key: 'receive_id', label: 'จากเลขที่รับ', width: '150px' },
               { key: 'receive_date', label: 'วันที่รับเข้า' }
             ]

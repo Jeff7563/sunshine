@@ -7,9 +7,10 @@ interface TransferSummaryCardsProps {
   items: any[];
   statusFilter: string;
   setStatusFilter: (status: string) => void;
+  userName: string;
 }
 
-const TransferSummaryCards = ({ items, statusFilter, setStatusFilter }: TransferSummaryCardsProps) => {
+const TransferSummaryCards = ({ items, statusFilter, setStatusFilter, userName }: TransferSummaryCardsProps) => {
   const cards = [
     { label: 'รายการโอนทั้งหมด', value: items.length, unit: 'รายการ', color: 'orange' as const, icon: TbArrowsTransferDown, status: 'all' },
     { label: 'รายการที่สำเร็จ', value: items.filter(i => i.status === 'completed').length, unit: 'รายการ', color: 'emerald' as const, icon: TbCircleCheck, status: 'completed' },

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbFileInvoice, TbReceipt } from 'react-icons/tb';
 import { FaFloppyDisk } from 'react-icons/fa6';
 import { Alert } from '@/utils/sweetalert';
@@ -16,6 +17,8 @@ interface ReceiveDocument {
 }
 
 const RetroactiveTaxInvoicePage = () => {
+  const { account } = useAuth();
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
   const { items } = useStockReceive();
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');
@@ -75,7 +78,7 @@ const RetroactiveTaxInvoicePage = () => {
   const handleLookupSelect = (selected: Record<string, any>) => {
     if (searchType === 'receive_id') {
       setSearchValue(selected.receive_id);
-      processFoundItem(selected);
+      processFoundItem(selected as StockReceiveItem);
     } else {
       const parent = items.find(i => i.receive_id === selected.receive_id);
       if (parent) {

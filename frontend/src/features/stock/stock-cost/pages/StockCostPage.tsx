@@ -39,7 +39,7 @@ const formatMetaDate = (dateStr?: string) => {
 const StockCostPage = () => {
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : (account?.acc_user || 'User');
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const {
     items,
@@ -217,6 +217,7 @@ const StockCostPage = () => {
                       setCreditorModalOpen={() => setModalOpen('creditor', true)}
                       dueDate={dueDate as string}
                       editingId={editingId}
+                      userName={userName}
                     />
                   </div>
                 ) : (
@@ -441,13 +442,13 @@ const StockCostPage = () => {
 
       <CostLookupModals
         branchModalOpen={modals.branch} onCloseBranch={() => setModalOpen('branch', false)}
-        activeBranches={branches.filter(b => b.is_active)} onSelectBranch={(b: StockBranch) => { setFormData(p => ({ ...p, branch_id: Number(b.branch_id) })); setModalOpen('branch', false); }}
+        activeBranches={branches.filter(b => b.is_active)} onSelectBranch={(b: any) => { setFormData(p => ({ ...p, branch_id: Number(b.branch_id) })); setModalOpen('branch', false); }}
         employeeModalOpen={modals.employee} onCloseEmployee={() => setModalOpen('employee', false)}
-        mockEmployees={mockEmployees} onSelectEmployee={(row: { emp_code: string; name: string }) => { setFormData(p => ({ ...p, receiver_id: row.emp_code })); setModalOpen('employee', false); }}
+        mockEmployees={mockEmployees} onSelectEmployee={(row: any) => { setFormData(p => ({ ...p, receiver_id: row.emp_code })); setModalOpen('employee', false); }}
         creditorModalOpen={modals.creditor} onCloseCreditor={() => setModalOpen('creditor', false)}
-        creditorOptions={creditorOptions} onSelectCreditor={(row: { creditor_code: string; creditor_name: string }) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), supplier_id: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
+        creditorOptions={creditorOptions} onSelectCreditor={(row: any) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), supplier_id: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
         receiveModalOpen={modals.receive} onCloseReceive={() => setModalOpen('receive', false)}
-        receiveItems={receiveItems} onSelectReceive={(row: { receive_id: number }) => { handleLookupReceive(row.receive_id); setModalOpen('receive', false); }}
+        receiveItems={receiveItems} onSelectReceive={(row: any) => { handleLookupReceive(row.receive_id); setModalOpen('receive', false); }}
       />
       <ScrollToTop />
       <ActionSpeedDial 

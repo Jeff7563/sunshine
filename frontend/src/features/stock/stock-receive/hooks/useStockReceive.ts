@@ -30,7 +30,7 @@ const MOCK_DATA: StockReceiveItem[] = [
         engine_no: 'SD54E1234501',
         license_plate: '',
         brand: 'Honda',
-        model: 'CB150R',
+        model_desc: 'CB150R',
         sub_model: '',
         color: 'สีดำ',
         type_code: '',
@@ -53,7 +53,7 @@ export const useStockReceive = () => {
     const vehicles: ReceiveVehicleItem[] = vehicleList.map((v) => ({
       ...v,
       id: nextVehicleId++,
-      created_by: account?.username || 'system',
+      created_by: account?.acc_user || 'system',
       created_date: new Date().toISOString(),
     }));
     setItems((prev) => [
@@ -63,7 +63,7 @@ export const useStockReceive = () => {
         id: Math.max(...prev.map((i) => i.id), 0) + 1,
         branch_name: '',
         warehouse_name: '',
-        created_by: account?.username || 'system',
+        created_by: account?.acc_user || 'system',
         created_date: new Date().toISOString(),
         vehicles,
       },
@@ -91,12 +91,12 @@ export const useStockReceive = () => {
         ...item, 
         status: 'cancelled', 
         cancel_reason: reason, 
-        cancelled_by: account?.username || 'system' 
+        cancelled_by: account?.acc_user || 'system' 
       };
     }));
   }, [setItems, account]);
 
-  const updateInvoices = useCallback((receiveId: string, vehiclesWithInvoices: ReceiveVehicleItem[], batchHeader?: { invoice_no?: string; invoice_date?: string; invoice_issuer_name?: string }) => {
+  const updateInvoices = useCallback((receiveId: string, vehiclesWithInvoices: any[], batchHeader?: { invoice_no?: string; invoice_date?: string; invoice_issuer_name?: string }) => {
     setItems((prev) => prev.map((item) => {
       if (item.receive_id !== receiveId) return item;
       

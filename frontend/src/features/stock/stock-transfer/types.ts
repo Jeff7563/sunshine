@@ -80,9 +80,25 @@ export interface StockTransferItem {
 // ========================================
 // 🔄 LEGACY COMPATIBILITY (จะค่อยๆ ทยอยเปลี่ยนออก)
 // ========================================
-export type TransferBranchFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'status' | 'transfer_type'>;
+export type TransferBranchFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'status' | 'transfer_type'> & {
+  carrier_id1?: string;
+  carrier_id2?: string;
+};
 export type TransferWarehouseFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'status' | 'transfer_type' | 'to_branch_id'>;
-export type TransferReceivingFormData = StockTransferItem; 
+export interface TransferReceivingFormData {
+  transfer_date: string;
+  transfer_no: string;
+  receive_date: string;
+  dispatch_branch_id: number;
+  receiving_branch_id: number;
+  to_warehouse_id: number;
+  sender_staff_id: string;
+  receiver_staff_id: string;
+  approver_id: string;
+  created_by: string;
+  created_date: string;
+  remark?: string;
+}
 
 // ข้อมูลฟอร์มที่ใช้ใน Component ต่างๆ
 export type StockTransferFormData = any; // ใช้ชั่วคราวเพื่อรอ Refactor useTransferForm
@@ -144,4 +160,10 @@ export interface CancellationLogEntry {
   void_date: string;
   void_remark: string;
 }
+
+// Re-exports for standardized module access
+export type { TransferApprovalItem, TransferApprovalVehicle } from '../types';
+export type TransferWarehouseVehicle = TransferVehicle;
+export type TransferReceivingVehicle = TransferVehicle;
+export type TransferBranchVehicle = TransferVehicle;
 

@@ -7,7 +7,7 @@ import { useStockRepair } from '../hooks/useStockRepair';
 import { PageHeader, Pagination, LookupModal, DashboardMainTable } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 import { usePagination } from '../../hooks/usePagination';
-import type { StockRepairItem, RepairLineItem } from '../types';
+import type { StockRepairItem, RepairLineItem, RepairLineFormData } from '../types';
 
 interface RepairTotals {
   cost: number;
@@ -40,12 +40,15 @@ const RepairHistoryPage = () => {
     reader.onload = (event) => {
       try {
         const data = event.target?.result;
+        if (!data) return;
         const workbook = XLSX.read(data, { type: 'binary' });
         const firstSheetName = workbook.SheetNames[0];
         if (!firstSheetName) return;
-        const json = XLSX.utils.sheet_to_json<ExcelRepairRow>(workbook.Sheets[firstSheetName]);
+        const sheet = workbook.Sheets[firstSheetName];
+        if (!sheet) return;
+        const json = XLSX.utils.sheet_to_json<ExcelRepairRow>(sheet);
         if (json.length === 0) return;
-        const lastId = Math.max(...items.map((i: StockRepairItem) => i.id), 0);
+        const lastId = Math.max(...items.map((i: StockRepairItem) => i.id || 0), 0);
         const importedItems: StockRepairItem[] = json.map((row, index) => {
           const subtotal = Number(row.cost) || 0;
           return {

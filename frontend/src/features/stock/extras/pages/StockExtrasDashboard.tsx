@@ -109,7 +109,7 @@ const StockExtrasDashboard = () => {
                   ))}
                 </div>
                 
-                {category.id !== categories[categories.length - 1].id && (
+                {category.id !== categories[categories.length - 1]?.id && (
                   <div className="h-px bg-gray-100 w-full mt-4"></div>
                 )}
               </div>

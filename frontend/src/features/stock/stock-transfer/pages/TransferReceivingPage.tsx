@@ -164,6 +164,7 @@ const TransferReceivingPage = () => {
             <ReceivingHeaderForm
               formData={formData} handleInputChange={handleInputChange} setModal={setModal}
               activeBranches={activeBranches} activeWarehouses={activeWarehouses}
+              userName={userName}
             />
           ) : (
             <div className="p-8 max-w-[1600px] mx-auto">
