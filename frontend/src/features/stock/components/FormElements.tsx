@@ -1,31 +1,90 @@
-import React from 'react';
-import { TbFolder } from 'react-icons/tb';
+import React, { useRef } from 'react';
+import { TbFolder, TbCalendar } from 'react-icons/tb';
 
 interface BaseFieldProps {
   label: string;
   error?: string;
   required?: boolean;
   orientation?: 'vertical' | 'horizontal';
-  labelWidth?: string; // used for horizontal orientation, e.g. 'w-[140px]'
+  labelWidth?: string;
 }
 
 interface FormInputProps extends React.InputHTMLAttributes<HTMLInputElement>, BaseFieldProps {}
+
+// Converts yyyy-mm-dd → dd/mm/yyyy for display
+const toDisplayDate = (val: string | number | readonly string[] | undefined): string => {
+  if (!val || typeof val !== 'string') return '';
+  const parts = val.split('-');
+  if (parts.length === 3 && parts[0]!.length === 4) {
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+  return String(val);
+};
+
+// Custom date input that shows dd/mm/yyyy but keeps yyyy-mm-dd value
+const DateInput: React.FC<FormInputProps> = ({ className, onChange, value, readOnly, disabled, ...rest }) => {
+  const hiddenRef = useRef<HTMLInputElement>(null);
+  const displayValue = toDisplayDate(value as string);
+
+  return (
+    <div className="relative">
+      {/* Visible display input */}
+      <input
+        type="text"
+        readOnly
+        value={displayValue}
+        disabled={disabled}
+        placeholder="วว/ดด/ปปปป"
+        onClick={() => !readOnly && !disabled && hiddenRef.current?.showPicker?.()}
+        className={`w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm transition-all cursor-pointer pr-12 ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className || ''}`}
+      />
+      {/* Calendar icon */}
+      {!readOnly && (
+        <button
+          type="button"
+          tabIndex={-1}
+          disabled={disabled}
+          onClick={() => hiddenRef.current?.showPicker?.()}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-orange-500 transition-colors"
+        >
+          <TbCalendar size={20} />
+        </button>
+      )}
+      {/* Hidden native date input for picker */}
+      <input
+        ref={hiddenRef}
+        type="date"
+        value={value as string}
+        onChange={onChange}
+        disabled={disabled}
+        tabIndex={-1}
+        className="sr-only"
+        {...rest}
+      />
+    </div>
+  );
+};
 
 export const FormInput: React.FC<FormInputProps> = ({ 
   label, error, required, orientation = 'vertical', labelWidth = 'w-[140px]', className, ...props 
 }) => {
   const isHorizontal = orientation === 'horizontal';
-  
+  const isDate = props.type === 'date';
+
   return (
     <div className={`${isHorizontal ? 'flex items-center gap-4 group/field' : 'space-y-2'}`}>
       <label className={`${isHorizontal ? `${labelWidth} shrink-0 text-right text-base font-semibold text-slate-700 leading-tight` : 'text-base font-semibold text-slate-500 ml-1'}`}>
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <div className={`flex-1 flex flex-col ${!isHorizontal ? 'w-full' : ''}`}>
-        <input 
-          className={`w-full px-5 py-3 rounded-xl border ${error ? 'border-red-300 focus:border-red-500' : 'border-slate-200 focus:border-orange-500'} text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:ring-4 focus:ring-orange-500/10 transition-all ${className || ''}`}
-          {...props}
-        />
+        {isDate ? (
+          <DateInput className={className} {...props} />
+        ) : (
+          <input 
+            className={`w-full px-5 py-3 rounded-xl border ${error ? 'border-red-300 focus:border-red-500' : 'border-slate-200 focus:border-orange-500'} text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:ring-4 focus:ring-orange-500/10 transition-all ${className || ''}`}
+            {...props}
+          />
+        )}
         {error && <span className="text-sm text-red-500 mt-1 font-semibold uppercase tracking-widest">{error}</span>}
       </div>
     </div>

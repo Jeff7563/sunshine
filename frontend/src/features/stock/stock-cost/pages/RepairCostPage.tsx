@@ -3,7 +3,8 @@ import { FaPlus, FaFloppyDisk, FaTrash } from 'react-icons/fa6';
 import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar } from '../../components';
+import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar, ActionSpeedDial } from '../../components';
+import { FormInput, LookupInput, FormSelect } from '../../components/FormElements';
 import type { RepairCostFormData, RepairPartItem } from '../repair-types';
 import { Alert } from '@/utils/sweetalert';
 
@@ -137,17 +138,24 @@ const RepairCostPage = () => {
                     <span className="text-[12px] font-bold text-white uppercase tracking-[0.15em]">ข้อมูลเอกสารประกอบงานซ่อม</span>
                   </div>
                   <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="space-y-2 group/field">
-                      <label className={labelClass}>เลขที่ JOB</label>
-                      <input type="text" value={formData.job_no} readOnly className={`${inputClass} bg-gray-50 text-gray-400 shadow-inner`} />
-                    </div>
-                    <div className="space-y-2 group/field">
-                      <label className={labelClass}>วันที่บันทึก *</label>
-                      <input type="date" value={formData.record_date} onChange={e => setFormData({...formData, record_date: e.target.value})} className={`${inputClass} bg-orange-50/20 border-orange-100`} />
-                    </div>
-                    <div className="space-y-2 group/field">
-                      <LookupField label="สาขาที่บันทึก *" value={branches.find(b => b.id === formData.branch_id)?.branch_name ?? ''} onClick={() => setBranchModalOpen(true)} />
-                    </div>
+                    <FormInput 
+                      label="เลขที่ JOB" 
+                      value={formData.job_no} 
+                      readOnly 
+                      className="bg-gray-50 text-gray-400 shadow-inner" 
+                    />
+                    <FormInput 
+                      label="วันที่บันทึก *" 
+                      type="date" 
+                      value={formData.record_date} 
+                      onChange={e => setFormData({...formData, record_date: e.target.value})} 
+                      className="bg-orange-50/20 border-orange-100" 
+                    />
+                    <LookupInput 
+                      label="สาขาที่บันทึก *" 
+                      value={branches.find(b => b.id === formData.branch_id)?.branch_name ?? ''} 
+                      onClick={() => setBranchModalOpen(true)} 
+                    />
                   </div>
                 </div>
 
@@ -158,12 +166,16 @@ const RepairCostPage = () => {
                     <span className="text-[12px] font-bold text-white uppercase tracking-[0.15em]">รายละเอียดรถที่เข้ารับบริการ</span>
                   </div>
                   <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <LookupField label="หมายเลขตัวถัง *" value={formData.chassis_no} onClick={() => setChassisModalOpen(true)} />
-                    <div className="space-y-2"><label className={labelClass}>ยี่ห้อ</label><input type="text" value={formData.brand} readOnly className={`${inputClass} bg-gray-50/50 text-orange-600`} /></div>
-                    <div className="space-y-2"><label className={labelClass}>รุ่น</label><input type="text" value={formData.model} readOnly className={`${inputClass} bg-gray-50/50 text-gray-800`} /></div>
-                    <div className="space-y-2"><label className={labelClass}>สเปก/แบบผลิต</label><input type="text" value={formData.sub_model} readOnly className={`${inputClass} bg-gray-50/50 text-gray-500`} /></div>
-                    <div className="space-y-2"><label className={labelClass}>สีตัวรถ</label><input type="text" value={formData.color} readOnly className={`${inputClass} bg-gray-50/50 text-gray-500`} /></div>
-                    <div className="space-y-2"><label className={labelClass}>ทะเบียนรถ</label><input type="text" value={formData.license_plate} readOnly className={`${inputClass} bg-orange-50/50 text-orange-700 font-bold border-orange-100`} /></div>
+                    <LookupInput 
+                      label="หมายเลขตัวถัง *" 
+                      value={formData.chassis_no} 
+                      onClick={() => setChassisModalOpen(true)} 
+                    />
+                    <FormInput label="ยี่ห้อ" value={formData.brand} readOnly className="bg-gray-50/50 text-orange-600" />
+                    <FormInput label="รุ่น" value={formData.model} readOnly className="bg-gray-50/50 text-gray-800" />
+                    <FormInput label="สเปก/แบบผลิต" value={formData.sub_model} readOnly className="bg-gray-50/50 text-gray-500" />
+                    <FormInput label="สีตัวรถ" value={formData.color} readOnly className="bg-gray-50/50 text-gray-500" />
+                    <FormInput label="ทะเบียนรถ" value={formData.license_plate} readOnly className="bg-orange-50/50 text-orange-700 font-bold border-orange-100" />
                   </div>
                 </div>
 
@@ -174,16 +186,23 @@ const RepairCostPage = () => {
                     <span className="text-[12px] font-bold text-white uppercase tracking-[0.15em]">พนักงานและเงื่อนไขภาษี</span>
                   </div>
                   <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <LookupField label="พนักงานผู้บันทึก" value={formData.staff_id} onClick={() => setStaffModalOpen(true)} />
-                    <LookupField label="รหัสช่างซ่อม" value={formData.mechanic_id} onClick={() => setMechanicModalOpen(true)} />
-                    <div className="space-y-2 group/field">
-                      <label className={labelClass}>ภาษีมูลค่าเพิ่ม (%)</label>
-                      <input type="number" value={formData.vat_rate} onChange={e => setFormData({...formData, vat_rate: Number(e.target.value)})} className={inputClass} />
-                    </div>
-                    <div className="space-y-2 group/field">
-                      <label className={labelClass}>เกรด (ขาออก)</label>
-                      <select className={inputClass}><option>A (ดีมาก)</option><option>B (ดี)</option></select>
-                    </div>
+                    <LookupInput label="พนักงานผู้บันทึก" value={formData.staff_id} onClick={() => setStaffModalOpen(true)} />
+                    <LookupInput label="รหัสช่างซ่อม" value={formData.mechanic_id} onClick={() => setMechanicModalOpen(true)} />
+                    <FormInput 
+                      label="ภาษีมูลค่าเพิ่ม (%)" 
+                      type="number" 
+                      value={formData.vat_rate} 
+                      onChange={e => setFormData({...formData, vat_rate: Number(e.target.value)})} 
+                    />
+                    <FormSelect 
+                      label="เกรด (ขาออก)" 
+                      options={[
+                        { value: 'A', label: 'A (ดีมาก)' },
+                        { value: 'B', label: 'B (ดี)' }
+                      ]} 
+                      value="A" 
+                      onChange={() => {}} 
+                    />
                   </div>
                 </div>
                 

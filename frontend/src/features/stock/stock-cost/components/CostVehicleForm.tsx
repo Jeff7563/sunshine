@@ -1,7 +1,9 @@
 import { TbFileDescription, TbCurrencyBaht, TbReceiptTax, TbChevronRight, TbInfoCircle } from 'react-icons/tb';
 
+import type { CostVehicleItem } from '../types';
+
 interface CostVehicleFormProps {
-  vehicleList: any[];
+  vehicleList: CostVehicleItem[];
   vatRate: number;
   handleVehicleCostChange: (id: number, costPrice: number) => void;
   amountBeforeTaxValue: number;

@@ -83,12 +83,27 @@ export const useStockReceiveForm = () => {
       const now = new Date();
       const prefix = 'RCV';
       const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const random = Math.floor(1000 + Math.random() * 9000); // Simulated sequence
-      const newId = `${prefix}-${year}${month}-${random}`;
+      
+      // Find latest number for this year
+      const yearPrefix = `${prefix}-${year}-`;
+      const sameYearItems = items.filter(i => i.receive_id.startsWith(yearPrefix));
+      
+      let nextNum = 1;
+      if (sameYearItems.length > 0) {
+        const nums = sameYearItems.map(i => {
+          const parts = i.receive_id.split('-');
+          return parseInt(parts[parts.length - 1], 10);
+        }).filter(n => !isNaN(n));
+        
+        if (nums.length > 0) {
+          nextNum = Math.max(...nums) + 1;
+        }
+      }
+      
+      const newId = `${yearPrefix}${String(nextNum).padStart(4, '0')}`;
       setFormData(prev => ({ ...prev, receive_id: newId }));
     }
-  }, [isFormOpen, editingId, formData.receive_id]);
+  }, [isFormOpen, editingId, formData.receive_id, items]);
 
   // === Effects ===
   useEffect(() => {

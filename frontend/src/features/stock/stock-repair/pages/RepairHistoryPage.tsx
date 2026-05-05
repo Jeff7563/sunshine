@@ -35,10 +35,10 @@ const RepairHistoryPage = () => {
         const workbook = XLSX.read(data, { type: 'binary' });
         const firstSheetName = workbook.SheetNames[0];
         if (!firstSheetName) return;
-        const json: any[] = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheetName]);
+        const json: Record<string, any>[] = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheetName]);
         if (json.length === 0) return;
         const lastId = Math.max(...items.map((i: StockRepairItem) => i.id), 0);
-        const importedItems: StockRepairItem[] = json.map((row: any, index: number) => {
+        const importedItems: StockRepairItem[] = json.map((row: Record<string, any>, index: number) => {
           const subtotal = Number(row['cost']) || 0;
           return {
             id: lastId + index + 1, job_no: row['job_no'] || `IMP-${Date.now()}-${index}`,
@@ -128,17 +128,17 @@ const RepairHistoryPage = () => {
           { 
             header: 'ราคา (ก่อนภาษี)', 
             align: 'right',
-            render: (item) => <span className="text-right tabular-nums text-base font-semibold text-gray-700">{fmt(item.repair_items.reduce((s: number, l: any) => s + (l.quantity * l.unit_cost), 0))}</span>
+            render: (item) => <span className="text-right tabular-nums text-base font-semibold text-gray-700">{fmt(item.repair_items.reduce((s: number, l: RepairLineFormData) => s + ((l.quantity || 1) * l.unit_cost), 0))}</span>
           },
           { 
             header: 'ภาษีมูลค่าเพิ่ม', 
             align: 'right',
-            render: (item) => <span className="text-right tabular-nums text-sm font-semibold text-gray-400 tracking-tight">{fmt(item.repair_items.reduce((s: number, l: any) => s + (l.quantity * l.unit_cost), 0) * 0.07)}</span>
+            render: (item) => <span className="text-right tabular-nums text-sm font-semibold text-gray-400 tracking-tight">{fmt(item.repair_items.reduce((s: number, l: RepairLineFormData) => s + ((l.quantity || 1) * l.unit_cost), 0) * 0.07)}</span>
           },
           { 
             header: 'ยอดรวมทั้งสิ้น', 
             align: 'right',
-            render: (item) => <span className="text-right tabular-nums text-lg font-semibold text-orange-600 bg-orange-50/20 group-hover:bg-orange-50 transition-colors px-2 py-1 rounded-lg">{fmt(item.repair_items.reduce((s: number, l: any) => s + (l.quantity * l.unit_cost), 0) * 1.07)}</span>
+            render: (item) => <span className="text-right tabular-nums text-lg font-semibold text-orange-600 bg-orange-50/20 group-hover:bg-orange-50 transition-colors px-2 py-1 rounded-lg">{fmt(item.repair_items.reduce((s: number, l: RepairLineFormData) => s + ((l.quantity || 1) * l.unit_cost), 0) * 1.07)}</span>
           },
           {
             header: 'พนักงาน / ช่าง',

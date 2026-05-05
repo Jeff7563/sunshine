@@ -1,5 +1,6 @@
 import { TbArrowLeft, TbDownload, TbPrinter } from 'react-icons/tb';
 import { formatDate } from '../../utils/formatDate';
+import type { PurchaseTaxReportFilter, StockCostItem } from '../types';
 
 interface PurchaseTaxReportViewProps {
   filters: {
@@ -11,7 +12,7 @@ interface PurchaseTaxReportViewProps {
     tax_type: string;
     report_type: string;
   };
-  data: any[];
+  data: StockCostItem[];
   onBack: () => void;
   branchName: string;
 }

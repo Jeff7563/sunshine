@@ -4,7 +4,7 @@ import type { StockRepairFormData } from '../types';
 interface RepairInfoFormProps {
   formData: StockRepairFormData;
   setFormData: (data: StockRepairFormData) => void;
-  branches: any[];
+  branches: Record<string, any>[];
   setBranchModalOpen: (open: boolean) => void;
   setStaffModalOpen: (open: boolean) => void;
   setMechanicModalOpen: (open: boolean) => void;
@@ -111,7 +111,7 @@ const RepairInfoForm = ({
                   <button
                     key={g.id}
                     type="button"
-                    onClick={() => setFormData({ ...formData, current_status: g.id as any })}
+                    onClick={() => setFormData({ ...formData, current_status: g.id as 'A' | 'R' | 'C' | 'B' | 'W' })}
                     className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all  ${formData.current_status === g.id ? `${g.color} text-white shadow-lg scale-[1.05]` : 'text-gray-400 hover:text-gray-600'}`}
                   >
                     {g.label}

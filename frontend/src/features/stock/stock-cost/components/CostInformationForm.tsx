@@ -1,13 +1,14 @@
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { TbInfoCircle, TbCalculator, TbReceiptTax, TbFolder } from 'react-icons/tb';
+import { FormInput, LookupInput } from '../../components/FormElements';
 import type { StockCostFormData } from '../types';
 
 interface CostInformationFormProps {
   formData: StockCostFormData;
   setFormData: React.Dispatch<React.SetStateAction<StockCostFormData>>;
-  branches: any[];
-  mockEmployees: any[];
-  handleLookupReceive: () => void;
+  branches: Record<string, any>[];
+  mockEmployees: Record<string, any>[];
+  openReceiveModal: () => void;
   setBranchModalOpen: () => void;
   setEmployeeModalOpen: () => void;
   setCreditorModalOpen: () => void;
@@ -20,7 +21,7 @@ const CostInformationForm = ({
   formData,
   setFormData,
   branches,
-  handleLookupReceive,
+  openReceiveModal,
   setBranchModalOpen,
   setEmployeeModalOpen,
   setCreditorModalOpen,
@@ -28,10 +29,6 @@ const CostInformationForm = ({
   editingId,
 }: CostInformationFormProps) => {
   // ?? Premium Standard Styling
-  const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm";
-  const requiredInput = `${classicInput}`;
-  const sideLabel = "w-[144px] shrink-0 text-right text-base font-semibold text-gray-700 leading-tight";
-  const lookupBtn = "w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0";
 
   // Helper to format date to DD-MM-YYYY
   const formatDisplayDate = (dateStr: string) => {
@@ -59,7 +56,6 @@ const CostInformationForm = ({
           </div>
           <div>
             <h4 className="text-xl font-semibold text-gray-800 tracking-tight">ข้อมูลหลักบันทึกต้นทุน</h4>
-            <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-widest">ระบุรายละเอียดการรับสินค้าและเจ้าหนี้เพื่อบันทึกต้นทุนรายคัน</p>
           </div>
         </div>
 
@@ -67,65 +63,67 @@ const CostInformationForm = ({
           {/* Main Document Section (8 cols) */}
           <div className="xl:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
 
-            <div className="space-y-6">
-              <div className="flex items-center gap-4">
-                <label className={sideLabel}>เลขที่ต้นทุน</label>
-                <div className="flex-1 bg-gray-50 border border-gray-100 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-400 shadow-inner">
-                  {formData.cost_code || 'ระบบจะรันเลขให้อัตโนมัติ'}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <label className={sideLabel}>วันที่บันทึก</label>
-                <input type="date" value={formData.record_date} onChange={(e) => setFormData(p => ({ ...p, record_date: e.target.value }))} className={classicInput} />
-              </div>
-
-              <div className="flex items-center gap-4">
-                <label className={sideLabel}>เลขใบรับสินค้า <span className="text-red-500">*</span></label>
-                <div className="flex-1 flex">
-                  <input type="text" value={formData.receive_ref_no || ''} onChange={(e) => setFormData(p => ({ ...p, receive_ref_no: e.target.value }))} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm text-indigo-600 uppercase rounded-r-none border-r-0" />
-                  <button type="button" onClick={handleLookupReceive} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><FaMagnifyingGlass size={18} /></button>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <label className={sideLabel}>เลขที่ใบส่งของ</label>
-                <input type="text" value={formData.delivery_no || ''} onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))} className={classicInput} />
-              </div>
-
-              <div className="flex items-center gap-4">
-                <label className={sideLabel}>วันที่ส่งของ</label>
-                <input type="date" value={formData.delivery_date || ''} onChange={(e) => setFormData(p => ({ ...p, delivery_date: e.target.value }))} className={classicInput} />
-              </div>
+            <div className="space-y-4">
+              <FormInput
+                label="เลขที่ต้นทุน"
+                value={formData.cost_code || 'ระบบจะรันเลขให้อัตโนมัติ'}
+                readOnly
+                orientation="horizontal"
+                className="bg-gray-50 text-gray-500"
+              />
+              <FormInput
+                label="วันที่บันทึก"
+                type="date"
+                value={formData.record_date}
+                onChange={(e) => setFormData(p => ({ ...p, record_date: e.target.value }))}
+                orientation="horizontal"
+              />
+              <LookupInput
+                label="เลขใบรับสินค้า *"
+                value={formData.receive_ref_no || ''}
+                onChange={e => setFormData(p => ({ ...p, receive_ref_no: e.target.value }))}
+                onClick={openReceiveModal}
+                orientation="horizontal"
+              />
+              <FormInput
+                label="เลขที่ใบส่งของ"
+                value={formData.delivery_no || ''}
+                onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))}
+                orientation="horizontal"
+              />
+              <FormInput
+                label="วันที่ส่งของ"
+                type="date"
+                value={formData.delivery_date || ''}
+                onChange={(e) => setFormData(p => ({ ...p, delivery_date: e.target.value }))}
+                orientation="horizontal"
+              />
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-4">
+              <LookupInput
+                label="บันทึกที่สาขา"
+                value={branches.find(b => b.id === formData.branch_id)?.branch_name || ''}
+                onClick={setBranchModalOpen}
+                icon={<TbFolder size={18} />}
+                orientation="horizontal"
+              />
+              <LookupInput
+                label="ผู้รับสินค้า"
+                value={formData.receiver_id || ''}
+                onClick={setEmployeeModalOpen}
+                icon={<TbFolder size={18} />}
+                orientation="horizontal"
+              />
+              <LookupInput
+                label="รหัสเจ้าหนี้"
+                value={formData.supplier_id ? `${formData.supplier_id} | ${formData.creditor_name || ''}` : ''}
+                onClick={setCreditorModalOpen}
+                icon={<TbFolder size={18} />}
+                orientation="horizontal"
+              />
               <div className="flex items-center gap-4">
-                <label className={sideLabel}>บันทึกที่สาขา</label>
-                <div className="flex-1 flex">
-                  <input type="text" readOnly value={branches.find(b => b.id === formData.branch_id)?.branch_name || ''} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm cursor-pointer bg-gray-50/50 caret-transparent rounded-r-none border-r-0" onClick={setBranchModalOpen} />
-                  <button type="button" onClick={setBranchModalOpen} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <label className={sideLabel}>ผู้รับสินค้า</label>
-                <div className="flex-1 flex">
-                  <input type="text" readOnly value={formData.receiver_id || ''} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm cursor-pointer bg-gray-50/50 caret-transparent rounded-r-none border-r-0" onClick={setEmployeeModalOpen} />
-                  <button type="button" onClick={setEmployeeModalOpen} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <label className={sideLabel}>รหัสเจ้าหนี้</label>
-                <div className="flex-1 flex">
-                  <input type="text" readOnly value={formData.supplier_id || ''} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm cursor-pointer bg-gray-50/50 caret-transparent rounded-r-none border-r-0" onClick={setCreditorModalOpen} />
-                  <button type="button" onClick={setCreditorModalOpen} className={lookupBtn}><TbFolder size={18} /></button>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <label className={sideLabel}>ประเภทการชำระ</label>
+                <label className="w-[144px] shrink-0 text-right text-base font-semibold text-gray-700 leading-tight">ประเภทการชำระ</label>
                 <div className="flex-1 flex p-1 bg-gray-50 border border-gray-200 rounded-2xl">
                   {[
                     { id: 1, label: 'เงินสด' },
@@ -134,7 +132,7 @@ const CostInformationForm = ({
                     <button
                       key={type.id}
                       type="button"
-                      onClick={() => setFormData(p => ({ ...p, payment_type: type.id as any }))}
+                      onClick={() => setFormData(p => ({ ...p, payment_type: type.id as 1 | 2 }))}
                       className={`flex-1 py-1.5 text-sm font-semibold transition-all rounded-xl ${formData.payment_type === type.id
                         ? 'bg-orange-500 text-white shadow-md scale-[1.02]'
                         : 'text-gray-400 hover:text-orange-500 hover:bg-orange-50/30'
@@ -145,28 +143,27 @@ const CostInformationForm = ({
                   ))}
                 </div>
               </div>
-              <div className="flex items-center gap-4">
-                <label className={sideLabel}>จำนวนวัน (วัน)</label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={formData.credit_days || 0}
-                  onChange={(e) => setFormData(p => ({ ...p, credit_days: Number(e.target.value.replace(/[^0-9]/g, '')) }))}
-                  className={`${classicInput} ${formData.payment_type === 1 ? 'bg-gray-100/50 border-gray-100 text-gray-300' : ''}`}
-                  disabled={formData.payment_type === 1}
-                />
-              </div>
-              <div className="flex items-center gap-4">
-                <label className={sideLabel}>วันครบกำหนด</label>
-                <div className="flex-1 bg-gray-50 border border-gray-100 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-400 shadow-inner h-[42px] flex items-center">
-                  {dueDate ? formatDisplayDate(dueDate) : '-'}
-                </div>
-              </div>
+              <FormInput
+                label="จำนวนวัน (วัน)"
+                type="text"
+                inputMode="numeric"
+                value={formData.credit_days || 0}
+                onChange={(e) => setFormData(p => ({ ...p, credit_days: Number(e.target.value.replace(/[^0-9]/g, '')) }))}
+                disabled={formData.payment_type === 1}
+                orientation="horizontal"
+              />
+              <FormInput
+                label="วันครบกำหนด"
+                value={dueDate ? formatDisplayDate(dueDate) : '-'}
+                readOnly
+                orientation="horizontal"
+                className="bg-gray-50 text-gray-500"
+              />
             </div>
 
             <div className="md:col-span-2 border-t border-gray-50 flex items-start gap-4 pt-8">
-              <label className={`${sideLabel} mt-2`}>หมายเหตุ</label>
-              <textarea value={formData.note || ''} onChange={(e) => setFormData(p => ({ ...p, note: e.target.value }))} rows={2} className={`${classicInput} resize-none min-h-[80px] py-4 bg-gray-50/30 focus:bg-white`} />
+              <label className="w-[144px] shrink-0 text-right text-base font-semibold text-gray-700 leading-tight mt-2">หมายเหตุ</label>
+              <textarea value={formData.note || ''} onChange={(e) => setFormData(p => ({ ...p, note: e.target.value }))} rows={2} className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none font-semibold text-gray-900 transition-all shadow-sm resize-none min-h-[80px] bg-gray-50/30 focus:bg-white" />
             </div>
           </div>
 
@@ -187,10 +184,13 @@ const CostInformationForm = ({
               </div>
 
               <div className="space-y-7 relative z-10 flex-1">
-                <div className="flex flex-col gap-2 group/ti-field">
-                  <label className="text-base font-semibold text-gray-600 ml-1">เลขใบกำกับภาษี</label>
-                  <input type="text" value={formData.tax_invoice_no || ''} onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))} className={`${classicInput} !border-amber-100 focus:!border-orange-400 bg-white/80 group-hover/ti-field:border-orange-300 transition-colors uppercase`} placeholder="ระบุเลขใบกำกับ..." />
-                </div>
+                <FormInput
+                  label="เลขใบกำกับภาษี"
+                  value={formData.tax_invoice_no || ''}
+                  onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))}
+                  className="!border-amber-100 focus:!border-orange-400 bg-white/80 uppercase"
+                  placeholder="ระบุเลขใบกำกับ..."
+                />
 
                 <div className="flex flex-col gap-2 group/ti-field">
                   <label className="text-base font-semibold text-gray-600 ml-1">อัตราภาษี (VAT %)</label>
@@ -209,16 +209,23 @@ const CostInformationForm = ({
                       </button>
                     ))}
                   </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-5">
-                  <div className="flex flex-col gap-2 group/ti-field">
-                    <label className="text-base font-semibold text-gray-600 ml-1">ลงวันที่ใบกำกับ</label>
-                    <input type="date" value={formData.tax_invoice_date || ''} onChange={(e) => setFormData(p => ({ ...p, tax_invoice_date: e.target.value }))} className={`${classicInput} !border-amber-100 focus:!border-orange-400 bg-white/80 group-hover/ti-field:border-orange-300 transition-colors`} />
-                  </div>
-                  <div className="flex flex-col gap-2 group/ti-field">
-                    <label className="text-base font-semibold text-gray-600 ml-1">วันที่ได้รับจริง</label>
-                    <input type="date" value={formData.tax_received_date || ''} onChange={(e) => setFormData(p => ({ ...p, tax_received_date: e.target.value }))} className={`${classicInput} !border-amber-100 focus:!border-orange-400 bg-white/80 group-hover/ti-field:border-orange-300 transition-colors`} />
+                  <div className="pt-4 border-t border-orange-100">
+                    <div className="grid grid-cols-2 gap-4 mb-5">
+                      <FormInput
+                        label="ลงวันที่ใบกำกับ"
+                        type="date"
+                        value={formData.tax_invoice_date || ''}
+                        onChange={e => setFormData(p => ({ ...p, tax_invoice_date: e.target.value }))}
+                        className="!border-amber-100 focus:!border-orange-400 bg-white/80"
+                      />
+                      <FormInput
+                        label="วันที่ได้รับจริง"
+                        type="date"
+                        value={formData.tax_received_date || ''}
+                        onChange={e => setFormData(p => ({ ...p, tax_received_date: e.target.value }))}
+                        className="!border-amber-100 focus:!border-orange-400 bg-white/80"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -233,10 +240,10 @@ const CostInformationForm = ({
                       <button
                         key={status.id}
                         type="button"
-                        onClick={() => setFormData(p => ({ ...p, status: status.id as any }))}
+                        onClick={() => setFormData(p => ({ ...p, status: status.id as 'recorded' | 'pending' | 'cancelled' }))}
                         className={`flex-1 flex flex-col items-center justify-center py-3.5 rounded-2xl border transition-all text-sm font-semibold  ${formData.status === status.id
-                            ? `${status.activeColor} text-white border-transparent shadow-lg scale-[1.05]`
-                            : `${status.baseBg} ${status.baseBorder} ${status.baseText} opacity-40 hover:opacity-100 hover:scale-[1.02]`
+                          ? `${status.activeColor} text-white border-transparent shadow-lg scale-[1.05]`
+                          : `${status.baseBg} ${status.baseBorder} ${status.baseText} opacity-40 hover:opacity-100 hover:scale-[1.02]`
                           }`}
                       >
                         {status.label}

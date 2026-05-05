@@ -82,11 +82,12 @@ const ReceiveTabContent = ({
           <div className="xl:col-span-4 space-y-6">
             <FormInput 
               label="เลขที่ใบรับ" 
-              value={formData.receive_id} 
-              onChange={(e) => { setFormData((p) => ({ ...p, receive_id: e.target.value })); onClearError('receive_id'); }} 
+              value={formData.receive_id || 'ระบบจะรันเลขให้อัตโนมัติ'} 
+              readOnly
               error={errors.receive_id} 
               required 
               orientation="horizontal" 
+              className="bg-gray-50 text-gray-500"
             />
             <FormInput 
               label="วันที่รับรถ" 

@@ -74,7 +74,7 @@ export const useStockRepair = () => {
     const newItem: StockRepairItem = {
       ...data, 
       id: Math.max(...items.map((i) => i.id), 0) + 1,
-      created_by: (account as any)?.username || (account as any)?.display_name || 'system',
+      created_by: (account as Record<string, any>)?.username || (account as Record<string, any>)?.display_name || 'system',
       created_date: new Date().toISOString(),
       repair_items
     };
@@ -108,7 +108,7 @@ export const useStockRepair = () => {
         ...item, 
         current_status: 'W', 
         cancel_reason: reason, 
-        cancelled_by: (account as any)?.username || (account as any)?.display_name || 'system' 
+        cancelled_by: (account as Record<string, any>)?.username || (account as Record<string, any>)?.display_name || 'system' 
       };
     }));
   }, [setItems, account]);

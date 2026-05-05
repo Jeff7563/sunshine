@@ -6,7 +6,7 @@ import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader, SummaryCard, DashboardMainTable, ActionSpeedDial } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
-import type { StockRepairFormData, RepairLineFormData } from '../types';
+import type { StockRepairItem, StockRepairFormData, RepairLineFormData } from '../types';
 import { Alert } from '@/utils/sweetalert';
 import { FaPencil, FaTrash } from 'react-icons/fa6';
 import { TbBan, TbPlus } from 'react-icons/tb';
@@ -36,7 +36,7 @@ const formatMetaDate = (dateStr?: string) => {
 const StockRepairPage = () => {
   const auth = useAuth();
   const account = auth?.account;
-  const userName = (account as any)?.display_name || (account as any)?.username || 'User';
+  const userName = (account as Record<string, any>)?.display_name || (account as Record<string, any>)?.username || 'User';
 
   const { items, addItem, updateItem, deleteItem, requestCancel } = useStockRepair();
   const { items: branches } = useStockBranch();
@@ -121,10 +121,10 @@ const StockRepairPage = () => {
     });
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: StockRepairItem) => {
     setEditingId(item.id);
     setFormData({ ...item });
-    setRepairLines(item.repair_items.map((l: any) => ({ ...l })));
+    setRepairLines((item.repair_items || []).map((l: RepairLineFormData) => ({ ...l })));
     setViewMode('repair_form');
     setActiveTab('info');
   };
@@ -379,19 +379,19 @@ const StockRepairPage = () => {
                   header: 'ยอดสุทธิ (ก่อนภาษี)',
                   align: 'right',
                   width: '8%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: RepairLineFormData) => ls + ((li.quantity || 1) * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                 },
                 {
                   header: 'VAT (7%)',
                   align: 'right',
                   width: '7%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-500 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost * (item.vat_rate / 100)), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                  render: (item) => <span className="text-sm font-semibold text-gray-500 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: RepairLineFormData) => ls + ((li.quantity || 1) * li.unit_cost * (item.vat_rate / 100)), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                 },
                 {
                   header: 'ยอดรวมทั้งสิ้น',
                   align: 'right',
                   width: '8%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((s: number, i: any) => s + (i.quantity * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((s: number, i: RepairLineFormData) => s + ((i.quantity || 1) * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                 },
                 {
                   header: 'สถานะ',
