@@ -77,7 +77,13 @@ const parametersMenuItems: NavMenuItem[] = [
     id: 'sell-setup',
     label: 'Setup ขาย',
     icon: TbPackage,
-    path: '/parameters/setup-sell/customer-profile',
+    children: [
+      {path: '/parameters/setup-sell/customer-profile', label: 'ข้อมูลลูกค้า'},
+      {path: '/parameters/setup-sell/nationality', label: 'สัญชาติ'},
+      {path: '/parameters/setup-sell/careers', label: 'อาชีพ'},
+      {path: '/parameters/setup-sell/residential-types', label: 'ลักษณะที่อยู่อาศัย'},
+      {path: '/parameters/setup-sell/education', label: 'ระดับการศึกษา'},
+    ],
   },
    {
     id: 'number-setup',

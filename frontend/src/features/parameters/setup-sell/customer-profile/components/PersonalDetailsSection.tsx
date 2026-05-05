@@ -14,7 +14,7 @@ interface PersonalDetailsSectionProps {
 
 const PersonalDetailsSection = ({ form, onFieldChange, onBirthdayChange }: PersonalDetailsSectionProps) => (
     <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <SectionHeader title="ข้อมูลส่วนตัวและอาชีพ" sub="Personal Details" icon={TbIdBadge2} />
+        <SectionHeader title="ข้อมูลส่วนตัวและอาชีพ" sub='กรอกข้อมูลส่วนตัวและอาชีพ' icon={TbIdBadge2} />
         <div className="bg-white p-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             <CustomerProfileFormInput
                 label="ชื่อเล่น"
@@ -123,6 +123,8 @@ const PersonalDetailsSection = ({ form, onFieldChange, onBirthdayChange }: Perso
                     value={form.workplace}
                     onChange={(value) => onFieldChange('workplace', String(value))}
                     placeholder="ระบุที่ทำงาน"
+                    type='textarea'
+                    rows={4}
                 />
             </div>
         </div>

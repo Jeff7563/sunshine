@@ -5,7 +5,9 @@ import CustomerProfileTabs from '../components/CustomerProfileTabs';
 import FinancialContactSection from '../components/FinancialContactSection';
 import MainIdentitySection from '../components/MainIdentitySection';
 import PersonalDetailsSection from '../components/PersonalDetailsSection';
+import { ModalFrame } from '../../../../../components/ui/Modal';
 import type { CustomerProfileTab } from '../types';
+import { useCustomerAddressForm } from '../hooks/useCustomerAddressForm';
 import { useCustomerProfilePage } from '../hooks/useCustomerProfilePage';
 
 const CUSTOMER_PROFILE_TABS: Array<{ id: CustomerProfileTab; label: string }> = [
@@ -15,6 +17,7 @@ const CUSTOMER_PROFILE_TABS: Array<{ id: CustomerProfileTab; label: string }> = 
 ];
 
 const CustomerProfilePage = () => {
+    const addressForm = useCustomerAddressForm();
     const {
         activeTab,
 
@@ -37,7 +40,7 @@ const CustomerProfilePage = () => {
                 <CustomerProfileTabs activeTab={activeTab} tabs={CUSTOMER_PROFILE_TABS} onChange={setActiveTab} />
 
                 {activeTab === 'address' ? (
-                    <CustomerAddressTab />
+                    <CustomerAddressTab addressForm={addressForm} />
                 ) : activeTab === 'crm' ? (
                     <CustomerProfileCrmTab form={form} onFieldChange={setField} onSave={handleSave} saving={saving} />
                 ) : (
@@ -61,10 +64,26 @@ const CustomerProfilePage = () => {
                                 <FinancialContactSection form={form} onFieldChange={setField} />
                             </div>
 
-                            <CustomerProfileSidebar />
+                            <CustomerProfileSidebar
+                                addresses={addressForm.addresses}
+                                addressOrder={addressForm.addressOrder}
+                                onAddressOrderChange={addressForm.handleAddressOrderChange}
+                                onOpenAddressCreate={addressForm.openCreateModal}
+                            />
                         </div>
                     </div>
                 )}
+
+                {addressForm.createModalOpen ? (
+                    <ModalFrame
+                        title="เพิ่มที่อยู่ลูกค้า"
+                        subtitle="บันทึกแล้วระบบจะผูกที่อยู่นี้เข้ากับหมวดที่เลือกจากหน้าเดิมให้ทันที"
+                        maxWidth="7xl"
+                        onClose={addressForm.closeCreateModal}
+                    >
+                        <CustomerAddressTab addressForm={addressForm} variant="modal" />
+                    </ModalFrame>
+                ) : null}
             </div>
         </div>
     );

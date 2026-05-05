@@ -4,6 +4,11 @@ import CustomerProfileLookupField from './CustomerProfileLookupField';
 import { useCustomerAddressForm } from '../hooks/useCustomerAddressForm';
 import { numCls } from './uiClasses';
 
+type CustomerAddressTabProps = {
+    addressForm: ReturnType<typeof useCustomerAddressForm>;
+    variant?: 'page' | 'modal';
+};
+
 const TAMBON_COLUMNS = [
     { key: 'tambonCode', label: 'รหัสตำบล', width: '130px' },
     { key: 'tambonName', label: 'ชื่อตำบล' },
@@ -21,7 +26,7 @@ const PROVINCE_COLUMNS = [
 
 
 /* ─── component ─── */
-const CustomerAddressTab = () => {
+const CustomerAddressTab = ({ addressForm, variant = 'page' }: CustomerAddressTabProps) => {
     const {
         addresses,
         current,
@@ -37,6 +42,7 @@ const CustomerAddressTab = () => {
         hasUnsavedChanges,
         idx,
         isCreatingNew,
+        pendingOrderKey,
         provinceLookupData,
         selectedId,
         setField,
@@ -45,24 +51,35 @@ const CustomerAddressTab = () => {
         amphurLookupData,
         zoomOpen,
         setZoomOpen,
-    } = useCustomerAddressForm();
+    } = addressForm;
+
+    const isModal = variant === 'modal';
 
     return (
-        <div className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">
+        <div className={`rounded-2xl ${isModal ? '' : 'border border-gray-200 shadow-sm overflow-hidden bg-white'}`}>
             {/* header bar */}
-            <div className="border-b border-orange-100 bg-white px-6 py-4 flex items-center gap-3">
+            <div className={`${isModal ? 'mb-5 rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 via-white to-orange-50/30 px-5 py-4' : 'border-b border-orange-100 bg-white px-6 py-4'} flex items-center gap-3`}>
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-orange-100 bg-orange-50 text-orange-500">
                     <TbMap2 size={20} />
                 </div>
                 <div>
                     <h2 className="text-lg font-semibold tracking-tight text-gray-900">ที่อยู่ลูกค้า</h2>
-                    <p className="text-xs text-gray-400">Customer Address</p>
+                    <p className="text-xs text-gray-400">
+                        {isModal ? 'บันทึกแล้วระบบจะผูกเข้ากับหมวดที่คุณเลือกจากหน้าเดิมทันที' : 'จัดการข้อมูลที่อยู่ของลูกค้า สามารถเพิ่มได้หลายรายการ'}
+                    </p>
                 </div>
             </div>
 
-            <div className="bg-gradient-to-b from-orange-50/40 via-white to-white p-4 sm:p-5 lg:p-6">
-                <div className="grid grid-cols-1 gap-5 xl:grid-cols-[280px_minmax(0,1fr)]">
+            <div className={`${isModal ? 'bg-transparent p-0' : 'bg-gradient-to-b from-orange-50/40 via-white to-white p-4 sm:p-5 lg:p-6'}`}>
+                {pendingOrderKey ? (
+                    <div className={`mb-4 rounded-2xl border border-orange-100 bg-orange-50/80 px-4 py-3 text-sm text-orange-700 ${isModal ? 'mx-auto max-w-5xl' : ''}`}>
+                        กำลังเพิ่มที่อยู่เพื่อใช้งานกับรายการที่เลือกไว้ ระบบจะเสนอให้ผูกกับลำดับนี้หลังบันทึกโดยอัตโนมัติ
+                    </div>
+                ) : null}
+
+                <div className={isModal ? 'mx-auto max-w-5xl' : 'grid grid-cols-1 gap-5 xl:grid-cols-[280px_minmax(0,1fr)]'}>
                     {/* ── LEFT: address list ── */}
+                    {!isModal ? (
                     <div className="space-y-4 xl:sticky xl:top-5 xl:self-start">
                         <div className="rounded-2xl border border-orange-100 bg-white p-4 shadow-sm">
                             <div className="flex items-start justify-between gap-3">
@@ -120,21 +137,30 @@ const CustomerAddressTab = () => {
                             </div>
                         </div>
                     </div>
+                    ) : null}
 
-                    <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[minmax(0,1fr)_320px]">
+                    <div className={`grid grid-cols-1 gap-5 ${isModal ? 'xl:grid-cols-[minmax(0,1fr)_360px] items-start' : '2xl:grid-cols-[minmax(0,1fr)_320px]'}`}>
                         {/* ── CENTER: address detail ── */}
-                        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                        <div className={`rounded-2xl border border-gray-200 bg-white p-5 shadow-sm ${isModal ? 'min-w-0' : ''}`}>
                             <div className="mb-5 flex flex-col gap-3 border-b border-gray-100 pb-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div>
                                     <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-600">รายละเอียดที่อยู่</p>
                                     <h3 className="mt-1 text-lg font-semibold text-gray-900">Address Detail Form</h3>
                                 </div>
-                                <div className="flex flex-wrap items-center gap-2">
+                                {/* <div className="flex flex-wrap items-center gap-2">
                                     <div className="rounded-xl border border-orange-100 bg-orange-50 px-3 py-2 text-xs text-orange-700">
                                         {isCreatingNew ? 'รายการใหม่ยังไม่ถูกบันทึก' : `กำลังแก้ไขรายการที่ ${idx + 1}`}
                                     </div>
-
-                                </div>
+                                    {isModal ? (
+                                        <button
+                                            type="button"
+                                            onClick={closeCreateModal}
+                                            className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50"
+                                        >
+                                            ปิดหน้าต่าง
+                                        </button>
+                                    ) : null}
+                                </div> */}
                             </div>
 
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 content-start">
@@ -268,7 +294,7 @@ const CustomerAddressTab = () => {
                         </div>
 
                         {/* ── RIGHT: map ── */}
-                        <div className="flex flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm 2xl:sticky 2xl:top-5 2xl:self-start">
+                        <div className={`flex flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm ${isModal ? 'xl:sticky xl:top-5 xl:self-start' : '2xl:sticky 2xl:top-5 2xl:self-start'}`}>
                             <div className="flex items-start justify-between gap-3">
                                 <div>
                                     <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
@@ -283,7 +309,7 @@ const CustomerAddressTab = () => {
                                         className="flex items-center gap-1 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-600 transition-colors hover:bg-orange-100"
                                         title="อัปโหลดรูปภาพแผนที่ (Jpeg, Bmp)"
                                     >
-                                        <TbPhoto size={13} /> แก้ไข
+                                        <TbPhoto size={13} /> เพิ่ม
                                     </button>
                                     <button
                                         type="button"

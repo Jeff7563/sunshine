@@ -20,7 +20,7 @@ interface MainIdentitySectionProps {
 
 const MainIdentitySection = ({ form, onFieldChange, onNameChange, onCustomerSelect }: MainIdentitySectionProps) => (
     <section className="rounded-2xl border shadow-sm overflow-hidden">
-        <SectionHeader title="ข้อมูลหลักลูกค้า" icon={TbUserSquareRounded} />
+        <SectionHeader title="ข้อมูลหลักลูกค้า" sub='กรอกข้อมูลลูกค้า' icon={TbUserSquareRounded} />
         <div className="bg-white p-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             <CustomerProfileLookupField
                 label="รหัสลูกค้า"

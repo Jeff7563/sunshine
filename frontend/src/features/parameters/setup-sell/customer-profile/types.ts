@@ -29,6 +29,14 @@ export interface CustomerAddress {
     mapImageUrl: string;
 }
 
+export type CustomerAddressOrderKey = 'mailing' | 'registered' | 'current';
+
+export interface CustomerAddressOrderItem {
+	key: CustomerAddressOrderKey;
+	label: string;
+	addressId: number | null;
+}
+
 export type OrganizationType = 'head-office' | 'branch';
 
 export type CustomerProfileTab = 'history' | 'address' | 'crm';
@@ -103,18 +111,14 @@ export interface CustomerProfileFormFields {
 	crmRemark: string;
 }
 
-export interface CustomerProfileForm extends CustomerProfileFormFields {}
+// CustomerProfileForm is the canonical form state — identical to fields.
+export type CustomerProfileForm = CustomerProfileFormFields;
 
-export interface CustomerProfileApiPayload extends CustomerProfileForm {}
-
-export interface CustomerProfileApiResponse extends CustomerProfileForm {
+export interface CustomerProfileApiResponse extends CustomerProfileFormFields {
 	id: number;
 	createdAt: string;
 	updatedAt: string;
 }
 
 export type CustomerProfile = CustomerProfileApiResponse;
-
 export type CustomerProfileItem = CustomerProfileApiResponse;
-
-export type CustomerProfileFormData = CustomerProfileForm;

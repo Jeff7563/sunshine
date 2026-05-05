@@ -11,7 +11,7 @@ interface FinancialContactSectionProps {
 
 const FinancialContactSection = ({ form, onFieldChange }: FinancialContactSectionProps) => (
     <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <SectionHeader title="ข้อมูลทางการเงินและติดต่อ" sub="Financial &amp; Contact" icon={TbCashBanknote} />
+        <SectionHeader title="ข้อมูลทางการเงินและติดต่อ" sub='กรอกข้อมูลการเงินและช่องทางการติดต่อ' icon={TbCashBanknote} />
         <div className="bg-white p-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             <CustomerProfileFormInput
                 label="วงเงินสินเชื่อ"
