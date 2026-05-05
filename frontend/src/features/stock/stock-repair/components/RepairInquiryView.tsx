@@ -3,19 +3,29 @@ import {
   FaArrowLeft,
   FaFileImport,
   FaListUl,
-  FaMagnifyingGlass,
-  FaCircleInfo
+  FaMagnifyingGlass
 } from 'react-icons/fa6';
 import {
-  TbSearch,
-  TbHistory,
-  TbFileText
+  TbHistory
 } from 'react-icons/tb';
 import { DashboardMainTable, LookupModal } from '@/components';
-import { Alert } from '@/utils/sweetalert';
 
 interface RepairInquiryViewProps {
   onBack: () => void;
+}
+
+interface RepairInquiryItem {
+  id: number;
+  job_no: string;
+  record_date: string;
+  branch_id: string;
+  chassis_no: string;
+  cost_net: number;
+  tax_amount: number;
+  total_amount: number;
+  created_by: string;
+  mechanic_id: string;
+  cancelled_by: string;
 }
 
 const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
@@ -25,7 +35,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Mock data
-  const mockHistory = [
+  const mockHistory: RepairInquiryItem[] = [
     {
       id: 1,
       job_no: 'JOB-260429-001',
@@ -84,7 +94,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
       </div>
 
       <div className="flex-1 overflow-auto p-10 space-y-10 custom-scrollbar">
-        {/* Integrated Search Panel (Screenshot Match) */}
+        {/* Integrated Search Panel */}
         <section className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/5 p-10 relative overflow-hidden">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             {/* Left: Title & Toggle Buttons */}
@@ -146,7 +156,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
         <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/10 overflow-hidden">
           <DashboardMainTable
             title="ประวัติการซ่อมและเบิกอะไหล่"
-            isWhiteHeader={false} // 🎯 ใช้ Dark Header แบบในรูป
+            isWhiteHeader={false}
             icon={TbHistory}
             headerActions={
               <div className="flex items-center gap-4">
@@ -168,76 +178,72 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
               {
                 header: <span className="whitespace-nowrap text-[11px] uppercase tracking-wider text-gray-400">เลขที่ JOB</span>,
                 key: 'job_no',
-                render: (item) => <span className="text-[13px] font-bold text-gray-900 tracking-tight uppercase whitespace-nowrap">{item.job_no}</span>
+                render: (item: RepairInquiryItem) => <span className="text-[13px] font-bold text-gray-900 tracking-tight uppercase whitespace-nowrap">{item.job_no}</span>
               },
               {
                 header: <span className="whitespace-nowrap text-[11px] uppercase tracking-wider text-gray-400">วันที่บันทึก</span>,
                 key: 'record_date',
-                render: (item) => <span className="text-[13px] font-semibold text-gray-500 tabular-nums">{item.record_date}</span>
+                render: (item: RepairInquiryItem) => <span className="text-[13px] font-semibold text-gray-500 tabular-nums">{item.record_date}</span>
               },
               {
                 header: <span className="whitespace-nowrap text-[11px] uppercase tracking-wider text-gray-400">สาขา</span>,
-                render: (item) => <span className="text-[13px] font-semibold text-gray-400 italic italic">{item.branch_id}</span>
+                render: (item: RepairInquiryItem) => <span className="text-[13px] font-semibold text-gray-400 italic">{item.branch_id}</span>
               },
               {
                 header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-gray-400">เลขตัวถัง</span>,
                 key: 'chassis_no',
                 width: '14%',
-                render: (item) => <span className="text-[12px] font-bold text-gray-800 tracking-wider uppercase">{item.chassis_no}</span>
+                render: (item: RepairInquiryItem) => <span className="text-[12px] font-bold text-gray-800 tracking-wider uppercase">{item.chassis_no}</span>
               },
               {
                 header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-orange-400">ยอดสุทธิ</span>,
                 align: 'right',
                 width: '8%',
-                render: (item) => <span className="text-[12px] font-bold text-gray-900 tabular-nums">{item.cost_net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                render: (item: RepairInquiryItem) => <span className="text-[12px] font-bold text-gray-900 tabular-nums">{item.cost_net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
               },
               {
                 header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-gray-400">ภาษี</span>,
                 align: 'right',
                 width: '7%',
-                render: (item) => <span className="text-[12px] font-semibold text-gray-400 tabular-nums">{item.tax_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                render: (item: RepairInquiryItem) => <span className="text-[12px] font-semibold text-gray-400 tabular-nums">{item.tax_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
               },
               {
                 header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-gray-400">ยอดรวม</span>,
                 align: 'right',
                 width: '9%',
-                render: (item) => <span className="text-[12px] font-black text-gray-950 tabular-nums">{item.total_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                render: (item: RepairInquiryItem) => <span className="text-[12px] font-black text-gray-950 tabular-nums">{item.total_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
               },
               {
                 header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-gray-400">ผู้บันทึก</span>,
                 width: '8%',
-                render: (item) => <span className="text-[12px] font-semibold text-gray-500">{item.created_by}</span>
+                render: (item: RepairInquiryItem) => <span className="text-[12px] font-semibold text-gray-500">{item.created_by}</span>
               },
               {
                 header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-gray-400">ช่างซ่อม</span>,
                 width: '8%',
-                render: (item) => <span className="text-[12px] font-semibold text-gray-500">{item.mechanic_id}</span>
+                render: (item: RepairInquiryItem) => <span className="text-[12px] font-semibold text-gray-500">{item.mechanic_id}</span>
               },
               {
                 header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-red-400">ยกเลิกโดย</span>,
                 width: '8%',
-                render: (item) => <span className="text-[12px] font-semibold text-red-400/60">{item.cancelled_by}</span>
+                render: (item: RepairInquiryItem) => <span className="text-[12px] font-semibold text-red-400/60">{item.cancelled_by}</span>
               }
             ]}
             footer={
               <div className="bg-white border-t border-gray-50 px-10 py-10 flex items-center justify-end">
-                {/* 🎯 Compact Summary Boxes */}
                 <div className="flex items-center gap-6">
-                  {/* Cost Box */}
                   <div className="text-right">
                     <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest block mb-2 mr-2">รวมต้นทุนก่อนภาษี</span>
                     <div className="bg-white border border-gray-200 px-8 py-2.5 rounded-2xl min-w-[180px] flex justify-center">
                       <span className="text-lg font-bold text-gray-800 tabular-nums">{totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                     </div>
                   </div>
-                  {/* Tax Box */}
                   <div className="text-right">
                     <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-widest block mb-2 mr-2">ภาษีมูลค่าเพิ่มสะสม</span>
                     <div className="bg-indigo-50/40 border border-indigo-100 px-8 py-2.5 rounded-2xl min-w-[180px] flex justify-center">
                       <span className="text-lg font-bold text-indigo-500 tabular-nums">{totals.tax.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                     </div>
                   </div>
-                  {/* Total Box - No Shadow, Compact */}
                   <div className="text-right">
                     <span className="text-[11px] font-bold text-orange-600 uppercase tracking-widest block mb-2 mr-2">ยอดเงินรวมสุทธิทั้งสิ้น</span>
                     <div className="bg-white border-2 border-orange-500 px-10 py-2.5 rounded-2xl min-w-[220px] flex justify-center relative overflow-hidden">
@@ -255,7 +261,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
       <LookupModal
         open={isLookupOpen}
         onClose={() => setIsLookupOpen(false)}
-        onSelect={(item) => {
+        onSelect={(item: RepairInquiryItem) => {
           setSearchValue(searchType === 'chassis_no' ? item.chassis_no : item.job_no);
           setIsLookupOpen(false);
         }}

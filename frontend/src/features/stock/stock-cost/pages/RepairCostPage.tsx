@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { FaPlus, FaFloppyDisk, FaTrash } from 'react-icons/fa6';
 import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, LookupField, InquiryButton, PageHeader, SearchBar, ActionSpeedDial } from '../../components';
+import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial } from '../../components';
 import { FormInput, LookupInput, FormSelect } from '../../components/FormElements';
-import type { RepairCostFormData, RepairPartItem } from '../repair-types';
+import type { RepairCostFormData, RepairPartItem, RepairCostItem } from '../repair-types';
+import type { StockBranch } from '../../stock-branch/types';
 import { Alert } from '@/utils/sweetalert';
 
 const emptyRepairForm: RepairCostFormData = {
@@ -14,6 +15,25 @@ const emptyRepairForm: RepairCostFormData = {
   chassis_no: '', brand: '', model: '', sub_model: '', color: '', license_plate: '',
   status: 'pending', note: '',
 };
+
+interface VehicleItem {
+  chassis_no: string;
+  brand: string;
+  model: string;
+  sub_model: string;
+  color: string;
+  license_plate: string;
+}
+
+interface StaffItem {
+  emp_code: string;
+  name: string;
+}
+
+interface MechanicItem {
+  emp_code: string;
+  name: string;
+}
 
 const RepairCostPage = () => {
   const { items, addItem, updateItem } = useRepairCost();
@@ -34,21 +54,23 @@ const RepairCostPage = () => {
   const [partList, setPartList] = useState<Omit<RepairPartItem, 'id'>[]>([]);
 
   // === Mock Data ===
-  const mockVehicles = [
+  const mockVehicles: VehicleItem[] = [
     { chassis_no: 'MRHGB2120NY000001', brand: 'Honda', model: 'PCX160', sub_model: 'ABS', color: 'ขาว Pearl', license_plate: '1กข-1234 กทม.' },
     { chassis_no: 'MRHGB2120NY000002', brand: 'Honda', model: 'PCX160', sub_model: 'Standard', color: 'ดำ', license_plate: '2กค-5678 กทม.' },
   ];
-  const mockStaff = [{ emp_code: 'EMP-001', name: 'สมชาย รักดี' }];
-  const mockMechanics = [{ emp_code: 'MCH-001', name: 'ช่างเอก สารพัดซ่อม' }];
+  const mockStaff: StaffItem[] = [{ emp_code: 'EMP-001', name: 'สมชาย รักดี' }];
+  const mockMechanics: MechanicItem[] = [{ emp_code: 'MCH-001', name: 'ช่างเอก สารพัดซ่อม' }];
 
-  const filteredItems = items.filter(i => 
-    i.job_no.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    i.chassis_no.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredItems = useMemo(() => {
+    return items.filter(i => 
+      i.job_no.toLowerCase().includes(searchTerm.toLowerCase()) || 
+      i.chassis_no.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [items, searchTerm]);
 
-  const goodsValue = partList.reduce((s, v) => s + (v.unit_cost * v.quantity), 0);
-  const vatAmount = partList.reduce((s, v) => s + v.item_vat, 0);
-  const netTotal = goodsValue + vatAmount;
+  const goodsValue = useMemo(() => partList.reduce((s, v) => s + (v.unit_cost * v.quantity), 0), [partList]);
+  const vatAmount = useMemo(() => partList.reduce((s, v) => s + v.item_vat, 0), [partList]);
+  const netTotal = useMemo(() => goodsValue + vatAmount, [goodsValue, vatAmount]);
 
   // === Handlers ===
   const handleNewRepairEntry = (isQuickAction = false) => {
@@ -70,7 +92,7 @@ const RepairCostPage = () => {
     });
   };
 
-  const handleEdit = (item: typeof items[0]) => {
+  const handleEdit = (item: RepairCostItem) => {
     setEditingId(item.id);
     setFormData({ ...item });
     setPartList([...item.items]);
@@ -97,9 +119,6 @@ const RepairCostPage = () => {
     setIsFormOpen(false);
     Alert.success('บันทึกข้อมูลเรียบร้อย');
   };
-
-  const labelClass = 'text-[13px] font-bold text-gray-700 leading-tight';
-  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all bg-white shadow-sm';
 
   return (
     <div className="space-y-6">
@@ -153,7 +172,7 @@ const RepairCostPage = () => {
                     />
                     <LookupInput 
                       label="สาขาที่บันทึก *" 
-                      value={branches.find(b => b.id === formData.branch_id)?.branch_name ?? ''} 
+                      value={branches.find(b => b.branch_id === formData.branch_id)?.branch_name ?? ''} 
                       onClick={() => setBranchModalOpen(true)} 
                     />
                   </div>
@@ -188,12 +207,17 @@ const RepairCostPage = () => {
                   <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                     <LookupInput label="พนักงานผู้บันทึก" value={formData.staff_id} onClick={() => setStaffModalOpen(true)} />
                     <LookupInput label="รหัสช่างซ่อม" value={formData.mechanic_id} onClick={() => setMechanicModalOpen(true)} />
-                    <FormInput 
-                      label="ภาษีมูลค่าเพิ่ม (%)" 
-                      type="number" 
-                      value={formData.vat_rate} 
-                      onChange={e => setFormData({...formData, vat_rate: Number(e.target.value)})} 
-                    />
+                    <div className="space-y-2">
+                      <label className="text-[13px] font-bold text-gray-700 leading-tight">ภาษีมูลค่าเพิ่ม (%)</label>
+                      <input 
+                        type="text" 
+                        inputMode="numeric"
+                        onWheel={(e) => e.currentTarget.blur()}
+                        value={formData.vat_rate} 
+                        onChange={e => setFormData({...formData, vat_rate: Number(e.target.value.replace(/[^0-9.]/g, ''))})} 
+                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all bg-white shadow-sm"
+                      />
+                    </div>
                     <FormSelect 
                       label="เกรด (ขาออก)" 
                       options={[
@@ -241,8 +265,8 @@ const RepairCostPage = () => {
                         <tr key={idx} className="hover:bg-orange-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
                           <td className="px-6 py-4 text-center text-gray-300 font-bold">{idx+1}</td>
                           <td className="px-6 py-4"><input type="text" value={item.item_name} onChange={e => handlePartChange(idx, 'item_name', e.target.value)} className="w-full bg-transparent border-none p-0 text-[14px] font-bold text-gray-800 outline-none placeholder:text-gray-300 focus:placeholder:text-gray-200" placeholder="ระบุรายการอะไหล่หรือค่าแรง..." /></td>
-                          <td className="px-6 py-4"><input type="number" value={item.quantity} onChange={e => handlePartChange(idx, 'quantity', Number(e.target.value))} className="w-full bg-transparent border-none text-center text-[14px] font-bold text-gray-900 outline-none focus:text-orange-600" /></td>
-                          <td className="px-6 py-4"><input type="number" value={item.unit_cost || ''} onChange={e => handlePartChange(idx, 'unit_cost', Number(e.target.value))} className="w-full bg-transparent border-none text-right text-[14px] font-bold text-gray-900 outline-none focus:text-orange-600" placeholder="0.00" /></td>
+                          <td className="px-6 py-4"><input type="text" inputMode="numeric" value={item.quantity} onWheel={(e) => e.currentTarget.blur()} onChange={e => handlePartChange(idx, 'quantity', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border-none text-center text-[14px] font-bold text-gray-900 outline-none focus:text-orange-600" /></td>
+                          <td className="px-6 py-4"><input type="text" inputMode="numeric" value={item.unit_cost || ''} onWheel={(e) => e.currentTarget.blur()} onChange={e => handlePartChange(idx, 'unit_cost', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border-none text-right text-[14px] font-bold text-gray-900 outline-none focus:text-orange-600" placeholder="0.00" /></td>
                           <td className="px-6 py-4 text-right text-[11px] font-bold text-gray-400 tracking-tight">{item.item_vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                           <td className="px-6 py-4 text-right text-[14px] font-bold text-gray-950 tracking-tight">{item.total_inc_vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                           <td className="px-6 py-4 text-center">
@@ -329,10 +353,10 @@ const RepairCostPage = () => {
         </table></div>
       </div>
 
-      <LookupModal open={branchModalOpen} title="เลือกสาขา" lazy data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { setFormData({...formData, branch_id: b.id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
-      <LookupModal open={chassisModalOpen} title="ค้นหารถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={v => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
-      <LookupModal open={staffModalOpen} title="เลือกพนักงาน" lazy data={mockStaff} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData({...formData, staff_id: s.emp_code}); setStaffModalOpen(false); }} onClose={() => setStaffModalOpen(false)} />
-      <LookupModal open={mechanicModalOpen} title="เลือกช่าง" lazy data={mockMechanics} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={m => { setFormData({...formData, mechanic_id: m.emp_code}); setMechanicModalOpen(false); }} onClose={() => setMechanicModalOpen(false)} />
+      <LookupModal open={branchModalOpen} title="เลือกสาขา" data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({...formData, branch_id: b.branch_id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
+      <LookupModal open={chassisModalOpen} title="ค้นหารถ" data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={(v: VehicleItem) => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
+      <LookupModal open={staffModalOpen} title="เลือกพนักงาน" data={mockStaff} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: StaffItem) => { setFormData({...formData, staff_id: s.emp_code}); setStaffModalOpen(false); }} onClose={() => setStaffModalOpen(false)} />
+      <LookupModal open={mechanicModalOpen} title="เลือกช่าง" data={mockMechanics} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: MechanicItem) => { setFormData({...formData, mechanic_id: m.emp_code}); setMechanicModalOpen(false); }} onClose={() => setMechanicModalOpen(false)} />
       
       <ActionSpeedDial 
         actions={['export_excel', 'print_form']} 

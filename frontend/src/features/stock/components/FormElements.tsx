@@ -70,6 +70,21 @@ export const FormInput: React.FC<FormInputProps> = ({
 }) => {
   const isHorizontal = orientation === 'horizontal';
   const isDate = props.type === 'date';
+  
+  // Prevent scrolling from changing number values (Human Error prevention)
+  const isNumber = props.type === 'number';
+  const safeProps = { ...props };
+  if (isNumber) {
+    safeProps.type = 'text';
+    safeProps.inputMode = 'numeric';
+  }
+
+  const handleWheel = (e: React.WheelEvent<HTMLInputElement>) => {
+    // Disable scroll behavior for number inputs specifically
+    if (isNumber) {
+      (e.target as HTMLInputElement).blur();
+    }
+  };
 
   return (
     <div className={`${isHorizontal ? 'flex items-center gap-4 group/field' : 'space-y-2'}`}>
@@ -82,7 +97,8 @@ export const FormInput: React.FC<FormInputProps> = ({
         ) : (
           <input 
             className={`w-full px-5 py-3 rounded-xl border ${error ? 'border-red-300 focus:border-red-500' : 'border-slate-200 focus:border-orange-500'} text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:ring-4 focus:ring-orange-500/10 transition-all ${className || ''}`}
-            {...props}
+            onWheel={handleWheel}
+            {...safeProps}
           />
         )}
         {error && <span className="text-sm text-red-500 mt-1 font-semibold uppercase tracking-widest">{error}</span>}

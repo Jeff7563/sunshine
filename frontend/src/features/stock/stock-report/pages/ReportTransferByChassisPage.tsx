@@ -1,36 +1,69 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbChartBar, TbFileDescription, TbPrinter, TbDownload, TbUser } from 'react-icons/tb';
+import { TbChartBar, TbPrinter, TbDownload, TbUser } from 'react-icons/tb';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
 import { PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { exportRawToExcel } from '../../utils/excelUtils';
+import { usePagination } from '../../hooks/usePagination';
+import type { Account } from '@/features/auth/types';
+import { StockTransferItem, TransferVehicle } from '../../stock-transfer/types';
+
+interface ChassisTransferHistory extends TransferVehicle {
+  transfer_no: string;
+  transfer_date: string;
+  from_branch_name: string;
+  current_status: string;
+}
 
 const ReportTransferByChassisPage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
   const { items } = useStockTransfer();
   const auth = useAuth();
-  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ';
+  const account = auth?.account as Account | null;
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : (account?.acc_user || 'แอดมินระบบ');
+  
   const [searchTerm, setSearchTerm] = useState('');
+  const [shouldScroll, setShouldScroll] = useState(false);
 
-  const vehicleTransfers = items.flatMap(item => 
-    item.vehicles.map(v => ({
+  useEffect(() => {
+    if (shouldScroll) {
+      const timer = setTimeout(() => {
+        tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setShouldScroll(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldScroll]);
+
+  const vehicleTransfers: ChassisTransferHistory[] = items.flatMap((item: StockTransferItem) => 
+    item.vehicles.map((v) => ({
       ...v,
       transfer_no: item.transfer_no,
       transfer_date: item.transfer_date,
-      from_branch_name: item.from_branch_name,
+      from_branch_name: item.from_branch_name || '-',
       current_status: item.status === 'completed' ? 'transferred' : 'pending'
     }))
   );
 
-  const filteredTransfers = vehicleTransfers.filter((item) => {
+  const filteredTransfers: ChassisTransferHistory[] = vehicleTransfers.filter((item) => {
     if (!searchTerm) return true;
     return item.chassis_no.toLowerCase().includes(searchTerm.toLowerCase()) || 
            item.transfer_no.toLowerCase().includes(searchTerm.toLowerCase());
   });
+
+  const {
+    currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
+    setCurrentPage, setPageSize,
+  } = usePagination(filteredTransfers);
+
+  const handleSearch = () => {
+    setShouldScroll(true);
+  };
 
   const inputClass = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
@@ -72,20 +105,26 @@ const ReportTransferByChassisPage = () => {
             <div className="relative group/field">
               <label className={labelCls}>เลขตัวถัง หรือ เลขที่โอน</label>
               <div className="relative">
-                <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="ระบุเลขเพื่อค้นหา..." className={`${inputClass} pl-12 h-14 bg-gray-50/50 border-gray-100 group-focus-within/field:bg-white transition-all`} />
+                <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSearch()} placeholder="ระบุเลขเพื่อค้นหา..." className={`${inputClass} pl-12 h-14 bg-gray-50/50 border-gray-100 group-focus-within/field:bg-white transition-all`} />
                 <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/field:text-orange-500 transition-colors" size={20} />
               </div>
             </div>
           </div>
         </section>
 
-        <section className="mt-8 print-section">
+        <section ref={tableRef} className="mt-8 print-section">
           <DashboardMainTable
             title="ประวัติการเคลื่อนย้ายรายคัน"
             subtitle={`รวมทั้งสิ้น: ${filteredTransfers.length} รายการ`}
             icon={TbChartBar}
-            data={filteredTransfers.map((v, idx) => ({ ...v, id: idx }))}
+            data={paginatedResults}
             columns={[
+              {
+                header: '#',
+                width: '60px',
+                align: 'center',
+                render: (_, idx) => <span className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + idx + 1}</span>
+              },
               {
                 header: 'เลขตัวถัง (VIN)',
                 render: (v) => <span className="text-[14px] font-bold text-gray-950 tracking-tight leading-none">{v.chassis_no}</span>
@@ -125,6 +164,13 @@ const ReportTransferByChassisPage = () => {
                 )
               }
             ]}
+            pagination={{
+              currentPage,
+              totalItems: totalResults,
+              pageSize,
+              onPageChange: setCurrentPage,
+              onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
+            }}
           />
         </section>
         <div className="max-w-[300px]">

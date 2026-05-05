@@ -1,8 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { FaPlus, FaFloppyDisk, FaArrowLeft, FaMagnifyingGlass } from 'react-icons/fa6';
-import { TbCurrencyBaht, TbReceiptTax, TbFileDescription, TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
+import { FaPlus, FaPencil, FaTrash } from 'react-icons/fa6';
+import { TbCurrencyBaht, TbReceiptTax, TbFileDescription, TbCalendarSearch, TbArrowLeft } from 'react-icons/tb';
 import {
   SearchBar,
   LookupModal,
@@ -15,15 +15,15 @@ import {
   ActionSpeedDial
 } from '../../components';
 import { formatDate } from '../../utils/formatDate';
-import { FaPencil, FaTrash } from 'react-icons/fa6';
-import { TbBan } from 'react-icons/tb';
 import CostInformationForm from '../components/CostInformationForm';
 import CostVehicleForm from '../components/CostVehicleForm';
 import CostLookupModals from '../components/CostLookupModals';
 import PurchaseTaxReportSetup from '../components/PurchaseTaxReportSetup';
 import PurchaseTaxReportView from '../components/PurchaseTaxReportView';
 import { useStockCostForm } from '../hooks/useStockCostForm';
-import type { PurchaseTaxReportFilter } from '../types';
+import type { PurchaseTaxReportFilter, StockCostItem } from '../types';
+import type { Account } from '@/features/auth/types';
+import type { StockBranch } from '../../stock-branch/types';
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
@@ -38,8 +38,8 @@ const formatMetaDate = (dateStr?: string) => {
 
 const StockCostPage = () => {
   const auth = useAuth();
-  const account = auth?.account;
-  const userName = (account as Record<string, any>)?.display_name || (account as Record<string, any>)?.username || 'User';
+  const account = auth?.account as Account | null;
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : (account?.acc_user || 'User');
 
   const {
     items,
@@ -143,7 +143,6 @@ const StockCostPage = () => {
         return (
           <div className="  ">
             <div className="flex flex-col h-full bg-white">
-              {/* Header Bar (Standardized Idea) */}
               <StickyFormHeader
                 title="บันทึกต้นทุนมอเตอร์ไซค์"
                 icon={TbCurrencyBaht}
@@ -259,7 +258,7 @@ const StockCostPage = () => {
             <div className="bg-white px-8 py-5 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <button onClick={() => { setReportFilters(null); setReportView(false); }} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all">
-                  <FaArrowLeft size={16} />
+                  <TbArrowLeft size={16} />
                 </button>
                 <PageHeader icon={TbReceiptTax} title="ตั้งค่ารายงานภาษีซื้อ" breadcrumbs={[{ label: 'Cost' }, { label: 'Report Set up' }]} />
               </div>
@@ -276,7 +275,6 @@ const StockCostPage = () => {
       default:
         return (
           <div className="space-y-6 p-8">
-            {/* 🧾 Dashboard Header Container - McLaren Style */}
             <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
 
@@ -291,7 +289,6 @@ const StockCostPage = () => {
                 </div>
                 <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                  {/* Card 1: บันทึกต้นทุนใหม่ */}
                   <button onClick={() => handleNew(true)} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600"><FaPlus size={18} /></div>
@@ -365,44 +362,44 @@ const StockCostPage = () => {
                   header: 'เลขที่รับ',
                   key: 'receive_ref_no',
                   width: '12%',
-                  render: (item) => <span className={`text-sm font-bold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-400' : 'text-orange-600'} tracking-tight`}>{item.receive_ref_no}</span>
+                  render: (item: StockCostItem) => <span className={`text-sm font-bold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-400' : 'text-orange-600'} tracking-tight`}>{item.receive_ref_no}</span>
                 },
                 {
                   header: 'ใบกำกับ',
                   key: 'tax_invoice_no',
                   width: '12%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.tax_invoice_no || '-'}</span>
+                  render: (item: StockCostItem) => <span className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.tax_invoice_no || '-'}</span>
                 },
                 {
                   header: 'วันที่รับ',
                   key: 'record_date',
                   width: '12%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.record_date)}</span>
+                  render: (item: StockCostItem) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.record_date)}</span>
                 },
-                { header: 'สาขา', key: 'branch_id', width: '12%', render: (item) => <span className="text-sm font-semibold text-gray-950">{branches.find(b => b.id === item.branch_id)?.branch_name || '-'}</span> },
+                { header: 'สาขา', key: 'branch_id', width: '12%', render: (item: StockCostItem) => <span className="text-sm font-semibold text-gray-950">{branches.find(b => b.id === item.branch_id)?.branch_name || '-'}</span> },
                 {
                   header: 'เจ้าหนี้',
                   width: '20%',
-                  render: (item) => <span className="text-sm font-bold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</span>
+                  render: (item: StockCostItem) => <span className="text-sm font-bold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</span>
                 },
                 {
                   header: 'เลขที่ใบส่ง',
                   key: 'delivery_no',
                   width: '12%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-600 whitespace-nowrap">{item.delivery_no || '-'}</span>
+                  render: (item: StockCostItem) => <span className="text-sm font-semibold text-gray-600 whitespace-nowrap">{item.delivery_no || '-'}</span>
                 },
                 {
                   header: 'จำนวนคัน',
                   align: 'center',
                   width: '8%',
-                  render: (item) => <span className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-bold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</span>
+                  render: (item: StockCostItem) => <span className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-bold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</span>
                 },
-                { header: 'สถานะ', align: 'center', width: '10%', render: (item) => statusBadge(item.status) },
+                { header: 'สถานะ', align: 'center', width: '10%', render: (item: StockCostItem) => statusBadge(item.status) },
                 {
                   header: 'เครื่องมือ',
                   align: 'right',
                   width: '10%',
-                  render: (item) => {
+                  render: (item: StockCostItem) => {
                     const isCancelled = item.status === 'cancelled';
                     return (
                       <div className="flex justify-end gap-2 transition-all">
@@ -444,13 +441,13 @@ const StockCostPage = () => {
 
       <CostLookupModals
         branchModalOpen={modals.branch} onCloseBranch={() => setModalOpen('branch', false)}
-        activeBranches={branches.filter(b => b.is_active)} onSelectBranch={(b: Record<string, any>) => { setFormData(p => ({ ...p, branch_id: Number(b.id) })); setModalOpen('branch', false); }}
+        activeBranches={branches.filter(b => b.is_active)} onSelectBranch={(b: StockBranch) => { setFormData(p => ({ ...p, branch_id: Number(b.branch_id) })); setModalOpen('branch', false); }}
         employeeModalOpen={modals.employee} onCloseEmployee={() => setModalOpen('employee', false)}
-        mockEmployees={mockEmployees} onSelectEmployee={(row: Record<string, any>) => { setFormData(p => ({ ...p, receiver_id: row.emp_code })); setModalOpen('employee', false); }}
+        mockEmployees={mockEmployees} onSelectEmployee={(row: { emp_code: string; name: string }) => { setFormData(p => ({ ...p, receiver_id: row.emp_code })); setModalOpen('employee', false); }}
         creditorModalOpen={modals.creditor} onCloseCreditor={() => setModalOpen('creditor', false)}
-        creditorOptions={creditorOptions} onSelectCreditor={(row: Record<string, any>) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), supplier_id: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
+        creditorOptions={creditorOptions} onSelectCreditor={(row: { creditor_code: string; creditor_name: string }) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), supplier_id: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
         receiveModalOpen={modals.receive} onCloseReceive={() => setModalOpen('receive', false)}
-        receiveItems={receiveItems} onSelectReceive={(row: Record<string, any>) => { handleLookupReceive(row.receive_id); setModalOpen('receive', false); }}
+        receiveItems={receiveItems} onSelectReceive={(row: { receive_id: number }) => { handleLookupReceive(row.receive_id); setModalOpen('receive', false); }}
       />
       <ScrollToTop />
       <ActionSpeedDial 

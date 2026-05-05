@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaFloppyDisk, FaArrowLeft, FaXmark, FaPlus, FaCheck, FaPencil, FaTrash } from 'react-icons/fa6';
-import { TbArrowBackUp, TbUserCircle, TbCalendarSearch, TbFolder, TbSortAscending, TbSortDescending, TbArrowsSort, TbSearch, TbChecklist, TbClockBolt } from 'react-icons/tb';
+import { TbArrowBackUp, TbCalendarSearch, TbFolder, TbSortAscending, TbSortDescending, TbArrowsSort, TbSearch, TbChecklist, TbClockBolt } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal, VoidModal, ScrollToTop, SearchBar, Pagination, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial } from '../../components';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import type { StockStatus } from '../../types';
+import type { StockBranch } from '../../stock-branch/types';
 import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
@@ -21,7 +22,13 @@ const formatMetaDate = (dateStr?: string) => {
   } catch { return dateStr; }
 };
 
-const mockStaff = [
+interface StaffItem {
+  emp_code: string;
+  name: string;
+  role: string;
+}
+
+const mockStaff: StaffItem[] = [
   { emp_code: 'S001', name: 'สมชาย สายซ่อม', role: 'Staff' },
   { emp_code: 'S002', name: 'สมหญิง ยิ่งรวย', role: 'Manager' },
   { emp_code: 'S003', name: 'กิตติศักดิ์ รักดี', role: 'Staff' },
@@ -63,7 +70,7 @@ const RecallHQPage = () => {
   useEffect(() => {
     if (form.from_branch_id && viewMode === 'form' && isNew) {
       // จำลองการดึงข้อมูลจากสาขา
-      const branchName = branches.find(b => String(b.id) === form.from_branch_id)?.branch_name || 'สาขา';
+      const branchName = branches.find(b => String(b.branch_id) === form.from_branch_id)?.branch_name || 'สาขา';
       const simulatedVehicles: RecallVehicle[] = Array.from({ length: 15 }).map((_, i) => ({
         id: Date.now() + i,
         chassis_no: `MLH${Math.random().toString(36).toUpperCase().slice(2, 14)}`,
@@ -191,7 +198,7 @@ const RecallHQPage = () => {
   const handleNew = () => {
     setForm({ recall_no: `RCL-${today.replace(/-/g, '').slice(2)}-001`, recall_date: today, from_branch_id: '', created_by: '', remark: '' });
     setSelectedIds(new Set());
-    setVehicles([]); // ล้างรายการรถเมื่อเริ่มรายการใหม่
+    setVehicles([]);
     setIsNew(true);
     setViewMode('form');
   };
@@ -293,7 +300,7 @@ const RecallHQPage = () => {
               />
             }
             data={paginatedHistory}
-            onRowClick={(item) => {
+            onRowClick={(item: RecallHistoryItem) => {
               setForm({ 
                 recall_no: item.recall_no, 
                 recall_date: item.recall_date, 
@@ -310,11 +317,11 @@ const RecallHQPage = () => {
                 key: 'recall_no',
                 className: 'text-orange-600 font-bold'
               },
-              { header: 'วันที่บันทึก', key: 'recall_date', render: (item) => <span className="text-base font-semibold text-gray-950 tabular-nums">{item.recall_date}</span> },
-              { header: 'สาขาต้นทาง', key: 'from_branch_name', render: (item) => <span className="text-base font-semibold text-gray-950">{item.from_branch_name}</span> },
+              { header: 'วันที่บันทึก', key: 'recall_date', render: (item: RecallHistoryItem) => <span className="text-base font-semibold text-gray-950 tabular-nums">{item.recall_date}</span> },
+              { header: 'สาขาต้นทาง', key: 'from_branch_name', render: (item: RecallHistoryItem) => <span className="text-base font-semibold text-gray-950">{item.from_branch_name}</span> },
               {
                 header: 'ผู้บันทึก',
-                render: (item) => (
+                render: (item: RecallHistoryItem) => (
                   <div className="flex flex-col">
                     <span className="text-base font-semibold text-gray-950">{item.created_by}</span>
                     <span className="text-sm font-semibold text-gray-400 uppercase tracking-widest">STAFF</span>
@@ -324,18 +331,18 @@ const RecallHQPage = () => {
               {
                 header: 'จำนวนรถ',
                 align: 'center',
-                render: (item) => <span className="bg-gray-50 text-gray-950 px-3 py-1 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm">{item.total_vehicles} คัน</span>
+                render: (item: RecallHistoryItem) => <span className="bg-gray-50 text-gray-950 px-3 py-1 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm">{item.total_vehicles} คัน</span>
               },
               {
                 header: 'สถานะ',
                 align: 'center',
-                render: (item) => docStatusBadge(item.status)
+                render: (item: RecallHistoryItem) => docStatusBadge(item.status)
               },
               {
                 header: 'เครื่องมือ',
                 align: 'right',
                 width: '10%',
-                render: (item) => (
+                render: (item: RecallHistoryItem) => (
                   <div className="flex justify-end gap-2 transition-all">
                     <button 
                       onClick={(e) => { 
@@ -462,7 +469,7 @@ const RecallHQPage = () => {
                 <input
                   readOnly
                   value={(() => {
-                    const b = branches.find(x => String(x.id) === form.from_branch_id);
+                    const b = branches.find(x => String(x.branch_id) === form.from_branch_id);
                     return b ? `${b.branch_code} - ${b.branch_name}` : '';
                   })()}
                   placeholder="เลือกสาขาที่บันทึกรถ..."
@@ -510,7 +517,6 @@ const RecallHQPage = () => {
             <h3 className="text-white font-semibold text-base tracking-widest uppercase shrink-0">รายการรถในสต็อก</h3>
             
             <div className="flex items-center gap-3 flex-1 justify-end">
-              {/* Quick Select Dead Stock */}
               <button
                 onClick={handleSelectDeadStock}
                 className="px-4 py-2 bg-rose-500/10 border border-rose-500/30 text-rose-500 rounded-lg text-sm font-bold hover:bg-rose-500 hover:text-white transition-all flex items-center gap-2 group/dead"
@@ -520,7 +526,6 @@ const RecallHQPage = () => {
 
               <div className="h-8 w-[1px] bg-gray-800 mx-1" />
 
-              {/* Warehouse Filter */}
               <select
                 value={whFilter}
                 onChange={(e) => setWhFilter(e.target.value)}
@@ -532,7 +537,6 @@ const RecallHQPage = () => {
                 ))}
               </select>
 
-              {/* 🔥 Vehicle Search Filter */}
               <div className="relative w-full max-w-sm">
                 <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
                 <input 
@@ -547,7 +551,6 @@ const RecallHQPage = () => {
           </div>
 
           <div className="overflow-x-auto relative">
-            {/* Selection Summary Bar */}
             {selectionSummary && (
               <div className="sticky bottom-0 left-0 right-0 bg-orange-600 text-white px-8 py-3.5 flex items-center justify-between shadow-[0_-10px_30px_rgba(234,88,12,0.2)] animate-in slide-in-from-bottom duration-300 z-20">
                 <div className="flex items-center gap-8">
@@ -720,8 +723,8 @@ const RecallHQPage = () => {
           { key: 'branch_code', label: 'รหัสสาขา' },
           { key: 'branch_name', label: 'ชื่อสาขา' }
         ]} 
-        onSelect={b => { 
-          setForm(p => ({ ...p, from_branch_id: String(b.id) })); 
+        onSelect={(b: StockBranch) => { 
+          setForm(p => ({ ...p, from_branch_id: String(b.branch_id) })); 
           setModal('branch', false); 
         }} 
         onClose={() => setModal('branch', false)} 
@@ -734,7 +737,7 @@ const RecallHQPage = () => {
           { key: 'emp_code', label: 'รหัสพนักงาน' },
           { key: 'name', label: 'ชื่อ-นามสกุล' }
         ]} 
-        onSelect={s => { 
+        onSelect={(s: StaffItem) => { 
           setForm(p => ({ ...p, created_by: `${s.emp_code} - ${s.name}` })); 
           setModal('staff', false); 
         }} 

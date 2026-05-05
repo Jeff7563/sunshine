@@ -4,20 +4,17 @@ import { TbEdit, TbPlus, TbLayoutColumns, TbCar, TbFileText, TbSettings } from '
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal, ScrollToTop } from '../../components';
 import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
-import type { VehicleEditDetailFormData } from '../types';
-
-interface LookupVehicle {
-  chassis_no: string;
-  brand?: string;
-  model?: string;
-  color?: string;
-  engine_no?: string;
-}
-
-interface LookupGeneric {
-  name?: string;
-  code?: string;
-}
+import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
+import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
+import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
+import type { 
+  VehicleEditDetailFormData, 
+  LookupVehicleItem, 
+  BrandItem, 
+  ModelItem, 
+  ColorItem, 
+  EmployeeItem 
+} from '../types';
 
 const emptyForm: VehicleEditDetailFormData = {
   chassis_no: '', engine_no: '', brand: '', model: '', type_code: '',
@@ -42,6 +39,10 @@ const saleTypeOptions = [
 
 const VehicleEditDetailPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { items: vehicles } = useStockReceive();
+  const { brands, models, colors } = useMotorcycleCategories();
+  const { items: employees } = useEmployee();
+
   const [formData, setFormData] = useState<VehicleEditDetailFormData>({
     ...emptyForm,
     status: 'N',
@@ -155,7 +156,7 @@ const VehicleEditDetailPage = () => {
                     </div>
                     <div className="grid grid-cols-2 gap-5">
                       <FormInput label="เลขที่กุญแจ" value={formData.key_no} onChange={handleChange('key_no')} />
-                      <FormInput label="เลขไมล์" type="number" value={formData.mileage} onChange={handleChange('mileage')} />
+                      <FormInput label="เลขไมล์" type="text" inputMode="numeric" value={formData.mileage} onChange={handleChange('mileage')} />
                     </div>
                     <div className="grid grid-cols-2 gap-5">
                       <FormInput label="ขนาดเครื่องยนต์" value={formData.engine_size} onChange={handleChange('engine_size')} />
@@ -192,19 +193,33 @@ const VehicleEditDetailPage = () => {
         </div>
 
         <LookupModal 
-          open={modals.chassis} title="ค้นหาและเลือกใบรับรถ" data={[]} 
-          columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model', label: 'รุ่นรถ' }, { key: 'status', label: 'สถานะ' }]} 
-          onSelect={(v: LookupVehicle) => { 
-            setFormData(p => ({ ...p, chassis_no: v.chassis_no, brand: v.brand ?? '', model: v.model ?? '', color: v.color ?? '', engine_no: v.engine_no ?? '' })); 
+          open={modals.chassis} title="ค้นหาและเลือกใบรับรถ" 
+          data={vehicles.flatMap(item => item.vehicles.map(v => ({ ...v, receive_id: item.receive_id })))} 
+          columns={[
+            { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, 
+            { key: 'brand', label: 'ยี่ห้อ' }, 
+            { key: 'model_desc', label: 'รุ่นรถ' }, 
+            { key: 'status', label: 'สถานะ' }
+          ]} 
+          onSelect={(v: LookupVehicleItem) => { 
+            setFormData(p => ({ 
+              ...p, 
+              chassis_no: v.chassis_no, 
+              brand: v.brand ?? '', 
+              model: v.model_desc ?? '', 
+              color: v.color ?? '', 
+              engine_no: v.engine_no ?? '',
+              vin_no: v.chassis_no
+            })); 
             setModal('chassis', false); 
           }} 
           onClose={() => setModal('chassis', false)} 
         />
-        <LookupModal open={modals.brand} title="เลือกยี่ห้อรถ" data={[]} columns={[{ key: 'name', label: 'ยี่ห้อ' }]} onSelect={(v: LookupGeneric) => { handleChange('brand')({ target: { value: v.name ?? '' } } as any); setModal('brand', false); }} onClose={() => setModal('brand', false)} />
-        <LookupModal open={modals.model} title="เลือกรุ่นรถ" data={[]} columns={[{ key: 'name', label: 'รุ่น' }]} onSelect={(v: LookupGeneric) => { handleChange('model')({ target: { value: v.name ?? '' } } as any); setModal('model', false); }} onClose={() => setModal('model', false)} />
-        <LookupModal open={modals.type} title="เลือกแบบรถ" data={[]} columns={[{ key: 'name', label: 'แบบ' }]} onSelect={(v: LookupGeneric) => { handleChange('type_code')({ target: { value: v.name ?? '' } } as any); setModal('type', false); }} onClose={() => setModal('type', false)} />
-        <LookupModal open={modals.color} title="เลือกสีรถ" data={[]} columns={[{ key: 'name', label: 'สี' }]} onSelect={(v: LookupGeneric) => { handleChange('color')({ target: { value: v.name ?? '' } } as any); setModal('color', false); }} onClose={() => setModal('color', false)} />
-        <LookupModal open={modals.receiver} title="เลือกผู้รับรถ" data={[]} columns={[{ key: 'code', label: 'รหัสพนักงาน' }, { key: 'name', label: 'ชื่อ-นามสกุล' }]} onSelect={(v: LookupGeneric) => { handleChange('receiver_code')({ target: { value: v.code ?? '' } } as any); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
+        <LookupModal open={modals.brand} title="เลือกยี่ห้อรถ" data={brands} columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} onSelect={(v: BrandItem) => { setFormData(p => ({ ...p, brand: v.brand_name })); setModal('brand', false); }} onClose={() => setModal('brand', false)} />
+        <LookupModal open={modals.model} title="เลือกรุ่นรถ" data={models.filter(m => !formData.brand || m.brand_name === formData.brand)} columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่น' }]} onSelect={(v: ModelItem) => { setFormData(p => ({ ...p, model: v.model_name })); setModal('model', false); }} onClose={() => setModal('model', false)} />
+        <LookupModal open={modals.type} title="เลือกแบบรถ" data={[]} columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'แบบ' }]} onSelect={(v: any) => { setFormData(p => ({ ...p, type_code: v.name })); setModal('type', false); }} onClose={() => setModal('type', false)} />
+        <LookupModal open={modals.color} title="เลือกสีรถ" data={colors} columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สี' }]} onSelect={(v: ColorItem) => { setFormData(p => ({ ...p, color: v.color_name })); setModal('color', false); }} onClose={() => setModal('color', false)} />
+        <LookupModal open={modals.receiver} title="เลือกผู้รับรถ" data={employees} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(v: EmployeeItem) => { setFormData(p => ({ ...p, receiver_code: v.employee_code })); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
       </div>
       <ScrollToTop containerRef={scrollRef} />
     </div>
