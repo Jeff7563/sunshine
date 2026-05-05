@@ -5,7 +5,7 @@ import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
+import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
 
 const currentYear = new Date().getFullYear();
 
@@ -171,7 +171,7 @@ export const useStockReceiveForm = () => {
     setStatusFilter('all');
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: StockReceiveItem) => {
     setSelectedReceiveId(item.id);
     setEditingId(item.id);
     setFormData({
@@ -266,7 +266,7 @@ export const useStockReceiveForm = () => {
     setVehicleForm({ ...emptyVehicleForm, created_by: userName, source_from: formData.source_from });
   };
 
-  const handleImportExcel = (importedItems: any[]) => {
+  const handleImportExcel = (importedItems: ReceiveVehicleItem[]) => {
     if (importedItems.length === 0) return;
     setVehicleList(prev => [...prev, ...importedItems]);
     Alert.success(`นำเข้าข้อมูลรถจำนวน ${importedItems.length} รายการเรียบร้อยแล้ว`);

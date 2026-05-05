@@ -9,7 +9,7 @@ import VehicleTabContent from '../components/VehicleTabContent';
 import ReceiveLookupModals from '../components/ReceiveLookupModals';
 import RetroactiveTaxInvoiceContent from '../components/RetroactiveTaxInvoiceContent';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
-import type { ReceiveVehicleItem } from '../types';
+import type { ReceiveVehicleItem, StockReceiveItem } from '../types';
 
 const StockReceivePage = () => {
   const {
@@ -43,7 +43,7 @@ const StockReceivePage = () => {
     });
   };
 
-  const handleEdit = (row: any) => {
+  const handleEdit = (row: StockReceiveItem) => {
     setIsRetroModalOpen(false);
     originalHandleEdit(row);
   };
@@ -56,11 +56,11 @@ const StockReceivePage = () => {
   const activeBranches = branches.filter((b) => b.is_active);
   const activeWarehouses = warehouses.filter((w) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
 
-  const modelLookupData = models.map((m: any) => ({
+  const modelLookupData = models.map((m: { model_id: number, model_name: string, brand_id: number, [key: string]: unknown }) => ({
     model_id: m.model_id,
     model_code: `M-${m.model_id}`,
     model_name: m.model_name,
-    brand_name: brands.find((b: any) => b.brand_id === m.brand_id)?.brand_name ?? '',
+    brand_name: brands.find((b: { brand_id: number, brand_name: string, [key: string]: unknown }) => b.brand_id === m.brand_id)?.brand_name ?? '',
   }));
 
   const creditorOptions = Array.from(
@@ -127,8 +127,9 @@ const StockReceivePage = () => {
   };
 
   useEffect(() => {
-    const handleNavClick = (e: any) => {
-      const { path } = e.detail;
+    const handleNavClick = (e: Event) => {
+      const customEvent = e as CustomEvent<{ path: string }>;
+      const { path } = customEvent.detail || {};
       if (path === '/stock/receive') {
         setIsFormOpen(false);
         setIsRetroModalOpen(false);
@@ -241,10 +242,10 @@ const StockReceivePage = () => {
                       onAddVehicle={() => {
                         if (!vehicleForm.chassis_no || !vehicleForm.engine_no) return;
                         if (editingVehicleId !== null) {
-                          setVehicleList(prev => prev.map(v => v.id === editingVehicleId ? { ...v, ...(vehicleForm as any) } : v));
+                          setVehicleList(prev => prev.map(v => v.id === editingVehicleId ? { ...v, ...vehicleForm } : v));
                           setEditingVehicleId(null);
                         } else {
-                          setVehicleList(prev => [...prev, { ...(vehicleForm as any), id: Date.now() }]);
+                          setVehicleList(prev => [...prev, { ...vehicleForm, id: Date.now() }]);
                         }
                         setVehicleForm(prev => ({ ...prev, chassis_no: '', engine_no: '', license_plate: '' }));
                       }}
@@ -490,11 +491,11 @@ const StockReceivePage = () => {
         brandModalOpen={modals.brand} onCloseBrand={() => setModalOpen('brand', false)} brands={brands}
         onSelectBrand={(row) => { setVehicleForm((p) => ({ ...p, brand: String(row.brand_name ?? row.brand_code ?? '') })); setModalOpen('brand', false); }}
         modelModalOpen={modals.model} onCloseModel={() => setModalOpen('model', false)} modelLookupData={modelLookupData}
-        selectedBrand={vehicleForm.brand} onSelectModel={(row) => { setVehicleForm((p) => ({ ...p, model: String(row.model_name ?? row.model_code ?? '') })); setModalOpen('model', false); }}
+        selectedBrand={vehicleForm.brand} onSelectModel={(row) => { setVehicleForm((p) => ({ ...p, model_desc: String(row.model_name ?? row.model_code ?? '') })); setModalOpen('model', false); }}
         colorModalOpen={modals.color} onCloseColor={() => setModalOpen('color', false)} colors={colors}
         onSelectColor={(row) => { setVehicleForm((p) => ({ ...p, color: String(row.color_name ?? row.color_code ?? '') })); setModalOpen('color', false); }}
         storageModalOpen={modals.storage} onCloseStorage={() => setModalOpen('storage', false)}
-        onSelectStorage={(row) => { setVehicleForm((p) => ({ ...p, storage_location: String(row.warehouse_code ?? row.warehouse_name ?? '') })); setModalOpen('storage', false); }}
+        onSelectStorage={(row) => { setVehicleForm((p) => ({ ...p, location: String(row.warehouse_code ?? row.warehouse_name ?? '') })); setModalOpen('storage', false); }}
       />
       <ScrollToTop />
       <ActionSpeedDial 

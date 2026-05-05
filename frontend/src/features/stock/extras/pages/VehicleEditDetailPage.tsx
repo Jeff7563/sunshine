@@ -3,7 +3,7 @@ import { FaFloppyDisk } from 'react-icons/fa6';
 import { TbEdit, TbPlus, TbLayoutColumns, TbCar, TbFileText, TbSettings } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal, ScrollToTop } from '../../components';
-import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../components/VehicleFormFields';
+import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
 import type { VehicleEditDetailFormData } from '../types';
 
 interface LookupVehicle {

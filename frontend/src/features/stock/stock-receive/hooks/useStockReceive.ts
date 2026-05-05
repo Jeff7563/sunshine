@@ -96,7 +96,7 @@ export const useStockReceive = () => {
     }));
   }, [setItems, account]);
 
-  const updateInvoices = useCallback((receiveId: string, vehiclesWithInvoices: any[], batchHeader?: { invoice_no?: string; invoice_date?: string; invoice_issuer_name?: string }) => {
+  const updateInvoices = useCallback((receiveId: string, vehiclesWithInvoices: ReceiveVehicleItem[], batchHeader?: { invoice_no?: string; invoice_date?: string; invoice_issuer_name?: string }) => {
     setItems((prev) => prev.map((item) => {
       if (item.receive_id !== receiveId) return item;
       
