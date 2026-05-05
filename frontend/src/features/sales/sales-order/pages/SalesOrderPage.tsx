@@ -1,14 +1,15 @@
-import { useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, useMemo } from 'react';
 import {
   FaFloppyDisk, FaPlus, FaTrash,
   FaPencil, FaCircleCheck, FaChevronDown, FaArrowLeft,
 } from 'react-icons/fa6';
-import { FaTimes } from 'react-icons/fa';
+
 import {
   TbReceipt2, TbUser, TbTool, TbCurrencyBaht,
   TbFileText, TbShield, TbReportMoney, TbGift,
   TbSearch,
+  TbActivity,
+  TbReceipt,
 } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
@@ -18,13 +19,14 @@ import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { useSetupBranch } from '../../../parameters';
 import type { SalesAccessoryItem } from '../types';
+import { DashboardMainTable } from '@/components';
 
 // ─── Shared Styles ─────────────────────────────────────────────────────────────
 
 const inputCls =
   'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium';
 const labelCls = 'text-sm font-bold text-gray-700 block mb-1';
-
+const readOnlyCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-[15px] font-medium cursor-default select-none';
 // ─── Empty Accessory ───────────────────────────────────────────────────────────
 
 const emptyAccessory: Omit<SalesAccessoryItem, 'id'> = {
@@ -89,9 +91,9 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 
 const StatusBadge = ({ status }: { status: string }) => {
   const map: Record<string, { cls: string; label: string }> = {
-    pending:   { cls: 'bg-accent-100 text-accent-600 border-accent-200',  label: 'รอดำเนินการ' },
-    completed: { cls: 'bg-green-100 text-green-600 border-green-200',     label: 'เสร็จสิ้น' },
-    cancelled: { cls: 'bg-red-100 text-red-500 border-red-200',           label: 'ยกเลิก' },
+    pending: { cls: 'bg-accent-100 text-accent-600 border-accent-200', label: 'รอดำเนินการ' },
+    completed: { cls: 'bg-green-100 text-green-600 border-green-200', label: 'เสร็จสิ้น' },
+    cancelled: { cls: 'bg-red-100 text-red-500 border-red-200', label: 'ยกเลิก' },
   };
   const { cls, label } = map[status] ?? { cls: 'bg-gray-100 text-gray-500 border-gray-200', label: status };
   return (
@@ -118,15 +120,18 @@ const SalesOrderPage = () => {
 
   // ── View / Navigation State ─────────────────────────────────────────────────
   const [viewMode, setViewMode] = useState<'dashboard' | 'sales_form'>('dashboard');
-  const [activeTab, setActiveTab]       = useState<'customer' | 'accessories' | 'pricing' | 'activities' | 'payment'>('customer');
-  const [editingId, setEditingId]       = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<'customer' | 'accessories' | 'pricing' | 'activities' | 'insurance' | 'payment'>('customer');
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   // ── Dashboard State ─────────────────────────────────────────────────────────
-  const [searchTerm, setSearchTerm]     = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
 
   // ── Form-only State ─────────────────────────────────────────────────────────
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
+
+  // ── statusFilter State ─────────────────────────────────────────────────────────
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
 
   // ── Lookup Modal State ──────────────────────────────────────────────────────
   const [branchModalOpen, setBranchModalOpen] = useState(false);
@@ -148,12 +153,19 @@ const SalesOrderPage = () => {
     { id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 },
   ];
 
-  const filteredItems = (items as any[]).filter(
-    (item) =>
-      item.saleDocumentNo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.customerCode?.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const filteredItems = useMemo(() =>
+  items.filter((item) => {
+    const matchSearch =
+      (item.order_code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (item.first_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (item.last_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (item.salesperson_code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchStatus = statusFilter === 'all' || item.status === statusFilter;
+    return matchSearch && matchStatus;
+  }),
+  [items, searchTerm, statusFilter],
+);
 
   const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } =
     usePagination(filteredItems);
@@ -262,16 +274,16 @@ const SalesOrderPage = () => {
   const makeLookup = (key: string) =>
     Array.from(new Set((items as any[]).map((i: any) => i[key]).filter(Boolean))).map((v) => ({ [key]: v }));
 
-  const bookingLookupData    = makeLookup('bookingNo').map(v => ({ bookingNo: v.bookingNo }));
-  const quotationLookupData  = makeLookup('quotationNo').map(v => ({ quotationNo: v.quotationNo }));
-  const chassisLookupData    = makeLookup('chassisNo').map(v => ({ chassisNo: v.chassisNo }));
+  const bookingLookupData = makeLookup('bookingNo').map(v => ({ bookingNo: v.bookingNo }));
+  const quotationLookupData = makeLookup('quotationNo').map(v => ({ quotationNo: v.quotationNo }));
+  const chassisLookupData = makeLookup('chassisNo').map(v => ({ chassisNo: v.chassisNo }));
   const licensePlateLookupData = makeLookup('licensePlate').map(v => ({ licensePlate: v.licensePlate }));
   const paymentMethodLookupData = makeLookup('paymentMethod').map(v => ({ paymentMethod: v.paymentMethod }));
-  const salespersonLookupData  = makeLookup('salespersonId').map(v => ({ salespersonId: v.salespersonId }));
+  const salespersonLookupData = makeLookup('salespersonId').map(v => ({ salespersonId: v.salespersonId }));
   const salesActivityLookupData = makeLookup('salesActivity').map(v => ({ salesActivity: v.salesActivity }));
-  const referrerLookupData   = makeLookup('referrer').map(v => ({ referrer: v.referrer }));
-  const prefixLookupData     = makeLookup('prefix').map(v => ({ prefix: v.prefix }));
-  const customerLookupData   = Array.from(
+  const referrerLookupData = makeLookup('referrer').map(v => ({ referrer: v.referrer }));
+  const prefixLookupData = makeLookup('prefix').map(v => ({ prefix: v.prefix }));
+  const customerLookupData = Array.from(
     new Map((items as any[]).filter((i: any) => i.customerCode || i.customerName)
       .map((i: any) => [i.customerCode, { customerCode: i.customerCode, customerName: i.customerName }])
     ).values()
@@ -364,11 +376,12 @@ const SalesOrderPage = () => {
         {/* ── Sticky Tab Bar ── */}
         <div className="sticky top-[73px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 overflow-x-auto">
           {[
-            { key: 'customer',    label: 'ผู้ซื้อและสินค้า',       icon: <TbUser size={16} /> },
-            { key: 'accessories', label: 'อุปกรณ์ & ของแถม',       icon: <TbGift size={16} />, count: accessories.length },
-            { key: 'pricing',     label: 'ราคาสินค้า',             icon: <TbCurrencyBaht size={16} /> },
-            { key: 'activities',  label: 'กิจกรรม & ประกัน',       icon: <TbShield size={16} /> },
-            { key: 'payment',     label: 'สรุปรายการเก็บเงิน',     icon: <TbReportMoney size={16} />, count: paymentItems.length },
+            { key: 'customer', label: 'ผู้ซื้อและสินค้า', icon: <TbUser size={16} /> },
+            { key: 'accessories', label: 'อุปกรณ์ & ของแถม', icon: <TbGift size={16} />, count: accessories.length },
+            { key: 'pricing', label: 'ราคาสินค้า', icon: <TbCurrencyBaht size={16} /> },
+            { key: 'activities', label: 'กิจกรรม', icon: <TbActivity size={16} /> },
+            { key: 'insurance', label: 'ประกันและพ.ร.บ', icon: <TbShield size={16} /> },
+            { key: 'payment', label: 'สรุปรายการเก็บเงิน', icon: <TbReportMoney size={16} />, count: paymentItems.length },
           ].map((tab) => {
             const isActive = activeTab === tab.key;
             return (
@@ -376,15 +389,13 @@ const SalesOrderPage = () => {
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveTab(tab.key as any)}
-                className={`flex items-center gap-3 px-8 py-4 text-sm font-medium transition-all border-b-4 rounded-t-2xl whitespace-nowrap ${
-                  isActive
-                    ? 'border-accent-500 text-accent-700 bg-accent-50/50'
-                    : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'
-                }`}
+                className={`flex items-center gap-3 px-8 py-4 text-sm font-medium transition-all border-b-4 rounded-t-2xl whitespace-nowrap ${isActive
+                  ? 'border-accent-500 text-accent-700 bg-accent-50/50'
+                  : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-50'
+                  }`}
               >
-                <div className={`p-1.5 rounded-lg border transition-colors ${
-                  isActive ? 'bg-white border-accent-100 text-accent-500' : 'bg-gray-50 border-gray-100 text-gray-400'
-                }`}>
+                <div className={`p-1.5 rounded-lg border transition-colors ${isActive ? 'bg-white border-accent-100 text-accent-500' : 'bg-gray-50 border-gray-100 text-gray-400'
+                  }`}>
                   {tab.icon}
                 </div>
                 {tab.label}
@@ -397,11 +408,7 @@ const SalesOrderPage = () => {
             );
           })}
           <div className="flex-1" />
-          <div className="flex items-center pr-8">
-            <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
-              {editingId ? `Edit / ${formData.saleDocumentNo ?? ''}` : 'New Transaction'}
-            </span>
-          </div>
+
         </div>
 
         {/* ── Tab Content ── */}
@@ -680,7 +687,7 @@ const SalesOrderPage = () => {
             </div>
           )}
 
-          {/* Tab 4: กิจกรรม & ประกัน */}
+          {/* Tab 4: กิจกรรม*/}
           {activeTab === 'activities' && (
             <div className="animate-in fade-in duration-300 space-y-4">
               <CollapsibleSection
@@ -700,10 +707,10 @@ const SalesOrderPage = () => {
                     <input type="number" min={0} className={inputCls} value={formData.otherExpenses ?? 0} onChange={(e) => setField('otherExpenses', Number(e.target.value) || 0)} />
                   </Field>
                   <Field label="เลขที่ใบลดหนี้">
-                    <input className={inputCls} value={formData.debitNoteNo ?? ''} onChange={(e) => setField('debitNoteNo', e.target.value)} />
+                    <input readOnly className={readOnlyCls} value={formData.debitNoteNo ?? ''} />
                   </Field>
                   <Field label="จำนวนเงินใบลดหนี้">
-                    <input type="number" min={0} className={inputCls} value={formData.debitNoteAmount ?? 0} onChange={(e) => setField('debitNoteAmount', Number(e.target.value) || 0)} />
+                    <input type="number" readOnly className={readOnlyCls} value={formData.debitNoteAmount ?? 0} />
                   </Field>
                   <Field label="กิจกรรมการขาย">
                     <LookupField label="" value={formData.salesActivity ?? ''} placeholder="เลือกกิจกรรมการขาย" onClick={() => setSalesActivityModalOpen(true)} />
@@ -717,9 +724,20 @@ const SalesOrderPage = () => {
                 </div>
               </CollapsibleSection>
 
+
+            </div>
+          )}
+
+
+          {/* Tab 5: กิจกรรม & ประกัน */}
+
+          {activeTab === 'insurance' && (
+            <div className="animate-in fade-in duration-300 space-y-4">
+
+              {/* ── พ.ร.บ ── */}
               <CollapsibleSection
-                title="แถมประกันและ พ.ร.บ"
-                subtitle="ค่าเบี้ยประกันและค่า พ.ร.บ ที่มอบให้ลูกค้า"
+                title="แถม พ.ร.บ"
+                subtitle="ค่า พ.ร.บ ที่มอบให้ลูกค้า"
                 icon={<TbShield className="w-4 h-4" />}
                 defaultOpen
               >
@@ -727,8 +745,8 @@ const SalesOrderPage = () => {
                   <Field label="เลขที่ใบเบิก พ.ร.บ">
                     <input className={inputCls} value={formData.prorateDocumentNo ?? ''} onChange={(e) => setField('prorateDocumentNo', e.target.value)} />
                   </Field>
-                  <Field label="เลขที่กรมธรรม์">
-                    <input className={inputCls} value={formData.insurancePolicyNo ?? ''} onChange={(e) => setField('insurancePolicyNo', e.target.value)} />
+                  <Field label="เลขที่กรมธรรม์ พ.ร.บ">
+                    <input className={inputCls} value={formData.proratePolicyNo ?? ''} onChange={(e) => setField('proratePolicyNo', e.target.value)} />
                   </Field>
                   <Field label="ยอดเงินแถม พ.ร.บ">
                     <input type="number" min={0} className={inputCls} value={formData.prorateAmount ?? 0} onChange={(e) => setField('prorateAmount', Number(e.target.value) || 0)} />
@@ -736,6 +754,20 @@ const SalesOrderPage = () => {
                   <Field label="ต้นทุน พ.ร.บ">
                     <input type="number" min={0} className={inputCls} value={formData.prorateCost ?? 0} onChange={(e) => setField('prorateCost', Number(e.target.value) || 0)} />
                   </Field>
+                </div>
+                <p className="mt-3 text-xs text-gray-400 text-center">
+                  ** บันทึกใบเบิกที่ระบบทะเบียนจะ Update ข้อมูลทะเบียนให้อัตโนมัติ **
+                </p>
+              </CollapsibleSection>
+
+              {/* ── ประกันภัย ── */}
+              <CollapsibleSection
+                title="แถมประกันภัย"
+                subtitle="ค่าเบี้ยประกันที่มอบให้ลูกค้า"
+                icon={<TbShield className="w-4 h-4" />}
+                defaultOpen
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4">
                   <Field label="เลขที่ใบเบิกประกัน">
                     <input className={inputCls} value={formData.insuranceDocumentNo ?? ''} onChange={(e) => setField('insuranceDocumentNo', e.target.value)} />
                   </Field>
@@ -749,11 +781,15 @@ const SalesOrderPage = () => {
                     <input type="number" min={0} className={inputCls} value={formData.insuranceCost ?? 0} onChange={(e) => setField('insuranceCost', Number(e.target.value) || 0)} />
                   </Field>
                 </div>
+                <p className="mt-3 text-xs text-gray-400 text-center">
+                  ** บันทึกใบเบิกที่ระบบทะเบียนจะ Update ข้อมูลทะเบียนให้อัตโนมัติ **
+                </p>
               </CollapsibleSection>
+
             </div>
           )}
 
-          {/* Tab 5: สรุปรายการเก็บเงิน */}
+          {/* Tab 6: สรุปรายการเก็บเงิน */}
           {activeTab === 'payment' && (
             <div className="animate-in fade-in duration-300">
               <CollapsibleSection
@@ -890,8 +926,9 @@ const SalesOrderPage = () => {
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
           <div className="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
           <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">มูลค่ารวมทั้งหมด</p>
-          <p className="text-2xl font-medium text-blue-600 mt-2 relative z-10">฿{filteredItems.reduce((s: number, i: any) => s + (i.netVehiclePrice ?? 0), 0).toLocaleString()}</p>
-        </div>
+          <p className="text-2xl font-medium text-blue-600 mt-2 relative z-10">
+            ฿{filteredItems.reduce((s: number, i: any) => s + (i.grand_total ?? 0), 0).toLocaleString()}
+          </p>    </div>
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
           <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
           <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">COMPLETED / เสร็จสิ้น</p>
@@ -905,88 +942,117 @@ const SalesOrderPage = () => {
       </section>
 
       {/* Data Table */}
-      <section className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-          <div>
-            <h3 className="text-lg font-medium text-gray-800 tracking-tight">รายการขายสดและมูลค่าสะสม</h3>
-            <p className="text-xs font-medium text-gray-400 mt-0.5">กิจกรรมการขายและรายการอุปกรณ์สะสมของลูกค้าแต่ละราย</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <InquiryButton
-              title="สอบถามใบขายสด"
-              columns={[
-                { key: 'saleDocumentNo', label: 'เลขที่เอกสาร' },
-                { key: 'contract_date_display', label: 'วันทำสัญญา' },
-                { key: 'full_name', label: 'ชื่อลูกค้า' },
-                { key: 'productCode', label: 'รหัสสินค้า' },
-              ]}
-              data={inquiryRows}
-              selectedRowId={selectedOrderId}
-              selectOnRowClick
-              onSelect={(row) => handleEdit(row.id as number)}
-            />
-            <div className="w-[1px] h-8 bg-gray-200 mx-1" />
-            <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..." />
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-100">
-                {['เลขที่เอกสาร', 'วันทำสัญญา', 'ชื่อลูกค้า', 'รหัสสินค้า', 'ราคาสุทธิ', 'ยอดคงเหลือ', 'สถานะ', ''].map((h) => (
-                  <th key={h} className="px-5 py-3.5 text-left text-xs font-bold text-gray-400 tracking-wide uppercase whitespace-nowrap">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {paginatedItems.map((item: any) => (
-                <tr
-                  key={item.id}
-                  onClick={() => setSelectedOrderId(item.id)}
-                  className={`hover:bg-gray-50/60 transition-colors cursor-pointer ${selectedOrderId === item.id ? 'bg-accent-50/60 border-l-2 border-l-accent-400' : ''}`}
+      <DashboardMainTable
+        title="รายการบันทึกการขายสด"
+        icon={TbReceipt}
+        headerActions={
+          <>
+            <div className="w-[1px] h-8 bg-gray-800 mx-1" />
+            <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่จอง, ชื่อลูกค้า..." />
+          </>
+        }
+        data={paginatedItems}
+        onRowClick={(item) => handleEdit(item.id)}
+        columns={[
+         {
+    header: 'เลขที่เอกสาร',
+    key: 'saleDocumentNo',
+    width: '12%',
+    render: (item) => (
+      <span className="text-sm font-bold text-orange-600 tracking-tight uppercase whitespace-nowrap">
+        {item.saleDocumentNo}
+      </span>
+    ),
+  },
+          {
+    header: 'วันทำสัญญา',
+    key: 'contractDate',
+    width: '10%',
+    render: (item) => (
+      <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
+        {formatDate(item.contractDate)}
+      </span>
+    ),
+  },
+        {
+    header: 'ชื่อลูกค้า',
+    width: '15%',
+    render: (item) => (
+      <span className="text-sm font-semibold text-gray-950">
+        {item.prefix}{item.firstName} {item.lastName}
+      </span>
+    ),
+  },
+          {
+            header: 'รถ',
+            width: '15%',
+            render: (item) => (
+              <span className="text-sm font-semibold text-gray-950 truncate max-w-[200px]" title={`${item.brand} ${item.model}`}>
+                {item.brand} {item.model}
+                <span className="text-gray-400 ml-1 text-xs">• {item.color}</span>
+              </span>
+            ),
+          },
+          {
+            header: 'ยอดรวม',
+            align: 'right',
+            width: '10%',
+            render: (item) => (
+              <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
+                ฿{(item.grand_total ?? 0).toLocaleString()}
+              </span>
+            ),
+          },
+          {
+            header: 'พนักงานขาย',
+            width: '10%',
+            render: (item) => (
+              <span className="text-sm font-semibold text-gray-950 font-mono">{item.salesperson_code}</span>
+            ),
+          },
+          {
+            header: 'สถานะ',
+            align: 'center',
+            width: '10%',
+            render: (item) => <StatusBadge status={item.status} />,
+          },
+          {
+            header: 'เครื่องมือ',
+            align: 'right',
+            width: '7%',
+            render: (item) => item.status === 'pending' ? (
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={(e) => { e.stopPropagation(); handleEdit(item.id); }}
+                  className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn"
                 >
-                  <td className="px-5 py-3.5 text-sm font-mono font-bold text-gray-700">{item.saleDocumentNo}</td>
-                  <td className="px-5 py-3.5 text-sm text-gray-500">{formatDate(item.contractDate)}</td>
-                  <td className="px-5 py-3.5 text-sm text-gray-700">{item.customerName}</td>
-                  <td className="px-5 py-3.5 text-sm text-gray-600 font-mono">{item.productCode}</td>
-                  <td className="px-5 py-3.5 text-sm font-bold text-gray-800 tabular-nums">฿{item.netVehiclePrice?.toLocaleString()}</td>
-                  <td className="px-5 py-3.5 text-sm font-bold text-gray-800 tabular-nums">฿{item.balance?.toLocaleString()}</td>
-                  <td className="px-5 py-3.5"><StatusBadge status={item.status ?? 'pending'} /></td>
-                  <td className="px-5 py-3.5">
-                    {(item.status === 'pending' || !item.status) && (
-                      <div className="flex items-center gap-1">
-                        <button onClick={(e) => { e.stopPropagation(); handleEdit(item.id); }} className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors" title="แก้ไข">
-                          <FaPencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button onClick={(e) => { e.stopPropagation(); handleComplete(item.id); }} className="p-1.5 rounded-lg text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors" title="ปิดการขาย">
-                          <FaCircleCheck className="w-3.5 h-3.5" />
-                        </button>
-                        <button onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors" title="ยกเลิก">
-                          <FaTrash className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {paginatedItems.length === 0 && (
-            <div className="py-16 text-center">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gray-100 mb-3">
-                <TbReceipt2 className="w-6 h-6 text-gray-400" />
+                  <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); handleComplete(item.id); }}
+                  className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-emerald-600 hover:border-emerald-500 hover:bg-emerald-50 hover:shadow-lg transition-all group/btn"
+                >
+                  <FaCircleCheck className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }}
+                  className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn"
+                >
+                  <FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                </button>
               </div>
-              <p className="text-sm text-gray-400">ยังไม่มีรายการขายสด</p>
-            </div>
-          )}
-        </div>
+            ) : null,
+          },
+        ]}
+        pagination={{
+          currentPage,
+          totalItems,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: setPageSize,
+        }}
+      />
 
-        <div className="mt-4">
-          <Pagination currentPage={currentPage} pageSize={pageSize} totalItems={totalItems} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
-        </div>
-      </section>
     </div>
   );
 

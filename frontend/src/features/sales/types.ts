@@ -44,6 +44,10 @@ export interface SalesBookingFormData {
   vehicle_discount: number;
   accessories: SalesAccessoryItem[];
   remark: string;
+  po_no: string;
+  proratePolicyNo: string;
+
+  
 }
 
 export interface SalesBookingItem extends SalesBookingFormData {
@@ -57,6 +61,8 @@ export interface SalesBookingItem extends SalesBookingFormData {
 }
 
 export interface SalesOrderFormData {
+  booking_code: string;
+  booking_date: string;
   accessories: SalesAccessoryItem[];
   branch_id: number;
   salesPersonId: string;
@@ -97,6 +103,7 @@ export interface SalesOrderFormData {
   releaseDocumentNo: string;
   releaseDate: string;
   prorateDocumentNo: string;
+  proratePolicyNo: string;
   insurancePolicyNo: string;
   customerCode: string;
   insuranceDocumentNo: string;
@@ -132,6 +139,18 @@ export interface SalesOrderFormData {
   taxInvoiceDate : string;
   creditNoteAmount : number;
   otherNotes: string;
+  variant: string;
+  color_name: string;
+  size: string;
+  grand_total: number;
+  order_code: string;
+  order_date: string;
+  order_type: string;
+  brand: string;
+  model: string;
+  salesperson_code: string;
+  first_name: string;
+  last_name: string;
 
 }
 

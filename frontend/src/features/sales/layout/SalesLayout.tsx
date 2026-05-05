@@ -226,10 +226,16 @@ const SalesLayout = () => {
       <nav className="bg-white rounded-2xl shadow-sm border border-gray-100">
         <div className="flex items-center">
           {/* Brand */}
-          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-accent-50 to-accent-50 rounded-l-2xl">
-            <TbShoppingCart className="w-5 h-5 text-accent-500" />
-            <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">การขาย</h3>
+
+          <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">
+            <div className="w-1 h-5 bg-accent-500 rounded-full group-hover:h-6 transition-all shrink-0" />
+            <div className="flex items-center gap-2 min-w-0">
+              <h3 className="font-bold text-sm truncate tracking-tight uppercase">
+                {salesMenuItems.find(isMenuActive)?.label || 'ระบบงานขาย'}
+              </h3>
+            </div>
           </div>
+          
 
           {/* Menu Items */}
           <ul className="flex items-center flex-1 px-2">
