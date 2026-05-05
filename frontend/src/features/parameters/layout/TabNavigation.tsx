@@ -80,6 +80,7 @@ const parametersMenuItems: NavMenuItem[] = [
     children: [
       {path: '/parameters/setup-sell/customer-profile', label: 'ข้อมูลลูกค้า'},
       {path: '/parameters/setup-sell/nationality', label: 'สัญชาติ'},
+      {path: '/parameters/setup-sell/careers', label: 'อาชีพ'},
     ],
   },
    {

@@ -101,6 +101,7 @@ import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { CustomerProfilePage } from './features/parameters/setup-sell/customer-profile';
 import { NationalityPage } from './features/parameters/setup-sell/setup-nationality';
+import { CareersPage } from './features/parameters/setup-sell/setup-career';
 import InquiryDashboard from './pages/InquiryDashboard';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
@@ -153,6 +154,7 @@ function App() {
               <Route path="setup-number" element={<NumberSetup />} />
               <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
               <Route path="setup-sell/nationality" element={<NationalityPage />} />
+              <Route path="setup-sell/careers" element={<CareersPage />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
               <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
             </Route>
