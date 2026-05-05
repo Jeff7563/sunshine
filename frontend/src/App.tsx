@@ -100,6 +100,7 @@ import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { CustomerProfilePage } from './features/parameters/setup-sell/customer-profile';
+import { NationalityPage } from './features/parameters/setup-sell/setup-nationality';
 import InquiryDashboard from './pages/InquiryDashboard';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
@@ -151,6 +152,7 @@ function App() {
               <Route path="setup-warehouse" element={<WarehouseSetup />} />
               <Route path="setup-number" element={<NumberSetup />} />
               <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
+              <Route path="setup-sell/nationality" element={<NationalityPage />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
               <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
             </Route>

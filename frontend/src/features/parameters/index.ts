@@ -21,3 +21,4 @@ export * from './setup-company/setup-company-profile';
 export * from './setup-branch';
 export * from './setup-warehouse';
 export * from './setup-sell/customer-profile';
+export * from './setup-sell/setup-nationality';
