@@ -22,3 +22,5 @@ export * from './setup-branch';
 export * from './setup-warehouse';
 export * from './setup-sell/customer-profile';
 export * from './setup-sell/setup-nationality';
+export * from './setup-sell/setup-career';
+export * from './setup-sell/setup-residential';
