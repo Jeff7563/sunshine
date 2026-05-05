@@ -79,7 +79,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-3">
                         <button 
-                            onClick={() => setView('entry')}
+                            onClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                             className="flex items-center gap-3 px-8 py-4 bg-orange-600 text-white rounded-[20px] text-base font-semibold shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 group"
                         >
                             <TbPlus size={24} className="group-hover:rotate-90 transition-transform duration-300" />

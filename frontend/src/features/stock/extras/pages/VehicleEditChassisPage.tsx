@@ -1,11 +1,9 @@
 import { useState, useRef } from 'react';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbReplace, TbPlus, TbLayoutColumns, TbFolder, TbFileText, TbSettings, TbNotes, TbCar } from 'react-icons/tb';
-import { useState } from 'react';
-import { FaBoxOpen } from 'react-icons/fa6';
-import { TbReplace, TbPlus, TbDatabaseImport, TbNotes } from 'react-icons/tb';
+import { TbReplace, TbPlus, TbFolder, TbFileText, TbNotes, TbCar } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { PageHeader, LookupModal, ScrollToTop } from '../../components';
+import PageHeader from '../../components/PageHeader';
+import { LookupModal, ScrollToTop } from '../../components';
 import type { VehicleEditChassisFormData } from '../types';
 
 const emptyForm: VehicleEditChassisFormData = {
@@ -60,21 +58,6 @@ const VehicleEditChassisPage = () => {
             {children}
          </div>
       </div>
-   );
-
-   const SidebarButton = ({ label, active, onClick }: { label: string, active: boolean, onClick: () => void }) => (
-      <button
-         onClick={onClick}
-         className={`w-full flex items-center gap-4 px-6 py-4 rounded-3xl transition-all duration-300 relative overflow-hidden
-            ${active
-               ? 'bg-slate-950 text-white shadow-xl shadow-slate-200'
-               : 'bg-white text-slate-500 border border-slate-100 hover:border-orange-200 hover:bg-orange-50/30'}`}
-      >
-         {active && (
-            <div className="w-1.5 h-5 bg-orange-500 rounded-full shrink-0" />
-         )}
-         <span className={`text-base font-semibold tracking-tight ${!active ? 'pl-5.5' : ''}`}>{label}</span>
-      </button>
    );
 
    return (

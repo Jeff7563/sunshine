@@ -93,6 +93,7 @@ const PremiumsReceivePage = () => {
             paymentType: 'credit', vatType: 'exclude', discountItemBaht: false, remark: ''
         });
         setView('entry');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const submitReceive = () => {
@@ -124,7 +125,7 @@ const PremiumsReceivePage = () => {
                         />
                         <div className="flex items-center gap-3 w-full md:w-auto">
                             <button 
-                                onClick={() => setView('entry')} 
+                                onClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
                                 className="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3.5 bg-orange-600 text-white rounded-2xl text-sm font-bold hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
                             >
                                 <TbPlus size={20} /> รับสินค้าใหม่
@@ -182,7 +183,7 @@ const PremiumsReceivePage = () => {
                                 />
                             </div>
                         }
-                        onRowClick={() => setView('entry')}
+                        onRowClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                     />
                 </div>
                 <ScrollToTop />
@@ -219,13 +220,19 @@ const PremiumsReceivePage = () => {
             {/* Navigation Tabs */}
             <div className="flex gap-8 px-14 border-b border-slate-200 bg-white shadow-sm">
                 <button 
-                    onClick={() => setReceiveTab('receive')}
+                    onClick={() => {
+                        setReceiveTab('receive');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${receiveTab === 'receive' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbTruckDelivery size={20} /> รับสินค้าเข้าสต็อก
                 </button>
                 <button 
-                    onClick={() => setReceiveTab('items')}
+                    onClick={() => {
+                        setReceiveTab('items');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${receiveTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbFileText size={20} /> รายการสินค้า
@@ -263,7 +270,7 @@ const PremiumsReceivePage = () => {
                                     { label: 'เครดิต (วัน)', val: form.credit, key: 'credit', icon: null, readonly: false, type: 'number' },
                                     { label: '% ส่วนลด', val: form.discountPercent, key: 'discountPercent', icon: null, readonly: false, type: 'number' },
                                     { label: 'วันที่รับสินค้า', val: form.receiveDate, key: 'receiveDate', icon: null, readonly: false, type: 'date' },
-                                    { label: 'รหัสเจ้าหนี้', val: form.supplierCode, key: 'supplierCode', icon: TbSearch, readonly: false, action: true },
+                                    { label: 'รหัสเจ้าหนี้', val: form.supplierCode, key: 'supplierCode', icon: TbFolder, readonly: false, action: true },
                                     { label: 'บริษัท', val: form.supplierName, key: 'supplierName', icon: null, readonly: true },
                                     { label: 'เอกสารอ้างอิง', val: form.refDoc, key: 'refDoc', icon: null, readonly: false },
                                     { label: 'วันที่ส่งของ', val: form.deliveryDate, key: 'deliveryDate', icon: null, readonly: false, type: 'date' },
@@ -280,7 +287,7 @@ const PremiumsReceivePage = () => {
                                                 value={field.val} 
                                                 readOnly={field.readonly}
                                                 onChange={(e) => setForm({...form, [field.key]: e.target.value})} 
-                                                className={`w-full px-4 py-2.5 text-sm font-bold outline-none transition-all ${field.icon ? (field.readonly ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed' : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 text-slate-800 shadow-sm') : (field.readonly ? 'rounded-xl bg-slate-50 text-slate-500 border border-slate-100 border-dashed' : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 text-slate-800 shadow-sm')}`}
+                                                className={`w-full px-4 py-2.5 text-sm font-bold outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${field.icon ? (field.readonly ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed' : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 text-slate-800 shadow-sm') : (field.readonly ? 'rounded-xl bg-slate-50 text-slate-500 border border-slate-100 border-dashed' : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 text-slate-800 shadow-sm')}`}
                                             />
                                             {field.icon && (
                                                 <button 

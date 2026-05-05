@@ -112,6 +112,7 @@ const PremiumsReturnPage = () => {
                                     time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
                                 });
                                 setView('entry');
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
                             }}
                             className="flex items-center gap-3 px-8 py-3 bg-orange-600 text-white rounded text-base font-semibold shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 group"
                         >
@@ -178,7 +179,7 @@ const PremiumsReturnPage = () => {
                             </thead>
                             <tbody className="divide-y divide-gray-100 text-sm font-semibold">
                                 {records.map((r) => (
-                                    <tr key={r.id} className="hover:bg-orange-50/20 transition-colors group cursor-pointer" onClick={() => setView('entry')}>
+                                    <tr key={r.id} className="hover:bg-orange-50/20 transition-colors group cursor-pointer" onClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
                                         <td className="px-6 py-4 font-semibold text-orange-600 group-hover:underline">{r.docNo}</td>
                                         <td className="px-6 py-4 text-center">
                                             <div className="font-semibold text-gray-700">{r.date}</div>
@@ -239,13 +240,19 @@ const PremiumsReturnPage = () => {
             {/* Navigation Tabs */}
             <div className="flex gap-8 px-14 border-b border-slate-200 bg-white shadow-sm">
                 <button 
-                    onClick={() => setEntryTab('info')}
+                    onClick={() => {
+                        setEntryTab('info');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${entryTab === 'info' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbArrowBackUp size={20} /> ข้อมูลการคืนสินค้า
                 </button>
                 <button 
-                    onClick={() => setEntryTab('items')}
+                    onClick={() => {
+                        setEntryTab('items');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${entryTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbLayoutGrid size={20} /> รายการสินค้าคืน/เปลี่ยน

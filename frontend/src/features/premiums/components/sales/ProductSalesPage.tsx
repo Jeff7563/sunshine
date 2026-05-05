@@ -2,7 +2,7 @@
  * หน้า "บันทึกขายสินค้า / บริการหน้าร้าน" (Product Sales / POS Page)
  * ปรับปรุงรูปแบบให้สอดคล้องกับ PremiumsReceivePage (Sunshine Design System)
  */
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { 
     TbX, 
     TbSearch, TbPlus, TbTrash, TbBuildingStore, TbUser, 
@@ -112,7 +112,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
         setEntryForm({ code: '', qty: 1, price: 0, name: '', category: 'ชุดส่งกำลัง', cost: 0, discount: 0, stock: 0 });
     };
 
-    const subTotal = useMemo(() => cart.reduce((sum, item) => sum + item.total, 0), [cart]);
+
 
     const handleSearch = () => {
         const term = searchQuery.toLowerCase();
@@ -127,24 +127,31 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
     };
 
     // Helper Components
-    const FormRow = ({ label, children, icon: Icon }: any) => (
+    const FormRow = ({ label, children, btnIcon: BtnIcon, onBtnClick }: any) => (
         <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 group">
             <label className="text-sm font-bold text-slate-600 md:w-36 lg:w-44 shrink-0">{label}</label>
-            <div className="flex-1 relative">
+            <div className="flex-1 flex">
                 {children}
-                {Icon && (
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-300 group-focus-within:text-orange-500 transition-colors pointer-events-none">
-                        <Icon size={16} />
-                    </div>
+                {BtnIcon && (
+                    <button
+                        onClick={onBtnClick}
+                        className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0"
+                    >
+                        <BtnIcon size={18} />
+                    </button>
                 )}
             </div>
         </div>
     );
 
-    const InputNew = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
+    const InputNew = ({ hasBtn, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { hasBtn?: boolean }) => (
         <input 
             {...props}
-            className={`w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-black text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm ${props.readOnly ? 'bg-slate-50 text-slate-500 cursor-not-allowed border-dashed' : ''}`}
+            className={`w-full px-4 py-2.5 text-sm font-black text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${
+                hasBtn
+                    ? (props.readOnly ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed' : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm')
+                    : (props.readOnly ? 'rounded-xl bg-slate-50 text-slate-500 border border-slate-100 border-dashed' : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm')
+            }`}
         />
     );
 
@@ -207,72 +214,62 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                                 
                                 <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
                                     <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
-                                        <TbFileText size={32} />
+                                        <TbReceipt size={32} />
                                     </div>
                                     <div>
-                                        <h2 className="text-2xl font-bold text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารการขาย</h2>
-                                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Sale Header & Customer Information</p>
+                                        <h2 className="text-2xl font-bold text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารรับสินค้า</h2>
+                                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Header Information &amp; Vendor Data</p>
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
-                                    <FormRow label="สาขาที่รับสินค้า" icon={TbFileText}>
-                                        <InputNew value={headerForm.branch} readOnly />
+                                    <FormRow label="สาขาที่รับสินค้า" btnIcon={TbSearch} onBtnClick={() => {}}>
+                                        <InputNew hasBtn value={headerForm.branch} readOnly />
                                     </FormRow>
-                                    <FormRow label="วันที่ขายสินค้า" icon={TbCalendar}>
-                                        <InputNew type="date" value={headerForm.saleDate} onChange={e => setHeaderForm({...headerForm, saleDate: e.target.value})} />
+                                    <FormRow label="เลขที่ P/O" btnIcon={TbSearch} onBtnClick={() => {}}>
+                                        <InputNew hasBtn placeholder="ระบุเลขที่ P/O..." />
                                     </FormRow>
-                                    <FormRow label="เลขที่ P/O" icon={TbFileText}>
-                                        <InputNew placeholder="ระบุเลขที่ P/O..." />
+                                    <FormRow label="พนักงานรับ" btnIcon={TbSearch} onBtnClick={() => {}}>
+                                        <InputNew hasBtn value={headerForm.salesPerson} readOnly />
                                     </FormRow>
-                                    <FormRow label="รหัสลูกค้า" icon={TbFileText}>
-                                        <InputNew value={headerForm.customerId} onChange={e => setHeaderForm({...headerForm, customerId: e.target.value})} />
+                                    <FormRow label="เลขที่ใบส่งของ">
+                                        <InputNew placeholder="" />
                                     </FormRow>
-                                    <FormRow label="พนักงานขาย" icon={TbFileText}>
-                                        <InputNew value={headerForm.salesPerson} readOnly />
+                                    <FormRow label="เลขที่ใบกำกับ">
+                                        <InputNew value={headerForm.invoiceNo} onChange={e => setHeaderForm({...headerForm, invoiceNo: e.target.value})} />
                                     </FormRow>
-                                    <FormRow label="ชื่อลูกค้า" icon={TbUser}>
-                                        <InputNew value={headerForm.customerName} onChange={e => setHeaderForm({...headerForm, customerName: e.target.value})} />
+                                    <FormRow label="เครดิต (วัน)">
+                                        <InputNew type="number" defaultValue={0} />
                                     </FormRow>
-                                    <FormRow label="รหัสสินค้า" icon={TbSearch}>
-                                        <div className="flex gap-2 relative">
-                                            <input 
-                                                value={entryForm.code}
-                                                onChange={e => handleCodeChange(e.target.value)}
-                                                placeholder="รหัส หรือ สแกน..."
-                                                className="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl text-sm font-bold text-orange-600 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all placeholder:text-orange-300"
-                                            />
-                                            <button onClick={() => setIsSearchOpen(true)} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-orange-400 hover:text-orange-600 transition-colors">
-                                                <TbSearch size={20} />
-                                            </button>
-                                        </div>
-                                    </FormRow>
-                                    <FormRow label="เอกสารอ้างอิง" icon={TbFileText}>
-                                        <InputNew placeholder="ใบเสนอราคา/ใบจอง..." />
-                                    </FormRow>
-                                    <FormRow label="ชื่อสินค้า" icon={TbFileText}>
-                                        <InputNew value={entryForm.name} readOnly placeholder="ระบุรหัสเพื่อตรวจสอบ..." />
-                                    </FormRow>
-                                    <FormRow label="วันที่ส่งมอบ" icon={TbCalendar}>
-                                        <InputNew type="date" />
-                                    </FormRow>
-                                    <FormRow label="จำนวน" icon={TbPlus}>
-                                        <InputNew type="number" value={entryForm.qty} onChange={e => setEntryForm({...entryForm, qty: parseInt(e.target.value) || 0})} />
-                                    </FormRow>
-                                    <FormRow label="วันที่ใบกำกับ" icon={TbCalendar}>
-                                        <InputNew type="date" />
-                                    </FormRow>
-                                    <FormRow label="ราคาต่อหน่วย" icon={TbFileText}>
-                                        <InputNew type="number" value={entryForm.price} onChange={e => setEntryForm({...entryForm, price: parseFloat(e.target.value) || 0})} />
-                                    </FormRow>
-                                    <FormRow label="วันครบดีล" icon={TbCalendar}>
-                                        <InputNew type="date" />
-                                    </FormRow>
-                                    <FormRow label="% ส่วนลด" icon={TbFileText}>
+                                    <FormRow label="% ส่วนลด">
                                         <InputNew type="number" value={entryForm.discount} onChange={e => setEntryForm({...entryForm, discount: parseFloat(e.target.value) || 0})} />
                                     </FormRow>
-                                    <FormRow label="อัตราภาษี" icon={TbFileText}>
-                                        <InputNew value="7" readOnly />
+                                    <FormRow label="วันที่รับสินค้า">
+                                        <InputNew type="date" value={headerForm.saleDate} onChange={e => setHeaderForm({...headerForm, saleDate: e.target.value})} />
+                                    </FormRow>
+                                    <FormRow label="รหัสเจ้าหนี้" btnIcon={TbSearch} onBtnClick={() => setIsSearchOpen(true)}>
+                                        <InputNew hasBtn value={headerForm.customerId} onChange={e => setHeaderForm({...headerForm, customerId: e.target.value})} />
+                                    </FormRow>
+                                    <FormRow label="บริษัท">
+                                        <InputNew value={headerForm.customerName} readOnly />
+                                    </FormRow>
+                                    <FormRow label="เอกสารอ้างอิง">
+                                        <InputNew placeholder="" />
+                                    </FormRow>
+                                    <FormRow label="วันที่ส่งของ">
+                                        <InputNew type="date" />
+                                    </FormRow>
+                                    <FormRow label="วันที่ใบกำกับ">
+                                        <InputNew type="date" />
+                                    </FormRow>
+                                    <FormRow label="วันที่รับใบกำกับ">
+                                        <InputNew type="date" />
+                                    </FormRow>
+                                    <FormRow label="วัน DUE">
+                                        <InputNew type="date" />
+                                    </FormRow>
+                                    <FormRow label="อัตราภาษี">
+                                        <InputNew value={entryForm.price || 7} onChange={e => setEntryForm({...entryForm, price: parseFloat(e.target.value) || 0})} />
                                     </FormRow>
                                 </div>
 
@@ -354,88 +351,71 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
 
                     {/* Right Section: Summary & Settings */}
                     <div className="lg:col-span-4 flex flex-col gap-10">
-                        <div className="bg-white rounded-[40px] border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                            <div className="p-10 space-y-10 relative overflow-hidden">
-                                <div className="absolute top-0 right-0 p-6 text-orange-500/5 pointer-events-none">
-                                    <TbReceipt size={100} />
-                                </div>
+                        <div className="bg-[#fffbf2] border border-orange-200 shadow-xl shadow-orange-100/50 rounded-[32px] p-10 flex flex-col space-y-10 relative overflow-hidden">
+                            <div className="absolute top-0 right-0 p-6 text-orange-200/40 pointer-events-none">
+                                <TbReceipt size={100} />
+                            </div>
 
-                                <div className="space-y-2 pb-6 border-b border-slate-50 relative z-10">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">เลขที่ใบเสร็จรับเงิน</p>
-                                    <p className="text-3xl font-bold text-orange-600 tracking-tight leading-none">{headerForm.invoiceNo}</p>
-                                </div>
+                            <div className="space-y-2 pb-6 border-b border-orange-200/60 relative z-10">
+                                <p className="text-[10px] font-bold text-orange-400 uppercase tracking-wider">เลขที่เอกสารรับ</p>
+                                <p className="text-3xl font-bold text-orange-600 tracking-tight leading-none">{headerForm.invoiceNo}</p>
+                            </div>
 
-                                <div className="space-y-4 relative z-10">
-                                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                                        <TbUser size={14} /> ประเภทการชำระ
-                                    </p>
-                                    <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-100">
-                                        <button 
-                                            onClick={() => setHeaderForm({...headerForm, paymentMethod: 'cash'})}
-                                            className={`py-3 rounded-xl text-xs font-bold transition-all ${headerForm.paymentMethod === 'cash' ? 'bg-white text-orange-600 shadow-md ring-1 ring-slate-100' : 'text-slate-400 hover:text-slate-600'}`}
-                                        >
-                                            เงินสด
-                                        </button>
-                                        <button 
-                                            onClick={() => setHeaderForm({...headerForm, paymentMethod: 'credit'})}
-                                            className={`py-3 rounded-xl text-xs font-bold transition-all ${headerForm.paymentMethod === 'credit' ? 'bg-white text-orange-600 shadow-md ring-1 ring-slate-100' : 'text-slate-400 hover:text-slate-600'}`}
-                                        >
-                                            เครดิต
-                                        </button>
-                                    </div>
+                            <div className="space-y-4 relative z-10">
+                                <p className="text-[10px] font-bold text-orange-400 uppercase tracking-wider flex items-center gap-2">
+                                    <TbUser size={14} /> ประเภทการชำระ
+                                </p>
+                                <div className="grid grid-cols-2 gap-2 p-1.5 bg-orange-100/60 rounded-2xl border border-orange-200/60">
+                                    <button 
+                                        onClick={() => setHeaderForm({...headerForm, paymentMethod: 'cash'})}
+                                        className={`py-3 rounded-xl text-xs font-bold transition-all ${headerForm.paymentMethod === 'cash' ? 'bg-orange-600 text-white shadow-lg shadow-orange-200' : 'text-orange-400 hover:text-orange-600'}`}
+                                    >
+                                        เงินสด
+                                    </button>
+                                    <button 
+                                        onClick={() => setHeaderForm({...headerForm, paymentMethod: 'credit'})}
+                                        className={`py-3 rounded-xl text-xs font-bold transition-all ${headerForm.paymentMethod === 'credit' ? 'bg-orange-600 text-white shadow-lg shadow-orange-200' : 'text-orange-400 hover:text-orange-600'}`}
+                                    >
+                                        เครดิต
+                                    </button>
                                 </div>
+                            </div>
 
-                                <div className="space-y-4 relative z-10">
-                                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                                        <TbCalendar size={14} /> ป้อนจำนวนเงินแบบ
-                                    </p>
-                                    <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-100">
-                                        <button 
-                                            onClick={() => setHeaderForm({...headerForm, vatType: 'include'})}
-                                            className={`py-3 rounded-xl text-[11px] font-bold transition-all ${headerForm.vatType === 'include' ? 'bg-white text-blue-600 shadow-md ring-1 ring-slate-100' : 'text-slate-400 hover:text-slate-600'}`}
-                                        >
-                                            รวม VAT
-                                        </button>
-                                        <button 
-                                            onClick={() => setHeaderForm({...headerForm, vatType: 'exclude'})}
-                                            className={`py-3 rounded-xl text-[11px] font-bold transition-all ${headerForm.vatType === 'exclude' ? 'bg-white text-blue-600 shadow-md ring-1 ring-slate-100' : 'text-slate-400 hover:text-slate-600'}`}
-                                        >
-                                            แยก VAT
-                                        </button>
-                                    </div>
+                            <div className="space-y-4 relative z-10">
+                                <p className="text-[10px] font-bold text-orange-400 uppercase tracking-wider flex items-center gap-2">
+                                    <TbCalendar size={14} /> ป้อนจำนวนเงินแบบ
+                                </p>
+                                <div className="grid grid-cols-2 gap-2 p-1.5 bg-orange-100/60 rounded-2xl border border-orange-200/60">
+                                    <button 
+                                        onClick={() => setHeaderForm({...headerForm, vatType: 'include'})}
+                                        className={`py-3 rounded-xl text-[11px] font-bold transition-all ${headerForm.vatType === 'include' ? 'bg-orange-600 text-white shadow-md shadow-orange-200' : 'text-orange-400 hover:text-orange-600'}`}
+                                    >
+                                        รวม VAT
+                                    </button>
+                                    <button 
+                                        onClick={() => setHeaderForm({...headerForm, vatType: 'exclude'})}
+                                        className={`py-3 rounded-xl text-[11px] font-bold transition-all ${headerForm.vatType === 'exclude' ? 'bg-orange-600 text-white shadow-md shadow-orange-200' : 'text-orange-400 hover:text-orange-600'}`}
+                                    >
+                                        แยก VAT
+                                    </button>
                                 </div>
+                            </div>
 
-                                <label className="flex items-center gap-4 cursor-pointer p-5 bg-orange-50/30 rounded-[20px] border border-orange-100/50 group hover:bg-orange-50 transition-all relative z-10">
-                                    <input 
-                                        type="checkbox" 
-                                        checked={headerForm.isItemDiscountBaht} 
-                                        onChange={e => setHeaderForm({...headerForm, isItemDiscountBaht: e.target.checked})}
-                                        className="w-5 h-5 rounded-md text-orange-600 border-slate-300 focus:ring-orange-500" 
-                                    />
-                                    <span className="text-sm font-bold text-slate-700">ส่วนลด Items เป็นบาท</span>
+                            <div className="space-y-3 relative z-10">
+                                <label className="text-[10px] font-bold text-orange-400 uppercase tracking-wider flex items-center gap-2">
+                                    <TbFileText size={14} /> หมายเหตุเพิ่มเติม
                                 </label>
-
-                                <div className="space-y-3 relative z-10">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                                        <TbReceipt size={14} /> หมายเหตุเพิ่มเติม
-                                    </label>
-                                    <textarea 
-                                        value={headerForm.remark}
-                                        onChange={e => setHeaderForm({...headerForm, remark: e.target.value})}
-                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-3xl text-sm font-bold text-slate-600 h-36 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-200 transition-all resize-none shadow-inner"
-                                        placeholder="ระบุข้อความเพิ่มเติม..."
-                                    />
-                                </div>
+                                <textarea 
+                                    value={headerForm.remark}
+                                    onChange={e => setHeaderForm({...headerForm, remark: e.target.value})}
+                                    className="w-full px-5 py-4 bg-white border border-orange-200 rounded-3xl text-sm font-bold text-slate-600 h-36 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-400 transition-all resize-none shadow-inner"
+                                    placeholder="ระบุความ..."
+                                />
                             </div>
 
-                            <div className="bg-slate-900 p-10 flex flex-col gap-1 relative overflow-hidden group">
-                                <div className="absolute top-0 right-0 w-40 h-40 bg-orange-500/10 rounded-full blur-3xl -mr-20 -mt-20 group-hover:bg-orange-500/20 transition-all duration-700" />
-                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.4em] mb-3 relative z-10">Grand Total Amount</span>
-                                <div className="flex items-baseline justify-between relative z-10">
-                                    <span className="text-5xl font-bold text-white leading-none tracking-tight">{subTotal.toLocaleString()}</span>
-                                    <span className="text-2xl font-bold text-orange-500 uppercase">THB</span>
-                                </div>
-                            </div>
+                            <button className="w-full py-4 bg-orange-50 text-orange-600 border border-orange-200 rounded-2xl text-sm font-bold hover:bg-orange-100 transition-all shadow-sm flex items-center justify-center gap-3 active:scale-95 relative z-10">
+                                <TbFileText size={20} /> ค้นหาเจ้าหนี้ / ผู้จำน่าย
+                            </button>
                         </div>
                     </div>
                 </div>

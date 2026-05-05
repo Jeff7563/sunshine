@@ -69,7 +69,7 @@ const PremiumsBacklogPage: React.FC = () => {
                             ]} 
                         />
                         <button 
-                            onClick={() => setView('entry')}
+                            onClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                             className="flex items-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
                         >
                             <TbPlus size={22} /> บันทึกจ่ายค้างใหม่
@@ -159,7 +159,7 @@ const PremiumsBacklogPage: React.FC = () => {
                                 />
                             </div>
                         }
-                        onRowClick={() => setView('entry')}
+                        onRowClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                     />
                 </div>
                 <ScrollToTop />
@@ -195,13 +195,19 @@ const PremiumsBacklogPage: React.FC = () => {
                 {/* Tabs Section Standard V4 */}
                 <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex">
                     <button 
-                        onClick={() => setActiveTab('info')}
+                        onClick={() => {
+                            setActiveTab('info');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
                         className={`px-10 py-3 text-base font-semibold transition-all border-r border-gray-50 ${activeTab === 'info' ? 'bg-white text-orange-600 border-t-2 border-t-orange-500' : 'text-gray-400 hover:text-gray-600'}`}
                     >
                         ข้อมูลการจ่ายของ
                     </button>
                     <button 
-                        onClick={() => setActiveTab('items')}
+                        onClick={() => {
+                            setActiveTab('items');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
                         className={`px-10 py-3 text-base font-semibold transition-all border-r border-gray-50 ${activeTab === 'items' ? 'bg-white text-orange-600 border-t-2 border-t-orange-500' : 'text-gray-400 hover:text-gray-600'}`}
                     >
                         รายการอุปกรณ์

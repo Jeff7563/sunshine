@@ -95,7 +95,7 @@ const PremiumsAdjustmentPage = () => {
                             ]} 
                         />
                         <button 
-                            onClick={() => setView('entry')}
+                            onClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                             className="flex items-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
                         >
                             <TbPlus size={22} /> สร้างใบปรับปรุงยอดใหม่
@@ -168,7 +168,7 @@ const PremiumsAdjustmentPage = () => {
                                 />
                             </div>
                         }
-                        onRowClick={() => setView('entry')}
+                        onRowClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                     />
                 </div>
                 <ScrollToTop />
@@ -206,13 +206,19 @@ const PremiumsAdjustmentPage = () => {
                     {/* View Selector Tabs */}
                     <div className="flex border-b border-gray-100 bg-gray-50/30">
                         <button 
-                            onClick={() => setTab('info')}
+                            onClick={() => {
+                                setTab('info');
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
                             className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${tab === 'info' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
                         >
                             <TbFileText size={22} /> ข้อมูลหัวเอกสาร
                         </button>
                         <button 
-                            onClick={() => setTab('items')}
+                            onClick={() => {
+                                setTab('items');
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
                             className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${tab === 'items' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
                         >
                             <TbPackage size={22} /> รายการปรับยอด

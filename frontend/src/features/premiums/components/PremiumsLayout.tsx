@@ -3,6 +3,7 @@
  * ทำหน้าที่จัดการแถบนำทางด้านบน (Top Navigation) และเป็นโครงสร้างหลักสำหรับหน้าย่อยอื่นๆ ในฟีเจอร์ Premiums
  */
 import { useState, useRef, useEffect } from 'react';
+import ActionSpeedDial from '@/features/stock/components/ActionSpeedDial';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   TbGift,
@@ -245,6 +246,9 @@ const PremiumsLayout = () => {
       <div className="min-w-0">
         <Outlet />
       </div>
+
+      {/* Global Action Speed Dial — ปุ่มลอยที่ปรากฏในทุกหน้าของระบบ Premiums */}
+      <ActionSpeedDial />
     </div>
   );
 };

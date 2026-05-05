@@ -9,7 +9,7 @@ import {
     TbClipboardList, TbSearch, TbPlus, TbX, TbPrinter, 
     TbDownload, TbFileText,
     TbLayoutGrid, TbCheck,
-    TbReceipt, TbInfoCircle
+    TbInfoCircle
 } from 'react-icons/tb';
 import * as XLSX from 'xlsx';
 import { PageHeader, DashboardMainTable, ScrollToTop, SearchBar, StickyFormHeader } from '../../../stock/components';
@@ -19,6 +19,7 @@ const PremiumsWithdrawalPage = () => {
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [tab, setTab] = useState<'info' | 'items'>('info');
     const [showInquiryModal, setShowInquiryModal] = useState(false);
+    const [showAddItem, setShowAddItem] = useState(false);
     const [search, setSearch] = useState('');
 
     // Data State (ข้อมูลเดิมห้ามเปลี่ยน)
@@ -91,7 +92,7 @@ const PremiumsWithdrawalPage = () => {
     const FormRow = ({ label, icon: Icon, children }: any) => (
         <div className="flex items-center gap-6 group">
             <div className="w-40 flex flex-col items-end gap-0.5 shrink-0">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest transition-colors group-focus-within:text-orange-500">{label}</span>
+                <span className="text-sm font-semibold text-slate-700 transition-colors group-focus-within:text-orange-500">{label}</span>
             </div>
             <div className="flex-1 relative">
                 {children}
@@ -121,7 +122,7 @@ const PremiumsWithdrawalPage = () => {
                         />
                         <div className="flex items-center gap-3 w-full md:w-auto">
                             <button 
-                                onClick={() => setView('entry')} 
+                                onClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
                                 className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
                             >
                                 <TbPlus size={20} /> เบิกสินค้าใหม่
@@ -176,7 +177,7 @@ const PremiumsWithdrawalPage = () => {
                                 />
                             </div>
                         }
-                        onRowClick={() => setView('entry')}
+                        onRowClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                     />
                 </div>
                 <ScrollToTop />
@@ -212,13 +213,21 @@ const PremiumsWithdrawalPage = () => {
                 {/* Tabs */}
                 <div className="flex bg-white p-1.5 rounded-3xl border border-slate-200 shadow-sm w-fit">
                     <button 
-                        onClick={() => setTab('info')}
+                        onClick={() => {
+                            setTab('info');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
                         className={`px-10 py-3 rounded-[20px] text-xs font-black uppercase tracking-widest transition-all ${tab === 'info' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
                     >
                         ข้อมูลการเบิกสินค้า
                     </button>
                     <button 
-                        onClick={() => setTab('items')}
+                        onClick={() => {
+                            setTab('items');
+                            setTimeout(() => {
+                                document.getElementById('items-table-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 100);
+                        }}
                         className={`px-10 py-3 rounded-[20px] text-xs font-black uppercase tracking-widest transition-all ${tab === 'items' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
                     >
                         รายการสินค้า ({withdrawalItems.length})
@@ -298,7 +307,7 @@ const PremiumsWithdrawalPage = () => {
                             <div className="bg-slate-50/50 rounded-3xl p-8 border border-slate-100 space-y-6 relative z-10">
                                 <div className="flex items-center gap-3 mb-2">
                                     <TbInfoCircle className="text-orange-500" size={18} />
-                                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">เกณฑ์การให้ส่วนลด</span>
+                                    <span className="text-sm font-semibold text-slate-700">เกณฑ์การให้ส่วนลด</span>
                                 </div>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                     {[
@@ -310,7 +319,7 @@ const PremiumsWithdrawalPage = () => {
                                         <button 
                                             key={rule.id}
                                             onClick={() => setForm({...form, discountRule: rule.id})}
-                                            className={`px-4 py-4 rounded-2xl text-xs font-black transition-all border ${form.discountRule === rule.id ? 'bg-orange-600 border-orange-500 text-white shadow-lg' : 'bg-white border-slate-100 text-slate-400 hover:border-orange-200'}`}
+                                            className={`px-4 py-4 rounded-2xl text-sm font-semibold transition-all border ${form.discountRule === rule.id ? 'bg-orange-600 border-orange-500 text-white shadow-lg' : 'bg-white border-slate-200 text-slate-700 hover:border-orange-300'}`}
                                         >
                                             {rule.id}). {rule.label}
                                         </button>
@@ -320,72 +329,72 @@ const PremiumsWithdrawalPage = () => {
                         </div>
                     </div>
 
-                    {/* Right Column (Card Summary) */}
+                    {/* Right Column (Card Summary) - Cream Theme */}
                     <div className="lg:col-span-4 flex flex-col gap-8">
-                        <div className="bg-orange-600 border border-orange-500 shadow-xl shadow-orange-200/50 rounded-[32px] p-10 flex flex-col space-y-10 relative overflow-hidden">
-                            <div className="absolute top-0 right-0 p-6 text-white/10 pointer-events-none">
-                                <TbReceipt size={100} />
+                        <div className="bg-[#fffdfa] border border-orange-100 shadow-xl shadow-orange-100/50 rounded-[40px] p-10 flex flex-col space-y-10 relative overflow-hidden">
+                            <div className="absolute top-0 right-0 p-6 text-orange-50 pointer-events-none">
+                                <TbFileText size={120} />
                             </div>
 
-                            <div className="space-y-2 pb-6 border-b border-orange-500/30 relative z-10">
-                                <p className="text-[10px] font-black text-orange-100 uppercase tracking-widest">เลขที่ใบเบิกสินค้า</p>
-                                <p className="text-3xl font-black text-white tracking-tight leading-none">{form.docNo}</p>
+                            <div className="space-y-2 pb-6 border-b border-orange-100 relative z-10">
+                                <p className="text-[11px] font-black text-orange-400 uppercase tracking-widest">เลขที่ใบเบิกสินค้า</p>
+                                <p className="text-3xl font-black text-orange-600 tracking-tight leading-none">{form.docNo}</p>
                             </div>
 
                             <div className="space-y-6 relative z-10">
                                 <div className="flex items-center justify-between">
-                                    <p className="text-[10px] font-black text-orange-100 uppercase tracking-widest block flex items-center gap-2">
-                                        <TbCheck size={14} /> ออกใบกำกับอัตโนมัติ
+                                    <p className="text-[11px] font-black text-orange-500 uppercase tracking-widest block flex items-center gap-2">
+                                        <TbCheck size={16} /> ออกใบกำกับอัตโนมัติ
                                     </p>
                                     <div 
                                         onClick={() => setForm({...form, autoInvoice: !form.autoInvoice})}
-                                        className={`w-12 h-6 rounded-full p-1 cursor-pointer transition-all ${form.autoInvoice ? 'bg-white' : 'bg-orange-700'}`}
+                                        className={`w-12 h-6 rounded-full p-1 cursor-pointer transition-all ${form.autoInvoice ? 'bg-orange-100' : 'bg-slate-200'}`}
                                     >
-                                        <div className={`w-4 h-4 rounded-full transition-all ${form.autoInvoice ? 'bg-orange-600 ml-6' : 'bg-orange-400'}`} />
+                                        <div className={`w-4 h-4 rounded-full transition-all ${form.autoInvoice ? 'bg-orange-500 ml-6' : 'bg-white'}`} />
                                     </div>
                                 </div>
 
                                 <div className="space-y-4">
-                                    <p className="text-[10px] font-black text-orange-100 uppercase tracking-widest block flex items-center gap-2">
-                                        <TbLayoutGrid size={14} /> ป้อนจำนวนเงินแบบ
+                                    <p className="text-[11px] font-black text-orange-500 uppercase tracking-widest block flex items-center gap-2">
+                                        <TbLayoutGrid size={16} /> ป้อนจำนวนเงินแบบ
                                     </p>
-                                    <div className="grid grid-cols-2 gap-2 p-1.5 bg-white/10 rounded-2xl border border-white/10 backdrop-blur-md">
+                                    <div className="grid grid-cols-2 gap-2 p-1.5 bg-orange-50 rounded-2xl border border-orange-100">
                                         <button 
                                             onClick={() => setForm({...form, vatType: 'include'})}
-                                            className={`py-3 rounded-xl text-xs font-black transition-all ${form.vatType === 'include' ? 'bg-white text-orange-600 shadow-lg' : 'text-orange-100 hover:text-white'}`}
+                                            className={`py-3 rounded-xl text-xs font-black transition-all ${form.vatType === 'include' ? 'bg-orange-600 text-white shadow-md' : 'text-orange-600 hover:text-orange-800'}`}
                                         >
                                             รวม VAT
                                         </button>
                                         <button 
                                             onClick={() => setForm({...form, vatType: 'exclude'})}
-                                            className={`py-3 rounded-xl text-xs font-black transition-all ${form.vatType === 'exclude' ? 'bg-white text-orange-600 shadow-lg' : 'text-orange-100 hover:text-white'}`}
+                                            className={`py-3 rounded-xl text-xs font-black transition-all ${form.vatType === 'exclude' ? 'bg-orange-600 text-white shadow-md' : 'text-orange-600 hover:text-orange-800'}`}
                                         >
                                             แยก VAT
                                         </button>
                                     </div>
                                 </div>
 
-                                <div className="space-y-4 pt-4 border-t border-orange-500/30">
-                                    <div className="flex justify-between items-center text-orange-100">
-                                        <span className="text-[10px] font-black uppercase tracking-widest">อัตราภาษี</span>
+                                <div className="space-y-4 pt-4 border-t border-orange-100">
+                                    <div className="flex justify-between items-center text-orange-600">
+                                        <span className="text-[11px] font-black uppercase tracking-widest text-orange-400">อัตราภาษี</span>
                                         <span className="text-sm font-black">{form.vatRate.toFixed(2)} %</span>
                                     </div>
-                                    <div className="flex justify-between items-center text-orange-100">
-                                        <span className="text-[10px] font-black uppercase tracking-widest">ส่วนลด</span>
+                                    <div className="flex justify-between items-center text-orange-600">
+                                        <span className="text-[11px] font-black uppercase tracking-widest text-orange-400">ส่วนลด</span>
                                         <span className="text-sm font-black">{form.discountRate.toFixed(2)} %</span>
                                     </div>
-                                    <div className="flex justify-between items-center text-orange-100">
-                                        <span className="text-[10px] font-black uppercase tracking-widest">ระดับการขาย</span>
+                                    <div className="flex justify-between items-center text-orange-600">
+                                        <span className="text-[11px] font-black uppercase tracking-widest text-orange-400">ระดับการขาย</span>
                                         <span className="text-sm font-black">{form.saleLevel}</span>
                                     </div>
                                 </div>
 
                                 <div className="space-y-4 pt-6">
-                                    <p className="text-[10px] font-black text-orange-100 uppercase tracking-widest block flex items-center gap-2">
-                                        <TbFileText size={14} /> หมายเหตุ (Remarks)
+                                    <p className="text-[11px] font-black text-orange-500 uppercase tracking-widest block flex items-center gap-2">
+                                        <TbFileText size={16} /> หมายเหตุเพิ่มเติม
                                     </p>
-                                    <textarea 
-                                        className="w-full h-32 px-6 py-5 bg-white/10 border border-white/20 rounded-[24px] text-sm font-bold text-white placeholder:text-orange-200/50 outline-none focus:bg-white/20 focus:border-white/40 transition-all resize-none shadow-inner"
+                                    <textarea
+                                        className="w-full h-32 px-6 py-5 bg-white border border-orange-200 rounded-[24px] text-sm font-bold text-slate-600 placeholder:text-slate-300 outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-50 transition-all resize-none shadow-sm"
                                         placeholder="ระบุข้อความ..."
                                         value={form.remark}
                                         onChange={(e) => setForm({...form, remark: e.target.value})}
@@ -393,9 +402,9 @@ const PremiumsWithdrawalPage = () => {
                                 </div>
 
                                 <div className="pt-6">
-                                    <button 
+                                    <button
                                         onClick={() => setShowInquiryModal(true)}
-                                        className="w-full py-5 bg-white text-orange-600 rounded-[24px] text-sm font-black uppercase tracking-widest hover:bg-orange-50 transition-all shadow-xl shadow-orange-900/20 flex items-center justify-center gap-3"
+                                        className="w-full py-5 bg-white text-orange-600 rounded-[24px] text-sm font-black uppercase tracking-widest hover:bg-orange-50 border border-orange-200 transition-all shadow-sm flex items-center justify-center gap-3"
                                     >
                                         <TbSearch size={20} /> ค้นหาประวัติ / ใบกำกับ
                                     </button>
@@ -404,12 +413,12 @@ const PremiumsWithdrawalPage = () => {
                         </div>
 
                         {/* Invoice Ref Label */}
-                        <div className="bg-slate-900 rounded-3xl p-8 text-white flex items-center justify-between shadow-lg">
+                        <div className="bg-white border border-slate-200 rounded-3xl p-8 flex items-center justify-between shadow-sm">
                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">ใบส่งของ / ใบกำกับเดิม</span>
-                                <span className="text-lg font-black text-orange-400">{form.invoiceRef}</span>
+                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">ใบส่งของ / ใบกำกับเดิม</span>
+                                <span className="text-lg font-black text-slate-800">{form.invoiceRef || '-'}</span>
                             </div>
-                            <button className="p-4 bg-slate-800 text-slate-400 hover:text-white rounded-2xl transition-all shadow-inner border border-slate-700">
+                            <button className="p-4 bg-slate-50 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-2xl transition-all border border-slate-100">
                                 <TbPrinter size={24} />
                             </button>
                         </div>
@@ -418,74 +427,104 @@ const PremiumsWithdrawalPage = () => {
 
                 {/* Items Tab View (Rendered inside main body conditionally) */}
                 {tab === 'items' && (
-                    <div className="bg-white border border-slate-200 shadow-sm rounded-[40px] overflow-hidden animate-in fade-in duration-500 relative z-50">
-                        <div className="p-10 border-b border-slate-50 flex justify-between items-center bg-slate-50/30">
-                            <h3 className="text-xl font-black text-slate-800 tracking-tight">รายการสินค้าที่เบิก</h3>
-                            <div className="flex gap-4">
-                                <button className="px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-black text-xs hover:bg-slate-50 transition-all shadow-sm flex items-center gap-2">
-                                    <TbPlus size={16} className="text-orange-500" /> เพิ่มรายการ
-                                </button>
-                                <button className="px-6 py-3 bg-slate-900 text-white rounded-xl font-black text-xs hover:bg-slate-800 transition-all shadow-lg flex items-center gap-2">
-                                    <TbCheck size={16} /> ตรวจสอบสต๊อก
-                                </button>
-                            </div>
-                        </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left">
-                                <thead className="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
-                                    <tr>
-                                        <th className="px-8 py-5">รหัสสินค้า / รายการ</th>
-                                        <th className="px-8 py-5 text-right">ยอดสั่ง</th>
-                                        <th className="px-8 py-5 text-right">ยอดรับ</th>
-                                        <th className="px-8 py-5 text-center">Net</th>
-                                        <th className="px-8 py-5 text-center">B/O</th>
-                                        <th className="px-8 py-5 text-center">ฟรี</th>
-                                        <th className="px-8 py-5 text-right">ราคา/หน่วย</th>
-                                        <th className="px-8 py-5 text-right">ราคาสุทธิ</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-50 text-sm font-bold">
-                                    {withdrawalItems.map((item, i) => (
-                                        <tr key={i} className="hover:bg-slate-50/50 transition-colors">
-                                            <td className="px-8 py-6">
-                                                <div className="flex flex-col gap-1">
-                                                    <span className="text-orange-600 font-black">{item.code}</span>
-                                                    <span className="text-slate-400 text-xs">{item.name}</span>
-                                                </div>
-                                            </td>
-                                            <td className="px-8 py-6 text-right text-slate-700">{item.orderQty}</td>
-                                            <td className="px-8 py-6 text-right text-slate-700">{item.receiveQty}</td>
-                                            <td className="px-8 py-6 text-center text-slate-400 font-black">{item.net}</td>
-                                            <td className="px-8 py-6 text-center text-rose-500 font-black">{item.bo}</td>
-                                            <td className="px-8 py-6 text-center text-rose-500 font-black">{item.free}</td>
-                                            <td className="px-8 py-6 text-right text-slate-500">{item.unitPrice.toLocaleString()}</td>
-                                            <td className="px-8 py-6 text-right font-black text-slate-900">{item.total.toLocaleString()}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                        {/* Summary Bar for Items */}
-                        <div className="bg-[#0f172a] p-10 flex flex-col md:flex-row items-center justify-between text-white border-t border-slate-800">
-                            <div className="flex items-center gap-10">
-                                <div className="flex flex-col gap-1">
-                                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">ยอดรวมก่อนลด</span>
-                                    <span className="text-2xl font-black text-white">2,050.00 <span className="text-xs text-slate-600">THB</span></span>
-                                </div>
-                                <div className="w-px h-10 bg-slate-800" />
-                                <div className="flex flex-col gap-1">
-                                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">ส่วนลดรวม</span>
-                                    <span className="text-2xl font-black text-rose-500">205.00 <span className="text-xs text-slate-600">THB</span></span>
+                    <div id="items-table-section" className="space-y-6 animate-in fade-in duration-500 relative z-50">
+                        {/* Add Item Form (Inline) */}
+                        {showAddItem && (
+                            <div className="bg-white border border-slate-200 shadow-sm rounded-[2.5rem] p-8 animate-in slide-in-from-top-4 duration-300">
+                                <h4 className="text-lg font-black text-slate-800 mb-6 flex items-center gap-2">
+                                    <TbPlus className="text-orange-500" size={24} /> เพิ่มรายการสินค้าที่เบิกใหม่
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                                    <div className="md:col-span-5">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">ค้นหาสินค้า (รหัส / ชื่อ)</label>
+                                        <div className="relative">
+                                            <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                            <input type="text" className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-50 outline-none transition-all" placeholder="พิมพ์เพื่อค้นหาสินค้า..." autoFocus />
+                                        </div>
+                                    </div>
+                                    <div className="md:col-span-3">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">จำนวน (ชิ้น)</label>
+                                        <input type="number" min="1" className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-50 outline-none transition-all" placeholder="1" defaultValue="1" />
+                                    </div>
+                                    <div className="md:col-span-4 flex items-end gap-3">
+                                        <button 
+                                            onClick={() => setShowAddItem(false)}
+                                            className="h-12 px-6 bg-slate-100 text-slate-500 rounded-2xl text-sm font-black hover:bg-slate-200 transition-all flex-1"
+                                        >
+                                            ยกเลิก
+                                        </button>
+                                        <button 
+                                            onClick={() => setShowAddItem(false)}
+                                            className="h-12 px-6 bg-orange-600 text-white rounded-2xl text-sm font-black hover:bg-orange-700 shadow-lg shadow-orange-200 transition-all flex-1 flex items-center justify-center gap-2"
+                                        >
+                                            <TbCheck size={18} /> บันทึก
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                            <div className="flex items-end flex-col">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">ราคาสุทธิ (รวมภาษี)</span>
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-5xl font-black text-orange-500 leading-none tracking-tight">1,845.00</span>
-                                    <span className="text-2xl font-black text-orange-600 uppercase">THB</span>
+                        )}
+
+                        <DashboardMainTable
+                            title="รายการสินค้าที่เบิก"
+                            subtitle={`จำนวนทั้งหมด ${withdrawalItems.length} รายการ`}
+                            icon={TbLayoutGrid}
+                            isWhiteHeader={true}
+                            data={withdrawalItems}
+                            headerActions={
+                                <div className="flex gap-3">
+                                    <button 
+                                        onClick={() => setShowAddItem(!showAddItem)}
+                                        className={`px-6 py-3 border rounded-xl font-black text-xs transition-all shadow-sm flex items-center gap-2 ${showAddItem ? 'bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-orange-600'}`}
+                                    >
+                                        {showAddItem ? <TbX size={16} /> : <TbPlus size={16} className="text-orange-500" />} 
+                                        {showAddItem ? 'ปิดหน้าต่าง' : 'เพิ่มรายการ'}
+                                    </button>
+                                    <button className="px-6 py-3 bg-slate-900 text-white rounded-xl font-black text-xs hover:bg-slate-800 transition-all shadow-lg flex items-center gap-2">
+                                        <TbCheck size={16} /> ตรวจสอบสต๊อก
+                                    </button>
                                 </div>
-                            </div>
-                        </div>
+                            }
+                            columns={[
+                                {
+                                    header: 'รหัสสินค้า / รายการ',
+                                    render: (item: any) => (
+                                        <div className="flex flex-col gap-1">
+                                            <span className="text-orange-600 font-black text-sm">{item.code}</span>
+                                            <span className="text-slate-400 text-xs font-semibold">{item.name}</span>
+                                        </div>
+                                    )
+                                },
+                                { header: 'ยอดสั่ง', key: 'orderQty', align: 'right', className: 'text-slate-700' },
+                                { header: 'ยอดรับ', key: 'receiveQty', align: 'right', className: 'text-slate-700' },
+                                { header: 'Net', key: 'net', align: 'center', className: 'text-slate-400 font-black bg-slate-50/50' },
+                                { header: 'B/O', key: 'bo', align: 'center', className: 'text-rose-500 font-black' },
+                                { header: 'ฟรี', key: 'free', align: 'center', className: 'text-rose-500 font-black' },
+                                { header: 'ราคา/หน่วย', render: (item: any) => item.unitPrice.toLocaleString(), align: 'right', className: 'text-slate-500' },
+                                { header: 'ราคาสุทธิ', render: (item: any) => item.total.toLocaleString(), align: 'right', className: 'font-black text-slate-900 bg-orange-50/30' }
+                            ]}
+                            footer={
+                                <div className="bg-[#0f172a] p-8 md:p-12 flex flex-col md:flex-row items-center justify-between text-white">
+                                    <div className="flex flex-col md:flex-row items-center gap-8 md:gap-16 w-full md:w-auto">
+                                        <div className="flex flex-col gap-2 text-center md:text-left">
+                                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">ยอดรวมก่อนลด</span>
+                                            <span className="text-2xl font-black text-white">2,050.00 <span className="text-sm text-slate-600 ml-1">THB</span></span>
+                                        </div>
+                                        <div className="hidden md:block w-px h-12 bg-slate-800" />
+                                        <div className="flex flex-col gap-2 text-center md:text-left">
+                                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">ส่วนลดรวม</span>
+                                            <span className="text-2xl font-black text-rose-500">205.00 <span className="text-sm text-slate-600 ml-1">THB</span></span>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center md:items-end flex-col mt-8 md:mt-0 w-full md:w-auto p-6 md:p-0 bg-slate-800/50 md:bg-transparent rounded-3xl">
+                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">ราคาสุทธิ (รวมภาษี)</span>
+                                        <div className="flex items-baseline gap-3">
+                                            <span className="text-5xl md:text-6xl font-black text-orange-500 leading-none tracking-tight">1,845.00</span>
+                                            <span className="text-2xl font-black text-orange-600 uppercase">THB</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        />
                     </div>
                 )}
             </div>
@@ -531,6 +570,9 @@ const PremiumsWithdrawalPage = () => {
                     </div>
                 </div>
             )}
+
+            {/* Scroll to Top button for Entry view */}
+            <ScrollToTop />
         </div>
     );
 };
