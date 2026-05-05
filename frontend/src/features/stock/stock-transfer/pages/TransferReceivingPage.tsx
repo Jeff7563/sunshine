@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbPackageImport, TbFileDescription, TbTrash } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +9,8 @@ import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse
 import { LookupModal, ScrollToTop, InquiryButton, StickyFormHeader, ActionSpeedDial } from '../../components';
 
 import { useTransferForm } from '../hooks/useTransferForm';
-import type { TransferReceivingFormData, TransferReceivingVehicle } from '../types';
+import { useStockTransfer } from '../hooks/useStockTransfer';
+import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '../types';
 
 import ReceivingHeaderForm from '../components/ReceivingHeaderForm';
 
@@ -37,17 +38,20 @@ const TransferReceivingPage = () => {
   const navigate = useNavigate();
   const auth = useAuth();
   const account = auth?.account;
-  const userName = (account as any)?.display_name || (account as any)?.username || 'User';
+  const userName = account 
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User'
+    : 'User';
 
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
+  const { items: savedItems, updateItem, receiveItem } = useStockTransfer();
 
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
 
   const {
-    formData, modals, setModal, handleInputChange, resetForm, confirmReset
-  } = useTransferForm<TransferReceivingFormData, any>(emptyForm, {
+    formData, setFormData, modals, setModal, handleInputChange, resetForm, confirmReset
+  } = useTransferForm<TransferReceivingFormData, Record<string, boolean>>(emptyForm, {
     dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false
   });
 
@@ -63,17 +67,31 @@ const TransferReceivingPage = () => {
     setVehicles(prev => prev.filter(v => v.id !== id));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!formData.transfer_no || !formData.receive_date) {
       Alert.warning('ข้อมูลไม่ครบ', 'กรุณาระบุเลขที่โอนและวันที่รับรถให้เรียบร้อย');
       return;
     }
+
+    const transferDoc = savedItems.find(i => i.transfer_no === formData.transfer_no);
+    if (transferDoc) {
+      await receiveItem(transferDoc.id, formData.receiver_staff_id, formData.receive_date);
+    }
+
     Alert.success('บันทึกรับโอนย้ายสำเร็จ');
     navigate('/stock/transfer');
   };
 
   const activeBranches = branches.filter(b => b.is_active);
   const activeWarehouses = warehouses.filter(w => w.is_active);
+
+  const inquiryData = useMemo(() => {
+    return savedItems.filter(i => i.status === 'approved').map(item => ({
+      ...item,
+      from_branch_name: branches.find(b => b.branch_id === item.from_branch_id || b.id === item.from_branch_id)?.branch_name || '-',
+      to_branch_name: branches.find(b => b.branch_id === item.to_branch_id || b.id === item.to_branch_id)?.branch_name || '-'
+    }));
+  }, [savedItems, branches]);
 
   const agingBadge = (days: number) => {
     if (days > 180) return <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-widest leading-none">DEAD STOCK ({days} วัน)</span>;
@@ -92,7 +110,41 @@ const TransferReceivingPage = () => {
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           saveLabel="บันทึกรับรถโอน"
-          leftActions={<InquiryButton title="สอบถามใบโอนย้าย" columns={[{ key: 'transfer_no', label: 'เลขที่โอน' }]} data={[]} onSelect={() => {}} />}
+          leftActions={
+            <InquiryButton 
+              title="สอบถามใบโอนย้าย" 
+              columns={[
+                { key: 'transfer_no', label: 'เลขที่โอน' },
+                { key: 'from_branch_name', label: 'จากสาขา' },
+                { key: 'to_branch_name', label: 'ไปสาขา' }
+              ]} 
+              data={inquiryData} 
+              onSelect={(item: StockTransferItem) => {
+                setFormData({
+                  ...formData,
+                  transfer_no: item.transfer_no,
+                  transfer_date: item.transfer_date,
+                  dispatch_branch_id: item.from_branch_id,
+                  receiving_branch_id: item.to_branch_id,
+                  sender_staff_id: item.transfer_staff_id,
+                  approver_id: item.approver_id || '',
+                  remark: item.remark
+                });
+                setVehicles(item.vehicles.map(v => ({
+                  id: v.id,
+                  chassis_no: v.chassis_no,
+                  brand: v.brand,
+                  model_desc: v.model,
+                  color: v.color,
+                  engine_size: v.cc.toString(),
+                  type_code: v.type,
+                  engine_no: v.engine_no,
+                  aging_days: 0,
+                  transfer_status: 'PS'
+                })));
+              }} 
+            />
+          }
         />
 
         <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 shadow-sm">
@@ -120,16 +172,16 @@ const TransferReceivingPage = () => {
                   <div className="flex items-center gap-5 text-white">
                     <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbPackageImport size={24} /></div>
                     <div>
-                        <h3 className="text-[16px] font-bold tracking-tight uppercase">รายการสินค้าที่ตรวจสอบและรับเข้า</h3>
-                        <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">สถานะ: พร้อมเข้าคลังสินค้า</p>
+                        <h3 className="text-xl font-bold tracking-tight uppercase">รายการสินค้าที่ตรวจสอบและรับเข้า</h3>
+                        <p className="text-xs font-bold text-orange-500 mt-0.5 uppercase tracking-widest leading-none">สถานะ: พร้อมเข้าคลังสินค้า</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4"><span className="text-[10px] font-bold bg-orange-500/10 text-orange-500 px-5 py-2.5 rounded-full border border-orange-500/20 uppercase tracking-[0.2em] leading-none">Total: {vehicles.length} Units</span></div>
+                  <div className="flex items-center gap-4"><span className="text-sm font-bold bg-orange-500/10 text-orange-500 px-5 py-2.5 rounded-full border border-orange-500/20 uppercase tracking-widest leading-none">Total: {vehicles.length} Units</span></div>
                 </div>
                 <div className="overflow-x-auto custom-scrollbar">
                   <table className="w-full text-left border-collapse min-w-[1100px]">
                     <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
-                      <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
+                      <tr className="text-sm font-bold text-gray-900 uppercase tracking-wider">
                         <th className="px-10 py-6">เลขตัวถัง (VIN)</th>
                         <th className="px-6 py-6">รุ่น / ยี่ห้อ</th>
                         <th className="px-6 py-6">สเปก / สี</th>
@@ -147,7 +199,7 @@ const TransferReceivingPage = () => {
                         <tr key={v.id} className="group hover:bg-orange-50/30 border-b border-gray-100 last:border-0">
                           <td className="px-10 py-6">
                             <div className="flex flex-col">
-                              <span className="text-[15px] font-bold text-orange-600 tracking-tight">{v.chassis_no}</span>
+                              <span className="text-base font-bold text-orange-600 tracking-tight">{v.chassis_no}</span>
                               <div className="flex flex-wrap gap-1.5 mt-1">
                                 <span className="text-[11px] font-black text-orange-600 bg-orange-50 border border-orange-100 px-3 py-1 rounded w-fit tracking-widest uppercase shadow-sm">Verified V4</span>
                                 <span className="px-3 py-1 rounded-md text-[11px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit">พร้อมขาย 1 คัน</span>
@@ -155,16 +207,16 @@ const TransferReceivingPage = () => {
                             </div>
                           </td>
                           <td className="px-6 py-6">
-                            <div className="font-bold text-orange-600 uppercase tracking-tight leading-none mb-1">{v.brand}</div>
-                            <div className="text-[12px] font-bold text-gray-500">{v.model_desc}</div>
+                            <div className="font-bold text-gray-900 uppercase tracking-tight leading-none mb-1 text-sm">{v.brand}</div>
+                            <div className="text-sm font-semibold text-gray-500">{v.model_desc}</div>
                           </td>
                           <td className="px-6 py-6">
-                            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.15em] mb-0.5">{v.type_code}</div>
-                            <div className="text-[14px] font-bold text-gray-800">{v.color}</div>
+                            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">{v.type_code}</div>
+                            <div className="text-sm font-bold text-gray-800">{v.color}</div>
                           </td>
-                          <td className="px-6 py-6 text-sm font-bold text-gray-400 tabular-nums">{v.engine_size} CC</td>
-                          <td className="px-6 py-6 text-[13px] font-bold text-gray-400">{v.engine_no || '-'}</td>
-                          <td className="px-6 py-6 text-center"><span className="px-3 py-1 bg-gray-950 text-orange-500 rounded-lg text-[10px] font-bold border border-gray-800 uppercase tracking-widest shadow-lg">{v.transfer_status || 'PS'}</span></td>
+                          <td className="px-6 py-6 text-sm font-bold text-gray-900 tabular-nums">{v.engine_size} CC</td>
+                          <td className="px-6 py-6 text-sm font-bold text-gray-500">{v.engine_no || '-'}</td>
+                          <td className="px-6 py-6 text-center"><span className="px-3 py-1 bg-gray-950 text-orange-500 rounded-lg text-[11px] font-bold border border-gray-800 uppercase tracking-widest shadow-lg">{v.transfer_status || 'PS'}</span></td>
                           <td className="px-6 py-6 text-center">{agingBadge(v.aging_days)}</td>
                           <td className="px-10 py-6 text-center"><button onClick={() => handleDelete(v.id)} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl border border-transparent hover:border-orange-100 shadow-inner" title="ลบรายการ"><TbTrash size={20} /></button></td>
                         </tr>
@@ -172,7 +224,10 @@ const TransferReceivingPage = () => {
                     </tbody>
                   </table>
                 </div>
-                <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between"><span className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none">Receiver: {formData.receiver_staff_id || 'NOT ASSIGNED'}</span><span className="text-[18px] font-bold text-orange-600 tracking-tighter uppercase leading-none">{vehicles.length} Units <span className="text-[11px] tracking-widest ml-1">Confirmed</span></span></div>
+                <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between">
+                  <span className="text-xs font-bold text-gray-400 uppercase tracking-widest leading-none">พนักงานรับของ: <span className="text-gray-900">{formData.receiver_staff_id || 'ยังไม่ระบุ'}</span></span>
+                  <span className="text-xl font-bold text-orange-600 tracking-tighter uppercase leading-none">{vehicles.length} Units <span className="text-xs tracking-widest ml-1">Confirmed</span></span>
+                </div>
               </div>
             </div>
           )}

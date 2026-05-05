@@ -86,7 +86,7 @@ const DashboardMainTable = <T extends { id?: number | string }>({
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead>
-            <tr className="bg-gray-50/80 text-base font-semibold text-gray-700 border-b border-gray-100">
+            <tr className="bg-gray-50/80 text-sm font-bold text-gray-900 border-b border-gray-100 tracking-wider uppercase">
               {columns.map((col, idx) => (
                 <th
                   key={idx}

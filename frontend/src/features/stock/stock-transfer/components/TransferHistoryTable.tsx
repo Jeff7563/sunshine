@@ -2,19 +2,25 @@ import React from 'react';
 import { TbFileDescription } from 'react-icons/tb';
 import { SearchBar, Pagination, DashboardMainTable } from '../../components';
 
+import type { StockTransferItem } from '../types';
+
 interface TransferHistoryTableProps {
-  items: any[];
+  items: StockTransferItem[];
+  branches?: any[];
+  warehouses?: any[];
   searchTerm: string;
   setSearchTerm: (v: string) => void;
   currentPage: number;
   pageSize: number;
   onPageChange: (p: number) => void;
   onPageSizeChange: (s: number) => void;
-  onRowClick: (item: any) => void;
+  onRowClick: (item: StockTransferItem) => void;
 }
 
 const TransferHistoryTable = ({
   items,
+  branches,
+  warehouses,
   searchTerm,
   setSearchTerm,
   currentPage,
@@ -28,19 +34,72 @@ const TransferHistoryTable = ({
       title="รายการประวัติการโอนย้าย"
       icon={TbFileDescription}
       headerActions={
-        <>
-          <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่โอน, สาขา..." />
-        </>
+        <div className="flex items-center gap-4">
+          <select 
+            className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-700 outline-none focus:border-orange-500 shadow-sm"
+            value={searchTerm.startsWith('type:') ? searchTerm.split(':')[1] : ''}
+            onChange={(e) => setSearchTerm(e.target.value ? `type:${e.target.value}` : '')}
+          >
+            <option value="">ทุกประเภท</option>
+            <option value="branch">โอนต่างสาขา</option>
+            <option value="warehouse">โอนคลัง</option>
+            <option value="receiving">รับเข้าโอนย้าย</option>
+            <option value="approval">รออนุมัติ</option>
+          </select>
+          <SearchBar value={searchTerm.startsWith('type:') ? '' : searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่โอน, สาขา..." />
+        </div>
       }
       data={items}
       onRowClick={onRowClick}
       columns={[
+        { 
+          header: 'ประเภท', 
+          key: 'transfer_type',
+          render: (item) => {
+            const types: Record<string, { label: string, color: string }> = {
+              branch: { label: 'โอนต่างสาขา', color: 'bg-blue-50 text-blue-600 border-blue-200' },
+              warehouse: { label: 'โอนคลัง', color: 'bg-purple-50 text-purple-600 border-purple-200' },
+              receiving: { label: 'รับเข้าโอนย้าย', color: 'bg-emerald-50 text-emerald-600 border-emerald-200' },
+              approval: { label: 'รออนุมัติ', color: 'bg-amber-50 text-amber-600 border-amber-200' }
+            };
+            const config = types[item.transfer_type || 'branch'] || types.branch;
+            return (
+              <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border shadow-sm ${config.color}`}>
+                {config.label}
+              </span>
+            );
+          }
+        },
         { header: 'เลขที่ใบโอนย้าย', key: 'transfer_no', render: (item) => <span className="text-base font-bold text-orange-600 tracking-tight">{item.transfer_no}</span> },
         { header: 'วันที่บันทึก', key: 'transfer_date', align: 'center', render: (item) => <span className="text-base font-semibold text-gray-950 tabular-nums">{item.transfer_date}</span> },
-        { header: 'สาขาต้นทาง', key: 'from_branch_name' },
-        { header: 'คลังต้นทาง', key: 'from_warehouse_name', className: 'text-gray-600' },
-        { header: 'สาขาปลายทาง', key: 'to_branch_name' },
-        { header: 'คลังปลายทาง', key: 'to_warehouse_name', className: 'text-gray-600' },
+        { 
+          header: 'สาขาต้นทาง', 
+          key: 'from_branch_id',
+          render: (item) => {
+            const branch = branches?.find(b => b.branch_id === item.from_branch_id || b.id === item.from_branch_id);
+            const wh = warehouses?.find(w => w.id === item.from_warehouse_id);
+            return (
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold text-gray-950">{branch?.branch_name || '-'}</span>
+                <span className="text-sm font-semibold text-gray-400 uppercase tracking-tight">{wh?.warehouse_name || '-'}</span>
+              </div>
+            );
+          }
+        },
+        { 
+          header: 'สาขาปลายทาง', 
+          key: 'to_branch_id',
+          render: (item) => {
+            const branch = branches?.find(b => b.branch_id === item.to_branch_id || b.id === item.to_branch_id);
+            const wh = warehouses?.find(w => w.id === item.to_warehouse_id);
+            return (
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold text-gray-950">{branch?.branch_name || '-'}</span>
+                <span className="text-sm font-semibold text-gray-400 uppercase tracking-tight">{wh?.warehouse_name || '-'}</span>
+              </div>
+            );
+          }
+        },
         {
           header: 'จำนวนรถ',
           align: 'center',
@@ -49,11 +108,26 @@ const TransferHistoryTable = ({
         {
           header: 'สถานะ',
           align: 'center',
-          render: (item) => (
-            <span className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border shadow-sm ${item.status === 'completed' ? 'bg-orange-50 text-orange-600 border-orange-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
-              {item.status === 'completed' ? 'โอนสำเร็จ' : 'ยกเลิก'}
-            </span>
-          )
+          render: (item) => {
+            const configs: Record<string, string> = {
+              pending: 'bg-amber-50 text-amber-600 border-amber-200',
+              approved: 'bg-blue-50 text-blue-600 border-blue-200',
+              completed: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+              cancelled: 'bg-red-50 text-red-600 border-red-200',
+            };
+            const labels: Record<string, string> = {
+              pending: 'รออนุมัติ',
+              approved: 'อนุมัติแล้ว',
+              completed: 'สำเร็จ',
+              cancelled: 'ยกเลิก',
+            };
+            const status = item.status || 'pending';
+            return (
+              <span className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border shadow-sm ${configs[status] || 'bg-gray-50 text-gray-400 border-gray-200'}`}>
+                {labels[status] || status}
+              </span>
+            );
+          }
         }
       ]}
       pagination={{

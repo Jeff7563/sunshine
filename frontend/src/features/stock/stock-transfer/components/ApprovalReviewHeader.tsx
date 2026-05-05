@@ -1,13 +1,15 @@
 import React from 'react';
 import { TbShieldCheck } from 'react-icons/tb';
 
+import type { TransferApprovalItem } from '../types';
+
 interface ApprovalReviewHeaderProps {
-  formData: any;
+  formData: TransferApprovalItem;
 }
 
 const ApprovalReviewHeader = ({ formData }: ApprovalReviewHeaderProps) => {
-  const sideLabel = "w-[140px] shrink-0 text-right text-base font-semibold text-gray-500 leading-tight uppercase tracking-wide";
-  const readOnlyValue = "flex-1 px-5 py-3 rounded-2xl bg-gray-50 border border-gray-100 text-sm font-semibold text-gray-800 shadow-inner group-hover/field:border-orange-200";
+  const sideLabel = "w-[140px] shrink-0 text-right text-base font-semibold text-slate-500 leading-tight uppercase tracking-wide";
+  const readOnlyValue = "flex-1 px-5 py-3 rounded-2xl bg-slate-50 border border-slate-100 text-sm font-semibold text-slate-800 shadow-inner group-hover/field:border-orange-200";
 
   return (
     <div className="bg-white rounded-[3rem] p-12 border border-gray-100 shadow-sm relative overflow-hidden group/container max-w-[1600px] mx-auto">
