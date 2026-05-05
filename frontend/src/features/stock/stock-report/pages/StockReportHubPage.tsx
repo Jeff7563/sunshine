@@ -1,102 +1,161 @@
-import { TbBuildingWarehouse, TbArrowsTransferDown, TbArrowBackUp, TbMapPin, TbCurrencyBaht, TbHistory, TbTableExport, TbChartBar } from 'react-icons/tb';
+import { 
+  TbBuildingWarehouse, 
+  TbArrowsTransferDown, 
+  TbArrowBackUp, 
+  TbMapPin, 
+  TbCurrencyBaht, 
+  TbHistory, 
+  TbTableExport, 
+  TbChartBar,
+  TbSearch,
+  TbClockHour4,
+  TbClipboardText
+} from 'react-icons/tb';
 import { Link } from 'react-router-dom';
 import { ScrollToTop } from '@/components';
 
-const reportCategories = [
+type ReportItem = {
+  title: string;
+  description: string;
+  icon: any;
+  path: string;
+};
+
+type ReportCategory = {
+  id: string;
+  categoryLabel: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  icon: any;
+  tone: {
+    softBg: string;
+    softBorder: string;
+    softText: string;
+    iconBg: string;
+    iconText: string;
+    cardGlow: string;
+  };
+  items: ReportItem[];
+};
+
+const orangeUKHTone = {
+  softBg: 'bg-orange-50',
+  softBorder: 'border-orange-200',
+  softText: 'text-orange-700',
+  iconBg: 'bg-orange-100',
+  iconText: 'text-orange-600',
+  cardGlow: 'hover:shadow-orange-200/70',
+};
+
+const reportCategories: ReportCategory[] = [
   {
-    title: 'ระบบรับสินค้า',
+    id: 'receive',
+    categoryLabel: 'หมวดการรับสินค้า',
+    title: 'รายงานระบบรับสินค้า',
+    subtitle: 'ประวัติการรับเข้าและตรวจสอบต้นทุน',
+    description: 'รวมรายงานที่เกี่ยวกับการรับสินค้าเข้าสต็อก ทั้งในรูปแบบสรุปรายวัน รายงานต้นทุน และการส่งออกข้อมูลสำหรับงานบัญชี',
+    icon: TbBuildingWarehouse,
+    tone: orangeUKHTone,
     items: [
       {
         title: 'รายงานสรุปการรับสินค้า',
         description: 'ประวัติการรับสินค้าเข้าสต็อกและตรวจสอบยอดรับรวม',
         icon: TbBuildingWarehouse,
-        color: 'emerald',
         path: '/stock/report/receive-summary',
       },
       {
         title: 'รายงานรับสินค้า (ราคาทุน)',
         description: 'ตรวจสอบต้นทุนรวมและราคาแยกตามใบกำกับภาษี',
         icon: TbCurrencyBaht,
-        color: 'teal',
         path: '/stock/report/receive-cost',
       },
       {
-        title: 'รายงานการรับสินค้า',
+        title: 'รายงานการรับสินค้า (Excel)',
         description: 'ส่งออกข้อมูลการรับสินค้าเข้าสต็อกเป็นไฟล์ Excel',
         icon: TbTableExport,
-        color: 'emerald',
         path: '/stock/report/receive-excel',
       },
     ]
   },
   {
-    title: 'ระบบสินค้าคงเหลือ',
+    id: 'inventory',
+    categoryLabel: 'หมวดสินค้าคงเหลือ',
+    title: 'รายงานระบบสินค้าคงเหลือ',
+    subtitle: 'ยอดสต็อกปัจจุบันและสินค้าพร้อมขาย',
+    description: 'ตรวจสอบจำนวนรถคงเหลือในคลังสินค้าแต่ละแห่ง แยกตามสถานะและประเภทสินค้า เพื่อการบริหารจัดการสต็อกที่แม่นยำ',
+    icon: TbChartBar,
+    tone: orangeUKHTone,
     items: [
       {
         title: 'รายงานสินค้าคงเหลือ',
         description: 'ยอดคงเหลือปัจจุบันแยกตามคลังและสถานะสินค้า',
         icon: TbBuildingWarehouse,
-        color: 'indigo',
         path: '/stock/report/inventory',
       },
       {
-        title: 'รายงานสินค้าคงเหลือ',
+        title: 'รายงานสินค้าคงเหลือ (Excel)',
         description: 'ส่งออกข้อมูลยอดคงเหลือปัจจุบันแยกตามคลังเป็นไฟล์ Excel',
         icon: TbTableExport,
-        color: 'indigo',
         path: '/stock/report/inventory-excel',
       },
     ]
   },
   {
-    title: 'ระบบการโอนย้าย',
+    id: 'transfer',
+    categoryLabel: 'หมวดการโอนย้าย',
+    title: 'รายงานระบบการโอนย้าย',
+    subtitle: 'ประวัติการโอนสินค้าและรายการระหว่างทาง',
+    description: 'ติดตามการเคลื่อนย้ายสินค้าระหว่างสาขาและคลังสินค้า รวมถึงตรวจสอบสถานะรถที่อยู่ระหว่างการขนส่ง',
+    icon: TbArrowsTransferDown,
+    tone: orangeUKHTone,
     items: [
       {
         title: 'รายงานการโอนย้ายสินค้าออกจากสาขา',
         description: 'ตรวจสอบการโอนย้ายรถและอุปกรณ์ไปยังสาขาหรือคลังอื่น',
         icon: TbArrowBackUp,
-        color: 'amber',
         path: '/stock/report/receive-transfer',
       },
       {
         title: 'รายงานการโอนย้ายระหว่างคลัง',
         description: 'ประวัติการโอนสินค้าคลัง-คลังภายในหน่วยงาน',
         icon: TbArrowsTransferDown,
-        color: 'cyan',
         path: '/stock/report/transfer-warehouse',
       },
       {
         title: 'รายงานสินค้าระหว่างทาง',
         description: 'รายการรถที่กำลังโอนย้ายและยังไม่ได้รับเข้าคลังปลายทาง',
         icon: TbMapPin,
-        color: 'violet',
         path: '/stock/report/in-transit',
       },
       {
         title: 'รายงานการโอนย้ายตามเลขตัวถัง',
         description: 'ตรวจสอบประวัติการโอนย้ายแยกรายคันตามเลขตัวถัง',
         icon: TbHistory,
-        color: 'rose',
         path: '/stock/report/transfer-chassis',
       },
       {
-        title: 'รายงานโอนย้ายรถ',
+        title: 'รายงานโอนย้ายรถ (Excel)',
         description: 'ส่งออกข้อมูลประวัติการโอนย้ายทั้งหมดเป็นไฟล์ Excel',
         icon: TbTableExport,
-        color: 'blue',
         path: '/stock/report/transfer-excel',
       },
     ]
   },
   {
+    id: 'audit',
+    categoryLabel: 'หมวดตรวจสอบ',
     title: 'ระบบตรวจสอบและประวัติ',
+    subtitle: 'ประวัติการทำรายการและล็อกการยกเลิก',
+    description: 'รวบรวมข้อมูลสำหรับการตรวจสอบความถูกต้องของรายการในระบบสต็อก รวมถึงประวัติการยกเลิกเอกสารต่างๆ',
+    icon: TbClipboardText,
+    tone: orangeUKHTone,
     items: [
       {
         title: 'รายงานการยกเลิกเอกสารสต๊อก',
         description: 'ตรวจสอบประวัติการยกเลิกเอกสารรับเข้าและโอนย้ายทั้งหมด',
         icon: TbHistory,
-        color: 'rose',
-        path: '/stock/report/cancellation',
+        path: '/stock/report/cancel-log',
       }
     ]
   }
@@ -104,101 +163,109 @@ const reportCategories = [
 
 const StockReportHubPage = () => {
   return (
-    <div className="space-y-6 p-8">
-      {/* 🧾 Dashboard Header Container - McLaren Style */}
-      <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-
-        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
-          <div className="flex-1">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm">
-                <TbChartBar size={32} />
+    <div className="bg-gray-50/30 p-8 flex flex-col gap-8 min-h-[calc(100vh-180px)]">
+      {/* Header Banner */}
+      <div className="relative overflow-hidden bg-white p-10 rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/50">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-60 -translate-y-1/2 translate-x-1/2" />
+        <div className="relative z-10 flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+          <div>
+            <div className="flex items-center gap-4 mb-4">
+              <div className="p-3 bg-orange-500 text-white rounded-2xl shadow-lg shadow-orange-100">
+                <TbChartBar size={28} />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-950 tracking-tight">ศูนย์รวมรายงานสต็อก</h1>
+                <h1 className="text-3xl font-semibold text-gray-800 tracking-tight">ศูนย์รวมรายงานสต็อก</h1>
+                <p className="text-gray-500 font-medium mt-1">
+                  เลือกหมวดรายงานที่ต้องการเพื่อตรวจสอบข้อมูลการเคลื่อนไหวของสินค้าแบบ Real-time
+                </p>
               </div>
-            </div>
-
-            <p className="text-gray-500 text-sm font-medium max-w-xl leading-relaxed mb-8">
-              ติดตามทุกการเคลื่อนไหวของสินค้าแบบ Real-time พร้อมระบบวิเคราะห์ข้อมูลและส่งออกข้อมูลระดับพรีเมียม เพื่อการวางแผนสต็อกที่มีประสิทธิภาพ
-            </p>
-
-            <div className="flex items-center gap-6">
-              <div className="flex flex-col">
-                <span className="text-2xl font-black text-gray-900 leading-none">10+</span>
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">Ready Reports</span>
-              </div>
-              <div className="w-px h-10 bg-gray-200" />
             </div>
           </div>
 
-          <div className="shrink-0 hidden lg:block">
-            <div className="relative p-8 bg-gray-50 border border-gray-100 rounded-[2.5rem] shadow-inner transform rotate-3 hover:rotate-0 transition-all  group/hero-icon">
-              <TbChartBar size={120} className="text-orange-500 opacity-10 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-              <div className="relative z-10 bg-white p-6 rounded-2xl border border-gray-100 shadow-xl">
-                <div className="flex gap-2 mb-4">
-                  <div className="w-3 h-3 rounded-full bg-red-400" />
-                  <div className="w-3 h-3 rounded-full bg-amber-400" />
-                  <div className="w-3 h-3 rounded-full bg-emerald-400" />
-                </div>
-                <div className="space-y-3">
-                  <div className="w-32 h-2 bg-gray-100 rounded-full" />
-                  <div className="w-24 h-2 bg-gray-100 rounded-full" />
-                  <div className="w-40 h-2 bg-orange-500/30 rounded-full" />
-                </div>
-              </div>
-            </div>
+          <div className="flex flex-wrap gap-3">
+            {reportCategories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => document.getElementById(cat.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                className="flex items-center gap-2 px-5 py-2.5 bg-gray-50 hover:bg-orange-500 hover:text-white text-gray-600 rounded-2xl text-[13px] font-bold border border-gray-100 transition-all shadow-sm hover:shadow-lg hover:shadow-orange-200"
+              >
+                <cat.icon size={18} />
+                {cat.categoryLabel.replace('หมวด', '')}
+              </button>
+            ))}
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* Reports Categories */}
-      <div className="space-y-12 pb-10 px-2">
-        {reportCategories.map((category) => (
-          <div key={category.title} className="space-y-6">
-            <div className="flex items-center gap-4">
-              <h2 className="text-[18px] font-bold text-gray-800 tracking-tight">{category.title}</h2>
-              <div className="h-px flex-1 bg-gray-200"></div>
-            </div>
+      {/* Categories Sections */}
+      <div className="space-y-12 pb-10">
+        {reportCategories.map((category) => {
+          const CategoryIcon = category.icon;
+          const sectionTagClassName = `inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] ${category.tone.softBg} ${category.tone.softBorder} ${category.tone.softText}`;
+          const sectionIconClassName = `p-3 rounded-2xl shadow-sm border ${category.tone.softBg} ${category.tone.softBorder} ${category.tone.iconText}`;
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-              {category.items.map((report) => {
-                const Icon = report.icon;
-                return (
-                  <Link
-                    key={report.path}
-                    to={report.path}
-                    className="group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm hover:shadow-2xl hover:shadow-gray-200/50 transition-all   flex flex-col items-start gap-6 relative overflow-hidden h-full"
-                  >
-                    {/* Decorative Background Icon */}
-                    <Icon size={140} className="absolute -bottom-8 -right-8 text-gray-50 opacity-[0.03] group-hover:opacity-[0.08] transition-all   group-hover:-rotate-12" />
+          return (
+            <section key={category.id} id={category.id} className={`scroll-mt-28 space-y-6 rounded-[32px] border bg-white p-6 shadow-sm md:p-8 ${category.tone.softBorder}`}>
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className={sectionIconClassName}>
+                    <CategoryIcon size={24} />
+                  </div>
+                  <div>
+                    <div className={sectionTagClassName}>{category.categoryLabel}</div>
+                    <h2 className="text-[18px] font-bold text-gray-800 tracking-tight">{category.title}</h2>
+                    <p className="text-sm font-medium text-gray-500 mt-1">{category.subtitle}</p>
+                  </div>
+                </div>
 
-                    <div className="p-5 rounded-2xl bg-gray-50 text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500 transition-all  shadow-inner group-hover:shadow-xl group-hover:shadow-orange-500/20 group-hover:-translate-y-1">
-                      <Icon size={32} />
-                    </div>
+                <div className="text-sm text-gray-500 max-w-3xl lg:text-right">{category.description}</div>
+              </div>
 
-                    <div className="relative z-10 w-full flex-1">
-                      <h3 className="text-[20px] font-black text-gray-950 mb-2 leading-tight uppercase tracking-tight transition-colors group-hover:text-orange-600">
-                        {report.title}
-                      </h3>
-                      <p className="text-[13px] font-bold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">
-                        {report.description}
-                      </p>
-                    </div>
+              <div className="flex items-center gap-4">
+                <div className={sectionTagClassName}>
+                  <TbClockHour4 size={14} />
+                  {category.items.length} รายการรายงาน
+                </div>
+                <div className="h-px flex-1 bg-gray-200"></div>
+              </div>
 
-                    <div className="mt-auto w-full pt-6 border-t border-gray-50 flex items-center justify-between text-[10px] font-bold text-gray-300 group-hover:text-gray-950 transition-all uppercase tracking-[0.2em]">
-                      <span className="flex items-center gap-2">เรียกดูรายงาน <div className="w-1.5 h-1.5 rounded-full bg-orange-500 opacity-0 group-hover:opacity-100 transition-opacity" /></span>
-                      <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition-all transform group-hover:translate-x-1 shadow-sm">
-                        <TbArrowsTransferDown className="-rotate-90" size={16} />
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                {category.items.map((item) => {
+                  const ItemIcon = item.icon;
+                  const cardClassName = `group bg-white p-8 rounded-3xl border shadow-sm transition-all duration-300 active:scale-[0.98] flex flex-col items-start gap-5 relative overflow-hidden ${category.tone.softBorder} hover:shadow-xl ${category.tone.cardGlow}`;
+                  
+                  return (
+                    <Link key={item.path} to={item.path} className={cardClassName}>
+                      <div className={`absolute top-0 right-0 w-24 h-24 rounded-full blur-2xl opacity-50 -translate-y-1/2 translate-x-1/2 transition-colors ${category.tone.iconBg}`} />
+
+                      <div className={`p-4 rounded-2xl transition-all duration-300 ${category.tone.iconBg} ${category.tone.iconText} group-hover:text-white group-hover:bg-orange-500 group-hover:shadow-lg group-hover:rotate-6`}>
+                        <ItemIcon size={28} />
                       </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+
+                      <div className={`rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] ${category.tone.softBg} ${category.tone.softBorder} ${category.tone.softText}`}>
+                        {category.categoryLabel}
+                      </div>
+
+                      <div className="relative z-10 w-full">
+                        <h3 className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-orange-600">
+                          {item.title}
+                        </h3>
+                        <p className="text-sm font-medium text-gray-500 leading-relaxed">
+                          {item.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-auto w-full pt-4 border-t border-gray-50 flex items-center justify-between text-[11px] font-bold text-gray-400 group-hover:text-gray-800 transition-colors uppercase tracking-[0.1em]">
+                        <span>เรียกดูรายงาน</span>
+                        <TbArrowsTransferDown className="transition-all -rotate-90 opacity-0 group-hover:opacity-100 translate-x-4 group-hover:translate-x-0" />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
       </div>
       <ScrollToTop />
     </div>

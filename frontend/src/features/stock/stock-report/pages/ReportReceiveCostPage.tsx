@@ -1,8 +1,8 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload, TbFolder, TbReportAnalytics } from 'react-icons/tb';
+import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
@@ -44,6 +44,17 @@ const ReportReceiveCostPage = () => {
   const [stockStatus, setStockStatus] = useState<StockStatusFilter>('all');
   const [sourceFrc, setSourceFrc] = useState<SourceFrc>('all');
   const [printType, setPrintType] = useState<PrintType>('horizontal');
+  const [shouldScroll, setShouldScroll] = useState(false);
+
+  useEffect(() => {
+    if (shouldScroll) {
+      const timer = setTimeout(() => {
+        tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setShouldScroll(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldScroll]);
   const [modals, setModals] = useState({ creditor: false, model: false, product_type: false, color: false, type_code: false, receive_status: false, storage_status: false, warehouse: false });
   const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
 
@@ -119,7 +130,7 @@ const ReportReceiveCostPage = () => {
           <button 
             onClick={() => {
               setProcessedData(allVehicles);
-              setTimeout(() => tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+              setShouldScroll(true);
             }} 
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
           >
@@ -173,7 +184,7 @@ const ReportReceiveCostPage = () => {
               <DashboardMainTable
                 title="ผลลัพธ์ราคาทุนสินค้า"
                 subtitle={`รวมทั้งสิ้น: ${processedData.length} คัน | มูลค่ารวม: ${totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท`}
-                icon={TbReportAnalytics}
+                icon={TbChartBar}
                 data={processedData.map((v, i) => ({ ...v, id: i }))}
                 columns={[
                   {

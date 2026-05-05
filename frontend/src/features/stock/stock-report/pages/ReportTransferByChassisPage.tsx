@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFileDescription, TbPrinter, TbDownload, TbUser } from 'react-icons/tb';

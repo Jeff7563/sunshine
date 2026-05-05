@@ -195,7 +195,7 @@ export const useStockReceiveForm = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirm('ยืนยันการลบ', 'คุณต้องการลบใบรับรถนี้หรือไม่?', 'warning');
+    const result = await Alert.confirmDelete('คุณต้องการลบใบรับรถนี้หรือไม่?');
     if (result.isConfirmed) deleteItem(id);
   };
 
@@ -269,7 +269,7 @@ export const useStockReceiveForm = () => {
   const handleImportExcel = (importedItems: any[]) => {
     if (importedItems.length === 0) return;
     setVehicleList(prev => [...prev, ...importedItems]);
-    Alert.toast(`นำเข้าข้อมูลรถจำนวน ${importedItems.length} รายการเรียบร้อยแล้ว`, 'success');
+    Alert.success(`นำเข้าข้อมูลรถจำนวน ${importedItems.length} รายการเรียบร้อยแล้ว`);
     setActiveTab('vehicles');
   };
 

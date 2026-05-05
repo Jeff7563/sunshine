@@ -552,7 +552,7 @@ const StockDesignStandardV4 = () => {
               <button onClick={() => Alert.error('ผิดพลาด', 'ไม่สามารถบันทึกได้')} className="py-3 bg-red-50 border border-red-200 text-red-500 rounded-xl font-bold text-sm hover:bg-red-100 transition-colors">Error</button>
               <button onClick={() => Alert.warning('แจ้งเตือน', 'ตรวจสอบข้อมูลอีกครั้ง')} className="py-3 bg-amber-50 border border-amber-200 text-amber-600 rounded-xl font-bold text-sm hover:bg-amber-100 transition-colors">Warning</button>
               <button onClick={() => Alert.info('ข้อมูล', 'ระบบรีเซ็ตทุก 24.00 น.')} className="py-3 bg-blue-50 border border-blue-200 text-blue-600 rounded-xl font-bold text-sm hover:bg-blue-100 transition-colors">Info</button>
-              <button onClick={() => Alert.confirm('ยืนยัน?', 'ต้องการลบใช่หรือไม่').then(r => { if (r.isConfirmed) Alert.success('ลบแล้ว'); })} className="py-3 bg-orange-50 border border-orange-200 text-orange-600 rounded-xl font-bold text-sm hover:bg-orange-100 transition-colors">Confirm</button>
+              <button onClick={() => Alert.confirmDelete('ต้องการลบใช่หรือไม่').then(r => { if (r.isConfirmed) Alert.success('ลบแล้ว'); })} className="py-3 bg-orange-50 border border-orange-200 text-orange-600 rounded-xl font-bold text-sm hover:bg-orange-100 transition-colors">Confirm</button>
             </div>
             <div className="mt-4 p-4 bg-gray-900 rounded-xl">
               <pre className="text-orange-400 text-xs overflow-x-auto">{`// V4 SweetAlert Colors (ควรอัปเดตใน sweetalert.ts)

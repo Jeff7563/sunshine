@@ -1,4 +1,22 @@
-import type { CustomerProfile, CustomerProfileForm } from '../types';
+import type {
+  CustomerProfileApiPayload,
+  CustomerProfileApiResponse,
+  CustomerProfileForm,
+  CustomerProfileFormData,
+  CustomerProfileItem,
+} from '../types';
+
+const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
+
+const CUSTOMER_PROFILE_ENDPOINT = `${API_URL}/sales/customers`;
+
+const getHeaders = (): HeadersInit => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
 
 const INITIAL_FORM: CustomerProfileForm = {
   customerCode: '',
@@ -39,69 +57,136 @@ const INITIAL_FORM: CustomerProfileForm = {
   redeemableScore: '0',
   earnedScore: '0',
   remarks: '',
+  gender: '',
+  educationLevel: '',
+  email1: '',
+  email2: '',
+  residenceType: '',
+  workplaceName: '',
+  jobTitle: '',
+  maritalStatus: '',
+  childrenCount: '',
+  driverLicenseNo: '',
+  familyIncome: '',
+  spouseBirthdate: '',
+  child1Birthdate: '',
+  child2Birthdate: '',
+  child3Birthdate: '',
+  child4Birthdate: '',
+  spouseFirstName: '',
+  spouseLastName: '',
+  spouseIdCard: '',
+  intendedBrand: '',
+  intendedModel: '',
+  intendedVariant: '',
+  intendedExteriorColor: '',
+  intendedInteriorColor: '',
+  intendedRoofColor: '',
+  bookingDate: '',
+  purchaseDate: '',
+  accessories: '',
+  crmRemark: '',
 };
-
-let mockCustomerProfiles: CustomerProfile[] = [];
-
-const getNextId = () =>
-  mockCustomerProfiles.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 
 const cloneInitialForm = (): CustomerProfileForm => ({
   ...INITIAL_FORM,
 });
 
+const mapCustomerProfileFromApi = (item: CustomerProfileApiResponse): CustomerProfileItem => ({ ...item });
+
+const mapPayloadToApi = (form: CustomerProfileFormData): CustomerProfileApiPayload => ({ ...form });
+
+const parseError = async (res: Response, fallbackMessage: string) => {
+  try {
+    const body = await res.json();
+    if (typeof body?.error === 'string' && body.error.trim()) {
+      return body.error;
+    }
+  } catch {
+    // Ignore JSON parse errors and use fallback message.
+  }
+  return fallbackMessage;
+};
+
 export const customerProfileApi = {
   getInitialForm: (): CustomerProfileForm => cloneInitialForm(),
 
-  getAll: async (): Promise<CustomerProfile[]> => {
-    return new Promise((resolve) =>
-      setTimeout(() => resolve([...mockCustomerProfiles]), 300)
-    );
-  },
-
-  getByCustomerCode: async (
-    customerCode: string
-  ): Promise<CustomerProfile | null> => {
-    const profile =
-      mockCustomerProfiles.find((item) => item.customerCode === customerCode) ?? null;
-    return new Promise((resolve) => setTimeout(() => resolve(profile), 250));
-  },
-
-  create: async (payload: CustomerProfileForm): Promise<CustomerProfile> => {
-    const now = new Date().toISOString();
-    const created: CustomerProfile = {
-      id: getNextId(),
-      ...payload,
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    mockCustomerProfiles = [...mockCustomerProfiles, created];
-    return new Promise((resolve) => setTimeout(() => resolve(created), 300));
-  },
-
-  update: async (id: number, payload: CustomerProfileForm): Promise<CustomerProfile> => {
-    const existing = mockCustomerProfiles.find((item) => item.id === id);
-    if (!existing) {
-      throw new Error('Customer profile not found');
+  getAll: async (): Promise<CustomerProfileItem[]> => {
+    const res = await fetch(CUSTOMER_PROFILE_ENDPOINT, {
+      headers: getHeaders(),
+    });
+    if (!res.ok) {
+      throw new Error(await parseError(res, 'Failed to fetch customer profiles'));
     }
 
-    const updated: CustomerProfile = {
-      ...existing,
-      id,
-      ...payload,
-      updatedAt: new Date().toISOString(),
-    };
+    const data = (await res.json()) as CustomerProfileApiResponse[];
+    return data.map(mapCustomerProfileFromApi);
+  },
 
-    mockCustomerProfiles = mockCustomerProfiles.map((item) =>
-      item.id === id ? updated : item
-    );
+  getById: async (id: number): Promise<CustomerProfileItem> => {
+    const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}/${id}`, {
+      headers: getHeaders(),
+    });
+    if (!res.ok) {
+      throw new Error(await parseError(res, 'Failed to fetch customer profile'));
+    }
 
-    return new Promise((resolve) => setTimeout(() => resolve(updated), 300));
+    const data = (await res.json()) as CustomerProfileApiResponse;
+    return mapCustomerProfileFromApi(data);
+  },
+
+  getByCustomerCode: async (customerCode: string): Promise<CustomerProfileItem | null> => {
+    const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}?customerCode=${encodeURIComponent(customerCode)}`, {
+      headers: getHeaders(),
+    });
+    if (!res.ok) {
+      throw new Error(await parseError(res, 'Failed to fetch customer profile by code'));
+    }
+
+    const data = (await res.json()) as CustomerProfileApiResponse[];
+    const firstItem = data[0];
+    return firstItem ? mapCustomerProfileFromApi(firstItem) : null;
+  },
+
+  create: async (form: CustomerProfileFormData): Promise<CustomerProfileItem> => {
+    const payload = mapPayloadToApi(form);
+    const res = await fetch(CUSTOMER_PROFILE_ENDPOINT, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new Error(await parseError(res, 'Failed to create customer profile'));
+    }
+
+    const data = (await res.json()) as CustomerProfileApiResponse;
+    return mapCustomerProfileFromApi(data);
+  },
+
+  update: async (id: number, form: CustomerProfileFormData): Promise<CustomerProfileItem> => {
+    const payload = mapPayloadToApi(form);
+    const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}/${id}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new Error(await parseError(res, 'Failed to update customer profile'));
+    }
+
+    const data = (await res.json()) as CustomerProfileApiResponse;
+    return mapCustomerProfileFromApi(data);
   },
 
   delete: async (id: number): Promise<void> => {
-    mockCustomerProfiles = mockCustomerProfiles.filter((item) => item.id !== id);
-    return new Promise((resolve) => setTimeout(() => resolve(), 250));
+    const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}/${id}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    });
+    if (!res.ok) {
+      throw new Error(await parseError(res, 'Failed to delete customer profile'));
+    }
   },
 };
+
+export default customerProfileApi;

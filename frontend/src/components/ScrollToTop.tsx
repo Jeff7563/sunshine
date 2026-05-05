@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { TbArrowUp } from 'react-icons/tb';
 
 interface ScrollToTopProps {
@@ -10,35 +10,50 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({ containerRef }) => {
 
   useEffect(() => {
     const toggleVisibility = () => {
-      const scrollY = containerRef?.current 
-        ? containerRef.current.scrollTop 
-        : window.pageYOffset;
-        
-      if (scrollY > 300) {
+      const refScroll = containerRef?.current?.scrollTop || 0;
+      const windowScroll = window.pageYOffset || document.documentElement.scrollTop;
+      const scrollY = Math.max(refScroll, windowScroll);
+      
+      if (scrollY > 100) {
         setIsVisible(true);
       } else {
         setIsVisible(false);
       }
     };
 
-    const target = containerRef?.current || window;
-    target.addEventListener('scroll', toggleVisibility);
+    window.addEventListener('scroll', toggleVisibility, { passive: true });
+    const currentContainer = containerRef?.current;
+    if (currentContainer) {
+      currentContainer.addEventListener('scroll', toggleVisibility, { passive: true });
+    }
 
-    return () => target.removeEventListener('scroll', toggleVisibility);
-  }, [containerRef]);
+    toggleVisibility();
 
-  const scrollToTop = () => {
+    return () => {
+      window.removeEventListener('scroll', toggleVisibility);
+      if (currentContainer) {
+        currentContainer.removeEventListener('scroll', toggleVisibility);
+      }
+    };
+  }, [containerRef, containerRef?.current]);
+
+  const scrollToTop = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Scroll the container if it exists
     if (containerRef?.current) {
       containerRef.current.scrollTo({
         top: 0,
         behavior: 'smooth',
       });
-    } else {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth',
-      });
     }
+    
+    // Also scroll the window to be absolutely sure
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
   };
 
   if (!isVisible) return null;
@@ -46,7 +61,7 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({ containerRef }) => {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-8 right-8 z-[100] p-4 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl shadow-xl shadow-orange-200/50 transition-all      group"
+      className="fixed bottom-10 right-10 z-[9999] p-4 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl shadow-2xl shadow-orange-500/40 transition-all      group active:scale-90"
       aria-label="Scroll to top"
     >
       <TbArrowUp className="w-6 h-6 transition-transform group-hover:-translate-y-1" />

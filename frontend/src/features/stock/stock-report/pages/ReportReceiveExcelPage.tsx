@@ -84,9 +84,9 @@ const ReportReceiveExcelPage = () => {
         <div className="flex-1 flex items-center gap-3">
           <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
           <div className="flex items-baseline gap-4">
-            <PageHeader 
-              icon={TbTableExport} 
-              title="รายงานการรับสินค้า" 
+            <PageHeader
+              icon={TbTableExport}
+              title="รายงานการรับสินค้า"
               breadcrumbs={[
                 { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
                 { label: 'รายงาน', onClick: () => navigate('/stock/report') },

@@ -1,13 +1,12 @@
-import LookupInput from '../../../../../components/LookupInput';
 import {
     CUSTOMER_GRADE_LOOKUP_DATA,
     CUSTOMER_GROUP_LOOKUP_DATA,
     CUSTOMER_LOOKUP_DATA,
     RECEIVABLE_ACCOUNT_LOOKUP_DATA,
 } from '../mocks/lookupData';
-import FormInput from '../../../shared/components/FormInput';
 import type { CustomerProfileForm } from '../types';
-import { getLookupDisplay } from '../utils/customerProfileUtils';
+import CustomerProfileFormInput from './CustomerProfileFormInput';
+import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
 import { inputCls } from './uiClasses';
 import { TbUserSquareRounded } from 'react-icons/tb';
@@ -23,58 +22,55 @@ const MainIdentitySection = ({ form, onFieldChange, onNameChange, onCustomerSele
     <section className="rounded-2xl border shadow-sm overflow-hidden">
         <SectionHeader title="ข้อมูลหลักลูกค้า" icon={TbUserSquareRounded} />
         <div className="bg-white p-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <div className="space-y-1.5">
-                <LookupInput
-                    label="รหัสลูกค้า"
-                    placeholder="เลือกรหัสลูกค้า"
-                    value={form.customerCode}
-                    displayValue={getLookupDisplay(form.customerCode, CUSTOMER_LOOKUP_DATA, 'customer_code', 'full_name')}
-                    onChange={(value) => onFieldChange('customerCode', value)}
-                    onSelect={onCustomerSelect}
-                    lookupColumns={[
-                        { key: 'customer_code', label: 'รหัสลูกค้า', width: '150px' },
-                        { key: 'full_name', label: 'ชื่อ-สกุล / ชื่อนิติบุคคล' },
-                    ]}
-                    lookupData={CUSTOMER_LOOKUP_DATA}
-                    lookupTitle="ค้นหารหัสลูกค้า"
-                />
-            </div>
+            <CustomerProfileLookupField
+                label="รหัสลูกค้า"
+                placeholder="เลือกรหัสลูกค้า"
+                value={form.customerCode}
+                valueKey="customer_code"
+                labelKey="full_name"
+                onChange={(value) => onFieldChange('customerCode', value)}
+                onSelect={onCustomerSelect}
+                columns={[
+                    { key: 'customer_code', label: 'รหัสลูกค้า', width: '150px' },
+                    { key: 'full_name', label: 'ชื่อ-สกุล / ชื่อนิติบุคคล' },
+                ]}
+                data={CUSTOMER_LOOKUP_DATA}
+                title="ค้นหารหัสลูกค้า"
+            />
 
-            <div className="space-y-1.5">
-                <LookupInput
-                    label="กลุ่มลูกค้า"
-                    placeholder="เลือกกลุ่มลูกค้า"
-                    value={form.customerGroup}
-                    displayValue={getLookupDisplay(form.customerGroup, CUSTOMER_GROUP_LOOKUP_DATA, 'group_code', 'group_name')}
-                    onChange={(value) => onFieldChange('customerGroup', value)}
-                    onSelect={(item) => onFieldChange('customerGroup', String(item.group_code ?? ''))}
-                    lookupColumns={[
-                        { key: 'group_code', label: 'รหัสกลุ่ม', width: '150px' },
-                        { key: 'group_name', label: 'ชื่อกลุ่มลูกค้า' },
-                    ]}
-                    lookupData={CUSTOMER_GROUP_LOOKUP_DATA}
-                    lookupTitle="ค้นหากลุ่มลูกค้า"
-                />
-            </div>
+            <CustomerProfileLookupField
+                label="กลุ่มลูกค้า"
+                placeholder="เลือกกลุ่มลูกค้า"
+                value={form.customerGroup}
+                valueKey="group_code"
+                labelKey="group_name"
+                onChange={(value) => onFieldChange('customerGroup', value)}
+                onSelect={(item) => onFieldChange('customerGroup', String(item.group_code ?? ''))}
+                columns={[
+                    { key: 'group_code', label: 'รหัสกลุ่ม', width: '150px' },
+                    { key: 'group_name', label: 'ชื่อกลุ่มลูกค้า' },
+                ]}
+                data={CUSTOMER_GROUP_LOOKUP_DATA}
+                title="ค้นหากลุ่มลูกค้า"
+            />
 
-            <div className="space-y-1.5">
-                <LookupInput
-                    label="เกรดลูกค้า"
-                    placeholder="เลือกเกรดลูกค้า"
-                    value={form.customerGrade}
-                    displayValue={getLookupDisplay(form.customerGrade, CUSTOMER_GRADE_LOOKUP_DATA, 'grade_code', 'grade_name')}
-                    onChange={(value) => onFieldChange('customerGrade', value)}
-                    onSelect={(item) => onFieldChange('customerGrade', String(item.grade_code ?? ''))}
-                    lookupColumns={[
-                        { key: 'grade_code', label: 'รหัสเกรด', width: '150px' },
-                        { key: 'grade_name', label: 'ชื่อเกรดลูกค้า' },
-                    ]}
-                    lookupData={CUSTOMER_GRADE_LOOKUP_DATA}
-                    lookupTitle="ค้นหาเกรดลูกค้า"
-                />
-            </div>
+            <CustomerProfileLookupField
+                label="เกรดลูกค้า"
+                placeholder="เลือกเกรดลูกค้า"
+                value={form.customerGrade}
+                valueKey="grade_code"
+                labelKey="grade_name"
+                onChange={(value) => onFieldChange('customerGrade', value)}
+                onSelect={(item) => onFieldChange('customerGrade', String(item.grade_code ?? ''))}
+                columns={[
+                    { key: 'grade_code', label: 'รหัสเกรด', width: '150px' },
+                    { key: 'grade_name', label: 'ชื่อเกรดลูกค้า' },
+                ]}
+                data={CUSTOMER_GRADE_LOOKUP_DATA}
+                title="ค้นหาเกรดลูกค้า"
+            />
 
-            <FormInput
+            <CustomerProfileFormInput
                 label="เลขอนุมัติเครดิต"
                 value={form.creditApprovalNo}
                 onChange={(value) => onFieldChange('creditApprovalNo', String(value))}
@@ -82,13 +78,13 @@ const MainIdentitySection = ({ form, onFieldChange, onNameChange, onCustomerSele
             />
 
             <div className="md:col-span-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <FormInput
+                <CustomerProfileFormInput
                     label="ชื่อ"
                     value={form.firstName}
                     onChange={(value) => onNameChange('firstName', String(value))}
                     placeholder="ระบุชื่อ"
                 />
-                <FormInput
+                <CustomerProfileFormInput
                     label="นามสกุล"
                     value={form.lastName}
                     onChange={(value) => onNameChange('lastName', String(value))}
@@ -129,29 +125,28 @@ const MainIdentitySection = ({ form, onFieldChange, onNameChange, onCustomerSele
                 </div>
             </div>
 
-            <FormInput
+            <CustomerProfileFormInput
                 label="เลขประจำตัวผู้เสียภาษี"
                 value={form.taxId}
                 onChange={(value) => onFieldChange('taxId', String(value))}
                 placeholder="Tax ID / ID Card"
             />
 
-            <div className="space-y-1.5">
-                <LookupInput
-                    label="รหัสบัญชีลูกหนี้"
-                    placeholder="เลือกรหัสบัญชีลูกหนี้"
-                    value={form.receivableAccountCode}
-                    displayValue={getLookupDisplay(form.receivableAccountCode, RECEIVABLE_ACCOUNT_LOOKUP_DATA, 'account_code', 'account_name')}
-                    onChange={(value) => onFieldChange('receivableAccountCode', value)}
-                    onSelect={(item) => onFieldChange('receivableAccountCode', String(item.account_code ?? ''))}
-                    lookupColumns={[
-                        { key: 'account_code', label: 'รหัสบัญชี', width: '150px' },
-                        { key: 'account_name', label: 'ชื่อบัญชีลูกหนี้' },
-                    ]}
-                    lookupData={RECEIVABLE_ACCOUNT_LOOKUP_DATA}
-                    lookupTitle="ค้นหารหัสบัญชีลูกหนี้"
-                />
-            </div>
+            <CustomerProfileLookupField
+                label="รหัสบัญชีลูกหนี้"
+                placeholder="เลือกรหัสบัญชีลูกหนี้"
+                value={form.receivableAccountCode}
+                valueKey="account_code"
+                labelKey="account_name"
+                onChange={(value) => onFieldChange('receivableAccountCode', value)}
+                onSelect={(item) => onFieldChange('receivableAccountCode', String(item.account_code ?? ''))}
+                columns={[
+                    { key: 'account_code', label: 'รหัสบัญชี', width: '150px' },
+                    { key: 'account_name', label: 'ชื่อบัญชีลูกหนี้' },
+                ]}
+                data={RECEIVABLE_ACCOUNT_LOOKUP_DATA}
+                title="ค้นหารหัสบัญชีลูกหนี้"
+            />
 
             <div className="space-y-1.5">
                 <label className="text-sm font-semibold text-gray-700">ประเภทองค์กร</label>

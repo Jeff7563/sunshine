@@ -134,7 +134,7 @@ const StockRepairPage = () => {
     if (editingId) updateItem(editingId, formData, repairLines);
     else addItem(formData, repairLines);
     setViewMode('dashboard');
-    Alert.toast('บันทึกข้อมูลเรียบร้อย', 'success');
+    Alert.success('บันทึกข้อมูลเรียบร้อย');
   };
 
   const handleRequestCancel = async (id: number) => {
@@ -153,7 +153,7 @@ const StockRepairPage = () => {
     });
     if (isConfirmed && reason) {
       requestCancel(id, reason);
-      Alert.toast('ส่งคำขอยกเลิกเรียบร้อย', 'success');
+      Alert.success('ส่งคำขอยกเลิกเรียบร้อย');
     }
   };
 

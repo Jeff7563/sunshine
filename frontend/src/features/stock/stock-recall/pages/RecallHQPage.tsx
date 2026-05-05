@@ -108,12 +108,12 @@ const RecallHQPage = () => {
 
   const handleSave = () => {
     if (!form.recall_no) { Alert.warning('กรุณากรอกเลขที่เรียกกลับ'); return; }
-    Alert.toast('บันทึกสำเร็จ', 'success');
+    Alert.success('บันทึกสำเร็จ');
     setViewMode('dashboard');
   };
 
   const handleVoid = (_remark: string) => {
-    Alert.toast('ยกเลิกสำเร็จ', 'success');
+    Alert.success('ยกเลิกสำเร็จ');
     setModal('void', false);
     setViewMode('dashboard');
   };
@@ -132,11 +132,6 @@ const RecallHQPage = () => {
                 </div>
                 <div className="flex items-baseline gap-4">
                   <h1 className="text-2xl font-bold text-gray-900 tracking-tight">เรียกเก็บรถเข้าสำนักงานใหญ่</h1>
-                  <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
-                    <TbUserCircle size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest leading-none">ผู้ออกรายงาน:</span>
-                    <span className="text-[13px] font-bold text-gray-600 tracking-tight">{userName}</span>
-                  </div>
                 </div>
               </div>
               <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
@@ -303,6 +298,11 @@ const RecallHQPage = () => {
               onPageChange: setHistoryPage,
               onPageSizeChange: (size) => { setHistoryPageSize(size); setHistoryPage(1); }
             }}
+          />
+          <ActionSpeedDial 
+            onAction={(action) => {
+              Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
+            }} 
           />
         </div>
         <ScrollToTop containerRef={scrollRef} />
@@ -521,10 +521,10 @@ const RecallHQPage = () => {
       <LookupModal open={modals.staff} title="เลือกพนักงาน" data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={s => { setForm(p => ({ ...p, created_by: s.emp_code })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
       <VoidModal open={modals.void} onClose={() => setModal('void', false)} onConfirm={handleVoid} docNo={form.recall_no} docType="ใบเรียกเก็บรถ" title="ปิดใบเรียกเก็บ" />
       <ScrollToTop containerRef={scrollRef} />
-      <ActionSpeedDial 
+      <ActionSpeedDial
         onAction={(action) => {
           Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
-        }} 
+        }}
       />
     </div>
   );

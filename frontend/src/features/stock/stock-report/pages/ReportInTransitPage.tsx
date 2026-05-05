@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
@@ -31,6 +31,18 @@ const ReportInTransitPage = () => {
   const [printType, setPrintType] = useState<PrintType>('horizontal');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [shouldScroll, setShouldScroll] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+
+  useEffect(() => {
+    if (shouldScroll) {
+      const timer = setTimeout(() => {
+        tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setShouldScroll(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldScroll]);
 
   const [modals, setModals] = useState({
     from_branch: false, to_branch: false,
@@ -103,7 +115,8 @@ const ReportInTransitPage = () => {
           <button 
             onClick={() => {
               setProcessedData(inTransitVehicles);
-              setTimeout(() => tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+              setShowResults(true);
+              setShouldScroll(true);
             }} 
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
           >
@@ -129,69 +142,77 @@ const ReportInTransitPage = () => {
 
           <p className="text-[11px] font-bold text-gray-400 italic">**การเลือก ค่าเริ่มต้นไม่ต้องมีวันที่</p>
 
-
-
           {/* Result Table Section */}
-          {processedData.length > 0 && (
+          {showResults && (
             <div ref={tableRef} className="mt-8 print-section">
-              <DashboardMainTable
-                title="ผลลัพธ์สินค้าระหว่างทาง"
-                subtitle={`สินค้าระหว่างทางรวม: ${processedData.length} คัน`}
-                icon={TbChartBar}
-                data={paginatedInTransit.map((v, i) => ({ ...v, id: i }))}
-                columns={[
-                  {
-                    header: '#',
-                    width: '60px',
-                    align: 'center',
-                    render: (_, i) => <span className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</span>
-                  },
-                  {
-                    header: 'เลขที่ใบโอน',
-                    render: (v) => <span className="text-orange-600 font-bold tracking-tight">{v.transfer_no}</span>
-                  },
-                  {
-                    header: 'วันที่โอน',
-                    render: (v) => <span className="text-gray-600 font-bold tabular-nums">{v.transfer_date}</span>
-                  },
-                  {
-                    header: 'ต้นทาง (From)',
-                    key: 'from_branch_name',
-                    render: (v) => <span className="text-gray-700 font-bold">{v.from_branch_name}</span>
-                  },
-                  {
-                    header: 'ปลายทาง (To)',
-                    key: 'to_branch_name',
-                    render: (v) => <span className="text-gray-700 font-bold">{v.to_branch_name}</span>
-                  },
-                  {
-                    header: 'รถ (ยี่ห้อ/รุ่น)',
-                    render: (v) => <span className="text-gray-950 font-bold uppercase tracking-tight">{v.brand} {v.model}</span>
-                  },
-                  {
-                    header: 'เลขตัวถัง (VIN)',
-                    render: (v) => <span className="text-gray-950 font-bold tracking-tight">{v.chassis_no}</span>
-                  },
-                  {
-                    header: 'สถานะ',
-                    align: 'center',
-                    render: () => <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">In-Transit</span>
+              {processedData.length > 0 ? (
+                <DashboardMainTable
+                  title="ผลลัพธ์สินค้าระหว่างทาง"
+                  subtitle={`สินค้าระหว่างทางรวม: ${processedData.length} คัน`}
+                  icon={TbChartBar}
+                  data={paginatedInTransit.map((v, i) => ({ ...v, id: i }))}
+                  columns={[
+                    {
+                      header: '#',
+                      width: '60px',
+                      align: 'center',
+                      render: (_, i) => <span className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</span>
+                    },
+                    {
+                      header: 'เลขที่ใบโอน',
+                      render: (v) => <span className="text-orange-600 font-bold tracking-tight">{v.transfer_no}</span>
+                    },
+                    {
+                      header: 'วันที่โอน',
+                      render: (v) => <span className="text-gray-600 font-bold tabular-nums">{v.transfer_date}</span>
+                    },
+                    {
+                      header: 'ต้นทาง (From)',
+                      key: 'from_branch_name',
+                      render: (v) => <span className="text-gray-700 font-bold">{v.from_branch_name}</span>
+                    },
+                    {
+                      header: 'ปลายทาง (To)',
+                      key: 'to_branch_name',
+                      render: (v) => <span className="text-gray-700 font-bold">{v.to_branch_name}</span>
+                    },
+                    {
+                      header: 'รถ (ยี่ห้อ/รุ่น)',
+                      render: (v) => <span className="text-gray-950 font-bold uppercase tracking-tight">{v.brand} {v.model}</span>
+                    },
+                    {
+                      header: 'เลขตัวถัง (VIN)',
+                      render: (v) => <span className="text-gray-950 font-bold tracking-tight">{v.chassis_no}</span>
+                    },
+                    {
+                      header: 'สถานะ',
+                      align: 'center',
+                      render: () => <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">In-Transit</span>
+                    }
+                  ]}
+                  pagination={{
+                    currentPage,
+                    totalItems: processedData.length,
+                    pageSize,
+                    onPageChange: setCurrentPage,
+                    onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
+                  }}
+                  footer={
+                    <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
+                      <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดระหว่างทางทั้งสิ้น:</span>
+                      <span className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{processedData.length} คัน</span>
+                    </div>
                   }
-                ]}
-                pagination={{
-                  currentPage,
-                  totalItems: inTransitVehicles.length,
-                  pageSize,
-                  onPageChange: setCurrentPage,
-                  onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
-                }}
-                footer={
-                  <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
-                    <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดระหว่างทางทั้งสิ้น:</span>
-                    <span className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{inTransitVehicles.length} คัน</span>
+                />
+              ) : (
+                <div className="bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200 p-20 text-center">
+                  <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-400">
+                    <TbFilter size={40} />
                   </div>
-                }
-              />
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">ไม่พบข้อมูลสินค้าระหว่างทาง</h3>
+                  <p className="text-gray-500 font-medium">กรุณาตรวจสอบการเลือกวันที่หรือสาขาอีกครั้ง</p>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -252,6 +273,7 @@ const ReportInTransitPage = () => {
       <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
       <LookupModal open={modals.to_branch} title="เลือกสาขาปลายทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('to_branch', false)} onSelect={(b) => { setFilters(p => ({ ...p, to_branch_id: String(b.branch_id), to_branch_name: String(b.branch_name) })); setModal('to_branch', false); }} />
       <ScrollToTop containerRef={scrollRef} />
+      <ScrollToTop containerRef={tableRef} />
     </div>
   );
 };
