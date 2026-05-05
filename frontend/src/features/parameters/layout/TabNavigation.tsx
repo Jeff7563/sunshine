@@ -83,6 +83,7 @@ const parametersMenuItems: NavMenuItem[] = [
       {path: '/parameters/setup-sell/careers', label: 'อาชีพ'},
       {path: '/parameters/setup-sell/residential-types', label: 'ลักษณะที่อยู่อาศัย'},
       {path: '/parameters/setup-sell/education', label: 'ระดับการศึกษา'},
+      {path: '/parameters/setup-sell/identification-cards', label: 'บัตรประจำตัว'},
     ],
   },
    {

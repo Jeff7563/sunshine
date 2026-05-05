@@ -1,4 +1,6 @@
+import { TbUsers } from 'react-icons/tb';
 import CustomerAddressTab from '../components/CustomerAddressTab';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import CustomerProfileCrmTab from '../components/CustomerProfileCrmTab';
 import CustomerProfileSidebar from '../components/CustomerProfileSidebar';
 import CustomerProfileTabs from '../components/CustomerProfileTabs';
@@ -37,6 +39,7 @@ const CustomerProfilePage = () => {
     return (
         <div className="min-h-screen bg-gray-50/50 pb-20">
             <div className="p-6 max-w-[1680px] mx-auto space-y-6">
+                <SetupPageHeader title="โปรไฟล์ลูกค้า" subtitle="ค้นหาและจัดการข้อมูลลูกค้า" icon={TbUsers} />
                 <CustomerProfileTabs activeTab={activeTab} tabs={CUSTOMER_PROFILE_TABS} onChange={setActiveTab} />
 
                 {activeTab === 'address' ? (

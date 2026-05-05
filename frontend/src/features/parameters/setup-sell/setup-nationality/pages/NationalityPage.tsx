@@ -4,6 +4,7 @@ import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
@@ -102,6 +103,7 @@ const NationalityPage = () => {
 
   return (
     <div className="space-y-6">
+      <SetupPageHeader title="สัญชาติ" subtitle="จัดการข้อมูลสัญชาติที่ใช้ในระบบ" icon={TbFlag} />
       {!showForm && editingId === null && (
         <div className="flex justify-end">
           <button
