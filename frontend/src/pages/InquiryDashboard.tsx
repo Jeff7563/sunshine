@@ -298,4 +298,4 @@ function InquiryDashboard() {
   );
 }
 
-export default InquiryDashboard;    
+export default InquiryDashboard;
