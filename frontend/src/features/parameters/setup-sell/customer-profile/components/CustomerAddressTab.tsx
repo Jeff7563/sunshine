@@ -309,7 +309,7 @@ const CustomerAddressTab = ({ addressForm, variant = 'page' }: CustomerAddressTa
                                         className="flex items-center gap-1 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-600 transition-colors hover:bg-orange-100"
                                         title="อัปโหลดรูปภาพแผนที่ (Jpeg, Bmp)"
                                     >
-                                        <TbPhoto size={13} /> แก้ไข
+                                        <TbPhoto size={13} /> เพิ่ม
                                     </button>
                                     <button
                                         type="button"

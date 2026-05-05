@@ -43,7 +43,7 @@ const formatAddressOption = (address: CustomerAddress, index: number) => {
 };
 
 const CustomerProfileSidebar = ({ addresses, addressOrder, onAddressOrderChange, onOpenAddressCreate }: CustomerProfileSidebarProps) => (
-    <aside className="space-y-6">
+    <div className="space-y-6">
         <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <SectionHeader title="Profile Picture" icon={TbCamera} />
             <div className="bg-white p-5">
@@ -75,7 +75,6 @@ const CustomerProfileSidebar = ({ addresses, addressOrder, onAddressOrderChange,
                             <div className="mb-2 flex items-center justify-between gap-3">
                                 <div>
                                     <span className="text-sm font-medium text-gray-700">{item.label}</span>
-                                    <p className="mt-0.5 text-[11px] uppercase tracking-[0.16em] text-orange-500">เลือกจากข้อมูลที่อยู่ลูกค้า</p>
                                 </div>
                                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white shadow-md shadow-orange-200">
                                     {index + 1}
@@ -148,12 +147,12 @@ const CustomerProfileSidebar = ({ addresses, addressOrder, onAddressOrderChange,
             </div>
         </section>
 
-        <div className="sticky bottom-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+        {/* <div className="sticky bottom-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
             <button className="w-full px-5 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 transition-all active:scale-[0.98]">
                 Setup ลูกค้าขาย
             </button>
-        </div>
-    </aside>
+        </div> */}
+    </div>
 );
 
 export default CustomerProfileSidebar;
