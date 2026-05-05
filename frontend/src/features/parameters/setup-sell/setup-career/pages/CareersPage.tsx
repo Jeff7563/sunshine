@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TbEdit, TbX, TbBriefcase, TbTrash, TbPlus } from 'react-icons/tb';
 import { FaListUl } from 'react-icons/fa6';
-import Swal from 'sweetalert2';
+import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
@@ -40,12 +40,7 @@ const CareersPage = () => {
 
   const validateForm = () => {
     if (!formData.career_code.trim() || !formData.career_name.trim()) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอกรหัสอาชีพและชื่ออาชีพ',
-        confirmButtonColor: '#f97316',
-      });
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกรหัสอาชีพและชื่ออาชีพ');
       return false;
     }
     return true;
@@ -69,22 +64,15 @@ const CareersPage = () => {
         setItems((prev) => [...prev, created]);
       }
 
-      Swal.fire({
-        icon: 'success',
-        title: editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-        text: editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-        confirmButtonColor: '#f97316',
-      });
+      await Alert.success(
+        editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+        editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+      );
 
       resetForm();
     } catch (err) {
       console.error('Error saving career:', err);
-      Swal.fire({
-        icon: 'error',
-        title: 'บันทึกไม่สำเร็จ',
-        text: 'ไม่สามารถบันทึกข้อมูลอาชีพได้',
-        confirmButtonColor: '#f97316',
-      });
+      await Alert.error('บันทึกไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลอาชีพได้');
     }
   };
 
@@ -98,38 +86,19 @@ const CareersPage = () => {
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleDelete = (id: number) => {
-    Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await careerApi.delete(id);
-          setItems((prev) => prev.filter((item) => item.id !== id));
-          Swal.fire({
-            icon: 'success',
-            title: 'ลบสำเร็จ',
-            text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-            confirmButtonColor: '#f97316',
-          });
-        } catch (err) {
-          console.error('Error deleting career:', err);
-          Swal.fire({
-            icon: 'error',
-            title: 'ลบไม่สำเร็จ',
-            text: 'ไม่สามารถลบข้อมูลอาชีพได้',
-            confirmButtonColor: '#f97316',
-          });
-        }
-      }
-    });
+  const handleDelete = async (id: number) => {
+    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
+
+    if (!result.isConfirmed) return;
+
+    try {
+      await careerApi.delete(id);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+    } catch (err) {
+      console.error('Error deleting career:', err);
+      await Alert.error('ลบไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถลบข้อมูลอาชีพได้');
+    }
   };
 
   return (

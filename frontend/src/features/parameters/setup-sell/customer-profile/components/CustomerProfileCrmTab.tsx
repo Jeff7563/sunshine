@@ -1,4 +1,5 @@
 import { TbCalendarHeart, TbCar, TbDeviceFloppy, TbHeartHandshake, TbLoader2, TbUserScan } from 'react-icons/tb';
+import { useCallback } from 'react';
 import type { CustomerProfileForm } from '../types';
 import {
     MARITAL_STATUS_LOOKUP_DATA,
@@ -61,10 +62,10 @@ const SelectField = ({ label, value, options, onChange }: SelectFieldProps) => (
 const dateFieldClassName = `${inputCls} [&::-webkit-calendar-picker-indicator]:cursor-pointer`;
 
 const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: CustomerProfileCrmTabProps) => {
-    const handleSpouseSelect = (item: Record<string, unknown>) => {
+    const handleSpouseSelect = useCallback((item: Record<string, unknown>) => {
         onFieldChange('spouseFirstName', String(item.first_name ?? ''));
         onFieldChange('spouseLastName', String(item.last_name ?? ''));
-    };
+    }, [onFieldChange]);
 
     return (
         <div className="space-y-6">

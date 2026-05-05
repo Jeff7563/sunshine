@@ -52,7 +52,6 @@ export const useCustomerAddressForm = () => {
         () => (selectedId !== null ? (addresses.find((address) => address.id === selectedId) ?? null) : null),
         [addresses, selectedId]
     );
-    const current = draftAddress;
     const idx = useMemo(
         () => (selectedId !== null ? addresses.findIndex((address) => address.id === selectedId) : -1),
         [addresses, selectedId]
@@ -68,20 +67,20 @@ export const useCustomerAddressForm = () => {
     );
 
     const tambonLookupData = useMemo(() => {
-        if (current.amphurCode) {
-            return THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === current.amphurCode);
+        if (draftAddress.amphurCode) {
+            return THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === draftAddress.amphurCode);
         }
 
         return THAI_ADDRESS_DATA;
-    }, [current.amphurCode]);
+    }, [draftAddress.amphurCode]);
 
     const amphurLookupData = useMemo(() => {
         let source = THAI_ADDRESS_DATA;
 
-        if (current.tambonCode) {
-            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.tambonCode === current.tambonCode);
-        } else if (current.provinceCode) {
-            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.provinceCode === current.provinceCode);
+        if (draftAddress.tambonCode) {
+            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.tambonCode === draftAddress.tambonCode);
+        } else if (draftAddress.provinceCode) {
+            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.provinceCode === draftAddress.provinceCode);
         }
 
         const seen = new Set<string>();
@@ -93,11 +92,11 @@ export const useCustomerAddressForm = () => {
             seen.add(tambon.amphurCode);
             return true;
         });
-    }, [current.provinceCode, current.tambonCode]);
+    }, [draftAddress.provinceCode, draftAddress.tambonCode]);
 
     const provinceLookupData = useMemo(() => {
-        const source = current.amphurCode
-            ? THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === current.amphurCode)
+        const source = draftAddress.amphurCode
+            ? THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === draftAddress.amphurCode)
             : THAI_ADDRESS_DATA;
         const seen = new Set<string>();
 
@@ -109,7 +108,7 @@ export const useCustomerAddressForm = () => {
             seen.add(tambon.provinceCode);
             return true;
         });
-    }, [current.amphurCode]);
+    }, [draftAddress.amphurCode]);
 
     useEffect(() => {
         if (selectedAddress) {
@@ -332,8 +331,8 @@ export const useCustomerAddressForm = () => {
 
     const handleAmphurSelect = useCallback((item: Record<string, unknown>) => {
         const amphur = item as ThaiTambon;
-        const tambonBelongs = current.tambonCode
-            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === current.tambonCode && record.amphurCode === amphur.amphurCode)
+        const tambonBelongs = draftAddress.tambonCode
+            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === amphur.amphurCode)
             : false;
         setDraftAddress((prev) => ({
             ...prev,
@@ -344,15 +343,15 @@ export const useCustomerAddressForm = () => {
             provinceCode: amphur.provinceCode,
             provinceName: amphur.provinceName,
         }));
-    }, [current.tambonCode]);
+    }, [draftAddress.tambonCode]);
 
     const handleProvinceSelect = useCallback((item: Record<string, unknown>) => {
         const province = item as ThaiTambon;
-        const amphurBelongs = current.amphurCode
-            ? THAI_ADDRESS_DATA.some((record) => record.amphurCode === current.amphurCode && record.provinceCode === province.provinceCode)
+        const amphurBelongs = draftAddress.amphurCode
+            ? THAI_ADDRESS_DATA.some((record) => record.amphurCode === draftAddress.amphurCode && record.provinceCode === province.provinceCode)
             : false;
-        const tambonBelongs = amphurBelongs && current.tambonCode
-            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === current.tambonCode && record.amphurCode === current.amphurCode)
+        const tambonBelongs = amphurBelongs && draftAddress.tambonCode
+            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === draftAddress.amphurCode)
             : false;
         setDraftAddress((prev) => ({
             ...prev,
@@ -363,7 +362,7 @@ export const useCustomerAddressForm = () => {
             provinceCode: province.provinceCode,
             provinceName: province.provinceName,
         }));
-    }, [current.amphurCode, current.tambonCode]);
+    }, [draftAddress.amphurCode, draftAddress.tambonCode]);
 
     const handleImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -389,7 +388,7 @@ export const useCustomerAddressForm = () => {
         addressOrder,
         addresses,
         closeCreateModal,
-        current,
+        current: draftAddress,
         createModalOpen,
         fileRef,
         handleAdd,
