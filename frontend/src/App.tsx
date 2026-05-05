@@ -104,6 +104,7 @@ import { NationalityPage } from './features/parameters/setup-sell/setup-national
 import { CareersPage } from './features/parameters/setup-sell/setup-career';
 import { ResidentialTypesPage } from './features/parameters/setup-sell/setup-residential';
 import InquiryDashboard from './pages/InquiryDashboard';
+import { EducationPage } from './features/parameters/setup-sell/setup-education';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -159,6 +160,7 @@ function App() {
               <Route path="setup-sell/residential-types" element={<ResidentialTypesPage />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
               <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
+              <Route path="setup-sell/education" element={<EducationPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
