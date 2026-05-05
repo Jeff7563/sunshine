@@ -1,10 +1,10 @@
-import { TbReceiptTax, TbTools, TbUserCircle, TbCalendarStats, TbFolder } from 'react-icons/tb';
-import type { StockRepairFormData } from '../types';
+import { TbReceiptTax, TbTools, TbUserCircle, TbFolder } from 'react-icons/tb';
+import type { StockRepairFormData, StockBranch, VehicleGrade } from '../types';
 
 interface RepairInfoFormProps {
   formData: StockRepairFormData;
   setFormData: (data: StockRepairFormData) => void;
-  branches: Record<string, any>[];
+  branches: StockBranch[];
   setBranchModalOpen: (open: boolean) => void;
   setStaffModalOpen: (open: boolean) => void;
   setMechanicModalOpen: (open: boolean) => void;
@@ -22,11 +22,11 @@ const RepairInfoForm = ({
 }: RepairInfoFormProps) => {
   // 🎯 High-Contrast Premium Styling
   const classicInput = "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none bg-white font-semibold text-gray-900 transition-all shadow-sm";
-  const requiredInput = "w-full px-4 py-2.5 rounded-xl border border-indigo-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-indigo-50/20 font-semibold text-gray-900 transition-all shadow-sm";
+  const requiredInput = "w-full px-4 py-2.5 rounded-xl border border-orange-200 text-sm focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-orange-50/20 font-semibold text-gray-900 transition-all shadow-sm";
   const sideLabel = "w-[140px] shrink-0 text-right text-base font-semibold text-gray-700 leading-tight";
   const lookupBtn = "px-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-all  shadow-sm";
 
-  const grades = [
+  const grades: { id: VehicleGrade; label: string; color: string }[] = [
     { id: 'A+', label: 'เกรด A+', color: 'bg-emerald-600 shadow-emerald-200' },
     { id: 'A', label: 'เกรด A', color: 'bg-emerald-500 shadow-emerald-100' },
     { id: 'B', label: 'เกรด B', color: 'bg-blue-500 shadow-blue-100' },
@@ -37,7 +37,7 @@ const RepairInfoForm = ({
     <div className="bg-transparent flex flex-col gap-6">
       <div className="bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30 relative overflow-hidden transition-all group/container">
         {/* Decorative background element */}
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-accent-50 rounded-full blur-[100px] opacity-20 pointer-events-none group-hover/container:opacity-30 transition-opacity" />
+        <div className="absolute -top-24 -right-24 w-96 h-96 bg-orange-50 rounded-full blur-[100px] opacity-20 pointer-events-none group-hover/container:opacity-30 transition-opacity" />
 
         <div className="flex items-center gap-4 mb-10 border-b border-gray-50 pb-6 relative z-10">
           <div className="p-3 bg-orange-50 text-orange-600 rounded-2xl border border-orange-100 shadow-sm transition-transform group-hover/container:scale-110">
@@ -60,19 +60,19 @@ const RepairInfoForm = ({
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>วันที่บันทึก <span className="text-red-500">*</span></label>
-              <input type="date" value={formData.record_date} onChange={e => setFormData({ ...formData, record_date: e.target.value })} className={`${requiredInput} group-hover/field:border-indigo-400 transition-colors`} />
+              <input type="date" value={formData.record_date} onChange={e => setFormData({ ...formData, record_date: e.target.value })} className={`${requiredInput} group-hover/field:border-orange-400 transition-colors`} />
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>สาขาที่รับงาน <span className="text-red-500">*</span></label>
               <div className="flex-1 flex">
-                <input type="text" readOnly value={branches.find(b => b.id === formData.branch_id)?.branch_name ?? ''} className="w-full px-4 py-2.5 rounded-xl border border-indigo-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-indigo-50/20 font-semibold text-gray-900 transition-all shadow-sm cursor-pointer caret-transparent group-hover/field:border-indigo-400 rounded-r-none border-r-0" onClick={() => setBranchModalOpen(true)} />
+                <input type="text" readOnly value={branches.find(b => b.id === formData.branch_id)?.branch_name ?? ''} className="w-full px-4 py-2.5 rounded-xl border border-orange-200 text-sm focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-orange-50/20 font-semibold text-gray-900 transition-all shadow-sm cursor-pointer caret-transparent group-hover/field:border-orange-400 rounded-r-none border-r-0" onClick={() => setBranchModalOpen(true)} />
                 <button type="button" onClick={() => setBranchModalOpen(true)} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
             <div className="flex items-center gap-4 group/field">
               <label className={sideLabel}>หมายเลขตัวถัง <span className="text-red-500">*</span></label>
               <div className="flex-1 flex">
-                <input type="text" value={formData.chassis_no} onChange={e => setFormData({ ...formData, chassis_no: e.target.value.toUpperCase() })} className="w-full px-4 py-2.5 rounded-xl border border-indigo-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-indigo-50/20 font-semibold text-gray-900 transition-all shadow-sm uppercase tracking-widest group-hover/field:border-indigo-400 rounded-r-none border-r-0" />
+                <input type="text" value={formData.chassis_no} onChange={e => setFormData({ ...formData, chassis_no: e.target.value.toUpperCase() })} className="w-full px-4 py-2.5 rounded-xl border border-orange-200 text-sm focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-orange-50/20 font-semibold text-gray-900 transition-all shadow-sm uppercase tracking-widest group-hover/field:border-orange-400 rounded-r-none border-r-0" />
                 <button type="button" onClick={() => setChassisModalOpen(true)} className="w-12 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-xl border border-orange-500 shrink-0"><TbFolder size={18} /></button>
               </div>
             </div>
@@ -111,8 +111,8 @@ const RepairInfoForm = ({
                   <button
                     key={g.id}
                     type="button"
-                    onClick={() => setFormData({ ...formData, current_status: g.id as 'A' | 'R' | 'C' | 'B' | 'W' })}
-                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all  ${formData.current_status === g.id ? `${g.color} text-white shadow-lg scale-[1.05]` : 'text-gray-400 hover:text-gray-600'}`}
+                    onClick={() => setFormData({ ...formData, vehicle_grade: g.id })}
+                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all  ${formData.vehicle_grade === g.id ? `${g.color} text-white shadow-lg scale-[1.05]` : 'text-gray-400 hover:text-gray-600'}`}
                   >
                     {g.label}
                   </button>
@@ -126,8 +126,8 @@ const RepairInfoForm = ({
         <div className="mt-12 pt-10 border-t border-gray-50 grid grid-cols-1 xl:grid-cols-2 gap-x-20 gap-y-10 relative z-10">
           {/* Staff / Mechanic */}
           <div className="space-y-6">
-            <div className="flex items-center gap-4 mb-4 border-l-4 border-indigo-400 pl-4">
-              <TbUserCircle className="text-indigo-500" size={24} />
+            <div className="flex items-center gap-4 mb-4 border-l-4 border-orange-400 pl-4">
+              <TbUserCircle className="text-orange-500" size={24} />
               <h5 className="font-semibold text-gray-800 tracking-tight">ข้อมูลผู้รับผิดชอบ (บุคลากร)</h5>
             </div>
             <div className="flex items-center gap-4 group/field">

@@ -15,6 +15,14 @@ interface RepairTotals {
   total: number;
 }
 
+interface ExcelRepairRow {
+  job_no?: string;
+  chassis_no?: string;
+  brand?: string;
+  model?: string;
+  cost?: string | number;
+}
+
 const RepairHistoryPage = () => {
   const { items, setItems } = useStockRepair();
   const [searchTerm, setSearchTerm] = useState('');
@@ -35,20 +43,20 @@ const RepairHistoryPage = () => {
         const workbook = XLSX.read(data, { type: 'binary' });
         const firstSheetName = workbook.SheetNames[0];
         if (!firstSheetName) return;
-        const json: Record<string, any>[] = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheetName]);
+        const json = XLSX.utils.sheet_to_json<ExcelRepairRow>(workbook.Sheets[firstSheetName]);
         if (json.length === 0) return;
         const lastId = Math.max(...items.map((i: StockRepairItem) => i.id), 0);
-        const importedItems: StockRepairItem[] = json.map((row: Record<string, any>, index: number) => {
-          const subtotal = Number(row['cost']) || 0;
+        const importedItems: StockRepairItem[] = json.map((row, index) => {
+          const subtotal = Number(row.cost) || 0;
           return {
-            id: lastId + index + 1, job_no: row['job_no'] || `IMP-${Date.now()}-${index}`,
-            record_date: new Date().toISOString().split('T')[0], branch_id: 1, chassis_no: row['chassis_no'] || '',
-            brand: row['brand'] || '', model_desc: row['model'] || '', sub_model: '', color: '', license_plate: '',
-            staff_id: 'SYSTEM', mechanic_id: 'M001', vat_rate: 7, current_status: 'A',
-            repair_items: [{ id: Date.now() + index, item_name: 'นำเข้าจาก Excel', quantity: 1, unit_cost: subtotal, vat_amount: subtotal * 0.07, total_inc_vat: subtotal * 1.07 }]
+            id: lastId + index + 1, job_no: row.job_no || `IMP-${Date.now()}-${index}`,
+            record_date: new Date().toISOString().split('T')[0], branch_id: 1, chassis_no: row.chassis_no || '',
+            brand: row.brand || '', model_name: row.model || '', model_desc: row.model || '', sub_model: '', color: '', license_plate: '',
+            staff_id: 'SYSTEM', mechanic_id: 'M001', vat_rate: 7, current_status: 'pending',
+            repair_items: [{ id: Date.now() + index, item_name: 'นำเข้าจาก Excel', quantity: 1, unit_cost: subtotal, item_vat: subtotal * 0.07, total_inc_vat: subtotal * 1.07 }]
           };
         });
-        setItems((prev: StockRepairItem[]) => [...prev, ...importedItems]);
+        setItems((prev) => [...prev, ...importedItems]);
         Alert.success(`นำเข้า ${importedItems.length} รายการ`);
       } catch (error) { Alert.error('ข้อผิดพลาด', 'รูปแบบไฟล์ไม่ถูกต้อง'); }
     };
