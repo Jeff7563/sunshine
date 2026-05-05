@@ -65,7 +65,7 @@ const CustomerAddressTab = ({ addressForm, variant = 'page' }: CustomerAddressTa
                 <div>
                     <h2 className="text-lg font-semibold tracking-tight text-gray-900">ที่อยู่ลูกค้า</h2>
                     <p className="text-xs text-gray-400">
-                        {isModal ? 'บันทึกแล้วระบบจะผูกเข้ากับหมวดที่คุณเลือกจากหน้าเดิมทันที' : 'Customer Address'}
+                        {isModal ? 'บันทึกแล้วระบบจะผูกเข้ากับหมวดที่คุณเลือกจากหน้าเดิมทันที' : 'จัดการข้อมูลที่อยู่ของลูกค้า สามารถเพิ่มได้หลายรายการ'}
                     </p>
                 </div>
             </div>
