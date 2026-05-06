@@ -1,6 +1,6 @@
 export interface CareerFormData {
-  career_code: string;
   career_name: string;
+  score: number;
 }
 
 export interface CareerResult extends CareerFormData {

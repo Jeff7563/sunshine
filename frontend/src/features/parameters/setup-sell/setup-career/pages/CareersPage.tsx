@@ -13,8 +13,8 @@ import { careerApi } from '../services/careerApi';
 import type { CareerFormData, CareerItem } from '../types';
 
 const defaultFormData: CareerFormData = {
-  career_code: '',
   career_name: '',
+  score: 0,
 };
 
 const CareersPage = () => {
@@ -27,11 +27,11 @@ const CareersPage = () => {
 
   const filteredItems = useMemo(
     () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ['career_code', 'career_name'],
-      }),
+        filterItems({
+          items,
+          searchTerm,
+          searchFields: ['career_name'],
+        }),
     [items, searchTerm]
   );
 
@@ -40,8 +40,8 @@ const CareersPage = () => {
   }, [data]);
 
   const validateForm = () => {
-    if (!formData.career_code.trim() || !formData.career_name.trim()) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกรหัสอาชีพและชื่ออาชีพ');
+    if (!formData.career_name.trim() || isNaN(Number(formData.score))) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่ออาชีพและคะแนน');
       return false;
     }
     return true;
@@ -80,8 +80,8 @@ const CareersPage = () => {
   const handleEdit = (item: CareerItem) => {
     setEditingId(item.id);
     setFormData({
-      career_code: item.career_code,
       career_name: item.career_name,
+      score: item.score ?? 0,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -125,17 +125,17 @@ const CareersPage = () => {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <FormInput
-              label="รหัสอาชีพ"
-              placeholder="ระบุรหัสอาชีพ"
-              value={formData.career_code}
-              onChange={(value) => setFormData({ ...formData, career_code: String(value) })}
-              required
-            />
-            <FormInput
               label="ชื่ออาชีพ"
               placeholder="ระบุชื่ออาชีพ"
               value={formData.career_name}
               onChange={(value) => setFormData({ ...formData, career_name: String(value) })}
+              required
+            />
+            <FormInput
+              label="คะแนน"
+              placeholder="ระบุคะแนน"
+              value={String(formData.score)}
+              onChange={(value) => setFormData({ ...formData, score: Number(value) })}
               required
             />
           </div>
@@ -174,7 +174,7 @@ const CareersPage = () => {
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่ออาชีพ..."
+              placeholder="ค้นหาชื่ออาชีพ..."
             />
           </div>
         </div>
@@ -198,10 +198,10 @@ const CareersPage = () => {
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-200">
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    รหัสอาชีพ
+                    ชื่ออาชีพ
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    ชื่ออาชีพ
+                    คะแนน
                   </th>
                   <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
                     จัดการ
@@ -218,8 +218,8 @@ const CareersPage = () => {
                 ) : (
                   filteredItems.map((item) => (
                     <tr key={item.id} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.career_code}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.career_name}</td>
+                          <td className="px-4 py-4 text-sm text-gray-700">{item.career_name}</td>
+                          <td className="px-4 py-4 text-sm text-gray-700">{String(item.score ?? '')}</td>
                       <td className="px-4 py-4">
                         <div className="flex items-center justify-center gap-2">
                           <button
