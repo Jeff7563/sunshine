@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbReplace, TbPlus, TbLayoutColumns, TbFolder, TbFileText, TbSettings, TbNotes, TbCar } from 'react-icons/tb';
+import { TbReplace, TbPlus, TbFolder, TbFileText, TbNotes, TbCar } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { PageHeader, LookupModal, ScrollToTop } from '../../components';
+import PageHeader from '../../components/PageHeader';
+import { LookupModal, ScrollToTop } from '../../components';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import type { VehicleEditChassisFormData, LookupVehicleItem } from '../types';
 
@@ -158,7 +159,7 @@ const VehicleEditChassisPage = () => {
 
                   {/* Right Column: Sidebar (3 Cols) */}
                   <div className="xl:col-span-3 space-y-8 border-l border-slate-100 pl-8">
-                     
+
                      <SidebarSection title="ข้อมูลรถปัจจุบัน">
                         {selectedVehicle ? (
                            <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl">
@@ -191,7 +192,7 @@ const VehicleEditChassisPage = () => {
                               <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-300">
                                  <TbCar size={32} />
                               </div>
-                              <p className="text-sm font-semibold text-slate-400">กรุณาเลือกเลขตัวถัง<br/>เพื่อดูข้อมูลรถ</p>
+                              <p className="text-sm font-semibold text-slate-400">กรุณาเลือกเลขตัวถัง<br />เพื่อดูข้อมูลรถ</p>
                            </div>
                         )}
                      </SidebarSection>
@@ -211,22 +212,22 @@ const VehicleEditChassisPage = () => {
             </div>
 
             {/* Lookup Modal */}
-            <LookupModal 
-               open={modals.chassis} 
-               title="ค้นหาเลขตัวถังที่ต้องการแก้ไข" 
-               data={receives.flatMap(r => r.vehicles.map(v => ({ ...v, receive_id: r.receive_id })))} 
+            <LookupModal
+               open={modals.chassis}
+               title="ค้นหาเลขตัวถังที่ต้องการแก้ไข"
+               data={receives.flatMap(r => r.vehicles.map(v => ({ ...v, receive_id: r.receive_id })))}
                columns={[
-                  { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, 
-                  { key: 'brand', label: 'ยี่ห้อ' }, 
-                  { key: 'model_desc', label: 'รุ่นรถ' }, 
+                  { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
+                  { key: 'brand', label: 'ยี่ห้อ' },
+                  { key: 'model_desc', label: 'รุ่นรถ' },
                   { key: 'status', label: 'สถานะ' }
-               ]} 
-               onSelect={(v: LookupVehicleItem) => { 
-                  setFormData(p => ({ ...p, chassis_no_old: v.chassis_no })); 
-                  setSelectedVehicle(v); 
-                  setModal('chassis', false); 
-               }} 
-               onClose={() => setModal('chassis', false)} 
+               ]}
+               onSelect={(v: LookupVehicleItem) => {
+                  setFormData(p => ({ ...p, chassis_no_old: v.chassis_no }));
+                  setSelectedVehicle(v);
+                  setModal('chassis', false);
+               }}
+               onClose={() => setModal('chassis', false)}
             />
          </div>
          <ScrollToTop containerRef={scrollRef} />

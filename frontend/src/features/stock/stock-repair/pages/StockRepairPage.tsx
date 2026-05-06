@@ -96,8 +96,10 @@ const StockRepairPage = () => {
     const reset = () => {
       resetForm();
       const today = new Date();
-      const dateStr = today.toISOString().slice(2, 10).replace(/-/g, '');
-      const prefix = `JOB-${dateStr}-`;
+      const dd = String(today.getDate()).padStart(2, '0');
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(today.getFullYear());
+      const prefix = `JOB-${dd}${mm}${yyyy}-`;
       const todayJobs = items
         .filter(i => i.job_no?.startsWith(prefix))
         .map(i => {

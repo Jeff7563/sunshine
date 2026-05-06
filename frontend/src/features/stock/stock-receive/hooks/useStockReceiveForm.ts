@@ -81,16 +81,17 @@ export const useStockReceiveForm = () => {
   useEffect(() => {
     if (isFormOpen && !editingId && !formData.receive_id) {
       const now = new Date();
-      const prefix = 'RCV';
-      const year = now.getFullYear();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(now.getFullYear());
+      const prefix = `REC-${dd}${mm}${yyyy}-`;
       
-      // Find latest number for this year
-      const yearPrefix = `${prefix}-${year}-`;
-      const sameYearItems = items.filter(i => i.receive_id.startsWith(yearPrefix));
+      // Find latest number for this prefix
+      const samePrefixItems = items.filter(i => i.receive_id.startsWith(prefix));
       
       let nextNum = 1;
-      if (sameYearItems.length > 0) {
-        const nums = sameYearItems.map(i => {
+      if (samePrefixItems.length > 0) {
+        const nums = samePrefixItems.map(i => {
           const parts = i.receive_id.split('-');
           const lastPart = parts[parts.length - 1];
           return lastPart ? parseInt(lastPart, 10) : 0;
@@ -101,7 +102,7 @@ export const useStockReceiveForm = () => {
         }
       }
       
-      const newId = `${yearPrefix}${String(nextNum).padStart(4, '0')}`;
+      const newId = `${prefix}${String(nextNum).padStart(3, '0')}`;
       setFormData(prev => ({ ...prev, receive_id: newId }));
     }
   }, [isFormOpen, editingId, formData.receive_id, items]);
