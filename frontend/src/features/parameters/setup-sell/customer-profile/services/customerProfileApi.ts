@@ -46,7 +46,7 @@ const INITIAL_FORM: CustomerProfileForm = {
   monthlyIncome: '',
   extraIncome: '',
   mobilePhone: '',
-  fax: '',
+  email: '',
   customerStatus: 'N',
   creditDays: '',
   creditBranch: '',
@@ -84,6 +84,11 @@ const INITIAL_FORM: CustomerProfileForm = {
   purchaseDate: '',
   accessories: '',
   crmRemark: '',
+  namePrefix: '',
+  idCardAddress: '',
+  updatedBy: '',
+  directorName: '',
+  companyType: '',
 };
 
 const cloneInitialForm = (): CustomerProfileForm => ({

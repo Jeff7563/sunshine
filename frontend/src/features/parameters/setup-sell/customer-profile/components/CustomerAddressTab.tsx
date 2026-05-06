@@ -6,7 +6,10 @@ import CustomerMapPicker from './CustomerMapPicker';
 import FormInput from '../../../shared/components/FormInput';
 import { useCustomerAddressForm } from '../hooks/useCustomerAddressForm';
 import { THAI_ADDRESS_DATA } from '../mocks/addressData';
-import { numCls } from './uiClasses';
+const inputCls =
+    'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all duration-200';
+
+const numCls = `${inputCls} text-right`;
 
 type CustomerAddressTabProps = {
     addressForm: ReturnType<typeof useCustomerAddressForm>;
