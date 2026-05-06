@@ -4,6 +4,7 @@ import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
+import IsActive from '../../../shared/components/IsActive';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
@@ -16,6 +17,7 @@ const defaultFormData: ResidentialTypeFormData = {
 	residential_type_code: '',
 	residential_type_description: '',
 	score: '',
+	is_active: true,
 };
 
 const ResidentialTypesPage = () => {
@@ -68,6 +70,7 @@ const ResidentialTypesPage = () => {
 			residential_type_code: formData.residential_type_code.trim(),
 			residential_type_description: formData.residential_type_description.trim(),
 			score: Number(formData.score),
+			is_active: formData.is_active ?? true,
 		};
 
 		try {
@@ -101,10 +104,30 @@ const ResidentialTypesPage = () => {
 			residential_type_code: item.residential_type_code,
 			residential_type_description: item.residential_type_description,
 			score: item.score,
+			is_active: item.is_active ?? true,
 		});
 		setShowForm(true);
 		document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
 	};
+
+	const handleToggleActive = async (code: string, value: boolean) => {
+		const item = items.find((i) => i.residential_type_code === code);
+		if (!item) return;
+		const payload: ResidentialTypeFormData = {
+			residential_type_code: item.residential_type_code,
+			residential_type_description: item.residential_type_description,
+			score: item.score,
+			is_active: value,
+		};
+		try {
+			const updated = await residentialTypesApi.update(code, payload);
+			setItems((prev) => prev.map((it) => (it.residential_type_code === code ? updated : it)));
+			await Alert.success('อัพเดตสถานะ', 'สถานะถูกอัพเดตเรียบร้อยแล้ว');
+		} catch (err) {
+			console.error('Error toggling active:', err);
+			await Alert.error('อัพเดตสถานะไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถอัพเดตสถานะได้');
+		}
+ 	};
 
 	const handleDelete = async (residentialTypeCode: string) => {
 		const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
@@ -171,6 +194,9 @@ const ResidentialTypesPage = () => {
 							onChange={(value) => setFormData({ ...formData, score: value as number | '' })}
 							required
 						/>
+						<div className="flex items-center">
+							<IsActive value={Boolean(formData.is_active ?? true)} onChange={(v) => setFormData({ ...formData, is_active: v })} />
+						</div>
 					</div>
 
 					<div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
@@ -240,6 +266,9 @@ const ResidentialTypesPage = () => {
 										คะแนน
 									</th>
 									<th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
+										สถานะการใช้งาน
+									</th>
+									<th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
 										จัดการ
 									</th>
 								</tr>
@@ -247,7 +276,7 @@ const ResidentialTypesPage = () => {
 							<tbody className="divide-y divide-gray-100">
 								{filteredItems.length === 0 ? (
 									<tr>
-										<td colSpan={4} className="px-6 py-8 text-center text-gray-400">
+										<td colSpan={5} className="px-6 py-8 text-center text-gray-400">
 											{searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
 										</td>
 									</tr>
@@ -262,6 +291,9 @@ const ResidentialTypesPage = () => {
 												{item.residential_type_description}
 											</td>
 											<td className="px-4 py-4 text-sm text-gray-700">{item.score}</td>
+											<td className="px-4 py-4 text-center">
+												<IsActive value={Boolean(item.is_active ?? true)} onChange={(v) => handleToggleActive(item.residential_type_code, v)} />
+											</td>
 											<td className="px-4 py-4">
 												<div className="flex items-center justify-center gap-2">
 													<button
