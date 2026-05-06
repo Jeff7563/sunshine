@@ -177,7 +177,7 @@ const TransferApprovalPage = () => {
   return (
     <div className="h-full flex flex-col bg-gray-50/20 overflow-auto">
       <StickyFormHeader
-        title="อนุมัติการโอนย้ายรถยนต์" icon={TbShieldCheck}
+        title="อนุมัติการโอนย้ายรถ" icon={TbShieldCheck}
         breadcrumbs={[{ label: 'ระบบโอนย้าย' }, { label: 'รายการรออนุมัติ', onClick: () => setViewMode('list') }, { label: 'ตรวจสอบรายละเอียด', active: true }]}
         onBack={() => setViewMode('list')} onSave={handleApprove} onExit={() => setViewMode('list')}
         recorderName={formData.created_by || userName || '-'}

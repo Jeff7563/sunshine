@@ -196,8 +196,29 @@ const RecallHQPage = () => {
     return <span className={`${base} bg-slate-500 text-white px-3 py-1.5`}>มือสอง</span>;
   };
 
+  const generateRecallNo = () => {
+    const datePart = today.split('-').map(p => p.slice(-2)).join('');
+    const prefix = `RCL-${datePart}-`;
+    const sameDayItems = historyItems.filter(i => i.recall_no.startsWith(prefix));
+    
+    let nextNum = 1;
+    if (sameDayItems.length > 0) {
+      const nums = sameDayItems.map(i => {
+        const parts = i.recall_no.split('-');
+        return parseInt(parts[parts.length - 1], 10);
+      }).filter(n => !isNaN(n));
+      
+      if (nums.length > 0) {
+        nextNum = Math.max(...nums) + 1;
+      }
+    }
+    
+    return `${prefix}${String(nextNum).padStart(3, '0')}`;
+  };
+
   const handleNew = () => {
-    setForm({ recall_no: `RCL-${today.replace(/-/g, '').slice(2)}-001`, recall_date: today, from_branch_id: '', created_by: '', remark: '' });
+    const newRecallNo = generateRecallNo();
+    setForm({ recall_no: newRecallNo, recall_date: today, from_branch_id: '', created_by: '', remark: '' });
     setSelectedIds(new Set());
     setVehicles([]);
     setIsNew(true);
@@ -447,11 +468,9 @@ const RecallHQPage = () => {
             {/* Recall No */}
             <div className="space-y-2 group/field">
               <label className="text-base font-semibold text-gray-700 leading-tight">เลขที่เรียกกลับ <span className="text-orange-500">*</span></label>
-              <input
-                value={form.recall_no}
-                onChange={e => setForm(p => ({ ...p, recall_no: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all group-hover/field:border-orange-200 shadow-sm"
-              />
+              <div className="w-full px-5 py-3 rounded-xl border border-slate-100 bg-slate-50/50 text-base font-bold text-slate-900 shadow-sm transition-all group-hover/field:border-orange-200">
+                {form.recall_no || 'AUTO GENERATED'}
+              </div>
             </div>
             {/* Recall Date */}
             <div className="space-y-2 group/field">

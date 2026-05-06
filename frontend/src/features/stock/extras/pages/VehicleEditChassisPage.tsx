@@ -4,7 +4,8 @@ import { TbReplace, TbPlus, TbFolder, TbFileText, TbNotes, TbCar } from 'react-i
 import { Alert } from '@/utils/sweetalert';
 import PageHeader from '../../components/PageHeader';
 import { LookupModal, ScrollToTop } from '../../components';
-import type { VehicleEditChassisFormData } from '../types';
+import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
+import type { VehicleEditChassisFormData, LookupVehicleItem } from '../types';
 
 const emptyForm: VehicleEditChassisFormData = {
    chassis_no_old: '', chassis_no_new: '',

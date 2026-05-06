@@ -3,7 +3,7 @@
  * ทำหน้าที่: เป็นจุดศูนย์รวมลิงก์ไปยังฟังก์ชันเสริมต่างๆ ของระบบสต็อก เช่น การแก้ไขข้อมูลรถ และรายงานประวัติการยกเลิก
  * ออกแบบมาเป็น Dashboard แบบ Card-based เพื่อให้ง่ายต่อการเข้าถึงฟังก์ชันเฉพาะทาง
  */
-import { TbSettings, TbClipboardText, TbEdit, TbExchange, TbLayoutDashboard } from 'react-icons/tb';
+import { TbSettings, TbClipboardText, TbEdit, TbExchange, TbLayoutDashboard, TbCar, TbHistory } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { ScrollToTop } from '@/components';
 

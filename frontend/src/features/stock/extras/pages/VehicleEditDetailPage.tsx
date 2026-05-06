@@ -3,9 +3,9 @@
  * ทำหน้าที่: ใช้สำหรับแก้ไขข้อมูลทางเทคนิคของรถ เช่น เลขเครื่อง, ยี่ห้อ, รุ่น, แบบ, สี, และข้อมูลการแจ้งย้าย
  * ช่วยให้ผู้ใช้งานสามารถปรับปรุงข้อมูลรถในสต็อกให้ถูกต้องตามสภาพจริงหรือเอกสารที่อัปเดต
  */
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbEdit, TbPlus, TbLayoutColumns, TbCar, TbFileText, TbSettings } from 'react-icons/tb';
+import { TbEdit, TbPlus, TbLayoutColumns, TbCar, TbFileText, TbSettings, TbArrowLeft } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal, ScrollToTop } from '../../components';
 import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
@@ -80,22 +80,45 @@ const VehicleEditDetailPage = () => {
     <div className="relative min-h-screen bg-[#fcfdfe] text-slate-900 antialiased overflow-hidden flex flex-col h-full">
       <div ref={scrollRef} className="flex flex-col h-full overflow-y-auto pb-20">
 
-        <div className="bg-white border-b border-slate-100 px-6 lg:px-8 py-5">
-          <PageHeader
-            icon={TbEdit}
-            title="แก้ไขรายละเอียดรถ"
-            onBack={() => window.history.back()}
-            extra={
-              <div className="flex items-center gap-3">
-                <button onClick={handleNew} className="px-6 py-2.5 border-2 border-orange-200 bg-orange-50/50 rounded-xl text-sm font-bold text-orange-600 hover:bg-orange-50 transition-all flex items-center gap-2">
-                  <TbPlus size={18} /> เริ่มรายการใหม่
-                </button>
-                <button onClick={handleSubmit} className="px-8 py-2.5 bg-orange-500 text-white rounded-xl hover:bg-orange-600 text-sm font-bold shadow-lg shadow-orange-200/50 transition-all flex items-center gap-2">
-                  <FaFloppyDisk size={18} /> บันทึกข้อมูล
-                </button>
+        {/* Premium Custom Header (Direct Implementation) */}
+        <div className="bg-white border-b border-slate-100 px-6 lg:px-8 py-6 sticky top-0 z-50 shadow-sm backdrop-blur-md bg-white/90">
+          <div className="flex items-center justify-between w-full max-w-[1580px] mx-auto">
+            <div className="flex items-center gap-5">
+              {/* Back Button */}
+              <button
+                onClick={() => window.history.back()}
+                className="w-11 h-11 flex items-center justify-center border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 transition-all shadow-sm shrink-0"
+              >
+                <TbArrowLeft size={22} />
+              </button>
+
+              {/* Icon Box */}
+              <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center shadow-sm border border-orange-100 shrink-0">
+                <TbEdit className="w-6 h-6 text-orange-500" />
               </div>
-            }
-          />
+
+              {/* Title Area */}
+              <div>
+                <h2 className="text-2xl font-bold text-gray-950 tracking-tight leading-tight">แก้ไขรายละเอียดรถ</h2>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handleNew}
+                className="px-6 py-2.5 bg-white border-2 border-orange-200 rounded-xl text-sm font-bold text-orange-600 hover:bg-orange-50 transition-all flex items-center gap-2 shadow-sm"
+              >
+                <TbPlus size={20} /> เริ่มรายการใหม่
+              </button>
+              <button
+                onClick={handleSubmit}
+                className="px-10 py-2.5 bg-orange-500 text-white rounded-xl hover:bg-orange-600 text-sm font-black shadow-lg shadow-orange-200/50 transition-all flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <FaFloppyDisk size={18} /> ยืนยันการแก้ไข
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="p-6 lg:p-8 max-w-[1580px] mx-auto w-full">

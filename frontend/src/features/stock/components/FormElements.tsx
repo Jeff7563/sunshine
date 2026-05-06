@@ -36,7 +36,7 @@ const DateInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ clas
         disabled={disabled}
         placeholder="วว/ดด/ปปปป"
         onClick={() => !readOnly && !disabled && hiddenRef.current?.showPicker?.()}
-        className={`w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-medium text-slate-800 outline-none bg-white shadow-sm transition-all cursor-pointer pr-12 ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className || ''}`}
+        className={`w-full px-5 py-3 rounded-xl border border-slate-200 text-base font-semibold text-slate-800 outline-none bg-white shadow-sm transition-all cursor-pointer pr-12 ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className || ''}`}
       />
       {/* Calendar icon */}
       {!readOnly && (
@@ -55,7 +55,8 @@ const DateInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ clas
         ref={hiddenRef}
         type="date"
         value={value as string}
-        onChange={onChange}
+        onChange={readOnly ? undefined : onChange}
+        readOnly={readOnly}
         disabled={disabled}
         tabIndex={-1}
         className="sr-only"
@@ -96,7 +97,7 @@ export const FormInput: React.FC<FormInputProps> = ({
           <DateInput className={className} value={props.value} onChange={props.onChange} disabled={props.disabled} readOnly={props.readOnly} {...props} />
         ) : (
           <input 
-            className={`w-full px-5 py-3 rounded-xl border ${error ? 'border-red-300 focus:border-red-500' : 'border-slate-200 focus:border-orange-500'} text-base font-medium text-slate-800 outline-none bg-white shadow-sm focus:ring-4 focus:ring-orange-500/10 transition-all ${className || ''}`}
+            className={`w-full px-5 py-3 rounded-xl border ${error ? 'border-red-300 focus:border-red-500' : 'border-slate-200 focus:border-orange-500'} text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:ring-4 focus:ring-orange-500/10 transition-all ${className || ''}`}
             onWheel={handleWheel}
             {...safeProps}
           />
@@ -136,7 +137,7 @@ export const LookupInput: React.FC<LookupInputProps> = ({
             value={value} 
             onChange={onChange}
             placeholder={placeholder}
-            className={`w-full px-5 py-3 text-base font-medium ${readOnlyStyle ? 'text-slate-500 bg-transparent' : 'text-slate-800 bg-white'} outline-none ${disabled ? 'opacity-50' : isEditable ? '' : 'cursor-pointer'}`} 
+            className={`w-full px-5 py-3 text-base font-semibold ${readOnlyStyle ? 'text-slate-500 bg-transparent' : 'text-slate-800 bg-white'} outline-none ${disabled ? 'opacity-50' : isEditable ? '' : 'cursor-pointer'}`} 
             onClick={!isEditable && !disabled ? onClick : undefined}
             disabled={disabled}
           />
@@ -168,7 +169,7 @@ export const FormSelect: React.FC<FormSelectProps> = ({
       </label>
       <div className={`flex-1 flex flex-col ${!isHorizontal ? 'w-full' : ''}`}>
         <select 
-          className={`w-full px-5 py-3.5 rounded-2xl border ${error ? 'border-red-300 focus:border-red-500' : 'border-slate-200 focus:border-orange-500'} text-base font-medium text-slate-800 outline-none bg-white shadow-sm focus:ring-4 focus:ring-orange-500/10 transition-all appearance-none cursor-pointer ${className || ''}`}
+          className={`w-full px-5 py-3.5 rounded-2xl border ${error ? 'border-red-300 focus:border-red-500' : 'border-slate-200 focus:border-orange-500'} text-base font-semibold text-slate-800 outline-none bg-white shadow-sm focus:ring-4 focus:ring-orange-500/10 transition-all appearance-none cursor-pointer ${className || ''}`}
           style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'%2394a3b8\' stroke-width=\'2.5\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'M19.5 8.25l-7.5 7.5-7.5-7.5\' /%3E%3C/svg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1.25rem center', backgroundSize: '1.2rem' }}
           {...props}
         >

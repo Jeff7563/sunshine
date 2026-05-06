@@ -8,44 +8,94 @@ interface ApprovalReviewHeaderProps {
   userName: string;
 }
 
-const ApprovalReviewHeader = ({ formData, userName }: ApprovalReviewHeaderProps) => {
-  const sideLabel = "w-[140px] shrink-0 text-right text-base font-semibold text-slate-500 leading-tight uppercase tracking-wide";
-  const readOnlyValue = "flex-1 px-5 py-3 rounded-2xl bg-slate-50 border border-slate-100 text-sm font-semibold text-slate-800 shadow-inner group-hover/field:border-orange-200";
+const ApprovalReviewHeader = ({ formData }: ApprovalReviewHeaderProps) => {
 
   return (
-    <div className="bg-white rounded-[3rem] p-12 border border-gray-100 shadow-sm relative overflow-hidden group/container max-w-[1600px] mx-auto">
+    <div className="bg-white rounded-[3rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30 relative overflow-hidden group/container max-w-[1600px] mx-auto">
       <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/20 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-      <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
+      
+      <div className="flex items-center gap-5 mb-10 border-b border-gray-50 pb-8 relative z-10">
         <div className="p-4 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 shadow-sm"><TbShieldCheck size={36} /></div>
         <div>
-          <h4 className="text-2xl font-bold text-gray-950 tracking-tight">รายละเอียดเอกสารขออนุมัติ</h4>
+          <h4 className="text-2xl font-bold text-gray-950 tracking-tight">ตรวจสอบรายละเอียดเอกสารขออนุมัติ</h4>
+          <div className="flex items-center gap-2 mt-1">
+            <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+            <span className="text-[12px] font-bold text-slate-400 uppercase tracking-widest italic">Quality Control & Verification</span>
+          </div>
+        </div>
+        <div className="ml-auto">
+          <span className="px-5 py-2 bg-amber-50 text-amber-600 border border-amber-200 rounded-xl text-xs font-black uppercase tracking-[0.2em] shadow-sm">
+            Pending Review
+          </span>
         </div>
       </div>
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-20 gap-y-7 relative z-10">
-        <div className="space-y-6">
-          <div className="flex items-center gap-4 group/field"><label className={sideLabel}>เลขที่อนุมัติ</label><div className={`${readOnlyValue} bg-orange-50/30 text-orange-600 border-orange-100`}>{formData.approval_no || '-'}</div></div>
-          <div className="flex items-center gap-4 group/field"><label className={sideLabel}>เลขที่ใบโอนย้าย</label><div className={`${readOnlyValue} tracking-tight`}>{formData.transfer_no || '-'}</div></div>
-          <div className="flex items-center gap-4 group/field"><label className={sideLabel}>วันที่โอนย้าย</label><div className={readOnlyValue}>{formData.transfer_date || '-'}</div></div>
-          <div className="flex items-center gap-4 group/field"><label className={sideLabel}>วันที่รับโอน</label><div className={readOnlyValue}>{formData.receive_date || 'รอยันยืนวันที่รับจากปลายทาง'}</div></div>
-          <div className="flex items-center gap-4 group/field"><label className={sideLabel}>พนักงานผู้ส่งโอน</label><div className={readOnlyValue}>{formData.sender_staff_id || '-'}</div></div>
-          <div className="flex items-center gap-4 group/field"><label className={sideLabel}>สถานะรวม</label><div className={`${readOnlyValue} italic text-orange-500 uppercase tracking-widest`}>Awaiting Final Approval</div></div>
-        </div>
-        <div className="space-y-6 flex flex-col justify-center">
-          <div className="p-8 bg-gray-50/50 rounded-3xl border border-gray-100 space-y-5 group/source hover:border-gray-300 transition-all shadow-inner">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-1.5 h-4 bg-gray-400 rounded-full" />
-              <h5 className="text-sm font-semibold text-gray-400 uppercase tracking-widest">ต้นทางที่โอน (Source)</h5>
-            </div>
-            <div className="flex items-center gap-4 group/field"><label className={sideLabel}>สาขาต้นทาง</label><div className={readOnlyValue}>Branch {formData.dispatch_branch_id}</div></div>
-            <div className="flex items-center gap-4 group/field"><label className={sideLabel}>คลังสินค้า</label><div className={readOnlyValue}>WH {formData.from_warehouse_id}</div></div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 relative z-10">
+        {/* Left Column: Document Details */}
+        <div className="xl:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <div className="space-y-2">
+            <label className="text-base font-semibold text-slate-500 ml-1">เลขที่อนุมัติ</label>
+            <div className="w-full px-5 py-3 rounded-xl border border-orange-100 bg-orange-50/30 text-base font-bold text-orange-600 shadow-inner">{formData.approval_no || '-'}</div>
           </div>
-          <div className="p-8 bg-orange-50/30 rounded-3xl border border-orange-100 space-y-5 group/dest hover:border-orange-300 transition-all shadow-inner">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-1.5 h-4 bg-orange-500 rounded-full" />
-              <h5 className="text-sm font-semibold text-orange-500 uppercase tracking-widest">ปลายทางที่รับ (Destination)</h5>
+          <div className="space-y-2">
+            <label className="text-base font-semibold text-slate-500 ml-1">เลขที่ใบโอนย้าย</label>
+            <div className="w-full px-5 py-3 rounded-xl border border-slate-100 bg-slate-50/50 text-base font-bold text-slate-900 shadow-sm">{formData.transfer_no || '-'}</div>
+          </div>
+          <div className="space-y-2">
+            <label className="text-base font-semibold text-slate-500 ml-1">วันที่โอนย้าย</label>
+            <div className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-white text-base font-semibold text-slate-800 shadow-sm">{formData.transfer_date || '-'}</div>
+          </div>
+          <div className="space-y-2">
+            <label className="text-base font-semibold text-slate-500 ml-1">วันที่รับโอน</label>
+            <div className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-white text-base font-semibold text-slate-400 italic shadow-sm">{formData.receive_date || 'รอยันยืนวันที่รับจากปลายทาง'}</div>
+          </div>
+          <div className="space-y-2 md:col-span-2">
+            <label className="text-base font-semibold text-slate-500 ml-1">พนักงานผู้ส่งโอน</label>
+            <div className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-white text-base font-semibold text-slate-800 shadow-sm">{formData.sender_staff_id || '-'}</div>
+          </div>
+        </div>
+
+        {/* Right Column: Routing Visualization */}
+        <div className="xl:col-span-5 grid grid-cols-1 gap-6">
+          <div className="bg-slate-50/30 p-8 rounded-[2rem] border border-slate-100/50 flex flex-col gap-6 relative">
+            <div className="flex items-center gap-6">
+              <div className="space-y-6 flex-1">
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-4 bg-orange-400 rounded-full" />
+                  <span className="text-base font-semibold text-slate-500">ต้นทาง (Origin)</span>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">สาขา</label>
+                  <div className="w-full px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800">Branch {formData.dispatch_branch_id}</div>
+                </div>
+              </div>
+              <div className="flex items-center justify-center pt-8">
+                <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-300 shadow-sm">
+                  <span className="text-lg font-black">→</span>
+                </div>
+              </div>
+              <div className="space-y-6 flex-1">
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-4 bg-emerald-400 rounded-full" />
+                  <span className="text-base font-semibold text-slate-500">ปลายทาง (Dest)</span>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">สาขา</label>
+                  <div className="w-full px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800">Branch {formData.receiving_branch_id}</div>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-4 group/field"><label className={sideLabel}>สาขาปลายทาง</label><div className={readOnlyValue}>Branch {formData.receiving_branch_id}</div></div>
-            <div className="flex items-center gap-4 group/field"><label className={sideLabel}>คลังสินค้า</label><div className={readOnlyValue}>WH {formData.to_warehouse_id}</div></div>
+            
+            <div className="grid grid-cols-2 gap-6 pt-4 border-t border-slate-100/50">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">คลังต้นทาง</label>
+                <div className="text-base font-bold text-slate-600">WH {formData.from_warehouse_id}</div>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">คลังปลายทาง</label>
+                <div className="text-base font-bold text-emerald-600">WH {formData.to_warehouse_id}</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
