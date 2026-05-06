@@ -20,6 +20,9 @@ import PremiumsAdjustmentPage from './features/premiums/components/gift-spare/Pr
 import PremiumsWithdrawalPage from './features/premiums/components/gift-spare/PremiumsWithdrawalPage';
 import PremiumsBacklogPage from './features/premiums/components/gift-spare/PremiumsBacklogPage';
 import PremiumsPriceUpdatePage from './features/premiums/components/gift-spare/PremiumsPriceUpdatePage';
+import InventoryDepreciationPage from './features/premiums/components/gift-spare/InventoryDepreciationPage';
+import PremiumsReturnVendorPage from './features/premiums/components/gift-spare/PremiumsReturnVendorPage';
+import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from './features/premiums/components/setup';
 import {
   ReceiveReportPage,
   StockBalanceReportPage,
@@ -228,11 +231,17 @@ function App() {
               <Route path="transfer" element={<WarehouseTransferPage />} />
               <Route path="in-transit" element={<InTransitItemsPage />} />
               <Route path="return-exchange" element={<PremiumsReturnPage />} />
+              <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
               <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
               <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
               <Route path="backlog" element={<PremiumsBacklogPage />} />
+              <Route path="depreciation" element={<InventoryDepreciationPage />} />
               <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
               <Route path="promotions" element={<SalesPromotionPage />} />
+              <Route path="setup/brands" element={<BrandSetupPage />} />
+              <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
+              <Route path="setup/product-master" element={<ProductMasterPage />} />
+              <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
               <Route path="reports">
                 <Route index element={<PremiumReportsOverview />} />
                 <Route path="receive" element={<ReceiveReportPage />} />

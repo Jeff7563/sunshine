@@ -1,27 +1,24 @@
+/**
+ * หน้า "มาตรฐานการออกแบบ Sunshine V4" (Sunshine V4 Design Standard)
+ * ทำหน้าที่: เป็นหน้าคู่มือและตัวอย่าง (Style Guide) สำหรับการออกแบบ UI ในโมดูลสต็อก
+ * ประกอบด้วย: สัดส่วนสีธีม, มาตรฐานตัวอักษร, รายการไอคอน, รูปแบบปุ่ม, ฟอร์ม, และตารางมาตรฐาน
+ */
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Alert } from '@/utils/sweetalert';
-import { PageHeader } from '../../components';
+
 import {
   TbPalette, TbTypography, TbHandClick, TbAlertCircle, TbTags, TbTable,
   TbGridDots, TbIcons, TbInputSearch, TbChevronLeft, TbChevronRight, TbChevronUp,
   TbBuildingWarehouse, TbArrowBackUp, TbFileDescription, TbUserCircle, TbCircleCheckFilled,
-  TbCurrencyBaht, TbArrowsTransferDown, TbReceiptTax, TbCalendarSearch,
-  TbEdit, TbFileText, TbBox, TbHistory, TbTrash, TbReceipt, TbArrowsLeftRight, TbFolder
+  TbCurrencyBaht, TbArrowsTransferDown, TbReceiptTax, TbCalendarSearch, TbSearch,
+  TbEdit, TbFileText, TbBox, TbHistory, TbTrash, TbReceipt, TbArrowsLeftRight, TbFolder,
+  TbTruckDelivery, TbTruckReturn
 } from 'react-icons/tb';
 import { FaFloppyDisk, FaArrowLeft, FaPlus, FaXmark, FaListUl, FaMagnifyingGlass } from 'react-icons/fa6';
 import { EmptyState, TableSkeleton, Skeleton, DashboardSkeleton } from '../../components';
 
-/* ── Sunshine V4 Design Tokens ── */
-const V4 = {
-  orange: '#f97316',
-  orangeHover: '#ea580c',
-  black: '#1a1a1a',
-  darkGray: '#404040',
-  gray: '#9ca3af',
-  lightGray: '#f3f4f6',
-  white: '#ffffff',
-};
+
 
 const SectionTitle = ({ icon: Icon, title, sub }: { icon: any; title: string; sub: string }) => (
   <div className="flex items-center gap-3 mb-6">

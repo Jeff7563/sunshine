@@ -1,6 +1,9 @@
 /**
- * หน้า "ปรับปรุงราคาขายใหม่" (Multi-Level Price Update)
- * ปรับปรุง: รวมส่วนกำหนดวันที่/พนักงาน และส่วนแก้ไขราคาไว้ในหน้าเดียวกัน (Remove Tabs)
+ * หน้า "ปรับปรุงราคาของแถม" (Premiums Price Update)
+ * ทำหน้าที่:
+ * 1. จัดการและอัปเดตราคาขาย/ราคาทุน ของสินค้าพรีเมียมและอะไหล่
+ * 2. รองรับการตั้งราคาหลายระดับ (L1, L2, L3) ตามกลุ่มลูกค้าหรือประเภทการขาย
+ * 3. บันทึกประวัติการเปลี่ยนแปลงราคาและกำหนดวันที่เริ่มมีผล (Effective Date)
  */
 import React, { useState } from 'react';
 import { 
@@ -42,14 +45,14 @@ const PremiumsPriceUpdatePage: React.FC = () => {
     // Helper for Form Inputs
     const FormInput = ({ label, value, defaultValue, readOnly = false, type = "text", icon: Icon }: any) => (
         <div className="space-y-1.5 flex-1 min-w-[200px]">
-            <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">{label}</label>
+            <label className="text-sm font-semibold text-gray-400 ml-1">{label}</label>
             <div className="relative group">
                 <input 
                     type={type} 
                     value={value}
                     defaultValue={defaultValue}
                     readOnly={readOnly}
-                    className={`w-full pl-4 ${Icon ? 'pr-10' : 'pr-4'} py-3 ${readOnly ? 'bg-gray-50/50 text-gray-500' : 'bg-white text-gray-800'} border border-gray-100 rounded-2xl text-sm font-bold shadow-sm focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none transition-all`}
+                    className={`w-full pl-4 ${Icon ? 'pr-10' : 'pr-4'} py-3 ${readOnly ? 'bg-gray-50/50 text-gray-500' : 'bg-white text-gray-800'} border border-gray-100 rounded-2xl text-base font-semibold shadow-sm focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none transition-all`}
                 />
                 {Icon && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-300 group-hover:text-orange-500 transition-colors">
@@ -70,14 +73,14 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                             <TbCurrencyDollar size={36} />
                         </div>
                         <div>
-                            <h1 className="text-3xl font-black text-gray-800 tracking-tight">ปรับปรุงราคาขาย</h1>
-                            <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mt-1">Multi-Level Pricing Management</p>
+                            <h1 className="text-2xl font-bold text-gray-800">ปรับปรุงราคาขาย</h1>
+                            <p className="text-sm font-semibold text-gray-400 mt-1">Multi-Level Pricing Management</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
                         <button 
-                            onClick={() => setView('entry')}
-                            className="flex items-center gap-3 px-8 py-4 bg-orange-600 text-white rounded-[20px] font-black shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 group"
+                            onClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                            className="flex items-center gap-3 px-8 py-4 bg-orange-600 text-white rounded-[20px] text-base font-semibold shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 group"
                         >
                             <TbPlus size={24} className="group-hover:rotate-90 transition-transform duration-300" />
                             บันทึกราคาใหม่
@@ -96,8 +99,8 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                                 <stat.icon size={28} />
                             </div>
                             <div>
-                                <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{stat.label}</p>
-                                <p className="text-2xl font-black text-gray-800 mt-1">{stat.value}</p>
+                                <p className="text-sm font-semibold text-gray-400">{stat.label}</p>
+                                <p className="text-2xl font-bold text-gray-800 mt-1">{stat.value}</p>
                             </div>
                         </div>
                     ))}
@@ -107,7 +110,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                     <div className="p-8 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <div className="w-2 h-8 bg-orange-500 rounded-full" />
-                            <h3 className="text-xl font-black text-gray-800">ประวัติการปรับราคาล่าสุด</h3>
+                            <h3 className="text-xl font-semibold text-gray-800">ประวัติการปรับราคาล่าสุด</h3>
                         </div>
                         <div className="flex items-center gap-3">
                             <div className="relative group">
@@ -116,31 +119,31 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="ค้นหารหัสสินค้า / SKU..."
-                                    className="w-full md:w-80 pl-12 pr-6 py-3.5 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all outline-none text-sm font-bold shadow-inner"
+                                    className="text-base font-semibold w-full md:w-80 pl-12 pr-6 py-3.5 rounded-2xl border border-gray-100 bg-gray-50/50 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all outline-none shadow-inner"
                                 />
                             </div>
                         </div>
                     </div>
                     <div className="overflow-x-auto">
                         <table className="w-full text-left">
-                            <thead>
-                                <tr className="bg-gray-50/30 text-xs">
-                                    <th className="px-8 py-5 font-black text-gray-400 uppercase tracking-widest">รหัสสินค้า</th>
-                                    <th className="px-8 py-5 font-black text-gray-400 uppercase tracking-widest">ชื่อรายการ</th>
-                                    <th className="px-4 py-5 font-black text-gray-400 uppercase tracking-widest text-right">ราคาใหม่ (L1)</th>
-                                    <th className="px-8 py-5 font-black text-gray-400 uppercase tracking-widest text-center">วันที่ Update</th>
-                                    <th className="px-8 py-5 font-black text-gray-400 uppercase tracking-widest text-center">สถานะ</th>
+                            <thead className="text-sm font-semibold">
+                                <tr className="bg-gray-50/30">
+                                    <th className="px-8 py-5 text-gray-400">รหัสสินค้า</th>
+                                    <th className="px-8 py-5 text-gray-400">ชื่อรายการ</th>
+                                    <th className="px-4 py-5 text-gray-400 text-right">ราคาใหม่ (L1)</th>
+                                    <th className="px-8 py-5 text-gray-400 text-center">วันที่ Update</th>
+                                    <th className="px-8 py-5 text-gray-400 text-center">สถานะ</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-50 text-sm">
+                            <tbody className="divide-y divide-gray-50 text-sm font-semibold">
                                 {[1, 2, 3].map((i) => (
                                     <tr key={i} className="hover:bg-orange-50/30 transition-colors group">
-                                        <td className="px-8 py-6"><span className="font-black text-orange-600">GIFT-00{i}</span></td>
-                                        <td className="px-8 py-6 font-black text-gray-800">หมวกกันน็อคเต็มใบ Premium</td>
-                                        <td className="px-4 py-6 text-right font-black text-gray-900 text-lg">1,250.00</td>
-                                        <td className="px-8 py-6 text-center font-bold text-gray-500">20/04/2026</td>
+                                        <td className="px-8 py-6"><span className="text-orange-600">GIFT-00{i}</span></td>
+                                        <td className="px-8 py-6 text-gray-800">หมวกกันน็อคเต็มใบ Premium</td>
+                                        <td className="px-4 py-6 text-right text-gray-900">1,250.00</td>
+                                        <td className="px-8 py-6 text-center text-gray-500">20/04/2026</td>
                                         <td className="px-8 py-6 text-center">
-                                            <span className={`px-3 py-1.5 rounded-xl text-[10px] font-black border uppercase tracking-wider shadow-sm ${i === 1 ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
+                                            <span className={`px-3 py-1.5 rounded-xl text-sm font-semibold border ${i === 1 ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
                                                 {i === 1 ? 'W : รออัปเดต' : 'U : อัปเดตแล้ว'}
                                             </span>
                                         </td>
@@ -163,13 +166,13 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                         <TbArrowLeft size={28} />
                     </button>
                     <div>
-                        <h2 className="text-2xl font-black text-gray-800 tracking-tight">บันทึกราคาขายใหม่ (Pricing Record)</h2>
-                        <p className="text-[10px] font-black text-orange-500 uppercase tracking-[0.2em] mt-1">Multi-Level Pricing Configuration</p>
+                        <h2 className="text-2xl font-bold text-gray-800">บันทึกราคาขายใหม่ (Pricing Record)</h2>
+                        <p className="text-sm font-semibold text-orange-500 mt-1">Multi-Level Pricing Configuration</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button onClick={() => setView('list')} className="px-6 py-3.5 bg-white border border-gray-100 text-gray-500 rounded-2xl text-sm font-bold hover:bg-rose-50 hover:text-rose-600 transition-all">ยกเลิก</button>
-                    <button onClick={submitPriceUpdate} className="flex items-center gap-3 px-10 py-3.5 bg-orange-600 text-white rounded-2xl text-sm font-black shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 group">
+                    <button onClick={() => setView('list')} className="px-6 py-3.5 bg-white border border-gray-100 text-gray-500 rounded-2xl text-base font-semibold hover:bg-rose-50 hover:text-rose-600 transition-all">ยกเลิก</button>
+                    <button onClick={submitPriceUpdate} className="flex items-center gap-3 px-10 py-3.5 bg-orange-600 text-white rounded-2xl text-base font-semibold shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 group">
                         <TbCheck size={20} className="group-hover:scale-125 transition-transform" /> ยืนยันบันทึกราคา
                     </button>
                 </div>
@@ -182,27 +185,27 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                         <div className="space-y-6">
                             <div className="flex items-center gap-3">
                                 <div className="w-1.5 h-5 bg-orange-500 rounded-full" />
-                                <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest">ข้อมูลเวลาที่มีผล</h4>
+                                <h4 className="text-sm font-semibold text-gray-800">ข้อมูลเวลาที่มีผล</h4>
                             </div>
                             <div className="space-y-5">
                                 <FormInput label="วันที่ราคาเริ่มมีผล (Effective Date)" defaultValue="25/04/2026" icon={TbCalendar} />
                                 <div className="p-5 bg-blue-50/50 rounded-3xl border border-blue-100 flex items-center gap-4">
                                     <TbInfoCircle className="text-blue-500" size={20} />
-                                    <p className="text-[11px] font-bold text-blue-700 leading-relaxed">ราคาใหม่จะมีผลในการคำนวณเบิกจ่ายทันทีนับจากวันที่ระบุ</p>
+                                    <p className="text-sm font-semibold text-blue-700 leading-relaxed">ราคาใหม่จะมีผลในการคำนวณเบิกจ่ายทันทีนับจากวันที่ระบุ</p>
                                 </div>
                             </div>
                         </div>
                         <div className="space-y-6">
                             <div className="flex items-center gap-3">
                                 <div className="w-1.5 h-5 bg-emerald-500 rounded-full" />
-                                <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest">ข้อมูลผู้บันทึก</h4>
+                                <h4 className="text-xl font-semibold text-gray-800">ข้อมูลผู้บันทึก</h4>
                             </div>
                             <div className="space-y-5">
                                 <FormInput label="พนักงานผู้รับผิดชอบ" defaultValue="SP137 - สมพร ใจดี" icon={TbUser} />
                                 <div className="bg-gray-900 p-5 rounded-[28px] text-white flex justify-between items-center shadow-lg">
                                     <div className="flex flex-col">
-                                        <span className="text-[9px] font-black uppercase tracking-widest text-gray-500">บันทึก ณ วันที่</span>
-                                        <span className="text-xl font-black">25/04/2026</span>
+                                        <span className="text-sm font-semibold text-gray-500">บันทึก ณ วันที่</span>
+                                        <span className="text-lg font-bold">25/04/2026</span>
                                     </div>
                                     <TbDeviceFloppy className="text-emerald-500" size={28} />
                                 </div>
@@ -219,11 +222,11 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                                 <TbReceipt size={28} />
                             </div>
                             <div>
-                                <h4 className="text-lg font-black text-white tracking-tight">แก้ไขราคาสินค้า</h4>
-                                <p className="text-gray-500 text-[10px] font-bold uppercase tracking-widest mt-1">Pricing Multi-Level Setup</p>
+                                <h4 className="text-xl font-semibold text-white">แก้ไขราคาสินค้า</h4>
+                                <p className="text-gray-500 text-sm font-semibold mt-1">Pricing Multi-Level Setup</p>
                             </div>
                         </div>
-                        <button className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-2xl font-black text-sm hover:bg-orange-700 transition-all active:scale-95 shadow-lg">
+                        <button className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-2xl text-base font-semibold hover:bg-orange-700 transition-all active:scale-95 shadow-lg">
                             <TbPlus /> เพิ่มรายการ (F2)
                         </button>
                     </div>
@@ -231,15 +234,15 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                     <div className="p-8">
                         <div className="bg-white rounded-[32px] border border-gray-100 shadow-inner overflow-hidden min-h-[400px]">
                             <table className="w-full">
-                                <thead>
+                                <thead className="text-sm font-semibold">
                                     <tr className="bg-gray-800 text-white border-b border-gray-700">
-                                        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-center w-16" rowSpan={2}>#</th>
-                                        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest border-r border-white/5" rowSpan={2}>รหัสสินค้า / รายการ</th>
-                                        <th className="px-6 py-2 text-[10px] font-black uppercase tracking-widest text-center border-b border-white/5" colSpan={3}>ราคาใหม่</th>
-                                        <th className="px-6 py-2 text-[10px] font-black uppercase tracking-widest text-center border-b border-white/5 bg-gray-700/50" colSpan={3}>ราคาเดิม</th>
-                                        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-center w-24" rowSpan={2}>จัดการ</th>
+                                        <th className="px-6 py-5 text-center w-16" rowSpan={2}>#</th>
+                                        <th className="px-6 py-5 border-r border-white/5" rowSpan={2}>รหัสสินค้า / รายการ</th>
+                                        <th className="px-6 py-2 text-center border-b border-white/5" colSpan={3}>ราคาใหม่</th>
+                                        <th className="px-6 py-2 text-center border-b border-white/5 bg-gray-700/50" colSpan={3}>ราคาเดิม</th>
+                                        <th className="px-6 py-5 text-center w-24" rowSpan={2}>จัดการ</th>
                                     </tr>
-                                    <tr className="bg-gray-900 text-[9px] font-black text-gray-500 uppercase">
+                                    <tr className="bg-gray-900 text-xs font-semibold text-gray-400">
                                         <th className="px-4 py-2 text-right border-r border-white/5">Level 1</th>
                                         <th className="px-4 py-2 text-right border-r border-white/5">Level 2</th>
                                         <th className="px-4 py-2 text-right border-r border-white/5 text-orange-500">Level 3</th>
@@ -248,35 +251,35 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                                         <th className="px-4 py-2 text-right border-white/5 bg-gray-800/50">Level 3</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className="text-sm font-semibold">
                                     <tr className="border-b border-gray-50/50 group hover:bg-orange-50/30 transition-colors">
-                                        <td className="px-6 py-6 text-center text-sm font-black text-gray-200">1</td>
+                                        <td className="px-6 py-6 text-center text-gray-200">1</td>
                                         <td className="px-6 py-6 border-r border-gray-50">
                                             <div className="flex gap-2 items-center">
-                                                <span className="font-black text-orange-600">GIFT-001</span>
+                                                <span className="text-orange-600">GIFT-001</span>
                                                 <TbSearch className="text-gray-300 group-hover:text-orange-400" />
                                             </div>
-                                            <p className="text-[10px] font-bold text-gray-400 mt-1 uppercase">หมวกกันน็อคเต็มใบ Premium</p>
+                                            <p className="text-sm font-semibold text-gray-400 mt-1">หมวกกันน็อคเต็มใบ Premium</p>
                                         </td>
                                         <td className="px-2 border-r border-gray-50">
-                                            <input type="text" defaultValue="1250" className="w-full px-2 py-2 bg-orange-50/50 border border-orange-100 rounded-xl text-right font-black text-orange-700 outline-none focus:bg-white" />
+                                            <input type="text" defaultValue="1250" className="w-full px-2 py-2 bg-orange-50/50 border border-orange-100 rounded-xl text-right text-base font-semibold text-orange-700 outline-none focus:bg-white" />
                                         </td>
                                         <td className="px-2 border-r border-gray-50">
-                                            <input type="text" defaultValue="1100" className="w-full px-2 py-2 bg-orange-50/50 border border-orange-100 rounded-xl text-right font-black text-orange-700 outline-none focus:bg-white" />
+                                            <input type="text" defaultValue="1100" className="w-full px-2 py-2 bg-orange-50/50 border border-orange-100 rounded-xl text-right text-base font-semibold text-orange-700 outline-none focus:bg-white" />
                                         </td>
                                         <td className="px-2 border-r border-gray-50">
-                                            <input type="text" defaultValue="1000" className="w-full px-2 py-2 bg-orange-50/50 border border-orange-100 rounded-xl text-right font-black text-orange-700 outline-none focus:bg-white" />
+                                            <input type="text" defaultValue="1000" className="w-full px-2 py-2 bg-orange-50/50 border border-orange-100 rounded-xl text-right text-base font-semibold text-orange-700 outline-none focus:bg-white" />
                                         </td>
-                                        <td className="px-4 text-right font-bold text-gray-400 border-r border-gray-50 bg-gray-50/50">1100.00</td>
-                                        <td className="px-4 text-right font-bold text-gray-400 border-r border-gray-50 bg-gray-50/50">1000.00</td>
-                                        <td className="px-4 text-right font-bold text-gray-400 bg-gray-50/50">900.00</td>
+                                        <td className="px-4 text-right text-gray-400 border-r border-gray-50 bg-gray-50/50">1100.00</td>
+                                        <td className="px-4 text-right text-gray-400 border-r border-gray-50 bg-gray-50/50">1000.00</td>
+                                        <td className="px-4 text-right text-gray-400 bg-gray-50/50">900.00</td>
                                         <td className="px-6 py-6 text-center">
                                             <button className="p-2 text-gray-200 hover:text-rose-500 transition-all"><TbTrash size={20} /></button>
                                         </td>
                                     </tr>
                                     {[...Array(3)].map((_, i) => (
                                         <tr key={i} className="border-b border-gray-50/50 h-16">
-                                            <td className="px-6 py-6 text-center text-sm font-bold text-gray-50/50">{i + 2}</td>
+                                            <td className="px-6 py-6 text-center text-gray-50/50">{i + 2}</td>
                                             <td className="px-6 py-6 border-r border-gray-50"></td>
                                             <td className="px-2 border-r border-gray-50"></td>
                                             <td className="px-2 border-r border-gray-50"></td>
@@ -295,18 +298,18 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                         <div className="bg-orange-50 p-6 rounded-[32px] border border-orange-100 flex flex-wrap items-center justify-between gap-6 shadow-sm mt-8">
                             <div className="flex items-center gap-8">
                                 <div className="flex flex-col">
-                                    <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest">รายการที่ปรับราคา</span>
-                                    <span className="text-2xl font-black text-orange-700 tracking-tighter">1 รายการ</span>
+                                    <span className="text-base font-semibold text-orange-400">รายการที่ปรับราคา</span>
+                                    <span className="text-2xl font-bold text-orange-700">1 รายการ</span>
                                 </div>
                                 <div className="w-px h-10 bg-orange-200" />
                                 <div className="flex flex-col">
-                                    <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest">สถานะปัจจุบัน</span>
-                                    <span className="text-xl font-black text-orange-600">พร้อมบันทึกข้อมูล</span>
+                                    <span className="text-base font-semibold text-orange-400">สถานะปัจจุบัน</span>
+                                    <span className="text-xl font-semibold text-orange-600">พร้อมบันทึกข้อมูล</span>
                                 </div>
                             </div>
                             <div className="bg-gray-900 px-6 py-3 rounded-2xl flex items-center gap-3">
                                 <TbSettings className="text-orange-500 animate-spin-slow" size={20} />
-                                <span className="text-xs font-black text-white uppercase tracking-widest">Auto-Pricing Calculation Active</span>
+                                <span className="text-sm font-semibold text-white">Auto-Pricing Calculation Active</span>
                             </div>
                         </div>
                     </div>
@@ -315,7 +318,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
 
             <div className="max-w-7xl mx-auto mt-8 flex items-center justify-center gap-3 opacity-30">
                 <TbInfoCircle className="text-gray-400" />
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em]">Premium Multi-Level Pricing Module • Sunshine System</p>
+                <p className="text-sm font-semibold text-gray-400">Premium Multi-Level Pricing Module • Sunshine System</p>
             </div>
         </div>
     );
