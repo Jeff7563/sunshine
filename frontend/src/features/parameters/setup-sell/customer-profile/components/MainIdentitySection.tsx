@@ -99,7 +99,11 @@ const MainIdentitySection = ({ form, onFieldChange, onNameChange, onCustomerSele
                         <input
                             type="radio"
                             checked={form.customerType === 'person'}
-                            onChange={() => onFieldChange('customerType', 'person')}
+                            onChange={() => {
+                                onFieldChange('customerType', 'person');
+                                onFieldChange('organizationType', 'head-office');
+                                onFieldChange('branchCode', '');
+                            }}
                             className="h-4 w-4 text-orange-500 focus:ring-orange-500"
                         />
                         บุคคล
@@ -148,38 +152,40 @@ const MainIdentitySection = ({ form, onFieldChange, onNameChange, onCustomerSele
                 title="ค้นหารหัสบัญชีลูกหนี้"
             />
 
-            <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-gray-700">ประเภทองค์กร</label>
-                <div className="space-y-2 rounded-xl border border-gray-100 bg-gray-50/50 p-3">
-                    <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                        <input
-                            type="radio"
-                            checked={form.organizationType === 'head-office'}
-                            onChange={() => onFieldChange('organizationType', 'head-office')}
-                            className="h-4 w-4 text-orange-500 focus:ring-orange-500"
-                        />
-                        สำนักงานใหญ่
-                    </label>
-                    <div className="flex items-center gap-2">
-                        <label className="flex items-center gap-2 text-sm text-gray-700 whitespace-nowrap cursor-pointer">
+            {form.customerType === 'company' && (
+                <div className="space-y-1.5">
+                    <label className="text-sm font-semibold text-gray-700">ประเภทองค์กร</label>
+                    <div className="space-y-2 rounded-xl border border-gray-100 bg-gray-50/50 p-3">
+                        <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                             <input
                                 type="radio"
-                                checked={form.organizationType === 'branch'}
-                                onChange={() => onFieldChange('organizationType', 'branch')}
+                                checked={form.organizationType === 'head-office'}
+                                onChange={() => onFieldChange('organizationType', 'head-office')}
                                 className="h-4 w-4 text-orange-500 focus:ring-orange-500"
                             />
-                            สาขาที่
+                            สำนักงานใหญ่
                         </label>
-                        <input
-                            value={form.branchCode}
-                            onChange={(event) => onFieldChange('branchCode', event.target.value)}
-                            placeholder="รหัสสาขา"
-                            className={inputCls}
-                            disabled={form.organizationType !== 'branch'}
-                        />
+                        <div className="flex items-center gap-2">
+                            <label className="flex items-center gap-2 text-sm text-gray-700 whitespace-nowrap cursor-pointer">
+                                <input
+                                    type="radio"
+                                    checked={form.organizationType === 'branch'}
+                                    onChange={() => onFieldChange('organizationType', 'branch')}
+                                    className="h-4 w-4 text-orange-500 focus:ring-orange-500"
+                                />
+                                สาขาที่
+                            </label>
+                            <input
+                                value={form.branchCode}
+                                onChange={(event) => onFieldChange('branchCode', event.target.value)}
+                                placeholder="รหัสสาขา"
+                                className={inputCls}
+                                disabled={form.organizationType !== 'branch'}
+                            />
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
         </div>
     </section>
 );

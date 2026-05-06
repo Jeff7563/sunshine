@@ -53,10 +53,11 @@ const FinancialContactSection = ({ form, onFieldChange }: FinancialContactSectio
             />
 
             <CustomerProfileFormInput
-                label="Fax"
-                value={form.fax}
-                onChange={(value) => onFieldChange('fax', String(value))}
-                placeholder="ระบุ Fax"
+                label="e-mail"
+                type="email"
+                value={form.email}
+                onChange={(value) => onFieldChange('email', String(value))}
+                placeholder="ระบุ e-mail"
             />
 
             <div className="space-y-1.5">

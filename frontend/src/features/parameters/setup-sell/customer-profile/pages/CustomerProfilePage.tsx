@@ -80,7 +80,7 @@ const CustomerProfilePage = () => {
                 {addressForm.createModalOpen ? (
                     <ModalFrame
                         title="เพิ่มที่อยู่ลูกค้า"
-                        subtitle="บันทึกแล้วระบบจะผูกที่อยู่นี้เข้ากับหมวดที่เลือกจากหน้าเดิมให้ทันที"
+                        subtitle="เลือกประเภทที่อยู่ในฟอร์มได้ทันที โดยระบบจะตั้งค่าตามรายการที่เปิดมาล่าสุดให้ก่อน"
                         maxWidth="7xl"
                         onClose={addressForm.closeCreateModal}
                     >

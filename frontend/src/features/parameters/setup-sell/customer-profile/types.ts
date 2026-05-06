@@ -26,7 +26,8 @@ export interface CustomerAddress {
     phone: string;
     fax: string;
     remarks: string;
-    mapImageUrl: string;
+    lat: number | null;
+    lng: number | null;
 }
 
 export type CustomerAddressOrderKey = 'mailing' | 'registered' | 'current';
@@ -71,7 +72,7 @@ export interface CustomerProfileFormFields {
 	monthlyIncome: string;
 	extraIncome: string;
 	mobilePhone: string;
-	fax: string;
+	email: string;
 	customerStatus: string;
 	creditDays: string;
 	creditBranch: string;
