@@ -2,13 +2,12 @@
  * หน้า Layout หลักของระบบจัดการของแถม
  * ทำหน้าที่จัดการแถบนำทางด้านบน (Top Navigation) และเป็นโครงสร้างหลักสำหรับหน้าย่อยอื่นๆ ในฟีเจอร์ Premiums
  */
-import { useState, useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import ActionSpeedDial from '@/features/stock/components/ActionSpeedDial';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   TbGift,
   TbClock,
-  TbChevronDown,
   TbBox,
   TbPlus,
   TbSettings,
@@ -115,9 +114,6 @@ const premiumMenuItems: NavMenuItem[] = [
 
 const PremiumsLayout = () => {
   const location = useLocation();
-  const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
-  const menuRefs = useRef<Record<string, HTMLLIElement | null>>({});
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isMenuActive = (item: NavMenuItem) => {

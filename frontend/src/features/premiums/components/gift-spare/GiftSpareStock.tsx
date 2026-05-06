@@ -9,10 +9,11 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { 
-    TbBox, TbTruckDelivery, TbTrendingDown, 
+    TbBox, TbTrendingDown, 
     TbPlus, TbSearch, TbFileText, TbPrinter, TbDownload,
     TbArrowLeft, TbCheck,
-    TbCurrencyDollar, TbHistory, TbTruckReturn, TbBuildingWarehouse
+    TbCurrencyDollar, TbHistory, TbTruckReturn, TbBuildingWarehouse,
+    TbTools, TbFileInvoice, TbShoppingCart, TbFileExport, TbArrowsRightLeft
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';   
@@ -185,30 +186,43 @@ const GiftSpareStockPage = () => {
                         <h2 className="text-2xl font-bold text-gray-800">บันทึกด่วน</h2>
                     </div>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {[
-                            { label: 'รับสินค้าเข้า', icon: TbTruckDelivery, desc: 'บันทึกรับของแถมใหม่', color: 'bg-white border-gray-200 text-orange-600', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/receive') },
-                            { label: 'ติดตามใบสั่งซื้อ', icon: TbSearch, desc: 'เช็กสถานะการจัดส่ง', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => setView('track-order') },
-                            { label: 'เบิกของแถม', icon: TbPlus, desc: 'จ่ายของตามสัญญา/Port', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/withdrawal') },
-                            { label: 'ส่งคืนผู้จำหน่าย', icon: TbTruckReturn, desc: 'บันทึกส่งของคืน Vendor', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/return-vendor') },
-                            { label: 'ขายหน้าร้าน', icon: TbCurrencyDollar, desc: 'ขายปลีกตัดสต๊อกทันที', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => setView('front-sale') },
-                            { label: 'สถานะคลังทั้งหมด', icon: TbBuildingWarehouse, desc: 'เช็กยอดแยกตามสาขา', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => setView('warehouse-status') },
-                            { label: 'บันทึกค่าเสื่อม', icon: TbTrendingDown, desc: 'ปรับลดมูลค่าสินค้าชำรุด', color: 'bg-white border-gray-200 text-gray-700', hover: 'hover:border-orange-600 hover:bg-orange-50/50', action: () => navigate('/premiums/depreciation') },
+                            { label: 'รับสินค้าเข้าสต็อก', icon: TbBuildingWarehouse, desc: 'บันทึกรับของแถมใหม่เข้าสู่คลัง', path: '/premiums/receive' },
+                            { label: 'บันทึกต้นทุนสินค้ารับ', icon: TbCurrencyDollar, desc: 'จัดการต้นทุนสินค้าพรีเมียม', path: '/premiums/received-cost' },
+                            { label: 'บันทึกต้นทุนค่าซ่อมรถ', icon: TbTools, desc: 'บันทึกค่าใช้จ่ายงานซ่อมบำรุง', path: '/premiums/repair-cost' },
+                            { label: 'ใบกำกับภาษีย้อนหลัง', icon: TbFileInvoice, desc: 'จัดการเอกสารภาษีซื้อย้อนหลัง', path: '/premiums/backdated-tax' },
+                            { label: 'ขายสินค้าหน้าร้าน', icon: TbShoppingCart, desc: 'ขายปลีกตัดสต๊อกทันที', path: '/premiums/sales' },
+                            { label: 'เบิกสินค้า (Picking Slip)', icon: TbFileExport, desc: 'จ่ายของตามสัญญา/Port', path: '/premiums/withdrawal' },
+                            { label: 'ส่งคืนผู้จำหน่าย', icon: TbTruckReturn, desc: 'บันทึกส่งของคืน Vendor', path: '/premiums/return-vendor' },
+                            { label: 'รับคืน/เปลี่ยนสินค้า', icon: TbArrowsRightLeft, desc: 'บันทึกรับคืนหรือเปลี่ยนสินค้า', path: '/premiums/return-exchange' },
+                            { label: 'สถานะคลังสินค้าทั้งหมด', icon: TbBuildingWarehouse, desc: 'ตรวจสอบสถานะและรายการสินค้าในแต่ละคลัง', view: 'warehouse-status' },
                         ].map((act, i) => (
                             <button 
                                 key={i} 
-                                onClick={act.action} 
-                                className={`flex flex-col text-left p-5 border rounded-xl transition-all hover:shadow-md active:scale-95 ${i === 0 ? 'bg-[#fffaf6] border-orange-300' : 'bg-[#fffaf6] border-orange-100 hover:border-orange-200'}`}
+                                onClick={() => {
+                                    if (act.view) {
+                                        setView(act.view as any);
+                                    } else {
+                                        navigate(act.path!);
+                                    }
+                                }} 
+                                className="flex flex-col text-left p-6 bg-white border border-gray-100 rounded-[2rem] transition-all hover:shadow-xl hover:border-orange-200 hover:-translate-y-1 active:scale-95 group"
                             >
-                                <div className="flex items-center gap-4">
-                                    <div className={`w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center shadow-sm border transition-all ${i === 0 ? 'bg-orange-600 border-orange-500 text-white' : 'bg-white text-orange-600 border-gray-100'}`}>
-                                        <act.icon size={24} />
+                                <div className="flex items-center gap-5">
+                                    <div className="w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center bg-orange-50 text-orange-600 border border-orange-100 shadow-sm transition-all group-hover:bg-orange-600 group-hover:text-white group-hover:scale-110">
+                                        <act.icon size={28} />
                                     </div>
-                                    <h4 className={`text-base font-bold ${i === 0 ? 'text-orange-900' : 'text-gray-800'}`}>
-                                        {act.label}
-                                    </h4>
+                                    <div className="flex flex-col">
+                                        <h4 className="text-lg font-black text-gray-800 group-hover:text-orange-700 transition-colors leading-tight">
+                                            {act.label}
+                                        </h4>
+                                        <p className="text-[11px] font-bold mt-1 text-gray-400 uppercase tracking-widest opacity-60 group-hover:opacity-100 transition-opacity">
+                                            Quick Action
+                                        </p>
+                                    </div>
                                 </div>
-                                <p className={`text-[11px] font-bold mt-4 uppercase tracking-wider ${i === 0 ? 'text-orange-500/70' : 'text-gray-400'}`}>
+                                <p className="text-sm font-bold mt-5 text-gray-400 leading-relaxed group-hover:text-gray-500">
                                     {act.desc}
                                 </p>
                             </button>
@@ -503,7 +517,10 @@ const GiftSpareStockPage = () => {
     }
 
     if (view === 'warehouse-status') {
-        return <WarehouseStatusPage />;
+        return <WarehouseStatusPage onBack={() => {
+            setSearchParams({});
+            setView('dashboard');
+        }} />;
     }
 
     // --- SUB-VIEWS (Forms) ---

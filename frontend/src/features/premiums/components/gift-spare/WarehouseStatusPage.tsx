@@ -41,7 +41,11 @@ interface WarehouseStock {
     status: 'active' | 'full' | 'maintenance';
 }
 
-const WarehouseStatusPage: React.FC = () => {
+interface WarehouseStatusPageProps {
+    onBack?: () => void;
+}
+
+const WarehouseStatusPage: React.FC<WarehouseStatusPageProps> = ({ onBack }) => {
     const [view, setView] = useState<'list' | 'add' | 'detail'>('list');
     const [selectedWarehouse, setSelectedWarehouse] = useState<WarehouseStock | null>(null);
     const [search, setSearch] = useState('');
@@ -143,6 +147,7 @@ const WarehouseStatusPage: React.FC = () => {
                         <PageHeader 
                             icon={TbBuildingWarehouse} 
                             title="สถานะคลังสินค้าทั้งหมด" 
+                            onBack={() => onBack?.()}
                             breadcrumbs={[
                                 { label: 'พรีเมียม / ของแถม' },
                                 { label: 'สถานะคลังสินค้า', active: true }

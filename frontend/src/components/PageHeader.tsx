@@ -1,4 +1,5 @@
 import type { IconType } from 'react-icons';
+import { TbArrowLeft } from 'react-icons/tb';
 
 interface BreadcrumbItem {
   label: string;
@@ -10,17 +11,26 @@ interface PageHeaderProps {
   icon: IconType;
   title: string;
   breadcrumbs?: BreadcrumbItem[];
+  onBack?: () => void;
 }
 
-const PageHeader = ({ icon: Icon, title, breadcrumbs }: PageHeaderProps) => (
-  <div className="flex items-center gap-3">
+const PageHeader = ({ icon: Icon, title, breadcrumbs, onBack }: PageHeaderProps) => (
+  <div className="flex items-center gap-4">
+    {onBack && (
+      <button 
+        onClick={onBack} 
+        className="w-10 h-10 flex items-center justify-center border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 transition-all shadow-sm shrink-0 mr-1"
+      >
+        <TbArrowLeft size={18} />
+      </button>
+    )}
     <Icon className="w-6 h-6 text-orange-500" />
     <div>
-      <h2 className="text-xl font-bold text-gray-900 tracking-tight">{title}</h2>
-      <nav className="flex text-[12px] text-gray-400 gap-2 mt-1">
+      <h2 className="text-xl font-bold text-gray-900 tracking-tight leading-none">{title}</h2>
+      <nav className="flex text-[12px] text-gray-400 gap-2 mt-1.5">
         {breadcrumbs?.map((item, idx) => (
           <span key={idx} className="flex items-center">
-            {idx > 0 && <span className="mx-2 text-gray-300">/</span>}
+            {idx > 0 && <span className="mx-1 text-gray-300">/</span>}
             <span 
               className={`
                 ${item.active ? 'text-orange-500 font-bold' : 'font-semibold'} 

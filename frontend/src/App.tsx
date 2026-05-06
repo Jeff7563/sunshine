@@ -22,6 +22,9 @@ import PremiumsBacklogPage from './features/premiums/components/gift-spare/Premi
 import PremiumsPriceUpdatePage from './features/premiums/components/gift-spare/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from './features/premiums/components/gift-spare/InventoryDepreciationPage';
 import PremiumsReturnVendorPage from './features/premiums/components/gift-spare/PremiumsReturnVendorPage';
+import PremiumsReceivedCostPage from './features/premiums/components/gift-spare/PremiumsReceivedCostPage';
+import PremiumsRepairCostPage from './features/premiums/components/gift-spare/PremiumsRepairCostPage';
+import PremiumsRetroactiveTaxPage from './features/premiums/components/gift-spare/PremiumsRetroactiveTaxPage';
 import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from './features/premiums/components/setup';
 import {
   ReceiveReportPage,
@@ -227,6 +230,9 @@ function App() {
               <Route path="backlog" element={<PremiumsBacklogPage />} />
               <Route path="depreciation" element={<InventoryDepreciationPage />} />
               <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
+              <Route path="received-cost" element={<PremiumsReceivedCostPage />} />
+              <Route path="repair-cost" element={<PremiumsRepairCostPage />} />
+              <Route path="backdated-tax" element={<PremiumsRetroactiveTaxPage />} />
               <Route path="promotions" element={<SalesPromotionPage />} />
               <Route path="setup/brands" element={<BrandSetupPage />} />
               <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />

@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { 
     TbX, 
     TbSearch, TbPlus, TbTrash, TbBuildingStore, TbUser, 
-    TbCalendar, TbFileText, TbLayoutGrid, TbReceipt
+    TbCalendar, TbFileText, TbLayoutGrid, TbReceipt, TbFolder
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { StickyFormHeader } from '../../../stock/components';
@@ -223,13 +223,13 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
-                                    <FormRow label="สาขาที่รับสินค้า" btnIcon={TbSearch} onBtnClick={() => {}}>
+                                    <FormRow label="สาขาที่รับสินค้า" btnIcon={TbFolder} onBtnClick={() => {}}>
                                         <InputNew hasBtn value={headerForm.branch} readOnly />
                                     </FormRow>
-                                    <FormRow label="เลขที่ P/O" btnIcon={TbSearch} onBtnClick={() => {}}>
+                                    <FormRow label="เลขที่ P/O" btnIcon={TbFolder} onBtnClick={() => {}}>
                                         <InputNew hasBtn placeholder="ระบุเลขที่ P/O..." />
                                     </FormRow>
-                                    <FormRow label="พนักงานรับ" btnIcon={TbSearch} onBtnClick={() => {}}>
+                                    <FormRow label="พนักงานรับ" btnIcon={TbFolder} onBtnClick={() => {}}>
                                         <InputNew hasBtn value={headerForm.salesPerson} readOnly />
                                     </FormRow>
                                     <FormRow label="เลขที่ใบส่งของ">
@@ -247,7 +247,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                                     <FormRow label="วันที่รับสินค้า">
                                         <InputNew type="date" value={headerForm.saleDate} onChange={e => setHeaderForm({...headerForm, saleDate: e.target.value})} />
                                     </FormRow>
-                                    <FormRow label="รหัสเจ้าหนี้" btnIcon={TbSearch} onBtnClick={() => setIsSearchOpen(true)}>
+                                    <FormRow label="รหัสเจ้าหนี้" btnIcon={TbFolder} onBtnClick={() => setIsSearchOpen(true)}>
                                         <InputNew hasBtn value={headerForm.customerId} onChange={e => setHeaderForm({...headerForm, customerId: e.target.value})} />
                                     </FormRow>
                                     <FormRow label="บริษัท">

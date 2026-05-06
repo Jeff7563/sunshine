@@ -8,7 +8,7 @@ import {
     TbSearch, TbPlus,
     TbTruckDelivery, TbUser,
     TbX, TbFileText, TbCalendar,
-    TbFolder, TbDownload
+    TbFolder, TbDownload, TbCheck
 } from 'react-icons/tb';
 import * as XLSX from 'xlsx';
 import { PageHeader, DashboardMainTable, ScrollToTop, SearchBar, StickyFormHeader } from '../../../stock/components';
@@ -36,7 +36,16 @@ const PremiumsReceivePage = () => {
         s.taxId.includes(supplierSearch)
     );
 
-    const [records] = useState<any[]>([
+    const MOCK_PRODUCTS = [
+        { code: '61100-K2J-TH0ZB', name: 'บังโคลนหน้า (Front Fender)', unit: 'ชิ้น' },
+        { code: '64330-K58-TC0ZD', name: 'ฝาครอบตัวล่าง (Lower Cover)', unit: 'ชิ้น' },
+        { code: '81131-K0G-900ZC', name: 'ฝาครอบถังน้ำมัน (Fuel Tank Cover)', unit: 'ชิ้น' },
+        { code: '53205-K2J-T10ZE', name: 'ฝาครอบแฮนด์ตัวบน (Upper Handle Cover)', unit: 'ชิ้น' },
+        { code: 'GIFT-001', name: 'หมวกกันน็อค Sunshine V.1', unit: 'ใบ' },
+        { code: 'GIFT-002', name: 'เสื้อแจ็คเก็ต Sunshine Racing', unit: 'ตัว' },
+    ];
+
+    const [records, setRecords] = useState<any[]>([
         { id: 1, docNo: '99IP-260400042', receiveDate: '11/04/2026', supplier: 'บริษัท ไทยฮอนด้า จำกัด', productCode: '61100-K2J-TH0ZB', qty: 20, warehouse: 'RT', status: 'เรียบร้อย' },
         { id: 2, docNo: '99IP-260400041', receiveDate: '10/04/2026', supplier: 'บริษัท เอ.พี. ฮอนด้า จำกัด', productCode: '64330-K58-TC0ZD', qty: 30, warehouse: 'WH1', status: 'เรียบร้อย' },
     ]);
@@ -68,6 +77,12 @@ const PremiumsReceivePage = () => {
         remark: ''
     });
 
+    const [items, setItems] = useState<any[]>([]);
+    const [editingItem, setEditingItem] = useState<any>(null);
+    const [showItemModal, setShowItemModal] = useState(false);
+    const [showProductLookup, setShowProductLookup] = useState(false);
+    const [productSearch, setProductSearch] = useState('');
+
     const exportToExcel = () => {
         const rows = records.map(r => ({
             'เลขที่ใบรับ': r.docNo,
@@ -83,6 +98,55 @@ const PremiumsReceivePage = () => {
         XLSX.writeFile(wb, `receive-history.xlsx`);
     };
 
+    const handleImportExcel = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+            const bstr = evt.target?.result;
+            const wb = XLSX.read(bstr, { type: 'binary' });
+            const wsname = wb.SheetNames[0];
+            if (!wsname) return;
+            const ws = wb.Sheets[wsname];
+            if (!ws) return;
+            const data: any[] = XLSX.utils.sheet_to_json(ws);
+
+            const newItems = data.map((row, idx) => ({
+                id: Date.now() + idx,
+                productCode: row['รหัสสินค้า'] || row['Product Code'] || '',
+                productName: row['ชื่อสินค้า'] || row['Product Name'] || '',
+                qty: Number(row['จำนวน'] || row['Qty'] || 0),
+                unitPrice: Number(row['ราคาต่อหน่วย'] || row['Price'] || 0),
+                totalPrice: Number(row['จำนวน'] || 0) * Number(row['ราคาต่อหน่วย'] || 0),
+                warehouse: row['คลัง'] || row['Warehouse'] || 'RT'
+            }));
+
+            setItems([...items, ...newItems]);
+            void Swal.fire('สำเร็จ', `นำเข้าข้อมูลสำเร็จ ${newItems.length} รายการ`, 'success');
+        };
+        reader.readAsBinaryString(file);
+    };
+
+    const handleEditItem = (item: any) => {
+        setEditingItem(item);
+        setShowItemModal(true);
+    };
+
+    const handleDeleteItem = (id: number) => {
+        setItems(items.filter(it => it.id !== id));
+    };
+
+    const handleSaveItem = (item: any) => {
+        if (editingItem) {
+            setItems(items.map(it => it.id === item.id ? item : it));
+        } else {
+            setItems([...items, { ...item, id: Date.now() }]);
+        }
+        setShowItemModal(false);
+        setEditingItem(null);
+    };
+
     const handleNewTransaction = () => {
         setForm({
             branch: '', poNo: '', employee: '', deliveryNote: '', invoiceNo: '', credit: 0,
@@ -92,20 +156,75 @@ const PremiumsReceivePage = () => {
             receiveNo: `RCV-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`,
             paymentType: 'credit', vatType: 'exclude', discountItemBaht: false, remark: ''
         });
+        setItems([]);
         setView('entry');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const submitReceive = () => {
+        if (items.length === 0) {
+            void Swal.fire('คำเตือน', 'กรุณาเพิ่มรายการสินค้าอย่างน้อย 1 รายการ', 'warning');
+            return;
+        }
+
         void Swal.fire({
-            title: 'ยืนยันการบันทึกข้อมูล', icon: 'question', showCancelButton: true,
+            title: 'ยืนยันการบันทึกข้อมูล', 
+            html: `คุณกำลังบันทึกรายการรับสินค้าจำนวน <span class="text-orange-600 font-bold">${items.length}</span> รายการ<br/>มูลค่ารวม <span class="text-orange-600 font-bold">฿${items.reduce((sum, it) => sum + it.totalPrice, 0).toLocaleString()}</span>`,
+            icon: 'question', 
+            showCancelButton: true,
             confirmButtonColor: '#ea580c', confirmButtonText: 'ยืนยัน', cancelButtonText: 'ยกเลิก'
         }).then((res) => {
             if (res.isConfirmed) {
+                const newRecord = {
+                    id: Date.now(),
+                    docNo: form.receiveNo,
+                    receiveDate: form.receiveDate,
+                    supplier: form.supplierName,
+                    productCode: items[0]?.productCode || '-',
+                    qty: items.reduce((sum, it) => sum + it.qty, 0),
+                    warehouse: form.branch,
+                    status: 'เรียบร้อย'
+                };
+                
+                setRecords([newRecord, ...records]);
                 void Swal.fire('สำเร็จ', 'บันทึกรายการเรียบร้อยแล้ว', 'success');
                 setView('list');
             }
         });
+    };
+
+    const handleDeleteRecord = (id: number, e: React.MouseEvent) => {
+        e.stopPropagation();
+        void Swal.fire({
+            title: 'ยืนยันการลบข้อมูล',
+            text: 'คุณต้องการลบข้อมูลการรับสินค้านี้ใช่หรือไม่? (การกระทำนี้ไม่สามารถย้อนกลับได้)',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            confirmButtonText: 'ลบข้อมูล',
+            cancelButtonText: 'ยกเลิก'
+        }).then((res) => {
+            if (res.isConfirmed) {
+                setRecords(records.filter(r => r.id !== id));
+                void Swal.fire('ลบแล้ว', 'ลบข้อมูลเรียบร้อยแล้ว', 'success');
+            }
+        });
+    };
+
+    const loadRecordIntoForm = (record: any) => {
+        setForm({
+            ...form,
+            receiveNo: record.docNo || record.receiveNo,
+            receiveDate: record.receiveDate,
+            supplierName: record.supplier || record.supplierName,
+            branch: record.warehouse
+        });
+        // Mocking items loading
+        setItems([
+            { id: Date.now(), productCode: record.productCode || 'PRD-001', productName: 'สินค้าตัวอย่างที่ดึงจากประวัติ', qty: record.qty || 10, unitPrice: 150, totalPrice: (record.qty || 10) * 150, warehouse: record.warehouse || 'RT' }
+        ]);
+        setView('entry');
+        setShowInquiryModal(false);
     };
 
     // --- VIEW: LIST ---
@@ -167,11 +286,24 @@ const PremiumsReceivePage = () => {
                             { 
                                 header: 'สถานะ', 
                                 render: (item: any) => (
-                                    <span className="px-4 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold border border-emerald-100 uppercase">
+                                    <span className={`px-4 py-1 rounded-full text-[10px] font-bold uppercase border ${item.status === 'เรียบร้อย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
                                         {item.status}
                                     </span>
                                 ),
                                 align: 'center'
+                            },
+                            {
+                                header: 'จัดการ',
+                                render: (item: any) => (
+                                    <button 
+                                        onClick={(e) => handleDeleteRecord(item.id, e)}
+                                        className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all"
+                                    >
+                                        <TbX size={18} />
+                                    </button>
+                                ),
+                                align: 'center',
+                                width: '80px'
                             }
                         ]}
                         headerActions={
@@ -183,7 +315,21 @@ const PremiumsReceivePage = () => {
                                 />
                             </div>
                         }
-                        onRowClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                        onRowClick={(record) => { 
+                            setForm({
+                                ...form,
+                                receiveNo: record.docNo,
+                                receiveDate: record.receiveDate,
+                                supplierName: record.supplier,
+                                branch: record.warehouse
+                            });
+                            // Mock items for historical records
+                            setItems([
+                                { id: 1, productCode: record.productCode, productName: 'สินค้าตัวอย่างจากการแก้ไข', qty: record.qty, unitPrice: 100, totalPrice: record.qty * 100, warehouse: record.warehouse }
+                            ]);
+                            setView('entry'); 
+                            window.scrollTo({ top: 0, behavior: 'smooth' }); 
+                        }}
                     />
                 </div>
                 <ScrollToTop />
@@ -375,10 +521,106 @@ const PremiumsReceivePage = () => {
                         </div>
                     </div>
                 ) : (
-                    <div className="bg-white rounded-[40px] border border-slate-200 p-24 text-center shadow-sm">
-                        <TbFileText size={100} className="mx-auto text-slate-100 mb-6" />
-                        <h3 className="text-2xl font-bold text-slate-800 mb-2 tracking-tight">รายการสินค้าในใบรับ</h3>
-                        <p className="text-sm font-bold text-slate-400 max-w-sm mx-auto italic">ระบบจัดการรายการสินค้าอะไหล่และของแถมที่รับเข้าคลังสินค้า</p>
+                    <div className="space-y-8">
+                        {/* Items Actions Bar */}
+                        <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+                            <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shadow-inner">
+                                    <TbFileText size={24} />
+                                </div>
+                                <div>
+                                    <h3 className="text-xl font-bold text-slate-800 tracking-tight">รายการสินค้าในใบรับ</h3>
+                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider italic">Items Management & Excel Import</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <label className="flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 text-slate-600 rounded-2xl text-sm font-bold hover:bg-slate-50 transition-all shadow-sm cursor-pointer active:scale-95">
+                                    <TbDownload size={18} />
+                                    <span>Import Excel</span>
+                                    <input type="file" className="hidden" accept=".xlsx, .xls" onChange={handleImportExcel} />
+                                </label>
+                                <button 
+                                    onClick={() => { setEditingItem(null); setShowItemModal(true); }}
+                                    className="flex items-center gap-2 px-8 py-3 bg-slate-900 text-white rounded-2xl text-sm font-bold hover:bg-slate-800 transition-all shadow-xl shadow-slate-100 active:scale-95"
+                                >
+                                    <TbPlus size={18} /> เพิ่มรายการสินค้า
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Items Table */}
+                        <div className="bg-white rounded-[2.5rem] border border-slate-200 overflow-hidden shadow-sm">
+                            <table className="w-full text-left">
+                                <thead className="bg-slate-50 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                    <tr>
+                                        <th className="px-8 py-6 w-20">ลำดับ</th>
+                                        <th className="px-6 py-6">รหัสสินค้า</th>
+                                        <th className="px-6 py-6">ชื่อรายการสินค้า</th>
+                                        <th className="px-6 py-6 text-right">จำนวน</th>
+                                        <th className="px-6 py-6 text-right">ราคาต่อหน่วย</th>
+                                        <th className="px-6 py-6 text-right">รวมเงิน</th>
+                                        <th className="px-6 py-6 text-center">คลัง</th>
+                                        <th className="px-8 py-6 text-center">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">
+                                    {items.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={8} className="px-8 py-24 text-center">
+                                                <div className="flex flex-col items-center gap-4 opacity-30">
+                                                    <TbFileText size={80} />
+                                                    <p className="text-lg">ยังไม่มีรายการสินค้าในใบรับนี้</p>
+                                                    <p className="text-xs italic uppercase">กรุณากดเพิ่มรายการสินค้าหรือนำเข้าจาก Excel</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        items.map((item, idx) => (
+                                            <tr key={item.id} className="hover:bg-slate-50/50 transition-colors group">
+                                                <td className="px-8 py-5 text-slate-400">{idx + 1}</td>
+                                                <td className="px-6 py-5 text-orange-600 font-bold">{item.productCode}</td>
+                                                <td className="px-6 py-5 text-slate-800">{item.productName}</td>
+                                                <td className="px-6 py-5 text-right font-black text-slate-900">{item.qty.toLocaleString()}</td>
+                                                <td className="px-6 py-5 text-right text-slate-500">฿{item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                                <td className="px-6 py-5 text-right font-black text-orange-600">฿{item.totalPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                                <td className="px-6 py-5 text-center">
+                                                    <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-bold border border-slate-200">
+                                                        {item.warehouse}
+                                                    </span>
+                                                </td>
+                                                <td className="px-8 py-5 text-center">
+                                                    <div className="flex items-center justify-center gap-2">
+                                                        <button 
+                                                            onClick={() => handleEditItem(item)}
+                                                            className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-orange-600 hover:border-orange-200 rounded-xl transition-all shadow-sm active:scale-90"
+                                                        >
+                                                            <TbFileText size={18} />
+                                                        </button>
+                                                        <button 
+                                                            onClick={() => handleDeleteItem(item.id)}
+                                                            className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-xl transition-all shadow-sm active:scale-90"
+                                                        >
+                                                            <TbX size={18} />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                                {items.length > 0 && (
+                                    <tfoot className="bg-slate-50/50 border-t border-slate-100">
+                                        <tr className="font-black text-slate-800">
+                                            <td colSpan={3} className="px-8 py-6 text-right uppercase tracking-widest text-xs text-slate-400">ยอดรวมทั้งสิ้น</td>
+                                            <td className="px-6 py-6 text-right text-lg">{items.reduce((sum, it) => sum + it.qty, 0).toLocaleString()}</td>
+                                            <td className="px-6 py-6"></td>
+                                            <td className="px-6 py-6 text-right text-xl text-orange-600">฿{items.reduce((sum, it) => sum + it.totalPrice, 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                            <td colSpan={2}></td>
+                                        </tr>
+                                    </tfoot>
+                                )}
+                            </table>
+                        </div>
                     </div>
                 )}
             </div>
@@ -415,6 +657,8 @@ const PremiumsReceivePage = () => {
                                     <input 
                                         className="w-full h-12 pl-12 pr-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" 
                                         placeholder="พิมพ์คำค้นหา..." 
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
                                     />
                                 </div>
                                 <button className="h-12 px-10 bg-slate-900 text-white rounded-2xl text-sm font-bold hover:bg-slate-800 transition-all shadow-xl shadow-slate-200 flex items-center gap-3">
@@ -434,8 +678,15 @@ const PremiumsReceivePage = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="text-sm font-bold text-slate-700">
-                                        {records.map((r, index) => (
-                                            <tr key={index} className="hover:bg-orange-50/50 border-b border-slate-50 transition-colors cursor-pointer group" onDoubleClick={() => setShowInquiryModal(false)}>
+                                        {records.filter(r => 
+                                            r.docNo.toLowerCase().includes(search.toLowerCase()) || 
+                                            r.supplier.toLowerCase().includes(search.toLowerCase())
+                                        ).map((r, index) => (
+                                            <tr 
+                                                key={index} 
+                                                className="hover:bg-orange-50/50 border-b border-slate-50 transition-colors cursor-pointer group" 
+                                                onDoubleClick={() => loadRecordIntoForm(r)}
+                                            >
                                                 <td className="px-6 py-5 font-bold text-orange-600 group-hover:underline">{r.receiveNo || r.docNo}</td>
                                                 <td className="px-6 py-5 text-slate-500">{r.receiveDate}</td>
                                                 <td className="px-6 py-5 text-slate-800">{r.supplier || r.supplierName}</td>
@@ -564,6 +815,198 @@ const PremiumsReceivePage = () => {
                                     ตกลง
                                 </button>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Item Editor Modal */}
+            {showItemModal && (
+                <div className="fixed inset-0 z-[120] flex items-center justify-center p-8">
+                    <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-md" onClick={() => setShowItemModal(false)} />
+                    <div className="relative w-full max-w-2xl bg-white rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                        <div className="p-10 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                            <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 bg-orange-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-orange-200">
+                                    <TbPlus size={24} />
+                                </div>
+                                <div>
+                                    <h3 className="text-xl font-black text-slate-800 tracking-tight">
+                                        {editingItem ? 'แก้ไขรายการสินค้า' : 'เพิ่มรายการสินค้าใหม่'}
+                                    </h3>
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 italic">
+                                        Product Item Details & Pricing
+                                    </p>
+                                </div>
+                            </div>
+                            <button onClick={() => setShowItemModal(false)} className="p-3 bg-white text-slate-400 hover:text-rose-500 rounded-2xl transition-all shadow-sm border border-slate-200">
+                                <TbX size={24} />
+                            </button>
+                        </div>
+
+                        <div className="p-12 space-y-8 bg-white">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div className="space-y-2.5">
+                                    <label className="text-sm font-bold text-slate-600 ml-1">รหัสสินค้า</label>
+                                    <div className="flex">
+                                        <input 
+                                            type="text"
+                                            className="flex-1 px-6 py-3.5 bg-slate-50 border border-slate-200 rounded-l-2xl text-sm font-black text-slate-800 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-inner"
+                                            placeholder="ระบุรหัสสินค้า..."
+                                            defaultValue={editingItem?.productCode || ''}
+                                            id="item_product_code"
+                                        />
+                                        <button 
+                                            onClick={() => { setProductSearch(''); setShowProductLookup(true); }}
+                                            className="px-4 bg-orange-500 text-white rounded-r-2xl hover:bg-orange-600 transition-all shadow-sm"
+                                        >
+                                            <TbSearch size={20} />
+                                        </button>
+                                    </div>
+                                </div>
+                                <div className="space-y-2.5">
+                                    <label className="text-sm font-bold text-slate-600 ml-1">คลังสินค้า</label>
+                                    <input 
+                                        type="text"
+                                        className="w-full px-6 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-black text-slate-800 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-inner"
+                                        placeholder="ระบุรหัสคลัง..."
+                                        defaultValue={editingItem?.warehouse || form.branch}
+                                        id="item_warehouse"
+                                    />
+                                </div>
+                                <div className="md:col-span-2 space-y-2.5">
+                                    <label className="text-sm font-bold text-slate-600 ml-1">ชื่อรายการสินค้า</label>
+                                    <input 
+                                        type="text"
+                                        className="w-full px-6 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-black text-slate-800 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-inner"
+                                        placeholder="ระบุชื่อสินค้าอะไหล่ หรือ ของแถม..."
+                                        defaultValue={editingItem?.productName || ''}
+                                        id="item_product_name"
+                                    />
+                                </div>
+                                <div className="space-y-2.5">
+                                    <label className="text-sm font-bold text-slate-600 ml-1">จำนวนรับ</label>
+                                    <input 
+                                        type="number"
+                                        className="w-full px-6 py-3.5 bg-white border-2 border-slate-200 rounded-2xl text-lg font-black text-slate-900 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm"
+                                        defaultValue={editingItem?.qty || 0}
+                                        id="item_qty"
+                                    />
+                                </div>
+                                <div className="space-y-2.5">
+                                    <label className="text-sm font-bold text-slate-600 ml-1">ราคาต่อหน่วย (฿)</label>
+                                    <input 
+                                        type="number"
+                                        className="w-full px-6 py-3.5 bg-white border-2 border-slate-200 rounded-2xl text-lg font-black text-orange-600 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm"
+                                        defaultValue={editingItem?.unitPrice || 0}
+                                        id="item_unit_price"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="flex gap-4 pt-4">
+                                <button 
+                                    onClick={() => setShowItemModal(false)}
+                                    className="flex-1 py-4 bg-white border border-slate-200 text-slate-500 rounded-[2rem] font-bold text-sm hover:bg-slate-50 transition-all active:scale-95 uppercase tracking-widest"
+                                >
+                                    ยกเลิก
+                                </button>
+                                <button 
+                                    onClick={() => {
+                                        const code = (document.getElementById('item_product_code') as HTMLInputElement).value;
+                                        const name = (document.getElementById('item_product_name') as HTMLInputElement).value;
+                                        const qty = Number((document.getElementById('item_qty') as HTMLInputElement).value);
+                                        const price = Number((document.getElementById('item_unit_price') as HTMLInputElement).value);
+                                        const wh = (document.getElementById('item_warehouse') as HTMLInputElement).value;
+
+                                        handleSaveItem({
+                                            id: editingItem?.id,
+                                            productCode: code,
+                                            productName: name,
+                                            qty: qty,
+                                            unitPrice: price,
+                                            totalPrice: qty * price,
+                                            warehouse: wh
+                                        });
+                                    }}
+                                    className="flex-1 py-4 bg-orange-600 text-white rounded-[2rem] font-black text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 uppercase tracking-widest flex items-center justify-center gap-2"
+                                >
+                                    <TbCheck size={20} /> บันทึกรายการ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {/* Product Lookup Modal */}
+            {showProductLookup && (
+                <div className="fixed inset-0 z-[130] flex items-center justify-center p-8">
+                    <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={() => setShowProductLookup(false)} />
+                    <div className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8 duration-300">
+                        <div className="flex items-center justify-between px-8 py-6 bg-[#1a1a1a]">
+                            <div className="flex items-center gap-4">
+                                <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-orange-500/40">
+                                    <TbFolder size={22} className="text-orange-500" />
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-bold text-white tracking-tight">เลือกรายการสินค้า</h3>
+                                    <p className="text-[11px] text-slate-400 mt-0.5">ค้นหารหัสสินค้าหรือชื่อสินค้าที่ต้องการ</p>
+                                </div>
+                            </div>
+                            <button onClick={() => setShowProductLookup(false)} className="text-slate-400 hover:text-white transition-colors p-1">
+                                <TbX size={22} />
+                            </button>
+                        </div>
+                        <div className="h-[3px] bg-orange-500" />
+
+                        <div className="p-8 space-y-6">
+                            <div className="relative">
+                                <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+                                <input
+                                    autoFocus
+                                    type="text"
+                                    value={productSearch}
+                                    onChange={(e) => setProductSearch(e.target.value)}
+                                    placeholder="พิมพ์รหัสหรือชื่อสินค้า..."
+                                    className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-inner"
+                                />
+                            </div>
+
+                            <div className="border border-slate-100 rounded-2xl overflow-hidden max-h-[350px] overflow-y-auto">
+                                <table className="w-full text-left">
+                                    <thead className="bg-slate-50 text-[10px] font-bold text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                                        <tr>
+                                            <th className="px-6 py-4">รหัสสินค้า</th>
+                                            <th className="px-6 py-4">ชื่อสินค้า</th>
+                                            <th className="px-6 py-4">หน่วย</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="text-sm font-bold divide-y divide-slate-50">
+                                        {MOCK_PRODUCTS.filter(p => p.code.toLowerCase().includes(productSearch.toLowerCase()) || p.name.toLowerCase().includes(productSearch.toLowerCase())).map((p) => (
+                                            <tr 
+                                                key={p.code} 
+                                                className="hover:bg-orange-50/50 cursor-pointer transition-colors group"
+                                                onDoubleClick={() => {
+                                                    const codeInput = document.getElementById('item_product_code') as HTMLInputElement;
+                                                    const nameInput = document.getElementById('item_product_name') as HTMLInputElement;
+                                                    if (codeInput) codeInput.value = p.code;
+                                                    if (nameInput) nameInput.value = p.name;
+                                                    setShowProductLookup(false);
+                                                }}
+                                            >
+                                                <td className="px-6 py-4 text-orange-600">{p.code}</td>
+                                                <td className="px-6 py-4 text-slate-700">{p.name}</td>
+                                                <td className="px-6 py-4 text-slate-400 text-xs">{p.unit}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div className="flex justify-between items-center px-8 py-5 border-t border-slate-100 bg-slate-50/50">
+                            <span className="text-xs font-bold text-slate-400">ดับเบิลคลิกเพื่อเลือกรายการ</span>
+                            <button onClick={() => setShowProductLookup(false)} className="px-8 py-2 bg-white border border-slate-200 text-slate-500 rounded-lg text-xs font-bold hover:bg-slate-50 transition-all">ปิด</button>
                         </div>
                     </div>
                 </div>
