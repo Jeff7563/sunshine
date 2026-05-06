@@ -74,7 +74,7 @@ const TabNavigation = () => {
           กลับหน้ารวมเมนูแบบสอบถาม
         </Link>
 
-        <div className="hidden text-sm font-medium text-gray-400 md:block">Inquiry Menu</div>
+       
       </div>
 
       {/* Inquiry Top Navigation Bar */}

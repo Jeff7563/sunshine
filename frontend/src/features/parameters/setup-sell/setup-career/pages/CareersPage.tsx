@@ -4,6 +4,7 @@ import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
+import IsActive from '../../../shared/components/IsActive';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
@@ -13,8 +14,9 @@ import { careerApi } from '../services/careerApi';
 import type { CareerFormData, CareerItem } from '../types';
 
 const defaultFormData: CareerFormData = {
-  career_code: '',
   career_name: '',
+  score: 0,
+  is_active: true,
 };
 
 const CareersPage = () => {
@@ -27,11 +29,11 @@ const CareersPage = () => {
 
   const filteredItems = useMemo(
     () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ['career_code', 'career_name'],
-      }),
+        filterItems({
+          items,
+          searchTerm,
+          searchFields: ['career_name'],
+        }),
     [items, searchTerm]
   );
 
@@ -40,8 +42,8 @@ const CareersPage = () => {
   }, [data]);
 
   const validateForm = () => {
-    if (!formData.career_code.trim() || !formData.career_name.trim()) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกรหัสอาชีพและชื่ออาชีพ');
+    if (!formData.career_name.trim() || isNaN(Number(formData.score))) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่ออาชีพและคะแนน');
       return false;
     }
     return true;
@@ -80,11 +82,30 @@ const CareersPage = () => {
   const handleEdit = (item: CareerItem) => {
     setEditingId(item.id);
     setFormData({
-      career_code: item.career_code,
       career_name: item.career_name,
+      score: item.score ?? 0,
+      is_active: item.is_active ?? true,
     });
     setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleToggleActive = async (id: number, value: boolean) => {
+    const item = items.find((i) => i.id === id);
+    if (!item) return;
+    const payload: CareerFormData = {
+      career_name: item.career_name,
+      score: item.score ?? 0,
+      is_active: value,
+    };
+    try {
+      const updated = await careerApi.update(id, payload);
+      setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
+      await Alert.success('อัพเดตสถานะ', 'สถานะถูกอัพเดตเรียบร้อยแล้ว');
+    } catch (err) {
+      console.error('Error toggling active:', err);
+      await Alert.error('อัพเดตสถานะไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถอัพเดตสถานะได้');
+    }
   };
 
   const handleDelete = async (id: number) => {
@@ -125,19 +146,22 @@ const CareersPage = () => {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <FormInput
-              label="รหัสอาชีพ"
-              placeholder="ระบุรหัสอาชีพ"
-              value={formData.career_code}
-              onChange={(value) => setFormData({ ...formData, career_code: String(value) })}
-              required
-            />
-            <FormInput
               label="ชื่ออาชีพ"
               placeholder="ระบุชื่ออาชีพ"
               value={formData.career_name}
               onChange={(value) => setFormData({ ...formData, career_name: String(value) })}
               required
             />
+            <FormInput
+              label="คะแนน"
+              placeholder="ระบุคะแนน"
+              value={String(formData.score)}
+              onChange={(value) => setFormData({ ...formData, score: Number(value) })}
+              required
+            />
+            <div className="flex items-center">
+              <IsActive value={Boolean(formData.is_active ?? true)} onChange={(v) => setFormData({ ...formData, is_active: v })} />
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
@@ -174,7 +198,7 @@ const CareersPage = () => {
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่ออาชีพ..."
+              placeholder="ค้นหาชื่ออาชีพ..."
             />
           </div>
         </div>
@@ -198,10 +222,13 @@ const CareersPage = () => {
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-200">
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    รหัสอาชีพ
+                    ชื่ออาชีพ
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    ชื่ออาชีพ
+                    คะแนน
+                  </th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    สถานะการใช้งาน
                   </th>
                   <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
                     จัดการ
@@ -211,15 +238,18 @@ const CareersPage = () => {
               <tbody className="divide-y divide-gray-100">
                 {filteredItems.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="px-6 py-8 text-center text-gray-400">
+                    <td colSpan={4} className="px-6 py-8 text-center text-gray-400">
                       {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                     </td>
                   </tr>
                 ) : (
                   filteredItems.map((item) => (
                     <tr key={item.id} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.career_code}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.career_name}</td>
+                          <td className="px-4 py-4 text-sm text-gray-700">{item.career_name}</td>
+                          <td className="px-4 py-4 text-sm text-gray-700">{String(item.score ?? '')}</td>
+                          <td className="px-4 py-4 text-center">
+                            <IsActive value={Boolean(item.is_active ?? true)} onChange={(v) => handleToggleActive(item.id, v)} />
+                          </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center justify-center gap-2">
                           <button

@@ -26,7 +26,8 @@ export interface CustomerAddress {
     phone: string;
     fax: string;
     remarks: string;
-    mapImageUrl: string;
+    lat: number | null;
+    lng: number | null;
 }
 
 export type CustomerAddressOrderKey = 'mailing' | 'registered' | 'current';
@@ -40,6 +41,38 @@ export interface CustomerAddressOrderItem {
 export type OrganizationType = 'head-office' | 'branch';
 
 export type CustomerProfileTab = 'history' | 'address' | 'crm';
+
+export type CustomerEntityTab = 'person' | 'company';
+
+export type CompanyType = 'บริษัทจำกัด' | 'ห้างหุ้นส่วน' | 'บริษัทมหาชนจำกัด' | 'หน่วยงานราชการ';
+
+export interface PersonSearchFields {
+    cardNumber: string;
+    firstName: string;
+    lastName: string;
+    customerGroup: string;
+    customerGrade: string;
+}
+
+export interface CompanySearchFields {
+    taxId: string;
+    companyName: string;
+    directorName: string;
+    customerGroup: string;
+    customerGrade: string;
+}
+
+export interface CreditHistoryRecord {
+    requestNo: string;
+    contractType: string;
+    requestStatus: string;
+    contractNo: string;
+    saleDate: string;
+    chassisNo: string;
+    vehicleCondition: string;
+    contractItemStatus: string;
+    contractStatus: string;
+}
 
 export interface CustomerProfileFormFields {
 	customerCode: string;
@@ -71,7 +104,7 @@ export interface CustomerProfileFormFields {
 	monthlyIncome: string;
 	extraIncome: string;
 	mobilePhone: string;
-	fax: string;
+	email: string;
 	customerStatus: string;
 	creditDays: string;
 	creditBranch: string;
@@ -99,6 +132,11 @@ export interface CustomerProfileFormFields {
 	spouseFirstName: string;
 	spouseLastName: string;
 	spouseIdCard: string;
+	namePrefix: string;
+	idCardAddress: string;
+	updatedBy: string;
+	directorName: string;
+	companyType: CompanyType | '';
 	intendedBrand: string;
 	intendedModel: string;
 	intendedVariant: string;
