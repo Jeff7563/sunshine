@@ -109,6 +109,30 @@ const StockCostPage = () => {
   }, [items, searchTerm, statusFilter]);
 
   useEffect(() => {
+    if (isFormOpen && !editingId && !formData.cost_code) {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(now.getFullYear());
+      const prefix = `CST-${dd}${mm}${yyyy}-`;
+      
+      const samePrefixItems = items.filter(i => i.cost_code.startsWith(prefix));
+      let nextNum = 1;
+      if (samePrefixItems.length > 0) {
+        const nums = samePrefixItems.map(i => {
+          const parts = i.cost_code.split('-');
+          const lastPart = parts[parts.length - 1];
+          return parseInt(lastPart, 10) || 0;
+        }).filter(n => !isNaN(n));
+        if (nums.length > 0) nextNum = Math.max(...nums) + 1;
+      }
+      
+      const newCode = `${prefix}${String(nextNum).padStart(3, '0')}`;
+      setFormData(prev => ({ ...prev, cost_code: newCode }));
+    }
+  }, [isFormOpen, editingId, formData.cost_code, items, setFormData]);
+
+  useEffect(() => {
     const handleNavClick = () => {
       setIsFormOpen(false);
       setReportView(false);
