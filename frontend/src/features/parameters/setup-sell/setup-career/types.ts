@@ -1,6 +1,7 @@
 export interface CareerFormData {
-  career_code: string;
   career_name: string;
+  score: number;
+  is_active?: boolean;
 }
 
 export interface CareerResult extends CareerFormData {

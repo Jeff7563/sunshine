@@ -116,13 +116,7 @@ const CustomerGroupSetup = () => {
         className="transition-all"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <FormInput
-            label="รหัสกลุ่มลูกค้า"
-            placeholder="ระบุรหัสกลุ่มลูกค้า"
-            value={formData.groupCode}
-            onChange={(value) => setFormData({ ...formData, groupCode: String(value) })}
-            required
-          />
+          
           <FormInput
             label="ชื่อกลุ่ม"
             placeholder="ระบุชื่อกลุ่มลูกค้า"

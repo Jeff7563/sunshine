@@ -50,5 +50,5 @@ export const getLookupDisplay = (
         return '';
     }
 
-    return `${String(selected[valueKey] ?? '')} - ${String(selected[labelKey] ?? '')}`;
+    return String(selected[labelKey] ?? '');
 };

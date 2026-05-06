@@ -116,13 +116,7 @@ const NamePrefixSetup = () => {
         className="transition-all"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <FormInput
-            label="รหัสคำนำหน้าชื่อ"
-            placeholder="ระบุรหัสคำนำหน้าชื่อ"
-            value={formData.prefixCode}
-            onChange={(value) => setFormData({ ...formData, prefixCode: String(value) })}
-            required
-          />
+          
           <FormInput
             label="คำนำหน้าชื่อ"
             placeholder="ระบุคำนำหน้าชื่อ"

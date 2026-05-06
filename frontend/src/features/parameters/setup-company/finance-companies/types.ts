@@ -1,5 +1,5 @@
-export type OrganizationType = 'head-office' | 'branch';
-export type CommissionCalculationMethod = 'installment-years' | 'fix-years';
+export type OrganizationType = "head-office" | "branch";
+export type CommissionCalculationMethod = "installment-years" | "fix-years";
 
 export interface FinanceCompany {
   id: number;
@@ -30,4 +30,5 @@ export interface FinanceCompanyFormData {
   branch?: string;
   commissionCalculationMethod: CommissionCalculationMethod;
   fixYears?: number;
+  isActive?: boolean;
 }
