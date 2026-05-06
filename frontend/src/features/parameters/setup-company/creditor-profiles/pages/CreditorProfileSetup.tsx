@@ -24,13 +24,13 @@ const CreditorProfileSetup = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ['creditorCode', 'creditorName', 'phone', 'taxId'],
+        searchFields: ['creditorName', 'phone', 'taxId'],
       }),
     [items, searchTerm]
   );
 
   const handleSubmit = () => {
-    if (!formData.creditorCode || !formData.creditorName || !formData.phone) {
+    if (!formData.creditorName || !formData.phone) {
       Swal.fire({
         icon: 'warning',
         title: 'ข้อมูลไม่ครบถ้วน',
@@ -161,13 +161,7 @@ const CreditorProfileSetup = () => {
           </div>
 
           {/* Contact Information */}
-          <FormInput
-            label="รหัสเจ้าหนี้"
-            placeholder="ระบุรหัสเจ้าหนี้"
-            value={formData.creditorCode}
-            onChange={(value) => setFormData({ ...formData, creditorCode: String(value) })}
-            required
-          />
+          {/* `creditorCode` UI field removed per request */}
           <FormInput
             label="ชื่อเจ้าหนี้"
             placeholder="ระบุชื่อเจ้าหนี้"
@@ -337,16 +331,15 @@ const CreditorProfileSetup = () => {
           </div>
           <span className="text-white text-xs font-bold">{filteredItems.length} รายการ</span>
         </div>
-        <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
+          <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
           <div className="w-72">
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหารหัส, ชื่อเจ้าหนี้, เบอร์โทร..." />
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาชื่อเจ้าหนี้, เบอร์โทร..." />
           </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
               <tr>
-                <th className="px-4 py-4 text-left">รหัสเจ้าหนี้</th>
                 <th className="px-4 py-4 text-left">ชื่อเจ้าหนี้</th>
                 <th className="px-4 py-4 text-left">ประเภท</th>
                 <th className="px-4 py-4 text-left">โทรศัพท์</th>
@@ -357,14 +350,13 @@ const CreditorProfileSetup = () => {
             <tbody className="divide-y divide-gray-50">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-gray-400 font-medium">
+                  <td colSpan={5} className="px-6 py-12 text-center text-gray-400 font-medium">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
               ) : (
                 filteredItems.map((item) => (
                 <tr key={item.id} className="hover:bg-orange-50/40 transition-all">
-                  <td className="px-4 py-4 text-sm font-semibold text-gray-700">{item.creditorCode}</td>
                   <td className="px-4 py-4 text-sm font-medium text-gray-600">{item.creditorName}</td>
                   <td className="px-4 py-4 text-sm font-medium text-gray-500">
                     {item.creditorType === 'individual' ? 'บุคคล' : 'นิติบุคคล'}

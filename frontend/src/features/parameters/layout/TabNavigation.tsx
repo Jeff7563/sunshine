@@ -51,7 +51,7 @@ const parametersMenuItems: NavMenuItem[] = [
     children: [
       { path: '/parameters/setup-company/setup-company-profile', label: 'ข้อมูลบริษัท' },
       // { path: '/parameters/setup-company/insurance-companies', label: 'บริษัทประกันภัย' },
-      // { path: '/parameters/setup-company/finance-companies', label: 'บริษัทไฟแนนซ์' },
+      { path: '/parameters/setup-company/finance-companies', label: 'บริษัทไฟแนนซ์' },
       {path: '/parameters/setup-company/departments', label: 'แผนก' },
         { path: '/parameters/setup-company/employees', label: 'พนักงาน' },
         {path: '/parameters/setup-company/vendor-companies', label: 'บริษัทเจ้าหนี้' },
