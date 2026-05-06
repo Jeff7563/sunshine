@@ -3,7 +3,7 @@ import { IconType } from 'react-icons';
 import { Pagination } from './';
 
 export interface ColumnDefinition<T> {
-  header: string;
+  header: React.ReactNode;
   key?: keyof T | string;
   render?: (item: T, index: number) => React.ReactNode;
   className?: string;
@@ -15,7 +15,7 @@ export interface ColumnDefinition<T> {
 interface DashboardMainTableProps<T> {
   // Header Props
   title: string;
-  subtitle: string;
+  subtitle?: string;
   icon: IconType;
   headerActions?: React.ReactNode;
 
@@ -68,9 +68,11 @@ const DashboardMainTable = <T extends { id?: number | string }>({
           </div>
           <div>
             <h3 className={`text-xl font-semibold ${isWhiteHeader ? 'text-gray-950' : 'text-white'} tracking-tight leading-tight`}>{title}</h3>
-            <p className={`text-sm font-semibold ${isWhiteHeader ? 'text-gray-400' : 'text-gray-400'} mt-1 uppercase tracking-widest opacity-80 leading-none`}>
-              {subtitle}
-            </p>
+            {subtitle && (
+              <p className={`text-sm font-semibold ${isWhiteHeader ? 'text-gray-400' : 'text-gray-400'} mt-1 uppercase tracking-widest opacity-80 leading-none`}>
+                {subtitle}
+              </p>
+            )}
           </div>
         </div>
 
@@ -86,7 +88,7 @@ const DashboardMainTable = <T extends { id?: number | string }>({
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead>
-            <tr className="bg-gray-50/80 text-base font-semibold text-gray-700 border-b border-gray-100">
+            <tr className="bg-gray-50/80 text-sm font-bold text-gray-900 border-b border-gray-100 tracking-wider uppercase">
               {columns.map((col, idx) => (
                 <th
                   key={idx}

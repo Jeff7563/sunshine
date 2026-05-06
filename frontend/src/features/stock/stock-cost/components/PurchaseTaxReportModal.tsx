@@ -6,8 +6,8 @@ import type { PurchaseTaxReportFilter } from '../types';
 interface PurchaseTaxReportModalProps {
   isOpen: boolean;
   onClose: () => void;
-  branches: any[];
-  creditors: any[];
+  branches: Record<string, any>[];
+  creditors: Record<string, any>[];
   onViewReport: (filters: PurchaseTaxReportFilter) => void;
 }
 
@@ -30,7 +30,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
   };
 
   const handleExport = () => {
-    onViewReport({ ...filter, autoExport: true } as any);
+    onViewReport({ ...filter, autoExport: true } as PurchaseTaxReportFilter);
   };
 
   return (
@@ -142,7 +142,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
               <label className={labelClass}>เรียงข้อมูลตาม</label>
               <select 
                 value={filter.sort_by}
-                onChange={e => setFilter(p => ({ ...p, sort_by: e.target.value as any }))}
+                onChange={e => setFilter(p => ({ ...p, sort_by: e.target.value as PurchaseTaxReportFilter['sort_by'] }))}
                 className={inputClass}
               >
                 <option value="tax_invoice_date">วันที่ใบกำกับภาษี</option>
@@ -155,7 +155,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
               <label className={labelClass}>ประเภทรายงาน</label>
               <select 
                 value={filter.report_type}
-                onChange={e => setFilter(p => ({ ...p, report_type: e.target.value as any }))}
+                onChange={e => setFilter(p => ({ ...p, report_type: e.target.value as PurchaseTaxReportFilter['report_type'] }))}
                 className={inputClass}
               >
                 <option value="all">แสดงทั้งหมด</option>
@@ -167,7 +167,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
               <label className={labelClass}>รูปแบบภาษี</label>
               <select 
                 value={filter.tax_type}
-                onChange={e => setFilter(p => ({ ...p, tax_type: e.target.value as any }))}
+                onChange={e => setFilter(p => ({ ...p, tax_type: e.target.value as PurchaseTaxReportFilter['tax_type'] }))}
                 className={inputClass}
               >
                 <option value="all">ทั้งหมด</option>

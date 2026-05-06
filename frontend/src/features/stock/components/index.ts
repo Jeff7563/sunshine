@@ -24,3 +24,4 @@ export {
 export { default as Modal } from './Modal';
 export { default as VoidModal } from './VoidModal';
 export { default as DocumentActionDropup } from './DocumentActionDropup';
+export * from './FormElements';

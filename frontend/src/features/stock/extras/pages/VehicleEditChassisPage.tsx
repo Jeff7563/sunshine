@@ -3,7 +3,8 @@ import { FaFloppyDisk } from 'react-icons/fa6';
 import { TbReplace, TbPlus, TbLayoutColumns, TbFolder, TbFileText, TbSettings, TbNotes, TbCar } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader, LookupModal, ScrollToTop } from '../../components';
-import type { VehicleEditChassisFormData } from '../types';
+import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
+import type { VehicleEditChassisFormData, LookupVehicleItem } from '../types';
 
 const emptyForm: VehicleEditChassisFormData = {
    chassis_no_old: '', chassis_no_new: '',
@@ -13,8 +14,9 @@ const emptyForm: VehicleEditChassisFormData = {
 
 const VehicleEditChassisPage = () => {
    const scrollRef = useRef<HTMLDivElement>(null);
+   const { items: receives } = useStockReceive();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({ ...emptyForm });
-   const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
+   const [selectedVehicle, setSelectedVehicle] = useState<LookupVehicleItem | null>(null);
    const [modals, setModals] = useState({ chassis: false });
    const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
 
@@ -57,21 +59,6 @@ const VehicleEditChassisPage = () => {
             {children}
          </div>
       </div>
-   );
-
-   const SidebarButton = ({ label, active, onClick }: { label: string, active: boolean, onClick: () => void }) => (
-      <button
-         onClick={onClick}
-         className={`w-full flex items-center gap-4 px-6 py-4 rounded-3xl transition-all duration-300 relative overflow-hidden
-            ${active
-               ? 'bg-slate-950 text-white shadow-xl shadow-slate-200'
-               : 'bg-white text-slate-500 border border-slate-100 hover:border-orange-200 hover:bg-orange-50/30'}`}
-      >
-         {active && (
-            <div className="w-1.5 h-5 bg-orange-500 rounded-full shrink-0" />
-         )}
-         <span className={`text-base font-semibold tracking-tight ${!active ? 'pl-5.5' : ''}`}>{label}</span>
-      </button>
    );
 
    return (
@@ -224,7 +211,23 @@ const VehicleEditChassisPage = () => {
             </div>
 
             {/* Lookup Modal */}
-            <LookupModal open={modals.chassis} title="ค้นหาเลขตัวถังที่ต้องการแก้ไข" data={[{ id: 1, chassis_no: 'MLH-PCX-2401', brand: 'Honda', model_desc: 'PCX 160cc', color: 'White', status: 'N' }, { id: 2, chassis_no: 'MLH-WAVE-2402', brand: 'Honda', model_desc: 'Wave 125i', color: 'Blue', status: 'S' }, { id: 3, chassis_no: 'MLY-NMAX-2403', brand: 'Yamaha', model_desc: 'NMAX 155', color: 'Grey', status: 'N' }, { id: 4, chassis_no: 'MLH-FORZA-2404', brand: 'Honda', model_desc: 'Forza 350', color: 'Black', status: 'V' }]} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'status', label: 'สถานะ' }]} onSelect={(v: any) => { setFormData(p => ({ ...p, chassis_no_old: v.chassis_no })); setSelectedVehicle(v); setModal('chassis', false); }} onClose={() => setModal('chassis', false)} />
+            <LookupModal 
+               open={modals.chassis} 
+               title="ค้นหาเลขตัวถังที่ต้องการแก้ไข" 
+               data={receives.flatMap(r => r.vehicles.map(v => ({ ...v, receive_id: r.receive_id })))} 
+               columns={[
+                  { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, 
+                  { key: 'brand', label: 'ยี่ห้อ' }, 
+                  { key: 'model_desc', label: 'รุ่นรถ' }, 
+                  { key: 'status', label: 'สถานะ' }
+               ]} 
+               onSelect={(v: LookupVehicleItem) => { 
+                  setFormData(p => ({ ...p, chassis_no_old: v.chassis_no })); 
+                  setSelectedVehicle(v); 
+                  setModal('chassis', false); 
+               }} 
+               onClose={() => setModal('chassis', false)} 
+            />
          </div>
          <ScrollToTop containerRef={scrollRef} />
       </div>

@@ -96,4 +96,5 @@ export interface PurchaseTaxReportFilter {
   sort_by: 'tax_invoice_date' | 'tax_receive_date' | 'creditor_code' | 'tax_invoice_no';
   tax_type: 'normal' | 'additional' | 'all';
   report_type: 'all' | 'creditor_other' | 'vehicle' | 'debit_note' | 'clearance';
+  autoExport?: boolean;
 }

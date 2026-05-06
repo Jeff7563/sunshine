@@ -6,7 +6,7 @@ import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop, StickyFormHeader, SummaryCard, DashboardMainTable, ActionSpeedDial } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
-import type { StockRepairFormData, RepairLineFormData } from '../types';
+import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount } from '../types';
 import { Alert } from '@/utils/sweetalert';
 import { FaPencil, FaTrash } from 'react-icons/fa6';
 import { TbBan, TbPlus } from 'react-icons/tb';
@@ -15,10 +15,11 @@ import RepairPartsTable from '../components/RepairPartsTable';
 import RepairInquiryView from '../components/RepairInquiryView';
 
 const emptyForm: StockRepairFormData = {
-  job_no: '', chassis_no: '', brand: '', model_desc: '', sub_model: '', color: '',
+  job_no: '', chassis_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
+  type_code: '', engine_size: '', condition: 'รถใหม่',
   license_plate: '', branch_id: 0, staff_id: '', mechanic_id: '',
   record_date: new Date().toISOString().split('T')[0] ?? '',
-  vat_rate: 7, current_status: 'A',
+  vat_rate: 7, current_status: 'pending',
   created_by: '', created_date: '',
 };
 
@@ -35,8 +36,8 @@ const formatMetaDate = (dateStr?: string) => {
 
 const StockRepairPage = () => {
   const auth = useAuth();
-  const account = auth?.account;
-  const userName = (account as any)?.display_name || (account as any)?.username || 'User';
+  const account = auth?.account as AuthAccount | null;
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const { items, addItem, updateItem, deleteItem, requestCancel } = useStockRepair();
   const { items: branches } = useStockBranch();
@@ -76,9 +77,9 @@ const StockRepairPage = () => {
       const matchesSearch = (i.job_no || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (i.chassis_no || '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = statusFilter === 'all' ||
-        (statusFilter === 'recorded' && i.current_status === 'R') ||
-        (statusFilter === 'pending' && i.current_status === 'A') ||
-        (statusFilter === 'cancelled' && i.current_status === 'C');
+        (statusFilter === 'recorded' && i.current_status === 'completed') ||
+        (statusFilter === 'pending' && i.current_status === 'pending') ||
+        (statusFilter === 'cancelled' && i.current_status === 'cancelled');
       return matchesSearch && matchesStatus;
     });
   }, [items, searchTerm, statusFilter]);
@@ -121,20 +122,34 @@ const StockRepairPage = () => {
     });
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: StockRepairItem) => {
     setEditingId(item.id);
     setFormData({ ...item });
-    setRepairLines(item.repair_items.map((l: any) => ({ ...l })));
+    setRepairLines((item.repair_items || []).map((l: RepairLineFormData) => ({ ...l })));
     setViewMode('repair_form');
     setActiveTab('info');
   };
 
-  const handleSubmit = () => {
-    if (!formData.job_no || !formData.chassis_no) return;
-    if (editingId) updateItem(editingId, formData, repairLines);
-    else addItem(formData, repairLines);
-    setViewMode('dashboard');
-    Alert.success('บันทึกข้อมูลเรียบร้อย');
+  const handleSubmit = async () => {
+    if (!formData.job_no || !formData.chassis_no) {
+      Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่ JOB และหมายเลขตัวถัง');
+      return;
+    }
+
+    try {
+      if (editingId) {
+        await updateItem(editingId, formData, repairLines);
+      } else {
+        await addItem(formData, repairLines);
+      }
+
+      setViewMode('dashboard');
+      Alert.success('บันทึกข้อมูลเรียบร้อย');
+    } catch (error) {
+      console.error('Submit Error:', error);
+      const err = error as { message?: string };
+      Alert.error('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถบันทึกข้อมูลได้');
+    }
   };
 
   const handleRequestCancel = async (id: number) => {
@@ -228,6 +243,7 @@ const StockRepairPage = () => {
                       branches={branches} setBranchModalOpen={() => setModalOpen('branch', true)}
                       setStaffModalOpen={() => setModalOpen('staff', true)} setMechanicModalOpen={() => setModalOpen('mechanic', true)}
                       setChassisModalOpen={() => setModalOpen('chassis', true)}
+                      userName={userName}
                     />
                   </div>
                 ) : (
@@ -283,7 +299,7 @@ const StockRepairPage = () => {
                       <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
                         <FaMagnifyingGlass size={18} />
                       </div>
-                      <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">สอบถามประวัติซ่อม</p>
+                      <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">สอบถามรายการซ่อมแต่ละคัน</p>
                     </div>
                     <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
                   </button>
@@ -304,7 +320,7 @@ const StockRepairPage = () => {
               <SummaryCard
                 icon={TbTools}
                 label="งานซ่อมที่เสร็จสิ้น"
-                value={items.filter(i => i.current_status === 'R' || i.current_status === 'B').length}
+                value={items.filter(i => i.current_status === 'completed').length}
                 unit="รายการ"
                 color="emerald"
                 isActive={statusFilter === 'recorded'}
@@ -313,7 +329,7 @@ const StockRepairPage = () => {
               <SummaryCard
                 icon={TbTools}
                 label="งานซ่อมรอดำเนินการ"
-                value={items.filter(i => i.current_status === 'A').length}
+                value={items.filter(i => i.current_status === 'pending').length}
                 unit="รายการ"
                 color="amber"
                 isActive={statusFilter === 'pending'}
@@ -322,7 +338,7 @@ const StockRepairPage = () => {
               <SummaryCard
                 icon={TbTools}
                 label="รายการที่ยกเลิก"
-                value={items.filter(i => i.current_status === 'C').length}
+                value={items.filter(i => i.current_status === 'cancelled').length}
                 unit="รายการ"
                 color="rose"
                 isActive={statusFilter === 'cancelled'}
@@ -348,75 +364,74 @@ const StockRepairPage = () => {
               onRowClick={handleEdit}
               columns={[
                 {
-                  header: 'เลขที่ JOB',
+                  header: <span className="whitespace-nowrap text-[11px]">เลขที่ JOB</span>,
                   key: 'job_no',
-                  width: '12%',
-                  render: (item) => <span className="text-sm font-bold text-orange-600 tracking-tight group-hover:text-orange-700 transition-colors uppercase whitespace-nowrap">{item.job_no}</span>
-                },
-                {
-                  header: 'วันที่',
-                  key: 'record_date',
                   width: '10%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{item.record_date}</span>
+                  render: (item) => <span className="text-[13px] font-bold text-orange-600 tracking-tight uppercase whitespace-nowrap">{item.job_no}</span>
                 },
                 {
-                  header: 'เลขตัวถัง',
+                  header: <span className="whitespace-nowrap text-[11px]">วันที่</span>,
+                  key: 'record_date',
+                  width: '8%',
+                  render: (item) => <span className="text-[13px] font-semibold text-gray-500 tabular-nums whitespace-nowrap">{item.record_date}</span>
+                },
+                {
+                  header: <span className="whitespace-nowrap text-[11px]">เลขตัวถัง</span>,
                   key: 'chassis_no',
                   width: '15%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tracking-tight whitespace-nowrap">{item.chassis_no}</span>
+                  render: (item) => <span className="text-[13px] font-bold text-gray-800 tracking-tight whitespace-nowrap">{item.chassis_no}</span>
                 },
                 {
-                  header: 'รถ / ทะเบียน',
-                  width: '15%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tracking-tight truncate max-w-[200px]" title={`${item.brand} ${item.model_desc}`}>{item.brand} {item.model_desc}</span>
+                  header: <span className="whitespace-nowrap text-[11px]">รถ / ทะเบียน</span>,
+                  width: '12%',
+                  render: (item) => <span className="text-[13px] font-semibold text-gray-700 truncate max-w-[150px]" title={`${item.brand} ${item.model_desc}`}>{item.brand} {item.model_desc}</span>
                 },
                 {
-                  header: 'ผู้รับผิดชอบ',
+                  header: <span className="whitespace-nowrap text-[11px]">ผู้รับผิดชอบ</span>,
                   width: '10%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tracking-tight truncate">{item.mechanic_id || 'ยังไม่ได้ระบุ'}</span>
+                  render: (item) => <span className="text-[13px] font-semibold text-gray-600 truncate">{item.mechanic_id || '-'}</span>
                 },
                 {
-                  header: 'ยอดสุทธิ (ก่อนภาษี)',
+                  header: <span className="whitespace-nowrap text-[11px]">ยอดสุทธิ</span>,
                   align: 'right',
-                  width: '8%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                  width: '10%',
+                  render: (item) => <span className="text-[13px] font-bold text-gray-900 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: RepairLineFormData) => ls + ((li.quantity || 1) * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                 },
                 {
-                  header: 'VAT (7%)',
+                  header: <span className="whitespace-nowrap text-[11px]">VAT</span>,
                   align: 'right',
-                  width: '7%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-500 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: any) => ls + (li.quantity * li.unit_cost * (item.vat_rate / 100)), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                  width: '6%',
+                  render: (item) => <span className="text-[13px] font-semibold text-gray-400 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: RepairLineFormData) => ls + ((li.quantity || 1) * li.unit_cost * (item.vat_rate / 100)), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                 },
                 {
-                  header: 'ยอดรวมทั้งสิ้น',
+                  header: <span className="whitespace-nowrap text-[11px]">ยอดรวม</span>,
                   align: 'right',
-                  width: '8%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((s: number, i: any) => s + (i.quantity * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                  width: '10%',
+                  render: (item) => <span className="text-[13px] font-bold text-orange-600 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((s: number, i: RepairLineFormData) => s + ((i.quantity || 1) * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                 },
                 {
-                  header: 'สถานะ',
+                  header: <span className="whitespace-nowrap text-[11px]">สถานะ</span>,
                   align: 'center',
-                  width: '8%',
+                  width: '10%',
                   render: (item) => {
-                    const base = "px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap";
+                    const base = "px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-widest border whitespace-nowrap";
                     switch (item.current_status) {
-                      case 'A': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ เปิดงานซ่อม</span>;
-                      case 'R':
-                      case 'B': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ เสร็จสิ้น</span>;
-                      case 'C': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิก</span>;
+                      case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>เปิดงาน</span>;
+                      case 'completed': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>เสร็จสิ้น</span>;
+                      case 'cancelled': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>ยกเลิก</span>;
                       default: return null;
                     }
                   }
                 },
                 {
-                  header: 'เครื่องมือ',
+                  header: <span className="whitespace-nowrap text-[11px]">เครื่องมือ</span>,
                   align: 'right',
-                  width: '7%',
+                  width: '9%',
                   render: (item) => (
-                    <div className="flex justify-end gap-2">
-                      <button onClick={(e) => { e.stopPropagation(); handleEdit(item); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn"><FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /></button>
-                      {item.current_status !== 'C' && (
-                        <button onClick={(e) => { e.stopPropagation(); handleRequestCancel(item.id); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn"><FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /></button>
+                    <div className="flex justify-end gap-1.5">
+                      <button onClick={(e) => { e.stopPropagation(); handleEdit(item); }} className="w-8 h-8 rounded-lg flex items-center justify-center bg-white border border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 transition-all shadow-sm"><FaPencil size={12} /></button>
+                      {item.current_status !== 'cancelled' && (
+                        <button onClick={(e) => { e.stopPropagation(); handleRequestCancel(item.id); }} className="w-8 h-8 rounded-lg flex items-center justify-center bg-white border border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 transition-all shadow-sm"><FaTrash size={12} /></button>
                       )}
                     </div>
                   )
@@ -438,17 +453,17 @@ const StockRepairPage = () => {
   return (
     <div className="relative min-h-0">
       {renderContent()}
-      <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { setFormData({ ...formData, branch_id: b.id }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
-      <LookupModal open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }]} onSelect={v => { setFormData({ ...formData, ...v }); setModalOpen('chassis', false); }} onClose={() => setModalOpen('chassis', false)} />
-      <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={s => { setFormData({ ...formData, staff_id: s.emp_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
-      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={m => { setFormData({ ...formData, mechanic_id: m.emp_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
+      <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({ ...formData, branch_id: b.branch_id }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
+      <LookupModal open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }]} onSelect={(v: any) => { setFormData({ ...formData, ...v }); setModalOpen('chassis', false); }} onClose={() => setModalOpen('chassis', false)} />
+      <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.employee_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
+      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.employee_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
       <ScrollToTop />
-      <ActionSpeedDial 
+      <ActionSpeedDial
         actions={['export_excel', 'print_form']}
         onAction={(action: string) => {
           if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
           if (action === 'export_excel') Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel');
-        }} 
+        }}
       />
     </div>
   );

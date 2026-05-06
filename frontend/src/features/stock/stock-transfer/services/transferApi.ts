@@ -1,34 +1,66 @@
-import type { StockTransferFormData, TransferVehicleFormData } from '../types';
+import api from '@/services/api';
+import type { StockTransferItem, TransferStatus } from '../types';
 
-const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
-
-const getHeaders = () => {
-  const token = localStorage.getItem('token');
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-};
-
+/**
+ * 🏍️ STOCK TRANSFER API SERVICE
+ * จัดการการโอนย้ายมอเตอร์ไซค์ทั้งหมดผ่าน Axios Instance กลาง
+ */
 export const stockTransferApi = {
-  getAll: async () => {
-    const res = await fetch(`${API_URL}/stock/transfers`, { headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch transfer items');
-    return res.json();
+  /**
+   * ดึงรายการโอนย้ายทั้งหมด (รองรับการ Filter ตามสถานะ)
+   */
+  getAll: async (status?: TransferStatus) => {
+    const response = await api.get<StockTransferItem[]>('/stock/transfers', {
+      params: { status }
+    });
+    return response.data;
   },
-  create: async (data: StockTransferFormData & { vehicles: TransferVehicleFormData[] }) => {
-    const res = await fetch(`${API_URL}/stock/transfers`, { method: 'POST', headers: getHeaders(), body: JSON.stringify(data) });
-    if (!res.ok) throw new Error('Failed to create transfer item');
-    return res.json();
+
+  /**
+   * ดึงรายการที่รอการอนุมัติ (Pending Approvals)
+   */
+  getPendingApprovals: async () => {
+    const response = await api.get<StockTransferItem[]>('/stock/transfers/pending-approvals');
+    return response.data;
   },
-  update: async (id: number, data: StockTransferFormData & { vehicles: TransferVehicleFormData[] }) => {
-    const res = await fetch(`${API_URL}/stock/transfers/${id}`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify(data) });
-    if (!res.ok) throw new Error('Failed to update transfer item');
-    return res.json();
+
+  /**
+   * สร้างใบโอนย้ายใหม่ (ทั้งโอนข้ามสาขา และ โอนภายในคลัง)
+   */
+  create: async (data: Partial<StockTransferItem>) => {
+    const response = await api.post<StockTransferItem>('/stock/transfers', data);
+    return response.data;
   },
+
+  /**
+   * อัปเดตข้อมูลใบโอนย้าย
+   */
+  update: async (id: number, data: Partial<StockTransferItem>) => {
+    const response = await api.put<StockTransferItem>(`/stock/transfers/${id}`, data);
+    return response.data;
+  },
+
+  /**
+   * ยืนยันการอนุมัติใบโอนย้าย
+   */
+  approve: async (id: number, approvalData: { approved_by: string, vehicles: any[] }) => {
+    const response = await api.post(`/stock/transfers/${id}/approve`, approvalData);
+    return response.data;
+  },
+
+  /**
+   * ยืนยันการรับรถมอเตอร์ไซค์ (Receiving)
+   */
+  receive: async (id: number, receivingData: { receiver_staff_id: string, receive_date: string }) => {
+    const response = await api.post(`/stock/transfers/${id}/receive`, receivingData);
+    return response.data;
+  },
+
+  /**
+   * ยกเลิกใบโอนย้าย
+   */
   delete: async (id: number) => {
-    const res = await fetch(`${API_URL}/stock/transfers/${id}`, { method: 'DELETE', headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to delete transfer item');
-    return res.json();
+    const response = await api.delete(`/stock/transfers/${id}`);
+    return response.data;
   },
 };

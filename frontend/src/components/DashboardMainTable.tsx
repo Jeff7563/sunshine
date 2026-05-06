@@ -3,7 +3,7 @@ import { IconType } from 'react-icons';
 import { Pagination } from './';
 
 export interface ColumnDefinition<T> {
-  header: string;
+  header: React.ReactNode;
   key?: keyof T | string;
   render?: (item: T, index: number) => React.ReactNode;
   className?: string;
