@@ -23,7 +23,7 @@ export const useStockTransfer = () => {
     } catch (err: any) {
       setError(err.message || 'Failed to fetch transfers');
       // Fallback: ลองดึงจาก localStorage ถ้า API พัง (ช่วง Dev)
-      const saved = localStorage.getItem('sunshine_stock_transfers');
+      const saved = localStorage.getItem('sunshine_stock_transfers_v2');
       if (saved) setItems(JSON.parse(saved));
     } finally {
       setLoading(false);
@@ -52,15 +52,15 @@ export const useStockTransfer = () => {
     try {
       const newItem = await stockTransferApi.create(payload);
       setItems((prev) => [...prev, newItem]);
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers') || '[]');
-      localStorage.setItem('sunshine_stock_transfers', JSON.stringify([...current, newItem]));
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
+      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify([...current, newItem]));
       return newItem;
     } catch (err: any) {
       // Fallback to local state if API fails
       console.warn('API Failed, using mock local storage', err.message);
       setItems((prev) => [...prev, payload as StockTransferItem]);
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers') || '[]');
-      localStorage.setItem('sunshine_stock_transfers', JSON.stringify([...current, payload]));
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
+      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify([...current, payload]));
       return payload as StockTransferItem;
     }
   }, []);
@@ -80,15 +80,15 @@ export const useStockTransfer = () => {
 
       const updatedItem = await stockTransferApi.update(id, finalData);
       setItems((prev) => prev.map((item) => (item.id === id ? updatedItem : item)));
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers') || '[]');
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
       const updatedList = current.map((i: any) => i.id === id ? updatedItem : i);
-      localStorage.setItem('sunshine_stock_transfers', JSON.stringify(updatedList));
+      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify(updatedList));
       return updatedItem;
     } catch (err: any) {
       console.warn('API Failed, using mock local storage', err.message);
       
       let finalData = { ...data };
-      const currentItems = JSON.parse(localStorage.getItem('sunshine_stock_transfers') || '[]');
+      const currentItems = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
       const currentItem = currentItems.find((i: any) => i.id === id);
       
       if (finalData.status === 'cancelled' && currentItem && currentItem.vehicles) {
@@ -104,7 +104,7 @@ export const useStockTransfer = () => {
         return item;
       }));
       const updatedList = currentItems.map((i: any) => i.id === id ? { ...i, ...finalData } : i);
-      localStorage.setItem('sunshine_stock_transfers', JSON.stringify(updatedList));
+      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify(updatedList));
       if (!updatedMock) throw new Error('Item not found in mock state');
       return updatedMock;
     }
@@ -145,9 +145,9 @@ export const useStockTransfer = () => {
         return item;
       }));
 
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers') || '[]');
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
       const updatedList = current.map((i: any) => i.id === id ? { ...i, ...approvalData } : i);
-      localStorage.setItem('sunshine_stock_transfers', JSON.stringify(updatedList));
+      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify(updatedList));
 
       return { success: true };
     }
@@ -178,7 +178,7 @@ export const useStockTransfer = () => {
         return item;
       }));
 
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers') || '[]');
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
       const updatedList = current.map((i: any) => {
         if (i.id === id) {
           const updatedVehicles = (i.vehicles || []).map((v: any) => ({ ...v, transfer_status: 'Y' }));
@@ -186,7 +186,7 @@ export const useStockTransfer = () => {
         }
         return i;
       });
-      localStorage.setItem('sunshine_stock_transfers', JSON.stringify(updatedList));
+      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify(updatedList));
 
       return { success: true };
     }
@@ -200,12 +200,17 @@ export const useStockTransfer = () => {
       await stockTransferApi.delete(id);
       setItems((prev) => prev.filter((item) => item.id !== id));
       
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers') || '[]');
-      localStorage.setItem('sunshine_stock_transfers', JSON.stringify(current.filter((i: any) => i.id !== id)));
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
+      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify(current.filter((i: any) => i.id !== id)));
     } catch (err: any) {
       setError(err.message);
       throw err;
     }
+  }, []);
+  
+  const clearAll = useCallback(() => {
+    localStorage.removeItem('sunshine_stock_transfers_v2');
+    setItems([]);
   }, []);
 
   return { 
@@ -217,6 +222,7 @@ export const useStockTransfer = () => {
     updateItem, 
     approveItem, 
     receiveItem, 
-    deleteItem 
+    deleteItem,
+    clearAll
   };
 };

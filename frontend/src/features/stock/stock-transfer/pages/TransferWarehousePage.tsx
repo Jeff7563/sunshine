@@ -25,6 +25,13 @@ const emptyForm: TransferWarehouseFormData = {
   created_by: '', created_date: '',
 };
 
+const MASTER_VEHICLES: TransferWarehouseVehicle[] = [
+  { id: 101, brand: 'Honda', model_desc: 'PCX 160cc', color: 'WHITE-GOLD', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-KF12-000101', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 102, brand: 'Honda', model_desc: 'Wave 125i', color: 'BLUE/BLACK', type_code: 'Cast wheel', engine_size: '125', chassis_no: 'MLH-JA56-000202', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 103, brand: 'Honda', model_desc: 'Giorno+', color: 'YELLOW', type_code: 'ABS', engine_size: '125', chassis_no: 'MLH-GK01-000303', condition: 'มือสอง', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 104, brand: 'Honda', model_desc: 'ADV 160', color: 'RED', type_code: 'ABS', engine_size: '160', chassis_no: 'MLH-ADV66-000999', condition: 'รถใหม่', from_warehouse_id: 2, transfer_status: 'PS' },
+];
+
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
   try {
@@ -64,17 +71,34 @@ const TransferWarehousePage = () => {
 
   useEffect(() => {
     if (formData.from_warehouse_id > 0) {
-      const mocks: TransferWarehouseVehicle[] = [
-        { id: 101, brand: 'Honda', model_desc: 'PCX 160cc', color: 'WHITE-GOLD', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-KF12-000101', condition: 'รถใหม่' },
-        { id: 102, brand: 'Honda', model_desc: 'Wave 125i', color: 'BLUE/BLACK', type_code: 'Cast wheel', engine_size: '125', chassis_no: 'MLH-JA56-000202', condition: 'รถใหม่' },
-        { id: 103, brand: 'Honda', model_desc: 'Giorno+', color: 'YELLOW', type_code: 'ABS', engine_size: '125', chassis_no: 'MLH-GK01-000303', condition: 'มือสอง' },
-      ];
-      setSourceVehicles(mocks);
+      const currentInventory = MASTER_VEHICLES.map(v => {
+        let currentStatus = 'PS';
+        let currentWarehouse = v.from_warehouse_id;
+
+        savedItems.forEach(item => {
+          const vehicleInDoc = item.vehicles?.find(iv => iv.id === v.id);
+          if (vehicleInDoc) {
+            if (item.status === 'pending' || item.status === 'approved') {
+              currentStatus = 'รอโอนย้าย';
+            } else if (item.status === 'completed') {
+              currentWarehouse = item.to_warehouse_id;
+              currentStatus = 'PS';
+            } else if (item.status === 'cancelled') {
+              currentStatus = 'PS';
+            }
+          }
+        });
+
+        return { ...v, from_warehouse_id: currentWarehouse, transfer_status: currentStatus };
+      });
+
+      const availableInWarehouse = currentInventory.filter(v => v.from_warehouse_id === formData.from_warehouse_id);
+      setSourceVehicles(availableInWarehouse);
       setTargetVehicles([]);
     } else {
       setSourceVehicles([]);
     }
-  }, [formData.from_warehouse_id, setSourceVehicles, setTargetVehicles]);
+  }, [formData.from_warehouse_id, savedItems, setSourceVehicles, setTargetVehicles]);
 
   // Sequential ID logic
   useEffect(() => {

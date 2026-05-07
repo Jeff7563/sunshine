@@ -24,6 +24,14 @@ const emptyForm: TransferBranchFormData = {
   created_by: '', created_date: '',
 };
 
+const MASTER_VEHICLES: TransferBranchVehicle[] = [
+  { id: 101, brand: 'Honda', model_desc: 'PCX 160cc', color: 'WHITE-GOLD', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-PCX64-000123', engine_no: 'KF64E-1234567', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 102, brand: 'Honda', model_desc: 'Wave 125i', color: 'BLUE/BLACK', type_code: 'Cast wheel', engine_size: '125', chassis_no: 'MLH-WVE65-000456', engine_no: 'JA65E-9876543', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 103, brand: 'Yamaha', model_desc: 'NMAX 155', color: 'POWER GREY', type_code: 'Connected', engine_size: '155', chassis_no: 'MLY-NM67-000789', engine_no: 'G3L3E-5556667', condition: 'มือสอง', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 104, brand: 'Honda', model_desc: 'ADV 160', color: 'RED', type_code: 'ABS', engine_size: '160', chassis_no: 'MLH-ADV66-000999', engine_no: 'KF66E-1112223', condition: 'รถใหม่', from_warehouse_id: 2, transfer_status: 'PS' },
+  { id: 105, brand: 'Honda', model_desc: 'Click 160', color: 'BLACK', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-CLK67-000555', engine_no: 'KF67E-4445556', condition: 'รถใหม่', from_warehouse_id: 2, transfer_status: 'PS' },
+];
+
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
   try {
@@ -77,14 +85,36 @@ const StockTransferPage = () => {
 
   useEffect(() => {
     if (formData.from_warehouse_id > 0) {
-      const mocks: TransferBranchVehicle[] = [
-        { id: 101, from_warehouse_id: formData.from_warehouse_id, brand: 'Honda', model_desc: 'PCX 160cc', color: 'WHITE-GOLD', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-PCX64-000123', engine_no: 'KF64E-1234567', condition: 'รถใหม่', transfer_status: 'PS' },
-        { id: 102, from_warehouse_id: formData.from_warehouse_id, brand: 'Honda', model_desc: 'Wave 125i', color: 'BLUE/BLACK', type_code: 'Cast wheel', engine_size: '125', chassis_no: 'MLH-WVE65-000456', engine_no: 'JA65E-9876543', condition: 'รถใหม่', transfer_status: 'PS' },
-        { id: 103, from_warehouse_id: formData.from_warehouse_id, brand: 'Yamaha', model_desc: 'NMAX 155', color: 'POWER GREY', type_code: 'Connected', engine_size: '155', chassis_no: 'MLY-NM67-000789', engine_no: 'G3L3E-5556667', condition: 'มือสอง', transfer_status: 'PS' },
-      ];
-      setSourceVehicles(mocks); setTargetVehicles([]);
+      // Logic: Start with master list, then apply changes from all saved transfers
+      const currentInventory = MASTER_VEHICLES.map(v => {
+        let currentStatus = 'PS';
+        let currentWarehouse = v.from_warehouse_id;
+
+        // Apply history of transfers to determine current state
+        savedItems.forEach(item => {
+          const vehicleInDoc = item.vehicles?.find(iv => iv.id === v.id);
+          if (vehicleInDoc) {
+            if (item.status === 'pending' || item.status === 'approved') {
+              currentStatus = 'รอโอนย้าย';
+            } else if (item.status === 'completed') {
+              currentWarehouse = item.to_warehouse_id;
+              currentStatus = 'PS';
+            } else if (item.status === 'cancelled') {
+              currentStatus = 'PS';
+            }
+          }
+        });
+
+        return { ...v, from_warehouse_id: currentWarehouse, transfer_status: currentStatus };
+      });
+
+      // Filter vehicles that are actually in the selected warehouse
+      const availableInWarehouse = currentInventory.filter(v => v.from_warehouse_id === formData.from_warehouse_id);
+      
+      setSourceVehicles(availableInWarehouse); 
+      setTargetVehicles([]);
     } else setSourceVehicles([]);
-  }, [formData.from_warehouse_id, setSourceVehicles, setTargetVehicles]);
+  }, [formData.from_warehouse_id, savedItems, setSourceVehicles, setTargetVehicles]);
 
   useEffect(() => {
     if (viewMode === 'form' && !formData.transfer_no) {
