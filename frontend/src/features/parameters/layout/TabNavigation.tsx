@@ -83,6 +83,11 @@ const parametersMenuItems: NavMenuItem[] = [
       {path: '/parameters/setup-sell/careers', label: 'อาชีพ'},
       {path: '/parameters/setup-sell/residential-types', label: 'ลักษณะที่อยู่อาศัย'},
       {path: '/parameters/setup-sell/identification-cards', label: 'บัตรประจำตัว'},
+      {path: '/parameters/setup-sell/income-ranges', label: 'แฟ้มช่วงรายได้และคะแนน'},
+      {path: '/parameters/setup-sell/age-ranges', label: 'แฟ้มช่วงอายุและคะแนน'},
+      {path: '/parameters/setup-sell/marital-statuses', label: 'สถานภาพสมรสและคะแนน'},
+      {path: '/parameters/setup-sell/collaterals', label: 'หลักทรัพย์และคะแนน'},
+      {path: '/parameters/setup-sell/activities', label: 'กิจกรรมและคะแนน'},
     ],
   },
    {
