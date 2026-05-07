@@ -3,6 +3,7 @@ export interface IncomeRangeFormData {
   income_from: number;
   income_to: number;
   score: number;
+  is_active?: boolean;
 }
 
 export interface IncomeRangeFormState {
@@ -10,6 +11,7 @@ export interface IncomeRangeFormState {
   income_from: number | string;
   income_to: number | string;
   score: number | string;
+  is_active?: boolean;
 }
 
 export interface IncomeRangeResult extends IncomeRangeFormData {
@@ -17,6 +19,7 @@ export interface IncomeRangeResult extends IncomeRangeFormData {
   income_from: number;
   income_to: number;
   score: number;
+  is_active?: boolean;
 }
 
 export type IncomeRangeItem = IncomeRangeResult;

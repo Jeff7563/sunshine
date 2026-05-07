@@ -24,13 +24,13 @@ const MaritalStatusPage: React.FC = () => {
   // ควบคุมการแสดงผลฟอร์ม
   const [showForm, setShowForm] = useState(false);
 
-  // Function สำหรับการยกเลิกและปิดฟอร์ม
+
   const handleCancel = () => {
     resetForm();
     setShowForm(false);
   };
 
-  // ดักจับเมื่อมีการกด Edit จาก Hook ให้เปิดฟอร์มขึ้นมา
+
   const onEditClick = (item: MaritalStatus) => {
     handleEdit(item);
     setShowForm(true);
