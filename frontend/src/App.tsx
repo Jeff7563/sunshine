@@ -106,6 +106,7 @@ import { ResidentialTypesPage } from './features/parameters/setup-sell/setup-res
 import InquiryDashboard from './pages/InquiryDashboard';
 import { IdentificationCardsPage } from './features/parameters/setup-sell/setup-identification-cards';
 import { IncomeRangesPage } from './features/parameters/setup-sell/setup-income';
+import { AgeRangesPage } from './features/parameters/setup-sell/setup-age-ranges';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -163,6 +164,7 @@ function App() {
               <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
               <Route path="setup-sell/identification-cards" element={<IdentificationCardsPage />} />
               <Route path="setup-sell/income-ranges" element={<IncomeRangesPage />} />
+              <Route path="setup-sell/age-ranges" element={<AgeRangesPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
