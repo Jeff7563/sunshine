@@ -126,8 +126,14 @@ const TransferWarehousePage = () => {
       return;
     }
 
+    const auditData = {
+      ...formData,
+      created_by: formData.created_by || userName,
+      created_date: formData.created_date || new Date().toISOString()
+    };
+
     await addItem({ 
-      ...formData, 
+      ...auditData, 
       vehicles: targetVehicles, 
       status: 'completed' 
     }, 'warehouse');

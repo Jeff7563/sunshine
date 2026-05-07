@@ -219,7 +219,7 @@ const ReceiveTabContent = ({
 
             <LookupInput
               label="รหัสเจ้าหนี้ / ผู้จำหน่าย"
-              value={formData.supplier_id}
+              value={formData.supplier_id ? (formData.creditor_name ? `[${formData.supplier_id}] ${formData.creditor_name}` : formData.supplier_id) : ''}
               onChange={(e) => {
                 const code = e.target.value;
                 const matched = creditorOptions.find(c => (c.supplier_id || '').toLowerCase() === (code || '').trim().toLowerCase());

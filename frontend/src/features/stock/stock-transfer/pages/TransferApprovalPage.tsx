@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbShieldCheck, TbX, TbFolder, TbArrowLeft } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { StickyFormHeader, ActionSpeedDial, ScrollToTop } from '../../components';
+import { StickyFormHeader, ActionSpeedDial, ScrollToTop, VoidModal } from '../../components';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
@@ -46,6 +46,7 @@ const TransferApprovalPage = () => {
   const [formData, setFormData] = useState<any>({ ...emptyForm });
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [viewMode, setViewMode] = useState<'list' | 'form'>('list');
+  const [voidModalOpen, setVoidModalOpen] = useState(false);
 
   const pendingApprovals = savedItems.filter(i => i.status === 'pending');
 
@@ -56,6 +57,12 @@ const TransferApprovalPage = () => {
   };
 
   const handleApprove = async () => {
+    const unapprovedVehicles = vehicles.filter(v => !v.approved_status);
+    if (unapprovedVehicles.length > 0) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุผลการอนุมัติ (อนุมัติ/ปฏิเสธ) ให้ครบทุกคันก่อนบันทึก');
+      return;
+    }
+
     const result = await Alert.confirm('ยืนยันการอนุมัติ', `คุณต้องการอนุมัติเอกสารเลขที่ ${formData.transfer_no} หรือไม่?`, 'question');
     if (result.isConfirmed) {
       await approveItem(formData.id, userName || 'ADMIN', vehicles);
@@ -64,18 +71,8 @@ const TransferApprovalPage = () => {
     }
   };
 
-  const handleReject = async () => {
-    const result = await Alert.fire({
-      title: 'แน่ใจหรือไม่ที่จะปฏิเสธ?', text: 'กรุณาระบุเหตุผลในการปฏิเสธการโอนย้ายครั้งนี้',
-      input: 'textarea', inputPlaceholder: 'เหตุผลการปฏิเสธ...',
-      showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#64748b',
-      confirmButtonText: 'ยืนยันปฏิเสธ', cancelButtonText: 'ยกเลิก',
-    });
-    if (result.isConfirmed) {
-      updateItem(formData.id, { status: 'cancelled', remark: result.value });
-      Alert.info('ปฏิเสธรายการแล้ว');
-      setViewMode('list');
-    }
+  const handleReject = () => {
+    setVoidModalOpen(true);
   };
 
   if (viewMode === 'list') {
@@ -293,6 +290,22 @@ const TransferApprovalPage = () => {
         onAction={(action) => {
           Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
         }} 
+      />
+      
+      <VoidModal
+        open={voidModalOpen}
+        onClose={() => setVoidModalOpen(false)}
+        onConfirm={(reason) => {
+          updateItem(formData.id, { status: 'cancelled', remark: reason });
+          Alert.info('ปฏิเสธรายการแล้ว');
+          setViewMode('list');
+          setVoidModalOpen(false);
+        }}
+        docNo={formData.transfer_no || '-'}
+        docType="เอกสารโอนย้ายสต็อก"
+        title="แน่ใจหรือไม่ที่จะปฏิเสธ?"
+        requestedBy={userName}
+        voidDate={formatMetaDate(new Date().toISOString())}
       />
     </div>
   );

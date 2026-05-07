@@ -104,8 +104,16 @@ const StockTransferPage = () => {
     if (targetVehicles.length === 0) { Alert.warning('ไม่มีรายการรถ', 'กรุณาเลือกรถที่ต้องการโอนย้ายอย่างน้อย 1 คัน'); return; }
     const hasRecall = targetVehicles.some(v => (v as any).is_recall);
     if (hasRecall && !formData.recall_no) { Alert.fire({ icon: 'error', title: 'ไม่สามารถโอนย้ายได้', text: 'ตรวจพบรถที่รอโอนบางคันติดสถานะเรียกเก็บ (Recall)', confirmButtonColor: '#e11d48' }); setActiveTab('header'); return; }
-    if (editingId) await updateItem(editingId, { ...formData, vehicles: targetVehicles });
-    else await addItem({ ...formData, vehicles: targetVehicles }, 'branch');
+    
+    const auditData = {
+      ...formData,
+      created_by: formData.created_by || userName,
+      created_date: formData.created_date || new Date().toISOString()
+    };
+
+    if (editingId) await updateItem(editingId, { ...auditData, vehicles: targetVehicles });
+    else await addItem({ ...auditData, vehicles: targetVehicles }, 'branch');
+    
     Alert.success('บันทึกสำเร็จ'); setViewMode('dashboard');
   };
 

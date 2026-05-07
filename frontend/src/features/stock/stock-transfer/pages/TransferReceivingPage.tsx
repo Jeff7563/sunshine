@@ -130,14 +130,14 @@ const TransferReceivingPage = () => {
                   approver_id: item.approver_id || '',
                   remark: item.remark
                 });
-                setVehicles(item.vehicles.map(v => ({
+                setVehicles(item.vehicles.filter(v => v.approved_status !== 'Rejected').map(v => ({
                   id: v.id,
                   chassis_no: v.chassis_no,
                   brand: v.brand,
-                  model_desc: v.model,
+                  model_desc: v.model || v.model_desc,
                   color: v.color,
-                  engine_size: v.cc.toString(),
-                  type_code: v.type,
+                  engine_size: v.engine_size?.toString() || v.cc?.toString(),
+                  type_code: v.type_code || v.type,
                   engine_no: v.engine_no,
                   aging_days: 0,
                   transfer_status: 'PS'

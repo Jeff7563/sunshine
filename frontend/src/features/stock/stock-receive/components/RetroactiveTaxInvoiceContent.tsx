@@ -122,17 +122,11 @@ const RetroactiveTaxInvoiceContent = () => {
     }
 
     const trimmedNo = invoiceNo.trim().toUpperCase();
-    
-    // Check in the current list first
-    const isDuplicateInBatch = vehicles.some(v => v.id !== id && v.invoice_no.trim().toUpperCase() === trimmedNo);
-    if (isDuplicateInBatch) {
-      setVehicles(prev => prev.map(v => v.id === id ? { ...v, error: 'เลขที่นี้ซ้ำในรายการที่เลือก' } : v));
-      return;
-    }
 
     // Check with global items
     const isDuplicateInDb = items.some(item => 
-      item.vehicles.some(v => v.id !== id && v.invoice_no?.toUpperCase() === trimmedNo)
+      item.receive_id !== receiveDoc?.receive_id && // ไม่เช็คกับบิลตัวเอง
+      item.vehicles.some(v => v.invoice_no?.toUpperCase() === trimmedNo)
     );
 
     if (isDuplicateInDb) {
@@ -143,21 +137,51 @@ const RetroactiveTaxInvoiceContent = () => {
   };
 
   const handleApplyAll = () => {
-    setVehicles(prev => prev.map(v => ({
-      ...v,
-      invoice_no: batchForm.invoice_no || v.invoice_no,
-      invoice_date: batchForm.invoice_date || v.invoice_date,
-      invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name
-    })));
+    const newInvoiceNo = batchForm.invoice_no.trim();
+    const isDuplicateInDb = newInvoiceNo ? items.some(item => 
+      item.receive_id !== receiveDoc?.receive_id &&
+      item.vehicles.some(v => v.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase())
+    ) : false;
+
+    setVehicles(prev => prev.map(v => {
+      const finalInvoiceNo = newInvoiceNo || v.invoice_no;
+      const errorMsg = (finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb) 
+        ? 'เลขที่ใบกำกับนี้ใช้แล้ว' 
+        : undefined;
+
+      return {
+        ...v,
+        invoice_no: finalInvoiceNo,
+        invoice_date: batchForm.invoice_date || v.invoice_date,
+        invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name,
+        error: errorMsg
+      };
+    }));
   };
 
   const handleApplySelected = () => {
-    setVehicles(prev => prev.map(v => v.selected ? {
-      ...v,
-      invoice_no: batchForm.invoice_no || v.invoice_no,
-      invoice_date: batchForm.invoice_date || v.invoice_date,
-      invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name
-    } : v));
+    const newInvoiceNo = batchForm.invoice_no.trim();
+    const isDuplicateInDb = newInvoiceNo ? items.some(item => 
+      item.receive_id !== receiveDoc?.receive_id &&
+      item.vehicles.some(v => v.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase())
+    ) : false;
+
+    setVehicles(prev => prev.map(v => {
+      if (!v.selected) return v;
+      
+      const finalInvoiceNo = newInvoiceNo || v.invoice_no;
+      const errorMsg = (finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb) 
+        ? 'เลขที่ใบกำกับนี้ใช้แล้ว' 
+        : undefined;
+
+      return {
+        ...v,
+        invoice_no: finalInvoiceNo,
+        invoice_date: batchForm.invoice_date || v.invoice_date,
+        invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name,
+        error: errorMsg
+      };
+    }));
   };
 
   const handleSave = async () => {
