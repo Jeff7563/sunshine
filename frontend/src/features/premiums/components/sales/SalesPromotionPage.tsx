@@ -422,128 +422,166 @@ const SalesPromotionPage = () => {
 
         {/* Inquiry Modal */}
         {showInquiryModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 animate-in fade-in duration-300">
-            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setShowInquiryModal(false)} />
-            <div className="relative w-full max-w-5xl bg-white rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-              <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50/50">
-                <div className="flex items-center gap-6">
-                  <h3 className="text-base font-bold text-gray-800 tracking-tight flex items-center gap-2">
-                    <TbSearch className="text-orange-500" /> สอบถามข้อมูล
-                  </h3>
-                  <div className="flex bg-gray-200 p-1 rounded-lg gap-1">
-                    <button 
-                      onClick={() => setInquiryType('promotion')}
-                      className={`px-4 py-1 rounded text-[11px] font-black uppercase transition-all ${inquiryType === 'promotion' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-                    >
-                      โปรโมชัน
-                    </button>
-                    <button 
-                      onClick={() => setInquiryType('product')}
-                      className={`px-4 py-1 rounded text-[11px] font-black uppercase transition-all ${inquiryType === 'product' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-                    >
-                      ของแถม/อะไหล่
-                    </button>
-                  </div>
-                </div>
-                <button onClick={() => setShowInquiryModal(false)} className="text-gray-400 hover:text-red-500 transition-all">
-                  <TbX size={20} />
-                </button>
-              </div>
+            <div className="fixed inset-0 z-[110] flex items-center justify-center p-8">
+                <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={() => setShowInquiryModal(false)} />
+                <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                    {/* Dark Header */}
+                    <div className="flex items-center justify-between px-8 py-6 bg-[#1a1a1a]">
+                        <div className="flex items-center gap-6">
+                            <div className="flex items-center gap-4">
+                                <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-orange-500/40">
+                                    <TbSearch size={22} className="text-orange-500" />
+                                </div>
+                                <h3 className="text-lg font-bold text-white tracking-tight">สอบถามข้อมูล</h3>
+                            </div>
+                            
+                            <div className="flex bg-[#2a2a2a] p-1 rounded-xl border border-white/5">
+                                <button 
+                                    onClick={() => setInquiryType('promotion')}
+                                    className={`px-6 py-2 rounded-lg text-xs font-bold uppercase transition-all tracking-widest ${inquiryType === 'promotion' ? 'bg-orange-600 text-white shadow-lg' : 'text-slate-400 hover:text-slate-200'}`}
+                                >
+                                    โปรโมชัน
+                                </button>
+                                <button 
+                                    onClick={() => setInquiryType('product')}
+                                    className={`px-6 py-2 rounded-lg text-xs font-bold uppercase transition-all tracking-widest ${inquiryType === 'product' ? 'bg-orange-600 text-white shadow-lg' : 'text-slate-400 hover:text-slate-200'}`}
+                                >
+                                    ของแถม/อะไหล่
+                                </button>
+                            </div>
+                        </div>
+                        <button onClick={() => setShowInquiryModal(false)} className="text-slate-400 hover:text-white transition-colors p-1">
+                            <TbX size={22} />
+                        </button>
+                    </div>
+                    {/* Orange top-border line */}
+                    <div className="h-[3px] bg-orange-500" />
 
-              <div className="p-6 space-y-5">
-                <div className="flex flex-wrap items-center gap-4 bg-gray-50 p-4 rounded-lg border border-gray-100">
-                  <div className="flex-1 relative">
-                    <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input 
-                      value={inquirySearch}
-                      onChange={(e) => setInquirySearch(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 bg-white border border-orange-200 rounded text-sm outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all font-bold" 
-                      placeholder={inquiryType === 'promotion' ? "ค้นหาชื่อแคมเปญ หรือ ประเภท..." : "ค้นหารหัส หรือ ชื่อสินค้า..."}
-                    />
-                  </div>
-                  <button className="flex items-center gap-2 px-8 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-sm">
-                    ค้นหา
-                  </button>
-                </div>
+                    <div className="p-0 bg-white text-left">
+                        {/* Search Row */}
+                        <div className="flex items-center gap-4 px-8 py-6 border-b border-slate-100">
+                            <div className="flex-1 relative">
+                                <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+                                <input 
+                                    autoFocus
+                                    className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" 
+                                    placeholder={inquiryType === 'promotion' ? "ค้นหาชื่อแคมเปญ หรือ ประเภท..." : "ค้นหารหัส หรือ ชื่อสินค้า..."}
+                                    value={inquirySearch}
+                                    onChange={(e) => setInquirySearch(e.target.value)}
+                                />
+                            </div>
+                            <button className="h-11 px-10 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-bold hover:bg-slate-50 transition-all flex items-center gap-3">
+                                <TbSearch size={20} /> ค้นหา
+                            </button>
+                        </div>
 
-                <div className="border border-gray-200 rounded-lg overflow-hidden min-h-[350px]">
-                  <table className="w-full text-left">
-                    {inquiryType === 'promotion' ? (
-                      <>
-                        <thead className="bg-gray-100 border-b border-gray-200 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
-                          <tr>
-                            <th className="px-4 py-3 border-r border-gray-200">ชื่อแคมเปญ</th>
-                            <th className="px-4 py-3 border-r border-gray-200 text-center">ประเภท</th>
-                            <th className="px-4 py-3 border-r border-gray-200 text-center">เริ่ม - สิ้นสุด</th>
-                            <th className="px-4 py-3 border-r border-gray-200 text-right">สิทธิประโยชน์</th>
-                            <th className="px-4 py-3 text-center">สถานะ</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {promotions.filter(p => p.name.toLowerCase().includes(inquirySearch.toLowerCase()) || p.type.toLowerCase().includes(inquirySearch.toLowerCase())).map((p, i) => {
-                            const status = getStatus(p.startDate, p.endDate);
-                            return (
-                              <tr key={i} className="hover:bg-orange-50/50 border-b border-gray-50 transition-colors cursor-pointer group" onDoubleClick={() => { setSelectedPromo(p); setView('entry'); setShowInquiryModal(false); }}>
-                                <td className="px-4 py-3 font-bold text-orange-600 border-r border-gray-50">{p.name}</td>
-                                <td className="px-4 py-3 text-center border-r border-gray-50 font-bold">
-                                  <span className={`px-2 py-0.5 rounded text-[10px] font-black border uppercase tracking-tighter ${p.type === 'discount' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
-                                    {p.type === 'discount' ? 'ส่วนลด' : 'ซื้อแถม'}
-                                  </span>
-                                </td>
-                                <td className="px-4 py-3 text-center border-r border-gray-50 text-gray-400 text-xs font-bold">{p.startDate} - {p.endDate}</td>
-                                <td className="px-4 py-3 text-right border-r border-gray-50 font-black text-gray-700">
-                                    {p.type === 'discount' ? `${p.discountPercent}% ส่วนลด` : 'มีของแถม'}
-                                </td>
-                                <td className="px-4 py-3 text-center">
-                                  <span className={`px-3 py-1 rounded-full text-[10px] font-black border ${status.color}`}>
-                                    {status.label}
-                                  </span>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </>
-                    ) : (
-                      <>
-                        <thead className="bg-gray-100 border-b border-gray-200 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
-                          <tr>
-                            <th className="px-4 py-3 border-r border-gray-200">รหัสสินค้า</th>
-                            <th className="px-4 py-3 border-r border-gray-200">ชื่อรายการของแถม/อะไหล่</th>
-                            <th className="px-4 py-3 border-r border-gray-200 text-center">ประเภท</th>
-                            <th className="px-4 py-3 border-r border-gray-200 text-right">คงเหลือ</th>
-                            <th className="px-4 py-3 text-right">ต้นทุน</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {mockProducts.filter(p => p.code.toLowerCase().includes(inquirySearch.toLowerCase()) || p.name.toLowerCase().includes(inquirySearch.toLowerCase())).map((p, i) => (
-                            <tr key={i} className="hover:bg-orange-50/50 border-b border-gray-50 transition-colors cursor-pointer group" onDoubleClick={() => { if(entryTab === 'products') setForm({...form, products: [...form.products, p.code]}); setShowInquiryModal(false); }}>
-                              <td className="px-4 py-3 font-bold text-orange-600 border-r border-gray-50">{p.code}</td>
-                              <td className="px-4 py-3 text-gray-700 border-r border-gray-50 font-bold">{p.name}</td>
-                              <td className="px-4 py-3 text-center border-r border-gray-50">
-                                <span className={`px-2.5 py-0.5 rounded text-[10px] font-black border ${p.category === 'ของแถม' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
-                                  {p.category}
-                                </span>
-                              </td>
-                              <td className="px-4 py-3 text-right border-r border-gray-50 font-black">{p.stock}</td>
-                              <td className="px-4 py-3 text-right font-black text-gray-800">฿{p.unitPrice.toLocaleString()}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </>
-                    )}
-                  </table>
-                </div>
+                        <div className="overflow-hidden min-h-[400px]">
+                            <table className="w-full text-left">
+                                {inquiryType === 'promotion' ? (
+                                    <>
+                                        <thead className="bg-white text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                            <tr className="divide-x divide-slate-50">
+                                                <th className="px-6 py-6 w-20 text-center">ลำดับ</th>
+                                                <th className="px-6 py-6 bg-orange-50/60 text-orange-600">ชื่อแคมเปญ / ประเภท</th>
+                                                <th className="px-6 py-6 text-center">เริ่ม - สิ้นสุด</th>
+                                                <th className="px-6 py-6 text-right">สิทธิประโยชน์</th>
+                                                <th className="px-6 py-6 text-center">สถานะ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">
+                                            {promotions.filter(p => p.name.toLowerCase().includes(inquirySearch.toLowerCase()) || p.type.toLowerCase().includes(inquirySearch.toLowerCase())).map((p, index) => {
+                                                const status = getStatus(p.startDate, p.endDate);
+                                                return (
+                                                    <tr 
+                                                        key={index} 
+                                                        className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50" 
+                                                        onDoubleClick={() => { 
+                                                            setSelectedPromo(p); 
+                                                            setView('entry'); 
+                                                            setShowInquiryModal(false); 
+                                                        }}
+                                                    >
+                                                        <td className="px-6 py-5 text-center text-slate-400">{index + 1}</td>
+                                                        <td className="px-6 py-5 bg-orange-50/40">
+                                                            <div className="flex flex-col gap-1">
+                                                                <span className="text-orange-600 font-bold">{p.name}</span>
+                                                                <span className="text-[10px] text-slate-400 uppercase tracking-widest">{p.type === 'discount' ? 'ส่วนลด' : 'ซื้อแถม'}</span>
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-6 py-5 text-center text-slate-500 font-medium">{p.startDate} - {p.endDate}</td>
+                                                        <td className="px-6 py-5 text-right font-black text-slate-900">
+                                                            {p.type === 'discount' ? `${p.discountPercent}% OFF` : 'Free Gift'}
+                                                        </td>
+                                                        <td className="px-6 py-5 text-center">
+                                                            <span className={`px-3 py-1 rounded-full text-[10px] font-bold border tracking-widest ${status.color}`}>
+                                                                {status.label}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </>
+                                ) : (
+                                    <>
+                                        <thead className="bg-white text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                            <tr className="divide-x divide-slate-50">
+                                                <th className="px-6 py-6 w-20 text-center">ลำดับ</th>
+                                                <th className="px-6 py-6 bg-orange-50/60 text-orange-600">รหัสสินค้า / รายการ</th>
+                                                <th className="px-6 py-6 text-center">ประเภท</th>
+                                                <th className="px-6 py-6 text-right">คงเหลือ</th>
+                                                <th className="px-6 py-6 text-right">ต้นทุน</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">
+                                            {mockProducts.filter(p => p.code.toLowerCase().includes(inquirySearch.toLowerCase()) || p.name.toLowerCase().includes(inquirySearch.toLowerCase())).map((p, index) => (
+                                                <tr 
+                                                    key={index} 
+                                                    className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50" 
+                                                    onDoubleClick={() => { 
+                                                        if(entryTab === 'products') setForm({...form, products: [...form.products, p.code]}); 
+                                                        setShowInquiryModal(false); 
+                                                    }}
+                                                >
+                                                    <td className="px-6 py-5 text-center text-slate-400">{index + 1}</td>
+                                                    <td className="px-6 py-5 bg-orange-50/40">
+                                                        <div className="flex flex-col gap-1">
+                                                            <span className="text-orange-600 font-bold">{p.code}</span>
+                                                            <span className="text-slate-400 font-bold text-[11px]">{p.name}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-6 py-5 text-center">
+                                                        <span className={`px-3 py-1 rounded-full text-[10px] uppercase border ${p.category === 'ของแถม' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
+                                                            {p.category}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-6 py-5 text-right font-bold text-slate-500">{p.stock}</td>
+                                                    <td className="px-6 py-5 text-right font-black text-slate-900">฿{p.unitPrice.toLocaleString()}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </>
+                                )}
+                            </table>
+                        </div>
 
-                <div className="flex justify-between items-center pt-2">
-                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">
-                    {inquiryType === 'promotion' ? `${promotions.length} แคมเปญ` : `${mockProducts.length} รายการสินค้า`} — ดับเบิลคลิกเพื่อเลือก
-                  </span>
-                  <button onClick={() => setShowInquiryModal(false)} className="px-10 py-2 bg-gray-100 text-gray-600 rounded font-bold hover:bg-gray-200 transition-all text-sm">ปิดหน้าต่าง</button>
+                        <div className="flex justify-between items-center px-10 py-6 border-t border-slate-100 bg-white">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em]">
+                                {inquiryType === 'promotion' ? `${promotions.length} แคมเปญ` : `${mockProducts.length} รายการสินค้า`} — <span className="text-slate-500 italic">ดับเบิลคลิกเพื่อเลือก</span>
+                            </span>
+                            <div className="flex gap-4">
+                                <button onClick={() => setShowInquiryModal(false)} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
+                                <button 
+                                    onClick={() => setShowInquiryModal(false)}
+                                    className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm"
+                                >
+                                    ตกลง
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-              </div>
             </div>
-          </div>
         )}
       </div>
     </div>

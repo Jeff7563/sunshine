@@ -5,27 +5,78 @@
  */
 import { useState } from 'react';
 import Swal from 'sweetalert2';
-import { 
-    TbClipboardList, TbSearch, TbPlus, TbX, TbPrinter, 
+import { TbClipboardList, TbSearch, TbPlus, TbX, TbPrinter, 
     TbDownload, TbFileText,
     TbLayoutGrid, TbCheck,
     TbInfoCircle
 } from 'react-icons/tb';
-import * as XLSX from 'xlsx';
 import { PageHeader, DashboardMainTable, ScrollToTop, SearchBar, StickyFormHeader } from '../../../stock/components';
+import * as XLSX from 'xlsx';
+import { MOCK_CONTRACTS } from './withdrawalConstants';
+
+// Helper to check stock for a given contract and update status
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+interface FreebieItem {
+  code: string;
+  name: string;
+  qty: number;
+  stock: number;
+  requestQty: number;
+}
+const processContract = (contractNo: string) => {
+  const contract = MOCK_CONTRACTS.find(c => c.contractNo === contractNo);
+  if (!contract) return { status: 'error' as const, message: 'ไม่พบเลขที่สัญญาที่ระบุ' };
+
+  const items = contract.freebies.map(f => {
+    const mockStock = Math.floor(Math.random() * 5); // Random stock for demo
+    const isOutOfStock = mockStock < f.qty;
+    
+    return {
+      code: f.code,
+      name: f.name,
+      orderQty: f.qty,
+      receiveQty: isOutOfStock ? 0 : f.qty,
+      net: 1,
+      bo: isOutOfStock ? 'Y' : 'N',
+      free: 'Y',
+      unitPrice: 0,
+      total: 0,
+      stock: mockStock
+    };
+  });
+
+  const outOfStockItems = items.filter(i => i.bo === 'Y');
+  if (outOfStockItems.length > 0) {
+    return { 
+        status: 'pending' as const, 
+        message: 'สินค้าบางรายการไม่มีในสต็อก (ค้างจ่าย B/O)', 
+        items 
+    };
+  }
+
+  return { status: 'completed' as const, message: 'ดึงข้อมูลของแถมสำเร็จ', items };
+};
+
 
 const PremiumsWithdrawalPage = () => {
     // Navigation State
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [tab, setTab] = useState<'info' | 'items'>('info');
     const [showInquiryModal, setShowInquiryModal] = useState(false);
+    const [inquirySearch, setInquirySearch] = useState('');
+    const [inquirySearchType, setInquirySearchType] = useState('docNo');
     const [showAddItem, setShowAddItem] = useState(false);
     const [search, setSearch] = useState('');
 
+    const MOCK_INQUIRY_RECORDS = [
+        { id: 1, docNo: '01PK-260400265', date: '2024-04-22', customer: 'นางสาว ดวงดาว ดาวค้างฟ้า', total: 1845, status: 'เบิกแล้ว' },
+        { id: 2, docNo: '01PK-260400264', date: '2024-04-21', customer: 'นาย ดาวอังคาร อยู่ดาวนาแม็ก', total: 1250, status: 'เบิกแล้ว' },
+    ];
+
     // Data State (ข้อมูลเดิมห้ามเปลี่ยน)
     const [records] = useState<any[]>([
-        { id: 1, docNo: '01PK-260400265', date: '22/04/2026', customer: 'นางสาว สินาภรณ์ วงค์เจริญ', total: 1845.00, status: 'เบิกแล้ว' },
-        { id: 2, docNo: '01PK-260400264', date: '21/04/2026', customer: 'นาย มานะ ขยันเรียน', total: 1250.00, status: 'เบิกแล้ว' },
+        { id: 1, docNo: '01PK-260400265', date: '22/04/2026', customer: 'นางสาว ดวงดาว ดาวค้างฟ้า', total: 1845.00, status: 'เบิกแล้ว' },
+        { id: 2, docNo: '01PK-260400264', date: '21/04/2026', customer: 'นาย ดาวอังคาร อยู่ดาวนาแม็ก', total: 1250.00, status: 'เบิกแล้ว' },
     ]);
 
     const [form, setForm] = useState({
@@ -36,7 +87,7 @@ const PremiumsWithdrawalPage = () => {
         branch: '01',
         salePerson: 'SP137',
         customerCode: '01ARS0010716',
-        customerName: 'นางสาว สินาภรณ์ วงค์เจริญ',
+        customerName: 'นางสาว ดวงดาว ดาวค้างฟ้า',
         campaignCode: '',
         tankNo: '',
         fromHistory: false,
@@ -49,10 +100,11 @@ const PremiumsWithdrawalPage = () => {
         vatRate: 0.00,
         discountRate: 0.00,
         saleLevel: '2',
-        autoInvoice: false
+        autoInvoice: false,
+        contractNo: ''
     });
 
-    const [withdrawalItems] = useState([
+    const [withdrawalItems, setWithdrawalItems] = useState([
         { code: '16700-KWW-641', orderQty: 1, receiveQty: 1, net: 1, bo: 'N', free: 'N', unitPrice: 2000, disc1: 10, disc2: 0, disc3: 0, total: 1800, name: 'ชุดปั๊มน้ำมันเชื้อเพลิง110รุ่นกลาง' },
         { code: '17572-KWB-600', orderQty: 1, receiveQty: 1, net: 1, bo: 'N', free: 'N', unitPrice: 50, disc1: 10, disc2: 0, disc3: 0, total: 45, name: 'โอริงปั๊มน้ำมัน' },
     ]);
@@ -82,8 +134,63 @@ const PremiumsWithdrawalPage = () => {
             cancelButtonText: 'ยกเลิก'
         }).then((res) => {
             if (res.isConfirmed) {
-                void Swal.fire('สำเร็จ', 'บันทึกใบเบิกสินค้าเรียบร้อยแล้ว', 'success');
+                void Swal.fire('สำเร็จ', 'บันทึกใบเบิกสินค้าและตัดสต็อกเรียบร้อยแล้ว', 'success');
                 setView('list');
+            }
+        });
+    };
+
+    const handleContractLookup = () => {
+        if (!form.contractNo) {
+            void Swal.fire('คำเตือน', 'กรุณาระบุเลขที่สัญญา', 'warning');
+            return;
+        }
+
+        const result = processContract(form.contractNo);
+        
+        if (result.status === 'error') {
+            void Swal.fire('ไม่พบข้อมูล', result.message, 'error');
+        } else {
+            setWithdrawalItems(result.items as any);
+            void Swal.fire({
+                title: result.status === 'completed' ? 'สำเร็จ' : 'แจ้งเตือนสต็อก',
+                text: result.message,
+                icon: result.status === 'completed' ? 'success' : 'info',
+                confirmButtonColor: '#ea580c',
+            });
+        }
+    };
+
+    const handleSwapItem = (index: number) => {
+        void Swal.fire({
+            title: 'เปลี่ยนรายการสินค้า',
+            text: 'กรุณาเลือกว่าจะเปลี่ยนเป็นสินค้าใด หรือจะรอกดรับสินค้าเดิมเมื่อมีของ',
+            icon: 'question',
+            input: 'select',
+            inputOptions: {
+                'GF-9999': 'ของแถมทดแทน (Premium A)',
+                'GF-8888': 'ของแถมทดแทน (Premium B)',
+            },
+            inputPlaceholder: 'เลือกสินค้าทดแทน',
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยันการเปลี่ยน',
+            cancelButtonText: 'รอกดรับของเดิม',
+            confirmButtonColor: '#ea580c',
+        }).then((res) => {
+            if (res.isConfirmed && res.value) {
+                const newItems = [...withdrawalItems];
+                newItems[index] = {
+                    ...newItems[index],
+                    code: res.value,
+                    name: res.value === 'GF-9999' ? 'ของแถมทดแทน (Premium A)' : 'ของแถมทดแทน (Premium B)',
+                    bo: 'N',
+                    receiveQty: newItems[index].orderQty,
+                    stock: 99 // Assume replacement is in stock
+                };
+                setWithdrawalItems(newItems);
+                void Swal.fire('สำเร็จ', 'เปลี่ยนรายการสินค้าเรียบร้อยแล้ว', 'success');
+            } else if (res.dismiss === Swal.DismissReason.cancel) {
+                void Swal.fire('บันทึก', 'รอกดรับสินค้าเดิม (Back-Order)', 'info');
             }
         });
     };
@@ -299,6 +406,23 @@ const PremiumsWithdrawalPage = () => {
                                     <input className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" value={form.campaignCode} />
                                 </FormRow>
 
+                                <FormRow label="เลขที่สัญญา" icon={TbSearch}>
+                                    <div className="relative">
+                                        <input 
+                                            className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all pr-14" 
+                                            placeholder="CN-XXXX-XXXX"
+                                            value={form.contractNo}
+                                            onChange={(e) => setForm({...form, contractNo: e.target.value})}
+                                        />
+                                        <button 
+                                            onClick={handleContractLookup}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-orange-100 text-orange-600 rounded-xl hover:bg-orange-200 transition-all"
+                                        >
+                                            <TbSearch size={18} />
+                                        </button>
+                                    </div>
+                                </FormRow>
+
                                 <FormRow label="สถานที่ส่งสินค้า" icon={TbSearch}>
                                     <input className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" value={form.shippingLocation} />
                                 </FormRow>
@@ -494,13 +618,33 @@ const PremiumsWithdrawalPage = () => {
                                         </div>
                                     )
                                 },
+                                { header: 'สต็อก', render: (item: any) => (
+                                    <span className={`font-black ${item.stock === 0 ? 'text-rose-500' : 'text-emerald-600'}`}>
+                                        {item.stock}
+                                    </span>
+                                ), align: 'right' },
                                 { header: 'ยอดสั่ง', key: 'orderQty', align: 'right', className: 'text-slate-700' },
                                 { header: 'ยอดรับ', key: 'receiveQty', align: 'right', className: 'text-slate-700' },
                                 { header: 'Net', key: 'net', align: 'center', className: 'text-slate-400 font-black bg-slate-50/50' },
-                                { header: 'B/O', key: 'bo', align: 'center', className: 'text-rose-500 font-black' },
+                                { header: 'B/O', key: 'bo', render: (item: any) => (
+                                    <span className={`font-black ${item.bo === 'Y' ? 'text-rose-500 animate-pulse' : 'text-slate-300'}`}>
+                                        {item.bo}
+                                    </span>
+                                ), align: 'center' },
                                 { header: 'ฟรี', key: 'free', align: 'center', className: 'text-rose-500 font-black' },
-                                { header: 'ราคา/หน่วย', render: (item: any) => item.unitPrice.toLocaleString(), align: 'right', className: 'text-slate-500' },
-                                { header: 'ราคาสุทธิ', render: (item: any) => item.total.toLocaleString(), align: 'right', className: 'font-black text-slate-900 bg-orange-50/30' }
+                                { 
+                                    header: 'จัดการ',
+                                    render: (_item: any, index: number) => (
+                                        <button 
+                                            onClick={() => handleSwapItem(index)}
+                                            className="p-2 bg-slate-50 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all border border-slate-100"
+                                            title="เปลี่ยนสินค้า / จัดการ B/O"
+                                        >
+                                            <TbLayoutGrid size={16} />
+                                        </button>
+                                    ),
+                                    align: 'center'
+                                }
                             ]}
                             footer={
                                 <div className="bg-[#0f172a] p-8 md:p-12 flex flex-col md:flex-row items-center justify-between text-white">
@@ -529,42 +673,103 @@ const PremiumsWithdrawalPage = () => {
                 )}
             </div>
 
-            {/* Inquiry Modal (Modernized) */}
             {showInquiryModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-8">
-                    <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setShowInquiryModal(false)} />
-                    <div className="relative w-full max-w-5xl bg-white rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                        <div className="p-10 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                            <div>
-                                <h3 className="text-2xl font-black text-slate-800 tracking-tight">สอบถามใบรับสินค้าเข้าสต็อก</h3>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Search Historical Receiving Logs</p>
+                    <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={() => setShowInquiryModal(false)} />
+                    <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                        {/* Dark Header */}
+                        <div className="flex items-center justify-between px-8 py-6 bg-[#1a1a1a]">
+                            <div className="flex items-center gap-4">
+                                <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-orange-500/40">
+                                    <TbClipboardList size={22} className="text-orange-500" />
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-bold text-white tracking-tight">สอบถามใบเบิกสินค้า (Picking Slip)</h3>
+                                    <p className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
+                                </div>
                             </div>
-                            <button onClick={() => setShowInquiryModal(false)} className="p-3 bg-white text-slate-400 hover:text-rose-500 rounded-2xl transition-all shadow-sm border border-slate-200">
-                                <TbX size={24} />
+                            <button onClick={() => setShowInquiryModal(false)} className="text-slate-400 hover:text-white transition-colors p-1">
+                                <TbX size={22} />
                             </button>
                         </div>
-                        <div className="p-10 space-y-8">
-                            <div className="flex flex-col md:flex-row items-center gap-6 bg-slate-50/50 p-6 rounded-3xl border border-slate-100">
-                                <select className="h-12 px-5 bg-white border border-slate-200 rounded-2xl text-sm font-black text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm min-w-[180px]">
-                                    <option>เลขที่ใบรับ</option>
-                                    <option>วันที่รับ</option>
-                                    <option>ผู้จำหน่าย</option>
-                                    <option>เลขตัวถัง</option>
+                        {/* Orange top-border line */}
+                        <div className="h-[3px] bg-orange-500" />
+
+                        <div className="p-0 bg-white text-left">
+                            {/* Search Row */}
+                            <div className="flex items-center gap-4 px-8 py-6 border-b border-slate-100">
+                                <span className="text-sm font-bold text-slate-500 shrink-0">ค้นหาตาม</span>
+                                <select 
+                                    className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm min-w-[200px]"
+                                    value={inquirySearchType}
+                                    onChange={(e) => setInquirySearchType(e.target.value)}
+                                >
+                                    <option value="docNo">เลขที่ใบเบิก</option>
+                                    <option value="date">วันที่เบิก</option>
+                                    <option value="customer">ชื่อลูกค้า</option>
                                 </select>
                                 <div className="flex-1 relative">
                                     <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-                                    <input className="w-full h-12 pl-12 pr-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" placeholder="พิมพ์คำค้นหา..." />
+                                    <input 
+                                        autoFocus
+                                        className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" 
+                                        placeholder="พิมพ์คำค้นหา..." 
+                                        value={inquirySearch}
+                                        onChange={(e) => setInquirySearch(e.target.value)}
+                                    />
                                 </div>
-                                <button className="h-12 px-10 bg-slate-900 text-white rounded-2xl text-sm font-black hover:bg-slate-800 transition-all shadow-xl shadow-slate-200">ค้นหา</button>
+                                <button className="h-11 px-10 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-bold hover:bg-slate-50 transition-all flex items-center gap-3">
+                                    <TbSearch size={20} /> ค้นหา
+                                </button>
                             </div>
-                            <div className="border border-slate-100 rounded-[32px] overflow-hidden shadow-sm h-64 flex items-center justify-center bg-slate-50/50">
-                                <div className="flex flex-col items-center gap-4 text-slate-300">
-                                    <TbSearch size={64} className="opacity-10" />
-                                    <p className="text-sm font-black uppercase tracking-widest">กรุณาพิมพ์เพื่อค้นหา</p>
+
+                            <div className="overflow-hidden">
+                                <table className="w-full text-left">
+                                    <thead className="bg-white text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                        <tr className="divide-x divide-slate-50">
+                                            <th className="px-6 py-6 w-20 text-center">ลำดับ</th>
+                                            <th className={`px-6 py-6 ${inquirySearchType === 'docNo' ? 'bg-orange-50/60 text-orange-600' : ''}`}>เลขที่ใบเบิก</th>
+                                            <th className={`px-6 py-6 ${inquirySearchType === 'date' ? 'bg-orange-50/60 text-orange-600' : ''}`}>วันที่เบิก</th>
+                                            <th className={`px-6 py-6 ${inquirySearchType === 'customer' ? 'bg-orange-50/60 text-orange-600' : ''}`}>รายชื่อลูกค้า</th>
+                                            <th className="px-6 py-6 text-right">ยอดเงินรวม</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">
+                                        {MOCK_INQUIRY_RECORDS.filter(r => 
+                                            r.docNo.toLowerCase().includes(inquirySearch.toLowerCase()) || 
+                                            r.customer.toLowerCase().includes(inquirySearch.toLowerCase())
+                                        ).map((r, index) => (
+                                            <tr 
+                                                key={index} 
+                                                className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50" 
+                                                onDoubleClick={() => {
+                                                    setShowInquiryModal(false);
+                                                }}
+                                            >
+                                                <td className="px-6 py-5 text-center text-slate-400">{index + 1}</td>
+                                                <td className={`px-6 py-5 font-bold ${inquirySearchType === 'docNo' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{r.docNo}</td>
+                                                <td className={`px-6 py-5 font-medium ${inquirySearchType === 'date' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-500'}`}>{r.date}</td>
+                                                <td className={`px-6 py-5 font-bold ${inquirySearchType === 'customer' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{r.customer}</td>
+                                                <td className="px-6 py-5 text-right font-black text-slate-900">฿{r.total.toLocaleString()}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className="flex justify-between items-center px-10 py-6 border-t border-slate-100 bg-white">
+                                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em]">
+                                    {MOCK_INQUIRY_RECORDS.length} รายการ — <span className="text-slate-500 italic">ดับเบิลคลิกเพื่อเลือก</span>
+                                </span>
+                                <div className="flex gap-4">
+                                    <button onClick={() => setShowInquiryModal(false)} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
+<button
+    onClick={() => setShowInquiryModal(false)}
+    className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm"
+>
+                                        ตกลง
+                                    </button>
                                 </div>
-                            </div>
-                            <div className="flex justify-end">
-                                <button onClick={() => setShowInquiryModal(false)} className="px-10 py-3 bg-slate-100 text-slate-400 rounded-2xl text-sm font-black uppercase tracking-widest hover:bg-slate-200 transition-all">ปิดหน้าต่าง</button>
                             </div>
                         </div>
                     </div>

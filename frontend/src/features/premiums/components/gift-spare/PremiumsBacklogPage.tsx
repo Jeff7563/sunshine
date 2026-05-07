@@ -26,7 +26,14 @@ const PremiumsBacklogPage: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'info' | 'items'>('info');
     const [showEmployeeSelect, setShowEmployeeSelect] = useState(false);
     const [showInquiryModal, setShowInquiryModal] = useState(false);
+    const [inquirySearch, setInquirySearch] = useState('');
+    const [inquirySearchType, setInquirySearchType] = useState('docNo');
     const [selectedEmployee, setSelectedEmployee] = useState('SP137 - สมพร ใจดี');
+
+    const MOCK_INQUIRY_RECORDS = [
+        { id: 1, docNo: 'BL-26040001', date: '2024-04-22', customer: 'สมชาย ใจดี', chassis: 'TH-1234567890', total: 0 },
+        { id: 2, docNo: 'BL-26040002', date: '2024-04-22', customer: 'สมหญิง รักดี', chassis: 'TH-0987654321', total: 0 },
+    ];
     
     // Form State
     const [form, setForm] = useState({
@@ -374,95 +381,101 @@ const PremiumsBacklogPage: React.FC = () => {
                 </div>
             </div>
 
-            {/* Modals styling... (Inquiry & Employee Select) */}
             {showInquiryModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
-                    <div className="absolute inset-0 bg-[#0f172a]/60 backdrop-blur-md" onClick={() => setShowInquiryModal(false)} />
-                    <div className="relative w-full max-w-5xl bg-white rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 border border-white/20">
-                        <div className="p-10 border-b border-gray-100 flex justify-between items-center bg-gray-50/30">
-                            <div className="flex items-center gap-6">
-                                <div className="w-16 h-16 bg-orange-600 text-white rounded-3xl flex items-center justify-center shadow-xl shadow-orange-100">
-                                    <TbSearch size={32} />
+                <div className="fixed inset-0 z-[110] flex items-center justify-center p-8">
+                    <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={() => setShowInquiryModal(false)} />
+                    <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                        {/* Dark Header */}
+                        <div className="flex items-center justify-between px-8 py-6 bg-[#1a1a1a]">
+                            <div className="flex items-center gap-4">
+                                <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-orange-500/40">
+                                    <TbSearch size={22} className="text-orange-500" />
                                 </div>
                                 <div>
-                                    <h3 className="text-3xl font-bold text-gray-800 tracking-tight">สอบถามใบรับรถเข้าสต็อก</h3>
-                                    <p className="text-sm font-bold text-orange-500 uppercase tracking-widest mt-1 italic">Stock Receipt Inquiry System</p>
+                                    <h3 className="text-lg font-bold text-white tracking-tight">สอบถามใบจ่ายค้างของแถม</h3>
+                                    <p className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
                                 </div>
                             </div>
-                            <button onClick={() => setShowInquiryModal(false)} className="p-4 bg-white text-gray-400 hover:text-rose-500 rounded-[2rem] transition-all shadow-sm border border-gray-100 active:scale-95">
-                                <TbX size={28} />
+                            <button onClick={() => setShowInquiryModal(false)} className="text-slate-400 hover:text-white transition-colors p-1">
+                                <TbX size={22} />
                             </button>
                         </div>
+                        {/* Orange top-border line */}
+                        <div className="h-[3px] bg-orange-500" />
 
-                        <div className="p-12 space-y-10">
-                            <div className="flex flex-wrap items-center gap-8 bg-white p-10 rounded-[3rem] border border-gray-100 shadow-sm relative overflow-hidden">
-                                <div className="flex flex-col gap-3 min-w-[240px]">
-                                    <span className="text-xs font-bold text-gray-400 ml-1 uppercase tracking-widest">ค้นหาตามหมวดหมู่</span>
-                                    <select className="px-8 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold outline-none focus:bg-white focus:border-orange-500 transition-all appearance-none shadow-inner cursor-pointer">
-                                        <option>เลขที่ใบรับ</option>
-                                        <option>วันที่รับ</option>
-                                        <option>ผู้จำหน่าย</option>
-                                        <option>เลขตัวถัง</option>
-                                    </select>
+                        <div className="p-0 bg-white text-left">
+                            {/* Search Row */}
+                            <div className="flex items-center gap-4 px-8 py-6 border-b border-slate-100">
+                                <span className="text-sm font-bold text-slate-500 shrink-0">ค้นหาตาม</span>
+                                <select 
+                                    className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm min-w-[200px]"
+                                    value={inquirySearchType}
+                                    onChange={(e) => setInquirySearchType(e.target.value)}
+                                >
+                                    <option value="docNo">เลขที่เอกสาร</option>
+                                    <option value="date">วันที่ทำรายการ</option>
+                                    <option value="customer">ชื่อลูกค้า</option>
+                                    <option value="chassis">เลขตัวถัง</option>
+                                </select>
+                                <div className="flex-1 relative">
+                                    <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+                                    <input 
+                                        autoFocus
+                                        className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" 
+                                        placeholder="พิมพ์คำค้นหา..." 
+                                        value={inquirySearch}
+                                        onChange={(e) => setInquirySearch(e.target.value)}
+                                    />
                                 </div>
-                                <div className="flex-1 flex flex-col gap-3">
-                                    <span className="text-xs font-bold text-gray-400 ml-1 uppercase tracking-widest">คำค้นหาที่ต้องการ</span>
-                                    <div className="relative group">
-                                        <TbSearch className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
-                                        <input 
-                                            className="w-full pl-14 pr-8 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold outline-none focus:bg-white focus:border-orange-500 transition-all shadow-inner" 
-                                            placeholder="พิมพ์คำค้นหา..." 
-                                        />
-                                    </div>
-                                </div>
-                                <button className="mt-7 flex items-center gap-3 px-12 py-4 bg-orange-600 text-white rounded-2xl text-sm font-bold hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95">
-                                    <TbSearch size={20} /> ค้นหาข้อมูล
+                                <button className="h-11 px-10 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-bold hover:bg-slate-50 transition-all flex items-center gap-3">
+                                    <TbSearch size={20} /> ค้นหา
                                 </button>
                             </div>
 
-                            <div className="border border-gray-100 rounded-[3rem] overflow-hidden min-h-[400px] shadow-inner bg-slate-50/20">
+                            <div className="overflow-hidden">
                                 <table className="w-full text-left">
-                                    <thead className="bg-white border-b border-gray-100 text-xs font-bold text-gray-400 uppercase tracking-widest">
-                                        <tr>
-                                            <th className="px-10 py-6">เลขที่ใบรับ</th>
-                                            <th className="px-10 py-6">วันที่รับ</th>
-                                            <th className="px-10 py-6">ผู้จำหน่าย</th>
-                                            <th className="px-10 py-6">เลขตัวถัง</th>
+                                    <thead className="bg-white text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                        <tr className="divide-x divide-slate-50">
+                                            <th className="px-6 py-6 w-20 text-center">ลำดับ</th>
+                                            <th className={`px-6 py-6 ${inquirySearchType === 'docNo' ? 'bg-orange-50/60 text-orange-600' : ''}`}>เลขที่เอกสาร</th>
+                                            <th className={`px-6 py-6 ${inquirySearchType === 'date' ? 'bg-orange-50/60 text-orange-600' : ''}`}>วันที่ทำรายการ</th>
+                                            <th className={`px-6 py-6 ${inquirySearchType === 'customer' ? 'bg-orange-50/60 text-orange-600' : ''}`}>รายชื่อลูกค้า</th>
+                                            <th className={`px-6 py-6 ${inquirySearchType === 'chassis' ? 'bg-orange-50/60 text-orange-600' : ''}`}>เลขตัวถัง</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="text-sm font-bold">
-                                        <tr>
-                                            <td colSpan={4} className="px-10 py-32 text-center">
-                                                <div className="flex flex-col items-center gap-6">
-                                                    <div className="w-24 h-24 bg-white rounded-full shadow-lg border border-gray-50 flex items-center justify-center text-gray-100">
-                                                        <TbInfoCircle size={48} />
-                                                    </div>
-                                                    <div className="space-y-1">
-                                                        <p className="text-lg font-bold text-gray-400">ยังไม่พบข้อมูลที่ค้นหา</p>
-                                                        <p className="text-sm font-bold text-gray-300">กรุณาพิมพ์เลขที่สัญญาหรือชื่อลูกค้าเพื่อเริ่มค้นหา</p>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>
+                                    <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">
+                                        {MOCK_INQUIRY_RECORDS.filter(r => 
+                                            r.docNo.toLowerCase().includes(inquirySearch.toLowerCase()) || 
+                                            r.customer.toLowerCase().includes(inquirySearch.toLowerCase()) ||
+                                            r.chassis.toLowerCase().includes(inquirySearch.toLowerCase())
+                                        ).map((p, index) => (
+                                            <tr 
+                                                key={index} 
+                                                className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50" 
+                                                onDoubleClick={() => {
+                                                    setShowInquiryModal(false);
+                                                }}
+                                            >
+                                                <td className="px-6 py-5 text-center text-slate-400">{index + 1}</td>
+                                                <td className={`px-6 py-5 font-bold ${inquirySearchType === 'docNo' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{p.docNo}</td>
+                                                <td className={`px-6 py-5 font-medium ${inquirySearchType === 'date' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-500'}`}>{p.date}</td>
+                                                <td className={`px-6 py-5 font-bold ${inquirySearchType === 'customer' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{p.customer}</td>
+                                                <td className={`px-6 py-5 font-bold ${inquirySearchType === 'chassis' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{p.chassis}</td>
+                                            </tr>
+                                        ))}
                                     </tbody>
                                 </table>
                             </div>
 
-                            <div className="flex justify-between items-center pt-4 border-t border-gray-50">
-                                <div className="flex items-center gap-3 px-6 py-2 bg-slate-50 rounded-full border border-gray-100">
-                                    <div className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">0 Results found — Double click to select</span>
-                                </div>
-                                <div className="flex items-center gap-6">
+                            <div className="flex justify-between items-center px-10 py-6 border-t border-slate-100 bg-white">
+                                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em]">
+                                    {MOCK_INQUIRY_RECORDS.length} รายการ — <span className="text-slate-500 italic">ดับเบิลคลิกเพื่อเลือก</span>
+                                </span>
+                                <div className="flex gap-4">
+                                    <button onClick={() => setShowInquiryModal(false)} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
                                     <button 
                                         onClick={() => setShowInquiryModal(false)}
-                                        className="px-10 py-4 text-sm font-bold text-gray-500 hover:text-gray-800 transition-all"
-                                    >
-                                        ยกเลิก
-                                    </button>
-                                    <button 
-                                        disabled
-                                        className="px-16 py-4 bg-gray-100 text-gray-300 rounded-2xl text-sm font-bold cursor-not-allowed border border-gray-200"
+                                        className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm"
                                     >
                                         ตกลง
                                     </button>
