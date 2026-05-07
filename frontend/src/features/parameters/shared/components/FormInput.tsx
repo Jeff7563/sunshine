@@ -4,7 +4,7 @@ interface FormInputProps {
   value: string | number;
   onChange: (value: string | number) => void;
   required?: boolean;
-  type?: 'text' | 'number' | 'email' | 'tel' | 'textarea' | 'date';
+  type?: 'text' | 'number' | 'email' | 'tel' | 'textarea' | 'date' | 'time';
   disabled?: boolean;
   readOnly?: boolean;
   rows?: number;

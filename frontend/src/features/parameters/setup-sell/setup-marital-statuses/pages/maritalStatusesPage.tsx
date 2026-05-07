@@ -31,17 +31,16 @@ const MaritalStatusPage: React.FC = () => {
   };
 
   // ดักจับเมื่อมีการกด Edit จาก Hook ให้เปิดฟอร์มขึ้นมา
-  const onEditClick = (item: any) => {
+  const onEditClick = (item: MaritalStatus) => {
     handleEdit(item);
     setShowForm(true);
   };
 
  
-  const onSaveClick = async () => {
-    await handleSave();
-    
-    setShowForm(false); 
-  };
+ const onSaveClick = async () => {
+  await handleSave(); // ถ้า handleSave มี error หน้าฟอร์มจะปิดหายไปเลย
+  setShowForm(false); 
+};
 
   return (
     <div className="p-6 space-y-6 bg-gray-50 min-h-screen font-sans">

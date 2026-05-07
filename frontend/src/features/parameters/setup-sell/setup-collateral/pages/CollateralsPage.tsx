@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { TbEdit, TbX, TbTrash, TbPlus, TbBuilding } from 'react-icons/tb';
 import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -22,12 +22,14 @@ const defaultFormData: CollateralFormData = {
 };
 
 const CollateralsPage = () => {
-  const { data, loading, error } = useCollateral();
+  const { data, loading } = useCollateral();
   const [items, setItems] = useState<CollateralItem[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CollateralFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
     () =>
@@ -54,7 +56,7 @@ const CollateralsPage = () => {
       key: 'score',
       align: 'center',
       width: '15%',
-      render: (item) => String(item.score ?? ''),
+      render: (item) => String(item.score ?? '-'),
     },
     {
       header: 'สถานะ',
@@ -101,8 +103,8 @@ const CollateralsPage = () => {
   ];
 
   const validateForm = () => {
-    if (!formData.description.trim() || isNaN(Number(formData.score))) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกคำอธิบายหลักทรัพย์และคะแนน');
+    if (!formData.description.trim()) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกคำอธิบายหลักทรัพย์');
       return false;
     }
     return true;
@@ -117,6 +119,7 @@ const CollateralsPage = () => {
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
+    setIsSaving(true);
     try {
       if (editingId !== null) {
         const updated = await collateralApi.update(editingId, formData);
@@ -135,6 +138,8 @@ const CollateralsPage = () => {
     } catch (err) {
       console.error('Error saving collateral:', err);
       await Alert.error('บันทึกไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลหลักทรัพย์ได้');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -142,21 +147,22 @@ const CollateralsPage = () => {
     setEditingId(item.id);
     setFormData({
       description: item.description,
-      score: item.score ?? 0,
+      score: item.score,
       is_active: item.is_active ?? true,
     });
     setShowForm(true);
-    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handleToggleActive = async (id: number, value: boolean) => {
     const item = items.find((i) => i.id === id);
     if (!item) return;
+
     const payload: CollateralFormData = {
-      description: item.description,
-      score: item.score ?? 0,
+      ...item,
       is_active: value,
     };
+
     try {
       const updated = await collateralApi.update(id, payload);
       setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
@@ -184,6 +190,11 @@ const CollateralsPage = () => {
 
   const headerActions = (
     <>
+      <SearchFilter
+        value={searchTerm}
+        onChange={setSearchTerm}
+        placeholder="ค้นหาคำอธิบายหลักทรัพย์..."
+      />
       {!showForm && editingId === null && (
         <button
           onClick={() => setShowForm(true)}
@@ -202,7 +213,7 @@ const CollateralsPage = () => {
 
       {(showForm || editingId !== null) && (
         <FormSection
-          id="form-section"
+          ref={formSectionRef}
           title={editingId !== null ? 'แก้ไขข้อมูลหลักทรัพย์' : 'เพิ่มข้อมูลหลักทรัพย์ใหม่'}
           icon={TbBuilding}
         >
@@ -218,9 +229,13 @@ const CollateralsPage = () => {
               label="คะแนน"
               placeholder="ระบุคะแนน"
               type="number"
-              value={String(formData.score)}
-              onChange={(value) => setFormData({ ...formData, score: Number(value) })}
-              required
+              value={formData.score ?? ''}
+              onChange={(value) =>
+                setFormData({
+                  ...formData,
+                  score: value === '' ? null : Number(value),
+                })
+              }
             />
             <div className="flex items-center">
               <IsActive value={Boolean(formData.is_active ?? true)} onChange={(v) => setFormData({ ...formData, is_active: v })} />
@@ -230,13 +245,15 @@ const CollateralsPage = () => {
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              disabled={isSaving}
+              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล'}
+              {isSaving ? 'กำลังบันทึก...' : (editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล')}
             </button>
             <button
               onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              disabled={isSaving}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <TbX className="w-4 h-4" />
               ยกเลิก
