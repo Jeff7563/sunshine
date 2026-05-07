@@ -95,10 +95,9 @@ const StockRepairPage = () => {
     if (isConfirmed && reason) { requestCancel(id, reason); Alert.success('ส่งคำขอยกเลิกเรียบร้อย'); }
   };
 
-  if (viewMode === 'inquiry') return <RepairInquiryView onBack={() => setViewMode('dashboard')} />;
-
-  if (viewMode === 'repair_form') return (
-    <div>
+  const renderContent = () => {
+    if (viewMode === 'inquiry') return <RepairInquiryView onBack={() => setViewMode('dashboard')} />;
+    if (viewMode === 'repair_form') return (
       <div className="flex flex-col h-full bg-white">
         <StickyFormHeader
           title="บันทึกต้นทุนซ่อม" icon={TbTools}
@@ -137,15 +136,8 @@ const StockRepairPage = () => {
           )}
         </div>
       </div>
-      <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({ ...formData, branch_id: b.branch_id }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
-      <LookupModal open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }]} onSelect={(v: any) => { setFormData({ ...formData, ...v }); setModalOpen('chassis', false); }} onClose={() => setModalOpen('chassis', false)} />
-      <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.employee_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
-      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.employee_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
-    </div>
-  );
-
-  return (
-    <div className="relative min-h-0">
+    );
+    return (
       <RepairDashboard
         items={items} paginatedItems={paginatedItems} totalItems={totalItems}
         searchTerm={searchTerm} setSearchTerm={setSearchTerm}
@@ -155,6 +147,16 @@ const StockRepairPage = () => {
         onNew={() => handleNew(true)} onEdit={handleEdit}
         onRequestCancel={handleRequestCancel} onOpenInquiry={() => setViewMode('inquiry')}
       />
+    );
+  };
+
+  return (
+    <div className="relative min-h-0">
+      {renderContent()}
+      <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({ ...formData, branch_id: b.branch_id }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
+      <LookupModal open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ / รุ่น' }]} onSelect={(v: any) => { setFormData({ ...formData, ...v }); setModalOpen('chassis', false); }} onClose={() => setModalOpen('chassis', false)} />
+      <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.employee_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
+      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.employee_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
       <ScrollToTop />
       <ActionSpeedDial actions={['export_excel', 'print_form']} onAction={action => {
         if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');

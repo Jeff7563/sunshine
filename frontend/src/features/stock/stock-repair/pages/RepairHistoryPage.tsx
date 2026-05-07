@@ -4,7 +4,7 @@ import { TbTools, TbFileCheck, TbCurrencyBaht, TbBuildingWarehouse, TbHistory, T
 import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/sweetalert';
 import { useStockRepair } from '../hooks/useStockRepair';
-import { PageHeader, Pagination, LookupModal, DashboardMainTable } from '@/components';
+import { PageHeader, Pagination, LookupModal, DashboardMainTable, ScrollToTop } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 import { usePagination } from '../../hooks/usePagination';
 import type { StockRepairItem, RepairLineItem, RepairLineFormData } from '../types';
@@ -192,6 +192,7 @@ const RepairHistoryPage = () => {
         }}
       />
       <LookupModal open={chassisModalOpen} title="ค้นหาเลขตัวถัง" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ / รุ่น' }]} onSelect={v => { setSearchTerm(v.chassis_no); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
+      <ScrollToTop />
     </div>
   );
 };

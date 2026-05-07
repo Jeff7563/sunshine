@@ -18,6 +18,8 @@ type Props = {
   onEditVehicle: (v: ReceiveVehicleItem) => void;
   onDeleteVehicle: (id: number) => void;
   onCancelEditVehicle: () => void;
+  onChassisBlur?: () => void;
+  chassisStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
 };
 
 const VehicleTabContent = ({
@@ -25,6 +27,7 @@ const VehicleTabContent = ({
   vehicleForm, setVehicleForm, vehicleList, editingVehicleId,
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal,
   onAddVehicle, onEditVehicle, onDeleteVehicle, onCancelEditVehicle,
+  onChassisBlur, chassisStatus,
 }: Props) => {
   return (
     <div className="bg-transparent flex flex-col gap-2">
@@ -41,6 +44,8 @@ const VehicleTabContent = ({
         onOpenStorageModal={onOpenStorageModal}
         onAddVehicle={onAddVehicle}
         onCancelEditVehicle={onCancelEditVehicle}
+        onChassisBlur={onChassisBlur}
+        chassisStatus={chassisStatus}
       />
 
       <div className="mt-8">

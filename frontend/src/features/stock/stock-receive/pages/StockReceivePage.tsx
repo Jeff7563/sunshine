@@ -22,7 +22,10 @@ const StockReceivePage = () => {
     formData, setFormData, vehicleList, setVehicleList,
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
     receiveErrors, setReceiveErrors,
-    resetForm, handleEdit: originalHandleEdit, handleDelete, handleCancelRequest, handleSave, handleImportExcel, handleExportExcel,
+    resetForm, handleEdit: originalHandleEdit, handleDelete, handleCancelRequest, handleSave,
+    handleImportExcel, handleCancelImport, handleExportExcel,
+    handleChassisBlur,
+    importedFile, chassisStatus,
     validateForm, userName
   } = useStockReceiveForm();
 
@@ -231,6 +234,10 @@ const StockReceivePage = () => {
                       errors={receiveErrors}
                       onClearError={(field) => setReceiveErrors((prev) => ({ ...prev, [field]: undefined }))}
                       onImportExcel={handleImportExcel}
+                      onCancelImport={handleCancelImport}
+                      importedFile={importedFile}
+                      existingItems={items.map(i => ({ id: i.id, invoice_no: i.invoice_no }))}
+                      editingItemId={editingId}
                       userName={userName}
                     />
                   </div>
@@ -241,6 +248,8 @@ const StockReceivePage = () => {
                       vehicleList={vehicleList} editingVehicleId={editingVehicleId}
                       onOpenBrandModal={() => setModalOpen('brand', true)} onOpenModelModal={() => setModalOpen('model', true)}
                       onOpenColorModal={() => setModalOpen('color', true)} onOpenStorageModal={() => setModalOpen('storage', true)}
+                      onChassisBlur={handleChassisBlur}
+                      chassisStatus={chassisStatus}
                       onAddVehicle={() => {
                         if (!vehicleForm.chassis_no || !vehicleForm.engine_no) return;
                         if (editingVehicleId !== null) {
@@ -306,6 +315,7 @@ const StockReceivePage = () => {
             onDelete={handleDelete}
             onCancelRequest={handleCancelRequest}
             onOpenRetro={() => { setIsFormOpen(false); setIsRetroModalOpen(true); }}
+            userName={userName}
           />
         );
     }

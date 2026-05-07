@@ -9,9 +9,11 @@ interface VoidModalProps {
   docNo: string;
   docType: string;
   title?: string;
+  requestedBy?: string;
+  voidDate?: string;
 }
 
-const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title }: VoidModalProps) => {
+const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedBy, voidDate }: VoidModalProps) => {
   const [remark, setRemark] = useState('');
 
   if (!open) return null;
@@ -70,6 +72,22 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title }: VoidModa
                 {docNo}
               </div>
             </div>
+            {requestedBy && (
+              <div className="grid grid-cols-3 items-center gap-4">
+                <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest text-right">ผู้ขอยกเลิก</span>
+                <div className="col-span-2 px-5 py-3 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-700 shadow-inner">
+                  {requestedBy}
+                </div>
+              </div>
+            )}
+            {voidDate && (
+              <div className="grid grid-cols-3 items-center gap-4">
+                <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest text-right">วันที่ยกเลิก</span>
+                <div className="col-span-2 px-5 py-3 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-700 shadow-inner">
+                  {voidDate}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col gap-2.5">

@@ -107,7 +107,9 @@ export const useStockReceive = () => {
           ...v,
           invoice_no: update.invoice_no,
           invoice_date: update.invoice_date,
-          invoice_issuer_name: update.invoice_issuer_name
+          invoice_issuer_name: update.invoice_issuer_name,
+          invoice_updated_by: account?.acc_user || 'system',
+          invoice_updated_date: new Date().toISOString()
         };
       });
 
@@ -116,10 +118,12 @@ export const useStockReceive = () => {
         invoice_no: batchHeader?.invoice_no || item.invoice_no,
         invoice_date: batchHeader?.invoice_date || item.invoice_date,
         invoice_issuer_name: batchHeader?.invoice_issuer_name || item.invoice_issuer_name,
+        invoice_updated_by: account?.acc_user || 'system',
+        invoice_updated_date: new Date().toISOString(),
         vehicles: updatedVehicles
       };
     }));
-  }, [setItems]);
+  }, [setItems, account]);
 
   const deleteItem = useCallback((id: number) => {
     setItems((prev) => prev.filter((item) => item.id !== id));

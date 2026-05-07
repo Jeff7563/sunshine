@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { FaPencil, FaTrash } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbCalendarSearch, TbBan, TbReceiptTax } from 'react-icons/tb';
 import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, ActionSpeedDial } from '@/components';
+import { VoidModal } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
 import type { StockReceiveItem } from '../types';
@@ -24,6 +26,7 @@ interface ReceiveDashboardProps {
   onDelete: (id: number) => void;
   onCancelRequest: (id: number, reason: string) => void;
   onOpenRetro: () => void;
+  userName: string;
 }
 
 const statusBadge = (status: string) => {
@@ -41,8 +44,31 @@ const ReceiveDashboard = ({
   inquiryRows, searchTerm, setSearchTerm,
   statusFilter, setStatusFilter,
   currentPage, setCurrentPage, pageSize, setPageSize,
-  onNew, onEdit, onDelete, onCancelRequest, onOpenRetro,
+  onNew, onEdit, onDelete, onCancelRequest, onOpenRetro, userName,
 }: ReceiveDashboardProps) => {
+
+  const [voidModalOpen, setVoidModalOpen] = useState(false);
+  const [itemToVoid, setItemToVoid] = useState<StockReceiveItem | null>(null);
+
+  const handleCancelClick = (e: React.MouseEvent, item: StockReceiveItem) => {
+    e.stopPropagation();
+    
+    if (item.status === 'cancelled') {
+      Alert.confirm('ลบรายการถาวร?', 'คุณต้องการลบรายการที่ยกเลิกแล้วออกจากระบบ?').then(r => { if (r.isConfirmed) onDelete(item.id); });
+      return;
+    }
+    
+    // ป้องกันการยกเลิกถ้ารถถูกขายแล้ว
+    // หมายเหตุ: item.status === 'received' คือสถานะขายแล้ว
+    if (item.status === 'received') {
+      Alert.error('ไม่สามารถยกเลิกได้', 'เอกสารนี้ถูกดำเนินการขายไปแล้ว ไม่สามารถยกเลิกได้');
+      return;
+    }
+
+    setItemToVoid(item);
+    setVoidModalOpen(true);
+  };
+
   return (
     <div className="space-y-6 p-8">
       <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
@@ -114,17 +140,9 @@ const ReceiveDashboard = ({
             render: (item) => (
               <div className="flex justify-end gap-2 transition-all">
                 <button onClick={e => { e.stopPropagation(); onEdit(item); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn"><FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /></button>
-                <button onClick={e => {
-                  e.stopPropagation();
-                  if (item.status === 'cancelled') {
-                    Alert.confirm('ลบรายการถาวร?', 'คุณต้องการลบรายการที่ยกเลิกแล้วออกจากระบบ?').then(r => { if (r.isConfirmed) onDelete(item.id); });
-                  } else {
-                    Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกรายการรับสินค้านี้?').then(r => {
-                      if (r.isConfirmed) Alert.fire({ title: 'ระบุเหตุผลการยกเลิก', input: 'text', inputPlaceholder: 'กรุณาระบุเหตุผล...', showCancelButton: true, confirmButtonText: 'ยืนยันการยกเลิก', cancelButtonText: 'ยกเลิก' })
-                        .then(ir => { if (ir.isConfirmed && ir.value) onCancelRequest(item.id, ir.value); });
-                    });
-                  }
-                }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn"><FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /></button>
+                <button onClick={e => handleCancelClick(e, item)} className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white hover:shadow-lg transition-all group/btn ${item.status === 'cancelled' ? 'text-red-500 hover:border-red-500 hover:bg-red-50' : 'text-gray-400 hover:border-orange-400 hover:text-orange-500 hover:bg-orange-50'}`}>
+                  {item.status === 'cancelled' ? <FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /> : <TbBan className="w-[1.125rem] h-[1.125rem] group-hover/btn:scale-110 transition-transform" />}
+                </button>
               </div>
             )
           }
@@ -132,6 +150,22 @@ const ReceiveDashboard = ({
         pagination={{ currentPage, totalItems: filteredItems.length, pageSize, onPageChange: setCurrentPage, onPageSizeChange: s => { setPageSize(s); setCurrentPage(1); } }}
       />
       <ActionSpeedDial actions={['print_form']} onAction={action => { if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'); }} />
+
+      <VoidModal
+        open={voidModalOpen}
+        onClose={() => setVoidModalOpen(false)}
+        onConfirm={(reason) => {
+          if (itemToVoid) {
+            onCancelRequest(itemToVoid.id, reason);
+            setVoidModalOpen(false);
+          }
+        }}
+        docNo={itemToVoid?.receive_id || '-'}
+        docType="ใบรับรถเข้าสต็อก"
+        title="ยกเลิกใบรับสินค้า"
+        requestedBy={userName}
+        voidDate={formatDate(new Date())}
+      />
     </div>
   );
 };

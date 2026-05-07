@@ -15,8 +15,31 @@ export interface ReceiveVehicleItem {
   manufacture_year: number;
   mileage: number;
   Tax_Expire_Dat?: string;
+  registration_date?: string;
   location: string;
   sale_price_vat: number;
+  // Cost details
+  cost_before_vat?: number;
+  cost_vat?: number;
+  cost_total?: number;
+  repair_before_vat?: number;
+  repair_vat?: number;
+  repair_total?: number;
+  total_before_vat?: number;
+  total_vat?: number;
+  total_cost?: number;
+  // Reference details
+  tax_invoice_no?: string;
+  tax_invoice_date?: string;
+  transfer_no?: string;
+  transfer_date?: string;
+  credit_note_no?: string;
+  credit_note_date?: string;
+  product_type?: string;
+  receive_id?: string;
+  receive_date?: string;
+  branch_name?: string;
+  supplier_id?: string;
   stock_status?: StockStatus;
   condition?: string;
   aging_days?: number;
@@ -93,8 +116,27 @@ export interface ReceiveVehicleFormData {
   manufacture_year: number;
   mileage: number;
   Tax_Expire_Dat: string;
+  registration_date?: string;
   location: string;
   sale_price_vat: number;
+  // Cost details
+  cost_before_vat: number;
+  cost_vat: number;
+  cost_total: number;
+  repair_before_vat: number;
+  repair_vat: number;
+  repair_total: number;
+  total_before_vat: number;
+  total_vat: number;
+  total_cost: number;
+  // Reference details
+  tax_invoice_no: string;
+  tax_invoice_date: string;
+  transfer_no: string;
+  transfer_date: string;
+  credit_note_no: string;
+  credit_note_date: string;
+  product_type: string;
   receive_condition: string;
   current_status: string;
   invoice_no?: string;
