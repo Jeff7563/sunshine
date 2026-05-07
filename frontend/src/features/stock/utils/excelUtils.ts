@@ -70,7 +70,7 @@ export const exportRawToExcel = (data: any[], fileName: string = 'export.xlsx', 
 /**
  * Import data from Excel
  */
-export const importFromExcel = (file: File): Promise<Partial<ReceiveVehicleItem>[]> => {
+export const importFromExcel = (file: File): Promise<ReceiveVehicleItem[]> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
 
@@ -83,8 +83,23 @@ export const importFromExcel = (file: File): Promise<Partial<ReceiveVehicleItem>
         const jsonData = XLSX.utils.sheet_to_json(worksheet);
 
         // Map Thai headers back to keys
-        const importedItems: Partial<ReceiveVehicleItem>[] = jsonData.map((row: any, idx) => {
-          const item: any = { id: Date.now() + idx }; // Temp ID
+        const importedItems: ReceiveVehicleItem[] = jsonData.map((row: any, idx) => {
+          const item: any = { 
+            id: Date.now() + idx,
+            chassis_no: '',
+            engine_no: '',
+            license_plate: '',
+            brand: '',
+            model_desc: '',
+            sub_model: '',
+            color: '',
+            type_code: '',
+            engine_size: 0,
+            manufacture_year: 0,
+            mileage: 0,
+            location: '',
+            sale_price_vat: 0
+          };
           
           Object.entries(EXCEL_FIELD_MAP).forEach(([header, key]) => {
             let value = row[header];
@@ -94,10 +109,12 @@ export const importFromExcel = (file: File): Promise<Partial<ReceiveVehicleItem>
               value = Number(value) || 0;
             }
             
-            item[key as string] = value || '';
+            if (value !== undefined) {
+              item[key as string] = value;
+            }
           });
           
-          return item as Partial<ReceiveVehicleItem>;
+          return item as ReceiveVehicleItem;
         });
 
         resolve(importedItems);

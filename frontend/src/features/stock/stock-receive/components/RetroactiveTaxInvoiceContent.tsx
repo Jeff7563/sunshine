@@ -6,6 +6,7 @@ import { LookupModal } from '../../components';
 import RetroactiveSearch from './RetroactiveSearch';
 import RetroactiveBatchForm from './RetroactiveBatchForm';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from './RetroactiveVehicleTable';
+import type { StockReceiveItem, ReceiveVehicleItem } from '../types';
 
 interface ReceiveDocument {
   receive_id: string;
@@ -27,7 +28,7 @@ const RetroactiveTaxInvoiceContent = () => {
     invoice_issuer_name: '',
   });
 
-  const processFoundItem = (found: any) => {
+  const processFoundItem = (found: StockReceiveItem) => {
     const doc: ReceiveDocument = {
       receive_id: found.receive_id,
       receive_date: found.receive_date,
@@ -35,13 +36,13 @@ const RetroactiveTaxInvoiceContent = () => {
     };
 
     setReceiveDoc(doc);
-    setVehicles(found.vehicles.map((v: any) => ({ 
+    setVehicles(found.vehicles.map((v: ReceiveVehicleItem) => ({ 
       id: v.id,
       chassis_no: v.chassis_no,
-      model_name: v.model,
-      invoice_no: (found as any).invoice_no || '',
-      invoice_date: (found as any).invoice_date || '',
-      invoice_issuer_name: (found as any).invoice_issuer_name || found.creditor_name,
+      model_name: v.model_desc,
+      invoice_no: found.invoice_no || '',
+      invoice_date: found.invoice_date || '',
+      invoice_issuer_name: found.invoice_issuer_name || found.creditor_name,
       selected: false 
     })));
     setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: doc.invoice_issuer_name });
@@ -75,10 +76,10 @@ const RetroactiveTaxInvoiceContent = () => {
     }
   };
 
-  const handleLookupSelect = (selected: any) => {
+  const handleLookupSelect = (selected: Record<string, any>) => {
     if (searchType === 'receive_id') {
       setSearchValue(selected.receive_id);
-      processFoundItem(selected);
+      processFoundItem(selected as StockReceiveItem);
     } else {
       const parent = items.find(i => i.receive_id === selected.receive_id);
       if (parent) {
@@ -251,7 +252,7 @@ const RetroactiveTaxInvoiceContent = () => {
             ]
           : [
               { key: 'chassis_no', label: 'หมายเลขตัวถัง', width: '200px' },
-              { key: 'model', label: 'รุ่นรถ', width: '150px' },
+              { key: 'model_desc', label: 'รุ่นรถ', width: '150px' },
               { key: 'receive_id', label: 'จากเลขที่รับ', width: '150px' },
               { key: 'receive_date', label: 'วันที่รับเข้า' }
             ]

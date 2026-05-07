@@ -17,7 +17,7 @@ import { ScrollToTop } from '@/components';
 type ReportItem = {
   title: string;
   description: string;
-  icon: any;
+  icon: React.ElementType;
   path: string;
 };
 
@@ -27,7 +27,7 @@ type ReportCategory = {
   title: string;
   subtitle: string;
   description: string;
-  icon: any;
+  icon: React.ElementType;
   tone: {
     softBg: string;
     softBorder: string;

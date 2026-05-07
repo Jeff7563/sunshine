@@ -4,7 +4,7 @@ export interface FilterConfig<T> {
   searchFields: (keyof T)[];
 }
 
-export const filterItems = <T extends Record<string, any>>({
+export const filterItems = <T extends object>({
   items,
   searchTerm,
   searchFields,

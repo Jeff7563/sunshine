@@ -1,11 +1,17 @@
+import { TbUsers } from 'react-icons/tb';
 import CustomerAddressTab from '../components/CustomerAddressTab';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import CustomerProfileCrmTab from '../components/CustomerProfileCrmTab';
 import CustomerProfileSidebar from '../components/CustomerProfileSidebar';
 import CustomerProfileTabs from '../components/CustomerProfileTabs';
-import FinancialContactSection from '../components/FinancialContactSection';
-import MainIdentitySection from '../components/MainIdentitySection';
-import PersonalDetailsSection from '../components/PersonalDetailsSection';
+
+import { PersonSearchBar, CompanySearchBar } from '../components/CustomerSearchBar';
+import PersonCustomerForm from '../components/PersonCustomerForm';
+import CompanyCustomerForm from '../components/CompanyCustomerForm';
+import CreditHistoryTable from '../components/CreditHistoryTable';
+import { ModalFrame } from '../../../../../components/ui/Modal';
 import type { CustomerProfileTab } from '../types';
+import { useCustomerAddressForm } from '../hooks/useCustomerAddressForm';
 import { useCustomerProfilePage } from '../hooks/useCustomerProfilePage';
 
 const CUSTOMER_PROFILE_TABS: Array<{ id: CustomerProfileTab; label: string }> = [
@@ -14,57 +20,160 @@ const CUSTOMER_PROFILE_TABS: Array<{ id: CustomerProfileTab; label: string }> = 
     { id: 'crm', label: 'ข้อมูลทั่วไป (CRM)' },
 ];
 
+// Entity tabs inlined to avoid a separate component file
+const ENTITY_TABS = [
+    { id: 'person', label: 'บุคคล' },
+    { id: 'company', label: 'นิติบุคคล' },
+];
+
 const CustomerProfilePage = () => {
+    const addressForm = useCustomerAddressForm();
     const {
         activeTab,
-
-        form,
-        handleBirthdayChange,
-        handleCustomerSelect,
-        handleSave,
-        handleNameChange,
-        loading,
-        saving,
+        entityTab,
         setActiveTab,
+        setEntityTab,
+
+        // CRM tab
+        form,
+        saving,
         setField,
+        handleSave,
+
+        // person tab
+        personForm,
+        personLoading,
+        personSaving,
+        personSearch,
+        setPersonField,
+        handlePersonBirthdayChange,
+        handlePersonNameChange,
+        handlePersonCustomerSelect,
+        handlePersonSearch,
+        handlePersonSearchReset,
+        setPersonSearchField,
+
+        // company tab
+        companyForm,
+        companyLoading,
+        companySaving,
+        companySearch,
+        setCompanyField,
+        handleCompanyCustomerSelect,
+        handleCompanySearch,
+        handleCompanySearchReset,
+        setCompanySearchField,
     } = useCustomerProfilePage();
 
-    const isBusy = loading || saving;
+    const isPersonBusy = personLoading || personSaving;
+    const isCompanyBusy = companyLoading || companySaving;
 
     return (
         <div className="min-h-screen bg-gray-50/50 pb-20">
             <div className="p-6 max-w-[1680px] mx-auto space-y-6">
+                <SetupPageHeader title="โปรไฟล์ลูกค้า" subtitle="ค้นหาและจัดการข้อมูลลูกค้า" icon={TbUsers} />
                 <CustomerProfileTabs activeTab={activeTab} tabs={CUSTOMER_PROFILE_TABS} onChange={setActiveTab} />
 
                 {activeTab === 'address' ? (
-                    <CustomerAddressTab />
+                    <CustomerAddressTab addressForm={addressForm} />
                 ) : activeTab === 'crm' ? (
                     <CustomerProfileCrmTab form={form} onFieldChange={setField} onSave={handleSave} saving={saving} />
                 ) : (
-                    <div className="space-y-6">
-
-                        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_340px]">
-                            <div className={`space-y-6 ${isBusy ? 'pointer-events-none opacity-80' : ''}`}>
-                                <MainIdentitySection
-                                    form={form}
-                                    onFieldChange={setField}
-                                    onNameChange={handleNameChange}
-                                    onCustomerSelect={handleCustomerSelect}
-                                />
-
-                                <PersonalDetailsSection
-                                    form={form}
-                                    onFieldChange={setField}
-                                    onBirthdayChange={handleBirthdayChange}
-                                />
-
-                                <FinancialContactSection form={form} onFieldChange={setField} />
+                    <div className="space-y-4">
+                        {/* Sub-tabs: บุคคล / นิติบุคคล */}
+                        <div>
+                            <div className="px-4 py-3">
+                                <div role="tablist" aria-label="Customer entity tabs" className="inline-flex items-center gap-1 rounded-full bg-gray-100 p-1">
+                                    {ENTITY_TABS.map((tab) => {
+                                        const isActive = entityTab === tab.id;
+                                        return (
+                                            <button
+                                                key={tab.id}
+                                                role="tab"
+                                                aria-selected={isActive}
+                                                onClick={() => setEntityTab(tab.id as any)}
+                                                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all focus:outline-none ${
+                                                    isActive
+                                                        ? 'bg-orange-50 text-orange-600 shadow-sm'
+                                                        : 'text-gray-600 hover:bg-gray-200'
+                                                }`}
+                                            >
+                                                {tab.label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
                             </div>
-
-                            <CustomerProfileSidebar />
                         </div>
+
+                        {entityTab === 'person' ? (
+                            <div className="space-y-4">
+                                <PersonSearchBar
+                                    search={personSearch}
+                                    onSearchChange={setPersonSearchField}
+                                    onSearch={handlePersonSearch}
+                                    onReset={handlePersonSearchReset}
+                                />
+                                <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_340px]">
+                                    <div className="space-y-4">
+                                        <PersonCustomerForm
+                                            form={personForm}
+                                            onFieldChange={setPersonField}
+                                            onBirthdayChange={handlePersonBirthdayChange}
+                                            onNameChange={handlePersonNameChange}
+                                            onCustomerSelect={handlePersonCustomerSelect}
+                                            disabled={isPersonBusy}
+                                        />
+                                        <CreditHistoryTable />
+                                    </div>
+                                    <CustomerProfileSidebar
+                                        addresses={addressForm.addresses}
+                                        addressOrder={addressForm.addressOrder}
+                                        onAddressOrderChange={addressForm.handleAddressOrderChange}
+                                        onOpenAddressCreate={addressForm.openCreateModal}
+                                    />
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="space-y-4">
+                                <CompanySearchBar
+                                    search={companySearch}
+                                    onSearchChange={setCompanySearchField}
+                                    onSearch={handleCompanySearch}
+                                    onReset={handleCompanySearchReset}
+                                />
+                                <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_340px]">
+                                    <div className="space-y-4">
+                                        <CompanyCustomerForm
+                                            form={companyForm}
+                                            onFieldChange={setCompanyField}
+                                            onCustomerSelect={handleCompanyCustomerSelect}
+                                            disabled={isCompanyBusy}
+                                        />
+                                        <CreditHistoryTable />
+                                    </div>
+                                    <CustomerProfileSidebar
+                                        addresses={addressForm.addresses}
+                                        addressOrder={addressForm.addressOrder}
+                                        onAddressOrderChange={addressForm.handleAddressOrderChange}
+                                        onOpenAddressCreate={addressForm.openCreateModal}
+                                    />
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
+
+                {addressForm.createModalOpen ? (
+                    <ModalFrame
+                        title="เพิ่มที่อยู่ลูกค้า"
+                        subtitle="เลือกประเภทที่อยู่ในฟอร์มได้ทันที โดยระบบจะตั้งค่าตามรายการที่เปิดมาล่าสุดให้ก่อน"
+                        maxWidth="7xl"
+                        onClose={addressForm.closeCreateModal}
+                    >
+                        <CustomerAddressTab addressForm={addressForm} variant="modal" />
+                    </ModalFrame>
+                ) : null}
             </div>
         </div>
     );

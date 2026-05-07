@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TbEdit, TbX, TbBuildingSkyscraper, TbTrash, TbPlus } from 'react-icons/tb';
-import { FaPlus, FaFloppyDisk, FaListUl } from 'react-icons/fa6';
+import { TbEdit, TbX, TbBuildingSkyscraper, TbTrash } from 'react-icons/tb';
+import { FaPlus, FaListUl } from 'react-icons/fa6';
 import Swal from 'sweetalert2';
 
 import FormInput from '../../../shared/components/FormInput';

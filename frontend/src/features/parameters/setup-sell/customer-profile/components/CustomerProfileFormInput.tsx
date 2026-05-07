@@ -1,7 +1,10 @@
 // คอมโพเนนต์ input แบบใช้ร่วมกันภายใน feature customer-profile
 // หน้าที่: แสดง field พร้อม label สำหรับ text/number/textarea โดยใช้ style และการจัดการค่ามาตรฐานของ feature นี้
-// ใช้งานใน: MainIdentitySection, PersonalDetailsSection, FinancialContactSection และ CustomerAddressTab
-import { inputCls, numCls } from './uiClasses';
+// ใช้งานใน: CustomerAddressTab และอื่นๆ
+const inputCls =
+    'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all duration-200';
+
+const numCls = `${inputCls} text-right`;
 
 interface CustomerProfileFormInputProps {
     label: string;

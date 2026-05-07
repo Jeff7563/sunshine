@@ -1,7 +1,7 @@
 // === Global Types สำหรับระบบสต็อกรถ ===
 
 // สถานะสต็อกรถ
-export type StockStatus = 'พร้อมขาย' | 'จองแล้ว' | 'รับเทิร์น' | 'ประมูล' | 'รับซื้อ' | 'รถคืน';
+export type StockStatus = 'พร้อมขาย' | 'จองแล้ว' | 'รับเทิร์น' | 'ประมูล' | 'รับซื้อ' | 'รถคืน' | 'In Stock' | 'Ready for Sale';
 
 // สภาพสินค้า
 export type VehicleCondition = 'ใหม่' | 'มือสอง';

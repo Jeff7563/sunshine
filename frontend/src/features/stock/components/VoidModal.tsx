@@ -31,10 +31,10 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title }: VoidModa
       />
 
       {/* Premium Void Modal */}
-      <div className="relative z-10 w-full max-w-lg bg-white rounded-[2rem] shadow-2xl border border-gray-100 overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
+      <div className="relative z-10 w-full max-w-lg bg-white rounded-[2rem] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
         
         {/* Modal Header - Premium Dark Style (Danger Version) */}
-        <div className="bg-gray-950 px-8 py-6 flex items-center justify-between relative overflow-hidden shrink-0 border-b-2 border-rose-500">
+        <div className="bg-gray-950 px-8 py-6 flex items-center justify-between relative overflow-hidden shrink-0 border-b-2 border-rose-500 rounded-t-[2rem]">
           <div className="absolute top-0 right-0 w-64 h-64 bg-rose-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
           
           <div className="relative z-10 flex items-center gap-5">

@@ -1,36 +1,132 @@
-import { useState, useCallback } from 'react';
-import type { StockTransferItem, StockTransferFormData, TransferVehicleFormData, TransferVehicleItem } from '../types';
+import { useState, useCallback, useEffect } from 'react';
+import { stockTransferApi } from '../services/transferApi';
+import type { StockTransferItem, TransferVehicle, TransferType, TransferStatus } from '../types';
 
-let nextVehicleId = 1;
-
+/**
+ * 🎣 USE STOCK TRANSFER HOOK
+ * Hook หลักในการจัดการข้อมูลการโอนย้ายรถมอเตอร์ไซค์
+ */
 export const useStockTransfer = () => {
   const [items, setItems] = useState<StockTransferItem[]>([]);
-  const [loading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const addItem = useCallback((data: StockTransferFormData, vehicleList: TransferVehicleFormData[]) => {
-    const vehicles: TransferVehicleItem[] = vehicleList.map((v) => ({ ...v, id: nextVehicleId++ }));
-    const newItem: StockTransferItem = {
-      ...data, id: Math.max(...items.map((i) => i.id), 0) + 1,
-      transfer_code: data.transfer_no ?? '', from_branch_name: '', from_warehouse_name: '',
-      to_branch_name: '', to_warehouse_name: '',
-      created_by: '', created_date: '',
-      status: 'completed',
-      vehicles,
-    };
-    setItems((prev) => [...prev, newItem]);
-  }, [items]);
-
-  const updateItem = useCallback((id: number, data: StockTransferFormData, vehicleList: TransferVehicleFormData[]) => {
-    setItems((prev) => prev.map((item) => {
-      if (item.id !== id) return item;
-      const vehicles: TransferVehicleItem[] = vehicleList.map((v, idx) => ({ ...v, id: item.vehicles[idx]?.id ?? nextVehicleId++ }));
-      return { ...item, ...data, vehicles };
-    }));
+  /**
+   * ดึงข้อมูลทั้งหมดจาก API
+   */
+  const fetchItems = useCallback(async (status?: TransferStatus) => {
+    setLoading(true);
+    try {
+      const data = await stockTransferApi.getAll(status);
+      setItems(data);
+      setError(null);
+    } catch (err: any) {
+      setError(err.message || 'Failed to fetch transfers');
+      // Fallback: ลองดึงจาก localStorage ถ้า API พัง (ช่วง Dev)
+      const saved = localStorage.getItem('sunshine_stock_transfers');
+      if (saved) setItems(JSON.parse(saved));
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const deleteItem = useCallback((id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  useEffect(() => {
+    fetchItems();
+  }, [fetchItems]);
+
+  /**
+   * บันทึกรายการใหม่
+   */
+  const addItem = useCallback(async (data: Partial<StockTransferItem>, type: TransferType = 'branch') => {
+    try {
+      const payload = { ...data, transfer_type: type, status: 'pending' as TransferStatus };
+      const newItem = await stockTransferApi.create(payload);
+      setItems((prev) => [...prev, newItem]);
+      
+      // Update local storage for safety during dev
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers') || '[]');
+      localStorage.setItem('sunshine_stock_transfers', JSON.stringify([...current, newItem]));
+      
+      return newItem;
+    } catch (err: any) {
+      setError(err.message);
+      throw err;
+    }
   }, []);
 
-  return { items, loading, addItem, updateItem, deleteItem };
+  /**
+   * อัปเดตรายการ (ทั่วไป)
+   */
+  const updateItem = useCallback(async (id: number, data: Partial<StockTransferItem>) => {
+    try {
+      const updatedItem = await stockTransferApi.update(id, data);
+      setItems((prev) => prev.map((item) => (item.id === id ? updatedItem : item)));
+      
+      // Update local storage
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers') || '[]');
+      const updatedList = current.map((i: any) => i.id === id ? updatedItem : i);
+      localStorage.setItem('sunshine_stock_transfers', JSON.stringify(updatedList));
+      
+      return updatedItem;
+    } catch (err: any) {
+      setError(err.message);
+      throw err;
+    }
+  }, []);
+
+  /**
+   * ยืนยันการอนุมัติ (Approval)
+   */
+  const approveItem = useCallback(async (id: number, approvedBy: string, vehicles: TransferVehicle[]) => {
+    try {
+      const result = await stockTransferApi.approve(id, { approved_by: approvedBy, vehicles });
+      await fetchItems(); // Refresh data
+      return result;
+    } catch (err: any) {
+      setError(err.message);
+      throw err;
+    }
+  }, [fetchItems]);
+
+  /**
+   * ยืนยันการรับรถ (Receiving)
+   */
+  const receiveItem = useCallback(async (id: number, receiverId: string, receiveDate: string) => {
+    try {
+      const result = await stockTransferApi.receive(id, { receiver_staff_id: receiverId, receive_date: receiveDate });
+      await fetchItems(); // Refresh data
+      return result;
+    } catch (err: any) {
+      setError(err.message);
+      throw err;
+    }
+  }, [fetchItems]);
+
+  /**
+   * ลบรายการ
+   */
+  const deleteItem = useCallback(async (id: number) => {
+    try {
+      await stockTransferApi.delete(id);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers') || '[]');
+      localStorage.setItem('sunshine_stock_transfers', JSON.stringify(current.filter((i: any) => i.id !== id)));
+    } catch (err: any) {
+      setError(err.message);
+      throw err;
+    }
+  }, []);
+
+  return { 
+    items, 
+    loading, 
+    error, 
+    fetchItems, 
+    addItem, 
+    updateItem, 
+    approveItem, 
+    receiveItem, 
+    deleteItem 
+  };
 };

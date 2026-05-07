@@ -111,6 +111,24 @@ export const Alert = {
   },
 
   /**
+   * Show a small toast notification
+   */
+  toast: (title: string, icon: 'success' | 'error' | 'warning' | 'info' = 'success') => {
+    return Swal.fire({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+      icon,
+      title,
+      customClass: {
+        popup: 'rounded-xl border-none shadow-lg font-sans',
+      },
+    });
+  },
+
+  /**
    * Direct access to Swal for custom cases
    */
   fire: (options: SweetAlertOptions) => {

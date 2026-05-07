@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbFileInvoice, TbReceipt } from 'react-icons/tb';
 import { FaFloppyDisk } from 'react-icons/fa6';
 import { Alert } from '@/utils/sweetalert';
@@ -7,6 +8,7 @@ import { PageHeader, LookupModal } from '../../components';
 import RetroactiveSearch from '../components/RetroactiveSearch';
 import RetroactiveBatchForm from '../components/RetroactiveBatchForm';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from '../components/RetroactiveVehicleTable';
+import type { StockReceiveItem, ReceiveVehicleItem } from '../types';
 
 interface ReceiveDocument {
   receive_id: string;
@@ -15,6 +17,8 @@ interface ReceiveDocument {
 }
 
 const RetroactiveTaxInvoicePage = () => {
+  const { account } = useAuth();
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
   const { items } = useStockReceive();
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');
@@ -28,7 +32,7 @@ const RetroactiveTaxInvoicePage = () => {
     invoice_issuer_name: '',
   });
 
-  const processFoundItem = (found: any) => {
+  const processFoundItem = (found: StockReceiveItem) => {
     const doc: ReceiveDocument = {
       receive_id: found.receive_id,
       receive_date: found.receive_date,
@@ -36,13 +40,13 @@ const RetroactiveTaxInvoicePage = () => {
     };
 
     setReceiveDoc(doc);
-    setVehicles(found.vehicles.map((v: any) => ({ 
+    setVehicles(found.vehicles.map((v: ReceiveVehicleItem) => ({ 
       id: v.id,
       chassis_no: v.chassis_no,
-      model_name: v.model,
-      invoice_no: (found as any).invoice_no || '',
-      invoice_date: (found as any).invoice_date || '',
-      invoice_issuer_name: (found as any).invoice_issuer_name || found.creditor_name,
+      model_name: v.model_desc,
+      invoice_no: found.invoice_no || '',
+      invoice_date: found.invoice_date || '',
+      invoice_issuer_name: found.invoice_issuer_name || found.creditor_name,
       selected: false 
     })));
     setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: doc.invoice_issuer_name });
@@ -71,10 +75,10 @@ const RetroactiveTaxInvoicePage = () => {
     }
   };
 
-  const handleLookupSelect = (selected: any) => {
+  const handleLookupSelect = (selected: Record<string, any>) => {
     if (searchType === 'receive_id') {
       setSearchValue(selected.receive_id);
-      processFoundItem(selected);
+      processFoundItem(selected as StockReceiveItem);
     } else {
       const parent = items.find(i => i.receive_id === selected.receive_id);
       if (parent) {

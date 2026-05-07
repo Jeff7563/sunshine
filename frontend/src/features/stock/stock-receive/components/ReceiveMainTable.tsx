@@ -3,13 +3,14 @@ import { TbAlertCircle } from 'react-icons/tb';
 import { Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
+import type { StockReceiveItem } from '../types';
 
 interface ReceiveMainTableProps {
-  filteredItems: any[];
-  paginatedItems: any[];
+  filteredItems: StockReceiveItem[];
+  paginatedItems: StockReceiveItem[];
   selectedReceiveId: number | null;
   setSelectedReceiveId: (id: number | null) => void;
-  onEdit: (item: any) => void;
+  onEdit: (item: StockReceiveItem) => void;
   onDelete: (id: number) => void;
   onCancelRequest: (id: number, reason: string) => void;
   statusBadge: (status: string) => React.ReactNode;
@@ -39,7 +40,7 @@ const ReceiveMainTable = ({
   onPageChange,
   onPageSizeChange,
 }: ReceiveMainTableProps) => {
-  const handleCancelClick = (item: any) => {
+  const handleCancelClick = (item: StockReceiveItem) => {
     Alert.fire({
       title: 'ระบุเหตุผลการยกเลิกใบรับรถ',
       input: 'text',

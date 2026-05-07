@@ -5,7 +5,7 @@ import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
+import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
 
 const currentYear = new Date().getFullYear();
 
@@ -81,14 +81,31 @@ export const useStockReceiveForm = () => {
   useEffect(() => {
     if (isFormOpen && !editingId && !formData.receive_id) {
       const now = new Date();
-      const prefix = 'RCV';
-      const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const random = Math.floor(1000 + Math.random() * 9000); // Simulated sequence
-      const newId = `${prefix}-${year}${month}-${random}`;
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(now.getFullYear());
+      const prefix = `REC-${dd}${mm}${yyyy}-`;
+      
+      // Find latest number for this prefix
+      const samePrefixItems = items.filter(i => i.receive_id.startsWith(prefix));
+      
+      let nextNum = 1;
+      if (samePrefixItems.length > 0) {
+        const nums = samePrefixItems.map(i => {
+          const parts = i.receive_id.split('-');
+          const lastPart = parts[parts.length - 1];
+          return lastPart ? parseInt(lastPart, 10) : 0;
+        }).filter(n => !isNaN(n));
+        
+        if (nums.length > 0) {
+          nextNum = Math.max(...nums) + 1;
+        }
+      }
+      
+      const newId = `${prefix}${String(nextNum).padStart(3, '0')}`;
       setFormData(prev => ({ ...prev, receive_id: newId }));
     }
-  }, [isFormOpen, editingId, formData.receive_id]);
+  }, [isFormOpen, editingId, formData.receive_id, items]);
 
   // === Effects ===
   useEffect(() => {
@@ -114,7 +131,7 @@ export const useStockReceiveForm = () => {
 
   useEffect(() => {
     if (!editingVehicleId && formData.source_from) {
-      setVehicleForm(prev => ({ ...prev, source_from: formData.source_from }));
+      setVehicleForm(prev => ({ ...prev, source_from: formData.source_from || 'พร้อมขาย' }));
     }
   }, [formData.source_from, editingVehicleId]);
 
@@ -171,7 +188,7 @@ export const useStockReceiveForm = () => {
     setStatusFilter('all');
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: StockReceiveItem) => {
     setSelectedReceiveId(item.id);
     setEditingId(item.id);
     setFormData({
@@ -220,7 +237,7 @@ export const useStockReceiveForm = () => {
       license_plate: v.license_plate ?? '',
       sub_model: v.sub_model ?? '',
       type_code: v.type_code ?? '',
-      tax_expire_date: v.tax_expire_date ?? '',
+      Tax_Expire_Dat: v.Tax_Expire_Dat ?? '',
       receive_condition: v.receive_condition ?? '',
       current_status: v.current_status ?? '',
       source_from: v.source_from ?? '',
@@ -255,7 +272,7 @@ export const useStockReceiveForm = () => {
       return;
     }
 
-    if (editingVehicleId !== null) {
+    if (editingVehicleId !== null && vehicleList[editingVehicleId]) {
       const newList = [...vehicleList];
       newList[editingVehicleId] = { ...vehicleForm, id: vehicleList[editingVehicleId].id };
       setVehicleList(newList);
@@ -263,10 +280,10 @@ export const useStockReceiveForm = () => {
     } else {
       setVehicleList(prev => [...prev, { ...vehicleForm, id: Date.now() }]);
     }
-    setVehicleForm({ ...emptyVehicleForm, created_by: userName, source_from: formData.source_from });
+    setVehicleForm({ ...emptyVehicleForm, created_by: userName, source_from: formData.source_from || 'พร้อมขาย' });
   };
 
-  const handleImportExcel = (importedItems: any[]) => {
+  const handleImportExcel = (importedItems: ReceiveVehicleItem[]) => {
     if (importedItems.length === 0) return;
     setVehicleList(prev => [...prev, ...importedItems]);
     Alert.success(`นำเข้าข้อมูลรถจำนวน ${importedItems.length} รายการเรียบร้อยแล้ว`);

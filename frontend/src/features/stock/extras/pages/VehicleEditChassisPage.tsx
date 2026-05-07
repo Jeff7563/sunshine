@@ -4,7 +4,8 @@ import { TbReplace, TbPlus, TbFolder, TbFileText, TbNotes, TbCar } from 'react-i
 import { Alert } from '@/utils/sweetalert';
 import PageHeader from '../../components/PageHeader';
 import { LookupModal, ScrollToTop } from '../../components';
-import type { VehicleEditChassisFormData } from '../types';
+import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
+import type { VehicleEditChassisFormData, LookupVehicleItem } from '../types';
 
 const emptyForm: VehicleEditChassisFormData = {
    chassis_no_old: '', chassis_no_new: '',
@@ -14,8 +15,9 @@ const emptyForm: VehicleEditChassisFormData = {
 
 const VehicleEditChassisPage = () => {
    const scrollRef = useRef<HTMLDivElement>(null);
+   const { items: receives } = useStockReceive();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({ ...emptyForm });
-   const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
+   const [selectedVehicle, setSelectedVehicle] = useState<LookupVehicleItem | null>(null);
    const [modals, setModals] = useState({ chassis: false });
    const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
 
@@ -157,7 +159,7 @@ const VehicleEditChassisPage = () => {
 
                   {/* Right Column: Sidebar (3 Cols) */}
                   <div className="xl:col-span-3 space-y-8 border-l border-slate-100 pl-8">
-                     
+
                      <SidebarSection title="ข้อมูลรถปัจจุบัน">
                         {selectedVehicle ? (
                            <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl">
@@ -190,7 +192,7 @@ const VehicleEditChassisPage = () => {
                               <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-300">
                                  <TbCar size={32} />
                               </div>
-                              <p className="text-sm font-semibold text-slate-400">กรุณาเลือกเลขตัวถัง<br/>เพื่อดูข้อมูลรถ</p>
+                              <p className="text-sm font-semibold text-slate-400">กรุณาเลือกเลขตัวถัง<br />เพื่อดูข้อมูลรถ</p>
                            </div>
                         )}
                      </SidebarSection>
@@ -210,7 +212,23 @@ const VehicleEditChassisPage = () => {
             </div>
 
             {/* Lookup Modal */}
-            <LookupModal open={modals.chassis} title="ค้นหาเลขตัวถังที่ต้องการแก้ไข" data={[{ id: 1, chassis_no: 'MLH-PCX-2401', brand: 'Honda', model_desc: 'PCX 160cc', color: 'White', status: 'N' }, { id: 2, chassis_no: 'MLH-WAVE-2402', brand: 'Honda', model_desc: 'Wave 125i', color: 'Blue', status: 'S' }, { id: 3, chassis_no: 'MLY-NMAX-2403', brand: 'Yamaha', model_desc: 'NMAX 155', color: 'Grey', status: 'N' }, { id: 4, chassis_no: 'MLH-FORZA-2404', brand: 'Honda', model_desc: 'Forza 350', color: 'Black', status: 'V' }]} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'status', label: 'สถานะ' }]} onSelect={(v: any) => { setFormData(p => ({ ...p, chassis_no_old: v.chassis_no })); setSelectedVehicle(v); setModal('chassis', false); }} onClose={() => setModal('chassis', false)} />
+            <LookupModal
+               open={modals.chassis}
+               title="ค้นหาเลขตัวถังที่ต้องการแก้ไข"
+               data={receives.flatMap(r => r.vehicles.map(v => ({ ...v, receive_id: r.receive_id })))}
+               columns={[
+                  { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
+                  { key: 'brand', label: 'ยี่ห้อ' },
+                  { key: 'model_desc', label: 'รุ่นรถ' },
+                  { key: 'status', label: 'สถานะ' }
+               ]}
+               onSelect={(v: LookupVehicleItem) => {
+                  setFormData(p => ({ ...p, chassis_no_old: v.chassis_no }));
+                  setSelectedVehicle(v);
+                  setModal('chassis', false);
+               }}
+               onClose={() => setModal('chassis', false)}
+            />
          </div>
          <ScrollToTop containerRef={scrollRef} />
       </div>

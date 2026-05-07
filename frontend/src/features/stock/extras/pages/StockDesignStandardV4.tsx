@@ -577,7 +577,7 @@ const COLORS = {
                 <div className="space-y-4">
                   <p className="text-sm font-bold text-gray-700">1. Empty State (เมื่อไม่มีข้อมูล)</p>
                   <div className="bg-white rounded-[2rem] border border-gray-100 p-2 shadow-sm">
-                    <EmptyState 
+                    <EmptyState
                       onAction={() => Alert.info('Action Triggered')}
                       description="ขณะนี้ยังไม่มีข้อมูลในรายการที่คุณเรียกดู กรุณาเพิ่มรายการใหม่เพื่อเริ่มต้นใช้งานในส่วนนี้"
                     />
