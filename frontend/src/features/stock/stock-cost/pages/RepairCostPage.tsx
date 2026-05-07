@@ -3,11 +3,13 @@ import { FaPlus, FaFloppyDisk, FaTrash } from 'react-icons/fa6';
 import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial } from '../../components';
+import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, StickyFormHeader, SummaryCard } from '../../components';
 import { FormInput, LookupInput, FormSelect } from '../../components/FormElements';
 import type { RepairCostFormData, RepairPartItem, RepairCostItem } from '../repair-types';
 import type { StockBranch } from '../../stock-branch/types';
 import { Alert } from '@/utils/sweetalert';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import type { Account } from '@/features/auth/types';
 
 const emptyRepairForm: RepairCostFormData = {
   job_no: '', record_date: new Date().toISOString().split('T')[0] ?? '',
@@ -38,6 +40,9 @@ interface MechanicItem {
 const RepairCostPage = () => {
   const { items, addItem, updateItem } = useRepairCost();
   const { items: branches } = useStockBranch();
+  const auth = useAuth();
+  const account = auth?.account as Account | null;
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -121,32 +126,38 @@ const RepairCostPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader icon={TbTools} title="บันทึกต้นทุนค่าซ่อมรถ"
-        breadcrumbs={[{ label: 'รับสินค้าเข้าสต็อก' }, { label: 'บันทึกต้นทุน' }, { label: 'บันทึกต้นทุนค่าซ่อมรถ', active: true }]} />
+    <div className="h-full bg-gray-50/20 overflow-auto">
+      {isFormOpen ? (
+        <div className="flex flex-col min-h-full bg-white relative">
+          <StickyFormHeader
+            title="บันทึกต้นทุนค่าซ่อมรถ" icon={TbTools}
+            breadcrumbs={[{ label: 'Stock' }, { label: 'Repair Cost' }, { label: 'Form', active: true }]}
+            onBack={() => setIsFormOpen(false)} onSave={handleSubmit}
+            onExit={() => setIsFormOpen(false)} onNew={() => handleNewRepairEntry(false)}
+            recorderName={formData.staff_id || userName || '-'}
+            recordDate={formData.record_date || '-'}
+            docNo={formData.job_no || '--'} docLabel="Job No." saveLabel="บันทึกข้อมูลงานซ่อม"
+            leftActions={
+              <InquiryButton title="สอบถามงานซ่อม" columns={[{ key: 'job_no', label: 'เลขที่ JOB' }, { key: 'chassis_no', label: 'เลขตัวถัง' }]} data={items} onSelect={handleEdit} />
+            }
+          />
 
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลซ JOB, เลขตัวถัง..." />
-        <div className="flex items-center gap-3">
-          <InquiryButton title="สอบถามงานซ่อม" columns={[{ key: 'job_no', label: 'เลขที่ JOB' }, { key: 'chassis_no', label: 'เลขตัวถัง' }]} data={items} onSelect={handleEdit} />
-          <button onClick={() => handleNewRepairEntry(false)} className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all">
-            <FaPlus size={12} /> เริ่มรายการใหม่
-          </button>
-        </div>
-      </div>
-
-      {isFormOpen && (
-        <section id="repair-form-section" className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden group/form">
-          <div className="flex border-b border-gray-100 bg-white px-8 pt-2">
-            <button onClick={() => setActiveTab('info')} className={`px-8 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'info' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
-              <div className="flex items-center gap-2"><TbTools size={18} /> ข้อมูลรถและพนักงาน</div>
+          <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 shadow-sm">
+            <button onClick={() => setActiveTab('info')} className={`px-8 py-5 text-sm transition-all border-b-[3px] relative -mb-[px] ${activeTab === 'info' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
+              <div className="flex items-center gap-3"><TbTools size={20} className={activeTab === 'info' ? 'text-orange-500' : 'text-gray-300'} /> ข้อมูลรถและพนักงาน</div>
             </button>
-            <button onClick={() => setActiveTab('parts')} className={`px-8 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'parts' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
-              <div className="flex items-center gap-2"><TbTools size={18} /> รายการอะไหล่ + ค่าแรง</div>
+            <button onClick={() => setActiveTab('parts')} className={`px-8 py-5 text-sm transition-all border-b-[3px] relative -mb-[px] ${activeTab === 'parts' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
+              <div className="flex items-center gap-3"><TbTools size={20} className={activeTab === 'parts' ? 'text-orange-500' : 'text-gray-300'} /> รายการอะไหล่ + ค่าแรง</div>
             </button>
+            <div className="flex-1" />
+            <div className="flex items-center pr-10">
+              <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic shadow-sm">
+                {editingId ? `Edit / ${formData.job_no}` : 'New Transaction'}
+              </span>
+            </div>
           </div>
 
-          <div className="p-6">
+          <div className="flex-1 p-8 max-w-[1600px] w-full mx-auto">
             {activeTab === 'info' ? (
               <div className="space-y-5 bg-gray-50/60 p-6 rounded-xl">
                 
@@ -295,20 +306,31 @@ const RepairCostPage = () => {
                    </div>
                 </div>
 
-                <div className="flex justify-between items-center border-t border-gray-100 pt-8 mt-4">
-                   <button onClick={() => setActiveTab('info')} className="text-gray-400 font-bold text-[13px] hover:text-orange-500 transition-all flex items-center gap-2  group/back">
-                      <div className="p-2 bg-gray-50 rounded-xl group-hover/back:bg-orange-50 transition-colors"><TbTools className="w-5 h-5" /></div> ย้อนกลับไปหน้าข้อมูลรถ
-                    </button>
-                   <div className="flex gap-3">
-                      <button onClick={() => setIsFormOpen(false)} className="px-8 py-3 text-gray-400 font-bold text-sm hover:text-gray-700 hover:bg-gray-50 rounded-2xl transition-all  border border-transparent hover:border-gray-200">ยกเลิก</button>
-                      <button onClick={handleSubmit} className="px-10 py-3 bg-orange-500 text-white font-bold rounded-2xl shadow-lg shadow-orange-200/50 hover:bg-orange-600 transition-all flex items-center gap-3"><FaFloppyDisk className="w-4 h-4" /> บันทึกข้อมูลงานซ่อม</button>
-                   </div>
                 </div>
               </div>
             )}
           </div>
-        </section>
-      )}
+        </div>
+      ) : (
+        <div className="p-8 space-y-6 max-w-[1600px] mx-auto">
+          <PageHeader icon={TbTools} title="บันทึกต้นทุนค่าซ่อมรถ"
+            breadcrumbs={[{ label: 'รับสินค้าเข้าสต็อก' }, { label: 'บันทึกต้นทุน' }, { label: 'บันทึกต้นทุนค่าซ่อมรถ', active: true }]} />
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <SummaryCard title="งานซ่อมทั้งหมด" value={items.length} icon={TbFileDescription} trend="+2%" trendUp={true} />
+            <SummaryCard title="รอดำเนินการ" value={items.filter(i => i.status === 'pending').length} icon={TbTools} trend="-5%" trendUp={false} color="warning" />
+            <SummaryCard title="บันทึกแล้ว" value={items.filter(i => i.status === 'recorded').length} icon={TbCurrencyBaht} trend="+12%" trendUp={true} color="success" />
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-[2rem] border border-gray-100 shadow-sm">
+            <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลข JOB, เลขตัวถัง..." />
+            <div className="flex items-center gap-3">
+              <button onClick={() => handleNewRepairEntry(false)} className="px-6 py-3 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all shadow-sm">
+                <FaPlus size={14} /> เริ่มรายการใหม่
+              </button>
+            </div>
+          </div>
+
 
       <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden group/maintable">
         <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex items-center justify-between">
@@ -352,6 +374,8 @@ const RepairCostPage = () => {
             </tbody>
         </table></div>
       </div>
+      </div>
+      )}
 
       <LookupModal open={branchModalOpen} title="เลือกสาขา" data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({...formData, branch_id: b.branch_id || b.id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
       <LookupModal open={chassisModalOpen} title="ค้นหารถ" data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={(v: VehicleItem) => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
