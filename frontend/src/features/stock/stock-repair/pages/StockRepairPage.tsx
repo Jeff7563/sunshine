@@ -14,7 +14,7 @@ import RepairInquiryView from '../components/RepairInquiryView';
 import RepairDashboard from '../components/RepairDashboard';
 
 const emptyForm: StockRepairFormData = {
-  job_no: '', chassis_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
+  record_no: '', job_no: '', chassis_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
   type_code: '', engine_size: '', condition: 'รถใหม่',
   license_plate: '', branch_id: 0, staff_id: '', mechanic_id: '',
   record_date: new Date().toISOString().split('T')[0] ?? '',

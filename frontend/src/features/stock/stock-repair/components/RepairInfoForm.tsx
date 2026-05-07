@@ -1,4 +1,4 @@
-import { TbReceiptTax, TbTools, TbUserCircle, TbFolder } from 'react-icons/tb';
+import { TbReceiptTax, TbTools, TbUserCircle, TbFolder, TbUpload } from 'react-icons/tb';
 import { FormInput, LookupInput } from '../../components/FormElements';
 import type { StockRepairFormData, StockBranch, VehicleGrade } from '../types';
 
@@ -34,22 +34,45 @@ const RepairInfoForm = ({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 relative z-10 items-start">
         {/* Main Document Section (8 cols) */}
         <div className="xl:col-span-8 bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30">
-          <div className="flex items-center gap-4 mb-10 border-b border-gray-50 pb-8 relative z-10">
-            <div className="p-3 bg-orange-50 text-orange-600 rounded-2xl border border-orange-100 shadow-sm">
-              <TbTools size={32} />
+          <div className="flex items-center justify-between mb-10 border-b border-gray-50 pb-8 relative z-10">
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-orange-50 text-orange-600 rounded-2xl border border-orange-100 shadow-sm">
+                <TbTools size={32} />
+              </div>
+              <div>
+                <h4 className="text-2xl font-bold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ</h4>
+              </div>
             </div>
-            <div>
-              <h4 className="text-2xl font-bold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ</h4>
-            </div>
+            
+            <button
+              type="button"
+              onClick={() => {
+                import('@/utils/sweetalert').then(({ Alert }) => {
+                  Alert.info('นำเข้า Excel', 'ระบบพร้อมรองรับการนำเข้าไฟล์ Excel ค่าซ่อมหลายคัน (รอเชื่อมต่อ API)');
+                });
+              }}
+              className="px-6 py-2.5 bg-emerald-600 text-white rounded-2xl font-bold flex items-center gap-2 transition-all hover:bg-emerald-700 shadow-md shadow-emerald-200/50 hover:shadow-lg hover:-translate-y-0.5"
+            >
+              <TbUpload size={20} /> นำเข้าข้อมูล EXCEL
+            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
             <div className="space-y-2">
-              <label className="text-base font-semibold text-slate-500 ml-1">เลขที่ JOB</label>
+              <label className="text-base font-semibold text-slate-500 ml-1">เลขที่ JOB <span className="text-orange-500 font-normal text-xs ml-2">(Auto-run)</span></label>
               <div className="w-full px-5 py-3 rounded-xl border border-slate-100 bg-slate-50/50 text-base font-bold text-slate-900 shadow-sm">
                 {formData.job_no || 'ระบบสร้างอัตโนมัติ'}
               </div>
             </div>
+
+            <FormInput
+              label="เลขที่บันทึก (Manual)"
+              value={formData.record_no || ''}
+              onChange={e => setFormData({ ...formData, record_no: e.target.value })}
+              placeholder="ระบุเลขที่เอกสารอ้างอิง..."
+              className="bg-orange-50/20 border-orange-100 text-orange-700 font-bold"
+            />
+
 
             <FormInput
               label="วันที่บันทึก"
