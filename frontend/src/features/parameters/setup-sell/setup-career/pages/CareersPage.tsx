@@ -8,10 +8,12 @@ import IsActive from '../../../shared/components/IsActive';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { useCareer } from '../hooks/useCareer';
 import { careerApi } from '../services/careerApi';
 import type { CareerFormData, CareerItem } from '../types';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const defaultFormData: CareerFormData = {
   career_name: '',
@@ -40,6 +42,60 @@ const CareersPage = () => {
   useEffect(() => {
     setItems(data);
   }, [data]);
+
+  const columns: ColumnDefinition<CareerItem>[] = [
+    {
+      header: 'ชื่ออาชีพ',
+      key: 'career_name',
+      width: '40%',
+    },
+    {
+      header: 'คะแนน',
+      key: 'score',
+      align: 'center',
+      width: '20%',
+      render: (item) => String(item.score ?? ''),
+    },
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '20%',
+      render: (item) => (
+        <div className="flex justify-center">
+          <IsActive value={Boolean(item.is_active ?? true)} onChange={(v) => handleToggleActive(item.id, v)} />
+        </div>
+      ),
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '20%',
+      render: (item) => (
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEdit(item);
+            }}
+            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+            title="แก้ไข"
+          >
+            <TbEdit className="w-4 h-4" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete(item.id);
+            }}
+            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+            title="ลบ"
+          >
+            <TbTrash className="w-4 h-4" />
+          </button>
+        </div>
+      ),
+    },
+  ];
 
   const validateForm = () => {
     if (!formData.career_name.trim() || isNaN(Number(formData.score))) {
@@ -126,17 +182,6 @@ const CareersPage = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader title="อาชีพ" subtitle="จัดการข้อมูลอาชีพที่ใช้ในระบบ" icon={TbBriefcase} />
-      {!showForm && editingId === null && (
-        <div className="flex justify-end">
-          <button
-            onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-          >
-            <TbPlus className="w-4 h-4" />
-            เพิ่มข้อมูล
-          </button>
-        </div>
-      )}
 
       {(showForm || editingId !== null) && (
         <FormSection
@@ -182,100 +227,33 @@ const CareersPage = () => {
         </FormSection>
       )}
 
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
-            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
-              <FaListUl className="text-orange-400 w-3.5 h-3.5" />
-              รายการข้อมูลอาชีพ
-            </h3>
-          </div>
-          <span className="text-white text-xs font-bold">{filteredItems.length} รายการ</span>
-        </div>
-        <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
-          <div className="w-72">
+      <DashboardMainTable
+        title="รายการข้อมูลอาชีพ"
+        subtitle={`${filteredItems.length} รายการ`}
+        icon={FaListUl}
+        columns={columns}
+        data={filteredItems}
+        loading={loading}
+        error={error}
+        headerActions={
+          <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
               placeholder="ค้นหาชื่ออาชีพ..."
             />
-          </div>
-        </div>
-
-        {loading && (
-          <div className="flex items-center justify-center py-12">
-            <div className="w-6 h-6 border-2 border-primary-400 border-t-transparent rounded-full animate-spin" />
-            <span className="ml-3 text-sm text-gray-500">กำลังโหลดข้อมูล...</span>
-          </div>
-        )}
-
-        {error && (
-          <div className="mx-6 my-4 bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-600">
-            {error}
-          </div>
-        )}
-
-        {!loading && !error && (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    ชื่ออาชีพ
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    คะแนน
-                  </th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    สถานะการใช้งาน
-                  </th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    จัดการ
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filteredItems.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="px-6 py-8 text-center text-gray-400">
-                      {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50/70 transition-colors">
-                          <td className="px-4 py-4 text-sm text-gray-700">{item.career_name}</td>
-                          <td className="px-4 py-4 text-sm text-gray-700">{String(item.score ?? '')}</td>
-                          <td className="px-4 py-4 text-center">
-                            <IsActive value={Boolean(item.is_active ?? true)} onChange={(v) => handleToggleActive(item.id, v)} />
-                          </td>
-                      <td className="px-4 py-4">
-                        <div className="flex items-center justify-center gap-2">
-                          <button
-                            onClick={() => handleEdit(item)}
-                            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-                            title="แก้ไข"
-                          >
-                            <TbEdit className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(item.id)}
-                            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-                            title="ลบ"
-                          >
-                            <TbTrash className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+            {!showForm && editingId === null && (
+              <button
+                onClick={() => setShowForm(true)}
+                className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              >
+                <TbPlus className="w-4 h-4" />
+                เพิ่มข้อมูล
+              </button>
+            )}
+          </>
+        }
+      />
     </div>
   );
 };

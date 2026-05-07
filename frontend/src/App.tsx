@@ -110,6 +110,9 @@ import InquiryDashboard from './pages/InquiryDashboard';
 import { IdentificationCardsPage } from './features/parameters/setup-sell/setup-identification-cards';
 import { IncomeRangesPage } from './features/parameters/setup-sell/setup-income';
 import { AgeRangesPage } from './features/parameters/setup-sell/setup-age-ranges';
+import MaritalStatusesPage from './features/parameters/setup-sell/setup-marital-statuses/pages/maritalStatusesPage';
+import { CollateralsPage } from './features/parameters/setup-sell/setup-collateral';
+import { ActivitiesPage } from './features/parameters/setup-sell/setup-activity';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -168,6 +171,9 @@ function App() {
               <Route path="setup-sell/identification-cards" element={<IdentificationCardsPage />} />
               <Route path="setup-sell/income-ranges" element={<IncomeRangesPage />} />
               <Route path="setup-sell/age-ranges" element={<AgeRangesPage />} />
+              <Route path="setup-sell/marital-statuses" element={<MaritalStatusesPage />} />
+              <Route path="setup-sell/collaterals" element={<CollateralsPage />} />
+              <Route path="setup-sell/activities" element={<ActivitiesPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
