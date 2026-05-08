@@ -1019,7 +1019,7 @@ const SalesOrderPage = () => {
           {
             header: 'เครื่องมือ',
             align: 'right',
-            width: '7%',
+            width: '10%',
             render: (item) => item.status === 'pending' ? (
               <div className="flex justify-end gap-2">
                 <button
