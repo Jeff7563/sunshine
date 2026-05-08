@@ -211,9 +211,7 @@ export default function SalesInstallmentCreditApprovalPage() {
 
       {/* ── Page Header ──────────────────────────────────────────────────── */}
       <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-lg shadow-orange-200/50">
-          <MdCreditScore size={30} />
-        </div>
+      
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-gray-800">
             บันทึกอนุมัติใบคำขอสินเชื่อ

@@ -1031,7 +1031,7 @@ const SalesBookingPage = () => {
                       <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกการจองใหม่</p>
                     </div>
                     <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">
-                      สร้างใบจองใหม่ ระบุข้อมูลลูกค้า รถ และอุปกรณ์เพิ่มเติม
+                      สร้างใบจองใหม่ ระบุข้อมูลลูกค้า รายละเอียดอุปกรณ์และของแถม รายละเอียดรถ
                     </p>
                   </button>
                 </div>

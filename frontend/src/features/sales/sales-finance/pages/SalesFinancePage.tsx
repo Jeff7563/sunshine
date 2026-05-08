@@ -403,7 +403,7 @@ const SalesFinancePage = () => {
 										</p>
 									</div>
 									<p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">
-										สร้างใบขายไฟแนนซ์ใหม่ ระบุข้อมูลรายละเอียดต่าง ๆ
+										สร้างใบขายไฟแนนซ์ใหม่ กรอกข้อมูลลูกค้า รายละเอียดอุปกรณ์ และเงื่อนไขการขายต่างๆ
 									</p>
 								</button>
 							</div>

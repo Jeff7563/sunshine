@@ -13,6 +13,7 @@ import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { useSalesAgent } from '../hooks/useSalesAgent';
 import { LookupField, LookupModal, Pagination, SearchBar, InquiryButton, PageHeader, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
+import { DashboardMainTable } from '@/components';
 
 // ─── Shared Styles ─────────────────────────────────────────────────────────────
 
@@ -674,87 +675,125 @@ const SalesAgentPage = () => {
             </section>
 
             {/* ── Data Table ── */}
-            <section className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-6">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                <div>
-                  <h3 className="text-lg font-medium text-gray-800 tracking-tight">รายการขายเอเยนต์ (Agents Documents)</h3>
-                  <p className="text-xs font-medium text-gray-400 mt-0.5">ค้นหาและจัดการเอกสารการขายเอเยนต์ที่บันทึกในระบบ</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <InquiryButton
-                    title="สอบถามใบขายเอเยนต์"
-                    columns={[
-                      { key: 'saleDocumentNo',       label: 'เลขที่เอกสาร' },
-                      { key: 'contract_date_display', label: 'วันทำสัญญา' },
-                      { key: 'full_name',             label: 'ชื่อลูกค้า' },
-                      { key: 'productCode',           label: 'รหัสสินค้า' },
-                    ]}
-                    data={inquiryRows}
-                    selectedRowId={selectedOrderId}
-                    selectOnRowClick
-                    onSelect={(row) => handleEdit(row.id as number)}
-                  />
-                  <div className="w-[1px] h-8 bg-gray-200 mx-1" />
-                  <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..." />
-                </div>
-              </div>
+          
 
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      {['เลขที่เอกสาร', 'วันทำสัญญา', 'ชื่อลูกค้า', 'รหัสสินค้า', 'ราคาสุทธิ', 'ยอดคงเหลือ', 'สถานะ', ''].map((h) => (
-                        <th key={h} className="px-5 py-3.5 text-left text-xs font-bold text-gray-400 tracking-wide uppercase whitespace-nowrap">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {paginatedItems.map((item: any) => (
-                      <tr
-                        key={item.id}
-                        onClick={() => setSelectedOrderId(item.id)}
-                        className={`hover:bg-gray-50/60 transition-colors cursor-pointer ${selectedOrderId === item.id ? 'bg-accent-50/60 border-l-2 border-l-accent-400' : ''}`}
-                      >
-                        <td className="px-5 py-3.5 text-sm font-mono font-bold text-gray-700">{item.saleDocumentNo}</td>
-                        <td className="px-5 py-3.5 text-sm text-gray-500">{formatDate(item.contractDate)}</td>
-                        <td className="px-5 py-3.5 text-sm text-gray-700">{item.customerName}</td>
-                        <td className="px-5 py-3.5 text-sm text-gray-600 font-mono">{item.productCode}</td>
-                        <td className="px-5 py-3.5 text-sm font-bold text-gray-800 tabular-nums">฿{item.netVehiclePrice?.toLocaleString()}</td>
-                        <td className="px-5 py-3.5 text-sm font-bold text-gray-800 tabular-nums">฿{item.balance?.toLocaleString()}</td>
-                        <td className="px-5 py-3.5"><StatusBadge status={item.status ?? 'pending'} /></td>
-                        <td className="px-5 py-3.5">
-                          {(item.status === 'pending' || !item.status) && (
-                            <div className="flex items-center gap-1">
-                              <button onClick={(e) => { e.stopPropagation(); handleEdit(item.id); }} className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors" title="แก้ไข">
-                                <FaPencil className="w-3.5 h-3.5" />
-                              </button>
-                              <button onClick={(e) => { e.stopPropagation(); handleComplete(item.id); }} className="p-1.5 rounded-lg text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors" title="ปิดการขาย">
-                                <FaCircleCheck className="w-3.5 h-3.5" />
-                              </button>
-                              <button onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors" title="ยกเลิก">
-                                <FaTrash className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {paginatedItems.length === 0 && (
-                  <div className="py-16 text-center">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gray-100 mb-3">
-                      <TbReceipt2 className="w-6 h-6 text-gray-400" />
-                    </div>
-                    <p className="text-sm text-gray-400">ยังไม่มีรายการขายเอเยนต์</p>
-                  </div>
-                )}
-              </div>
-
+              <DashboardMainTable
+  title="รายการขายไฟแนนซ์ (Finance Documents)"
+  icon={TbReceipt2}
+  headerActions={
+    <>
+      <div className="w-[1px] h-8 bg-gray-800 mx-1" />
+      <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..." />
+    </>
+  }
+  data={paginatedItems}
+  onRowClick={(item) => openEdit(item.id)}
+  columns={[
+    {
+      header: 'เลขที่เอกสาร',
+      key: 'saleDocumentNo',
+      width: '14%',
+      render: (item) => (
+        <span className="text-sm font-bold text-orange-600 tracking-tight uppercase whitespace-nowrap font-mono">
+          {item.saleDocumentNo}
+        </span>
+      ),
+    },
+    {
+      header: 'วันทำสัญญา',
+      key: 'contractDate',
+      width: '10%',
+      render: (item) => (
+        <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
+          {formatDate(item.contractDate)}
+        </span>
+      ),
+    },
+    {
+      header: 'ชื่อลูกค้า',
+      width: '18%',
+      render: (item) => (
+        <span className="text-sm font-semibold text-gray-950">
+          {item.customerName}
+        </span>
+      ),
+    },
+    {
+      header: 'รหัสสินค้า',
+      width: '12%',
+      render: (item) => (
+        <span className="text-sm font-semibold text-gray-950 font-mono">
+          {item.productCode}
+        </span>
+      ),
+    },
+    {
+      header: 'ราคาสุทธิ',
+      align: 'right',
+      width: '10%',
+      render: (item) => (
+        <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
+          ฿{item.netVehiclePrice?.toLocaleString()}
+        </span>
+      ),
+    },
+    {
+      header: 'ยอดคงเหลือ',
+      align: 'right',
+      width: '10%',
+      render: (item) => (
+        <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
+          ฿{item.balance?.toLocaleString()}
+        </span>
+      ),
+    },
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '10%',
+      render: (item) => <StatusBadge status={item.status ?? 'pending'} />,
+    },
+    {
+      header: 'เครื่องมือ',
+      align: 'right',
+      width: '8%',
+      render: (item) =>
+        item.status === 'pending' || !item.status ? (
+          <div className="flex justify-end gap-2">
+            <button
+              onClick={(e) => { e.stopPropagation(); openEdit(item.id); }}
+              className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn"
+            >
+              <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); handleComplete(item.id); }}
+              className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-emerald-600 hover:border-emerald-500 hover:bg-emerald-50 hover:shadow-lg transition-all group/btn"
+            >
+              <FaCircleCheck className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }}
+              className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn"
+            >
+              <FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+            </button>
+          </div>
+        ) : null,
+    },
+  ]}
+  pagination={{
+    currentPage,
+    totalItems,
+    pageSize,
+    onPageChange: setCurrentPage,
+    onPageSizeChange: setPageSize,
+  }}
+/>
               <div className="mt-4">
                 <Pagination currentPage={currentPage} pageSize={pageSize} totalItems={totalItems} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
               </div>
-            </section>
+         
           </div>
         );
     }
