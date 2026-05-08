@@ -1,4 +1,5 @@
 export interface StyleItem {
+  id: number;
   design_id: number;
   brand_name: string;
   model_name: string;

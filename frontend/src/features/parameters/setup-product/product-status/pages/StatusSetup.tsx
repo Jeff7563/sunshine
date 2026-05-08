@@ -1,22 +1,23 @@
 ﻿import { FaFlag } from 'react-icons/fa6';
+import SearchFilter from '../../../shared/components/SearchFilter';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import SetupTableSection from '../../shared/components/SetupTableSection';
-import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
 import type { StatusItem, StatusFormData } from '../types';
 import { STATUS_MOCK_DATA, STATUS_INITIAL_FORM } from '../mocks/status.mocks';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const StatusSetup = () => {
   const {
     editingId, showForm, setShowForm,
     searchTerm, setSearchTerm,
-    formData, updateField,
+    formData, updateField, setItems,
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StatusItem, StatusFormData>({
@@ -30,6 +31,7 @@ const StatusSetup = () => {
       is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({
+      id: id,
       status_id: id,
       status_name: form.status_name,
       warehouse_id: form.warehouse_id,
@@ -40,6 +42,42 @@ const StatusSetup = () => {
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสถานะนี้?',
     entityLabel: 'สถานะสินค้า',
   });
+
+  const columns: ColumnDefinition<StatusItem>[] = [
+    {
+      header: 'Status ID',
+      key: 'status_id',
+      width: '25%',
+    },
+    {
+      header: 'ชื่อสถานะ',
+      key: 'status_name',
+    },
+    {
+      header: 'Warehouse ID',
+      key: 'warehouse_id',
+    },
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '150px',
+      render: (item) => (
+        <IsActive value={item.isActive !== false} onChange={(v) => {
+          setItems((prev: StatusItem[]) => prev.map(it =>
+            it.status_id === item.status_id ? { ...it, is_active: v, isActive: v } : it
+          ));
+        }} />
+      ),
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '120px',
+      render: (item) => (
+        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.status_id)} />
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -68,32 +106,28 @@ const StatusSetup = () => {
         </FormSection>
       )}
 
-      <SetupTableSection
-        searchTerm={searchTerm} onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหา status_id, ชื่อสถานะ, warehouse_id..."
-        pagination={pagination} colSpan={5}
-        tableHeader={
-          <tr>
-            <th className="px-6 py-4 font-bold">Status ID</th>
-            <th className="px-6 py-4 font-bold">ชื่อสถานะ</th>
-            <th className="px-6 py-4 font-bold">Warehouse ID</th>
-            <th className="px-6 py-4 font-bold text-center">สถานะ</th>
-            <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
-          </tr>
+      <DashboardMainTable<StatusItem>
+        title="รายการข้อมูลที่บันทึกแล้ว"
+        subtitle="สถานะสินค้า"
+        icon={FaFlag}
+        columns={columns}
+        data={pagination.pagedItems}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        headerActions={
+          <>
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา status_id, ชื่อสถานะ, warehouse_id..." />
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+          </>
         }
-      >
-        {(pagination.pagedItems as StatusItem[]).map((item) => (
-          <tr key={item.status_id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-6 py-4 text-gray-600 font-mono text-sm">{item.status_id}</td>
-            <td className="px-6 py-4 text-gray-600 font-medium">{item.status_name}</td>
-            <td className="px-6 py-4 text-gray-600">{item.warehouse_id}</td>
-            <td className="px-6 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
-            <td className="px-4 py-4 text-center">
-              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.status_id)} />
-            </td>
-          </tr>
-        ))}
-      </SetupTableSection>
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
+      />
     </div>
   );
 };

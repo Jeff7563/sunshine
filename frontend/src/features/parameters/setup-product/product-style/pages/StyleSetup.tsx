@@ -2,21 +2,24 @@
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import SetupTableSection from '../../shared/components/SetupTableSection';
-import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
 import type { StyleItem, StyleFormData } from '../types';
 import { STYLE_MOCK_DATA, STYLE_INITIAL_FORM } from '../mocks/style.mocks';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import SearchFilter from '../../../shared/components/SearchFilter';
+
 
 const StyleSetup = () => {
   const {
     editingId, showForm, setShowForm,
     searchTerm, setSearchTerm,
     formData, updateField,
+    setItems,
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StyleItem, StyleFormData>({
@@ -31,6 +34,7 @@ const StyleSetup = () => {
       is_active: item.is_active !== false,
     }),
     toItem: (form, id) => ({
+      id: id,
       design_id: id,
       brand_name: form.brand_name,
       model_name: form.model_name,
@@ -41,6 +45,46 @@ const StyleSetup = () => {
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสไตล์นี้?',
     entityLabel: 'สไตล์สินค้า',
   });
+
+  const columns: ColumnDefinition<StyleItem>[] = [
+    {
+      header: 'ยี่ห้อ',
+      key: 'brand_name',
+      width: '30%',
+    },
+    {
+      header: 'รุ่น',
+      key: 'model_name',
+    },
+    {
+      header: 'รายละเอียด',
+      key: 'description',
+      render: (item) => item.description || '-',
+    },
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '150px',
+      render: (item) => (
+        <IsActive
+          value={item.is_active !== false}
+          onChange={(v) => {
+            setItems((prev) =>
+              prev.map((it) => (it.design_id === item.design_id ? { ...it, is_active: v } : it))
+            );
+          }}
+        />
+      ),
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '120px',
+      render: (item) => (
+        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.design_id)} />
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -77,32 +121,28 @@ const StyleSetup = () => {
         </FormSection>
       )}
 
-      <SetupTableSection
-        searchTerm={searchTerm} onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหายี่ห้อ, รุ่น, รายละเอียด..."
-        pagination={pagination} colSpan={5}
-        tableHeader={
-          <tr>
-            <th className="px-6 py-4 font-bold">ยี่ห้อ</th>
-            <th className="px-6 py-4 font-bold">รุ่น</th>
-            <th className="px-6 py-4 font-bold">รายละเอียด</th>
-            <th className="px-6 py-4 font-bold text-center">สถานะ</th>
-            <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
-          </tr>
+      <DashboardMainTable<StyleItem>
+        title="รายการข้อมูลที่บันทึกแล้ว"
+        subtitle="สไตล์สินค้า"
+        icon={FaSwatchbook}
+        columns={columns}
+        data={pagination.pagedItems}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        headerActions={
+          <>
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหายี่ห้อ, รุ่น, รายละเอียด..." />
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+          </>
         }
-      >
-        {(pagination.pagedItems as StyleItem[]).map((item) => (
-          <tr key={item.design_id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-6 py-4 text-gray-600 font-medium">{item.brand_name}</td>
-            <td className="px-6 py-4 text-gray-600">{item.model_name}</td>
-            <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.description || '-'}</td>
-            <td className="px-6 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
-            <td className="px-4 py-4 text-center">
-              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.design_id)} />
-            </td>
-          </tr>
-        ))}
-      </SetupTableSection>
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
+      />
     </div>
   );
 };
