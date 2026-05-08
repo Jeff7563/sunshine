@@ -32,3 +32,4 @@ export { default as VoidModal } from './VoidModal';
 export { default as ContractPreviewModal } from './ContractPreviewModal';
 export { default as DocumentActionDropup } from './DocumentActionDropup';
 export { VoidInformationBanner } from './VoidInformationBanner';
+export { default as AuditLogTimeline } from './AuditLogTimeline';

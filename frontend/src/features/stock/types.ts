@@ -6,6 +6,37 @@ export type StockStatus = 'พร้อมขาย' | 'จองแล้ว' |
 // สภาพสินค้า
 export type VehicleCondition = 'ใหม่' | 'มือสอง';
 
+/**
+ * Requirement #51: ประเภทใบกำกับภาษี (Tax Invoice Types)
+ * ต้องแยกประเภทให้ชัดเจนในทุกระบบ
+ */
+export type TaxInvoiceType = 'PURCHASE' | 'SALE' | 'RECEIPT';
+
+/**
+ * Requirement #49: Audit Log สำหรับการแก้ไข (Field-level tracking)
+ */
+export interface AuditFieldChange {
+  field_name: string;      // ชื่อฟิลด์ที่แก้ไข เช่น 'color', 'engine_no'
+  field_label: string;     // ป้ายชื่อภาษาไทย เช่น 'สีรถ', 'เลขเครื่อง'
+  old_value: string | null;
+  new_value: string | null;
+}
+
+/**
+ * Requirement #48-50: มาตรฐาน Audit Log กลาง
+ */
+export interface AuditActionLog {
+  log_id: string;
+  action_type: 'CREATE' | 'UPDATE' | 'DELETE' | 'CANCEL' | 'VOID';
+  module_name: string;     // เช่น 'stock-receive', 'vehicle-edit'
+  ref_no: string;          // เลขที่เอกสารหรือเลขตัวถังที่อ้างอิง
+  vehicle_id?: string;     // Requirement #52: Single Source of Truth
+  performed_by: string;    // ชื่อผู้ทำรายการ
+  performed_at: string;    // ISO Timestamp
+  reason?: string;         // เหตุผลการทำรายการ
+  changes?: AuditFieldChange[]; // รายการฟิลด์ที่เปลี่ยน (กรณี UPDATE)
+}
+
 // === Audit Log: แก้ไขเลขตัวถัง ===
 export interface ChassisEditLog {
   log_id: string;

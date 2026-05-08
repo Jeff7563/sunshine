@@ -7,6 +7,7 @@ import PageHeader from '../../components/PageHeader';
 import { LookupModal, ScrollToTop, ContractPreviewModal } from '../../components';
 import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
+import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import type { VehicleEditChassisFormData, LookupVehicleItem } from '../types';
 
 const emptyForm: VehicleEditChassisFormData = {
@@ -65,6 +66,30 @@ const VehicleEditChassisPage = () => {
       Alert.confirm('ยืนยันการบันทึก?', `คุณต้องการเปลี่ยนหมายเลขตัวถังจาก ${formData.chassis_no_old} เป็น ${formData.chassis_no_new} พร้อมบันทึกประวัติใช่หรือไม่?`).then((result) => {
          if (result.isConfirmed) {
             Alert.loading('กำลังประมวลผลข้อมูล...');
+
+            // Requirement #49: สร้างรายการเปลี่ยนแปลงสำหรับเลขตัวถัง
+            const changes = [
+               {
+                  field_name: 'chassis_no',
+                  field_label: 'หมายเลขตัวถัง',
+                  old_value: formData.chassis_no_old,
+                  new_value: formData.chassis_no_new
+               }
+            ];
+
+            // Requirement #44 & #50: บันทึก Audit Log สำหรับการเปลี่ยนข้อมูลสำคัญ
+            const auditLog = createAuditEntry({
+               action_type: 'UPDATE',
+               module_name: 'vehicle-edit-chassis',
+               ref_no: formData.chassis_no_old,
+               vehicle_id: String(selectedVehicle?.vehicle_id || ''), // Requirement #52
+               performed_by: 'ADMIN USER',
+               reason: formData.audit_remark,
+               changes: changes
+            });
+
+            console.log('[CHASSIS AUDIT LOG]:', auditLog);
+
             UpdateAllRelatedTables(formData.chassis_no_old, formData.chassis_no_new);
             setTimeout(() => {
                Alert.success('บันทึกข้อมูลเรียบร้อย', 'หมายเลขตัวถังถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');

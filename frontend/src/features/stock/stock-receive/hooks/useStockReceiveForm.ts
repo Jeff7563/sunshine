@@ -5,6 +5,7 @@ import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
 import type { ImportedFileInfo } from '../components/ReceiveTabContent';
 
@@ -74,6 +75,7 @@ export const useStockReceiveForm = () => {
 
   // Form State
   const [formData, setFormData] = useState<StockReceiveFormData>(() => ({ ...emptyReceiveForm, created_by: userName }));
+  const [originalData, setOriginalData] = useState<StockReceiveItem | null>(null); // สำหรับทำ Audit Diff
   const [vehicleList, setVehicleList] = useState<ReceiveVehicleItem[]>([]);
   const [vehicleForm, setVehicleForm] = useState<ReceiveVehicleFormData>(() => ({ ...emptyVehicleForm, created_by: userName }));
   const [editingVehicleId, setEditingVehicleId] = useState<number | null>(null);
@@ -187,6 +189,7 @@ export const useStockReceiveForm = () => {
 
   const resetForm = () => {
     setFormData({ ...emptyReceiveForm, created_by: userName });
+    setOriginalData(null);
     setVehicleList([]);
     setVehicleForm({ ...emptyVehicleForm, created_by: userName });
     setEditingId(null);
@@ -216,6 +219,7 @@ export const useStockReceiveForm = () => {
       created_date: item.created_date ?? item.receive_date,
     });
     setVehicleList([...item.vehicles]);
+    setOriginalData(item);
     setReceiveErrors({});
     setIsFormOpen(true);
     setActiveTab('receive');
@@ -228,6 +232,17 @@ export const useStockReceiveForm = () => {
   };
 
   const handleCancelRequest = (id: number, reason: string) => {
+    // Requirement #50: Audit Log for Cancellation
+    const item = items.find(i => i.id === id);
+    const auditLog = createAuditEntry({
+      action_type: 'CANCEL',
+      module_name: 'stock-receive',
+      ref_no: item?.receive_id || String(id),
+      performed_by: userName,
+      reason: reason
+    });
+    console.log('[CANCEL AUDIT LOG]:', auditLog);
+    
     requestCancel(id, reason);
   };
 
@@ -258,8 +273,35 @@ export const useStockReceiveForm = () => {
       created_date: v.created_date ?? formData.created_date,
     }));
 
-    if (editingId) updateItem(editingId, formData, vehicleData);
-    else addItem(formData, vehicleData);
+    if (editingId) {
+      // Requirement #49: Audit Log for UPDATE
+      const trackedFields = ['branch_id', 'warehouse_id', 'supplier_id', 'invoice_no', 'remark'];
+      const changes = originalData ? trackChanges(originalData, formData, trackedFields) : [];
+      
+      const auditLog = createAuditEntry({
+        action_type: 'UPDATE',
+        module_name: 'stock-receive',
+        ref_no: formData.receive_id,
+        performed_by: userName,
+        reason: 'แก้ไขข้อมูลใบรับสินค้า',
+        changes
+      });
+      console.log('[UPDATE AUDIT LOG]:', auditLog);
+      
+      updateItem(editingId, formData, vehicleData);
+    } else {
+      // Requirement #48: Audit Log for CREATE
+      const auditLog = createAuditEntry({
+        action_type: 'CREATE',
+        module_name: 'stock-receive',
+        ref_no: formData.receive_id,
+        performed_by: userName,
+        reason: `รับรถใหม่จำนวน ${vehicleData.length} คัน`
+      });
+      console.log('[CREATE AUDIT LOG]:', auditLog);
+      
+      addItem(formData, vehicleData);
+    }
     
     resetForm();
     setIsFormOpen(false);

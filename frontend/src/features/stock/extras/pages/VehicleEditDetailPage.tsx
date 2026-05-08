@@ -9,11 +9,12 @@ import { FaFloppyDisk } from 'react-icons/fa6';
 import { TbEdit, TbPlus, TbLayoutColumns, TbCar, TbFileText, TbSettings, TbArrowLeft } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import PageHeader from '../../components/PageHeader';
-import { LookupModal, ScrollToTop, ContractPreviewModal } from '../../components';
+import { LookupModal, ScrollToTop, ContractPreviewModal, AuditLogTimeline } from '../../components';
 import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
+import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import type {
   VehicleEditDetailFormData,
   LookupVehicleItem,
@@ -59,6 +60,9 @@ const VehicleEditDetailPage = () => {
     sale_type: 'C'
   });
 
+  // Requirement #49: เก็บข้อมูลดั้งเดิมเพื่อใช้ทำ Audit Log Comparison
+  const [originalData, setOriginalData] = useState<Record<string, any> | null>(null);
+
   const [modals, setModals] = useState({ chassis: false, brand: false, model: false, type: false, color: false, receiver: false, contract: false });
   const setModal = useCallback((k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v })), []);
 
@@ -72,6 +76,7 @@ const VehicleEditDetailPage = () => {
           grade_out: 'B',
           sale_type: 'C'
         });
+        setOriginalData(null);
         Alert.success('ล้างข้อมูลเรียบร้อย');
       }
     });
@@ -91,6 +96,30 @@ const VehicleEditDetailPage = () => {
     Alert.confirm('ยืนยันการบันทึก?', 'คุณต้องการบันทึกการเปลี่ยนแปลงข้อมูลรายละเอียดรถใช่หรือไม่?').then(r => {
       if (r.isConfirmed) {
         Alert.loading('กำลังบันทึกข้อมูล...');
+
+        // Requirement #49: ตรวจสอบการเปลี่ยนแปลง (Field-level tracking)
+        const trackedFields = [
+          'engine_no', 'brand', 'model', 'color', 'engine_size', 
+          'grade_in', 'grade_out', 'sale_type', 'mileage', 'remark'
+        ];
+        
+        const changes = originalData 
+          ? trackChanges(originalData, formData, trackedFields)
+          : [];
+
+        // Requirement #44 & #48: สร้าง Audit Log Entry
+        const auditLog = createAuditEntry({
+          action_type: 'UPDATE',
+          module_name: 'vehicle-edit-detail',
+          ref_no: formData.chassis_no,
+          vehicle_id: originalData?.vehicle_id, // Requirement #52
+          performed_by: 'ADMIN USER', // Mock User
+          reason: formData.edit_reason,
+          changes: changes
+        });
+
+        console.log('[AUDIT LOG GENERATED]:', auditLog);
+
         // Simulate API call
         setTimeout(() => {
           Alert.success('บันทึกข้อมูลเรียบร้อย', 'ข้อมูลรายละเอียดรถถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
@@ -98,7 +127,7 @@ const VehicleEditDetailPage = () => {
         }, 1000);
       }
     });
-  }, [formData.chassis_no, formData.edit_reason]);
+  }, [formData, originalData]);
 
   const handleSearchByField = useCallback((field: keyof LookupVehicleItem | 'contract_no', value: string) => {
     if (!value) return;
@@ -370,11 +399,27 @@ const VehicleEditDetailPage = () => {
         <LookupModal open={modals.color} title="เลือกสีรถ" data={colors} columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สี' }]} onSelect={(v: ColorItem) => { setFormData(p => ({ ...p, color: v.color_name })); setModal('color', false); }} onClose={() => setModal('color', false)} />
         <LookupModal open={modals.receiver} title="เลือกผู้รับรถ" data={employees} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(v: EmployeeItem) => { setFormData(p => ({ ...p, receiver_code: v.employee_code })); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
 
-        <ContractPreviewModal 
-          open={modals.contract} 
-          onClose={() => setModal('contract', false)} 
           contractNo={formData.contract_no} 
         />
+
+        {/* Requirement #48-50: ประวัติการแก้ไขข้อมูล (Audit Trail) */}
+        {formData.chassis_no && (
+          <div className="mt-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <AuditLogTimeline 
+              logs={[
+                {
+                  log_id: '1',
+                  action_type: 'CREATE',
+                  module_name: 'stock-receive',
+                  ref_no: formData.chassis_no,
+                  performed_by: 'SYSTEM AUTO',
+                  performed_at: new Date().toISOString(),
+                  reason: 'รับรถเข้าสต็อกครั้งแรก'
+                }
+              ]} 
+            />
+          </div>
+        )}
       </div>
       <ScrollToTop containerRef={scrollRef} />
     </div>

@@ -3,6 +3,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaXmark, FaPlus, FaPencil, FaTrash } from 'react-icons/fa6';
 import { TbArrowBackUp, TbCalendarSearch, TbUserCircle, TbSearch, TbClockHour4, TbInfoCircle, TbBan } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
+import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import { LookupModal, VoidModal, ScrollToTop, SearchBar, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial, VoidInformationBanner } from '../../components';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import type { StockBranch } from '../../stock-branch/types';
@@ -181,6 +182,16 @@ const RecallHQPage = () => {
       return prev.map(i => i.recall_no === form.recall_no ? newItem : i);
     });
 
+    // Requirement #48 & #49: Audit Log
+    const auditLog = createAuditEntry({
+      action_type: isNew ? 'CREATE' : 'UPDATE',
+      module_name: 'stock-recall',
+      ref_no: form.recall_no,
+      performed_by: userName,
+      reason: isNew ? `เปิดใบเรียกเก็บรถจำนวน ${vehicles.length} คัน` : 'แก้ไขข้อมูลใบเรียกเก็บ'
+    });
+    console.log('[RECALL AUDIT LOG]:', auditLog);
+
     Alert.success('บันทึกสำเร็จ');
     setViewMode('dashboard');
   };
@@ -188,6 +199,17 @@ const RecallHQPage = () => {
   const handleVoid = (remark: string) => {
     const targetNo = itemToVoid || form.recall_no;
     const cancelMeta = { cancelled_by: userName, cancelled_date: new Date().toISOString() };
+    
+    // Requirement #50: Audit Log for Cancellation
+    const auditLog = createAuditEntry({
+      action_type: 'CANCEL',
+      module_name: 'stock-recall',
+      ref_no: targetNo,
+      performed_by: userName,
+      reason: remark
+    });
+    console.log('[RECALL VOID AUDIT LOG]:', auditLog);
+
     setHistoryItems(prev => prev.map(i => i.recall_no === targetNo ? { ...i, status: 'cancelled', remark, ...cancelMeta } : i));
     if (form.recall_no === targetNo) setForm(p => ({ ...p, status: 'cancelled', remark, ...cancelMeta }));
     Alert.success('ยกเลิกสำเร็จ'); 

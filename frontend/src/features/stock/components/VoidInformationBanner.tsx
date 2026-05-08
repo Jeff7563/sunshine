@@ -8,10 +8,10 @@ interface VoidInformationBannerProps {
   createdDate?: string;
 }
 
-export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({ 
-  reason, 
-  cancelledBy, 
-  createdDate 
+export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
+  reason,
+  cancelledBy,
+  createdDate
 }) => {
   const [timeLeft, setTimeLeft] = useState('24:00:00');
 
@@ -20,7 +20,7 @@ export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
       // Fallback: หากไม่มี createdDate ให้ใช้เวลาปัจจุบัน (สำหรับเคสที่เพิ่งยกเลิกแต่ยังไม่มี timestamp)
       const baseDate = createdDate || new Date().toISOString();
       const start = new Date(baseDate).getTime();
-      
+
       if (isNaN(start)) {
         setTimeLeft('24:00:00');
         return true;
@@ -28,7 +28,7 @@ export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
 
       const now = Date.now();
       const diff = (start + 24 * 60 * 60 * 1000) - now;
-      
+
       if (diff <= 0) {
         setTimeLeft('00:00:00');
         return false;
@@ -46,12 +46,12 @@ export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
     const timer = setInterval(() => {
       if (!calculateTime()) clearInterval(timer);
     }, 1000);
-    
+
     return () => clearInterval(timer);
   }, [createdDate]);
 
   return (
-    <div className="mb-8 flex items-center gap-6 bg-slate-950 text-white rounded-[2rem] px-8 py-6 shadow-2xl border-l-[12px] border-l-red-600 animate-in slide-in-from-top duration-500 overflow-hidden relative group">
+    <div className="mb-8 flex items-center gap-6 bg-slate-950 text-white rounded-[2rem] px-8 py-6 shadow-sm border-l-[12px] border-l-red-600 animate-in slide-in-from-top duration-500 overflow-hidden relative group">
       {/* Background Glow Orb */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-red-600/10 rounded-full blur-[80px] -mr-32 -mt-32 pointer-events-none" />
 
