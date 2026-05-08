@@ -278,7 +278,16 @@ const RecallHQPage = () => {
 
       <LookupModal open={modals.branch} title="เลือกสาขา" data={branches.map(b => ({ ...b, label: `${b.branch_code} - ${b.branch_name}` }))} columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setForm(p => ({ ...p, from_branch_id: String(b.branch_id) })); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
       <LookupModal open={modals.staff} title="เลือกพนักงาน" data={mockStaff.map(s => ({ ...s, label: `${s.emp_code} - ${s.name}` }))} columns={[{ key: 'emp_code', label: 'รหัสพนักงาน' }, { key: 'name', label: 'ชื่อ-นามสกุล' }]} onSelect={(s: StaffItem) => { setForm(p => ({ ...p, created_by: `${s.emp_code} - ${s.name}` })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
-      <VoidModal open={modals.void} onClose={() => setModal('void', false)} onConfirm={handleVoid} docNo={form.recall_no} docType="ใบเรียกเก็บรถ" title="ปิดใบเรียกเก็บ" />
+      <VoidModal 
+        open={modals.void} 
+        onClose={() => setModal('void', false)} 
+        onConfirm={handleVoid} 
+        docNo={form.recall_no} 
+        docType="ใบเรียกเก็บรถ" 
+        title="ปิดใบเรียกเก็บ" 
+        requestedBy={userName}
+        voidDate={today}
+      />
       <ScrollToTop containerRef={scrollRef} />
       <ActionSpeedDial onAction={action => Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์')} />
     </div>

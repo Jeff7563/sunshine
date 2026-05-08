@@ -16,6 +16,10 @@ const emptyForm: VehicleEditChassisFormData = {
    audit_remark: ''
 };
 
+const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
+   console.log(`[SYSTEM] Updating all related tables: ${oldVin} -> ${newVin}`);
+};
+
 const VehicleEditChassisPage = () => {
    const scrollRef = useRef<HTMLDivElement>(null);
    const { items: receives } = useStockReceive();
@@ -25,22 +29,31 @@ const VehicleEditChassisPage = () => {
    const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
 
    const handleNew = () => {
-      setFormData({ ...emptyForm });
-      setSelectedVehicle(null);
-   };
-
-   const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
-      console.log(`[SYSTEM] Updating all related tables: ${oldVin} -> ${newVin}`);
+      Alert.confirm('ล้างข้อมูล?', 'คุณต้องการเริ่มรายการใหม่และล้างข้อมูลที่กรอกไว้ทั้งหมดใช่หรือไม่?').then(r => {
+         if (r.isConfirmed) {
+            setFormData({
+               chassis_no_old: '', chassis_no_new: '', audit_remark: '',
+               sale_type: '', customer_code: '', contract_no: '', tax_invoice_no: ''
+            });
+            setSelectedVehicle(null);
+            Alert.success('ล้างข้อมูลเรียบร้อย');
+         }
+      });
    };
 
    const handleSubmit = () => {
-      if (!formData.chassis_no_old || !formData.chassis_no_new) {
-         Alert.warning('กรุณากรอกข้อมูล', 'กรุณาระบุเลขตัวถังเดิมและใหม่');
+      if (!formData.chassis_no_old) {
+         Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกเลขตัวถังเดิมที่ต้องการแก้ไขก่อน');
          return;
       }
 
-      if (!formData.audit_remark?.trim()) {
-         Alert.warning('กรุณาระบุเหตุผล', 'จำเป็นต้องระบุเหตุผลในการเปลี่ยนเลขตัวถังเพื่อบันทึก Audit Log');
+      if (!formData.chassis_no_new || formData.chassis_no_new.trim().length < 5) {
+         Alert.warning('ระบุหมายเลขใหม่', 'กรุณาระบุหมายเลขตัวถังใหม่ที่ถูกต้อง (อย่างน้อย 5 ตัวอักษร)');
+         return;
+      }
+
+      if (!formData.audit_remark || formData.audit_remark.trim().length < 5) {
+         Alert.warning('ระบุเหตุผลการแก้ไข', 'การเปลี่ยนหมายเลขตัวถังเป็นเรื่องสำคัญ จำเป็นต้องระบุเหตุผลอย่างละเอียดอย่างน้อย 5 ตัวอักษร');
          return;
       }
 
@@ -49,11 +62,14 @@ const VehicleEditChassisPage = () => {
          return;
       }
 
-      Alert.confirm('ยืนยันการเปลี่ยนเลขตัวถัง?', `ระบบจะทำการอัปเดตข้อมูลเลขตัวถังทุกตารางที่เกี่ยวข้อง (${formData.chassis_no_old} → ${formData.chassis_no_new}) พร้อมบันทึก Audit Log`).then((result) => {
+      Alert.confirm('ยืนยันการบันทึก?', `คุณต้องการเปลี่ยนหมายเลขตัวถังจาก ${formData.chassis_no_old} เป็น ${formData.chassis_no_new} พร้อมบันทึกประวัติใช่หรือไม่?`).then((result) => {
          if (result.isConfirmed) {
+            Alert.loading('กำลังประมวลผลข้อมูล...');
             UpdateAllRelatedTables(formData.chassis_no_old, formData.chassis_no_new);
-            Alert.success('บันทึกสำเร็จ');
-            handleNew();
+            setTimeout(() => {
+               Alert.success('บันทึกข้อมูลเรียบร้อย', 'หมายเลขตัวถังถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
+               handleNew();
+            }, 800);
          }
       });
    };

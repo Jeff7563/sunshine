@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FaPencil, FaTrash } from 'react-icons/fa6';
-import { TbBuildingWarehouse, TbFileDescription, TbCalendarSearch, TbBan, TbReceiptTax } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbFileDescription, TbCalendarSearch, TbBan, TbReceiptTax, TbSearch } from 'react-icons/tb';
 import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, ActionSpeedDial } from '@/components';
 import { VoidModal } from '../../components';
 import { formatDate } from '../../utils/formatDate';
@@ -127,22 +127,50 @@ const ReceiveDashboard = ({
           </>
         }
         data={paginatedItems}
-        onRowClick={onEdit}
+        onRowClick={(item: StockReceiveItem) => {
+          onEdit(item);
+        }}
+        rowClassName={(item: StockReceiveItem) => 
+          item.status === 'cancelled' 
+            ? 'border-l-4 border-l-red-500 bg-red-50/10 opacity-70 grayscale-[0.2]' 
+            : ''
+        }
         columns={[
-          { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', render: (item) => <span className="text-sm font-semibold text-orange-600 tracking-tight whitespace-nowrap">{item.receive_id}</span> },
+          { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', render: (item) => <span className={`text-sm font-semibold tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-orange-600'}`}>{item.receive_id}</span> },
           { header: 'วันที่รับ', key: 'receive_date', width: '15%', render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</span> },
           { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', render: (item) => <span className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</span> },
           { header: 'ผู้จำหน่าย', width: '25%', render: (item) => <span className="text-sm font-semibold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</span> },
           { header: 'จำนวนรถ', align: 'center', width: '10%', render: (item) => <span className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</span> },
           { header: 'สถานะ', align: 'center', width: '10%', render: (item) => statusBadge(item.status) },
           {
-            header: 'เครื่องมือ', align: 'right', width: '10%',
+            header: 'เครื่องมือ', align: 'center', width: '10%',
             render: (item) => (
-              <div className="flex justify-end gap-2 transition-all">
-                <button onClick={e => { e.stopPropagation(); onEdit(item); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn"><FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /></button>
-                <button onClick={e => handleCancelClick(e, item)} className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white hover:shadow-lg transition-all group/btn ${item.status === 'cancelled' ? 'text-red-500 hover:border-red-500 hover:bg-red-50' : 'text-gray-400 hover:border-orange-400 hover:text-orange-500 hover:bg-orange-50'}`}>
-                  {item.status === 'cancelled' ? <FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /> : <TbBan className="w-[1.125rem] h-[1.125rem] group-hover/btn:scale-110 transition-transform" />}
+              <div className="flex justify-center gap-2 transition-all">
+                <button 
+                  onClick={e => { e.stopPropagation(); onEdit(item); }} 
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${
+                    item.status === 'cancelled' 
+                      ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md' 
+                      : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
+                  }`}
+                  title={item.status === 'cancelled' ? 'ดูรายละเอียด (ยกเลิกแล้ว)' : 'แก้ไขรายการ'}
+                >
+                  {item.status === 'cancelled' ? (
+                    <TbSearch className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
+                  ) : (
+                    <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                  )}
                 </button>
+                
+                {item.status !== 'cancelled' && (
+                  <button 
+                    onClick={e => handleCancelClick(e, item)} 
+                    className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white text-gray-400 hover:border-orange-400 hover:text-orange-500 hover:bg-orange-50 hover:shadow-lg transition-all group/btn"
+                    title="ยกเลิกรายการ"
+                  >
+                    <TbBan className="w-[1.125rem] h-[1.125rem] group-hover/btn:scale-110 transition-transform" />
+                  </button>
+                )}
               </div>
             )
           }

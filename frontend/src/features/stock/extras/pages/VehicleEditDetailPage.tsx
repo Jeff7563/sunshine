@@ -63,21 +63,42 @@ const VehicleEditDetailPage = () => {
   const setModal = useCallback((k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v })), []);
 
   const handleNew = useCallback(() => {
-    setFormData({ ...emptyForm, status: 'N', grade_in: 'A', grade_out: 'B', sale_type: 'C' });
+    Alert.confirm('ล้างข้อมูล?', 'คุณต้องการเริ่มรายการใหม่และล้างข้อมูลที่กรอกไว้ทั้งหมดใช่หรือไม่?').then(r => {
+      if (r.isConfirmed) {
+        setFormData({
+          ...emptyForm,
+          status: 'N',
+          grade_in: 'A',
+          grade_out: 'B',
+          sale_type: 'C'
+        });
+        Alert.success('ล้างข้อมูลเรียบร้อย');
+      }
+    });
   }, []);
 
   const handleSubmit = useCallback(() => {
     if (!formData.chassis_no) {
-      Alert.warning('กรุณาเลือกข้อมูลรถ', 'กรุณาระบุเลขตัวถังที่ต้องการแก้ไข');
+      Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกข้อมูลรถที่ต้องการแก้ไขก่อน');
       return;
     }
-    if (!formData.edit_reason?.trim()) {
-      Alert.warning('กรุณาระบุเหตุผล', 'จำเป็นต้องระบุเหตุผลในการแก้ไขข้อมูลเพื่อบันทึก Audit Log');
+
+    if (!formData.edit_reason || formData.edit_reason.trim().length < 5) {
+      Alert.warning('กรุณาระบุเหตุผล', 'การแก้ไขข้อมูลรถจำเป็นต้องระบุเหตุผลในการแก้ไขอย่างน้อย 5 ตัวอักษร เพื่อบันทึกในระบบ Audit Log');
       return;
     }
-    Alert.success('บันทึกการแก้ไขสำเร็จ', 'ระบบได้บันทึกประวัติการแก้ไขและ Audit Log เรียบร้อยแล้ว');
-    handleNew();
-  }, [formData.chassis_no, formData.edit_reason, handleNew]);
+
+    Alert.confirm('ยืนยันการบันทึก?', 'คุณต้องการบันทึกการเปลี่ยนแปลงข้อมูลรายละเอียดรถใช่หรือไม่?').then(r => {
+      if (r.isConfirmed) {
+        Alert.loading('กำลังบันทึกข้อมูล...');
+        // Simulate API call
+        setTimeout(() => {
+          Alert.success('บันทึกข้อมูลเรียบร้อย', 'ข้อมูลรายละเอียดรถถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
+          window.history.back();
+        }, 1000);
+      }
+    });
+  }, [formData.chassis_no, formData.edit_reason]);
 
   const handleSearchByField = useCallback((field: keyof LookupVehicleItem | 'contract_no', value: string) => {
     if (!value) return;

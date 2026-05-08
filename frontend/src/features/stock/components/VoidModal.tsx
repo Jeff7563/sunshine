@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TbAlertTriangle, TbX } from 'react-icons/tb';
+import { TbAlertTriangle, TbX, TbBan } from 'react-icons/tb';
 
 interface VoidModalProps {
   open: boolean;
@@ -27,7 +27,7 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
   return createPortal(
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-300">
       {/* Premium Void Modal */}
-      <div className="bg-white rounded-[2.5rem] w-full max-w-lg overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
+      <div className="bg-white rounded-[2.5rem] w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-300">
 
         {/* Modal Header - Premium Dark Style (Red Fade for Void) */}
         <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-rose-900 px-8 py-7 text-white relative">
@@ -35,7 +35,7 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
 
           <div className="relative z-10 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-rose-500/20 rounded-2xl flex items-center justify-center border border-rose-400/30 text-rose-400 shadow-lg shadow-rose-500/20">
+              <div className="w-12 h-12 bg-rose-500/20 rounded-2xl flex items-center justify-center border border-rose-400/30 text-rose-400">
                 <TbAlertTriangle size={26} />
               </div>
               <div>
@@ -88,15 +88,20 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
           <div className="pt-8 border-t border-slate-100 flex justify-between items-center">
             <button
               onClick={onClose}
-              className="text-base font-semibold text-slate-400 hover:text-slate-600 transition-all"
+              className="text-base font-semibold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest"
             >
               ยกเลิก (Keep)
             </button>
             <button
               onClick={handleConfirm}
               disabled={!remark.trim()}
-              className="px-10 py-3.5 bg-slate-200 text-slate-500 rounded-2xl text-base font-semibold hover:bg-slate-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-slate-200 active:scale-95"
+              className={`px-10 py-4 rounded-3xl text-base font-black tracking-tight transition-all duration-300 flex items-center gap-3 ${
+                remark.trim()
+                  ? 'bg-gradient-to-r from-red-500 via-rose-600 to-red-600 text-white hover:scale-[1.05] active:scale-[0.95] cursor-pointer'
+                  : 'bg-slate-100 text-slate-300 cursor-not-allowed grayscale'
+              }`}
             >
+              <TbBan size={22} className={remark.trim() ? 'animate-pulse' : ''} />
               ยืนยันการยกเลิกเอกสาร
             </button>
           </div>
