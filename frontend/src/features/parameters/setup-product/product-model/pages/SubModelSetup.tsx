@@ -1,21 +1,18 @@
 import { FaSitemap } from 'react-icons/fa6';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
-import LookupInput from '../../../../../components/LookupInput';
 import IsActive from '../../../shared/components/IsActive';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import SetupTableSection from '../../shared/components/SetupTableSection';
-import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
+import LookupInput from '../../../../../components/LookupInput';
+import SearchFilter from '../../../shared/components/SearchFilter';
 import type { SubModelItem, SubModelFormData } from '../types';
-import {
-  MAIN_MODEL_MOCK_DATA,
-  SUB_MODEL_MOCK_DATA,
-  SUB_MODEL_INITIAL_FORM,
-} from '../mocks/model.mocks';
+import { MAIN_MODEL_MOCK_DATA, SUB_MODEL_MOCK_DATA, SUB_MODEL_INITIAL_FORM } from '../mocks/model.mocks';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const getModelDisplay = (modelId: number) => {
   if (!modelId) return '';
@@ -63,6 +60,35 @@ const SubModelSetup = () => {
     entityLabel: 'รุ่นสินค้าย่อย',
   });
 
+  const columns: ColumnDefinition<SubModelItem>[] = [
+    { header: 'Sub Model ID', key: 'sub_model_id', width: '14%' },
+    { header: 'Sub Model Name', key: 'sub_model_name' },
+    {
+      header: 'Model',
+      key: 'model_id',
+      render: (item) => getModelDisplay(item.model_id),
+    },
+    { header: 'Remark', key: 'remark', render: (item) => item.remark || '-' },
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '120px',
+      render: (item) => (
+        <IsActive value={item.is_active ?? item.isActive !== false} onChange={(v) => updateField('is_active', v)} />
+      ),
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '120px',
+      render: (item) => (
+        <div className="flex items-center justify-center gap-2">
+          <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.sub_model_id)} />
+        </div>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <SetupPageHeader title="รุ่นสินค้าย่อย" subtitle="จัดการข้อมูลรุ่นสินค้าย่อยที่ใช้ในระบบ" icon={FaSitemap} />
@@ -79,6 +105,7 @@ const SubModelSetup = () => {
               onChange={(v) => updateField('sub_model_name', v as string)}
               required
             />
+
             <LookupInput
               label="รุ่นสินค้าหลัก"
               placeholder="เลือกรุ่นสินค้าหลัก..."
@@ -93,11 +120,11 @@ const SubModelSetup = () => {
               lookupColumns={[
                 { key: 'model_id', label: 'Model ID', width: '25%' },
                 { key: 'model_name', label: 'Model Name', width: '45%' },
-                { key: 'brand_id', label: 'Brand ID', width: '30%' },
               ]}
               lookupData={MAIN_MODEL_MOCK_DATA as unknown as Record<string, unknown>[]}
               lookupTitle="เลือกรุ่นสินค้าหลัก"
             />
+
             <div className="md:col-span-2">
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
@@ -109,45 +136,45 @@ const SubModelSetup = () => {
               />
             </div>
           </div>
+
           <div className="mt-4">
             <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
           </div>
+
           <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
         </FormSection>
       )}
 
-      <SetupTableSection
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหา sub_model_id, ชื่อรุ่นย่อย, model_id..."
-        pagination={pagination}
-        colSpan={6}
-        tableHeader={
-          <tr>
-            <th className="px-6 py-4 font-bold">Sub Model ID</th>
-            <th className="px-6 py-4 font-bold">Sub Model Name</th>
-            <th className="px-6 py-4 font-bold">Model ID</th>
-            <th className="px-6 py-4 font-bold">Remark</th>
-            <th className="px-6 py-4 font-bold text-center">สถานะ</th>
-            <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
-          </tr>
+      <DashboardMainTable<any>
+
+        title="รุ่นสินค้าย่อย"
+        subtitle="รุ่นสินค้าย่อย"
+        icon={FaSitemap}
+        columns={columns}
+        data={pagination.pagedItems}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        headerActions={
+          <>
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหา sub_model_id, ชื่อรุ่นย่อย, model_id..."
+            />
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+          </>
         }
-      >
-        {(pagination.pagedItems as SubModelItem[]).map((item) => (
-          <tr key={item.sub_model_id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-6 py-4 font-medium text-gray-900">{item.sub_model_id}</td>
-            <td className="px-6 py-4 text-gray-600 font-medium">{item.sub_model_name}</td>
-            <td className="px-6 py-4 text-gray-600">{item.model_id}</td>
-            <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.remark || '-'}</td>
-            <td className="px-6 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
-            <td className="px-4 py-4 text-center">
-              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.sub_model_id)} />
-            </td>
-          </tr>
-        ))}
-      </SetupTableSection>
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
+      />
     </div>
   );
 };
 
 export default SubModelSetup;
+
