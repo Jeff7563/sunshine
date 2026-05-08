@@ -102,6 +102,45 @@ export interface TransferApprovalVehicle {
   transfer_status: string;
 }
 
+// === Master Vehicle: Single Source of Truth ===
+export interface MasterVehicle {
+  vehicle_id: string;      // Unique ID (UUID or internal)
+  chassis_no: string;      // Key lookup
+  engine_no: string;
+  brand_name: string;
+  model_name: string;
+  sub_model?: string;
+  color_name: string;
+  engine_size: number;
+  manufacture_year: number;
+  license_plate?: string;
+  
+  // Stock Status
+  branch_id: number;
+  branch_name: string;
+  warehouse_id: number;
+  warehouse_name: string;
+  stock_status: StockStatus;
+  condition: VehicleCondition;
+  
+  // Cost Information (Synced from Stock Cost)
+  cost_price?: number;
+  vat_amount?: number;
+  total_cost?: number;
+  
+  // Sale Information
+  sale_price_vat?: number;
+  contract_no?: string;
+  sale_date?: string;
+  
+  // Metadata
+  receive_id?: string;     // อ้างอิงใบรับรถล่าสุด
+  receive_date?: string;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
 // Shared types re-exported from sub-features for cross-module use
 export type { BranchItem, BranchFormData } from './stock-branch/types';
 export type { WarehouseItem, WarehouseFormData } from './stock-warehouse/types';

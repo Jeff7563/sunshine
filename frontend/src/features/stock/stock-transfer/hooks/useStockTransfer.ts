@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { stockTransferApi } from '../services/transferApi';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import type { StockTransferItem, TransferVehicle, TransferType, TransferStatus } from '../types';
 
 /**
@@ -7,6 +8,7 @@ import type { StockTransferItem, TransferVehicle, TransferType, TransferStatus }
  * Hook หลักในการจัดการข้อมูลการโอนย้ายรถมอเตอร์ไซค์
  */
 export const useStockTransfer = () => {
+  const { updateStockStatus } = useVehicleMaster();
   const [items, setItems] = useState<StockTransferItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -43,11 +45,18 @@ export const useStockTransfer = () => {
 
     const payload = {
       ...data,
-      id: Date.now(), // Fake ID for mock
+      id: Date.now(),
       transfer_type: type,
       status: docStatus,
       vehicles: (data.vehicles || []).map(v => ({ ...v, transfer_status: vehicleStatus }))
     };
+
+    // 🔗 Sync with Master Vehicle if it's a direct warehouse move
+    if (type === 'warehouse' && data.vehicles) {
+      data.vehicles.forEach(v => {
+        updateStockStatus(v.chassis_no, 'พร้อมขาย', undefined, { id: Number(data.receiving_branch_id), name: data.receiving_branch_name || '' });
+      });
+    }
 
     try {
       const newItem = await stockTransferApi.create(payload);
@@ -63,7 +72,7 @@ export const useStockTransfer = () => {
       localStorage.setItem('sunshine_stock_transfers_v3', JSON.stringify([...current, payload]));
       return payload as StockTransferItem;
     }
-  }, []);
+  }, [updateStockStatus]);
 
   /**
    * อัปเดตรายการ (ทั่วไป)
@@ -165,6 +174,18 @@ export const useStockTransfer = () => {
 
     try {
       const result = await stockTransferApi.receive(id, { receiver_staff_id: receiverId, receive_date: receiveDate });
+      
+      // 🔗 Sync with Master Vehicle on success
+      const currentItem = items.find(i => i.id === id);
+      if (currentItem && currentItem.vehicles) {
+        currentItem.vehicles.forEach(v => {
+          updateStockStatus(v.chassis_no, 'พร้อมขาย', 
+            { id: Number(currentItem.receiving_branch_id), name: currentItem.receiving_branch_name || '' },
+            { id: Number(currentItem.to_warehouse_id), name: currentItem.to_warehouse_name || '' }
+          );
+        });
+      }
+
       await fetchItems();
       return result;
     } catch (err: any) {
@@ -173,6 +194,15 @@ export const useStockTransfer = () => {
       setItems((prev) => prev.map((item) => {
         if (item.id === id) {
           const updatedVehicles = (item.vehicles || []).map(v => ({ ...v, transfer_status: 'Y' }));
+          
+          // 🔗 Sync with Master Vehicle in Fallback mode
+          updatedVehicles.forEach(v => {
+            updateStockStatus(v.chassis_no, 'พร้อมขาย', 
+              { id: Number(item.receiving_branch_id), name: item.receiving_branch_name || '' },
+              { id: Number(item.to_warehouse_id), name: item.to_warehouse_name || '' }
+            );
+          });
+
           return { ...item, ...receiveData, vehicles: updatedVehicles };
         }
         return item;
@@ -190,7 +220,7 @@ export const useStockTransfer = () => {
 
       return { success: true };
     }
-  }, [fetchItems]);
+  }, [fetchItems, items, updateStockStatus]);
 
   /**
    * ลบรายการ

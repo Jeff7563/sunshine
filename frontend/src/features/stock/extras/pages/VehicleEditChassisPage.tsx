@@ -9,6 +9,7 @@ import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } fro
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import type { VehicleEditChassisFormData, LookupVehicleItem } from '../types';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
 const emptyForm: VehicleEditChassisFormData = {
    chassis_no_old: '', chassis_no_new: '',
@@ -21,11 +22,13 @@ const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
    console.log(`[SYSTEM] Updating all related tables: ${oldVin} -> ${newVin}`);
 };
 
+
+
 const VehicleEditChassisPage = () => {
    const scrollRef = useRef<HTMLDivElement>(null);
-   const { items: receives } = useStockReceive();
+   const { vehicles, upsertVehicle, deleteVehicle } = useVehicleMaster();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({ ...emptyForm });
-   const [selectedVehicle, setSelectedVehicle] = useState<LookupVehicleItem | null>(null);
+   const [selectedVehicle, setSelectedVehicle] = useState<any | null>(null);
    const [modals, setModals] = useState({ chassis: false, contract: false });
    const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
 
@@ -89,6 +92,17 @@ const VehicleEditChassisPage = () => {
             });
 
             console.log('[CHASSIS AUDIT LOG]:', auditLog);
+
+            // 🔗 Sync with Master Vehicle (Update chassis no means delete old and insert new with same metadata)
+            if (selectedVehicle) {
+               const updatedData = {
+                  ...selectedVehicle,
+                  chassis_no: formData.chassis_no_new,
+                  updated_at: new Date().toISOString()
+               };
+               deleteVehicle(formData.chassis_no_old);
+               upsertVehicle(updatedData);
+            }
 
             UpdateAllRelatedTables(formData.chassis_no_old, formData.chassis_no_new);
             setTimeout(() => {
@@ -212,11 +226,11 @@ const VehicleEditChassisPage = () => {
                                  <div className="space-y-5">
                                     <div>
                                        <p className="text-sm font-semibold text-white/30 uppercase font-black tracking-wider mb-1">ยี่ห้อ / รุ่นรถ</p>
-                                       <p className="font-semibold text-base leading-tight">{selectedVehicle.brand} {selectedVehicle.model_desc}</p>
+                                       <p className="font-semibold text-base leading-tight">{selectedVehicle.brand_name} {selectedVehicle.model_name}</p>
                                     </div>
                                     <div>
                                        <p className="text-sm font-semibold text-white/30 uppercase font-black tracking-wider mb-1">สีรถ</p>
-                                       <p className="font-semibold text-base">{selectedVehicle.color}</p>
+                                       <p className="font-semibold text-base">{selectedVehicle.color_name}</p>
                                     </div>
                                  </div>
 
@@ -303,12 +317,12 @@ const VehicleEditChassisPage = () => {
             <LookupModal
                open={modals.chassis}
                title="ค้นหาเลขตัวถังที่ต้องการแก้ไข"
-               data={receives.flatMap(r => r.vehicles.map(v => ({ ...v, receive_id: r.receive_id, contract_no: (v as any).contract_no || '-' })))}
+               data={vehicles.map(v => ({ ...v, brand: v.brand_name, model_desc: v.model_name, color: v.color_name, contract_no: v.contract_no || '-' }))}
                columns={[
                   { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
                   { key: 'contract_no', label: 'เลขที่สัญญา', width: '150px' },
                   { key: 'brand', label: 'ยี่ห้อ' },
-                  { key: 'status', label: 'สถานะ' }
+                  { key: 'stock_status', label: 'สถานะ' }
                ]}
                onSelect={(v: any) => {
                   setFormData(p => ({

@@ -15,6 +15,7 @@ import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import type {
   VehicleEditDetailFormData,
   LookupVehicleItem,
@@ -46,9 +47,11 @@ const saleTypeOptions = [
   { value: 'H', label: 'H - เช่าซื้อ' }
 ];
 
+
+
 const VehicleEditDetailPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { items: vehicles } = useStockReceive();
+  const { vehicles, upsertVehicle } = useVehicleMaster();
   const { brands, models, colors } = useMotorcycleCategories();
   const { data: employees } = useEmployee();
 
@@ -61,7 +64,7 @@ const VehicleEditDetailPage = () => {
   });
 
   // Requirement #49: เก็บข้อมูลดั้งเดิมเพื่อใช้ทำ Audit Log Comparison
-  const [originalData, setOriginalData] = useState<Record<string, any> | null>(null);
+  const [originalData, setOriginalData] = useState<any | null>(null);
 
   const [modals, setModals] = useState({ chassis: false, brand: false, model: false, type: false, color: false, receiver: false, contract: false });
   const setModal = useCallback((k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v })), []);
@@ -120,6 +123,24 @@ const VehicleEditDetailPage = () => {
 
         console.log('[AUDIT LOG GENERATED]:', auditLog);
 
+        // 🔗 Sync with Master Vehicle
+        upsertVehicle({
+          chassis_no: formData.chassis_no,
+          engine_no: formData.engine_no,
+          brand_name: formData.brand,
+          model_name: formData.model,
+          type_code: formData.type_code,
+          color_name: formData.color,
+          engine_size: Number(formData.engine_size),
+          contract_no: formData.contract_no,
+          stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย',
+          vehicle_registration: formData.vehicle_registration,
+          sale_date: formData.sale_date,
+          mileage: Number(formData.mileage),
+          // preserve some fields
+          ...(originalData || {})
+        } as any);
+
         // Simulate API call
         setTimeout(() => {
           Alert.success('บันทึกข้อมูลเรียบร้อย', 'ข้อมูลรายละเอียดรถถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
@@ -127,45 +148,37 @@ const VehicleEditDetailPage = () => {
         }, 1000);
       }
     });
-  }, [formData, originalData]);
+  }, [formData, originalData, upsertVehicle]);
 
-  const handleSearchByField = useCallback((field: keyof LookupVehicleItem | 'contract_no', value: string) => {
+  const handleSearchByField = useCallback((field: keyof MasterVehicle | 'contract_no', value: string) => {
     if (!value) return;
 
-    // Find vehicle in items
-    const allVehicles = vehicles.flatMap(item =>
-      item.vehicles.map(v => ({
-        ...v,
-        receive_id: item.receive_id,
-        contract_no: (v as any).contract_no || ''
-      }))
-    );
-
-    const found = allVehicles.find(v => String((v as any)[field]).toLowerCase() === value.toLowerCase());
+    const found = vehicles.find(v => String((v as any)[field]).toLowerCase() === value.toLowerCase());
 
     if (found) {
+      setOriginalData(found);
       setFormData(p => ({
         ...p,
         chassis_no: found.chassis_no || '',
         engine_no: found.engine_no || '',
-        brand: found.brand || '',
-        model: found.model_desc || '',
+        brand: found.brand_name || '',
+        model: found.model_name || '',
         type_code: (found as any).type_code || '',
-        color: found.color || '',
+        color: found.color_name || '',
         engine_size: String(found.engine_size || ''),
-        contract_no: (found as any).contract_no || '',
+        contract_no: found.contract_no || '',
         product_group: (found as any).product_group || '',
-        status: (found as any).status || 'N',
+        status: (found as any).status || (found.condition === 'ใหม่' ? 'N' : 'O'),
         sale_type: (found as any).sale_type || 'C',
         key_no: (found as any).key_no || '',
         vin_no: found.chassis_no || '',
-        vehicle_registration: (found as any).vehicle_registration || '',
-        sale_date: (found as any).sale_date || '',
+        vehicle_registration: found.vehicle_registration || '',
+        sale_date: found.sale_date || '',
         grade: (found as any).grade || '',
         grade_in: (found as any).grade_in || 'A',
         grade_out: (found as any).grade_out || 'B',
         receiver_code: (found as any).receiver_code || '',
-        mileage: String(found.mileage || '0'),
+        mileage: String((found as any).mileage || '0'),
         ref_no: (found as any).ref_no || '',
         transfer_no: (found as any).transfer_no || '',
         transfer_date: (found as any).transfer_date || '',
@@ -354,26 +367,27 @@ const VehicleEditDetailPage = () => {
 
         <LookupModal
           open={modals.chassis} title="ค้นหาและเลือกข้อมูลรถ"
-          data={vehicles.flatMap(item => item.vehicles.map(v => ({ ...v, receive_id: item.receive_id, contract_no: v.contract_no || '-' })))}
+          data={vehicles.map(v => ({ ...v, brand: v.brand_name, contract_no: v.contract_no || '-' }))}
           columns={[
             { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
             { key: 'contract_no', label: 'เลขที่สัญญา', width: '150px' },
             { key: 'brand', label: 'ยี่ห้อ' },
-            { key: 'status', label: 'สถานะ' }
+            { key: 'stock_status', label: 'สถานะ' }
           ]}
           onSelect={(v: any) => {
+            setOriginalData(v);
             setFormData(p => ({
               ...p,
               chassis_no: v.chassis_no || '',
               engine_no: v.engine_no || '',
-              brand: v.brand || '',
-              model: v.model_desc || '',
+              brand: v.brand_name || '',
+              model: v.model_name || '',
               type_code: v.type_code || '',
-              color: v.color || '',
+              color: v.color_name || '',
               engine_size: String(v.engine_size || ''),
               contract_no: (v.contract_no === '-' ? '' : v.contract_no) || '',
               product_group: v.product_group || '',
-              status: v.status || 'N',
+              status: v.status || (v.condition === 'ใหม่' ? 'N' : 'O'),
               sale_type: v.sale_type || 'C',
               key_no: v.key_no || '',
               vin_no: v.chassis_no || '',
@@ -399,6 +413,9 @@ const VehicleEditDetailPage = () => {
         <LookupModal open={modals.color} title="เลือกสีรถ" data={colors} columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สี' }]} onSelect={(v: ColorItem) => { setFormData(p => ({ ...p, color: v.color_name })); setModal('color', false); }} onClose={() => setModal('color', false)} />
         <LookupModal open={modals.receiver} title="เลือกผู้รับรถ" data={employees} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(v: EmployeeItem) => { setFormData(p => ({ ...p, receiver_code: v.employee_code })); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
 
+        <ContractPreviewModal 
+          open={modals.contract} 
+          onClose={() => setModal('contract', false)} 
           contractNo={formData.contract_no} 
         />
 

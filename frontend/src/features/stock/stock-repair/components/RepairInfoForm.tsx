@@ -10,6 +10,7 @@ interface RepairInfoFormProps {
   setStaffModalOpen: (open: boolean) => void;
   setMechanicModalOpen: (open: boolean) => void;
   setChassisModalOpen: (open: boolean) => void;
+  onImportExcel: (e: React.ChangeEvent<HTMLInputElement>) => void;
   userName: string;
 }
 
@@ -21,6 +22,7 @@ const RepairInfoForm = ({
   setStaffModalOpen,
   setMechanicModalOpen,
   setChassisModalOpen,
+  onImportExcel,
 }: RepairInfoFormProps) => {
   const grades: { id: VehicleGrade; label: string; color: string }[] = [
     { id: 'A+', label: 'เกรด A+', color: 'bg-emerald-600 shadow-emerald-200' },
@@ -44,17 +46,22 @@ const RepairInfoForm = ({
               </div>
             </div>
             
-            <button
-              type="button"
-              onClick={() => {
-                import('@/utils/sweetalert').then(({ Alert }) => {
-                  Alert.info('นำเข้า Excel', 'ระบบพร้อมรองรับการนำเข้าไฟล์ Excel ค่าซ่อมหลายคัน (รอเชื่อมต่อ API)');
-                });
-              }}
-              className="px-6 py-2.5 bg-emerald-600 text-white rounded-2xl font-bold flex items-center gap-2 transition-all hover:bg-emerald-700 shadow-md shadow-emerald-200/50 hover:shadow-lg hover:-translate-y-0.5"
-            >
-              <TbUpload size={20} /> นำเข้าข้อมูล EXCEL
-            </button>
+            <div className="flex items-center gap-4">
+              <input 
+                id="repair-excel-import" 
+                type="file" 
+                accept=".xlsx, .xls, .csv" 
+                className="hidden" 
+                onChange={onImportExcel} 
+              />
+              <button
+                type="button"
+                onClick={() => document.getElementById('repair-excel-import')?.click()}
+                className="px-6 py-2.5 bg-emerald-600 text-white rounded-2xl font-bold flex items-center gap-2 transition-all hover:bg-emerald-700 shadow-md shadow-emerald-200/50 hover:shadow-lg hover:-translate-y-0.5"
+              >
+                <TbUpload size={20} /> นำเข้าข้อมูล EXCEL
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">

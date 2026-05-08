@@ -13,6 +13,7 @@ import RepairInfoForm from '../components/RepairInfoForm';
 import RepairPartsTable from '../components/RepairPartsTable';
 import RepairInquiryView from '../components/RepairInquiryView';
 import RepairDashboard from '../components/RepairDashboard';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
 const emptyForm: StockRepairFormData = {
   record_no: '', job_no: '', chassis_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
@@ -38,6 +39,7 @@ const StockRepairPage = () => {
 
   const { items, addItem, updateItem, requestCancel } = useStockRepair();
   const { items: branches } = useStockBranch();
+  const { vehicles } = useVehicleMaster();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
@@ -65,7 +67,7 @@ const StockRepairPage = () => {
   const [formData, setFormData] = useState<StockRepairFormData>({ ...emptyForm });
   const [repairLines, setRepairLines] = useState<RepairLineFormData[]>([]);
 
-  const mockVehicles = [{ chassis_no: 'MRHGB2120NY000001', brand: 'Honda', model_desc: 'PCX160', sub_model: 'Standard', color: 'ขาว Pearl', license_plate: '1กข-1234' }];
+
 
   const filteredItems = useMemo(() => items.filter(i => {
     const matchesSearch = (i.job_no || '').toLowerCase().includes(searchTerm.toLowerCase()) || (i.chassis_no || '').toLowerCase().includes(searchTerm.toLowerCase());
@@ -88,6 +90,31 @@ const StockRepairPage = () => {
     };
     if (isQuickAction) reset();
     else Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then(r => { if (r.isConfirmed) reset(); });
+  };
+
+  const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const { importFromExcel } = await import('../../utils/excelUtils');
+      const items = await importFromExcel(file);
+      if (items.length > 0) {
+        // Map excel data to repair lines
+        const lines: RepairLineFormData[] = items.map((it: any) => ({
+          item_name: it.item_name || it.detail || 'อะไหล่นำเข้า',
+          quantity: Number(it.quantity) || 1,
+          unit_cost: Number(it.unit_cost || it.price) || 0,
+          item_vat: 0,
+          total_inc_vat: 0
+        }));
+        setRepairLines(prev => [...prev, ...lines]);
+        setActiveTab('parts');
+        Alert.success('นำเข้าสำเร็จ', `นำเข้าข้อมูลจำนวน ${lines.length} รายการเรียบร้อย`);
+      }
+      e.target.value = '';
+    } catch (error) {
+      Alert.error('นำเข้าไม่สำเร็จ', 'กรุณาตรวจสอบรูปแบบไฟล์ Excel อีกครั้ง');
+    }
   };
 
   const handleEdit = (item: StockRepairItem) => {
@@ -154,7 +181,17 @@ const StockRepairPage = () => {
         </div>
         <div className="flex-1 min-h-0 bg-transparent p-8">
           {activeTab === 'info' ? (
-            <RepairInfoForm formData={formData} setFormData={setFormData} branches={branches} setBranchModalOpen={() => setModalOpen('branch', true)} setStaffModalOpen={() => setModalOpen('staff', true)} setMechanicModalOpen={() => setModalOpen('mechanic', true)} setChassisModalOpen={() => setModalOpen('chassis', true)} userName={userName} />
+            <RepairInfoForm 
+              formData={formData} 
+              setFormData={setFormData} 
+              branches={branches} 
+              setBranchModalOpen={() => setModalOpen('branch', true)} 
+              setStaffModalOpen={() => setModalOpen('staff', true)} 
+              setMechanicModalOpen={() => setModalOpen('mechanic', true)} 
+              setChassisModalOpen={() => setModalOpen('chassis', true)} 
+              userName={userName}
+              onImportExcel={handleImportExcel}
+            />
           ) : (
             <RepairPartsTable repairLines={repairLines} setRepairLines={setRepairLines} vatRate={formData.vat_rate} />
           )}
@@ -178,7 +215,36 @@ const StockRepairPage = () => {
     <div className="relative min-h-0">
       {renderContent()}
       <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({ ...formData, branch_id: b.branch_id }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
-      <LookupModal open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ / รุ่น' }]} onSelect={(v: any) => { setFormData({ ...formData, ...v }); setModalOpen('chassis', false); }} onClose={() => setModalOpen('chassis', false)} />
+      <LookupModal 
+        open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy 
+        data={vehicles.map(v => ({ 
+          ...v, 
+          brand: v.brand_name, 
+          model_desc: v.model_name,
+          color: v.color_name,
+          license_plate: v.license_plate || '-'
+        }))} 
+        columns={[
+          { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, 
+          { key: 'license_plate', label: 'เลขทะเบียน' }, 
+          { key: 'brand', label: 'ยี่ห้อ / รุ่น' }
+        ]} 
+        onSelect={(v: any) => { 
+          setFormData({ 
+            ...formData, 
+            chassis_no: v.chassis_no,
+            brand: v.brand_name,
+            model_name: v.model_name,
+            model_desc: v.model_name,
+            color: v.color_name,
+            engine_size: String(v.engine_size),
+            license_plate: v.license_plate === '-' ? '' : v.license_plate,
+            condition: v.condition === 'ใหม่' ? 'รถใหม่' : 'รถมือสอง'
+          }); 
+          setModalOpen('chassis', false); 
+        }} 
+        onClose={() => setModalOpen('chassis', false)} 
+      />
       <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.employee_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
       <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.employee_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
       

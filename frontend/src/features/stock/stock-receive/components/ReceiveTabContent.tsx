@@ -65,6 +65,16 @@ const ReceiveTabContent = ({
   const handleInvoiceBlur = () => {
     const inv = (formData.invoice_no || '').trim();
     if (!inv) { setInvoiceDuplicate(null); return; }
+    
+    // Requirement #9: อนุญาตให้ซ้ำได้เฉพาะกรณีที่มีเครื่องหมาย - หรือ / ต่อท้ายเท่านั้น
+    // ถ้าไม่มีเครื่องหมายพิเศษเหล่านี้ ให้เช็คซ้ำตามปกติ
+    const hasSpecialChar = inv.endsWith('-') || inv.endsWith('/');
+    
+    if (hasSpecialChar) {
+      setInvoiceDuplicate(null); // อนุญาต
+      return;
+    }
+
     const match = existingItems.find(i =>
       i.id !== (editingItemId ?? -1) &&
       (i.invoice_no || '').trim().toLowerCase() === inv.toLowerCase()

@@ -232,12 +232,21 @@ export const useStockReceiveForm = () => {
   };
 
   const handleCancelRequest = (id: number, reason: string) => {
-    // Requirement #50: Audit Log for Cancellation
     const item = items.find(i => i.id === id);
+    if (!item) return;
+
+    // Requirement #13: ป้องกันยกเลิกใบที่ขายแล้ว
+    const hasSoldVehicle = item.vehicles.some(v => !!v.contract_no);
+    if (hasSoldVehicle) {
+      Alert.error('ไม่สามารถยกเลิกได้', 'ใบรับรถนี้มีรถบางคันที่เปิดขายไปแล้ว จึงไม่อนุญาตให้ยกเลิกเอกสารได้');
+      return;
+    }
+
+    // Requirement #50: Audit Log for Cancellation
     const auditLog = createAuditEntry({
       action_type: 'CANCEL',
       module_name: 'stock-receive',
-      ref_no: item?.receive_id || String(id),
+      ref_no: item.receive_id || String(id),
       performed_by: userName,
       reason: reason
     });

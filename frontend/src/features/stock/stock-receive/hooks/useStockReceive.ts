@@ -92,18 +92,48 @@ const MOCK_DATA: StockReceiveItem[] = [
   },
 ];
 
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+
 export const useStockReceive = () => {
   const { account } = useAuth()!;
   const [items, setItems] = useLocalStorage<StockReceiveItem[]>('stock-receives-v2', MOCK_DATA);
   const [loading] = useState(false);
+  const { upsertVehicle, updateStockStatus } = useVehicleMaster();
 
   const addItem = useCallback((data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
+    const now = new Date().toISOString();
     const vehicles: ReceiveVehicleItem[] = vehicleList.map((v) => ({
       ...v,
       id: nextVehicleId++,
       created_by: account?.acc_user || 'system',
-      created_date: new Date().toISOString(),
+      created_date: now,
     }));
+
+    // 🔗 Sync with Master Vehicle
+    vehicles.forEach(v => {
+      upsertVehicle({
+        chassis_no: v.chassis_no,
+        engine_no: v.engine_no,
+        brand_name: v.brand,
+        model_name: v.model_desc,
+        sub_model: v.sub_model,
+        color_name: v.color,
+        engine_size: v.engine_size,
+        manufacture_year: v.manufacture_year,
+        license_plate: v.license_plate,
+        branch_id: data.branch_id,
+        branch_name: '', // Will be filled by master hook or lookup
+        warehouse_id: data.warehouse_id,
+        warehouse_name: '',
+        stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
+        condition: data.condition === 'รถใหม่' ? 'ใหม่' : 'มือสอง',
+        receive_id: data.receive_id,
+        receive_date: data.receive_date,
+        sale_price_vat: v.sale_price_vat,
+        created_by: account?.acc_user || 'system',
+      });
+    });
+
     setItems((prev) => [
       ...prev,
       {
@@ -112,17 +142,40 @@ export const useStockReceive = () => {
         branch_name: '',
         warehouse_name: '',
         created_by: account?.acc_user || 'system',
-        created_date: new Date().toISOString(),
+        created_date: now,
         vehicles,
       },
     ]);
-  }, [setItems, account]);
+  }, [setItems, account, upsertVehicle]);
 
   const updateItem = useCallback((id: number, data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
+    const now = new Date().toISOString();
     const vehicles: ReceiveVehicleItem[] = vehicleList.map((v) => ({
       ...v,
       id: nextVehicleId++,
     }));
+
+    // 🔗 Sync with Master Vehicle
+    vehicles.forEach(v => {
+      upsertVehicle({
+        chassis_no: v.chassis_no,
+        engine_no: v.engine_no,
+        brand_name: v.brand,
+        model_name: v.model_desc,
+        sub_model: v.sub_model,
+        color_name: v.color,
+        engine_size: v.engine_size,
+        manufacture_year: v.manufacture_year,
+        license_plate: v.license_plate,
+        branch_id: data.branch_id,
+        warehouse_id: data.warehouse_id,
+        stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
+        receive_id: data.receive_id,
+        receive_date: data.receive_date,
+        sale_price_vat: v.sale_price_vat,
+      });
+    });
+
     setItems((prev) =>
       prev.map((item) =>
         item.id === id
@@ -130,7 +183,7 @@ export const useStockReceive = () => {
           : item
       )
     );
-  }, [setItems]);
+  }, [setItems, upsertVehicle]);
 
   const requestCancel = useCallback((id: number, reason: string) => {
     setItems((prev) => prev.map((item) => {

@@ -42,15 +42,29 @@ const MOCK_COST_ITEMS: StockCostItem[] = [
   }
 ];
 
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+
 export const useStockCost = () => {
   const { account } = useAuth()!;
   const [items, setItems] = useLocalStorage<StockCostItem[]>('stock-costs-v2', MOCK_COST_ITEMS);
   const [loading] = useState(false);
+  const { updateCost } = useVehicleMaster();
 
   const addItem = useCallback((data: StockCostFormData, vehicleList: CostVehicleFormData[]) => {
     const vehicles: CostVehicleItem[] = vehicleList.map((v) => ({ ...v, id: Date.now() + nextVehicleId++ }));
     const amountBeforeTax = vehicles.reduce((s, v) => s + v.cost_price * v.quantity, 0);
     const vatAmount = Math.round(amountBeforeTax * (data.vat_rate / 100) * 100) / 100;
+
+    // 🔗 Sync with Master Vehicle
+    vehicles.forEach(v => {
+      const itemVat = Math.round(v.cost_price * (data.vat_rate / 100) * 100) / 100;
+      updateCost(v.chassis_no, {
+        cost_price: v.cost_price,
+        vat_amount: itemVat,
+        total_cost: v.cost_price + itemVat
+      });
+    });
+
     const newItem: StockCostItem = {
       ...data,
       id: Math.max(...items.map((i) => i.id), 0) + 1,
@@ -63,7 +77,7 @@ export const useStockCost = () => {
       created_date: new Date().toISOString(),
     };
     setItems((prev) => [...prev, newItem]);
-  }, [items, account, setItems]);
+  }, [items, account, setItems, updateCost]);
 
   const updateItem = useCallback((id: number, data: StockCostFormData, vehicleList: CostVehicleFormData[]) => {
     setItems((prev) => prev.map((item) => {
@@ -71,9 +85,20 @@ export const useStockCost = () => {
       const vehicles: CostVehicleItem[] = vehicleList.map((v, idx) => ({ ...v, id: item.vehicles[idx]?.id ?? (Date.now() + nextVehicleId++) }));
       const amountBeforeTax = vehicles.reduce((s, v) => s + v.cost_price * v.quantity, 0);
       const vatAmount = Math.round(amountBeforeTax * (data.vat_rate / 100) * 100) / 100;
+
+      // 🔗 Sync with Master Vehicle
+      vehicles.forEach(v => {
+        const itemVat = Math.round(v.cost_price * (data.vat_rate / 100) * 100) / 100;
+        updateCost(v.chassis_no, {
+          cost_price: v.cost_price,
+          vat_amount: itemVat,
+          total_cost: v.cost_price + itemVat
+        });
+      });
+
       return { ...item, ...data, vehicles, amount_before_tax: amountBeforeTax, vat_amount: vatAmount, total_amount_inc_tax: amountBeforeTax + vatAmount };
     }));
-  }, [setItems]);
+  }, [setItems, updateCost]);
 
   const requestCancel = useCallback((id: number, reason: string) => {
     setItems((prev) => prev.map((item) => {
