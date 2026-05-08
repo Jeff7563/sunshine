@@ -60,11 +60,11 @@ const StockReceivePage = () => {
   const activeBranches = branches.filter((b) => b.is_active);
   const activeWarehouses = warehouses.filter((w) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
 
-  const modelLookupData = models.map((m: { model_id: number, model_name: string, brand_id: number, [key: string]: unknown }) => ({
+  const modelLookupData = models.map((m: any) => ({
     model_id: m.model_id,
     model_code: `M-${m.model_id}`,
     model_name: m.model_name,
-    brand_name: brands.find((b: { brand_id: number, brand_name: string, [key: string]: unknown }) => b.brand_id === m.brand_id)?.brand_name ?? '',
+    brand_name: brands.find((b: any) => b.brand_id === m.brand_id)?.brand_name ?? '',
   }));
 
   const creditorOptions = Array.from(
@@ -104,6 +104,7 @@ const StockReceivePage = () => {
       created_by: vehicle.created_by ?? userName,
       created_date: vehicle.created_date ?? ''
     });
+    setModalOpen({ ...modals, vehicle: true });
   };
 
   const statusBadge = (status: string) => {
@@ -349,6 +350,8 @@ const StockReceivePage = () => {
             Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
           }
         }} 
+        onNew={handleNew} 
+        onImport={() => setModalOpen({ ...modals, import: true })} 
       />
     </div>
   );
