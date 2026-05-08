@@ -94,7 +94,7 @@ const MOCK_DATA: StockReceiveItem[] = [
 
 export const useStockReceive = () => {
   const { account } = useAuth()!;
-  const [items, setItems] = useLocalStorage<StockReceiveItem[]>('stock-receives', MOCK_DATA);
+  const [items, setItems] = useLocalStorage<StockReceiveItem[]>('stock-receives-v2', MOCK_DATA);
   const [loading] = useState(false);
 
   const addItem = useCallback((data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
@@ -139,7 +139,8 @@ export const useStockReceive = () => {
         ...item, 
         status: 'cancelled', 
         cancel_reason: reason, 
-        cancelled_by: account?.acc_user || 'system' 
+        cancelled_by: account?.acc_user || 'system',
+        cancelled_date: new Date().toISOString()
       };
     }));
   }, [setItems, account]);

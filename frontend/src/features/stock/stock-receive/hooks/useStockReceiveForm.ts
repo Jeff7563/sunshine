@@ -209,6 +209,9 @@ export const useStockReceiveForm = () => {
       condition: item.condition,
       source_from: item.source_from || 'พร้อมขาย',
       status: item.status, remark: item.remark ?? '',
+      cancel_reason: item.cancel_reason,
+      cancelled_by: item.cancelled_by,
+      cancelled_date: item.cancelled_date,
       created_by: item.created_by ?? 'ไม่ระบุ',
       created_date: item.created_date ?? item.receive_date,
     });

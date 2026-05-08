@@ -44,7 +44,7 @@ const MOCK_COST_ITEMS: StockCostItem[] = [
 
 export const useStockCost = () => {
   const { account } = useAuth()!;
-  const [items, setItems] = useLocalStorage<StockCostItem[]>('stock-costs', MOCK_COST_ITEMS);
+  const [items, setItems] = useLocalStorage<StockCostItem[]>('stock-costs-v2', MOCK_COST_ITEMS);
   const [loading] = useState(false);
 
   const addItem = useCallback((data: StockCostFormData, vehicleList: CostVehicleFormData[]) => {
@@ -82,7 +82,8 @@ export const useStockCost = () => {
         ...item, 
         status: 'cancelled', 
         cancel_reason: reason, 
-        cancelled_by: account?.acc_user || 'system' 
+        cancelled_by: account?.acc_user || 'system',
+        cancelled_date: new Date().toISOString()
       };
     }));
   }, [setItems, account]);

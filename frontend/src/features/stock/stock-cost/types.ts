@@ -44,6 +44,7 @@ export interface StockCostItem {
   created_date?: string;
   cancel_reason?: string;
   cancelled_by?: string;
+  cancelled_date?: string;
 }
 
 // === ฟอร์มบันทึกต้นทุน ===
@@ -71,6 +72,9 @@ export interface StockCostFormData {
   total_amount_inc_tax: number;
   created_by?: string;
   created_date?: string;
+  cancel_reason?: string;
+  cancelled_by?: string;
+  cancelled_date?: string;
 }
 
 export interface CostVehicleFormData {

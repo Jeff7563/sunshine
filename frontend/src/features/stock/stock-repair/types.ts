@@ -44,6 +44,7 @@ export interface StockRepairItem extends MotorcycleBase {
   created_date?: string;
   cancel_reason?: string;
   cancelled_by?: string;
+  cancelled_date?: string;
 }
 
 /**

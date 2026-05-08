@@ -4,6 +4,7 @@ import { TbTools } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
+import { VoidModal, VoidInformationBanner } from '../../components';
 import { usePagination } from '../../hooks/usePagination';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount } from '../types';
 import type { StockBranch } from '../../stock-branch/types';
@@ -43,8 +44,24 @@ const StockRepairPage = () => {
   const [activeTab, setActiveTab] = useState<'info' | 'parts'>('info');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'dashboard' | 'repair_form' | 'inquiry'>('dashboard');
-  const [modals, setModals] = useState({ branch: false, chassis: false, staff: false, mechanic: false, jobs: false });
+  const [modals, setModals] = useState({ branch: false, chassis: false, staff: false, mechanic: false, jobs: false, void: false });
   const setModalOpen = (key: keyof typeof modals, open: boolean) => setModals(prev => ({ ...prev, [key]: open }));
+  
+  const [itemToVoid, setItemToVoid] = useState<number | null>(null);
+
+  const handleOpenVoidModal = (id: number) => {
+    setItemToVoid(id);
+    setModalOpen('void', true);
+  };
+
+  const handleConfirmVoid = (reason: string) => {
+    if (itemToVoid) {
+      requestCancel(itemToVoid, reason);
+      setModalOpen('void', false);
+      setItemToVoid(null);
+      Alert.success('ยกเลิกรายการสำเร็จ');
+    }
+  };
   const [formData, setFormData] = useState<StockRepairFormData>({ ...emptyForm });
   const [repairLines, setRepairLines] = useState<RepairLineFormData[]>([]);
 
@@ -113,6 +130,13 @@ const StockRepairPage = () => {
               data={items} onSelect={handleEdit} />
           }
         />
+        {formData.current_status === 'cancelled' && (
+          <VoidInformationBanner 
+            reason={formData.cancel_reason} 
+            cancelledBy={formData.cancelled_by || 'System'} 
+            createdDate={formData.cancelled_date} 
+          />
+        )}
         <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
           <button type="button" onClick={() => setActiveTab('info')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'info' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
             <div className="flex items-center gap-2"><TbTools size={18} /> ข้อมูลการซ่อม (Info)</div>
@@ -145,7 +169,7 @@ const StockRepairPage = () => {
         currentPage={currentPage} setCurrentPage={setCurrentPage}
         pageSize={pageSize} setPageSize={setPageSize}
         onNew={() => handleNew(true)} onEdit={handleEdit}
-        onRequestCancel={handleRequestCancel} onOpenInquiry={() => setViewMode('inquiry')}
+        onRequestCancel={handleOpenVoidModal} onOpenInquiry={() => setViewMode('inquiry')}
       />
     );
   };
@@ -157,6 +181,17 @@ const StockRepairPage = () => {
       <LookupModal open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ / รุ่น' }]} onSelect={(v: any) => { setFormData({ ...formData, ...v }); setModalOpen('chassis', false); }} onClose={() => setModalOpen('chassis', false)} />
       <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.employee_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
       <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.employee_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
+      
+      <VoidModal 
+        open={modals.void} 
+        onClose={() => setModalOpen('void', false)} 
+        onConfirm={handleConfirmVoid}
+        title="ยกเลิกงานซ่อมรถ"
+        docNo={items.find(i => i.id === itemToVoid)?.job_no || '--'}
+        docType="ใบบันทึกรายการซ่อม/อะไหล่"
+        requestedBy={userName}
+        voidDate={new Date().toLocaleDateString('th-TH')}
+      />
       <ScrollToTop />
       <ActionSpeedDial actions={['export_excel', 'print_form']} onAction={action => {
         if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');

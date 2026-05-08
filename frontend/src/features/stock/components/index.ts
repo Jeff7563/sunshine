@@ -29,5 +29,6 @@ export {
  */
 export { default as Modal } from './Modal';                   // ป๊อปอัพทั่วไปที่ใช้ในหน้าสต็อก
 export { default as VoidModal } from './VoidModal';
-export { default as ContractPreviewModal } from './ContractPreviewModal';           // ป๊อปอัพสำหรับ "ยกเลิกเอกสาร" (Void/Cancel) พร้อมเหตุผล
-export { default as DocumentActionDropup } from './DocumentActionDropup'; // เมนูรวมคำสั่งเอกสาร (พิมพ์, แก้ไข, ลบ) แบบเด้งขึ้น
+export { default as ContractPreviewModal } from './ContractPreviewModal';
+export { default as DocumentActionDropup } from './DocumentActionDropup';
+export { VoidInformationBanner } from './VoidInformationBanner';

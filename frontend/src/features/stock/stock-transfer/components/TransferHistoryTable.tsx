@@ -1,5 +1,6 @@
 import React from 'react';
-import { TbFileDescription } from 'react-icons/tb';
+import { TbFileDescription, TbSearch } from 'react-icons/tb';
+import { FaPencil } from 'react-icons/fa6';
 import { SearchBar, Pagination, DashboardMainTable } from '../../components';
 
 import type { StockTransferItem } from '../types';
@@ -130,8 +131,36 @@ const TransferHistoryTable = ({
               </span>
             );
           }
+        },
+        {
+          header: 'เครื่องมือ',
+          align: 'center',
+          render: (item) => (
+            <div className="flex justify-center gap-2">
+              <button 
+                onClick={e => { e.stopPropagation(); onRowClick(item); }} 
+                className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${
+                  item.status === 'cancelled'
+                    ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md'
+                    : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
+                }`}
+                title={item.status === 'cancelled' ? 'ดูรายละเอียด (ยกเลิกแล้ว)' : 'แก้ไข/ดูข้อมูล'}
+              >
+                {item.status === 'cancelled' ? (
+                  <TbSearch className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
+                ) : (
+                  <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                )}
+              </button>
+            </div>
+          )
         }
       ]}
+      getRowStyle={(item) => 
+        item.status === 'cancelled' 
+          ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' 
+          : ''
+      }
       pagination={{
         currentPage,
         totalItems: items.length,

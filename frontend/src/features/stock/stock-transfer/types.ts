@@ -75,6 +75,8 @@ export interface StockTransferItem {
   // Metadata
   created_by: string;
   created_date: string;
+  cancelled_by?: string;
+  cancelled_date?: string;
 }
 
 // ========================================
