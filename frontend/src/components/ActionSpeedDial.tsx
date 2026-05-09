@@ -9,21 +9,9 @@ import {
   TbMenu2
 } from 'react-icons/tb';
 
-export type ActionType = 'print_form' | 'receipt' | 'export_excel' | 'transfer_form';
+import { ActionType, DOCUMENT_ACTIONS } from './types';
 
-interface ActionOption {
-  id: ActionType;
-  label: string;
-  icon: React.ElementType;
-  color: string;
-}
-
-const ACTION_OPTIONS: ActionOption[] = [
-  { id: 'print_form', label: 'พิมพ์ Form', icon: TbPrinter, color: 'bg-blue-500' },
-  { id: 'receipt', label: 'ใบรับสินค้า', icon: TbFileInvoice, color: 'bg-emerald-500' },
-  { id: 'export_excel', label: 'Export to Excel', icon: TbFileExport, color: 'bg-orange-500' },
-  { id: 'transfer_form', label: 'ใบโอนย้าย', icon: TbArrowsLeftRight, color: 'bg-indigo-500' },
-];
+const ACTION_OPTIONS = DOCUMENT_ACTIONS;
 
 interface ActionSpeedDialProps {
   actions?: ActionType[]; // If empty, show all

@@ -90,18 +90,15 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
               onClick={onClose}
               className="text-base font-semibold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest"
             >
-              ยกเลิก (Keep)
             </button>
             <button
               onClick={handleConfirm}
               disabled={!remark.trim()}
-              className={`px-10 py-4 rounded-3xl text-base font-black tracking-tight transition-all duration-300 flex items-center gap-3 ${
-                remark.trim()
-                  ? 'bg-gradient-to-r from-red-500 via-rose-600 to-red-600 text-white hover:scale-[1.05] active:scale-[0.95] cursor-pointer'
-                  : 'bg-slate-100 text-slate-300 cursor-not-allowed grayscale'
-              }`}
+              className={`px-10 py-4 rounded-3xl text-sm font-semibold tracking-tight transition-all duration-300 flex items-center gap-3 ${remark.trim()
+                ? 'bg-gradient-to-r from-red-500 via-rose-600 to-red-600 text-white hover:scale-[1.05] active:scale-[0.95] cursor-pointer'
+                : 'bg-slate-100 text-slate-300 cursor-not-allowed grayscale'
+                }`}
             >
-              <TbBan size={22} className={remark.trim() ? 'animate-pulse' : ''} />
               ยืนยันการยกเลิกเอกสาร
             </button>
           </div>
