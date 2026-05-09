@@ -90,6 +90,7 @@ const parametersMenuItems: NavMenuItem[] = [
       {path: '/parameters/setup-sell/activities', label: 'กิจกรรมและคะแนน'},
       {path: '/parameters/setup-sell/campaigns', label: 'แคมเปญ'},
       {path: '/parameters/setup-sell/contract-statuses', label: 'สถานะสัญญา'},
+      {path: '/parameters/setup-sell/collection-zones', label: 'โซนตามหนี้'},
     ],
   },
    {

@@ -115,6 +115,7 @@ import { CollateralsPage } from './features/parameters/setup-sell/setup-collater
 import { ActivitiesPage } from './features/parameters/setup-sell/setup-activity';
 import { CampaignsPage } from './features/parameters/setup-sell/setup-campaigns';
 import { ContractStatuses } from './features/parameters/setup-sell/setup-contract-statuses';
+import { CollectionZones } from './features/parameters/setup-sell/setup-collection-zones';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -178,6 +179,7 @@ function App() {
               <Route path="setup-sell/activities" element={<ActivitiesPage />} />
               <Route path="setup-sell/campaigns" element={<CampaignsPage />} />
               <Route path="setup-sell/contract-statuses" element={<ContractStatuses />} />
+              <Route path="setup-sell/collection-zones" element={<CollectionZones />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
