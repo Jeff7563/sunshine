@@ -114,6 +114,7 @@ import MaritalStatusesPage from './features/parameters/setup-sell/setup-marital-
 import { CollateralsPage } from './features/parameters/setup-sell/setup-collateral';
 import { ActivitiesPage } from './features/parameters/setup-sell/setup-activity';
 import { CampaignsPage } from './features/parameters/setup-sell/setup-campaigns';
+import { ContractStatuses } from './features/parameters/setup-sell/setup-contract-statuses';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -176,6 +177,7 @@ function App() {
               <Route path="setup-sell/collaterals" element={<CollateralsPage />} />
               <Route path="setup-sell/activities" element={<ActivitiesPage />} />
               <Route path="setup-sell/campaigns" element={<CampaignsPage />} />
+              <Route path="setup-sell/contract-statuses" element={<ContractStatuses />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
