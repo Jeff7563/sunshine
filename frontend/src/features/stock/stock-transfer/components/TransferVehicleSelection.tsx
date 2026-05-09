@@ -122,7 +122,10 @@ function TransferVehicleSelection<T extends Vehicle>({
               {sourceVehicles.length === 0 ? (
                 <tr><td colSpan={8} className="px-10 py-32 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลรถในคลังต้นทาง</td></tr>
               ) : sourceVehicles.map((v) => {
-                const isLocked = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
+                const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
+                const isSold = !!v.contract_no; // Requirement #25: เช็ครถที่ขายแล้ว
+                const isLocked = isPending || isSold;
+
                 return (
                 <tr key={v.id} onClick={() => !isLocked && onToggleSource(v.id)} className={`group border-b border-gray-50 last:border-0 ${isLocked ? 'bg-gray-50/50 cursor-not-allowed opacity-75' : 'cursor-pointer hover:bg-orange-50/20'} ${selectedSourceIds.has(v.id) ? 'bg-orange-50/50' : ''}`}>
                   <td className="px-6 py-5">
@@ -156,10 +159,12 @@ function TransferVehicleSelection<T extends Vehicle>({
                     <span className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>{v.condition}</span>
                   </td>
                   <td className="px-8 py-5 text-center">
-                    {isLocked ? (
-                      <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-200 uppercase tracking-widest">รอโอนย้าย</span>
+                    {isSold ? (
+                      <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-red-50 text-red-600 border border-red-100 uppercase tracking-widest text-nowrap">ขายแล้ว</span>
+                    ) : isPending ? (
+                      <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-200 uppercase tracking-widest text-nowrap">รอโอนย้าย</span>
                     ) : (
-                      <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest">พร้อมขาย</span>
+                      <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest text-nowrap">พร้อมขาย</span>
                     )}
                   </td>
                 </tr>

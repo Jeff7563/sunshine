@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbCurrencyBaht, TbReceiptTax, TbArrowLeft } from 'react-icons/tb';
+import { TbCurrencyBaht, TbReceiptTax, TbArrowLeft, TbClockHour4, TbInfoCircle, TbBan, TbSearch, TbTools, TbUserCircle } from 'react-icons/tb';
 import { TbFileDescription } from 'react-icons/tb';
 import {
   LookupModal,
@@ -9,7 +9,9 @@ import {
   StickyFormHeader,
   InquiryButton,
   PageHeader,
-  ActionSpeedDial
+  ActionSpeedDial,
+  VoidModal,
+  VoidInformationBanner
 } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import CostInformationForm from '../components/CostInformationForm';
@@ -56,6 +58,22 @@ const StockCostPage = () => {
   const [reportFilters, setReportFilters] = useState<PurchaseTaxReportFilter | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  
+  const [itemToVoid, setItemToVoid] = useState<number | null>(null);
+
+  const handleOpenVoidModal = (id: number) => {
+    setItemToVoid(id);
+    setModalOpen('void', true);
+  };
+
+  const handleConfirmVoid = (reason: string) => {
+    if (itemToVoid) {
+      requestCancel(itemToVoid, reason);
+      setModalOpen('void', false);
+      setItemToVoid(null);
+      Alert.success('ยกเลิกรายการสำเร็จ');
+    }
+  };
 
   const filteredItems = useMemo(() => items.filter(item => {
     const matchesSearch = item.cost_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -82,6 +100,7 @@ const StockCostPage = () => {
     return () => window.removeEventListener('pathname-click', handleNavClick);
   }, [setIsFormOpen]);
 
+  const isCancelled = formData.status === 'cancelled';
   const viewMode = (reportFilters && reportView) ? 'report_view' : (reportFilters && !reportView ? 'report_setup' : (isFormOpen ? 'cost' : 'dashboard'));
 
   const renderContent = () => {
@@ -92,8 +111,11 @@ const StockCostPage = () => {
             <StickyFormHeader
               title="บันทึกต้นทุนมอเตอร์ไซค์" icon={TbCurrencyBaht}
               breadcrumbs={[{ label: 'Stock' }, { label: 'Cost' }, { label: 'Form', active: true }]}
-              onBack={() => { resetForm(); setIsFormOpen(false); }} onSave={handleSave}
-              onExit={() => setIsFormOpen(false)} onNew={() => handleNew(false)}
+              onBack={() => { resetForm(); setIsFormOpen(false); }} 
+              onSave={isCancelled ? undefined : handleSave}
+              onExit={() => setIsFormOpen(false)} 
+              onNew={() => handleNew(false)}
+              onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
               recorderName={formData.created_by || userName || '-'}
               recordDate={formatMetaDate(formData.created_date) || '-'}
               docNo={formData.cost_code || '--'} docLabel="Cost ID" saveLabel="บันทึกข้อมูล"
@@ -121,13 +143,21 @@ const StockCostPage = () => {
               </div>
             </div>
             <div className="flex-1 min-h-0 bg-transparent p-8">
+        {isCancelled && (
+          <VoidInformationBanner 
+            reason={formData.cancel_reason} 
+            cancelledBy={formData.cancelled_by || 'System'} 
+            createdDate={formData.cancelled_date} 
+          />
+        )}
+
               {activeTab === 'cost' ? (
                 <CostInformationForm formData={formData} setFormData={setFormData} branches={branches} mockEmployees={mockEmployees}
                   openReceiveModal={() => setModalOpen('receive', true)} setBranchModalOpen={() => setModalOpen('branch', true)}
                   setEmployeeModalOpen={() => setModalOpen('employee', true)} setCreditorModalOpen={() => setModalOpen('creditor', true)}
-                  dueDate={dueDate as string} editingId={editingId} userName={userName} />
+                  dueDate={dueDate as string} editingId={editingId} userName={userName} isReadOnly={isCancelled} />
               ) : (
-                <CostVehicleForm vehicleList={vehicleList} vatRate={formData.vat_rate}
+                <CostVehicleForm vehicleList={vehicleList} vatRate={formData.vat_rate} isReadOnly={isCancelled}
                   handleVehicleCostChange={(id, val) => setVehicleList(prev => prev.map(v => v.id === id ? { ...v, cost_price: val } : v))}
                   amountBeforeTaxValue={amountBeforeTaxValue} vatAmountValue={vatAmountValue} totalAmountIncTaxValue={totalAmountIncTaxValue} />
               )}
@@ -177,7 +207,7 @@ const StockCostPage = () => {
             currentPage={currentPage} setCurrentPage={setCurrentPage}
             pageSize={pageSize} setPageSize={setPageSize}
             onNew={() => handleNew(true)} onEdit={handleEdit}
-            onRequestCancel={id => requestCancel(id, 'User Cancelled')}
+            onRequestCancel={handleOpenVoidModal}
           />
         );
     }
@@ -195,6 +225,16 @@ const StockCostPage = () => {
         creditorOptions={creditorOptions} onSelectCreditor={(row: any) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), supplier_id: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
         receiveModalOpen={modals.receive} onCloseReceive={() => setModalOpen('receive', false)}
         receiveItems={receiveItems} onSelectReceive={(row: any) => { handleLookupReceive(row.receive_id); setModalOpen('receive', false); }}
+      />
+      <VoidModal
+        open={modals.void}
+        onClose={() => setModalOpen('void', false)}
+        onConfirm={handleConfirmVoid}
+        title="ยกเลิกบันทึกต้นทุน"
+        docNo={items.find(i => i.id === itemToVoid)?.cost_code || '--'}
+        docType="ใบบันทึกต้นทุนมอเตอร์ไซค์"
+        requestedBy={userName}
+        voidDate={new Date().toLocaleDateString('th-TH')}
       />
       <ScrollToTop />
       <ActionSpeedDial actions={['receipt']} onAction={action => { if (action === 'receipt') Alert.info('กำลังเตรียมใบรับสินค้า...', 'ระบบกำลังประมวลผลเอกสารเพื่อดาวน์โหลด'); }} />

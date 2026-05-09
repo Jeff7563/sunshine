@@ -24,6 +24,9 @@ export interface RecallFormData {
   from_branch_id: string;
   created_by: string;
   remark: string;
+  status?: string;
+  cancelled_by?: string;
+  cancelled_date?: string;
 }
 
 export interface RecallHistoryItem {
@@ -37,4 +40,6 @@ export interface RecallHistoryItem {
   status: 'pending' | 'completed' | 'cancelled';
   remark?: string;
   vehicles?: RecallVehicle[];
+  cancelled_by?: string;
+  cancelled_date?: string;
 }

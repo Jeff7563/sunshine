@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { stockTransferApi } from '../services/transferApi';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import type { StockTransferItem, TransferVehicle, TransferType, TransferStatus } from '../types';
 
 /**
@@ -7,6 +8,7 @@ import type { StockTransferItem, TransferVehicle, TransferType, TransferStatus }
  * Hook หลักในการจัดการข้อมูลการโอนย้ายรถมอเตอร์ไซค์
  */
 export const useStockTransfer = () => {
+  const { updateStockStatus } = useVehicleMaster();
   const [items, setItems] = useState<StockTransferItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +25,7 @@ export const useStockTransfer = () => {
     } catch (err: any) {
       setError(err.message || 'Failed to fetch transfers');
       // Fallback: ลองดึงจาก localStorage ถ้า API พัง (ช่วง Dev)
-      const saved = localStorage.getItem('sunshine_stock_transfers_v2');
+      const saved = localStorage.getItem('sunshine_stock_transfers_v3');
       if (saved) setItems(JSON.parse(saved));
     } finally {
       setLoading(false);
@@ -43,27 +45,34 @@ export const useStockTransfer = () => {
 
     const payload = {
       ...data,
-      id: Date.now(), // Fake ID for mock
+      id: Date.now(),
       transfer_type: type,
       status: docStatus,
       vehicles: (data.vehicles || []).map(v => ({ ...v, transfer_status: vehicleStatus }))
     };
 
+    // 🔗 Sync with Master Vehicle if it's a direct warehouse move
+    if (type === 'warehouse' && data.vehicles) {
+      data.vehicles.forEach(v => {
+        updateStockStatus(v.chassis_no, 'พร้อมขาย', undefined, { id: Number(data.receiving_branch_id), name: data.receiving_branch_name || '' });
+      });
+    }
+
     try {
       const newItem = await stockTransferApi.create(payload);
       setItems((prev) => [...prev, newItem]);
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
-      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify([...current, newItem]));
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v3') || '[]');
+      localStorage.setItem('sunshine_stock_transfers_v3', JSON.stringify([...current, newItem]));
       return newItem;
     } catch (err: any) {
       // Fallback to local state if API fails
       console.warn('API Failed, using mock local storage', err.message);
       setItems((prev) => [...prev, payload as StockTransferItem]);
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
-      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify([...current, payload]));
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v3') || '[]');
+      localStorage.setItem('sunshine_stock_transfers_v3', JSON.stringify([...current, payload]));
       return payload as StockTransferItem;
     }
-  }, []);
+  }, [updateStockStatus]);
 
   /**
    * อัปเดตรายการ (ทั่วไป)
@@ -80,15 +89,15 @@ export const useStockTransfer = () => {
 
       const updatedItem = await stockTransferApi.update(id, finalData);
       setItems((prev) => prev.map((item) => (item.id === id ? updatedItem : item)));
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v3') || '[]');
       const updatedList = current.map((i: any) => i.id === id ? updatedItem : i);
-      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify(updatedList));
+      localStorage.setItem('sunshine_stock_transfers_v3', JSON.stringify(updatedList));
       return updatedItem;
     } catch (err: any) {
       console.warn('API Failed, using mock local storage', err.message);
       
       let finalData = { ...data };
-      const currentItems = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
+      const currentItems = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v3') || '[]');
       const currentItem = currentItems.find((i: any) => i.id === id);
       
       if (finalData.status === 'cancelled' && currentItem && currentItem.vehicles) {
@@ -104,7 +113,7 @@ export const useStockTransfer = () => {
         return item;
       }));
       const updatedList = currentItems.map((i: any) => i.id === id ? { ...i, ...finalData } : i);
-      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify(updatedList));
+      localStorage.setItem('sunshine_stock_transfers_v3', JSON.stringify(updatedList));
       if (!updatedMock) throw new Error('Item not found in mock state');
       return updatedMock;
     }
@@ -145,9 +154,9 @@ export const useStockTransfer = () => {
         return item;
       }));
 
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v3') || '[]');
       const updatedList = current.map((i: any) => i.id === id ? { ...i, ...approvalData } : i);
-      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify(updatedList));
+      localStorage.setItem('sunshine_stock_transfers_v3', JSON.stringify(updatedList));
 
       return { success: true };
     }
@@ -165,6 +174,18 @@ export const useStockTransfer = () => {
 
     try {
       const result = await stockTransferApi.receive(id, { receiver_staff_id: receiverId, receive_date: receiveDate });
+      
+      // 🔗 Sync with Master Vehicle on success
+      const currentItem = items.find(i => i.id === id);
+      if (currentItem && currentItem.vehicles) {
+        currentItem.vehicles.forEach(v => {
+          updateStockStatus(v.chassis_no, 'พร้อมขาย', 
+            { id: Number(currentItem.receiving_branch_id), name: currentItem.receiving_branch_name || '' },
+            { id: Number(currentItem.to_warehouse_id), name: currentItem.to_warehouse_name || '' }
+          );
+        });
+      }
+
       await fetchItems();
       return result;
     } catch (err: any) {
@@ -173,12 +194,21 @@ export const useStockTransfer = () => {
       setItems((prev) => prev.map((item) => {
         if (item.id === id) {
           const updatedVehicles = (item.vehicles || []).map(v => ({ ...v, transfer_status: 'Y' }));
+          
+          // 🔗 Sync with Master Vehicle in Fallback mode
+          updatedVehicles.forEach(v => {
+            updateStockStatus(v.chassis_no, 'พร้อมขาย', 
+              { id: Number(item.receiving_branch_id), name: item.receiving_branch_name || '' },
+              { id: Number(item.to_warehouse_id), name: item.to_warehouse_name || '' }
+            );
+          });
+
           return { ...item, ...receiveData, vehicles: updatedVehicles };
         }
         return item;
       }));
 
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v3') || '[]');
       const updatedList = current.map((i: any) => {
         if (i.id === id) {
           const updatedVehicles = (i.vehicles || []).map((v: any) => ({ ...v, transfer_status: 'Y' }));
@@ -186,11 +216,11 @@ export const useStockTransfer = () => {
         }
         return i;
       });
-      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify(updatedList));
+      localStorage.setItem('sunshine_stock_transfers_v3', JSON.stringify(updatedList));
 
       return { success: true };
     }
-  }, [fetchItems]);
+  }, [fetchItems, items, updateStockStatus]);
 
   /**
    * ลบรายการ
@@ -200,8 +230,8 @@ export const useStockTransfer = () => {
       await stockTransferApi.delete(id);
       setItems((prev) => prev.filter((item) => item.id !== id));
       
-      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v2') || '[]');
-      localStorage.setItem('sunshine_stock_transfers_v2', JSON.stringify(current.filter((i: any) => i.id !== id)));
+      const current = JSON.parse(localStorage.getItem('sunshine_stock_transfers_v3') || '[]');
+      localStorage.setItem('sunshine_stock_transfers_v3', JSON.stringify(current.filter((i: any) => i.id !== id)));
     } catch (err: any) {
       setError(err.message);
       throw err;
@@ -209,7 +239,7 @@ export const useStockTransfer = () => {
   }, []);
   
   const clearAll = useCallback(() => {
-    localStorage.removeItem('sunshine_stock_transfers_v2');
+    localStorage.removeItem('sunshine_stock_transfers_v3');
     setItems([]);
   }, []);
 

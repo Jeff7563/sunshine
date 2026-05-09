@@ -42,20 +42,98 @@ const MOCK_DATA: StockReceiveItem[] = [
       }
     ],
   },
+  {
+    id: 2,
+    receive_id: 'RCV-2026-0002',
+    receive_date: '2026-05-01',
+    delivery_date: '2026-04-30',
+    branch_id: 1,
+    branch_name: 'สาขาเมืองเชียงใหม่',
+    warehouse_id: 2,
+    warehouse_name: 'คลังรถใหม่',
+    supplier_id: 'CRD-002',
+    creditor_name: 'บริษัท เอ.พี. ฮอนด้า จำกัด',
+    delivery_no: 'DEL-888',
+    condition: 'รถใหม่',
+    status: 'received',
+    created_by: 'admin',
+    created_date: '2026-05-01T09:00:00Z',
+    remark: 'รถทดสอบข้อมูลครบ',
+    vehicles: [
+      {
+        id: 2,
+        chassis_no: 'TE594ST5401',
+        engine_no: 'AS6510ASTA',
+        license_plate: '1กข-1234',
+        brand: 'Yamaha',
+        model_desc: 'XMAX 300',
+        sub_model: 'Standard',
+        color: 'สีน้ำเงิน-เทา',
+        type_code: 'Scooter',
+        engine_size: 300,
+        manufacture_year: 2025,
+        mileage: 125,
+        location: 'โซน B2',
+        sale_price_vat: 179000,
+        contract_no: 'CON-2026-0099',
+        sale_date: '2026-05-07',
+        sale_type: 'H',
+        vehicle_registration: 'เชียงใหม่ 1กข-1234',
+        key_no: 'KEY-X99',
+        product_group: 'รถครอบครัว',
+        grade_in: 'A+',
+        grade_out: 'A',
+        receiver_code: 'EMP001',
+        transfer_no: 'TRF-001',
+        transfer_date: '2026-05-02',
+        ref_no: 'REF-999'
+      }
+    ],
+  },
 ];
+
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
 export const useStockReceive = () => {
   const { account } = useAuth()!;
-  const [items, setItems] = useLocalStorage<StockReceiveItem[]>('stock-receives', MOCK_DATA);
+  const [items, setItems] = useLocalStorage<StockReceiveItem[]>('stock-receives-v2', MOCK_DATA);
   const [loading] = useState(false);
+  const { upsertVehicle, updateStockStatus } = useVehicleMaster();
 
   const addItem = useCallback((data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
+    const now = new Date().toISOString();
     const vehicles: ReceiveVehicleItem[] = vehicleList.map((v) => ({
       ...v,
       id: nextVehicleId++,
       created_by: account?.acc_user || 'system',
-      created_date: new Date().toISOString(),
+      created_date: now,
     }));
+
+    // 🔗 Sync with Master Vehicle
+    vehicles.forEach(v => {
+      upsertVehicle({
+        chassis_no: v.chassis_no,
+        engine_no: v.engine_no,
+        brand_name: v.brand,
+        model_name: v.model_desc,
+        sub_model: v.sub_model,
+        color_name: v.color,
+        engine_size: v.engine_size,
+        manufacture_year: v.manufacture_year,
+        license_plate: v.license_plate,
+        branch_id: data.branch_id,
+        branch_name: '', // Will be filled by master hook or lookup
+        warehouse_id: data.warehouse_id,
+        warehouse_name: '',
+        stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
+        condition: data.condition === 'รถใหม่' ? 'ใหม่' : 'มือสอง',
+        receive_id: data.receive_id,
+        receive_date: data.receive_date,
+        sale_price_vat: v.sale_price_vat,
+        created_by: account?.acc_user || 'system',
+      });
+    });
+
     setItems((prev) => [
       ...prev,
       {
@@ -64,17 +142,40 @@ export const useStockReceive = () => {
         branch_name: '',
         warehouse_name: '',
         created_by: account?.acc_user || 'system',
-        created_date: new Date().toISOString(),
+        created_date: now,
         vehicles,
       },
     ]);
-  }, [setItems, account]);
+  }, [setItems, account, upsertVehicle]);
 
   const updateItem = useCallback((id: number, data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
+    const now = new Date().toISOString();
     const vehicles: ReceiveVehicleItem[] = vehicleList.map((v) => ({
       ...v,
       id: nextVehicleId++,
     }));
+
+    // 🔗 Sync with Master Vehicle
+    vehicles.forEach(v => {
+      upsertVehicle({
+        chassis_no: v.chassis_no,
+        engine_no: v.engine_no,
+        brand_name: v.brand,
+        model_name: v.model_desc,
+        sub_model: v.sub_model,
+        color_name: v.color,
+        engine_size: v.engine_size,
+        manufacture_year: v.manufacture_year,
+        license_plate: v.license_plate,
+        branch_id: data.branch_id,
+        warehouse_id: data.warehouse_id,
+        stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
+        receive_id: data.receive_id,
+        receive_date: data.receive_date,
+        sale_price_vat: v.sale_price_vat,
+      });
+    });
+
     setItems((prev) =>
       prev.map((item) =>
         item.id === id
@@ -82,7 +183,7 @@ export const useStockReceive = () => {
           : item
       )
     );
-  }, [setItems]);
+  }, [setItems, upsertVehicle]);
 
   const requestCancel = useCallback((id: number, reason: string) => {
     setItems((prev) => prev.map((item) => {
@@ -91,7 +192,8 @@ export const useStockReceive = () => {
         ...item, 
         status: 'cancelled', 
         cancel_reason: reason, 
-        cancelled_by: account?.acc_user || 'system' 
+        cancelled_by: account?.acc_user || 'system',
+        cancelled_date: new Date().toISOString()
       };
     }));
   }, [setItems, account]);

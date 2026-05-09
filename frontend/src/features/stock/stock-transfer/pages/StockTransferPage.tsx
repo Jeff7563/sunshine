@@ -2,10 +2,10 @@ import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
-import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
+import { TbArrowsTransferDown, TbFileDescription, TbClockHour4, TbInfoCircle, TbBan, TbSearch } from 'react-icons/tb';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial } from '../../components';
+import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial, VoidInformationBanner } from '../../components';
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
 import { useStockTransfer } from '../hooks/useStockTransfer';
@@ -124,6 +124,8 @@ const StockTransferPage = () => {
     }
   }, [viewMode, formData.transfer_no, savedItems, handleInputChange]);
 
+  const isCancelled = formData.status === 'cancelled';
+
   const handleNew = (isQuickAction = false) => {
     const reset = () => { resetForm({ ...emptyForm }); resetSelection([]); setActiveTab('header'); setViewMode('form'); };
     if (isQuickAction) reset(); else confirmReset(reset);
@@ -156,8 +158,11 @@ const StockTransferPage = () => {
       <StickyFormHeader
         title="บันทึกการโอนย้ายรถออกจากสาขา" icon={TbArrowsTransferDown}
         breadcrumbs={[{ label: 'Stock' }, { label: 'Transfer', active: true }]}
-        onBack={() => setViewMode('dashboard')} onSave={handleSubmit}
-        onExit={() => setViewMode('dashboard')} onNew={() => handleNew(false)}
+        onBack={() => setViewMode('dashboard')} 
+        onSave={isCancelled ? undefined : handleSubmit}
+        onExit={() => setViewMode('dashboard')} 
+        onNew={() => handleNew(false)}
+        onVoid={(!editingId || isCancelled) ? undefined : () => Alert.info('Coming Soon', 'ระบบยกเลิกแจ้งย้ายกำลังอยู่ระหว่างพัฒนา')}
         recorderName={formData.created_by || userName || '-'}
         recordDate={formatMetaDate(formData.created_date) || '-'}
         docNo={formData.transfer_no || '--'} docLabel="Transfer No." saveLabel="บันทึกใบโอนย้าย"
@@ -180,10 +185,19 @@ const StockTransferPage = () => {
         </button>
       </div>
       <div className="flex-1 min-h-0 overflow-auto bg-gray-50/30 p-6">
+        {/* ── Void Information Banner (Global for transfer form) ── */}
+        {isCancelled && (
+          <VoidInformationBanner 
+            reason={formData.remark} 
+            cancelledBy={formData.cancelled_by || 'System'} 
+            createdDate={formData.cancelled_date} 
+          />
+        )}
+
         {activeTab === 'header' ? (
-          <TransferHeaderForm formData={formData} handleInputChange={handleInputChange} setModal={setModal} activeBranches={activeBranches} fromWarehouses={fromWarehouses} toWarehouses={toWarehouses} userName={userName} />
+          <TransferHeaderForm formData={formData} handleInputChange={handleInputChange} setModal={setModal} activeBranches={activeBranches} fromWarehouses={fromWarehouses} toWarehouses={toWarehouses} userName={userName} isReadOnly={isCancelled} />
         ) : (
-          <TransferVehicleSelection sourceVehicles={filteredSource} targetVehicles={targetVehicles} selectedSourceIds={selectedSourceIds} selectedTargetIds={selectedTargetIds} searchTerm={stockSearchTerm} onSearchChange={setStockSearchTerm} onToggleSource={toggleSource} onToggleTarget={toggleTarget} onMoveToTarget={moveToTarget} onMoveToSource={moveToSource} warehouses={warehouses} fromWarehouseName={warehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name} toWarehouseName={warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name} />
+          <TransferVehicleSelection sourceVehicles={filteredSource} targetVehicles={targetVehicles} selectedSourceIds={selectedSourceIds} selectedTargetIds={selectedTargetIds} searchTerm={stockSearchTerm} onSearchChange={setStockSearchTerm} onToggleSource={toggleSource} onToggleTarget={toggleTarget} onMoveToTarget={moveToTarget} onMoveToSource={moveToSource} warehouses={warehouses} fromWarehouseName={warehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name} toWarehouseName={warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name} isReadOnly={isCancelled} />
         )}
       </div>
       <LookupModal open={modals.recall} title="สอบถามใบเรียกเก็บ" data={[]} columns={[]} onSelect={() => {}} onClose={() => setModal('recall', false)} />

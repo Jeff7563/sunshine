@@ -1,5 +1,5 @@
 import { FaPlus, FaPencil, FaTrash, FaMagnifyingGlass } from 'react-icons/fa6';
-import { TbTools } from 'react-icons/tb';
+import { TbTools, TbSearch, TbBan } from 'react-icons/tb';
 import { SummaryCard, SearchBar, DashboardMainTable, ActionSpeedDial } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import type { StockRepairItem, RepairLineFormData } from '../types';
@@ -80,14 +80,19 @@ const RepairDashboard = ({
         }
         data={paginatedItems}
         onRowClick={onEdit}
+        rowClassName={(item) => 
+          item.current_status === 'cancelled' 
+            ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' 
+            : ''
+        }
         columns={[
-          { header: <span className="whitespace-nowrap text-[11px]">เลขที่ JOB</span>, key: 'job_no', width: '10%', render: (item) => <span className="text-[13px] font-bold text-orange-600 tracking-tight uppercase whitespace-nowrap">{item.job_no}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">วันที่</span>, key: 'record_date', width: '8%', render: (item) => <span className="text-[13px] font-semibold text-gray-500 tabular-nums whitespace-nowrap">{item.record_date}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">เลขตัวถัง</span>, key: 'chassis_no', width: '15%', render: (item) => <span className="text-[13px] font-bold text-gray-800 tracking-tight whitespace-nowrap">{item.chassis_no}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">รถ / ทะเบียน</span>, width: '12%', render: (item) => <span className="text-[13px] font-semibold text-gray-700 truncate max-w-[150px]">{item.brand} {item.model_desc}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">ผู้รับผิดชอบ</span>, width: '10%', render: (item) => <span className="text-[13px] font-semibold text-gray-600 truncate">{item.mechanic_id || '-'}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">ยอดสุทธิ</span>, align: 'right', width: '10%', render: (item) => <span className="text-[13px] font-bold text-gray-900 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((ls: number, li: RepairLineFormData) => ls + ((li.quantity || 1) * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">ยอดรวม</span>, align: 'right', width: '10%', render: (item) => <span className="text-[13px] font-bold text-orange-600 tabular-nums whitespace-nowrap">{(item.repair_items || []).reduce((s: number, i: RepairLineFormData) => s + ((i.quantity || 1) * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
+          { header: <span className="whitespace-nowrap text-[11px]">เลขที่ JOB</span>, key: 'job_no', width: '10%', render: (item) => <span className={`text-[13px] font-bold tracking-tight uppercase whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-orange-600'}`}>{item.job_no}</span> },
+          { header: <span className="whitespace-nowrap text-[11px]">วันที่</span>, key: 'record_date', width: '8%', render: (item) => <span className={`text-[13px] font-semibold tabular-nums whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-gray-500'}`}>{item.record_date}</span> },
+          { header: <span className="whitespace-nowrap text-[11px]">เลขตัวถัง</span>, key: 'chassis_no', width: '15%', render: (item) => <span className={`text-[13px] font-bold tracking-tight whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-gray-800'}`}>{item.chassis_no}</span> },
+          { header: <span className="whitespace-nowrap text-[11px]">รถ / ทะเบียน</span>, width: '12%', render: (item) => <span className={`text-[13px] font-semibold truncate max-w-[150px] ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-gray-700'}`}>{item.brand} {item.model_desc}</span> },
+          { header: <span className="whitespace-nowrap text-[11px]">ผู้รับผิดชอบ</span>, width: '10%', render: (item) => <span className={`text-[13px] font-semibold truncate ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-gray-600'}`}>{item.mechanic_id || '-'}</span> },
+          { header: <span className="whitespace-nowrap text-[11px]">ยอดสุทธิ</span>, align: 'right', width: '10%', render: (item) => <span className={`text-[13px] font-bold tabular-nums whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-gray-900'}`}>{(item.repair_items || []).reduce((ls: number, li: RepairLineFormData) => ls + ((li.quantity || 1) * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
+          { header: <span className="whitespace-nowrap text-[11px]">ยอดรวม</span>, align: 'right', width: '10%', render: (item) => <span className={`text-[13px] font-bold tabular-nums whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-orange-600'}`}>{(item.repair_items || []).reduce((s: number, i: RepairLineFormData) => s + ((i.quantity || 1) * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
           {
             header: <span className="whitespace-nowrap text-[11px]">สถานะ</span>, align: 'center', width: '10%',
             render: (item) => {
@@ -101,12 +106,27 @@ const RepairDashboard = ({
             }
           },
           {
-            header: <span className="whitespace-nowrap text-[11px]">เครื่องมือ</span>, align: 'right', width: '9%',
+            header: <span className="whitespace-nowrap text-[11px]">เครื่องมือ</span>, align: 'center', width: '9%',
             render: (item) => (
-              <div className="flex justify-end gap-1.5">
-                <button onClick={e => { e.stopPropagation(); onEdit(item); }} className="w-8 h-8 rounded-lg flex items-center justify-center bg-white border border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 transition-all shadow-sm"><FaPencil size={12} /></button>
+              <div className="flex justify-center gap-1.5">
+                <button 
+                  onClick={e => { e.stopPropagation(); onEdit(item); }} 
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all shadow-sm ${
+                    item.current_status === 'cancelled'
+                      ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600'
+                      : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50'
+                  }`}
+                  title={item.current_status === 'cancelled' ? 'ดูรายละเอียด (ยกเลิกแล้ว)' : 'แก้ไขรายการ'}
+                >
+                  {item.current_status === 'cancelled' ? (
+                    <TbSearch size={14} />
+                  ) : (
+                    <FaPencil size={12} />
+                  )}
+                </button>
+                
                 {item.current_status !== 'cancelled' && (
-                  <button onClick={e => { e.stopPropagation(); onRequestCancel(item.id); }} className="w-8 h-8 rounded-lg flex items-center justify-center bg-white border border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 transition-all shadow-sm"><FaTrash size={12} /></button>
+                  <button onClick={e => { e.stopPropagation(); onRequestCancel(item.id); }} className="w-8 h-8 rounded-lg flex items-center justify-center bg-white border border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 transition-all shadow-sm" title="ยกเลิกรายการ"><TbBan size={16} /></button>
                 )}
               </div>
             )

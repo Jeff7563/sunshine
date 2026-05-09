@@ -327,16 +327,22 @@ const RetroactiveTaxInvoiceContent = () => {
         title={searchType === 'receive_id' ? 'เลือกเอกสารรับเข้า' : 'เลือกจากรายการรถยนต์'}
         data={
           searchType === 'receive_id'
-          ? items.map(item => ({
-              ...item,
-              total_vehicles: item.vehicles.length
-            }))
-          : items.flatMap(item => item.vehicles.map(v => ({
-              ...v,
-              receive_id: item.receive_id,
-              receive_date: item.receive_date,
-              creditor_name: item.creditor_name
-            })))
+          ? items
+              .filter(item => item.vehicles.some(v => !v.invoice_no)) // Requirement #15: กรองเฉพาะใบที่มีรถที่ยังไม่มีใบกำกับ
+              .map(item => ({
+                ...item,
+                total_vehicles: item.vehicles.filter(v => !v.invoice_no).length // แสดงจำนวนที่ยังไม่ได้ทำ
+              }))
+          : items.flatMap(item => 
+              item.vehicles
+                .filter(v => !v.invoice_no) // Requirement #15: กรองเฉพาะรถที่ยังไม่มีใบกำกับ
+                .map(v => ({
+                  ...v,
+                  receive_id: item.receive_id,
+                  receive_date: item.receive_date,
+                  creditor_name: item.creditor_name
+                }))
+            )
         }
         columns={
           searchType === 'receive_id' 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TbReceiptTax, TbBuildingWarehouse, TbFolder, TbFileSpreadsheet, TbX, TbInfoCircle } from 'react-icons/tb';
+import { TbReceiptTax, TbBuildingWarehouse, TbFolder, TbFileSpreadsheet, TbX, TbInfoCircle, TbBan } from 'react-icons/tb';
 import { FormInput, LookupInput, FormSelect } from '../../components/FormElements';
 import type { StockReceiveFormData, ReceiveVehicleItem } from '../types';
 
@@ -54,7 +54,8 @@ const ReceiveTabContent = ({
   onOpenBranchModal, onOpenWarehouseModal, errors,
   onOpenCreditorModal, onClearError, onImportExcel, onCancelImport, importedFile,
   existingItems = [], editingItemId,
-}: Props) => {
+  isReadOnly = false,
+}: Props & { isReadOnly?: boolean }) => {
 
   // ── ตรวจสอบว่ากรอก Header ครบพอจะ Import ได้ยัง ──
   const isHeaderReady = formData.branch_id !== 0 && !!(formData.source_from || '').trim();
@@ -64,6 +65,16 @@ const ReceiveTabContent = ({
   const handleInvoiceBlur = () => {
     const inv = (formData.invoice_no || '').trim();
     if (!inv) { setInvoiceDuplicate(null); return; }
+    
+    // Requirement #9: อนุญาตให้ซ้ำได้เฉพาะกรณีที่มีเครื่องหมาย - หรือ / ต่อท้ายเท่านั้น
+    // ถ้าไม่มีเครื่องหมายพิเศษเหล่านี้ ให้เช็คซ้ำตามปกติ
+    const hasSpecialChar = inv.endsWith('-') || inv.endsWith('/');
+    
+    if (hasSpecialChar) {
+      setInvoiceDuplicate(null); // อนุญาต
+      return;
+    }
+
     const match = existingItems.find(i =>
       i.id !== (editingItemId ?? -1) &&
       (i.invoice_no || '').trim().toLowerCase() === inv.toLowerCase()
@@ -89,6 +100,7 @@ const ReceiveTabContent = ({
     (c) => (c.supplier_id || '').toLowerCase() === (formData.supplier_id || '').trim().toLowerCase()
   );
 
+
   return (
     <div className="bg-transparent flex flex-col gap-6">
       <input id="excel-import-input" type="file" accept=".xlsx, .xls, .csv" className="hidden" onChange={handleFileChange} />
@@ -111,20 +123,22 @@ const ReceiveTabContent = ({
             <p className="text-xs font-bold uppercase tracking-widest opacity-80 leading-none">นำเข้าตามสถานะ</p>
             <p className="text-base font-semibold leading-tight mt-0.5">{formData.source_from || '-'}</p>
           </div>
-          <button
-            type="button"
-            onClick={onCancelImport}
-            className="shrink-0 flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 border border-white/30 rounded-xl text-sm font-bold transition-all active:scale-95"
-          >
-            <TbX size={16} />
-            ยกเลิก Excel นี้
-          </button>
+          {!isReadOnly && (
+            <button
+              type="button"
+              onClick={onCancelImport}
+              className="shrink-0 flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 border border-white/30 rounded-xl text-sm font-bold transition-all active:scale-95"
+            >
+              <TbX size={16} />
+              ยกเลิก Excel นี้
+            </button>
+          )}
         </div>
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 relative z-10 items-start">
         {/* Main Document Section (8 cols) */}
-        <div className="xl:col-span-8 bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30">
+        <div className={`xl:col-span-8 bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30 ${isReadOnly ? 'pointer-events-none' : ''}`}>
           <div className="flex items-center justify-between mb-10 border-b border-gray-50 pb-8 relative z-10">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 transition-transform group-hover/container:scale-110">
@@ -135,26 +149,28 @@ const ReceiveTabContent = ({
               </div>
             </div>
 
-            {/* ── ปุ่ม Import Excel (disabled ถ้ายังไม่กรอก Header) ── */}
+            {/* ── ปุ่ม Import Excel (disabled ถ้ายังไม่กรอก Header หรือยกเลิกแล้ว) ── */}
             <div className="flex items-center gap-4">
-              {!isHeaderReady && (
+              {!isHeaderReady && !isReadOnly && (
                 <div className="flex items-center gap-1.5 text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 animate-in slide-in-from-right duration-300">
                   <TbInfoCircle size={18} className="shrink-0" />
                   <span className="text-sm font-semibold whitespace-nowrap">กรุณาเลือกสาขาและประเภทที่มาก่อน</span>
                 </div>
               )}
-              <button
-                type="button"
-                disabled={!isHeaderReady}
-                onClick={() => isHeaderReady && document.getElementById('excel-import-input')?.click()}
-                className={`px-8 py-3 rounded-2xl text-sm font-bold transition-all flex items-center gap-3 shadow-md ${isHeaderReady
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer'
-                  : 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed shadow-none'
-                  }`}
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
-                {isHeaderReady ? `นำเข้า EXCEL (${formData.source_from})` : 'นำเข้าข้อมูล EXCEL'}
-              </button>
+              {!isReadOnly && (
+                <button
+                  type="button"
+                  disabled={!isHeaderReady}
+                  onClick={() => isHeaderReady && document.getElementById('excel-import-input')?.click()}
+                  className={`px-8 py-3 rounded-2xl text-sm font-bold transition-all flex items-center gap-3 shadow-md ${isHeaderReady
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer'
+                    : 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed shadow-none'
+                    }`}
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                  {isHeaderReady ? `นำเข้า EXCEL (${formData.source_from})` : 'นำเข้าข้อมูล EXCEL'}
+                </button>
+              )}
             </div>
           </div>
 
@@ -263,8 +279,8 @@ const ReceiveTabContent = ({
         </div>
 
         {/* Tax Section - Styled like a premium sidebar Info card */}
-        <div className="xl:col-span-4">
-          <div className="h-full bg-amber-50/20 rounded-[2.5rem] p-10 border border-amber-100 relative overflow-hidden flex flex-col group/tax shadow-sm hover:shadow-md transition-all">
+        <div className={`xl:col-span-4 ${isReadOnly ? 'pointer-events-none opacity-80' : ''}`}>
+          <div className="h-full bg-amber-50/20 rounded-[2.5rem] p-10 border border-amber-100 relative overflow-hidden flex flex-col group/tax transition-all">
             <div className="absolute top-0 right-0 w-40 h-40 bg-orange-200 rounded-full blur-[80px] opacity-10 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
             <div className="flex items-center gap-4 mb-10 border-b border-amber-100/50 pb-6 relative z-10">
@@ -287,12 +303,13 @@ const ReceiveTabContent = ({
                   onBlur={handleInvoiceBlur}
                   placeholder="ระบุเลขที่ใบกำกับภาษี..."
                   orientation="vertical"
+                  disabled={isReadOnly}
                   className={`bg-white/80 uppercase ${invoiceDuplicate
                     ? '!border-amber-400 focus:!ring-amber-400/20'
                     : '!border-amber-100 focus:!border-orange-400'
                     }`}
                 />
-                {invoiceDuplicate && (
+                {invoiceDuplicate && !isReadOnly && (
                   <div className="flex items-center gap-2 text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 animate-in fade-in duration-200">
                     <TbInfoCircle size={14} className="shrink-0" />
                     <p className="text-sm font-semibold">⚠️ เลขใบกำกับ <span className="font-bold">{invoiceDuplicate}</span> ถูกใช้ไปแล้ว — ที่ถูกต้องให้ลงท้ายด้วย - หรือ /</p>
@@ -305,6 +322,7 @@ const ReceiveTabContent = ({
                 value={formData.invoice_date}
                 onChange={(e) => setFormData((p) => ({ ...p, invoice_date: e.target.value }))}
                 orientation="vertical"
+                disabled={isReadOnly}
                 className="!border-amber-100 focus:!border-orange-400 bg-white/80"
               />
               <FormInput
@@ -313,6 +331,7 @@ const ReceiveTabContent = ({
                 onChange={(e) => setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))}
                 placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
                 orientation="vertical"
+                disabled={isReadOnly}
                 className="!border-amber-100 focus:!border-orange-400 bg-white/80"
               />
             </div>
