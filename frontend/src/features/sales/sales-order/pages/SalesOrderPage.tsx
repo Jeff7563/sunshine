@@ -897,7 +897,7 @@ const SalesOrderPage = () => {
                 </div>
                 <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกการขายสดใหม่</p>
               </div>
-              <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">สร้างใบขายสดใหม่ ระบุข้อมูลลูกค้า สินค้า และรายละเอียดการชำระเงิน</p>
+              <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">สร้างใบขายสด ผู้ซื้อและและสินค้า อุปกรณ์ และรายละเอียดการชำระเงิน</p>
             </button>
 
             <button
