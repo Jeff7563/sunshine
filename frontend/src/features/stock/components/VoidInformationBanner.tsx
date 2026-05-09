@@ -14,11 +14,13 @@ export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
   createdDate
 }) => {
   const [timeLeft, setTimeLeft] = useState('24:00:00');
+  // 🔗 Capture mount time for fallback once
+  const [mountTime] = useState(new Date().toISOString());
 
   useEffect(() => {
     const calculateTime = () => {
-      // Fallback: หากไม่มี createdDate ให้ใช้เวลาปัจจุบัน (สำหรับเคสที่เพิ่งยกเลิกแต่ยังไม่มี timestamp)
-      const baseDate = createdDate || new Date().toISOString();
+      // Fallback: หากไม่มี createdDate ให้ใช้เวลาตอนที่ Component mount
+      const baseDate = createdDate || mountTime;
       const start = new Date(baseDate).getTime();
 
       if (isNaN(start)) {

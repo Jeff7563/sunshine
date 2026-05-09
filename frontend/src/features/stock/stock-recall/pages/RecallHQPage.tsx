@@ -48,31 +48,36 @@ const docStatusBadge = (status: string) => {
   return <span className={`${base} bg-gray-50 text-gray-400 border-gray-200 px-4 py-1.5`}>ยกเลิก</span>;
 };
 
+import { useStockRecall } from '../hooks/useStockRecall';
+
 // ─── Page Component ───────────────────────────────────────────────────────────
 const RecallHQPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const { items: branches } = useStockBranch();
+  const { items: historyItems, addItem, updateItem, deleteItem, requestCancel, clearHistory } = useStockRecall();
 
   // ── View & Form State ──────────────────────────────────────────────────────
   const [viewMode, setViewMode] = useState<'dashboard' | 'form'>('dashboard');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [isNew, setIsNew] = useState(true);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<RecallFormData>({ 
     recall_no: '', 
     recall_date: today, 
     from_branch_id: '', 
     created_by: '', 
     remark: '',
-    status: 'completed' // Default status
+    status: 'completed'
   });
-  const [historyItems, setHistoryItems] = useState<RecallHistoryItem[]>([...mockHistory]);
+  
   const [modals, setModals] = useState({ branch: false, staff: false, void: false });
   const [itemToVoid, setItemToVoid] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // ── Vehicle Table State ────────────────────────────────────────────────────
   const [vehicles, setVehicles] = useState<RecallVehicle[]>([]);
@@ -160,58 +165,100 @@ const RecallHQPage = () => {
 
   const handleNew = () => {
     setForm({ recall_no: generateRecallNo(), recall_date: today, from_branch_id: '', created_by: '', remark: '', status: 'completed' });
-    setSelectedIds(new Set()); setVehicles([]); setIsNew(true); setViewMode('form');
+    setSelectedIds(new Set()); setVehicles([]); setIsNew(true); setEditingId(null); setViewMode('form');
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (isSaving) return;
     if (!form.recall_no) { Alert.warning('กรุณากรอกเลขที่เรียกกลับ'); return; }
     
-    const newItem: RecallHistoryItem = {
-      id: isNew ? Date.now() : (historyItems.find(i => i.recall_no === form.recall_no)?.id || Date.now()),
-      recall_no: form.recall_no,
-      recall_date: form.recall_date,
-      from_branch_name: branches.find(b => String(b.branch_id) === form.from_branch_id)?.branch_name || 'สาขา',
-      created_by: form.created_by || userName,
-      total_vehicles: vehicles.length,
-      status: 'completed',
-      remark: form.remark
-    };
+    // 🔥 Requirement: ต้องเลือกสาขาต้นทาง
+    if (!form.from_branch_id) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกสาขาต้นทางที่ต้องการเรียกเก็บรถ');
+      return;
+    }
 
-    setHistoryItems(prev => {
-      if (isNew) return [newItem, ...prev];
-      return prev.map(i => i.recall_no === form.recall_no ? newItem : i);
-    });
+    // 🔥 Requirement: ต้องเลือกพนักงานผู้ทำรายการ
+    if (!form.created_by) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกพนักงานผู้ทำรายการก่อนบันทึก');
+      return;
+    }
+    
+    // Check if at least one vehicle is selected
+    if (selectedIds.size === 0) {
+      Alert.warning('ไม่สามารถบันทึกได้', 'กรุณาเลือกอย่างน้อย 1 รายการเพื่อดำเนินการเรียกเก็บรถ');
+      return;
+    }
 
-    // Requirement #48 & #49: Audit Log
-    const auditLog = createAuditEntry({
-      action_type: isNew ? 'CREATE' : 'UPDATE',
-      module_name: 'stock-recall',
-      ref_no: form.recall_no,
-      performed_by: userName,
-      reason: isNew ? `เปิดใบเรียกเก็บรถจำนวน ${vehicles.length} คัน` : 'แก้ไขข้อมูลใบเรียกเก็บ'
-    });
-    console.log('[RECALL AUDIT LOG]:', auditLog);
+    try {
+      setIsSaving(true);
+      Alert.loading('กำลังบันทึกข้อมูล...');
 
-    Alert.success('บันทึกสำเร็จ');
-    setViewMode('dashboard');
+      const branchName = branches.find(b => String(b.branch_id) === form.from_branch_id)?.branch_name || 'สาขา';
+      const selectedVehicles = vehicles.filter(v => selectedIds.has(v.id));
+      
+      const data: Omit<RecallHistoryItem, 'id'> = {
+        recall_no: form.recall_no,
+        recall_date: form.recall_date,
+        from_branch_id: form.from_branch_id,
+        from_branch_name: branchName,
+        created_by: form.created_by || userName,
+        total_vehicles: selectedVehicles.length,
+        status: 'completed',
+        remark: form.remark,
+        vehicles: selectedVehicles
+      };
+
+      if (isNew) {
+        await addItem(data);
+      } else if (editingId) {
+        await updateItem(editingId, data);
+      }
+
+      createAuditEntry({
+        action_type: isNew ? 'CREATE' : 'UPDATE',
+        module_name: 'stock-recall',
+        ref_no: form.recall_no,
+        performed_by: userName,
+        reason: isNew ? `เปิดใบเรียกเก็บรถจำนวน ${selectedVehicles.length} คัน` : 'แก้ไขข้อมูลใบเรียกเก็บ'
+      });
+
+      setTimeout(() => {
+        Alert.success('บันทึกสำเร็จ', `ดำเนินการเรียกเก็บรถจำนวน ${selectedVehicles.length} คัน เรียบร้อยแล้ว`);
+        setViewMode('dashboard');
+        setIsSaving(false);
+      }, 600);
+    } catch (error) {
+      setIsSaving(false);
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง');
+    }
   };
 
   const handleVoid = (remark: string) => {
     const targetNo = itemToVoid || form.recall_no;
-    const cancelMeta = { cancelled_by: userName, cancelled_date: new Date().toISOString() };
     
+    // 🔥 Use hook's requestCancel for persistence
+    requestCancel(targetNo, remark, userName);
+
     // Requirement #50: Audit Log for Cancellation
-    const auditLog = createAuditEntry({
+    createAuditEntry({
       action_type: 'CANCEL',
       module_name: 'stock-recall',
       ref_no: targetNo,
       performed_by: userName,
       reason: remark
     });
-    console.log('[RECALL VOID AUDIT LOG]:', auditLog);
 
-    setHistoryItems(prev => prev.map(i => i.recall_no === targetNo ? { ...i, status: 'cancelled', remark, ...cancelMeta } : i));
-    if (form.recall_no === targetNo) setForm(p => ({ ...p, status: 'cancelled', remark, ...cancelMeta }));
+    if (form.recall_no === targetNo) {
+      setForm(p => ({ 
+        ...p, 
+        status: 'cancelled', 
+        remark, 
+        cancelled_by: userName, 
+        cancelled_date: new Date().toISOString() 
+      }));
+    }
+
     Alert.success('ยกเลิกสำเร็จ'); 
     setModal('void', false);
     setItemToVoid(null);
@@ -245,6 +292,31 @@ const RecallHQPage = () => {
                   </div>
                   <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิดใบเรียกกลับรถจากทุกสาขา เข้าสู่สต็อกส่วนกลาง HQ</p>
                 </button>
+
+                <button 
+                  onClick={() => {
+                    Alert.confirm('ล้างข้อมูลทั้งหมด?', 'คุณต้องการลบประวัติการเรียกเก็บรถทั้งหมดใช่หรือไม่? (ย้อนคืนไม่ได้)').then(r => {
+                      if (r.isConfirmed) {
+                        clearHistory();
+                        Alert.success('ล้างข้อมูลเรียบร้อย');
+                        createAuditEntry({
+                          action_type: 'DELETE',
+                          module_name: 'stock-recall',
+                          ref_no: 'ALL-RECORDS',
+                          performed_by: userName,
+                          reason: 'ล้างข้อมูลทดสอบทั้งหมด'
+                        });
+                      }
+                    });
+                  }}
+                  className="text-left rounded-xl border border-red-500/10 bg-gradient-to-br from-red-50/30 to-white px-6 py-6 hover:border-red-500/40 hover:shadow-md transition-all group shadow-sm"
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2.5 bg-red-100 text-red-600 rounded-lg group-hover:bg-red-500 group-hover:text-white transition-colors shadow-inner border border-red-200 group-hover:border-red-600"><FaTrash size={16} /></div>
+                    <p className="font-semibold text-gray-800 text-base group-hover:text-red-700 transition-colors">ล้างประวัติทั้งหมด</p>
+                  </div>
+                  <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ลบข้อมูลรายการทั้งหมดเพื่อเริ่มต้นใหม่ (สำหรับทดสอบ)</p>
+                </button>
               </div>
             </div>
           </section>
@@ -275,7 +347,7 @@ const RecallHQPage = () => {
               { header: 'จำนวนรถ', align: 'center', render: (item: RecallHistoryItem) => <span className={`px-3 py-1 rounded-lg text-sm font-semibold border shadow-sm ${item.status === 'cancelled' ? 'bg-gray-100/50 text-gray-400 border-gray-100' : 'bg-gray-50 text-gray-950 border-gray-200'}`}>{item.total_vehicles} คัน</span> },
               { header: 'สถานะ', align: 'center', render: (item: RecallHistoryItem) => docStatusBadge(item.status) },
               {
-                header: 'เครื่องมือ', align: 'center', width: '10%',
+                header: 'เครื่องมือ', align: 'center', width: '12%',
                 render: (item: RecallHistoryItem) => (
                   <div className="flex justify-center gap-2 transition-all">
                     <button 
@@ -287,9 +359,13 @@ const RecallHQPage = () => {
                           from_branch_id: String(item.from_branch_id || ''), 
                           created_by: item.created_by, 
                           remark: item.remark || '',
-                          status: item.status || 'completed'
+                          status: item.status || 'completed',
+                          cancelled_by: item.cancelled_by,
+                          cancelled_date: item.cancelled_date
                         }); 
-                        setVehicles(item.vehicles || mockVehicles); 
+                        setVehicles(item.vehicles || []); 
+                        setIsNew(false);
+                        setEditingId(item.id);
                         setViewMode('form'); 
                       }} 
                       className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${
@@ -307,7 +383,7 @@ const RecallHQPage = () => {
                     </button>
                     
                     {item.status !== 'cancelled' && (
-                      <button onClick={e => { e.stopPropagation(); setItemToVoid(item.recall_no); setModal('void', true); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn">
+                      <button onClick={e => { e.stopPropagation(); setItemToVoid(item.recall_no); setModal('void', true); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn" title="ปิดใบเรียกเก็บ (Void)">
                         <TbBan className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
                       </button>
                     )}
@@ -380,7 +456,7 @@ const RecallHQPage = () => {
           vehiclePageSize={vehiclePageSize} setVehiclePageSize={setVehiclePageSize}
           isReadOnly={isCancelled}
           onSelectDeadStock={handleSelectDeadStock}
-          onConfirmSelection={() => setViewMode('dashboard')}
+          onConfirmSelection={handleSave}
         />
       </div>
 

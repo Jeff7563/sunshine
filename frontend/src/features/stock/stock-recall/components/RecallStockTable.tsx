@@ -31,6 +31,7 @@ interface RecallStockTableProps {
   setVehiclePageSize: (size: number) => void;
   onSelectDeadStock: () => void;
   onConfirmSelection: () => void;
+  isReadOnly?: boolean;
 }
 
 const agingBadge = (days: number) => {
@@ -63,6 +64,7 @@ const RecallStockTable = ({
   agingSort, setAgingSort, dateSort, setDateSort,
   vehiclePage, setVehiclePage, vehiclePageSize, setVehiclePageSize,
   onSelectDeadStock, onConfirmSelection,
+  isReadOnly = false,
 }: RecallStockTableProps) => {
   return (
     <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden group/table relative">
@@ -70,7 +72,11 @@ const RecallStockTable = ({
       <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500 gap-6">
         <h3 className="text-white font-semibold text-base uppercase shrink-0 tracking-widest">รายการรถในสต็อก</h3>
         <div className="flex items-center gap-3 flex-1 justify-end">
-          <button onClick={onSelectDeadStock} className="px-4 py-2 bg-rose-500/10 border border-rose-500/30 text-rose-500 rounded-lg text-sm font-semibold hover:bg-rose-500 hover:text-white transition-all flex items-center gap-2 group/dead">
+          <button 
+            disabled={isReadOnly}
+            onClick={onSelectDeadStock} 
+            className="px-4 py-2 bg-rose-500/10 border border-rose-500/30 text-rose-500 rounded-lg text-sm font-semibold hover:bg-rose-500 hover:text-white transition-all flex items-center gap-2 group/dead disabled:opacity-30 disabled:cursor-not-allowed"
+          >
             <TbClockBolt size={18} className="group-hover/dead:animate-pulse" /> เลือก Dead Stock
           </button>
           <div className="h-8 w-[1px] bg-gray-800 mx-1" />
@@ -89,7 +95,7 @@ const RecallStockTable = ({
 
       <div className="overflow-x-auto relative">
         {/* Selection Summary Bar */}
-        {selectionSummary && (
+        {selectionSummary && !isReadOnly && (
           <div className="sticky bottom-0 left-0 right-0 bg-orange-600 text-white px-8 py-4 flex items-center justify-between shadow-[0_-10px_40px_rgba(234,88,12,0.3)] animate-in slide-in-from-bottom duration-300 z-20">
             <div className="flex items-center gap-8">
               <div className="flex items-center gap-3">
@@ -160,10 +166,15 @@ const RecallStockTable = ({
             ) : paginatedVehicles.map(v => {
               const isSelected = selectedIds.has(v.id);
               return (
-                <tr key={v.id} className={`transition-all cursor-pointer border-b border-slate-50 last:border-0 hover:bg-orange-50/20 ${isSelected ? 'bg-orange-50/40' : 'bg-white'}`}
-                  onClick={() => { const n = new Set(selectedIds); n.has(v.id) ? n.delete(v.id) : n.add(v.id); setSelectedIds(n); }}>
+                <tr key={v.id} className={`transition-all border-b border-slate-50 last:border-0 ${isSelected ? 'bg-orange-50/40' : 'bg-white'} ${isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-orange-50/20'}`}
+                  onClick={() => { 
+                    if (isReadOnly) return;
+                    const n = new Set(selectedIds); 
+                    n.has(v.id) ? n.delete(v.id) : n.add(v.id); 
+                    setSelectedIds(n); 
+                  }}>
                   <td className="px-6 py-6 text-center">
-                    <div className={`w-6 h-6 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${isSelected ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-500/30' : 'border-slate-200 bg-white'}`}>
+                    <div className={`w-6 h-6 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${isSelected ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-500/30' : 'border-slate-200 bg-white'} ${isReadOnly && isSelected ? 'opacity-50' : ''}`}>
                       {isSelected && <FaCheck size={10} />}
                     </div>
                   </td>
