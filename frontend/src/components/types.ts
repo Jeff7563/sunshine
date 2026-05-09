@@ -1,16 +1,16 @@
 import { IconType } from 'react-icons';
-import { 
-  TbPrinter, 
-  TbFileInvoice, 
-  TbFileExport, 
+import {
+  TbPrinter,
+  TbFileInvoice,
+  TbFileExport,
   TbArrowsLeftRight,
   TbPlus
 } from 'react-icons/tb';
 
-export type ActionType = 
-  | 'print_form' 
-  | 'receipt' 
-  | 'export_excel' 
+export type ActionType =
+  | 'print_form'
+  | 'receipt'
+  | 'export_excel'
   | 'transfer_form'
   | 'print_booking'      // ใบจอง
   | 'tax_invoice'        // ใบกำกับ
@@ -24,7 +24,7 @@ export type ActionType =
 export interface ActionOption {
   id: ActionType;
   label: string;
-  icon: any; // Using any for compatibility with different icon libraries if needed
+  icon: IconType; // เปลี่ยนจาก any เป็น IconType เพื่อความแม่นยำครับ
   color: string;
 }
 
