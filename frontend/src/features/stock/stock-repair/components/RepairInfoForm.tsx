@@ -1,4 +1,4 @@
-import { TbReceiptTax, TbTools, TbUserCircle, TbFolder, TbUpload } from 'react-icons/tb';
+import { TbReceiptTax, TbTools, TbUserCircle, TbUpload } from 'react-icons/tb';
 import { FormInput, LookupInput } from '../../components/FormElements';
 import type { StockRepairFormData, StockBranch, VehicleGrade } from '../types';
 

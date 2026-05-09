@@ -2,67 +2,106 @@ import { useState, useCallback } from 'react';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import type { RecallHistoryItem, RecallVehicle } from '../types';
 
-const RECALL_STORAGE_KEY = 'sunshine_stock_recalls_v4';
+import { MOCK_RECALL_HISTORY } from '@/mocks/stockData';
 
-const MOCK_HISTORY: RecallHistoryItem[] = [
-  { id: 1, recall_no: 'RCL-240427-001', recall_date: '2024-04-27', from_branch_name: 'สาขาเชียงใหม่', created_by: 'ADMIN', total_vehicles: 5, status: 'completed' },
-  { id: 2, recall_no: 'RCL-240426-045', recall_date: '2024-04-26', from_branch_name: 'สาขาขอนแก่น', created_by: 'JEFF', total_vehicles: 2, status: 'completed' },
-  { id: 3, recall_no: 'RCL-240425-012', recall_date: '2024-04-25', from_branch_name: 'สาขากรุงเทพฯ', created_by: 'MOD', total_vehicles: 1, status: 'cancelled' },
-];
+const RECALL_STORAGE_KEY = 'sunshine_stock_recalls_v4';
 
 /**
  * 🎣 USE STOCK RECALL HOOK
  * Hook สำหรับจัดการข้อมูลการเรียกเก็บรถเข้า HQ (Recall)
  */
 export const useStockRecall = () => {
-  const [items, setItems] = useLocalStorage<RecallHistoryItem[]>(RECALL_STORAGE_KEY, MOCK_HISTORY);
+  const [items, setItems] = useLocalStorage<RecallHistoryItem[]>(RECALL_STORAGE_KEY, MOCK_RECALL_HISTORY);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const clearError = useCallback(() => setError(null), []);
 
   const addItem = useCallback(async (item: Omit<RecallHistoryItem, 'id'>) => {
     setLoading(true);
-    const newItem = { ...item, id: Date.now() };
-    setItems(prev => [newItem, ...prev]);
-    setLoading(false);
-    return newItem;
+    setError(null);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      const newItem = { ...item, id: Date.now() };
+      setItems(prev => [newItem, ...prev]);
+      Alert.success('สร้างรายการเรียกคืนสำเร็จ');
+      return newItem;
+    } catch (err) {
+      setError('ไม่สามารถบันทึกได้');
+      Alert.error('ข้อผิดพลาด', 'ไม่สามารถบันทึกรายการเรียกคืนได้');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
   }, [setItems]);
 
   const updateItem = useCallback(async (id: number, data: Partial<RecallHistoryItem>) => {
     setLoading(true);
-    setItems(prev => prev.map(item => item.id === id ? { ...item, ...data } : item));
-    setLoading(false);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 600));
+      setItems(prev => prev.map(item => item.id === id ? { ...item, ...data } : item));
+      Alert.success('แก้ไขข้อมูลสำเร็จ');
+    } catch (err) {
+      Alert.error('ไม่สามารถแก้ไขได้');
+    } finally {
+      setLoading(false);
+    }
   }, [setItems]);
 
   const deleteItem = useCallback(async (id: number) => {
     setLoading(true);
-    setItems(prev => prev.filter(item => item.id !== id));
-    setLoading(false);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      setItems(prev => prev.filter(item => item.id !== id));
+      Alert.success('ลบรายการสำเร็จ');
+    } catch (err) {
+      Alert.error('ไม่สามารถลบได้');
+    } finally {
+      setLoading(false);
+    }
   }, [setItems]);
 
   const requestCancel = useCallback(async (recallNo: string, reason: string, cancelledBy: string) => {
     setLoading(true);
-    setItems(prev => prev.map(item => 
-      item.recall_no === recallNo 
-        ? { 
-            ...item, 
-            status: 'cancelled' as const, 
-            remark: reason, 
-            cancelled_by: cancelledBy, 
-            cancelled_date: new Date().toISOString() 
-          } 
-        : item
-    ));
-    setLoading(false);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 700));
+      setItems(prev => prev.map(item => 
+        item.recall_no === recallNo 
+          ? { 
+              ...item, 
+              status: 'cancelled' as const, 
+              remark: reason, 
+              cancelled_by: cancelledBy, 
+              cancelled_date: new Date().toISOString() 
+            } 
+          : item
+      ));
+      Alert.success('ยกเลิกรายการเรียกคืนเรียบร้อย');
+    } catch (err) {
+      Alert.error('ไม่สามารถยกเลิกได้');
+    } finally {
+      setLoading(false);
+    }
   }, [setItems]);
 
   const clearHistory = useCallback(async () => {
     setLoading(true);
-    setItems([]);
-    setLoading(false);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      setItems([]);
+      Alert.success('ล้างประวัติเรียบร้อย');
+    } catch (err) {
+      Alert.error('ไม่สามารถล้างข้อมูลได้');
+    } finally {
+      setLoading(false);
+    }
   }, [setItems]);
 
   return {
     items,
     loading,
+    error,
+    clearError,
     addItem,
     updateItem,
     deleteItem,

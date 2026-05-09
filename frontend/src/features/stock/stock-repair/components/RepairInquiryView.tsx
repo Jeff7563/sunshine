@@ -2,10 +2,9 @@ import React, { useState, useMemo, useRef } from 'react';
 import {
   FaArrowLeft,
   FaFileImport,
-  FaListUl,
-  FaMagnifyingGlass
+  FaListUl
 } from 'react-icons/fa6';
-import { TbHistory, TbSearch, TbFileDescription, TbTools, TbUserCircle, TbReceiptTax, TbFileText } from 'react-icons/tb';
+import { TbHistory, TbSearch, TbFileDescription, TbTools, TbUserCircle, TbReceiptTax } from 'react-icons/tb';
 import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 
@@ -40,42 +39,6 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleImportExcel = () => {
-    fileInputRef.current?.click();
-  };
-
-  // Mock repair items for detail modal
-  const mockRepairItems = [
-    { id: 1, item_name: 'ยางนอก IRC NR77 80/90-14', quantity: 1, unit_cost: 650, item_vat: 45.5, total_inc_vat: 695.5 },
-    { id: 2, item_name: 'ยางใน 2.50-14', quantity: 1, unit_cost: 120, item_vat: 8.4, total_inc_vat: 128.4 },
-    { id: 3, item_name: 'น้ำมันเครื่องกึ่งสังเคราะห์ 0.8L', quantity: 1, unit_cost: 180, item_vat: 12.6, total_inc_vat: 192.6 },
-    { id: 4, item_name: 'ค่าแรงเปลี่ยนยางและตรวจเช็คระยะ', quantity: 1, unit_cost: 250, item_vat: 17.5, total_inc_vat: 267.5 },
-  ];
-
-  const mockHistory: RepairInquiryItem[] = [
-    {
-      id: 1,
-      job_no: 'JOB-260429-001',
-      record_date: '2026-04-29',
-      branch_id: 'B01',
-      chassis_no: 'MRHGB2120NY000001',
-      cost_net: 1500.00,
-      tax_amount: 105.00,
-      total_amount: 1605.00,
-      created_by: 'S001',
-      mechanic_id: 'M001',
-      cancelled_by: '-'
-    }
-  ];
-
-  const totals = useMemo(() => {
-    return repairHistory.reduce((acc, item) => ({
-      cost: acc.cost + item.cost_net,
-      tax: acc.tax + item.tax_amount,
-      total: acc.total + item.total_amount
-    }), { cost: 0, tax: 0, total: 0 });
-  }, [repairHistory]);
-
   const handleSearch = (value?: string) => {
     const q = (value || searchValue).toUpperCase();
     if (!q) {
@@ -86,19 +49,38 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
     }
 
     setIsSearching(true);
-    // Simulate API call
+    // Simulate API call using Centralized Mocks
     setTimeout(() => {
       setIsSearching(false);
-      setHasResult(true);
+      
+      const found = MOCK_VEHICLES.find(v => 
+        v.chassis_no.includes(q) || v.contract_no?.includes(q)
+      );
 
-      const isForza = q.includes('000002') || q.includes('C-690501-002');
-
-      setVehicleInfo({
-        chassis_no: isForza ? 'MRHGB2120NY000002' : 'MRHGB2120NY000001',
-        brand: 'HONDA',
-        model: isForza ? 'FORZA350' : 'PCX160',
-        variant: 'Standard',
-        color: isForza ? 'เทา-ดำ' : 'ขาว-น้ำเงิน',
+      if (found) {
+        setHasResult(true);
+        setVehicleInfo(found);
+        // Simulate a history entry based on found vehicle
+        setRepairHistory([{
+          id: Date.now(),
+          job_no: `JOB-${new Date().toISOString().slice(2,10).replace(/-/g,'')}-001`,
+          record_date: new Date().toISOString().split('T')[0],
+          branch_id: 'B01',
+          chassis_no: found.chassis_no,
+          cost_net: 1500.00,
+          tax_amount: 105.00,
+          total_amount: 1605.00,
+          created_by: 'S001',
+          mechanic_id: 'M001',
+          cancelled_by: '-'
+        }]);
+        Alert.toast('ค้นหาข้อมูลสำเร็จ', 'success');
+      } else {
+        setHasResult(false);
+        Alert.error('ไม่พบข้อมูล', 'ไม่พบหมายเลขตัวถังหรือเลขที่สัญญาที่ระบุ');
+      }
+    }, 500);
+  };
         license_plate: isForza ? '2กข-5678 กทม.' : '1กข-1234 กทม.',
         status: searchType === 'contract_no' ? 'ขายแล้ว' : 'พร้อมขาย',
         contract_no: isForza ? 'C-690501-002' : 'C-690501-001',
@@ -493,10 +475,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
           handleSearch(val);
         }}
         title={searchType === 'chassis_no' ? "เลือกหมายเลขตัวถัง" : "เลือกเลขที่สัญญา"}
-        data={[
-          { chassis_no: 'MRHGB2120NY000001', contract_no: 'C-690501-001', brand: 'HONDA PCX160' },
-          { chassis_no: 'MRHGB2120NY000002', contract_no: 'C-690501-002', brand: 'HONDA FORZA350' },
-        ]}
+        data={MOCK_VEHICLES.map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }))}
         columns={[
           { label: 'เลขตัวถัง', key: 'chassis_no' },
           { label: 'เลขที่สัญญา', key: 'contract_no' },

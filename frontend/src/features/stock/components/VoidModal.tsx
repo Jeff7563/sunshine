@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TbAlertTriangle, TbX, TbBan } from 'react-icons/tb';
+import { TbAlertTriangle, TbX } from 'react-icons/tb';
 
 interface VoidModalProps {
   open: boolean;

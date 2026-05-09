@@ -2,13 +2,14 @@ import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
-import { TbArrowsTransferDown, TbFileDescription, TbClockHour4, TbInfoCircle, TbBan, TbSearch } from 'react-icons/tb';
+import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial, VoidInformationBanner } from '../../components';
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
 import { useStockTransfer } from '../hooks/useStockTransfer';
+import { MOCK_VEHICLES, MOCK_STAFF } from '@/mocks/stockData';
 import type { TransferBranchFormData, TransferBranchVehicle, StockTransferItem } from '../types';
 import TransferHeaderForm from '../components/TransferHeaderForm';
 import TransferVehicleSelection from '../components/TransferVehicleSelection';
@@ -24,13 +25,15 @@ const emptyForm: TransferBranchFormData = {
   created_by: '', created_date: '',
 };
 
-const MASTER_VEHICLES: TransferBranchVehicle[] = [
-  { id: 101, brand: 'Honda', model_desc: 'PCX 160cc', color: 'WHITE-GOLD', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-PCX64-000123', engine_no: 'KF64E-1234567', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 102, brand: 'Honda', model_desc: 'Wave 125i', color: 'BLUE/BLACK', type_code: 'Cast wheel', engine_size: '125', chassis_no: 'MLH-WVE65-000456', engine_no: 'JA65E-9876543', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 103, brand: 'Yamaha', model_desc: 'NMAX 155', color: 'POWER GREY', type_code: 'Connected', engine_size: '155', chassis_no: 'MLY-NM67-000789', engine_no: 'G3L3E-5556667', condition: 'มือสอง', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 104, brand: 'Honda', model_desc: 'ADV 160', color: 'RED', type_code: 'ABS', engine_size: '160', chassis_no: 'MLH-ADV66-000999', engine_no: 'KF66E-1112223', condition: 'รถใหม่', from_warehouse_id: 2, transfer_status: 'PS' },
-  { id: 105, brand: 'Honda', model_desc: 'Click 160', color: 'BLACK', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-CLK67-000555', engine_no: 'KF67E-4445556', condition: 'รถใหม่', from_warehouse_id: 2, transfer_status: 'PS' },
-];
+// ใช้ MOCK_VEHICLES จากคลังกลางแทน MASTER_VEHICLES เดิม
+const MASTER_VEHICLES = MOCK_VEHICLES.map(v => ({
+  ...v,
+  brand: v.brand_name,
+  model_desc: v.model_name,
+  type_code: 'Standard',
+  from_warehouse_id: Number(v.warehouse_id.replace('W','')),
+  transfer_status: 'PS'
+})) as unknown as TransferBranchVehicle[];
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';

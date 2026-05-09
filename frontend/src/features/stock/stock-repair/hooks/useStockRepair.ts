@@ -10,49 +10,64 @@ import type { StockRepairItem, StockRepairFormData, RepairLineFormData, RepairSt
 export const useStockRepair = () => {
   const auth = useAuth();
   const account = auth?.account as AuthAccount;
-  const [items, setItems] = useState<StockRepairItem[]>([]);
+  
+  // 📑 Pagination State
+  const [pagination, setPagination] = useState({
+    data: [] as StockRepairItem[],
+    total: 0,
+    totalPages: 0,
+    currentPage: 1,
+    pageSize: 10
+  });
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   /**
-   * ดึงข้อมูลงานซ่อมทั้งหมด
+   * 📡 Fetch Items (Simulated Server-side Pagination)
    */
-  const fetchItems = useCallback(async (status?: RepairStatus) => {
+  const fetchItems = useCallback(async (status?: RepairStatus, page = 1, limit = 10) => {
     setLoading(true);
+    setError(null);
     try {
-      const data = await stockRepairApi.getAll(status);
-      setItems(data);
-      setError(null);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to fetch repairs';
-      setError(msg);
-      // Fallback: ดึงจาก localStorage ถ้าช่วง Dev ยังไม่มี Backend
-      const saved = localStorage.getItem('stock-repairs-v2');
-      if (saved) setItems(JSON.parse(saved));
+      // Simulate Network Delay
+      await new Promise(resolve => setTimeout(resolve, 600));
+
+      const allData = await stockRepairApi.getAll(status);
+      
+      // ✂️ Simulate Server-side Slicing
+      const startIndex = (page - 1) * limit;
+      const endIndex = startIndex + limit;
+      const paginatedData = allData.slice(startIndex, endIndex);
+
+      setPagination({
+        data: paginatedData,
+        total: allData.length,
+        totalPages: Math.ceil(allData.length / limit),
+        currentPage: page,
+        pageSize: limit
+      });
+    } catch (err: any) {
+      console.error('[useStockRepair] Fetch Error:', err);
+      setError('ไม่สามารถดึงข้อมูลได้ กรุณาลองใหม่อีกครั้ง');
     } finally {
       setLoading(false);
     }
   }, []);
 
+  const clearError = useCallback(() => setError(null), []);
+
   useEffect(() => {
     fetchItems();
   }, [fetchItems]);
 
-  /**
-   * บันทึกใบแจ้งซ่อมใหม่
-   */
   const addItem = useCallback(async (data: StockRepairFormData, lines: RepairLineFormData[]) => {
     try {
       const vatRate = data.vat_rate || 7;
       const repair_items = lines.map((l, idx) => {
         const subtotal = l.quantity * l.unit_cost;
         const item_vat = subtotal * (vatRate / 100);
-        return {
-          id: Date.now() + idx,
-          ...l,
-          item_vat,
-          total_inc_vat: subtotal + item_vat
-        };
+        return { id: Date.now() + idx, ...l, item_vat, total_inc_vat: subtotal + item_vat };
       });
 
       const payload = {
@@ -63,81 +78,38 @@ export const useStockRepair = () => {
         created_date: new Date().toISOString()
       };
 
-      let newItem;
-      try {
-        newItem = await stockRepairApi.create(payload);
-      } catch (err) {
-        // ⚠️ FALLBACK: ถ้า Backend ยังไม่มี Route นี้ (404) ให้จำลองการบันทึกสำเร็จลง LocalStorage
-        const error = err as { message?: string; response?: { status?: number } };
-        if (error.message?.includes('404') || error.response?.status === 404) {
-          console.warn('Backend route not found (404). Falling back to LocalStorage simulation.');
-          newItem = { ...payload, id: Date.now() };
-        } else {
-          throw err;
-        }
-      }
-
-      setItems((prev) => {
-        const next = [...prev, newItem];
-        localStorage.setItem('stock-repairs-v2', JSON.stringify(next));
-        return next;
-      });
+      const newItem = await stockRepairApi.create(payload);
+      
+      // Refresh current page
+      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
       return newItem;
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to create repair';
-      setError(msg);
+    } catch (err: any) {
+      setError(err.message || 'Failed to create repair');
       throw err;
     }
-  }, [account]);
+  }, [account, fetchItems, pagination.currentPage, pagination.pageSize]);
 
-  /**
-   * อัปเดตข้อมูลใบแจ้งซ่อม
-   */
   const updateItem = useCallback(async (id: number, data: StockRepairFormData, lines: RepairLineFormData[]) => {
     try {
       const vatRate = data.vat_rate || 7;
       const repair_items = lines.map((l, idx) => {
         const subtotal = l.quantity * l.unit_cost;
         const item_vat = subtotal * (vatRate / 100);
-        return {
-          id: Date.now() + idx,
-          ...l,
-          item_vat,
-          total_inc_vat: subtotal + item_vat
-        };
+        return { id: Date.now() + idx, ...l, item_vat, total_inc_vat: subtotal + item_vat };
       });
 
       const payload = { ...data, repair_items };
-      let updatedItem;
+      const updated = await stockRepairApi.update(id, payload);
       
-      try {
-        updatedItem = await stockRepairApi.update(id, payload);
-      } catch (err) {
-        // ⚠️ FALLBACK: ถ้า Backend ยังไม่มี Route นี้ (404)
-        const error = err as { message?: string; response?: { status?: number } };
-        if (error.message?.includes('404') || error.response?.status === 404) {
-          updatedItem = { ...payload, id } as StockRepairItem;
-        } else {
-          throw err;
-        }
-      }
-
-      setItems((prev) => {
-        const next = prev.map((item) => (item.id === id ? updatedItem : item));
-        localStorage.setItem('stock-repairs-v2', JSON.stringify(next));
-        return next;
-      });
-      return updatedItem;
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to update repair';
-      setError(msg);
+      // Refresh current page
+      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
+      return updated;
+    } catch (err: any) {
+      setError(err.message || 'Failed to update repair');
       throw err;
     }
-  }, []);
+  }, [fetchItems, pagination.currentPage, pagination.pageSize]);
 
-  /**
-   * ขอยกเลิกงานซ่อม
-   */
   const requestCancel = useCallback(async (id: number, reason: string) => {
     try {
       const payload = { 
@@ -147,66 +119,30 @@ export const useStockRepair = () => {
         cancelled_date: new Date().toISOString()
       };
 
-      let updated;
-      try {
-        updated = await stockRepairApi.update(id, payload);
-      } catch (err) {
-        // ⚠️ FALLBACK: 404
-        const error = err as { message?: string; response?: { status?: number } };
-        if (error.message?.includes('404') || error.response?.status === 404) {
-          const original = items.find(i => i.id === id);
-          updated = { ...original, ...payload } as StockRepairItem;
-        } else {
-          throw err;
-        }
-      }
-
-      setItems((prev) => {
-        const next = prev.map((item) => (item.id === id ? updated : item));
-        localStorage.setItem('stock-repairs-v2', JSON.stringify(next));
-        return next;
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to cancel repair';
-      setError(msg);
+      await stockRepairApi.update(id, payload);
+      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
+    } catch (err: any) {
+      setError(err.message || 'Failed to cancel repair');
       throw err;
     }
-  }, [account, items]);
+  }, [account, fetchItems, pagination.currentPage, pagination.pageSize]);
 
-  /**
-   * ลบรายการงานซ่อม
-   */
   const deleteItem = useCallback(async (id: number) => {
     try {
-      try {
-        await stockRepairApi.delete(id);
-      } catch (err) {
-        // ⚠️ FALLBACK: 404
-        const error = err as { message?: string; response?: { status?: number } };
-        if (error.message?.includes('404') || error.response?.status === 404) {
-          console.warn('Backend delete route not found (404). Performing local delete.');
-        } else {
-          throw err;
-        }
-      }
-
-      setItems((prev) => {
-        const next = prev.filter((item) => item.id !== id);
-        localStorage.setItem('stock-repairs-v2', JSON.stringify(next));
-        return next;
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to delete repair';
-      setError(msg);
+      await stockRepairApi.delete(id);
+      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
+    } catch (err: any) {
+      setError(err.message || 'Failed to delete repair');
       throw err;
     }
-  }, []);
+  }, [fetchItems, pagination.currentPage, pagination.pageSize]);
 
   return { 
-    items, 
-    setItems, 
+    items: pagination.data,
+    pagination,
     loading, 
     error,
+    clearError,
     fetchItems,
     addItem, 
     updateItem, 
