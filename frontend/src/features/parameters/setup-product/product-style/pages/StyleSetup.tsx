@@ -19,7 +19,6 @@ const StyleSetup = () => {
     editingId, showForm, setShowForm,
     searchTerm, setSearchTerm,
     formData, updateField,
-    setItems,
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StyleItem, StyleFormData>({
@@ -66,14 +65,9 @@ const StyleSetup = () => {
       align: 'center',
       width: '150px',
       render: (item) => (
-        <IsActive
-          value={item.is_active !== false}
-          onChange={(v) => {
-            setItems((prev) =>
-              prev.map((it) => (it.design_id === item.design_id ? { ...it, is_active: v } : it))
-            );
-          }}
-        />
+        <span className={item.is_active !== false ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active !== false ? 'เปิด' : 'ปิด'}
+        </span>
       ),
     },
     {
@@ -89,8 +83,6 @@ const StyleSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader title="สไตล์สินค้า" subtitle="จัดการข้อมูลสไตล์ของสินค้าที่ใช้ในระบบ" icon={FaSwatchbook} />
-
-      {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
 
       {(showForm || editingId !== null) && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>

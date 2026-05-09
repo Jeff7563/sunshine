@@ -8,6 +8,7 @@ import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../shared/components/ActionButtons";
+import SearchFilter from "../../../shared/components/SearchFilter";
 import type { SizeItem, SizeFormData } from "../types";
 import { SIZE_MOCK_DATA, SIZE_INITIAL_FORM } from "../mocks/size.mocks";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
@@ -18,6 +19,8 @@ const SizeSetup = () => {
     editingId,
     showForm,
     setShowForm,
+    searchTerm,
+    setSearchTerm,
     formData,
     updateField,
     pagination,
@@ -33,12 +36,14 @@ const SizeSetup = () => {
     toFormData: (item) => ({
       size_cc: item.size_cc,
       remark: item.remark ?? "",
+      is_active: (item as any).is_active ?? (item as any).isActive !== false,
     }),
     toItem: (form, id) => ({
       id,
       size_id: id,
       size_cc: form.size_cc,
       remark: form.remark,
+      is_active: form.is_active,
     }),
     validate: (form) => (!form.size_cc ? "กรุณากรอกขนาด (ซีซี)" : null),
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบขนาดนี้?",
@@ -66,9 +71,8 @@ const SizeSetup = () => {
       width: "150px",
       render: (item) => (
         <IsActive
-          value={(item as any).is_active ?? true}
-          onChange={() => {
-          }}
+          value={item.is_active ?? item.isActive !== false}
+          onChange={() => {}}
         />
       ),
     },
@@ -93,16 +97,12 @@ const SizeSetup = () => {
         icon={FaRulerCombined}
       />
 
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
-      )}
-
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
               label="ขนาด (ซีซี)"
               placeholder="เช่น 125"
@@ -110,7 +110,7 @@ const SizeSetup = () => {
               value={formData.size_cc}
               onChange={(v) => updateField("size_cc", v as string)}
             />
-            <div className="lg:col-span-3">
+            <div className="md:col-span-2">
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                 placeholder="ระบุรายละเอียดเพิ่มเติม..."
@@ -120,6 +120,12 @@ const SizeSetup = () => {
                 onChange={(v) => updateField("remark", v as string)}
               />
             </div>
+          </div>
+          <div className="mt-4">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
           </div>
           <SetupFormActions
             editingId={editingId}
@@ -135,12 +141,25 @@ const SizeSetup = () => {
         icon={FaRulerCombined}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage="ไม่พบข้อมูล"
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
-          !showForm && editingId === null ? (
-            <SetupAddButton onClick={() => setShowForm(true)} />
-          ) : null
+          <>
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหา Size ID, ขนาด (ซีซี), หมายเหตุ..."
+            />
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+          </>
         }
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
       />
     </div>
   );

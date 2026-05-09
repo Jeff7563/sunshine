@@ -17,7 +17,7 @@ const StatusSetup = () => {
   const {
     editingId, showForm, setShowForm,
     searchTerm, setSearchTerm,
-    formData, updateField, setItems,
+    formData, updateField,
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StatusItem, StatusFormData>({
@@ -62,11 +62,9 @@ const StatusSetup = () => {
       align: 'center',
       width: '150px',
       render: (item) => (
-        <IsActive value={item.isActive !== false} onChange={(v) => {
-          setItems((prev: StatusItem[]) => prev.map(it =>
-            it.status_id === item.status_id ? { ...it, is_active: v, isActive: v } : it
-          ));
-        }} />
+        <span className={item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
+          {item.isActive !== false ? 'เปิด' : 'ปิด'}
+        </span>
       ),
     },
     {
@@ -82,8 +80,6 @@ const StatusSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader title="สถานะสินค้า" subtitle="จัดการข้อมูลสถานะสินค้าที่ใช้ในระบบ" icon={FaFlag} />
-
-      {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
 
       {(showForm || editingId !== null) && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
