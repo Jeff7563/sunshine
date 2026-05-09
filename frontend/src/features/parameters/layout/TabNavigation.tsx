@@ -88,6 +88,7 @@ const parametersMenuItems: NavMenuItem[] = [
       {path: '/parameters/setup-sell/marital-statuses', label: 'สถานภาพสมรสและคะแนน'},
       {path: '/parameters/setup-sell/collaterals', label: 'หลักทรัพย์และคะแนน'},
       {path: '/parameters/setup-sell/activities', label: 'กิจกรรมและคะแนน'},
+      {path: '/parameters/setup-sell/campaigns', label: 'แคมเปญ'},
     ],
   },
    {

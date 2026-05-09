@@ -113,6 +113,7 @@ import { AgeRangesPage } from './features/parameters/setup-sell/setup-age-ranges
 import MaritalStatusesPage from './features/parameters/setup-sell/setup-marital-statuses/pages/maritalStatusesPage';
 import { CollateralsPage } from './features/parameters/setup-sell/setup-collateral';
 import { ActivitiesPage } from './features/parameters/setup-sell/setup-activity';
+import { CampaignsPage } from './features/parameters/setup-sell/setup-campaigns';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -174,6 +175,7 @@ function App() {
               <Route path="setup-sell/marital-statuses" element={<MaritalStatusesPage />} />
               <Route path="setup-sell/collaterals" element={<CollateralsPage />} />
               <Route path="setup-sell/activities" element={<ActivitiesPage />} />
+              <Route path="setup-sell/campaigns" element={<CampaignsPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
