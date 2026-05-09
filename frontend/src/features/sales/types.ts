@@ -56,7 +56,10 @@ export interface SalesBookingFormData {
   total_price_vat: number;
   standard_price: number;
   booking_date_succeed: string;
-
+  sale_code: string;
+  vehicle: string;
+  salesperson: string;
+  
 
   
 }

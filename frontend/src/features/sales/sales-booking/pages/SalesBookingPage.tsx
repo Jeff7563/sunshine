@@ -16,7 +16,7 @@ import { InquiryButton, SearchBar, PageHeader, ScrollToTop } from '../../../stoc
 import { Pagination, LookupModal, LookupField } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable, ActionSpeedDial } from '@/components';
 import type { SalesBookingFormData, SalesAccessoryItem } from '../../types';
 import { useNavigate } from 'react-router-dom'
 
@@ -110,6 +110,8 @@ const emptyForm: SalesBookingFormData = {
   total_price: 0,
   total_price_vat: 0,
   standard_price: 0,
+  booking_date_succeed: '',
+  
 
   
 };
@@ -372,6 +374,7 @@ const SalesBookingPage = () => {
       proratePolicyNo: item.proratePolicyNo, invoice_no: item.invoice_no, invoice_date: item.invoice_date, refund_number: item.refund_number, 
       deposit_refund_date: item.deposit_refund_date, debt_reduction_number: item.debt_reduction_number, debt_reduction_date: item.debt_reduction_date,
         total_price: item.total_price, total_price_vat: item.total_price_vat, standard_price: item.standard_price, booking_date_succeed: item.booking_date_succeed,
+          sale_code: item.sale_code, vehicle: item.vehicle, salesperson: item.salesperson,
     });
     setSelectedBookingId(id);
     setActiveTab('booker');
@@ -1137,7 +1140,7 @@ const SalesBookingPage = () => {
                             <input type="date" value={formData.booking_date} onChange={(e) => set({ booking_date: e.target.value })} className={inputCls} />
                           </Field>
                          <Field label="วันรับรถจริง">
-                        <input type="text" value={formData.booking_date_succeed} disabled className={readOnlyCls} placeholder="วันรับรถจริง" />
+                        <input type="text" value={formData.booking_date_succeed} disabled className={readOnlyCls} placeholder=" " />
                           </Field>
                           <div></div>
                           <Field label="ชำระเงินจองแล้ว">
@@ -1516,6 +1519,16 @@ const SalesBookingPage = () => {
         </div>
       )}
 
+      <ActionSpeedDial
+        actions={['print_form','receipt']}
+        onAction={(action: string) => {
+          if (action === 'print_form') {
+            Swal.fire({ title: 'กำลังพิมพ์เอกสาร...', text: 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด', icon: 'info' });
+            
+          }
+        }}
+     
+      />
       <ScrollToTop />
     </div>
   );
