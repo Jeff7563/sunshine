@@ -74,7 +74,9 @@ const SubModelSetup = () => {
       align: 'center',
       width: '120px',
       render: (item) => (
-        <IsActive value={item.is_active ?? item.isActive !== false} onChange={(v) => updateField('is_active', v)} />
+        <span className={item.is_active ?? item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active ?? item.isActive !== false ? 'เปิด' : 'ปิด'}
+        </span>
       ),
     },
     {
@@ -92,8 +94,6 @@ const SubModelSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader title="รุ่นสินค้าย่อย" subtitle="จัดการข้อมูลรุ่นสินค้าย่อยที่ใช้ในระบบ" icon={FaSitemap} />
-
-      {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
 
       {(showForm || editingId !== null) && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>

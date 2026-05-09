@@ -110,10 +110,9 @@ const ModelSetup = () => {
       align: 'center',
       width: '120px',
       render: (item) => (
-        <IsActive
-          value={item.is_active ?? item.isActive !== false}
-          onChange={(v) => updateField('is_active', v)}
-        />
+        <span className={item.is_active ?? item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active ?? item.isActive !== false ? 'เปิด' : 'ปิด'}
+        </span>
       ),
     },
     {
@@ -138,8 +137,6 @@ const ModelSetup = () => {
         subtitle="รุ่นสินค้าหลัก"
         icon={FaSitemap}
       />
-
-      {(showForm || editingId !== null) ? null : <SetupAddButton onClick={() => setShowForm(true)} />}
 
       {(showForm || editingId !== null) && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
@@ -224,6 +221,7 @@ const ModelSetup = () => {
         headerActions={
           <>
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา model_id, model_name, brand_id..." />
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

@@ -7,11 +7,11 @@ import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
+import ActionButtons from "../../shared/components/ActionButtons";
+import SearchFilter from "../../../shared/components/SearchFilter";
 import type { ColorItem, ColorFormData } from "../types";
 import { COLOR_MOCK_DATA, COLOR_INITIAL_FORM } from "../mocks/color.mocks";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-import { TbEdit, TbTrash } from "react-icons/tb";
-import SearchFilter from "../../../shared/components/SearchFilter";
 
 const ColorSetup = () => {
   const {
@@ -26,7 +26,6 @@ const ColorSetup = () => {
     handleSubmit,
     handleEdit,
     handleDelete,
-    setItems,
     resetForm,
   } = useSetupCrud<ColorItem, ColorFormData>({
     initialData: COLOR_MOCK_DATA,
@@ -50,7 +49,6 @@ const ColorSetup = () => {
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบสีนี้?",
     entityLabel: "สีสินค้า",
   });
-  
 
   const columns: ColumnDefinition<ColorItem>[] = [
     {
@@ -72,16 +70,13 @@ const ColorSetup = () => {
       align: "center",
       width: "150px",
       render: (item) => (
-        <IsActive
-          value={item.isActive !== false}
-          onChange={(v) => {
-            setItems((prev: ColorItem[]) =>
-              prev.map((it) =>
-                it.id === item.id ? { ...it, is_active: v, isActive: v } : it,
-              ),
-            );
-          }}
-        />
+        <span
+          className={
+            item.isActive !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.isActive !== false ? "เปิด" : "ปิด"}
+        </span>
       ),
     },
     {
@@ -89,44 +84,30 @@ const ColorSetup = () => {
       align: "center",
       width: "120px",
       render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => handleEdit(item)}
-            className="p-2 rounded-lg text-orange-500 hover:bg-orange-50 hover:text-orange-600 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => handleDelete(item.id)}
-            className="p-2 rounded-lg text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader
-        title="สีสินค้า"
-        subtitle="จัดการข้อมูลสีสินค้าที่ใช้ในระบบ"
-        icon={FaPalette}
-      />
-
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
-      )}
+      <div className="flex items-center justify-between">
+        <SetupPageHeader
+          title="สีสินค้า"
+          subtitle="จัดการข้อมูลสีสินค้าที่ใช้ในระบบ"
+          icon={FaPalette}
+        />
+      </div>
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
               label="ชื่อสี"
               placeholder="เช่น สีแดง"
@@ -134,7 +115,7 @@ const ColorSetup = () => {
               value={formData.color_name}
               onChange={(v) => updateField("color_name", v as string)}
             />
-            <div className="lg:col-span-3">
+            <div className="md:col-span-2">
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                 placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับสีนี้..."
@@ -167,16 +148,17 @@ const ColorSetup = () => {
         data={pagination.pagedItems}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
-          <>
+          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
               placeholder="ค้นหา Color ID, ชื่อสี, หมายเหตุ..."
             />
+
             {!showForm && editingId === null && (
               <SetupAddButton onClick={() => setShowForm(true)} />
             )}
-          </>
+          </div>
         }
         pagination={{
           currentPage: pagination.currentPage,

@@ -17,7 +17,7 @@ const ConditionsSetup = () => {
   const {
     editingId, showForm, setShowForm,
     searchTerm, setSearchTerm,
-    formData, updateField, setItems,
+    formData, updateField,
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<ConditionItem, ConditionFormData>({
@@ -50,11 +50,9 @@ const ConditionsSetup = () => {
       align: 'center',
       width: '150px',
       render: (item) => (
-        <IsActive value={item.is_active ?? item.isActive !== false} onChange={(v) => {
-          setItems((prev: ConditionItem[]) => prev.map(it =>
-            it.cond_id === item.cond_id ? { ...it, is_active: v, isActive: v } : it
-          ));
-        }} />
+        <span className={item.is_active ?? item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active ?? item.isActive !== false ? 'เปิด' : 'ปิด'}
+        </span>
       ),
     },
     {
@@ -71,11 +69,9 @@ const ConditionsSetup = () => {
     <div className="space-y-6">
       <SetupPageHeader title="สภาพพาหนะ" subtitle="จัดการข้อมูลสภาพพาหนะที่ใช้ในระบบ" icon={FaShieldHalved} />
 
-      {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
-
       {(showForm || editingId !== null) && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
               label="ชื่อสภาพพาหนะ" placeholder="เช่น สภาพดีมาก" required
               value={formData.cond_name}

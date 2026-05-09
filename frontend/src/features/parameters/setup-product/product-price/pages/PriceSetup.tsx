@@ -184,8 +184,6 @@ const PriceSetup = () => {
     <div className="space-y-6">
       <SetupPageHeader title="ราคามาตรฐาน" subtitle="จัดการข้อมูลราคามาตรฐานที่ใช้ในระบบ" icon={FaMoneyBillWave} />
 
-      {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
-
       {(showForm || editingId !== null) && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
