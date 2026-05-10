@@ -46,6 +46,20 @@ export interface SalesBookingFormData {
   remark: string;
   po_no: string;
   proratePolicyNo: string;
+  invoice_no: string;
+  invoice_date: string;
+  refund_number: string;
+  deposit_refund_date: string;
+  debt_reduction_number: string;
+  debt_reduction_date: string;
+  total_price: number;
+  total_price_vat: number;
+  standard_price: number;
+  booking_date_succeed: string;
+  sale_code: string;
+  vehicle: string;
+  salesperson: string;
+  
 
   
 }

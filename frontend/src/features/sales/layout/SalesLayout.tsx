@@ -57,11 +57,11 @@ const salesMenuItems: NavMenuItem[] = [
       ],
     },
     {
-      label: 'บันทึกประวัติลูกค้า',
+      label: 'บันทึกประวัติลูกค้า', //---------------------- อยู่ในหน้า setup + สอบถาม ค่อยดึงมา ส่วนประวัติลูกค้าต้องดึงมาเช่นกัน 
       children: [
         { path: '/parameters/setup-company/name-prefixes', label: 'Setup คำนำหน้าชื่อ' },
         { path: '/sales/customers/new', label: 'บันทึกประวัติลูกค้าใหม่' },
-        { path: '#', label: 'แก้ไขประวัติลูกค้า' },
+        { path: '#', label: 'แก้ไขประวัติลูกค้า' }, 
       ],
     },
     //ยังไม่ทำ
@@ -228,7 +228,7 @@ const SalesLayout = () => {
           {/* Brand */}
 
           <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">
-            <div className="w-1 h-5 bg-accent-500 rounded-full group-hover:h-6 transition-all shrink-0" />
+            <div className="w-1 h-5 bg-orange-500 rounded-full group-hover:h-6 transition-all shrink-0" />
             <div className="flex items-center gap-2 min-w-0">
               <h3 className="font-bold text-sm truncate tracking-tight uppercase">
                 {salesMenuItems.find(isMenuActive)?.label || 'ระบบงานขาย'}
@@ -253,7 +253,7 @@ const SalesLayout = () => {
                 >
                   {hasChildren ? (
                     <div
-                      className={`flex items-center gap-1.5 px-3 py-3 cursor-pointer transition-all duration-200 text-sm font-medium whitespace-nowrap group
+                      className={`flex items-center gap-1.5 px-3 py-3 transition-all  text-[13.5px] font-semibold whitespace-nowrap group relative
                         ${active
                           ? 'text-accent-700'
                           : 'text-gray-500 hover:text-gray-900'

@@ -21,6 +21,7 @@ import { InquiryButton, SearchBar } from '../../../stock/components';
 import { Pagination, LookupModal, LookupField, PageHeader, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
+import { DashboardMainTable } from '@/components';
 
 import type {
   SalesInstallmentContractFormData,
@@ -265,9 +266,9 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 
 const StatusBadge = ({ status }: { status: string }) => {
   const map: Record<string, { cls: string; label: string }> = {
-    pending:   { cls: 'bg-accent-100 text-accent-600 border-accent-200',  label: 'รอดำเนินการ' },
-    completed: { cls: 'bg-green-100 text-green-600 border-green-200',     label: 'เสร็จสิ้น' },
-    cancelled: { cls: 'bg-red-100 text-red-500 border-red-200',           label: 'ยกเลิก' },
+    pending: { cls: 'bg-accent-100 text-accent-600 border-accent-200', label: 'รอดำเนินการ' },
+    completed: { cls: 'bg-green-100 text-green-600 border-green-200', label: 'เสร็จสิ้น' },
+    cancelled: { cls: 'bg-red-100 text-red-500 border-red-200', label: 'ยกเลิก' },
   };
   const { cls, label } = map[status] ?? { cls: 'bg-gray-100 text-gray-500 border-gray-200', label: status };
   return (
@@ -276,6 +277,7 @@ const StatusBadge = ({ status }: { status: string }) => {
     </span>
   );
 };
+
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 
@@ -494,13 +496,13 @@ const SalesInstallmentContractPage = () => {
 
   // ─── Tab definitions ──────────────────────────────────────────────────────────
   const tabs = [
-    { key: 'customer',    icon: <TbUser className="w-4 h-4" />,         label: 'รายละเอียดผู้เช่าซื้อ/รถ' },
-    { key: 'accessories', icon: <TbGift className="w-4 h-4" />,         label: 'อุปกรณ์ & ของแถม', count: formData.accessories.length },
-    { key: 'conditions',  icon: <TbCar className="w-4 h-4" />,          label: 'เงื่อนไขการผ่อน' },
-    { key: 'vehicle',     icon: <TbFile className="w-4 h-4" />,         label: 'รายละเอียดสัญญา' },
-    { key: 'guarantees',  icon: <TbFile3D className="w-4 h-4" />,       label: 'การค้ำประกัน' },
-    { key: 'finance',     icon: <TbBuildingBank className="w-4 h-4" />, label: 'สรุปการเก็บรับเงิน', badge: formData.finance_company || undefined },
-    { key: 'documents',   icon: <TbFile className="w-4 h-4" />,         label: 'เอกสารทำสัญญา' },
+    { key: 'customer', icon: <TbUser className="w-4 h-4" />, label: 'รายละเอียดผู้เช่าซื้อ/รถ' },
+    { key: 'accessories', icon: <TbGift className="w-4 h-4" />, label: 'อุปกรณ์ & ของแถม', count: formData.accessories.length },
+    { key: 'conditions', icon: <TbCar className="w-4 h-4" />, label: 'เงื่อนไขการผ่อน' },
+    { key: 'vehicle', icon: <TbFile className="w-4 h-4" />, label: 'รายละเอียดสัญญา' },
+    { key: 'guarantees', icon: <TbFile3D className="w-4 h-4" />, label: 'การค้ำประกัน' },
+    { key: 'finance', icon: <TbBuildingBank className="w-4 h-4" />, label: 'สรุปการเก็บรับเงิน', badge: formData.finance_company || undefined },
+    { key: 'documents', icon: <TbFile className="w-4 h-4" />, label: 'เอกสารทำสัญญา' },
   ] as const;
 
   // ─── Render content by viewMode ───────────────────────────────────────────────
@@ -626,11 +628,10 @@ const SalesInstallmentContractPage = () => {
                     <button
                       key={tab.key}
                       onClick={() => setActiveTab(tab.key as ActiveTab)}
-                      className={`flex items-center gap-2 px-5 py-3.5 text-sm font-bold transition-all border-b-2 rounded-t-lg whitespace-nowrap ${
-                        activeTab === tab.key
-                          ? 'border-accent-500 bg-accent-50/80 text-accent-700'
-                          : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                      }`}
+                      className={`flex items-center gap-2 px-5 py-3.5 text-sm font-bold transition-all border-b-2 rounded-t-lg whitespace-nowrap ${activeTab === tab.key
+                        ? 'border-accent-500 bg-accent-50/80 text-accent-700'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                        }`}
                     >
                       {tab.icon} {tab.label}
                       {'count' in tab && tab.count > 0 && (
@@ -1204,14 +1205,14 @@ const SalesInstallmentContractPage = () => {
                     <TbReceipt2 size={28} />
                   </div>
                   <div>
-                    <h2 className="text-2xl font-black text-gray-800">การจัดการบันทึกการขายผ่อน (เช่าซื้อ)</h2>
+                    <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการบันทึกการขายผ่อน (เช่าซื้อ)</h2>
                     <p className="mt-1 text-sm font-medium text-gray-500">
                       ศูนย์กลางการบันทึกสัญญาเช่าซื้อ, รายละเอียดการเงิน และตรวจสอบสถานะสัญญาปัจจุบัน
                     </p>
                   </div>
                 </div>
 
-                <h3 className="text-sm font-bold text-gray-700 mb-4 px-1">รายการบันทึกด่วน</h3>
+                <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน  (Quick Actions)</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                   <button
                     onClick={() => openNew(true)}
@@ -1221,7 +1222,7 @@ const SalesInstallmentContractPage = () => {
                       <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600">
                         <MdOutlinePostAdd size={18} />
                       </div>
-                      <p className="font-black text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">
+                      <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">
                         บันทึกสัญญาเช่าซื้อใหม่
                       </p>
                     </div>
@@ -1233,125 +1234,140 @@ const SalesInstallmentContractPage = () => {
               </div>
             </section>
 
-            {/* Summary Cards */}
+            {/* Summary Stat Cards */}
             <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="bg-white rounded-2xl shadow-sm border border-blue-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
-                <p className="text-sm font-bold text-gray-500 relative z-10">สัญญาทั้งหมด</p>
-                <p className="text-3xl font-black text-blue-600 mt-2 relative z-10">
-                  {filteredItems.length} <span className="text-base font-bold text-blue-400">รายการ</span>
-                </p>
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-accent-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
+                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">Total Sales Records</p>
+                <p className="text-3xl font-medium text-accent-600 mt-2 relative z-10">{filteredItems.length} <span className="text-base font-medium text-accent-300 italic ml-1">รายการ</span></p>
               </div>
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center">
-                <p className="text-sm font-bold text-gray-500">มูลค่ารวมทั้งหมด</p>
-                <p className="text-3xl font-black text-gray-800 mt-2">
-                  ฿{filteredItems.reduce((s, i) => s + (i.grand_total ?? 0), 0).toLocaleString()}
-                </p>
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
+                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">มูลค่ารวมทั้งหมด</p>
+                <p className="text-2xl font-medium text-blue-600 mt-2 relative z-10">
+                  ฿{filteredItems.reduce((s: number, i: any) => s + (i.grand_total ?? 0), 0).toLocaleString()}
+                </p>    </div>
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
+                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">COMPLETED / เสร็จสิ้น</p>
+                <p className="text-3xl font-medium text-emerald-600 mt-2 relative z-10">{filteredItems.filter((i: any) => i.status === 'completed').length} <span className="text-base font-medium text-emerald-300 italic ml-1">รายการ</span></p>
               </div>
-              <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-5 flex flex-col justify-center items-center text-center">
-                <p className="text-sm font-bold text-gray-500">สถานะ: เสร็จสิ้น</p>
-                <p className="text-3xl font-black text-green-600 mt-2">
-                  {filteredItems.filter((i) => i.status === 'completed').length}{' '}
-                  <span className="text-base font-bold text-green-400">รายการ</span>
-                </p>
-              </div>
-              <div className="bg-white rounded-2xl shadow-sm border border-accent-100 p-5 flex flex-col justify-center items-center text-center">
-                <p className="text-sm font-bold text-gray-500">สถานะ: รอดำเนินการ</p>
-                <p className="text-3xl font-black text-accent-600 mt-2">
-                  {filteredItems.filter((i) => i.status === 'pending').length}{' '}
-                  <span className="text-base font-bold text-accent-400">รายการ</span>
-                </p>
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
+                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">PROCESSING / รอดำเนินการ</p>
+                <p className="text-3xl font-medium text-amber-600 mt-2 relative z-10">{filteredItems.filter((i: any) => i.status === 'pending' || !i.status).length} <span className="text-base font-medium text-amber-300 italic ml-1">รายการ</span></p>
               </div>
             </section>
 
             {/* Data Table */}
-            <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                <div>
-                  <h3 className="text-lg font-black text-gray-800">รายการสัญญาเช่าซื้อ (Installment Contracts)</h3>
-                  <p className="text-xs font-medium text-gray-500 mt-0.5">ค้นหาและจัดการสัญญาเช่าซื้อที่บันทึกในระบบ</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <InquiryButton
-                    title="สอบถามสัญญาเช่าซื้อ"
-                    columns={[
-                      { key: 'contract_no', label: 'เลขที่สัญญา' },
-                      { key: 'contract_date_display', label: 'วันที่ทำสัญญา' },
-                      { key: 'full_name', label: 'ชื่อลูกค้า' },
-                      { key: 'vehicle_display', label: 'รถ' },
-                      { key: 'salesperson_code', label: 'พนักงานขาย' },
-                    ]}
-                    data={inquiryRows}
-                    selectedRowId={selectedId}
-                    selectOnRowClick
-                    onSelect={(row) => openEdit(row.id as number)}
-                  />
-                  <div className="w-[1px] h-8 bg-gray-200 mx-1" />
-                  <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่สัญญา, ชื่อลูกค้า..." />
-                </div>
-              </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      {['เลขที่สัญญา', 'วันที่ทำสัญญา', 'ชื่อลูกค้า', 'รถ', 'ยอดจัดไฟแนนซ์', 'ผ่อน/เดือน', 'สถานะ', ''].map((h) => (
-                        <th key={h} className="px-5 py-3.5 text-left text-xs font-bold text-gray-400 tracking-wide uppercase whitespace-nowrap">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {paginatedItems.map((item) => (
-                      <tr
-                        key={item.id}
-                        onClick={() => setSelectedId(item.id)}
-                        className={`hover:bg-gray-50/60 transition-colors cursor-pointer ${selectedId === item.id ? 'bg-accent-50/60 border-l-2 border-l-accent-400' : ''}`}
-                      >
-                        <td className="px-5 py-3.5 text-sm font-mono font-bold text-gray-700">{item.contract_no}</td>
-                        <td className="px-5 py-3.5 text-sm text-gray-500">{formatDate(item.contract_date)}</td>
-                        <td className="px-5 py-3.5 text-sm text-gray-700">{item.prefix}{item.first_name} {item.last_name}</td>
-                        <td className="px-5 py-3.5 text-sm text-gray-600">
-                          {item.brand} {item.model}
-                          <span className="text-gray-400 ml-1 text-xs">• {item.color}</span>
-                        </td>
-                        <td className="px-5 py-3.5 text-sm font-bold text-gray-800 tabular-nums">
-                          ฿{(item.grand_total - item.down_payment).toLocaleString()}
-                        </td>
-                        <td className="px-5 py-3.5 text-sm text-gray-600 tabular-nums">
-                          ฿{item.monthly_installment.toLocaleString()}<span className="text-gray-400 text-xs ml-1">/ เดือน</span>
-                        </td>
-                        <td className="px-5 py-3.5"><StatusBadge status={item.status} /></td>
-                        <td className="px-5 py-3.5">
-                          {item.status === 'pending' && (
-                            <div className="flex items-center gap-1">
-                              <button onClick={(e) => { e.stopPropagation(); openEdit(item.id); }} className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors" title="แก้ไข"><FaPencil className="w-3.5 h-3.5" /></button>
-                              <button onClick={(e) => { e.stopPropagation(); handleComplete(item.id); }} className="p-1.5 rounded-lg text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors" title="ปิดสัญญา"><FaCircleCheck className="w-3.5 h-3.5" /></button>
-                              <button onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors" title="ยกเลิก"><FaTrash className="w-3.5 h-3.5" /></button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
 
-                {paginatedItems.length === 0 && (
-                  <div className="py-16 text-center">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gray-100 mb-3">
-                      <TbReceipt2 className="w-6 h-6 text-gray-400" />
-                    </div>
-                    <p className="text-sm text-gray-400">ยังไม่มีรายการสัญญาเช่าซื้อ</p>
-                  </div>
-                )}
-              </div>
 
-              <div className="mt-4">
-                <Pagination
-                  currentPage={currentPage} pageSize={pageSize} totalItems={totalItems}
-                  onPageChange={setCurrentPage} onPageSizeChange={setPageSize}
-                />
-              </div>
-            </section>
+            <DashboardMainTable
+              title="รายการขายไฟแนนซ์ (Finance Documents)"
+              icon={TbReceipt2}
+              headerActions={
+                <>
+                  <div className="w-[1px] h-8 bg-gray-800 mx-1" />
+                  <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..." />
+                </>
+              }
+              data={paginatedItems}
+              onRowClick={(item) => openEdit(item.id)}
+              columns={[
+                {
+                  header: 'เลขที่เอกสาร',
+                  key: 'contract_no',
+                  width: '14%',
+                  render: (item) => (
+                    <span className="text-sm font-bold text-orange-600 tracking-tight uppercase whitespace-nowrap font-mono">
+                      {item.contract_no}
+                    </span>
+                  ),
+                },
+                {
+                  header: 'วันทำสัญญา',
+                  key: 'contract_date',
+                  width: '10%',
+                  render: (item) => (
+                    <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
+                      {formatDate(item.contract_date)}
+                    </span>
+                  ),
+                },
+                {
+                  header: 'ชื่อลูกค้า',
+                  width: '18%',
+                  render: (item) => (
+                    <span className="text-sm font-semibold text-gray-950">
+                      {[item.prefix, item.first_name, item.last_name].filter(Boolean).join(' ')}
+                    </span>
+                  ),
+                },
+                {
+                  header: 'รหัสคลังสินค้า',
+                  width: '12%',
+                  render: (item) => (
+                    <span className="text-sm font-semibold text-gray-950 font-mono">
+                      {item.warehouse_code}
+                    </span>
+                  ),
+                },
+                {
+                  header: 'ราคาขายสดสุทธิ',
+                  align: 'right',
+                  width: '10%',
+                  render: (item) => (
+                    <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
+                      ฿{item.vehicle_price?.toLocaleString()}
+                    </span>
+                  ),
+                },
+                {
+                  header: 'สถานะ',
+                  align: 'center',
+                  width: '10%',
+                  render: (item) => <StatusBadge status={item.status ?? 'pending'} />,
+                },
+                {
+                  header: 'เครื่องมือ',
+                  align: 'right',
+                  width: '8%',
+                  render: (item) =>
+                    item.status === 'pending' || !item.status ? (
+                      <div className="flex justify-end gap-2">
+                        <button
+                          onClick={(e) => { e.stopPropagation(); openEdit(item.id); }}
+                          className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn"
+                        >
+                          <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                        </button>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); handleComplete(item.id); }}
+                          className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-emerald-600 hover:border-emerald-500 hover:bg-emerald-50 hover:shadow-lg transition-all group/btn"
+                        >
+                          <FaCircleCheck className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                        </button>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }}
+                          className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn"
+                        >
+                          <FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                        </button>
+                      </div>
+                    ) : null,
+                },
+              ]}
+              pagination={{
+                currentPage,
+                totalItems,
+                pageSize,
+                onPageChange: setCurrentPage,
+                onPageSizeChange: setPageSize,
+              }}
+            />
+
+
           </div>
         );
     }
