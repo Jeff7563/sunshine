@@ -128,6 +128,7 @@ import {
   
 } from './features/sales/sales-installment';
 
+import { FinanceLayout, FinancePaymentPage } from './features/finance';
 
 function App() {
   return (
@@ -248,6 +249,12 @@ function App() {
               <Route path="history" element={<SalesHistoryPage />} />
               <Route path="report" element={<SalesReport />} />
             </Route>
+
+            {/* Finance Management */}
+<Route path="finance" element={<FinanceLayout />}>
+  <Route index element={<Navigate to="/finance/payment" replace />} />
+  <Route path="payment" element={<FinancePaymentPage />} />
+</Route>
 
             {/* Inquiry */}
             <Route path="inquiry-dashboard" element={<InquiryDashboard />} />
