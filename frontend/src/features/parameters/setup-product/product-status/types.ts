@@ -1,4 +1,5 @@
 export interface StatusItem {
+  id: number;
   status_id: number;
   status_name: string;
   warehouse_id: number;

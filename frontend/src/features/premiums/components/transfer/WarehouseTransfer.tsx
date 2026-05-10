@@ -1,3 +1,10 @@
+/**
+ * ส่วนประกอบ "โมดัลโอนย้ายระหว่างคลังสินค้า" (Warehouse Transfer Modal)
+ * ทำหน้าที่:
+ * 1. หน้าต่าง Pop-up สำหรับบันทึกการโอนย้ายสินค้าพรีเมียมระหว่างคลังสินค้าภายในสาขา
+ * 2. เลือกคลังต้นทาง-ปลายทาง, สาขาที่ดำเนินการ และระบุพนักงานผู้โอน
+ * 3. รองรับการเลือกรายการสินค้า (Chassis/Part) และแก้ไขราคาโอนย้ายรายรายการก่อนบันทึก
+ */
 import React from 'react';
 import type { StockTransferFormData, TransferVehicleItem } from '../../../stock/stock-transfer/types';
 import { ModalFrame } from '../../../../components/ui/Modal';

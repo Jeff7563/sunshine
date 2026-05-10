@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert } from '../../../../../utils/sweetalert';
 import { THAI_ADDRESS_DATA } from '../mocks/addressData';
-import type { CustomerAddress, ThaiTambon } from '../types';
+import type { CustomerAddress, CustomerAddressOrderItem, CustomerAddressOrderKey, ThaiTambon } from '../types';
+
+const ADDRESS_ORDER_ITEMS: Array<Pick<CustomerAddressOrderItem, 'key' | 'label'>> = [
+    { key: 'mailing', label: 'ที่อยู่ตามบัตร' },
+    { key: 'registered', label: 'ตามทะเบียนบ้าน' },
+    { key: 'current', label: 'ที่อยู่ปัจจุบัน' },
+];
 
 const createEmptyAddress = (): CustomerAddress => ({
     id: Date.now(),
@@ -19,36 +25,32 @@ const createEmptyAddress = (): CustomerAddress => ({
     phone: '',
     fax: '',
     remarks: '',
-    mapImageUrl: '',
+    lat: null,
+    lng: null,
 });
-
-const revokeObjectUrl = (url: string) => {
-    if (url.startsWith('blob:')) {
-        URL.revokeObjectURL(url);
-    }
-};
 
 export const useCustomerAddressForm = () => {
     const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [draftAddress, setDraftAddress] = useState<CustomerAddress>(() => createEmptyAddress());
-    const [zoomOpen, setZoomOpen] = useState(false);
-
-    const fileRef = useRef<HTMLInputElement>(null);
-    const objectUrlsRef = useRef<Set<string>>(new Set());
+    const [addressOrder, setAddressOrder] = useState<CustomerAddressOrderItem[]>(() =>
+        ADDRESS_ORDER_ITEMS.map((item) => ({ ...item, addressId: null }))
+    );
+    const [selectedOrderKey, setSelectedOrderKey] = useState<CustomerAddressOrderKey | null>(null);
+    const [createModalOpen, setCreateModalOpen] = useState(false);
+    const [pendingOrderKey, setPendingOrderKey] = useState<CustomerAddressOrderKey | null>(null);
 
     const selectedAddress = useMemo(
         () => (selectedId !== null ? (addresses.find((address) => address.id === selectedId) ?? null) : null),
         [addresses, selectedId]
     );
-    const current = draftAddress;
     const idx = useMemo(
         () => (selectedId !== null ? addresses.findIndex((address) => address.id === selectedId) : -1),
         [addresses, selectedId]
     );
     const isCreatingNew = selectedId === null;
     const hasDraftContent = useMemo(
-        () => Object.entries(draftAddress).some(([key, value]) => key !== 'id' && value !== ''),
+        () => Object.entries(draftAddress).some(([key, value]) => key !== 'id' && value !== '' && value !== null),
         [draftAddress]
     );
     const hasUnsavedChanges = useMemo(
@@ -57,20 +59,20 @@ export const useCustomerAddressForm = () => {
     );
 
     const tambonLookupData = useMemo(() => {
-        if (current.amphurCode) {
-            return THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === current.amphurCode);
+        if (draftAddress.amphurCode) {
+            return THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === draftAddress.amphurCode);
         }
 
         return THAI_ADDRESS_DATA;
-    }, [current.amphurCode]);
+    }, [draftAddress.amphurCode]);
 
     const amphurLookupData = useMemo(() => {
         let source = THAI_ADDRESS_DATA;
 
-        if (current.tambonCode) {
-            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.tambonCode === current.tambonCode);
-        } else if (current.provinceCode) {
-            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.provinceCode === current.provinceCode);
+        if (draftAddress.tambonCode) {
+            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.tambonCode === draftAddress.tambonCode);
+        } else if (draftAddress.provinceCode) {
+            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.provinceCode === draftAddress.provinceCode);
         }
 
         const seen = new Set<string>();
@@ -82,11 +84,11 @@ export const useCustomerAddressForm = () => {
             seen.add(tambon.amphurCode);
             return true;
         });
-    }, [current.provinceCode, current.tambonCode]);
+    }, [draftAddress.provinceCode, draftAddress.tambonCode]);
 
     const provinceLookupData = useMemo(() => {
-        const source = current.amphurCode
-            ? THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === current.amphurCode)
+        const source = draftAddress.amphurCode
+            ? THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === draftAddress.amphurCode)
             : THAI_ADDRESS_DATA;
         const seen = new Set<string>();
 
@@ -98,7 +100,7 @@ export const useCustomerAddressForm = () => {
             seen.add(tambon.provinceCode);
             return true;
         });
-    }, [current.amphurCode]);
+    }, [draftAddress.amphurCode]);
 
     useEffect(() => {
         if (selectedAddress) {
@@ -107,11 +109,23 @@ export const useCustomerAddressForm = () => {
     }, [selectedAddress]);
 
     useEffect(() => {
-        return () => {
-            objectUrlsRef.current.forEach((url) => revokeObjectUrl(url));
-            objectUrlsRef.current.clear();
-        };
-    }, []);
+        setAddressOrder((prev) =>
+            prev.map((item) => ({
+                ...item,
+                addressId: item.addressId !== null && addresses.some((address) => address.id === item.addressId) ? item.addressId : null,
+            }))
+        );
+    }, [addresses]);
+
+    useEffect(() => {
+        if (selectedId === null) {
+            setSelectedOrderKey(pendingOrderKey ?? null);
+            return;
+        }
+
+        const matchedOrder = addressOrder.find((item) => item.addressId === selectedId);
+        setSelectedOrderKey(matchedOrder?.key ?? null);
+    }, [addressOrder, pendingOrderKey, selectedId]);
 
     const setField = useCallback(function setField<K extends keyof CustomerAddress>(field: K, value: CustomerAddress[K]) {
         setDraftAddress((prev) => ({ ...prev, [field]: value }));
@@ -122,46 +136,67 @@ export const useCustomerAddressForm = () => {
         setDraftAddress(createEmptyAddress());
     }, []);
 
-    const releaseTrackedUrl = useCallback((url: string) => {
-        if (!objectUrlsRef.current.has(url)) {
-            return;
-        }
+    const handleAdd = useCallback(() => {
+        setPendingOrderKey(null);
+        resetDraft();
+    }, [resetDraft]);
 
-        revokeObjectUrl(url);
-        objectUrlsRef.current.delete(url);
+    const openCreateModal = useCallback((orderKey?: CustomerAddressOrderKey) => {
+        setPendingOrderKey(orderKey ?? null);
+        setCreateModalOpen(true);
+        resetDraft();
+    }, [resetDraft]);
+
+    const closeCreateModal = useCallback(() => {
+        setCreateModalOpen(false);
+        setPendingOrderKey(null);
+        if (selectedId === null) {
+            resetDraft();
+        }
+    }, [resetDraft, selectedId]);
+
+    const applyAddressOrderSelection = useCallback((addressId: number, selectedKey: CustomerAddressOrderKey | null) => {
+        setAddressOrder((prev) => prev.map((item) => {
+            if (item.key === selectedKey) {
+                return { ...item, addressId };
+            }
+
+            if (item.addressId === addressId) {
+                return { ...item, addressId: null };
+            }
+
+            return item;
+        }));
     }, []);
 
-    const handleAdd = useCallback(() => {
-        if (selectedId === null) {
-            releaseTrackedUrl(draftAddress.mapImageUrl);
-        }
-
-        resetDraft();
-    }, [draftAddress.mapImageUrl, releaseTrackedUrl, resetDraft, selectedId]);
-
-    const handleSave = useCallback(() => {
+    const handleSave = useCallback(async () => {
         if (!hasUnsavedChanges) {
-            return;
+            return false;
         }
+
+        const savedAddressId = draftAddress.id;
+        applyAddressOrderSelection(savedAddressId, selectedOrderKey);
 
         if (isCreatingNew) {
             setAddresses((prev) => [...prev, draftAddress]);
             setSelectedId(draftAddress.id);
-            Alert.success('บันทึกข้อมูลที่อยู่เรียบร้อย');
-            return;
+            await Alert.success('บันทึกข้อมูลที่อยู่เรียบร้อย');
+        } else {
+            setAddresses((prev) => prev.map((address) => (address.id === selectedId ? draftAddress : address)));
+            await Alert.success('บันทึกการแก้ไขที่อยู่เรียบร้อย');
         }
 
-        const previousMapImageUrl = selectedAddress?.mapImageUrl ?? '';
-        setAddresses((prev) => prev.map((address) => (address.id === selectedId ? draftAddress : address)));
-        if (previousMapImageUrl && previousMapImageUrl !== draftAddress.mapImageUrl) {
-            releaseTrackedUrl(previousMapImageUrl);
+        setPendingOrderKey(null);
+
+        if (createModalOpen) {
+            closeCreateModal();
         }
-        Alert.success('บันทึกการแก้ไขที่อยู่เรียบร้อย');
-    }, [draftAddress, hasUnsavedChanges, isCreatingNew, releaseTrackedUrl, selectedAddress, selectedId]);
+
+        return true;
+    }, [applyAddressOrderSelection, closeCreateModal, createModalOpen, draftAddress, hasUnsavedChanges, isCreatingNew, selectedId, selectedOrderKey]);
 
     const handleDelete = useCallback(async () => {
         if (selectedId === null) {
-            releaseTrackedUrl(draftAddress.mapImageUrl);
             resetDraft();
             Alert.info('ล้างข้อมูลรายการใหม่เรียบร้อย');
             return;
@@ -172,7 +207,6 @@ export const useCustomerAddressForm = () => {
             return;
         }
 
-        const addressToDelete = selectedAddress;
         const nextAddresses = addresses.filter((address) => address.id !== selectedId);
         const fallback = nextAddresses[Math.max(0, idx - 1)] ?? null;
 
@@ -184,11 +218,8 @@ export const useCustomerAddressForm = () => {
             resetDraft();
         }
 
-        if (addressToDelete?.mapImageUrl) {
-            releaseTrackedUrl(addressToDelete.mapImageUrl);
-        }
         Alert.success('ลบข้อมูลที่อยู่เรียบร้อย');
-    }, [addresses, draftAddress.mapImageUrl, idx, releaseTrackedUrl, resetDraft, selectedAddress, selectedId]);
+    }, [addresses, idx, resetDraft, selectedId]);
 
     const handleTambonSelect = useCallback((item: Record<string, unknown>) => {
         const tambon = item as ThaiTambon;
@@ -197,8 +228,8 @@ export const useCustomerAddressForm = () => {
 
     const handleAmphurSelect = useCallback((item: Record<string, unknown>) => {
         const amphur = item as ThaiTambon;
-        const tambonBelongs = current.tambonCode
-            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === current.tambonCode && record.amphurCode === amphur.amphurCode)
+        const tambonBelongs = draftAddress.tambonCode
+            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === amphur.amphurCode)
             : false;
         setDraftAddress((prev) => ({
             ...prev,
@@ -209,15 +240,15 @@ export const useCustomerAddressForm = () => {
             provinceCode: amphur.provinceCode,
             provinceName: amphur.provinceName,
         }));
-    }, [current.tambonCode]);
+    }, [draftAddress.tambonCode]);
 
     const handleProvinceSelect = useCallback((item: Record<string, unknown>) => {
         const province = item as ThaiTambon;
-        const amphurBelongs = current.amphurCode
-            ? THAI_ADDRESS_DATA.some((record) => record.amphurCode === current.amphurCode && record.provinceCode === province.provinceCode)
+        const amphurBelongs = draftAddress.amphurCode
+            ? THAI_ADDRESS_DATA.some((record) => record.amphurCode === draftAddress.amphurCode && record.provinceCode === province.provinceCode)
             : false;
-        const tambonBelongs = amphurBelongs && current.tambonCode
-            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === current.tambonCode && record.amphurCode === current.amphurCode)
+        const tambonBelongs = amphurBelongs && draftAddress.tambonCode
+            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === draftAddress.amphurCode)
             : false;
         setDraftAddress((prev) => ({
             ...prev,
@@ -228,46 +259,48 @@ export const useCustomerAddressForm = () => {
             provinceCode: province.provinceCode,
             provinceName: province.provinceName,
         }));
-    }, [current.amphurCode, current.tambonCode]);
+    }, [draftAddress.amphurCode, draftAddress.tambonCode]);
 
-    const handleImageUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (!file) {
-            return;
-        }
+    const handleMapPin = useCallback((lat: number, lng: number) => {
+        setDraftAddress((prev) => ({ ...prev, lat, lng }));
+    }, []);
 
-        if (selectedId === null && draftAddress.mapImageUrl) {
-            releaseTrackedUrl(draftAddress.mapImageUrl);
-        }
+    const handleSelectedOrderKeyChange = useCallback((key: CustomerAddressOrderKey | null) => {
+        setSelectedOrderKey(key);
+    }, []);
 
-        const url = URL.createObjectURL(file);
-        objectUrlsRef.current.add(url);
-        setField('mapImageUrl', url);
-        event.target.value = '';
-    }, [draftAddress.mapImageUrl, releaseTrackedUrl, selectedId, setField]);
+    const handleAddressOrderChange = useCallback((key: CustomerAddressOrderKey, addressId: number | null) => {
+        setAddressOrder((prev) => prev.map((item) => (item.key === key ? { ...item, addressId } : item)));
+    }, []);
 
     return {
+        addressOrder,
         addresses,
-        current,
-        fileRef,
+        closeCreateModal,
+        current: draftAddress,
+        createModalOpen,
         handleAdd,
+        handleAddressOrderChange,
         handleAmphurSelect,
         handleDelete,
-        handleImageUpload,
+        handleMapPin,
         handleProvinceSelect,
         handleSave,
+        handleSelectedOrderKeyChange,
         handleTambonSelect,
         hasDraftContent,
         hasUnsavedChanges,
         idx,
         isCreatingNew,
+        openCreateModal,
+        orderOptions: ADDRESS_ORDER_ITEMS,
+        pendingOrderKey,
         provinceLookupData,
+        selectedOrderKey,
         selectedId,
         setField,
         setSelectedId,
         tambonLookupData,
         amphurLookupData,
-        zoomOpen,
-        setZoomOpen,
     };
 };

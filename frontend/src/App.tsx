@@ -13,6 +13,15 @@ import PremiumsLayout from './features/premiums/components/PremiumsLayout';
 import PremiumsReceivePage from './features/premiums/components/gift-spare/PremiumsReceivePage';
 import WarehouseTransferPage from './features/premiums/components/WarehouseTransferPage';
 import InTransitItemsPage from './features/premiums/components/InTransitItemsPage';
+import PremiumsReturnPage from './features/premiums/components/gift-spare/PremiumsReturnPage';
+import WarehouseStatusPage from './features/premiums/components/gift-spare/WarehouseStatusPage';
+import PremiumsAdjustmentPage from './features/premiums/components/gift-spare/PremiumsAdjustmentPage';
+import PremiumsWithdrawalPage from './features/premiums/components/gift-spare/PremiumsWithdrawalPage';
+import PremiumsBacklogPage from './features/premiums/components/gift-spare/PremiumsBacklogPage';
+import PremiumsPriceUpdatePage from './features/premiums/components/gift-spare/PremiumsPriceUpdatePage';
+import InventoryDepreciationPage from './features/premiums/components/gift-spare/InventoryDepreciationPage';
+import PremiumsReturnVendorPage from './features/premiums/components/gift-spare/PremiumsReturnVendorPage';
+import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from './features/premiums/components/setup';
 import {
   ReceiveReportPage,
   StockBalanceReportPage,
@@ -90,7 +99,16 @@ import TabNavigation from './features/inquiry/layout/TabNavigation';
 import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { CustomerProfilePage } from './features/parameters/setup-sell/customer-profile';
+import { NationalityPage } from './features/parameters/setup-sell/setup-nationality';
+import { CareersPage } from './features/parameters/setup-sell/setup-career';
+import { ResidentialTypesPage } from './features/parameters/setup-sell/setup-residential';
 import InquiryDashboard from './pages/InquiryDashboard';
+import { IdentificationCardsPage } from './features/parameters/setup-sell/setup-identification-cards';
+import { IncomeRangesPage } from './features/parameters/setup-sell/setup-income';
+import { AgeRangesPage } from './features/parameters/setup-sell/setup-age-ranges';
+import MaritalStatusesPage from './features/parameters/setup-sell/setup-marital-statuses/pages/maritalStatusesPage';
+import { CollateralsPage } from './features/parameters/setup-sell/setup-collateral';
+import { ActivitiesPage } from './features/parameters/setup-sell/setup-activity';
 
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
@@ -156,7 +174,17 @@ function App() {
               <Route path="setup-warehouse" element={<WarehouseSetup />} />
               <Route path="setup-number" element={<NumberSetup />} />
               <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
+              <Route path="setup-sell/nationality" element={<NationalityPage />} />
+              <Route path="setup-sell/careers" element={<CareersPage />} />
+              <Route path="setup-sell/residential-types" element={<ResidentialTypesPage />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
+              <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
+              <Route path="setup-sell/identification-cards" element={<IdentificationCardsPage />} />
+              <Route path="setup-sell/income-ranges" element={<IncomeRangesPage />} />
+              <Route path="setup-sell/age-ranges" element={<AgeRangesPage />} />
+              <Route path="setup-sell/marital-statuses" element={<MaritalStatusesPage />} />
+              <Route path="setup-sell/collaterals" element={<CollateralsPage />} />
+              <Route path="setup-sell/activities" element={<ActivitiesPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
@@ -241,7 +269,18 @@ function App() {
               <Route path="receive" element={<PremiumsReceivePage />} />
               <Route path="transfer" element={<WarehouseTransferPage />} />
               <Route path="in-transit" element={<InTransitItemsPage />} />
+              <Route path="return-exchange" element={<PremiumsReturnPage />} />
+              <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
+              <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
+              <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
+              <Route path="backlog" element={<PremiumsBacklogPage />} />
+              <Route path="depreciation" element={<InventoryDepreciationPage />} />
+              <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
               <Route path="promotions" element={<SalesPromotionPage />} />
+              <Route path="setup/brands" element={<BrandSetupPage />} />
+              <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
+              <Route path="setup/product-master" element={<ProductMasterPage />} />
+              <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
               <Route path="reports">
                 <Route index element={<PremiumReportsOverview />} />
                 <Route path="receive" element={<ReceiveReportPage />} />

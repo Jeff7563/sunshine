@@ -1,0 +1,363 @@
+import { useEffect, useMemo, useState } from 'react';
+import { TbEdit, TbTrash, TbPlus, TbX, TbCurrencyBaht } from 'react-icons/tb';
+import { FaListUl } from 'react-icons/fa6';
+import { Alert } from '../../../../../utils/sweetalert';
+
+import FormInput from '../../../shared/components/FormInput';
+import IsActive from '../../../shared/components/IsActive';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
+import FormSection from '../../../shared/components/FormSection';
+import SearchFilter from '../../../shared/components/SearchFilter';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { filterItems } from '../../../shared/utils/filterUtils';
+import { useIncomeRange } from '../hooks/useIncomeRange';
+import { incomeRangeApi } from '../services/incomeRangeApi';
+import type { IncomeRangeItem, IncomeRangeFormData, IncomeRangeFormState } from '../types';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+
+const defaultFormData: IncomeRangeFormState = {
+  income_group_code: '',
+  income_from: '',
+  income_to: '',
+  score: '',
+  is_active: true,
+};
+
+const IncomeRangesPage = () => {
+  const { data, loading, error } = useIncomeRange();
+  const [items, setItems] = useState<IncomeRangeItem[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [formData, setFormData] = useState<IncomeRangeFormState>(defaultFormData);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredItems = useMemo(
+    () =>
+      filterItems({
+        items,
+        searchTerm,
+        searchFields: ['income_group_code'],
+      }),
+    [items, searchTerm]
+  );
+
+  useEffect(() => {
+    setItems(data);
+  }, [data]);
+
+  const columns: ColumnDefinition<IncomeRangeItem>[] = [
+    {
+      header: 'ลำดับ',
+      key: 'id',
+      width: '10%',
+      render: (_item, index) => index + 1,
+    },
+    {
+      header: 'รหัสกลุ่มรายได้',
+      key: 'income_group_code',
+      width: '20%',
+      render: (item) => (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
+          {item.income_group_code}
+        </span>
+      ),
+    },
+    {
+      header: 'รายได้ตั้งแต่ (บาท)',
+      key: 'income_from',
+      width: '20%',
+      align: 'right',
+      render: (item) => formatNumber(item.income_from),
+    },
+    {
+      header: 'ถึงรายได้ (บาท)',
+      key: 'income_to',
+      width: '20%',
+      align: 'right',
+      render: (item) => formatNumber(item.income_to),
+    },
+    {
+      header: 'คะแนน',
+      key: 'score',
+      align: 'center',
+      width: '10%',
+      render: (item) => (
+        <span className="inline-flex items-center justify-center w-12 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm">
+          {item.score}
+        </span>
+      ),
+    },
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '10%',
+      render: (item) => (
+        <div className="flex justify-center">
+          <IsActive value={Boolean(item.is_active ?? true)} onChange={(v) => handleToggleActive(item.id, v)} />
+        </div>
+      ),
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '10%',
+      render: (item) => (
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEdit(item);
+            }}
+            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+            title="แก้ไข"
+          >
+            <TbEdit className="w-4 h-4" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete(item.id);
+            }}
+            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+            title="ลบ"
+          >
+            <TbTrash className="w-4 h-4" />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
+  const checkOverlap = (from: number, to: number, excludeId?: number): boolean => {
+    return items.some((item) => {
+      if (excludeId !== undefined && item.id === excludeId) return false;
+      // Two ranges overlap when: from <= item.income_to AND to >= item.income_from
+      return from <= item.income_to && to >= item.income_from;
+    });
+  };
+
+  const toApiPayload = (): IncomeRangeFormData => ({
+    income_group_code: formData.income_group_code,
+    income_from: Number(formData.income_from),
+    income_to: Number(formData.income_to),
+    score: Number(formData.score),
+  });
+
+  const validateForm = (): boolean => {
+    const from = Number(formData.income_from);
+    const to = Number(formData.income_to);
+    const score = Number(formData.score);
+
+    if (!formData.income_group_code.trim()) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกรหัสกลุ่มรายได้');
+      return false;
+    }
+
+    if (formData.income_from === '' || formData.income_to === '' || formData.score === '') {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลให้ครบถ้วน');
+      return false;
+    }
+
+    if (from < 0 || to < 0) {
+      Alert.warning('ข้อมูลไม่ถูกต้อง', 'รายได้ต้องไม่ติดลบ');
+      return false;
+    }
+
+    if (from >= to) {
+      Alert.warning('ข้อมูลไม่ถูกต้อง', 'รายได้ตั้งแต่ต้องน้อยกว่าถึงรายได้');
+      return false;
+    }
+
+    if (score < 0) {
+      Alert.warning('ข้อมูลไม่ถูกต้อง', 'คะแนนต้องไม่ติดลบ');
+      return false;
+    }
+
+    if (checkOverlap(from, to, editingId ?? undefined)) {
+      Alert.warning(
+        'ช่วงรายได้ซ้อนทับ',
+        'ช่วงรายได้ที่ระบุซ้อนทับกับช่วงที่มีอยู่เดิม กรุณาตรวจสอบรายได้ตั้งแต่และถึงรายได้อีกครั้ง'
+      );
+      return false;
+    }
+
+    return true;
+  };
+
+  const resetForm = () => {
+    setFormData(defaultFormData);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const handleSubmit = async () => {
+    if (!validateForm()) return;
+
+    try {
+      const payload = toApiPayload();
+      if (editingId !== null) {
+        const updated = await incomeRangeApi.update(editingId, payload);
+        setItems((prev) => prev.map((item) => (item.id === editingId ? updated : item)));
+      } else {
+        const created = await incomeRangeApi.create(payload);
+        setItems((prev) => [...prev, created]);
+      }
+
+      await Alert.success(
+        editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+        editingId !== null ? 'ข้อมูลช่วงรายได้ถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลช่วงรายได้ถูกบันทึกเรียบร้อยแล้ว'
+      );
+
+      resetForm();
+    } catch (err) {
+      console.error('Error saving income range:', err);
+      await Alert.error('บันทึกไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลช่วงรายได้ได้');
+    }
+  };
+
+  const handleEdit = (item: IncomeRangeItem) => {
+    setEditingId(item.id);
+    setFormData({
+      income_group_code: item.income_group_code,
+      income_from: item.income_from,
+      income_to: item.income_to,
+      score: item.score,
+      is_active: item.is_active ?? true,
+    });
+    setShowForm(true);
+    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleToggleActive = async (id: number, value: boolean) => {
+    const item = items.find((i) => i.id === id);
+    if (!item) return;
+
+    const payload: IncomeRangeFormData = {
+      income_group_code: item.income_group_code,
+      income_from: item.income_from,
+      income_to: item.income_to,
+      score: item.score,
+      is_active: value,
+    };
+
+    try {
+      const updated = await incomeRangeApi.update(id, payload);
+      setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
+      await Alert.success('อัพเดตสถานะ', 'สถานะถูกอัพเดตเรียบร้อยแล้ว');
+    } catch (err) {
+      console.error('Error toggling active:', err);
+      await Alert.error('อัพเดตสถานะไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถอัพเดตสถานะได้');
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
+    if (!result.isConfirmed) return;
+
+    try {
+      await incomeRangeApi.delete(id);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      await Alert.success('ลบสำเร็จ', 'ข้อมูลช่วงรายได้ถูกลบเรียบร้อยแล้ว');
+    } catch (err) {
+      console.error('Error deleting income range:', err);
+      await Alert.error('ลบไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถลบข้อมูลช่วงรายได้ได้');
+    }
+  };
+
+  const formatNumber = (value: number) =>
+    value.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+  return (
+    <div className="space-y-6">
+      <SetupPageHeader
+        title="แฟ้มช่วงรายได้และคะแนน"
+        subtitle="จัดการข้อมูลช่วงรายได้และคะแนนสำหรับการประเมินในระบบ"
+        icon={TbCurrencyBaht}
+      />
+
+      {(showForm || editingId !== null) && (
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? 'แก้ไขข้อมูลช่วงรายได้' : 'เพิ่มข้อมูลช่วงรายได้ใหม่'}
+          icon={TbCurrencyBaht}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <FormInput
+              label="รายได้ตั้งแต่ (บาท)"
+              placeholder="ระบุรายได้เริ่มต้น"
+              type="number"
+              value={formData.income_from}
+              onChange={(value) => setFormData({ ...formData, income_from: Number(value) })}
+              required
+            />
+            <FormInput
+              label="ถึงรายได้ (บาท)"
+              placeholder="ระบุรายได้สิ้นสุด"
+              type="number"
+              value={formData.income_to}
+              onChange={(value) => setFormData({ ...formData, income_to: Number(value) })}
+              required
+            />
+            <FormInput
+              label="คะแนน"
+              placeholder="ระบุคะแนน"
+              type="number"
+              value={formData.score}
+              onChange={(value) => setFormData({ ...formData, score: Number(value) })}
+              required
+            />
+            <div className="flex items-center">
+              <IsActive value={Boolean(formData.is_active ?? true)} onChange={(v) => setFormData({ ...formData, is_active: v })} />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+            <button
+              onClick={handleSubmit}
+              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            >
+              {editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล'}
+            </button>
+            <button
+              onClick={resetForm}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+            >
+              <TbX className="w-4 h-4" />
+              ยกเลิก
+            </button>
+          </div>
+        </FormSection>
+      )}
+
+      <DashboardMainTable
+        title="รายการช่วงรายได้และคะแนน"
+        subtitle={`${filteredItems.length} รายการ`}
+        icon={FaListUl}
+        columns={columns}
+        data={filteredItems}
+        loading={loading}
+        error={error}
+        headerActions={
+          <>
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหารหัสกลุ่มรายได้..."
+            />
+            {!showForm && editingId === null && (
+              <button
+                onClick={() => setShowForm(true)}
+                className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              >
+                <TbPlus className="w-4 h-4" />
+                เพิ่มข้อมูล
+              </button>
+            )}
+          </>
+        }
+      />
+    </div>
+  );
+};
+
+export default IncomeRangesPage;

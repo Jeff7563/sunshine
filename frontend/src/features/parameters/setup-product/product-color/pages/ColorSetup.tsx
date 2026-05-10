@@ -1,31 +1,40 @@
-﻿import { FaPalette } from 'react-icons/fa6';
-import FormSection from '../../shared/components/FormSection';
-import FormInput from '../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
-import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
-import SetupFormActions from '../../shared/components/SetupFormActions';
-import SetupTableSection from '../../shared/components/SetupTableSection';
-import StatusBadge from '../../shared/components/StatusBadge';
-import ActionButtons from '../../shared/components/ActionButtons';
-import type { ColorItem, ColorFormData } from '../types';
-import { COLOR_MOCK_DATA, COLOR_INITIAL_FORM } from '../mocks/color.mocks';
+﻿import { FaPalette } from "react-icons/fa6";
+import FormSection from "../../shared/components/FormSection";
+import FormInput from "../../shared/components/FormInput";
+import IsActive from "../../../shared/components/IsActive";
+import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
+import SetupPageHeader from "../../shared/components/SetupPageHeader";
+import SetupAddButton from "../../shared/components/SetupAddButton";
+import SetupFormActions from "../../shared/components/SetupFormActions";
+import ActionButtons from "../../shared/components/ActionButtons";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import type { ColorItem, ColorFormData } from "../types";
+import { COLOR_MOCK_DATA, COLOR_INITIAL_FORM } from "../mocks/color.mocks";
+import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 const ColorSetup = () => {
   const {
-    editingId, showForm, setShowForm,
-    searchTerm, setSearchTerm,
-    formData, updateField,
+    editingId,
+    showForm,
+    setShowForm,
+    searchTerm,
+    setSearchTerm,
+    formData,
+    updateField,
     pagination,
-    handleSubmit, handleEdit, handleDelete, resetForm,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
   } = useSetupCrud<ColorItem, ColorFormData>({
     initialData: COLOR_MOCK_DATA,
     initialForm: COLOR_INITIAL_FORM,
-    searchFields: ['color_id', 'color_name', 'remark'],
+    searchFields: ["color_id", "color_name", "remark"],
     toFormData: (item) => ({
+      id: item.id,
       color_name: item.color_name,
-      remark: item.remark ?? '',
+      remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({
@@ -36,67 +45,130 @@ const ColorSetup = () => {
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.color_name ? 'กรุณากรอกชื่อสี' : null),
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสีนี้?',
-    entityLabel: 'สีสินค้า',
+    validate: (form) => (!form.color_name ? "กรุณากรอกชื่อสี" : null),
+    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบสีนี้?",
+    entityLabel: "สีสินค้า",
   });
+
+  const columns: ColumnDefinition<ColorItem>[] = [
+    {
+      header: "Color ID",
+      key: "color_id",
+      width: "25%",
+    },
+    {
+      header: "ชื่อสี",
+      key: "color_name",
+    },
+    {
+      header: "หมายเหตุ",
+      key: "remark",
+      render: (item) => item.remark || "-",
+    },
+    {
+      header: "สถานะ",
+      align: "center",
+      width: "150px",
+      render: (item) => (
+        <span
+          className={
+            item.isActive !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.isActive !== false ? "เปิด" : "ปิด"}
+        </span>
+      ),
+    },
+    {
+      header: "จัดการ",
+      align: "center",
+      width: "120px",
+      render: (item) => (
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="สีสินค้า" subtitle="จัดการข้อมูลสีสินค้าที่ใช้ในระบบ" icon={FaPalette} />
-
-      {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+      <div className="flex items-center justify-between">
+        <SetupPageHeader
+          title="สีสินค้า"
+          subtitle="จัดการข้อมูลสีสินค้าที่ใช้ในระบบ"
+          icon={FaPalette}
+        />
+      </div>
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="ชื่อสี" placeholder="เช่น สีแดง" required
+              label="ชื่อสี"
+              placeholder="เช่น สีแดง"
+              required
               value={formData.color_name}
-              onChange={(v) => updateField('color_name', v as string)}
+              onChange={(v) => updateField("color_name", v as string)}
             />
-            <div className="lg:col-span-3">
+            <div className="md:col-span-2">
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                 placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับสีนี้..."
-                value={formData.remark} type="textarea" rows={2}
-                onChange={(v) => updateField('remark', v as string)}
+                value={formData.remark}
+                type="textarea"
+                rows={2}
+                onChange={(v) => updateField("remark", v as string)}
               />
             </div>
           </div>
           <div className="mt-4">
-            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
           </div>
-          <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
         </FormSection>
       )}
 
-      <SetupTableSection
-        searchTerm={searchTerm} onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหา Color ID, ชื่อสี, หมายเหตุ..."
-        pagination={pagination} colSpan={4}
-        tableHeader={
-          <tr>
-            <th className="px-6 py-4 font-bold">Color ID</th>
-            <th className="px-6 py-4 font-bold">ชื่อสี</th>
-            <th className="px-6 py-4 font-bold">หมายเหตุ</th>
-            <th className="px-6 py-4 font-bold text-center">สถานะ</th>
-            <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
-          </tr>
+      <DashboardMainTable<ColorItem>
+        title="รายการข้อมูลที่บันทึกแล้ว"
+        subtitle="สีสินค้า"
+        icon={FaPalette}
+        columns={columns}
+        data={pagination.pagedItems}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+        headerActions={
+          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหา Color ID, ชื่อสี, หมายเหตุ..."
+            />
+
+            {!showForm && editingId === null && (
+              <SetupAddButton onClick={() => setShowForm(true)} />
+            )}
+          </div>
         }
-      >
-        {(pagination.pagedItems as ColorItem[]).map((item) => (
-          <tr key={item.id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-6 py-4 font-medium text-gray-900">{item.color_id}</td>
-            <td className="px-6 py-4 text-gray-600 font-medium">{item.color_name}</td>
-            <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.remark || '-'}</td>
-            <td className="px-6 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
-            <td className="px-4 py-4 text-center">
-              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.id)} />
-            </td>
-          </tr>
-        ))}
-      </SetupTableSection>
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
+      />
     </div>
   );
 };

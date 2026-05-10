@@ -12,3 +12,4 @@ export { default as InquiryButton } from './InquiryButton';
 export { default as SearchBar } from './SearchBar';
 export { default as ActionSpeedDial } from './ActionSpeedDial';
 export * from './LoadingSkeleton';
+export * from './types';

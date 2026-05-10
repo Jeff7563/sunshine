@@ -1,8 +1,6 @@
 import type {
-  CustomerProfileApiPayload,
   CustomerProfileApiResponse,
   CustomerProfileForm,
-  CustomerProfileFormData,
   CustomerProfileItem,
 } from '../types';
 
@@ -48,14 +46,14 @@ const INITIAL_FORM: CustomerProfileForm = {
   monthlyIncome: '',
   extraIncome: '',
   mobilePhone: '',
-  fax: '',
+  email: '',
   customerStatus: 'N',
   creditDays: '',
   creditBranch: '',
   contactPerson: '',
-  maxScore: '0',
-  redeemableScore: '0',
-  earnedScore: '0',
+  maxScore: '',
+  redeemableScore: '',
+  earnedScore: '',
   remarks: '',
   gender: '',
   educationLevel: '',
@@ -86,15 +84,18 @@ const INITIAL_FORM: CustomerProfileForm = {
   purchaseDate: '',
   accessories: '',
   crmRemark: '',
+  namePrefix: '',
+  idCardAddress: '',
+  updatedBy: '',
+  directorName: '',
+  companyType: '',
 };
 
 const cloneInitialForm = (): CustomerProfileForm => ({
   ...INITIAL_FORM,
 });
 
-const mapCustomerProfileFromApi = (item: CustomerProfileApiResponse): CustomerProfileItem => ({ ...item });
-
-const mapPayloadToApi = (form: CustomerProfileFormData): CustomerProfileApiPayload => ({ ...form });
+const mapFromApi = (item: CustomerProfileApiResponse): CustomerProfileItem => ({ ...item });
 
 const parseError = async (res: Response, fallbackMessage: string) => {
   try {
@@ -120,7 +121,7 @@ export const customerProfileApi = {
     }
 
     const data = (await res.json()) as CustomerProfileApiResponse[];
-    return data.map(mapCustomerProfileFromApi);
+    return data.map(mapFromApi);
   },
 
   getById: async (id: number): Promise<CustomerProfileItem> => {
@@ -132,7 +133,7 @@ export const customerProfileApi = {
     }
 
     const data = (await res.json()) as CustomerProfileApiResponse;
-    return mapCustomerProfileFromApi(data);
+    return mapFromApi(data);
   },
 
   getByCustomerCode: async (customerCode: string): Promise<CustomerProfileItem | null> => {
@@ -145,37 +146,35 @@ export const customerProfileApi = {
 
     const data = (await res.json()) as CustomerProfileApiResponse[];
     const firstItem = data[0];
-    return firstItem ? mapCustomerProfileFromApi(firstItem) : null;
+    return firstItem ? mapFromApi(firstItem) : null;
   },
 
-  create: async (form: CustomerProfileFormData): Promise<CustomerProfileItem> => {
-    const payload = mapPayloadToApi(form);
+  create: async (form: CustomerProfileForm): Promise<CustomerProfileItem> => {
     const res = await fetch(CUSTOMER_PROFILE_ENDPOINT, {
       method: 'POST',
       headers: getHeaders(),
-      body: JSON.stringify(payload),
+      body: JSON.stringify(form),
     });
     if (!res.ok) {
       throw new Error(await parseError(res, 'Failed to create customer profile'));
     }
 
     const data = (await res.json()) as CustomerProfileApiResponse;
-    return mapCustomerProfileFromApi(data);
+    return mapFromApi(data);
   },
 
-  update: async (id: number, form: CustomerProfileFormData): Promise<CustomerProfileItem> => {
-    const payload = mapPayloadToApi(form);
+  update: async (id: number, form: CustomerProfileForm): Promise<CustomerProfileItem> => {
     const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}/${id}`, {
       method: 'PUT',
       headers: getHeaders(),
-      body: JSON.stringify(payload),
+      body: JSON.stringify(form),
     });
     if (!res.ok) {
       throw new Error(await parseError(res, 'Failed to update customer profile'));
     }
 
     const data = (await res.json()) as CustomerProfileApiResponse;
-    return mapCustomerProfileFromApi(data);
+    return mapFromApi(data);
   },
 
   delete: async (id: number): Promise<void> => {

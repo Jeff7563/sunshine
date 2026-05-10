@@ -44,6 +44,7 @@ export interface StockCostItem {
   created_date?: string;
   cancel_reason?: string;
   cancelled_by?: string;
+  cancelled_date?: string;
 }
 
 // === ฟอร์มบันทึกต้นทุน ===
@@ -71,6 +72,9 @@ export interface StockCostFormData {
   total_amount_inc_tax: number;
   created_by?: string;
   created_date?: string;
+  cancel_reason?: string;
+  cancelled_by?: string;
+  cancelled_date?: string;
 }
 
 export interface CostVehicleFormData {
@@ -96,4 +100,5 @@ export interface PurchaseTaxReportFilter {
   sort_by: 'tax_invoice_date' | 'tax_receive_date' | 'creditor_code' | 'tax_invoice_no';
   tax_type: 'normal' | 'additional' | 'all';
   report_type: 'all' | 'creditor_other' | 'vehicle' | 'debit_note' | 'clearance';
+  autoExport?: boolean;
 }

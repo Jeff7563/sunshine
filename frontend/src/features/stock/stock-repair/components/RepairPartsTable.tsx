@@ -20,7 +20,13 @@ const RepairPartsTable = ({
   const totalAmount = totalBeforeVat + totalVat;
 
   const addLine = () => {
-    setRepairLines([...repairLines, { item_name: '', quantity: 1, unit_cost: 0 }]);
+    setRepairLines([...repairLines, { 
+      item_name: '', 
+      quantity: 1, 
+      unit_cost: 0, 
+      item_vat: 0, 
+      total_inc_vat: 0 
+    }]);
   };
 
   const updateLine = (idx: number, key: keyof RepairLineFormData, val: string | number) => {
@@ -64,7 +70,8 @@ const RepairPartsTable = ({
                 <th className="px-8 py-5">รายการสินค้า</th>
                 <th className="px-8 py-5 text-center w-36">จำนวน</th>
                 <th className="px-8 py-5 text-right w-48">ราคาต่อหน่วย</th>
-                <th className="px-8 py-5 text-right w-52 bg-orange-100 text-orange-700">ราคาทุนรวม</th>
+                <th className="px-8 py-5 text-right w-52 bg-orange-100/50 text-orange-700">ราคาทุนรวม</th>
+                <th className="px-8 py-5 text-right w-52 bg-emerald-50 text-emerald-700">ยอดสุทธิ (+VAT)</th>
                 <th className="px-8 py-5 w-16"></th>
               </tr>
             </thead>
@@ -106,8 +113,11 @@ const RepairPartsTable = ({
                         <input type="text" value={line.unit_cost} onChange={e => updateLine(idx, 'unit_cost', Number(e.target.value.replace(/[^0-9.]/g, '')))}
                           className="w-full bg-transparent border-none focus:ring-0 text-right text-indigo-600 font-semibold text-sm tabular-nums" />
                       </td>
-                      <td className={`px-8 py-4 text-right tabular-nums text-sm font-semibold bg-orange-50/40 ${isSelected ? 'text-orange-700' : 'text-orange-600'}`}>
+                      <td className={`px-8 py-4 text-right tabular-nums text-sm font-semibold bg-orange-50/20 ${isSelected ? 'text-orange-700' : 'text-orange-600'}`}>
                         {lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                      </td>
+                      <td className={`px-8 py-4 text-right tabular-nums text-sm font-bold bg-emerald-50/30 ${isSelected ? 'text-emerald-700' : 'text-emerald-600'}`}>
+                        {(lineTotal * (1 + vatRate / 100)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-8 py-4 text-center">
                         <button onClick={() => removeLine(idx)} className="p-2 hover:bg-red-50 hover:text-red-600 text-gray-200 rounded-xl group-hover:opacity-100"><TbTrash size={18} /></button>

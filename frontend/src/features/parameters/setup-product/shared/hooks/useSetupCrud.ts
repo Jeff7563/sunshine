@@ -1,31 +1,34 @@
-﻿import { useState, useMemo } from 'react';
-import Swal from 'sweetalert2';
+﻿
+
+// Generic CRUD Hook สำหรับหน้า setup ทั้งหมดใน parameters โดยรวม logic ที่ซ้ำกันทุกหน้าไว้ในที่เดียว (ถ้ามีการเชื่อม API จริงๆ หน้านี้ก็ไม่จำเป็นต้องใช้)
+
+import { useState, useMemo } from 'react';
+import { Alert } from '../../../../../utils/sweetalert';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { usePagination } from '../../../../../shared';
-import { SWAL_COLORS } from '../../../shared/constants/swalConfig';
 
-// ─── Types ───────────────────────────────────────────────────────────────────
+// ─── ประเภทข้อมูล ─────────────────────────────────────────────────────────────
 
 interface UseSetupCrudOptions<T extends object, F extends object> {
-  /** Initial dataset (mock or API data) */
+  /** ข้อมูลเริ่มต้น (mock หรือข้อมูลจาก API) */
   initialData: T[];
-  /** Empty form state used for "add new" and after reset */
+  /** ค่าเริ่มต้นของฟอร์ม ใช้ตอนเพิ่มใหม่และหลัง reset */
   initialForm: F;
-  /** Fields to search across when the user types in SearchFilter */
+  /** ฟิลด์ที่ใช้ค้นหาเมื่อผู้ใช้พิมพ์ใน SearchFilter */
   searchFields: (keyof T)[];
-  /** Map an existing item → form data (used when entering edit mode) */
+  /** แปลง item ที่มีอยู่ → ข้อมูลฟอร์ม (ใช้ตอนเข้าโหมดแก้ไข) */
   toFormData: (item: T) => F;
-  /** Build a full item from form data + an id (used for create and update) */
+  /** สร้าง item เต็มรูปแบบจากข้อมูลฟอร์ม + id (ใช้ตอนสร้างและอัพเดต) */
   toItem: (form: F, id: number) => T;
-  /** Return a non-null error message string when the form is invalid */
+  /** คืนค่า error message เมื่อฟอร์มไม่ผ่านการ validate */
   validate?: (form: F) => string | null;
-  /** Optional additional filter applied after text search (e.g. status filter) */
+  /** filter เพิ่มเติมหลังจากค้นหาด้วยข้อความ (เช่น filter ตาม status) */
   extraFilter?: (items: T[]) => T[];
-  /** Confirmation text shown in the delete Swal dialog */
+  /** ข้อความยืนยันที่แสดงใน dialog ก่อนลบ */
   deleteConfirmText?: string;
-  /** Human-readable label used in toast messages */
+  /** ชื่อที่ใช้แสดงใน toast message */
   entityLabel?: string;
-  /** Primary key field name on T (defaults to 'id') */
+  /** ชื่อฟิลด์ primary key ของ T (ค่าเริ่มต้นคือ 'id') */
   idField?: keyof T;
 }
 
@@ -61,18 +64,13 @@ export function useSetupCrud<T extends object, F extends object>({
     resetDeps: [searchTerm],
   });
 
-  // ── Handlers ────────────────────────────────────────────────────────────────
+  // ── ฟังก์ชันจัดการ ────────────────────────────────────────────────────────────
 
   const handleSubmit = () => {
     if (validate) {
       const error = validate(formData);
       if (error) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'ข้อมูลไม่ครบถ้วน',
-          text: error,
-          confirmButtonColor: SWAL_COLORS.confirm,
-        });
+        Alert.warning('ข้อมูลไม่ครบถ้วน', error);
         return;
       }
     }
@@ -86,15 +84,12 @@ export function useSetupCrud<T extends object, F extends object>({
       setItems((prev) => [...prev, toItem(formData, newId)]);
     }
 
-    Swal.fire({
-      icon: 'success',
-      title: editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      text:
-        editingId !== null
-          ? `${entityLabel}ถูกอัพเดตเรียบร้อยแล้ว`
-          : `${entityLabel}ถูกบันทึกเรียบร้อยแล้ว`,
-      confirmButtonColor: SWAL_COLORS.confirm,
-    });
+    Alert.success(
+      editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+      editingId !== null
+        ? `${entityLabel}ถูกอัพเดตเรียบร้อยแล้ว`
+        : `${entityLabel}ถูกบันทึกเรียบร้อยแล้ว`,
+    );
 
     resetForm();
   };
@@ -107,24 +102,10 @@ export function useSetupCrud<T extends object, F extends object>({
   };
 
   const handleDelete = (id: number) => {
-    Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: deleteConfirmText,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: SWAL_COLORS.danger,
-      cancelButtonColor: SWAL_COLORS.neutral,
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-    }).then((result) => {
+    Alert.confirmDelete(deleteConfirmText, 'ยืนยันการลบ').then((result) => {
       if (result.isConfirmed) {
         setItems((prev) => prev.filter((item) => getId(item) !== id));
-        Swal.fire({
-          icon: 'success',
-          title: 'ลบสำเร็จ',
-          text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-          confirmButtonColor: SWAL_COLORS.confirm,
-        });
+        Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
       }
     });
   };
@@ -135,7 +116,7 @@ export function useSetupCrud<T extends object, F extends object>({
     setShowForm(false);
   };
 
-  /** Convenience setter for a single form field — avoids inline arrow functions on every input */
+  /** ตั้งค่าฟิลด์เดียวในฟอร์ม — ช่วยลด inline arrow function ในแต่ละ input */
   const updateField = <K extends keyof F>(key: K, value: F[K]) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
@@ -158,4 +139,4 @@ export function useSetupCrud<T extends object, F extends object>({
     handleDelete,
     resetForm,
   };
-}
+};

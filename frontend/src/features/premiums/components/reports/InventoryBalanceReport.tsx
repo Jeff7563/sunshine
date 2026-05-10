@@ -5,167 +5,207 @@
  * 2. ตรวจสอบมูลค่าสินค้าคงคลังรวม (Inventory Valuation)
  * 3. กรองข้อมูลตามรหัสสินค้า, กลุ่มสินค้า หรือระดับสต๊อก
  */
-import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import {
-    TbFileAnalytics,
-    TbSearch,
-    TbPrinter,
-    TbDownload,
-    TbScreenShare,
-    TbCalendar,
-    TbChevronDown,
-    TbFilter,
+import { 
+    TbFileAnalytics, 
+    TbSearch, 
+    TbScreenShare, 
+    TbFolder, 
+    TbCalendar, 
+    TbChevronDown, 
+    TbFilter, 
     TbLock,
-    TbArrowLeft,
-    TbTable,
-    TbInfoCircle
+    TbTable
 } from 'react-icons/tb';
-import InputField from './shared/InputField';
+import { FaFileExcel, FaFilePdf } from 'react-icons/fa';
 
 const InventoryBalanceReport = () => {
-    const navigate = useNavigate();
 
-    // Filter States
+    // --- State สำหรับเก็บค่าตัวกรอง (Filter States) ---
     const [filters, setFilters] = useState({
-        branch: '',
-        productGroup: '',
-        month: '04',
-        year: '2024',
-        fromPartNo: '',
-        toPartNo: '',
-        location: '',
-        vendor: '',
-        priceLevel: '1',
-        model: '',
-        brand: '',
-        warehouse: ''
+        branch: '',             // รหัสสาขา
+        productGroup: '',       // กลุ่มสินค้า
+        month: '04',            // เดือนที่ตรวจสอบ
+        year: '2024',           // ปีที่ตรวจสอบ
+        fromPartNo: '',         // เริ่มต้นที่รหัสสินค้า
+        toPartNo: '',           // ถึงรหัสสินค้า
+        location: '',           // สถานที่เก็บ
+        vendor: '',             // ผู้จำหน่าย
+        priceLevel: '1',        // ระดับราคาที่ต้องการแสดง
+        model: '',              // รุ่นสินค้า
+        brand: '',              // ยี่ห้อสินค้า
+        warehouse: ''           // รหัสคลังสินค้า
     });
 
-    const [reportOption, setReportOption] = useState('all');
-    const [sortOption, setSortOption] = useState('partno');
+    // --- ตัวเลือกการแสดงผลเพิ่มเติม (Reporting Options) ---
+    const [reportOption, setReportOption] = useState('all');    // ตัวเลือกแสดงตามระดับสต๊อก (เช่น Stock > 0)
+    const [sortOption, setSortOption] = useState('partno');    // รูปแบบการเรียงลำดับ
     const [flags, setFlags] = useState({
-        excludeZero: true,
-        noConsumables: false,
-        noBookValue: false
+        excludeZero: true,      // ไม่รวมรายการที่ยอดเป็น 0
+        noConsumables: false,   // ไม่รวมวัสดุสิ้นเปลือง
+        noBookValue: false      // ไม่รวมมูลค่าทางบัญชี
     });
-
     const [showResult, setShowResult] = useState(false);
+
+    // Helper for input groups with lookup icons
+    const InputField = ({ label, value, onChange, placeholder, icon: Icon = TbFolder }: any) => (
+        <div className="space-y-1.5 flex-1">
+            <label className="text-sm font-semibold text-gray-500 ml-1">
+                {label}
+            </label>
+            <div className="relative group">
+                <input 
+                    type="text" 
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    placeholder={placeholder}
+                    className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
+                />
+                <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-300 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-all">
+                    <Icon size={18} />
+                </button>
+            </div>
+        </div>
+    );
 
     return (
         <div className="min-h-screen bg-gray-50/50 -mt-6 -mx-6 px-6 py-6 animate-in fade-in duration-500">
-            {/* Control Bar */}
-            <div className="bg-white rounded-3xl border border-gray-100 p-4 mb-6 shadow-sm flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="p-3 bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-primary-600 rounded-2xl transition-all border border-gray-100 active:scale-95"
-                    >
-                        <TbArrowLeft size={22} />
-                    </button>
-                    <div className="h-10 w-px bg-gray-100" />
-                    <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-primary-500 text-white rounded-xl shadow-lg shadow-primary-500/20">
-                            <TbFileAnalytics size={22} />
+            {/* --- ส่วนหัวของหน้า (Header Section) --- */}
+            <section className="rounded-[32px] border border-gray-100 bg-white p-8 shadow-sm mb-8">
+                <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+                    <div className="flex items-center gap-6">
+                        <div className="p-5 bg-orange-50 rounded-[24px] text-orange-600 shadow-sm border border-orange-100/50">
+                            <TbFileAnalytics size={36} />
                         </div>
                         <div>
-                            <h1 className="text-lg font-black text-gray-800 leading-none">รายงานสินค้าคงเหลือ</h1>
-                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mt-1.5">Inventory Balance Analysis</p>
+                            <h2 className="text-2xl font-bold text-gray-800">รายงานสินค้าคงเหลือ</h2>
+                            <p className="mt-1 text-sm font-semibold text-gray-400">Inventory Balance Analysis</p>
+                        </div>
+                    </div>
+                    
+                    <div className="flex flex-wrap items-center gap-4">
+                        {/* แสดงสิทธิ์การเข้าถึง (Access Level) */}
+                        <div className="flex items-center gap-4 px-6 py-4 bg-[#f0fff4] rounded-2xl border border-[#dcfce7] shadow-sm">
+                            <div className="p-2 bg-white rounded-xl shadow-sm text-emerald-600">
+                                <TbLock size={20} />
+                            </div>
+                            <div>
+                                <p className="text-sm font-semibold text-emerald-500">สิทธิ์การเข้าถึง</p>
+                                <p className="text-base font-semibold text-emerald-700 mt-0.5">ผู้จัดการ / แอดมิน</p>
+                            </div>
+                        </div>
+
+                        {/* ปุ่ม Action (Actions) */}
+                        <div className="flex gap-3">
+                            <button className="group flex items-center gap-3 px-8 py-4 bg-[#107c41] text-white rounded-2xl text-base font-semibold hover:bg-[#0d6b38] transition-all active:scale-95 shadow-lg shadow-emerald-700/20">
+                                <FaFileExcel size={20} className="group-hover:rotate-12 transition-transform" />
+                                Excel
+                            </button>
+                            <button className="group flex items-center gap-3 px-8 py-4 bg-[#e11d48] text-white rounded-2xl text-base font-semibold hover:bg-[#be123c] transition-all active:scale-95 shadow-lg shadow-rose-700/20">
+                                <FaFilePdf size={20} className="group-hover:rotate-12 transition-transform" />
+                                PDF
+                            </button>
+                            <button 
+                                onClick={() => setShowResult(true)}
+                                className="flex items-center gap-3 px-8 py-4 bg-gray-900 text-white rounded-2xl text-base font-semibold hover:bg-black transition-all shadow-xl shadow-gray-200 active:scale-95 group"
+                            >
+                                <TbScreenShare size={22} className="group-hover:scale-110 transition-transform" />
+                                ประมวลผล
+                            </button>
                         </div>
                     </div>
                 </div>
-
-                <div className="flex items-center gap-2">
-                    <button className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-100 rounded-xl text-sm font-bold text-gray-600 hover:border-emerald-500 hover:text-emerald-600 transition-all">
-                        <TbDownload size={18} /> Export
-                    </button>
-                    <button className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-100 rounded-xl text-sm font-bold text-gray-600 hover:border-primary-500 hover:text-primary-600 transition-all">
-                        <TbPrinter size={18} /> Print
-                    </button>
-                    <button
-                        onClick={() => setShowResult(true)}
-                        className="flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-black shadow-lg shadow-primary-600/20 hover:bg-primary-700 transition-all active:scale-95"
-                    >
-                        <TbScreenShare size={18} /> ประมวลผลหน้าจอ
-                    </button>
-                </div>
-            </div>
+            </section>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                {/* Left Panel: Search & Filters */}
                 <div className="lg:col-span-8 space-y-6">
-                    <div className="bg-white rounded-[32px] border border-gray-100 p-8 shadow-sm">
-                        <div className="flex items-center gap-3 mb-8">
-                            <div className="w-1.5 h-6 bg-primary-500 rounded-full" />
-                            <h2 className="text-base font-black text-gray-800">เงื่อนไขการออกรายงาน</h2>
+                    <div className="bg-white rounded-[40px] border border-gray-100 p-10 shadow-sm">
+                        <div className="flex items-center gap-4 mb-10">
+                            <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl shadow-inner">
+                                <TbFilter size={20} />
+                            </div>
+                            <div>
+                                <h2 className="text-xl font-semibold text-gray-800">เงื่อนไขการตรวจสอบข้อมูล</h2>
+                                <p className="text-sm font-semibold text-gray-400 mt-0.5">FILTER PARAMETERS</p>
+                            </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
                             <div className="flex gap-4">
-                                <InputField
-                                    label="สาขา"
-                                    value={filters.branch}
-                                    onChange={(v: string) => setFilters({ ...filters, branch: v })}
+                                <InputField 
+                                    label="สาขา" 
+                                    value={filters.branch} 
+                                    onChange={(v: string) => setFilters({...filters, branch: v})} 
+                                    placeholder="ค้นหาสาขา..."
                                 />
-                                <InputField
-                                    label="กลุ่มสินค้า"
-                                    value={filters.productGroup}
-                                    onChange={(v: string) => setFilters({ ...filters, productGroup: v })}
+                                <InputField 
+                                    label="กลุ่มสินค้า" 
+                                    value={filters.productGroup} 
+                                    onChange={(v: string) => setFilters({...filters, productGroup: v})} 
+                                    placeholder="เลือกกลุ่ม..."
                                 />
                             </div>
 
-                            <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-wider ml-1">ข้อมูล ณ เดือน / ปี</label>
+                            {/* ตัวเลือกเดือน/ปี (Month/Year Selection) */}
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-gray-500 ml-1">ข้อมูล ณ เดือน / ปี</label>
                                 <div className="flex gap-3">
-                                    <div className="relative flex-1">
-                                        <input
-                                            type="text"
+                                    <div className="relative flex-[1.5]">
+                                        <input 
+                                            type="text" 
                                             value={filters.month}
-                                            className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-center text-gray-700 outline-none"
+                                            className="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-[20px] text-base font-semibold text-center text-gray-700 outline-none"
                                             readOnly
                                         />
-                                        <TbCalendar className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300" size={16} />
+                                        <TbCalendar className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
                                     </div>
                                     <input
                                         type="number"
                                         value={filters.year}
-                                        onChange={(e) => setFilters({ ...filters, year: e.target.value })}
-                                        className="w-28 px-4 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-bold text-center text-gray-700 shadow-sm outline-none"
+                                        onChange={(e) => setFilters({...filters, year: e.target.value})}
+                                        className="flex-1 px-5 py-3.5 bg-white border border-gray-100 rounded-[20px] text-base font-semibold text-center text-gray-700 shadow-sm focus:border-orange-500 outline-none transition-all"
                                     />
-                                    <button className="p-3 bg-gray-100 text-gray-400 rounded-2xl hover:bg-primary-50 hover:text-primary-600 transition-all border border-gray-100">
-                                        <TbLock size={18} />
+                                    <button className="p-3.5 bg-white text-gray-300 rounded-[20px] hover:text-orange-600 transition-all border border-gray-100 shadow-sm active:scale-95">
+                                        <TbLock size={20} />
                                     </button>
                                 </div>
                             </div>
 
+                            {/* กรองตามช่วงรหัสสินค้า (Part Number Range) */}
                             <div className="flex gap-4">
-                                <InputField
-                                    label="จากรหัสสินค้า"
-                                    value={filters.fromPartNo}
-                                    onChange={(v: string) => setFilters({ ...filters, fromPartNo: v })}
+                                <InputField 
+                                    label="จากรหัสสินค้า" 
+                                    value={filters.fromPartNo} 
+                                    onChange={(v: string) => setFilters({...filters, fromPartNo: v})} 
+                                    placeholder="เริ่มต้นรหัส..."
                                 />
-                                <InputField
-                                    label="ถึงรหัสสินค้า"
-                                    value={filters.toPartNo}
-                                    onChange={(v: string) => setFilters({ ...filters, toPartNo: v })}
+                                <InputField 
+                                    label="ถึงรหัสสินค้า" 
+                                    value={filters.toPartNo} 
+                                    onChange={(v: string) => setFilters({...filters, toPartNo: v})} 
+                                    placeholder="สิ้นสุดรหัส..."
                                 />
                             </div>
 
                             <div className="flex gap-4">
-                                <InputField
-                                    label="ยี่ห้อสินค้า"
-                                    value={filters.brand}
-                                    onChange={(v: string) => setFilters({ ...filters, brand: v })}
+                                <InputField 
+                                    label="ยี่ห้อสินค้า" 
+                                    value={filters.brand} 
+                                    onChange={(v: string) => setFilters({...filters, brand: v})} 
+                                    placeholder="ระบุยี่ห้อ..."
                                 />
-                                <div className="space-y-1.5 w-1/3">
-                                    <label className="text-[11px] font-black text-gray-400 uppercase tracking-wider ml-1">ระดับราคา</label>
-                                    <select
-                                        value={filters.priceLevel}
-                                        onChange={(e) => setFilters({ ...filters, priceLevel: e.target.value })}
-                                        className="w-full px-4 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-bold text-gray-700 shadow-sm outline-none appearance-none cursor-pointer"
-                                    >
-                                        {[1, 2, 3, 4].map(n => <option key={n} value={n}>{n}</option>)}
-                                    </select>
+                                <div className="space-y-2 w-1/3">
+                                    <label className="text-sm font-semibold text-gray-500 ml-1">ระดับราคา</label>
+                                    <div className="relative">
+                                        <select 
+                                            value={filters.priceLevel}
+                                            onChange={(e) => setFilters({...filters, priceLevel: e.target.value})}
+                                            className="w-full px-5 py-3.5 bg-white border border-gray-100 rounded-[20px] text-base font-semibold text-gray-700 shadow-sm outline-none appearance-none cursor-pointer focus:border-orange-500 transition-all"
+                                        >
+                                            {[1,2,3,4].map(n => <option key={n} value={n}>ระดับ {n}</option>)}
+                                        </select>
+                                        <TbChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none" size={16} />
+                                    </div>
                                 </div>
                             </div>
 
@@ -174,35 +214,39 @@ const InventoryBalanceReport = () => {
                                     label="สถานที่เก็บ"
                                     value={filters.location}
                                     icon={TbSearch}
-                                    onChange={(v: string) => setFilters({ ...filters, location: v })}
+                                    onChange={(v: string) => setFilters({...filters, location: v})} 
+                                    placeholder="รหัสคลัง/ที่เก็บ..."
                                 />
-                                <InputField
-                                    label="Vendor"
-                                    value={filters.vendor}
-                                    onChange={(v: string) => setFilters({ ...filters, vendor: v })}
+                                <InputField 
+                                    label="ผู้จำหน่าย (Vendor)" 
+                                    value={filters.vendor} 
+                                    onChange={(v: string) => setFilters({...filters, vendor: v})} 
+                                    placeholder="รหัส Vendor..."
                                 />
                             </div>
 
-                            <InputField
-                                label="รุ่นสินค้า"
-                                value={filters.model}
-                                onChange={(v: string) => setFilters({ ...filters, model: v })}
+                            <InputField 
+                                label="รุ่นสินค้า" 
+                                value={filters.model} 
+                                onChange={(v: string) => setFilters({...filters, model: v})} 
+                                placeholder="ระบุรุ่น (Model)..."
                             />
                         </div>
                     </div>
                 </div>
 
-                {/* Right Panel: Options & Summary */}
+                {/* --- ส่วนขวา: ตัวเลือกและเงื่อนไขการกรองเสริม (Options Panel) --- */}
                 <div className="lg:col-span-4 space-y-6">
                     <div className="bg-white rounded-[32px] border border-gray-100 p-8 shadow-sm">
                         <div className="flex items-center gap-3 mb-6">
                             <TbFilter className="text-primary-500" />
-                            <h2 className="text-base font-black text-gray-800">ตัวเลือกรายงาน</h2>
+                            <h2 className="text-base font-semibold text-gray-800">ตัวเลือกรายงาน</h2>
                         </div>
 
                         <div className="space-y-4">
+                            {/* ตัวเลือกแสดงตามระดับสต๊อก */}
                             <div className="p-4 rounded-2xl bg-gray-50/50 border border-gray-50 space-y-3">
-                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">ต้องการเฉพาะ</p>
+                                <p className="text-sm font-semibold text-gray-400">ยอดคงเหลือที่ต้องการดู</p>
                                 <div className="grid grid-cols-2 gap-2">
                                     {[
                                         { id: 'all', label: 'ทั้งหมด' },
@@ -213,7 +257,7 @@ const InventoryBalanceReport = () => {
                                         <button
                                             key={opt.id}
                                             onClick={() => setReportOption(opt.id)}
-                                            className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border ${reportOption === opt.id ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200'}`}
+                                            className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${reportOption === opt.id ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200'}`}
                                         >
                                             {opt.label}
                                         </button>
@@ -221,8 +265,9 @@ const InventoryBalanceReport = () => {
                                 </div>
                             </div>
 
+                            {/* ตัวเลือกการเรียงลำดับข้อมูล */}
                             <div className="p-4 rounded-2xl bg-gray-50/50 border border-gray-50 space-y-3">
-                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">เรียงลำดับตาม</p>
+                                <p className="text-sm font-semibold text-gray-400">เรียงลำดับข้อมูลตาม</p>
                                 <div className="flex flex-wrap gap-2">
                                     {[
                                         { id: 'partno', label: 'รหัสสินค้า' },
@@ -232,7 +277,7 @@ const InventoryBalanceReport = () => {
                                         <button
                                             key={opt.id}
                                             onClick={() => setSortOption(opt.id)}
-                                            className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border ${sortOption === opt.id ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-500 border-gray-100 hover:border-emerald-200'}`}
+                                            className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${sortOption === opt.id ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-500 border-gray-100 hover:border-emerald-200'}`}
                                         >
                                             {opt.label}
                                         </button>
@@ -241,6 +286,7 @@ const InventoryBalanceReport = () => {
                             </div>
                         </div>
 
+                        {/* การตั้งค่า Flags (เช่น ไม่รวมรายการที่ยอดเป็น 0) */}
                         <div className="mt-8 pt-8 border-t border-gray-100 space-y-4">
                             {[
                                 { id: 'excludeZero', label: 'ไม่รวมรายการที่ Onh=0, Allo=0' },
@@ -256,7 +302,7 @@ const InventoryBalanceReport = () => {
                                         />
                                         {flags[flag.id as keyof typeof flags] && <TbChevronDown className="text-white rotate-180" size={16} />}
                                     </div>
-                                    <span className={`text-sm font-bold transition-colors ${flags[flag.id as keyof typeof flags] ? 'text-gray-800' : 'text-gray-400 group-hover:text-gray-600'}`}>
+                                    <span className={`text-base font-semibold transition-colors ${flags[flag.id as keyof typeof flags] ? 'text-gray-800' : 'text-gray-400 group-hover:text-gray-600'}`}>
                                         {flag.label}
                                     </span>
                                 </label>
@@ -266,22 +312,86 @@ const InventoryBalanceReport = () => {
                 </div>
             </div>
 
-            {/* Results Section Placeholder */}
-            <div className={`mt-8 bg-white rounded-[40px] border border-gray-100 p-12 text-center transition-all ${showResult ? 'opacity-100 translate-y-0' : 'opacity-50 translate-y-4'}`}>
-                <div className="max-w-md mx-auto space-y-4">
-                    <div className="w-20 h-20 bg-gray-50 rounded-[32px] flex items-center justify-center mx-auto text-gray-200 mb-6">
-                        <TbTable size={40} />
+            {/* --- ส่วนแสดงตารางข้อมูล (Results Table Section) --- */}
+            {showResult && (
+                <section className="mt-8 rounded-[40px] border border-gray-100 bg-white shadow-xl shadow-gray-200/50 overflow-hidden animate-in slide-in-from-bottom duration-700">
+                    <div className="p-8 border-b border-gray-50 bg-gray-50/30 flex justify-between items-center">
+                        <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-4">
+                            <div className="p-2.5 bg-white rounded-xl shadow-sm">
+                                <TbTable size={24} className="text-orange-600" />
+                            </div>
+                            รายละเอียดสินค้าคงเหลือแยกตามคลัง (Stock Balance Report)
+                        </h3>
+                        <div className="flex items-center gap-4">
+                            <div className="px-5 py-2 bg-emerald-50 text-emerald-700 rounded-2xl text-sm font-semibold border border-emerald-100">
+                                มูลค่าคงคลังรวม: 1,240,500.00 บาท
+                            </div>
+                            <span className="px-5 py-2 bg-orange-50 text-orange-700 rounded-2xl text-sm font-semibold border border-orange-100">
+                                342 รายการพบ
+                            </span>
+                        </div>
                     </div>
-                    <h3 className="text-xl font-black text-gray-800">พร้อมประมวลผลข้อมูล</h3>
-                    <p className="text-sm text-gray-400 font-medium">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผลหน้าจอ" เพื่อดูข้อมูลในรูปแบบตาราง</p>
-                    <div className="flex items-center justify-center gap-2 pt-4">
-                        <TbInfoCircle className="text-primary-500" />
-                        <span className="text-[11px] font-black text-gray-300 uppercase tracking-widest italic">
-                            Report will be generated in real-time from central database
-                        </span>
+                    
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left">
+                            <thead className="bg-gray-50/30 text-gray-400">
+                                <tr>
+                                <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100">รหัสสินค้า (SKU)</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100">ชื่อรายการสินค้า</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-center">คลัง / ที่เก็บ</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-right">จำนวนคงเหลือ</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-right">จองไว้ (Allocated)</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-right">จำนวนที่ขายได้</th>
+                                    <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-center">หน่วยนับ</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-50">
+                                {[
+                                    { sku: 'GF-0001', name: 'หมวกกันน็อกเต็มใบ INDEX', loc: 'คลังของแถม', onh: 45, allo: 5, avail: 40, unit: 'ใบ' },
+                                    { sku: 'GF-0002', name: 'เสื้อแจ็คเก็ต HONDA (L)', loc: 'คลังหลัก', onh: 120, allo: 0, avail: 120, unit: 'ตัว' },
+                                    { sku: 'SP-1201', name: 'น้ำมันเครื่อง 4T (0.8L)', loc: 'คลังอะไหล่', onh: 24, allo: 10, avail: 14, unit: 'ขวด' },
+                                    { sku: 'SP-2240', name: 'ไส้กรองอากาศแท้ (Wave)', loc: 'คลังอะไหล่', onh: 0, allo: 0, avail: 0, unit: 'ชิ้น' },
+                                ].map((item, idx) => (
+                                    <tr key={idx} className="hover:bg-orange-50/20 transition-all group cursor-pointer">
+                                        <td className="px-8 py-7 text-sm font-semibold text-orange-600 tracking-tight">{item.sku}</td>
+                                        <td className="px-8 py-7">
+                                            <span className="text-base font-semibold text-gray-700 leading-tight">{item.name}</span>
+                                        </td>
+                                        <td className="px-8 py-7 text-center">
+                                            <span className="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-100 text-gray-500 border border-gray-200/50">
+                                                {item.loc}
+                                            </span>
+                                        </td>
+                                        <td className="px-8 py-7 text-right text-xl font-bold text-gray-800">{item.onh}</td>
+                                        <td className="px-8 py-7 text-right text-base font-semibold text-rose-400">{item.allo}</td>
+                                        <td className="px-8 py-7 text-right text-xl font-bold text-emerald-600">{item.avail}</td>
+                                        <td className="px-8 py-7 text-center text-sm font-semibold text-gray-400">{item.unit}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="p-10 border-t border-gray-50 bg-gray-50/20 text-center">
+                        <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-400 hover:text-orange-600 hover:border-orange-100 transition-all shadow-sm">
+                            ดูรายการสต็อกเพิ่มเติมทั้งหมด (LOAD MORE)
+                            <TbChevronDown className="group-hover:translate-y-0.5 transition-transform" />
+                        </button>
+                    </div>
+                </section>
+            )}
+
+            {!showResult && (
+                <div className="mt-8 bg-white rounded-[40px] border border-gray-100 p-16 text-center shadow-sm border-dashed">
+                    <div className="max-w-md mx-auto space-y-6">
+                        <div className="w-24 h-24 bg-orange-50 rounded-[32px] flex items-center justify-center mx-auto text-orange-200 mb-4 animate-pulse">
+                            <TbTable size={48} />
+                        </div>
+                        <h3 className="text-2xl font-bold text-gray-800">พร้อมประมวลผลข้อมูล</h3>
+                        <p className="text-sm text-gray-400 font-semibold leading-relaxed">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผล" เพื่อดูข้อมูลในรูปแบบตาราง</p>
                     </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 };

@@ -1,83 +1,92 @@
 import type { StockStatus } from '../types';
 
-// ========================================
-// Transfer Between Branch (โอนย้ายระหว่างสาขา)
-// ========================================
-export interface TransferBranchFormData {
-  transfer_date: string;
-  transfer_no: string;
-  recall_no: string;
+/**
+ * 🏍️ SUNSHINE MOTORCYCLE BASE TYPES
+ * มาตรฐานข้อมูลรถมอเตอร์ไซค์พื้นฐานของระบบ
+ */
+export interface MotorcycleBase {
+  id: number;
+  chassis_no: string;           // เลขตัวถัง (VIN)
+  engine_no?: string;           // เลขเครื่องยนต์
+  brand: string;                // ยี่ห้อ
+  model_name: string;           // รุ่น (มาตรฐาน)
+  model_desc?: string;          // รุ่น (Legacy Alias)
+  model?: string;               // รุ่น (Legacy Alias)
+  color: string;                // สีรถ
+  type_code: string;            // แบบ (TH)
+  engine_size: string;          // ขนาดเครื่องยนต์ (CC)
+  condition: 'รถใหม่' | 'มือสอง' | string;
+}
+
+/**
+ * 📦 STOCK TRANSFER VEHICLE
+ * ข้อมูลรถในรายการโอนย้าย (มีสถานะและผลการอนุมัติ)
+ */
+export interface TransferVehicle extends MotorcycleBase {
+  transfer_status?: string;     // PS = พร้อมขาย, Y = โอนสำเร็จ
+  approved_status?: 'Pending' | 'Approved' | 'Rejected';
+  approved_by?: string;
+  approved_date?: string;
+  from_warehouse_id?: number;
+  to_warehouse_id?: number;
+  aging_days?: number;
+}
+
+/**
+ * 📄 STOCK TRANSFER DOCUMENT
+ * มาตรฐานข้อมูลหัวเอกสารใบโอนย้าย
+ */
+export type TransferType = 'branch' | 'warehouse' | 'receiving' | 'approval';
+export type TransferStatus = 'pending' | 'approved' | 'received' | 'completed' | 'cancelled';
+
+export interface StockTransferItem {
+  id: number;
+  transfer_no: string;          // เลขที่ใบโอนย้าย
+  transfer_date: string;        // วันที่โอนย้าย
+  transfer_type: TransferType;  // ประเภทการโอน
+  status: TransferStatus;       // สถานะใบงาน
+  
+  // สาขาและคลัง
   from_branch_id: number;
   from_warehouse_id: number;
-  to_branch_id: number;
+  to_branch_id?: number;        // (Optional สำหรับโอนภายในคลัง)
   to_warehouse_id: number;
-  transfer_staff_id: string;
-  receiver_staff_id: string;
-  approver_id: string;
-  approved_date: string;
-  carrier_id1: string;
-  carrier_id2: string;
-  remark: string;
-  created_by?: string;
-  created_date?: string;
-}
+  
+  // ชื่อสาขา/คลัง (สำหรับแสดงผล)
+  from_branch_name?: string;
+  from_warehouse_name?: string;
+  to_branch_name?: string;
+  to_warehouse_name?: string;
 
-export interface TransferBranchVehicle {
-  id: number;
-  from_warehouse_id: number;
-  brand: string;
-  model_desc: string;
-  color: string;
-  type_code: string;
-  engine_size: string;
-  chassis_no: string;
-  condition: string;          // รถใหม่/มือสอง
-  transfer_status: string;    // Y = โอนย้ายสมบูรณ์
-}
-
-export interface TransferBranchItem extends TransferBranchFormData {
-  id: number;
-  vehicles: TransferBranchVehicle[];
+  // พนักงานและผู้อนุมัติ
+  transfer_staff_id: string;    // พนักงานที่โอน
+  receiver_staff_id?: string;   // พนักงานที่รับ
+  approver_id?: string;         // ผู้อนุมัติ
+  approved_date?: string;
+  
+  // ข้อมูลเสริม
+  recall_no?: string;           // เลขที่ใบเรียกเก็บ (ถ้ามี)
+  receive_date?: string;        // วันที่รับรถจริง
+  remark?: string;              // หมายเหตุ
+  
+  // รายการรถมอเตอร์ไซค์
+  vehicles: TransferVehicle[];
+  
+  // Metadata
   created_by: string;
   created_date: string;
+  cancelled_by?: string;
+  cancelled_date?: string;
 }
 
 // ========================================
-// Transfer Warehouse (โอนย้ายคลัง)
+// 🔄 LEGACY COMPATIBILITY (จะค่อยๆ ทยอยเปลี่ยนออก)
 // ========================================
-export interface TransferWarehouseFormData {
-  transfer_date: string;
-  transfer_no: string;
-  from_branch_id: number;
-  from_warehouse_id: number;
-  to_warehouse_id: number;
-  transfer_staff_id: string;
-  remark: string;
-  created_by?: string;
-  created_date?: string;
-}
-
-export interface TransferWarehouseVehicle {
-  id: number;
-  brand: string;
-  model_desc: string;
-  color: string;
-  type_code: string;
-  engine_size: string;
-  chassis_no: string;
-  condition: string;
-}
-
-export interface TransferWarehouseItem extends TransferWarehouseFormData {
-  id: number;
-  vehicles: TransferWarehouseVehicle[];
-  created_by: string;
-  created_date: string;
-}
-
-// ========================================
-// Transfer Receiving (รับโอนย้าย)
-// ========================================
+export type TransferBranchFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'status' | 'transfer_type'> & {
+  carrier_id1?: string;
+  carrier_id2?: string;
+};
+export type TransferWarehouseFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'status' | 'transfer_type' | 'to_branch_id'>;
 export interface TransferReceivingFormData {
   transfer_date: string;
   transfer_no: string;
@@ -88,34 +97,18 @@ export interface TransferReceivingFormData {
   sender_staff_id: string;
   receiver_staff_id: string;
   approver_id: string;
-  created_by?: string;
-  created_date?: string;
+  created_by: string;
+  created_date: string;
   remark?: string;
 }
 
-export interface TransferReceivingVehicle {
-  id: number;
-  brand: string;
-  model_desc: string;
-  color: string;
-  type_code: string;
-  engine_size: string;
-  chassis_no: string;
-  engine_no: string;
-  transfer_status: string;   // PS = พร้อมขาย
-  aging_days: number;
-}
+// ข้อมูลฟอร์มที่ใช้ใน Component ต่างๆ
+export type StockTransferFormData = any; // ใช้ชั่วคราวเพื่อรอ Refactor useTransferForm
+export type TransferVehicleFormData = Omit<TransferVehicle, 'id'>;
 
-export interface TransferReceivingItem extends TransferReceivingFormData {
-  id: number;
-  vehicles: TransferReceivingVehicle[];
-  created_by: string;
-  created_date: string;
-}
-
-// ========================================
-// Recall HQ (เรียกเก็บรถเข้า สนญ.)
-// ========================================
+/**
+ * 🏢 RECALL HQ TYPES
+ */
 export interface RecallFormData {
   recall_no: string;
   recall_date: string;
@@ -124,146 +117,55 @@ export interface RecallFormData {
   remark: string;
 }
 
-export interface RecallVehicle {
-  id: number;
-  chassis_no: string;
-  engine_no: string;
-  license_plate: string;
-  brand_name: string;
-  model_name: string;
-  color_name: string;
+export interface RecallVehicle extends MotorcycleBase {
   warehouse_id: string;
   warehouse_name: string;
   transfer_no: string;
   aging_days: number;
   stock_status: StockStatus;
-  status: string;             // ปิด/เรียกใช้แล้ว
+  status: string;
   status_date: string;
 }
 
-// ========================================
-// Transfer Approval (อนุมัติโอนย้าย)
-// ========================================
-export interface TransferApprovalFormData {
-  approval_no: string;          // เช่น APP-6904-001
-  transfer_date: string;
-  receive_date: string;
-  transfer_no: string;
-  dispatch_branch_id: number;
-  receiving_branch_id: number;
-  to_warehouse_id: number;
-  sender_staff_id: string;
-  from_warehouse_id: number;
-}
-
-export interface TransferApprovalVehicle {
-  id: number;
-  brand: string;
-  model_desc: string;
-  color: string;
-  type_code: string;
-  engine_size: string;
-  chassis_no: string;
-  engine_no: string;
-  transfer_status: string;     // PS = พร้อมขาย
-  approved_status: 'Pending' | 'Approved' | 'Rejected';
-  approved_by: string;
-  approved_date: string;
-}
-
-export interface TransferApprovalItem extends TransferApprovalFormData {
-  id: number;
-  vehicles: TransferApprovalVehicle[];
-  created_by: string;
-  created_date: string;
-}
-
-// ========================================
-// Vehicle Edit Detail (แก้ไขรายละเอียดรถ / FChgEngno)
-// ========================================
-export interface VehicleEditDetailFormData {
-  chassis_no: string;
-  engine_no: string;
-  brand: string;
-  model: string;
-  type_code: string;
-  color: string;
-  engine_size: string;
+/**
+ * 🛠️ VEHICLE EDIT TYPES (FChg)
+ */
+export interface VehicleEditDetailFormData extends MotorcycleBase {
   contract_no: string;
   product_group: string;
-  status: string;               // N = ใหม่ / O = เก่า
-  sale_type: string;            // ประเภทการขาย (C)
+  sale_type: string;
   new_engine_no: string;
   key_no: string;
   vin_no: string;
   vehicle_registration: string;
   sale_date: string;
-  grade: string;                // เกรดสินค้า
-  grade_in: string;             // เกรด(ขาเข้า)
-  grade_out: string;            // เกรด(ขาออก)
+  grade: string;
 }
 
-// ========================================
-// Vehicle Edit Chassis (แก้ไขเลขตัวถัง / FChgStr)
-// ========================================
 export interface VehicleEditChassisFormData {
-  chassis_no_old: string;       // เลขตัวถังเดิม (Lookup)
-  chassis_no_new: string;       // เลขตัวถังใหม่
-  sale_type: string;            // ประเภทการขาย
-  contract_no: string;          // เลขที่สัญญา
-  customer_code: string;        // รหัสลูกค้า
-  tax_invoice_no: string;       // เลขในใบกำกับภาษี
+  chassis_no_old: string;
+  chassis_no_new: string;
+  sale_type: string;
+  contract_no: string;
+  customer_code: string;
+  tax_invoice_no: string;
 }
 
-// ========================================
-// Cancellation Log (ตารางเก็บการยกเลิก) — Shared
-// ========================================
+/**
+ * 📝 CANCELLATION LOG
+ */
 export interface CancellationLogEntry {
   id: number;
-  created_by: string;           // ใครเป็นคนทำ (รหัสพนักงาน)
-  ref_doc_type: string;         // ประเภทเอกสารที่ยกเลิก
-  ref_doc_no: string;           // เลขที่เอกสารเดิม
-  void_date: string;            // วันที่และเวลาที่ยกเลิก
-  void_remark: string;          // หมายเหตุการยกเลิก
+  created_by: string;
+  ref_doc_type: string;
+  ref_doc_no: string;
+  void_date: string;
+  void_remark: string;
 }
 
-// ========================================
-// Legacy compat — Re-export old names
-// ========================================
-export type StockTransferFormData = TransferBranchFormData;
-export interface TransferVehicleItem {
-  id: number;
-  chassis_no: string;
-  engine_no: string;
-  brand: string;
-  model: string;
-  color: string;
-  cc: number;
-  type: string;
-}
-export type TransferVehicleFormData = Omit<TransferVehicleItem, 'id'>;
-export interface StockTransferItem extends TransferBranchFormData {
-  id: number;
-  transfer_code: string;
-  from_branch_name: string;
-  from_warehouse_name: string;
-  to_branch_name: string;
-  to_warehouse_name: string;
-  status: 'completed' | 'cancelled';
-  note?: string;
-  vehicles: TransferVehicleItem[];
-  created_by: string;
-  created_date: string;
-}
-export interface ImportRecord {
-  id: number;
-  import_code: string;
-  import_date: string;
-  transfer_code: string;
-  from_branch_name: string;
-  from_warehouse_name: string;
-  to_branch_name: string;
-  to_warehouse_name: string;
-  vehicles: TransferVehicleItem[];
-  status: 'imported' | 'pending';
-}
+// Re-exports for standardized module access
+export type { TransferApprovalItem, TransferApprovalVehicle } from '../types';
+export type TransferWarehouseVehicle = TransferVehicle;
+export type TransferReceivingVehicle = TransferVehicle;
+export type TransferBranchVehicle = TransferVehicle;
+

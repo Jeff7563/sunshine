@@ -1,4 +1,5 @@
-import { TbCalendarHeart, TbCar, TbDeviceFloppy, TbHeartHandshake, TbLoader2, TbUserScan } from 'react-icons/tb';
+import { TbCar, TbDeviceFloppy, TbHeartHandshake, TbLoader2, TbUserScan } from 'react-icons/tb';
+import { useCallback } from 'react';
 import type { CustomerProfileForm } from '../types';
 import {
     MARITAL_STATUS_LOOKUP_DATA,
@@ -12,7 +13,8 @@ import {
 import CustomerProfileFormInput from './CustomerProfileFormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
-import { inputCls } from './uiClasses';
+const inputCls =
+    'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all duration-200';
 
 interface CustomerProfileCrmTabProps {
     form: CustomerProfileForm;
@@ -61,15 +63,15 @@ const SelectField = ({ label, value, options, onChange }: SelectFieldProps) => (
 const dateFieldClassName = `${inputCls} [&::-webkit-calendar-picker-indicator]:cursor-pointer`;
 
 const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: CustomerProfileCrmTabProps) => {
-    const handleSpouseSelect = (item: Record<string, unknown>) => {
+    const handleSpouseSelect = useCallback((item: Record<string, unknown>) => {
         onFieldChange('spouseFirstName', String(item.first_name ?? ''));
         onFieldChange('spouseLastName', String(item.last_name ?? ''));
-    };
+    }, [onFieldChange]);
 
     return (
         <div className="space-y-6">
             <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">
-                <SectionHeader title="ข้อมูลส่วนตัว" sub="Personal Info" icon={TbUserScan} />
+                <SectionHeader title="ข้อมูลส่วนตัว" sub="กรอกรายละเอียดส่วนตัวของลูกค้า" icon={TbUserScan} />
                 <div className="grid grid-cols-1 gap-4 bg-white p-6 md:grid-cols-2 xl:grid-cols-3">
                     <SelectField
                         label="เพศ"
@@ -84,19 +86,13 @@ const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: 
                         onChange={(value) => onFieldChange('educationLevel', value)}
                     />
                     <CustomerProfileFormInput
-                        label="อีเมล์ 1"
+                        label="e-mail"
                         type="email"
                         value={form.email1}
                         onChange={(value) => onFieldChange('email1', String(value))}
                         placeholder="example@company.com"
                     />
-                    <CustomerProfileFormInput
-                        label="อีเมล์ 2"
-                        type="email"
-                        value={form.email2}
-                        onChange={(value) => onFieldChange('email2', String(value))}
-                        placeholder="example2@company.com"
-                    />
+                    
                     <CustomerProfileLookupField
                         label="ลักษณะที่อยู่อาศัย"
                         placeholder="เลือกลักษณะที่อยู่อาศัย"
@@ -162,34 +158,10 @@ const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: 
                 </div>
             </section>
 
-            <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">
-                <SectionHeader title="วันเดือนปีเกิดครอบครัว" sub="Family Birthdates" icon={TbCalendarHeart} />
-                <div className="grid grid-cols-1 gap-4 bg-white p-6 md:grid-cols-2 xl:grid-cols-3">
-                    <div className="space-y-1.5">
-                        <label className="block text-sm font-semibold text-gray-700">วันเกิดคู่สมรส</label>
-                        <input type="date" value={form.spouseBirthdate} onChange={(event) => onFieldChange('spouseBirthdate', event.target.value)} className={dateFieldClassName} />
-                    </div>
-                    <div className="space-y-1.5">
-                        <label className="block text-sm font-semibold text-gray-700">วันเกิดบุตรคนที่ 1</label>
-                        <input type="date" value={form.child1Birthdate} onChange={(event) => onFieldChange('child1Birthdate', event.target.value)} className={dateFieldClassName} />
-                    </div>
-                    <div className="space-y-1.5">
-                        <label className="block text-sm font-semibold text-gray-700">วันเกิดบุตรคนที่ 2</label>
-                        <input type="date" value={form.child2Birthdate} onChange={(event) => onFieldChange('child2Birthdate', event.target.value)} className={dateFieldClassName} />
-                    </div>
-                    <div className="space-y-1.5">
-                        <label className="block text-sm font-semibold text-gray-700">วันเกิดบุตรคนที่ 3</label>
-                        <input type="date" value={form.child3Birthdate} onChange={(event) => onFieldChange('child3Birthdate', event.target.value)} className={dateFieldClassName} />
-                    </div>
-                    <div className="space-y-1.5">
-                        <label className="block text-sm font-semibold text-gray-700">วันเกิดบุตรคนที่ 4</label>
-                        <input type="date" value={form.child4Birthdate} onChange={(event) => onFieldChange('child4Birthdate', event.target.value)} className={dateFieldClassName} />
-                    </div>
-                </div>
-            </section>
+
 
             <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">
-                <SectionHeader title="รายละเอียดคู่สมรส" sub="Spouse Details" icon={TbHeartHandshake} />
+                <SectionHeader title="รายละเอียดคู่สมรส" sub="กรอกรายละเอียดของคู่สมรส" icon={TbHeartHandshake} />
                 <div className="grid grid-cols-1 gap-4 bg-white p-6 md:grid-cols-2 xl:grid-cols-3">
                     <CustomerProfileLookupField
                         label="ชื่อคู่สมรส"
@@ -225,7 +197,7 @@ const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: 
             </section>
 
             <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">
-                <SectionHeader title="ข้อมูลรถที่คาดว่าจะซื้อ" sub="Intended Purchase" icon={TbCar} />
+                <SectionHeader title="ข้อมูลรถที่คาดว่าจะซื้อ" sub="กรอกรายละเอียดรถที่คาดว่าจะซื้อ" icon={TbCar} />
                 <div className="grid grid-cols-1 gap-4 bg-white p-6 md:grid-cols-2 xl:grid-cols-3">
                     <CustomerProfileLookupField
                         label="ยี่ห้อรถ"

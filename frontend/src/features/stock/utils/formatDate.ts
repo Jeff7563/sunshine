@@ -11,7 +11,7 @@ export const formatDate = (dateStr: any): string => {
   } else if (typeof dateStr === 'string') {
     str = dateStr;
   } else {
-    return String(dateStr);
+    str = String(dateStr);
   }
 
   const parts = str.split('-');

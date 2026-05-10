@@ -1,10 +1,41 @@
 // === Global Types สำหรับระบบสต็อกรถ ===
 
 // สถานะสต็อกรถ
-export type StockStatus = 'พร้อมขาย' | 'จองแล้ว' | 'รับเทิร์น' | 'ประมูล' | 'รับซื้อ' | 'รถคืน';
+export type StockStatus = 'พร้อมขาย' | 'จองแล้ว' | 'รับเทิร์น' | 'ประมูล' | 'รับซื้อ' | 'รถคืน' | 'In Stock' | 'Ready for Sale';
 
 // สภาพสินค้า
 export type VehicleCondition = 'ใหม่' | 'มือสอง';
+
+/**
+ * Requirement #51: ประเภทใบกำกับภาษี (Tax Invoice Types)
+ * ต้องแยกประเภทให้ชัดเจนในทุกระบบ
+ */
+export type TaxInvoiceType = 'PURCHASE' | 'SALE' | 'RECEIPT';
+
+/**
+ * Requirement #49: Audit Log สำหรับการแก้ไข (Field-level tracking)
+ */
+export interface AuditFieldChange {
+  field_name: string;      // ชื่อฟิลด์ที่แก้ไข เช่น 'color', 'engine_no'
+  field_label: string;     // ป้ายชื่อภาษาไทย เช่น 'สีรถ', 'เลขเครื่อง'
+  old_value: string | null;
+  new_value: string | null;
+}
+
+/**
+ * Requirement #48-50: มาตรฐาน Audit Log กลาง
+ */
+export interface AuditActionLog {
+  log_id: string;
+  action_type: 'CREATE' | 'UPDATE' | 'DELETE' | 'CANCEL' | 'VOID';
+  module_name: string;     // เช่น 'stock-receive', 'vehicle-edit'
+  ref_no: string;          // เลขที่เอกสารหรือเลขตัวถังที่อ้างอิง
+  vehicle_id?: string;     // Requirement #52: Single Source of Truth
+  performed_by: string;    // ชื่อผู้ทำรายการ
+  performed_at: string;    // ISO Timestamp
+  reason?: string;         // เหตุผลการทำรายการ
+  changes?: AuditFieldChange[]; // รายการฟิลด์ที่เปลี่ยน (กรณี UPDATE)
+}
 
 // === Audit Log: แก้ไขเลขตัวถัง ===
 export interface ChassisEditLog {
@@ -69,6 +100,45 @@ export interface TransferApprovalVehicle {
   chassis_no: string;
   engine_no: string;
   transfer_status: string;
+}
+
+// === Master Vehicle: Single Source of Truth ===
+export interface MasterVehicle {
+  vehicle_id: string;      // Unique ID (UUID or internal)
+  chassis_no: string;      // Key lookup
+  engine_no: string;
+  brand_name: string;
+  model_name: string;
+  sub_model?: string;
+  color_name: string;
+  engine_size: number;
+  manufacture_year: number;
+  license_plate?: string;
+  
+  // Stock Status
+  branch_id: number;
+  branch_name: string;
+  warehouse_id: number;
+  warehouse_name: string;
+  stock_status: StockStatus;
+  condition: VehicleCondition;
+  
+  // Cost Information (Synced from Stock Cost)
+  cost_price?: number;
+  vat_amount?: number;
+  total_cost?: number;
+  
+  // Sale Information
+  sale_price_vat?: number;
+  contract_no?: string;
+  sale_date?: string;
+  
+  // Metadata
+  receive_id?: string;     // อ้างอิงใบรับรถล่าสุด
+  receive_date?: string;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
 }
 
 // Shared types re-exported from sub-features for cross-module use

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
@@ -9,21 +9,45 @@ import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
+import { usePagination } from '../../hooks/usePagination';
+import type { Account } from '@/features/auth/types';
+import type { StockBranch } from '../../stock-branch/types';
+import type { StockWarehouse } from '../../stock-warehouse/types';
+import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
+
+interface CreditorItem {
+  supplier_id: string;
+  creditor_name: string;
+}
 
 type StockStatusFilter = 'all' | 'new' | 'used';
 type PrintType = 'horizontal' | 'vertical';
+
+interface ReceiveSummaryRow {
+  id: number;
+  creditor_code: string;
+  creditor_name: string;
+  count: number;
+  total: number;
+}
 
 const ReportReceiveSummaryPage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-  const [processedData, setProcessedData] = useState<any[]>([]);
+  const [processedData, setProcessedData] = useState<ReceiveSummaryRow[]>([]);
+
+  const {
+    currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
+    setCurrentPage, setPageSize,
+  } = usePagination(processedData);
   const { items } = useStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
-  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ';
+  const account = auth?.account as Account | null;
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     date_from: '', date_to: '',
@@ -59,46 +83,45 @@ const ReportReceiveSummaryPage = () => {
   });
   const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
 
-  const filteredItems = items.filter((item) => {
-    if (filters.date_from && item.receive_date < filters.date_from) return false;
-    if (filters.date_to && item.receive_date > filters.date_to) return false;
-    if (filters.creditor_code && !item.supplier_id?.includes(filters.creditor_code)) return false;
-    // Add additional receive level filters here if available
-    return true;
-  });
-
-  // Filter vehicles within filtered receipts
-  const allVehicles = filteredItems.flatMap((item) => item.vehicles.map((v) => ({
-    ...v,
-    receive_id: item.receive_id,
-    receive_date: item.receive_date,
-    creditor_name: item.creditor_name,
-    supplier_id: item.supplier_id,
-  }))).filter((v) => {
-    if (filters.brand && !v.brand?.toLowerCase().includes(filters.brand.toLowerCase())) return false;
-    if (filters.model && !v.model_desc?.toLowerCase().includes(filters.model.toLowerCase())) return false;
-    if (filters.color && !v.color?.toLowerCase().includes(filters.color.toLowerCase())) return false;
-    // Add stock status filter logic if applicable (new vs used)
-    return true;
-  });
-
-  // Aggregate by Creditor
-  const summaryMap = new Map<string, { creditor_name: string; count: number; total: number }>();
-  allVehicles.forEach((v) => {
-    const key = v.supplier_id || v.creditor_name;
-    const existing = summaryMap.get(key) || { creditor_name: v.creditor_name, count: 0, total: 0 };
-    summaryMap.set(key, {
-      creditor_name: v.creditor_name,
-      count: existing.count + 1,
-      total: existing.total + (v.sale_price_vat ?? 0),
+  const summaryRows = useMemo(() => {
+    const filteredItems = items.filter((item) => {
+      if (filters.date_from && item.receive_date < filters.date_from) return false;
+      if (filters.date_to && item.receive_date > filters.date_to) return false;
+      if (filters.creditor_code && !item.supplier_id?.includes(filters.creditor_code)) return false;
+      return true;
     });
-  });
 
-  const summaryRows = Array.from(summaryMap.entries()).map(([code, data], idx) => ({
-    id: idx + 1,
-    creditor_code: code,
-    ...data
-  }));
+    const allVehicles = filteredItems.flatMap((item) => item.vehicles.map((v) => ({
+      ...v,
+      receive_id: item.receive_id,
+      receive_date: item.receive_date,
+      creditor_name: item.creditor_name,
+      supplier_id: item.supplier_id,
+    }))).filter((v) => {
+      if (filters.brand && !v.brand?.toLowerCase().includes(filters.brand.toLowerCase())) return false;
+      if (filters.model && !v.model_desc?.toLowerCase().includes(filters.model.toLowerCase())) return false;
+      if (filters.color && !v.color?.toLowerCase().includes(filters.color.toLowerCase())) return false;
+      return true;
+    });
+
+    const summaryMap = new Map<string, { creditor_name: string; count: number; total: number }>();
+    allVehicles.forEach((v) => {
+      const key = v.supplier_id || v.creditor_name;
+      const existing = summaryMap.get(key) || { creditor_name: v.creditor_name, count: 0, total: 0 };
+      summaryMap.set(key, {
+        creditor_name: v.creditor_name,
+        count: existing.count + 1,
+        total: existing.total + (v.sale_price_vat ?? 0),
+      });
+    });
+
+    return Array.from(summaryMap.entries()).map(([code, data], idx) => ({
+      id: idx + 1,
+      creditor_code: code,
+      ...data
+    }));
+  }, [items, filters.date_from, filters.date_to, filters.creditor_code, filters.brand, filters.model, filters.color]);
+
   const grandTotal = summaryRows.reduce((s, r) => s + r.total, 0);
   const grandCount = summaryRows.reduce((s, r) => s + r.count, 0);
 
@@ -195,7 +218,7 @@ const ReportReceiveSummaryPage = () => {
             <LookupInput label="รุ่น" value={filters.model_name} onClick={() => setModal('model', true)} />
 
             {/* Row 5 */}
-            <div className="space-y-2"><label className={labelCls}>ขนาด {'>='}</label><input type="number" value={filters.engine_size_min} onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value }))} className={inputCls} min="0" /></div>
+            <div className="space-y-2"><label className={labelCls}>ขนาด {'>='}</label><input type="text" inputMode="numeric" value={filters.engine_size_min} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} className={inputCls} /></div>
             <LookupInput label="สี" value={filters.color_name} onClick={() => setModal('color', true)} />
 
             {/* Row 6 */}
@@ -215,13 +238,13 @@ const ReportReceiveSummaryPage = () => {
                 title="สรุปผลการรับสินค้าแยกตามเจ้าหนี้"
                 subtitle={`รวมทั้งสิ้น: ${processedData.length} ราย | ${processedData.reduce((s, r) => s + r.count, 0)} คัน`}
                 icon={TbChartBar}
-                data={processedData}
+                data={paginatedResults}
                 columns={[
                   {
                     header: '#',
                     width: '60px',
                     align: 'center',
-                    render: (_, idx) => <span className="text-gray-400 font-bold">{idx + 1}</span>
+                    render: (_, idx) => <span className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + idx + 1}</span>
                   },
                   {
                     header: 'รหัสเจ้าหนี้',
@@ -244,6 +267,13 @@ const ReportReceiveSummaryPage = () => {
                     render: (row) => <span className="text-gray-950 font-bold tabular-nums">{(row.total || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                   }
                 ]}
+                pagination={{
+                  currentPage,
+                  totalItems: totalResults,
+                  pageSize,
+                  onPageChange: setCurrentPage,
+                  onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
+                }}
                 footer={
                   <div className="bg-gray-50/80 px-10 py-8 border-t-2 border-gray-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -348,15 +378,15 @@ const ReportReceiveSummaryPage = () => {
 
 
       {/* Lookup Modals */}
-      <LookupModal open={modals.receive_status} title="เลือกสถานที่รับรถ" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('receive_status', false)} onSelect={(s) => { setFilters(p => ({ ...p, receive_status: String(s.branch_id), receive_status_name: String(s.branch_name) })); setModal('receive_status', false); }} />
-      <LookupModal open={modals.creditor} title="เลือกเจ้าหนี้" columns={[{ key: 'supplier_id', label: 'รหัส' }, { key: 'creditor_name', label: 'ชื่อเจ้าหนี้' }]} data={Array.from(new Map(items.map(i => [i.supplier_id, { supplier_id: i.supplier_id, creditor_name: i.creditor_name }])).values())} onClose={() => setModal('creditor', false)} onSelect={(c) => { setFilters(p => ({ ...p, creditor_code: String(c.supplier_id), creditor_name: String(c.creditor_name) })); setModal('creditor', false); }} />
-      <LookupModal open={modals.brand} title="เลือกยี่ห้อ" columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} data={brands} onClose={() => setModal('brand', false)} onSelect={(b) => { setFilters(p => ({ ...p, brand: String(b.brand_id), brand_name: String(b.brand_name) })); setModal('brand', false); }} />
-      <LookupModal open={modals.product_type} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]} data={[]} onClose={() => setModal('product_type', false)} onSelect={(t) => { setFilters(p => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
-      <LookupModal open={modals.type_code} title="เลือกแบบ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อแบบ' }]} data={[]} onClose={() => setModal('type_code', false)} onSelect={(t) => { setFilters(p => ({ ...p, type_code: String(t.code), type_code_name: String(t.name) })); setModal('type_code', false); }} />
-      <LookupModal open={modals.model} title="เลือกรุ่น" columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]} data={models.filter(m => !filters.brand || m.brand_id === Number(filters.brand))} onClose={() => setModal('model', false)} onSelect={(m) => { setFilters(p => ({ ...p, model: String(m.model_id), model_name: String(m.model_name) })); setModal('model', false); }} />
-      <LookupModal open={modals.color} title="เลือกสี" columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]} data={colors} onClose={() => setModal('color', false)} onSelect={(c) => { setFilters(p => ({ ...p, color: String(c.color_id), color_name: String(c.color_name) })); setModal('color', false); }} />
-      <LookupModal open={modals.storage_status} title="เลือกสถานที่เก็บ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สถานะ' }]} data={[]} onClose={() => setModal('storage_status', false)} onSelect={(s) => { setFilters(p => ({ ...p, storage_status: String(s.code), storage_status_name: String(s.name) })); setModal('storage_status', false); }} />
-      <LookupModal open={modals.warehouse} title="เลือกคลังที่รับรถ" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('warehouse', false)} onSelect={(w) => { setFilters(p => ({ ...p, warehouse_id: String(w.warehouse_id), warehouse_name: String(w.warehouse_name) })); setModal('warehouse', false); }} />
+      <LookupModal open={modals.receive_status} title="เลือกสถานที่รับรถ" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('receive_status', false)} onSelect={(s: any) => { setFilters(p => ({ ...p, receive_status: String(s.branch_id), receive_status_name: String(s.branch_name) })); setModal('receive_status', false); }} />
+      <LookupModal open={modals.creditor} title="เลือกเจ้าหนี้" columns={[{ key: 'supplier_id', label: 'รหัส' }, { key: 'creditor_name', label: 'ชื่อเจ้าหนี้' }]} data={Array.from(new Map(items.map(i => [i.supplier_id, { supplier_id: i.supplier_id, creditor_name: i.creditor_name }])).values())} onClose={() => setModal('creditor', false)} onSelect={(c: any) => { setFilters(p => ({ ...p, creditor_code: String(c.supplier_id), creditor_name: String(c.creditor_name) })); setModal('creditor', false); }} />
+      <LookupModal open={modals.brand} title="เลือกยี่ห้อ" columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} data={brands} onClose={() => setModal('brand', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, brand: String(b.brand_id), brand_name: String(b.brand_name) })); setModal('brand', false); }} />
+      <LookupModal open={modals.product_type} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]} data={[]} onClose={() => setModal('product_type', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
+      <LookupModal open={modals.type_code} title="เลือกแบบ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อแบบ' }]} data={[]} onClose={() => setModal('type_code', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, type_code: String(t.code), type_code_name: String(t.name) })); setModal('type_code', false); }} />
+      <LookupModal open={modals.model} title="เลือกรุ่น" columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]} data={models.filter(m => !filters.brand || m.brand_id === Number(filters.brand))} onClose={() => setModal('model', false)} onSelect={(m: any) => { setFilters(p => ({ ...p, model: String(m.model_id), model_name: String(m.model_name) })); setModal('model', false); }} />
+      <LookupModal open={modals.color} title="เลือกสี" columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]} data={colors} onClose={() => setModal('color', false)} onSelect={(c: any) => { setFilters(p => ({ ...p, color: String(c.color_id || c.coler_id), color_name: String(c.color_name || c.coler_name) })); setModal('color', false); }} />
+      <LookupModal open={modals.storage_status} title="เลือกสถานที่เก็บ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สถานะ' }]} data={[]} onClose={() => setModal('storage_status', false)} onSelect={(s: any) => { setFilters(p => ({ ...p, storage_status: String(s.code), storage_status_name: String(s.name) })); setModal('storage_status', false); }} />
+      <LookupModal open={modals.warehouse} title="เลือกคลังที่รับรถ" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, warehouse_id: String(w.warehouse_id), warehouse_name: String(w.warehouse_name) })); setModal('warehouse', false); }} />
       
       <ScrollToTop containerRef={scrollRef} />
     </div>

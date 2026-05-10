@@ -17,6 +17,7 @@ interface UsePaginationReturn<T> {
   goNext: () => void;
   goPrev: () => void;
   pageNumbers: number[];
+  pageSize?: number;
 }
 
 export function usePagination<T>({

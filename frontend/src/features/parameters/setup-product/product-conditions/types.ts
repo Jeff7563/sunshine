@@ -1,4 +1,5 @@
 export interface ConditionItem {
+  id?: number;
   cond_id: number;
   cond_name: string;
   isActive?: boolean;

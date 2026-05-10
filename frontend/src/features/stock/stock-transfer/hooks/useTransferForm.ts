@@ -17,7 +17,7 @@ export const useTransferForm = <T extends object, M extends object>(
     setModals(prev => ({ ...prev, [key]: value }));
   }, []);
 
-  const handleInputChange = useCallback((key: keyof T, value: any) => {
+  const handleInputChange = useCallback(<K extends keyof T>(key: K, value: T[K]) => {
     setFormData(prev => ({ ...prev, [key]: value }));
   }, []);
 

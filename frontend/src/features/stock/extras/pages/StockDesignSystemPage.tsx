@@ -1,14 +1,20 @@
-import React from 'react';
+/**
+ * หน้า "ระบบการออกแบบสต็อก" (Stock Design System)
+ * ทำหน้าที่: รวบรวมมาตรฐาน UI Components สำหรับระบบสต็อกแบบดั้งเดิม (Audit & Standard)
+ * ประกอบด้วย: Typography, ชุดสี, รูปแบบปุ่ม, และสถานะ Badges เพื่อให้โปรแกรมเมอร์ใช้ตรวจสอบความสม่ำเสมอของ UI
+ */
+
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader } from '../../components';
 import { 
   TbPalette, TbTypography, TbHandClick, TbAlertCircle, TbTags, TbChecks, TbTable, TbIcons,
   TbBuildingWarehouse, TbShieldCheck, TbFileDescription, TbFolder, TbArrowBackUp, TbUserCircle, 
   TbCircleCheckFilled, TbCalendarSearch, TbCurrencyBaht, TbCircle, TbArrowsTransferDown, 
-  TbFileCheck, TbTools, TbClockHour4, TbSearch, TbReceiptTax
+  TbFileCheck, TbTools, TbClockHour4, TbSearch, TbReceiptTax,
+  TbTruckDelivery, TbTruckReturn
 } from 'react-icons/tb';
 import { 
-  FaFloppyDisk, FaArrowLeft, FaPlus, FaXmark, FaListUl
+  FaFloppyDisk, FaArrowLeft, FaBoxOpen, FaPlus, FaXmark, FaListUl
 } from 'react-icons/fa6';
 
 const StockDesignSystemPage = () => {

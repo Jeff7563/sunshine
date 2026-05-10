@@ -12,6 +12,7 @@ interface Vehicle {
   type_code?: string;
   engine_size?: string;
   condition: string;
+  transfer_status?: string;
   from_warehouse_id?: number;
   [key: string]: any;
 }
@@ -31,9 +32,11 @@ interface TransferVehicleSelectionProps<T extends Vehicle> {
   warehouses?: any[];
   sourceTitle?: string;
   targetTitle?: string;
+  fromWarehouseName?: string;
+  toWarehouseName?: string;
 }
 
-const TransferVehicleSelection = <T extends Vehicle>({
+function TransferVehicleSelection<T extends Vehicle>({
   sourceVehicles,
   targetVehicles,
   selectedSourceIds,
@@ -47,8 +50,10 @@ const TransferVehicleSelection = <T extends Vehicle>({
   onRemoveSingle,
   warehouses = [],
   sourceTitle = "รถคงเหลือในคลังต้นทาง",
-  targetTitle = "รายการที่เลือกเตรียมโอนย้าย"
-}: TransferVehicleSelectionProps<T>) => {
+  targetTitle = "รายการที่เลือกเตรียมโอนย้าย",
+  fromWarehouseName,
+  toWarehouseName
+}: TransferVehicleSelectionProps<T>) {
   return (
     <div className="h-full flex flex-col gap-4">
       <div className="flex-1 flex flex-col min-h-0 bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden group/top shadow-sm">
@@ -82,45 +87,51 @@ const TransferVehicleSelection = <T extends Vehicle>({
         <div className="flex-1 overflow-auto">
           <table className="w-full text-left text-sm border-collapse min-w-[1300px]">
             <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
-              <tr className="text-base font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100">
+              <tr className="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100">
                 <th className="px-6 py-5 w-12">
                   <div className="flex items-center justify-center">
                     <div
                       onClick={() => {
-                        const allIds = sourceVehicles.map(v => v.id);
-                        if (selectedSourceIds.size === sourceVehicles.length) {
+                        const allIds = sourceVehicles.filter(v => v.transfer_status !== 'Pending' && v.transfer_status !== 'รอโอนย้าย').map(v => v.id);
+                        if (selectedSourceIds.size === allIds.length) {
                           allIds.forEach(id => onToggleSource(id));
                         } else {
                           allIds.filter(id => !selectedSourceIds.has(id)).forEach(id => onToggleSource(id));
                         }
                       }}
-                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center cursor-pointer transition-all ${sourceVehicles.length > 0 && selectedSourceIds.size === sourceVehicles.length
+                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center cursor-pointer transition-all ${sourceVehicles.filter(v => v.transfer_status !== 'Pending' && v.transfer_status !== 'รอโอนย้าย').length > 0 && selectedSourceIds.size === sourceVehicles.filter(v => v.transfer_status !== 'Pending' && v.transfer_status !== 'รอโอนย้าย').length
                           ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-200'
                           : 'bg-white border-gray-300 hover:border-orange-400'
                         }`}
                     >
-                      {sourceVehicles.length > 0 && selectedSourceIds.size === sourceVehicles.length && <FaCheck size={10} />}
+                      {sourceVehicles.filter(v => v.transfer_status !== 'Pending' && v.transfer_status !== 'รอโอนย้าย').length > 0 && selectedSourceIds.size === sourceVehicles.filter(v => v.transfer_status !== 'Pending' && v.transfer_status !== 'รอโอนย้าย').length && <FaCheck size={10} />}
                     </div>
                   </div>
                 </th>
-                <th className="px-5 py-5">คลังต้นทาง</th>
-                <th className="px-5 py-5">รุ่น / ยี่ห้อ</th>
-                <th className="px-5 py-5">สเปก / สี</th>
-                <th className="px-5 py-5 text-center">CC</th>
+                <th className="px-5 py-5">จากคลัง</th>
+                <th className="px-5 py-5">ยี่ห้อ</th>
+                <th className="px-5 py-5">รุ่น / สีรถ</th>
+                <th className="px-5 py-5">แบบ (TH)</th>
+                <th className="px-5 py-5 text-center">ขนาดเครื่อง</th>
                 <th className="px-6 py-5">เลขตัวถัง (VIN)</th>
-                <th className="px-5 py-5 text-center">สภาพรถ</th>
-                <th className="px-8 py-5 text-center">สถานะโอน</th>
+                <th className="px-5 py-5 text-center">ประเภทสินค้า</th>
+                <th className="px-8 py-5 text-center">สถานะ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {sourceVehicles.length === 0 ? (
                 <tr><td colSpan={8} className="px-10 py-32 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลรถในคลังต้นทาง</td></tr>
-              ) : sourceVehicles.map((v) => (
-                <tr key={v.id} onClick={() => onToggleSource(v.id)} className={`group cursor-pointer border-b border-gray-50 last:border-0 ${selectedSourceIds.has(v.id) ? 'bg-orange-50/50' : 'hover:bg-orange-50/20'}`}>
+              ) : sourceVehicles.map((v) => {
+                const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
+                const isSold = !!v.contract_no; // Requirement #25: เช็ครถที่ขายแล้ว
+                const isLocked = isPending || isSold;
+
+                return (
+                <tr key={v.id} onClick={() => !isLocked && onToggleSource(v.id)} className={`group border-b border-gray-50 last:border-0 ${isLocked ? 'bg-gray-50/50 cursor-not-allowed opacity-75' : 'cursor-pointer hover:bg-orange-50/20'} ${selectedSourceIds.has(v.id) ? 'bg-orange-50/50' : ''}`}>
                   <td className="px-6 py-5">
                     <div className="flex items-center justify-center">
                       <div
-                        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${selectedSourceIds.has(v.id)
+                        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${isLocked ? 'bg-gray-100 border-gray-200 cursor-not-allowed' : selectedSourceIds.has(v.id)
                             ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-200'
                             : 'bg-white border-gray-200 group-hover:border-orange-300'
                           }`}
@@ -129,33 +140,35 @@ const TransferVehicleSelection = <T extends Vehicle>({
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-5 text-sm font-semibold text-gray-400 uppercase tracking-widest">
-                    {warehouses.find(w => w.id === v.from_warehouse_id)?.warehouse_name ?? `ID: ${v.from_warehouse_id || '-'}`}
+                  <td className="px-5 py-5 text-sm font-semibold text-gray-400 uppercase tracking-widest leading-tight">
+                    {(fromWarehouseName || warehouses.find(w => w.id === v.from_warehouse_id)?.warehouse_name) ?? `ID: ${v.from_warehouse_id || '-'}`}
                   </td>
                   <td className="px-5 py-5">
-                    <div className="font-semibold text-gray-950 uppercase tracking-tight leading-none mb-1 text-sm">{v.brand}</div>
-                    <div className="text-sm font-semibold text-gray-500">{v.model_desc || v.model_name}</div>
+                    <div className="font-semibold text-gray-950 uppercase tracking-tight leading-none text-sm">{v.brand}</div>
                   </td>
                   <td className="px-5 py-5">
-                    <div className="text-sm font-semibold text-orange-500 uppercase tracking-widest mb-0.5">{v.type_code || '-'}</div>
-                    <div className="text-sm font-semibold text-gray-600">{v.color}</div>
+                    <div className="text-sm font-bold text-gray-700 mb-0.5">{v.model_desc || v.model_name}</div>
+                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</div>
+                  </td>
+                  <td className="px-5 py-5">
+                    <div className="text-sm font-semibold text-orange-500 uppercase tracking-widest">{v.type_code || '-'}</div>
                   </td>
                   <td className="px-5 py-5 text-center font-semibold text-gray-400 tabular-nums text-sm">{v.engine_size || '-'} CC</td>
                   <td className="px-6 py-5 font-semibold text-gray-800 text-sm tracking-tight">{v.chassis_no}</td>
                   <td className="px-5 py-5 text-center">
-                    <div className="flex flex-col items-center gap-1.5">
-                      <span className={`px-3 py-1.5 rounded-lg text-sm font-semibold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>{v.condition}</span>
-                      <span className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest">พร้อมขาย 1 คัน</span>
-                    </div>
+                    <span className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>{v.condition}</span>
                   </td>
                   <td className="px-8 py-5 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-gray-200" />
-                      <span className="text-sm font-semibold text-gray-300 uppercase tracking-widest italic leading-none">Live Pool</span>
-                    </div>
+                    {isSold ? (
+                      <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-red-50 text-red-600 border border-red-100 uppercase tracking-widest text-nowrap">ขายแล้ว</span>
+                    ) : isPending ? (
+                      <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-200 uppercase tracking-widest text-nowrap">รอโอนย้าย</span>
+                    ) : (
+                      <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest text-nowrap">พร้อมขาย</span>
+                    )}
                   </td>
                 </tr>
-              ))}
+              )})}
             </tbody>
           </table>
         </div>
@@ -182,7 +195,7 @@ const TransferVehicleSelection = <T extends Vehicle>({
         <div className="flex-1 overflow-auto">
           <table className="w-full text-left text-sm border-collapse min-w-[1300px]">
             <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
-              <tr className="text-base font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100">
+              <tr className="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100">
                 <th className="px-6 py-5 w-12">
                   <div className="flex items-center justify-center">
                     <div
@@ -203,18 +216,19 @@ const TransferVehicleSelection = <T extends Vehicle>({
                     </div>
                   </div>
                 </th>
-                <th className="px-5 py-5">คลังเป้าหมาย</th>
-                <th className="px-5 py-5">รุ่น / ยี่ห้อ</th>
-                <th className="px-5 py-5">สเปก / สี</th>
-                <th className="px-5 py-5 text-center">CC</th>
+                <th className="px-5 py-5">ไปยังคลัง</th>
+                <th className="px-5 py-5">ยี่ห้อ</th>
+                <th className="px-5 py-5">รุ่น / สีรถ</th>
+                <th className="px-5 py-5">แบบ (TH)</th>
+                <th className="px-5 py-5 text-center">ขนาดเครื่อง</th>
                 <th className="px-6 py-5">เลขตัวถัง (VIN)</th>
-                <th className="px-5 py-5 text-center">สภาพรถ</th>
+                <th className="px-5 py-5 text-center">ประเภทสินค้า</th>
                 <th className="px-10 py-5 text-center w-24">จัดการ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-orange-50">
               {targetVehicles.length === 0 ? (
-                <tr><td colSpan={8} className="px-10 py-32 text-center text-gray-300 font-bold italic opacity-60">ยังไม่มีรายการรถที่เลือกเพื่อเตรียมโอนย้าย</td></tr>
+                <tr><td colSpan={9} className="px-10 py-32 text-center text-gray-300 font-bold italic opacity-60">ยังไม่มีรายการรถที่เลือกเพื่อเตรียมโอนย้าย</td></tr>
               ) : targetVehicles.map((v) => (
                 <tr key={v.id} onClick={() => onToggleTarget(v.id)} className={`group cursor-pointer border-b border-orange-50/50 last:border-0 ${selectedTargetIds.has(v.id) ? 'bg-orange-50' : 'hover:bg-orange-50/20'}`}>
                   <td className="px-6 py-5">
@@ -229,24 +243,23 @@ const TransferVehicleSelection = <T extends Vehicle>({
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-5 text-sm font-semibold text-orange-600/70 uppercase tracking-widest">
-                    {warehouses.find(w => w.id === v.from_warehouse_id)?.warehouse_name ?? `ID: ${v.from_warehouse_id || '-'}`}
+                  <td className="px-5 py-5 text-sm font-semibold text-orange-600/70 uppercase tracking-widest leading-tight">
+                    {(toWarehouseName || warehouses.find(w => w.id === v.to_warehouse_id)?.warehouse_name) ?? `ID: ${v.to_warehouse_id || '-'}`}
                   </td>
                   <td className="px-5 py-5">
-                    <div className="font-semibold text-gray-950 uppercase tracking-tight leading-none mb-1 text-sm">{v.brand}</div>
-                    <div className="text-sm font-semibold text-gray-500">{v.model_desc || v.model_name}</div>
+                    <div className="font-semibold text-gray-950 uppercase tracking-tight leading-none text-sm">{v.brand}</div>
                   </td>
                   <td className="px-5 py-5">
-                    <div className="text-sm font-semibold text-orange-500 uppercase tracking-widest mb-0.5">{v.type_code || '-'}</div>
-                    <div className="text-sm font-semibold text-gray-600">{v.color}</div>
+                    <div className="text-sm font-bold text-gray-700 mb-0.5">{v.model_desc || v.model_name}</div>
+                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</div>
+                  </td>
+                  <td className="px-5 py-5">
+                    <div className="text-sm font-semibold text-orange-500 uppercase tracking-widest">{v.type_code || '-'}</div>
                   </td>
                   <td className="px-5 py-5 text-center font-semibold text-gray-400 tabular-nums text-sm">{v.engine_size || '-'} CC</td>
                   <td className="px-6 py-5 font-semibold text-gray-800 text-sm tracking-tight">{v.chassis_no}</td>
                   <td className="px-5 py-5 text-center">
-                    <div className="flex flex-col items-center gap-1.5">
-                      <span className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-orange-500 text-white shadow-sm uppercase tracking-widest">{v.condition}</span>
-                      <span className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest">พร้อมขาย 1 คัน</span>
-                    </div>
+                    <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-orange-500 text-white shadow-sm uppercase tracking-widest">{v.condition}</span>
                   </td>
                   <td className="px-10 py-5 text-center">
                     <button onClick={(e) => { e.stopPropagation(); if (onRemoveSingle) onRemoveSingle(v.id); else onMoveToSource(); }} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl border border-transparent hover:border-orange-100">
@@ -265,6 +278,6 @@ const TransferVehicleSelection = <T extends Vehicle>({
       </div>
     </div>
   );
-};
+}
 
 export default TransferVehicleSelection;
