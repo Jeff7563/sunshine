@@ -46,6 +46,10 @@ export interface PaymentItem {
   created_by?: string
   // computed
   grand_total?: number
+  //
+  withholding_tax?: number
+  cheque_bank_branch?: string
+
 }
 
 export interface PaymentFormData {
@@ -72,6 +76,9 @@ export interface PaymentFormData {
   remark: string
   // payment breakdown lines
   payment_lines: PaymentLine[]
+  //
+  withholding_tax: number
+  cheque_bank_branch: string
 }
 
 export interface PaymentLine {
