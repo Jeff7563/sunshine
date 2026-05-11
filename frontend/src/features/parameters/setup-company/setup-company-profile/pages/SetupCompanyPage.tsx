@@ -8,6 +8,7 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { useCompanySetup } from '../hooks/useCompanySetup';
+import { companySetupApi } from '../services/companySetupApi';
 import type { CompanyProfileItem, CompanySetupFormData } from '../types';
 
 const defaultFormData: CompanySetupFormData = {
@@ -19,11 +20,16 @@ const defaultFormData: CompanySetupFormData = {
   email: '',
 };
 
+const getItemIdentity = (item: CompanyProfileItem, index?: number) =>
+  item.id ?? `${item.license_key || 'company'}-${index ?? 'pending'}`;
+
 const SetupCompanyPage = () => {
   const { data, loading, error } = useCompanySetup();
   const [items, setItems] = useState<CompanyProfileItem[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingDbId, setEditingDbId] = useState<number | undefined>(undefined);
+  const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<CompanySetupFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -38,30 +44,26 @@ const SetupCompanyPage = () => {
   );
 
   useEffect(() => {
-    if (!data) return;
-
-    setItems((prev) => {
-      if (prev.length > 0) return prev;
-
-      return [
-        {
-          license_key: data.license_key,
-          company_name: data.company_name,
-          address_line: data.address_line,
-          phone_number: data.phone_number,
-          tax_id: data.tax_id,
-          email: data.email,
-        },
-      ];
-    });
+    setItems(data);
   }, [data]);
 
   const validateForm = () => {
-    if (!formData.license_key || !formData.company_name || !formData.phone_number) {
+    if (!formData.license_key || !formData.company_name || !formData.phone_number || !formData.email) {
       Swal.fire({
         icon: 'warning',
         title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอก License Key, ชื่อบริษัท และเบอร์โทรศัพท์',
+        text: 'กรุณากรอก License Key, ชื่อบริษัท, เบอร์โทรศัพท์ และ E-mail',
+        confirmButtonColor: '#f97316',
+      });
+      return false;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'E-mail ไม่ถูกต้อง',
+        text: 'กรุณากรอกอีเมลให้ถูกต้อง เช่น example@company.com',
         confirmButtonColor: '#f97316',
       });
       return false;
@@ -70,30 +72,39 @@ const SetupCompanyPage = () => {
     return true;
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validateForm()) return;
+    setSaving(true);
+    try {
+      if (editingId !== null && editingDbId !== undefined) {
+        const updated = await companySetupApi.updateCompanySetup(editingDbId, formData);
+        setItems((prev) =>
+          prev.map((item) =>
+            item.id === editingDbId ? { ...item, ...formData, id: updated.id ?? item.id } : item
+          )
+        );
+      } else {
+        const created = await companySetupApi.createCompanySetup(formData);
+        setItems((prev) => [...prev, { ...formData, id: created.id }]);
+      }
 
-    if (editingId !== null) {
-      setItems((prev) => prev.map((item) => (item.license_key === editingId ? { ...item, ...formData } : item)));
-    } else {
-      const newItem: CompanyProfileItem = {
-        ...formData,
-      };
-      setItems((prev) => [...prev, newItem]);
+      Swal.fire({
+        icon: 'success',
+        title: editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+        text: editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+        confirmButtonColor: '#f97316',
+      });
+      resetForm();
+    } catch {
+      Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: 'ไม่สามารถบันทึกข้อมูลได้', confirmButtonColor: '#f97316' });
+    } finally {
+      setSaving(false);
     }
-
-    Swal.fire({
-      icon: 'success',
-      title: editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      text: editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-      confirmButtonColor: '#f97316',
-    });
-
-    resetForm();
   };
 
   const handleEdit = (item: CompanyProfileItem) => {
     setEditingId(item.license_key);
+    setEditingDbId(item.id);
     setFormData({
       license_key: item.license_key,
       company_name: item.company_name,
@@ -106,7 +117,7 @@ const SetupCompanyPage = () => {
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleDelete = (licenseKey: string) => {
+  const handleDelete = (item: CompanyProfileItem) => {
     Swal.fire({
       title: 'ยืนยันการลบ',
       text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
@@ -116,15 +127,25 @@ const SetupCompanyPage = () => {
       cancelButtonColor: '#6b7280',
       confirmButtonText: 'ลบ',
       cancelButtonText: 'ยกเลิก',
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.isConfirmed) {
-        setItems((prev) => prev.filter((item) => item.license_key !== licenseKey));
-        Swal.fire({
-          icon: 'success',
-          title: 'ลบสำเร็จ',
-          text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-          confirmButtonColor: '#f97316',
-        });
+        try {
+          if (item.id !== undefined) {
+            await companySetupApi.deleteCompanySetup(item.id);
+          }
+          setItems((prev) =>
+            prev.filter((currentItem, index) => {
+              if (item.id !== undefined) {
+                return currentItem.id !== item.id;
+              }
+
+              return getItemIdentity(currentItem, index) !== getItemIdentity(item);
+            })
+          );
+          Swal.fire({ icon: 'success', title: 'ลบสำเร็จ', text: 'ข้อมูลถูกลบเรียบร้อยแล้ว', confirmButtonColor: '#f97316' });
+        } catch {
+          Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: 'ไม่สามารถลบข้อมูลได้', confirmButtonColor: '#f97316' });
+        }
       }
     });
   };
@@ -132,6 +153,7 @@ const SetupCompanyPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
+    setEditingDbId(undefined);
     setShowForm(false);
   };
 
@@ -206,9 +228,10 @@ const SetupCompanyPage = () => {
             <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
               <button
                 onClick={handleSubmit}
-                className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+                disabled={saving}
+                className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล'}
+                {saving ? 'กำลังบันทึก...' : editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล'}
               </button>
               <button
                 onClick={resetForm}
@@ -287,8 +310,8 @@ const SetupCompanyPage = () => {
                     </td>
                   </tr>
                 ) : (
-                  filteredItems.map((item) => (
-                    <tr key={item.license_key} className="hover:bg-gray-50/70 transition-colors">
+                  filteredItems.map((item, index) => (
+                    <tr key={getItemIdentity(item, index)} className="hover:bg-gray-50/70 transition-colors">
                       <td className="px-4 py-4 text-sm text-gray-700">{item.license_key}</td>
                       <td className="px-4 py-4 text-sm text-gray-700">{item.company_name}</td>
                       <td className="px-4 py-4 text-sm text-gray-700">{item.phone_number}</td>
@@ -304,7 +327,7 @@ const SetupCompanyPage = () => {
                             <TbEdit className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(item.license_key)}
+                            onClick={() => handleDelete(item)}
                             className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
                             title="ลบ"
                           >
