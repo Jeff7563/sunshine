@@ -41,9 +41,16 @@ api.interceptors.response.use(
     //   }
     // }
     
-    // ดึง Error Message จาก Backend ถ้ามี
+    // ดึง Error Message จาก Backend ถ้ามี และคงสถานะ HTTP ไว้ให้ปลายทางตัดสินใจได้
     const message = error.response?.data?.error || error.message || 'Something went wrong';
-    return Promise.reject(new Error(message));
+    const normalizedError = new Error(message) as Error & {
+      status?: number;
+      response?: unknown;
+    };
+    normalizedError.status = error.response?.status;
+    normalizedError.response = error.response;
+
+    return Promise.reject(normalizedError);
   }
 );
 
