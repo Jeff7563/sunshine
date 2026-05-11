@@ -1,45 +1,28 @@
+import api from '../../../../../services/api';
 import type { CompanySetupFormData, CompanySetupResult } from '../types';
 
-const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
-
-const getHeaders = () => {
-  const token = localStorage.getItem('token');
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-};
-
 export const companySetupApi = {
-  getCompanySetup: async (): Promise<CompanySetupResult> => {
-    const res = await fetch(`${API_URL}/company-setup`, { headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch company setup');
-    return res.json();
+  getAll: async (): Promise<CompanySetupResult[]> => {
+    const response = await api.get('/og-setup-company');
+    return response.data;
   },
-  createCompanySetup: async (data: CompanySetupFormData): Promise<CompanySetupResult> => {
-    const res = await fetch(`${API_URL}/company-setup`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error('Failed to create company setup');
-    return res.json();
+
+  getById: async (id: string): Promise<CompanySetupResult> => {
+    const response = await api.get(`/og-setup-company/${id}`);
+    return response.data;
   },
-  updateCompanySetup: async (licenseKey: string, data: CompanySetupFormData): Promise<CompanySetupResult> => {
-    const res = await fetch(`${API_URL}/company-setup/${licenseKey}`, {
-      method: 'PUT',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error('Failed to update company setup');
-    return res.json();
+
+  create: async (data: CompanySetupFormData): Promise<CompanySetupResult> => {
+    const response = await api.post('/og-setup-company', data);
+    return response.data;
   },
-  deleteCompanySetup: async (licenseKey: string): Promise<CompanySetupResult> => {
-    const res = await fetch(`${API_URL}/company-setup/${licenseKey}`, {
-      method: 'DELETE',
-      headers: getHeaders(),
-    });
-    if (!res.ok) throw new Error('Failed to delete company setup');
-    return res.json();
+
+  update: async (id: string, data: CompanySetupFormData): Promise<CompanySetupResult> => {
+    const response = await api.put(`/og-setup-company/${id}`, data);
+    return response.data;
+  },
+
+  delete: async (id: string): Promise<void> => {
+    await api.delete(`/og-setup-company/${id}`);
   },
 };

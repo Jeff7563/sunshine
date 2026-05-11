@@ -1,31 +1,11 @@
 import axios from 'axios';
-import { getStoredToken, clearStoredAuth } from '../utils';
+import { getStoredToken } from '../utils';
 
-// ฟังก์ชันดึง URL ของ Backend จาก Environment Variables
-const getBackendURL = (): string => {
-  const envURL = (import.meta as any).env.VITE_BACKEND_URL;
-
-  if (envURL) {
-    return String(envURL).replace(/\/$/, '');
-  }
-
-  // Fallback สำหรับ Local Development
-  if (typeof window !== 'undefined') {
-    // ถ้าเข้าผ่าน 10.10.10.68 ให้ใช้ IP นั้นเลย
-    if (window.location.hostname === '10.10.10.68') {
-      return `http://10.10.10.68:3008`;
-    }
-    // ถ้าเข้าผ่าน localhost แต่ Backend จริงอยู่ที่ 10.10.10.68 
-    // เราจะลองใช้ IP กลางเป็นลำดับถัดไป
-    return `http://10.10.10.68:3008`;
-  }
-
-  return 'http://localhost:3008';
-};
+const BASE_URL = (import.meta as any).env.VITE_BACKEND_URL || 'http://10.10.10.70:8099';
 
 // สร้าง Instance ของ Axios
 const api = axios.create({
-  baseURL: getBackendURL(),
+  baseURL: BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
