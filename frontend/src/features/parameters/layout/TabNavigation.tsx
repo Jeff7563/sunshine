@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { useState, useRef, useEffect } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import {
   TbBox,
   TbBuildingFactory2,
@@ -7,8 +7,8 @@ import {
   TbPackage,
   TbChevronDown,
   TbMapPin,
-} from 'react-icons/tb';
-import type { IconType } from 'react-icons';
+} from "react-icons/tb";
+import type { IconType } from "react-icons";
 
 interface SubMenuItem {
   path: string;
@@ -24,83 +24,135 @@ interface NavMenuItem {
 }
 
 const parametersMenuItems: NavMenuItem[] = [
- 
   {
-    id: 'product-setup',
-    label: 'Setup สินค้า',
+    id: "product-setup",
+    label: "Setup สินค้า",
     icon: TbBox,
     children: [
-      { path: '/parameters/setup-product/product-type', label: 'ประเภทสินค้า' },
-      { path: '/parameters/setup-product/brand', label: 'ยี่ห้อสินค้า' },
-      { path: '/parameters/setup-product/model', label: 'รุ่นสินค้าหลัก' },
-      { path: '/parameters/setup-product/sub-model', label: 'รุ่นสินค้าย่อย' },
-      { path: '/parameters/setup-product/style', label: 'แบบสินค้า' },
-      { path: '/parameters/setup-product/color', label: 'สี' },
-      { path: '/parameters/setup-product/size', label: 'ขนาด' },
-      { path: '/parameters/setup-product/price', label: 'ราคามาตรฐาน' },
-      { path: '/parameters/setup-product/conditions', label: 'สภาพสินค้า' },
-      { path: '/parameters/setup-product/grades', label: 'เกรดสินค้า' },
-      { path: '/parameters/setup-product/status', label: 'สถานะสินค้า' },
-      
+      { path: "/parameters/setup-product/product-type", label: "ประเภทสินค้า" },
+      { path: "/parameters/setup-product/brand", label: "ยี่ห้อสินค้า" },
+      { path: "/parameters/setup-product/model", label: "รุ่นสินค้าหลัก" },
+      { path: "/parameters/setup-product/sub-model", label: "รุ่นสินค้าย่อย" },
+      { path: "/parameters/setup-product/style", label: "แบบสินค้า" },
+      { path: "/parameters/setup-product/color", label: "สี" },
+      { path: "/parameters/setup-product/size", label: "ขนาด" },
+      { path: "/parameters/setup-product/price", label: "ราคามาตรฐาน" },
+      { path: "/parameters/setup-product/conditions", label: "สภาพสินค้า" },
+      { path: "/parameters/setup-product/grades", label: "เกรดสินค้า" },
+      { path: "/parameters/setup-product/status", label: "สถานะสินค้า" },
     ],
   },
   {
-    id: 'company-setup',
-    label: 'Setup บริษัท',
+    id: "company-setup",
+    label: "Setup บริษัท",
     icon: TbBuildingFactory2,
     children: [
-      { path: '/parameters/setup-company/setup-company-profile', label: 'ข้อมูลบริษัท' },
-      // { path: '/parameters/setup-company/insurance-companies', label: 'บริษัทประกันภัย' },
-      { path: '/parameters/setup-company/finance-companies', label: 'บริษัทไฟแนนซ์' },
-      {path: '/parameters/setup-company/departments', label: 'แผนก' },
-        { path: '/parameters/setup-company/employees', label: 'พนักงาน' },
-        {path: '/parameters/setup-company/vendor-companies', label: 'บริษัทเจ้าหนี้' },
-      { path: '/parameters/setup-company/creditor-profiles', label: 'ประวัติเจ้าหนี้' },
-      { path: '/parameters/setup-company/name-prefixes', label: 'คำนำหน้าชื่อ' },
-      { path: '/parameters/setup-company/customer-groups', label: 'กลุ่มลูกค้า' },
-      { path: '/parameters/setup-company/customer-grades', label: 'เกรดลูกค้า' },
+      {
+        path: "/parameters/setup-company/setup-company-profile",
+        label: "ข้อมูลบริษัท",
+      },
+      {
+        path: "/parameters/setup-company/insurance-companies",
+        label: "บริษัทประกันภัย",
+      },
+      {
+        path: "/parameters/setup-company/finance-companies",
+        label: "บริษัทไฟแนนซ์",
+      },
+      { path: "/parameters/setup-company/departments", label: "แผนก" },
+      { path: "/parameters/setup-company/employees", label: "พนักงาน" },
+      {
+        path: "/parameters/setup-company/vendor-companies",
+        label: "บริษัทเจ้าหนี้",
+      },
+      {
+        path: "/parameters/setup-company/creditor-profiles",
+        label: "ประวัติเจ้าหนี้",
+      },
+      {
+        path: "/parameters/setup-company/name-prefixes",
+        label: "คำนำหน้าชื่อ",
+      },
+      {
+        path: "/parameters/setup-company/customer-groups",
+        label: "กลุ่มลูกค้า",
+      },
+      {
+        path: "/parameters/setup-company/customer-grades",
+        label: "เกรดลูกค้า",
+      },
     ],
   },
   {
-    id: 'branch-setup',
-    label: 'สาขา',
+    id: "branch-setup",
+    label: "สาขา",
     icon: TbMapPin,
-    path: '/parameters/setup-branch',
+    path: "/parameters/setup-branch",
   },
   {
-    id: 'warehouse-setup',
-    label: 'คลังสินค้า',
+    id: "warehouse-setup",
+    label: "คลังสินค้า",
     icon: TbBuildingWarehouse,
-    path: '/parameters/setup-warehouse',
+    path: "/parameters/setup-warehouse",
   },
   {
-    id: 'sell-setup',
-    label: 'Setup ขาย',
+    id: "sell-setup",
+    label: "Setup ขาย",
     icon: TbPackage,
     children: [
-      {path: '/parameters/setup-sell/customer-profile', label: 'ข้อมูลลูกค้า'},
-      {path: '/parameters/setup-sell/nationality', label: 'สัญชาติ'},
-      {path: '/parameters/setup-sell/careers', label: 'อาชีพ'},
-      {path: '/parameters/setup-sell/residential-types', label: 'ลักษณะที่อยู่อาศัย'},
-      {path: '/parameters/setup-sell/identification-cards', label: 'บัตรประจำตัว'},
-      {path: '/parameters/setup-sell/income-ranges', label: 'แฟ้มช่วงรายได้และคะแนน'},
-      {path: '/parameters/setup-sell/age-ranges', label: 'แฟ้มช่วงอายุและคะแนน'},
-      {path: '/parameters/setup-sell/marital-statuses', label: 'สถานภาพสมรสและคะแนน'},
-      {path: '/parameters/setup-sell/collaterals', label: 'หลักทรัพย์และคะแนน'},
-      {path: '/parameters/setup-sell/activities', label: 'กิจกรรมและคะแนน'},
-      {path: '/parameters/setup-sell/campaigns', label: 'แคมเปญ'},
-      {path: '/parameters/setup-sell/contract-statuses', label: 'สถานะสัญญา'},
-      {path: '/parameters/setup-sell/collection-zones', label: 'โซนตามหนี้'},
-      {path: '/parameters/setup-sell/setup-other-work', label: 'งานนอก + ของแถมอื่น ๆ'},
-      {path: '/parameters/setup-sell/setup-expense-entries', label: 'ค่าใช้จ่าย'},
-      {path: '/parameters/setup-sell/setup-document-attachments', label: 'เอกสารแนบ'}
+      {
+        path: "/parameters/setup-sell/customer-profile",
+        label: "ข้อมูลลูกค้า",
+      },
+      { path: "/parameters/setup-sell/nationality", label: "สัญชาติ" },
+      { path: "/parameters/setup-sell/careers", label: "อาชีพ" },
+      {
+        path: "/parameters/setup-sell/residential-types",
+        label: "ลักษณะที่อยู่อาศัย",
+      },
+      {
+        path: "/parameters/setup-sell/identification-cards",
+        label: "บัตรประจำตัว",
+      },
+      {
+        path: "/parameters/setup-sell/income-ranges",
+        label: "แฟ้มช่วงรายได้และคะแนน",
+      },
+      {
+        path: "/parameters/setup-sell/age-ranges",
+        label: "แฟ้มช่วงอายุและคะแนน",
+      },
+      {
+        path: "/parameters/setup-sell/marital-statuses",
+        label: "สถานภาพสมรสและคะแนน",
+      },
+      {
+        path: "/parameters/setup-sell/collaterals",
+        label: "หลักทรัพย์และคะแนน",
+      },
+      { path: "/parameters/setup-sell/activities", label: "กิจกรรมและคะแนน" },
+      { path: "/parameters/setup-sell/campaigns", label: "แคมเปญ" },
+      { path: "/parameters/setup-sell/contract-statuses", label: "สถานะสัญญา" },
+      { path: "/parameters/setup-sell/collection-zones", label: "โซนตามหนี้" },
+      {
+        path: "/parameters/setup-sell/setup-other-work",
+        label: "งานนอก + ของแถมอื่น ๆ",
+      },
+      {
+        path: "/parameters/setup-sell/setup-expense-entries",
+        label: "ค่าใช้จ่าย",
+      },
+      {
+        path: "/parameters/setup-sell/setup-document-attachments",
+        label: "เอกสารแนบ",
+      },
     ],
   },
-   {
-    id: 'number-setup',
-    label: 'Setup เลขที่เอกสาร',
+  {
+    id: "number-setup",
+    label: "Setup เลขที่เอกสาร",
     icon: TbPackage,
-    path: '/parameters/setup-number',
+    path: "/parameters/setup-number",
   },
 ];
 
@@ -113,7 +165,11 @@ const TabNavigation = () => {
 
   const isMenuActive = (item: NavMenuItem) => {
     if (item.path) return location.pathname === item.path;
-    return item.children?.some((child) => location.pathname.startsWith(child.path)) ?? false;
+    return (
+      item.children?.some((child) =>
+        location.pathname.startsWith(child.path),
+      ) ?? false
+    );
   };
 
   const handleMenuEnter = (id: string) => {
@@ -149,7 +205,8 @@ const TabNavigation = () => {
             <div className="w-1 h-5 bg-orange-500 rounded-full group-hover:h-6 transition-all shrink-0" />
             <div className="flex items-center gap-2 min-w-0">
               <h3 className="font-bold text-sm truncate tracking-tight uppercase">
-                {parametersMenuItems.find(isMenuActive)?.label || 'จัดการพารามิเตอร์'}
+                {parametersMenuItems.find(isMenuActive)?.label ||
+                  "จัดการพารามิเตอร์"}
               </h3>
             </div>
           </div>
@@ -167,21 +224,23 @@ const TabNavigation = () => {
                   ref={(el) => {
                     menuRefs.current[item.id] = el;
                   }}
-                  onMouseEnter={() => (hasChildren ? handleMenuEnter(item.id) : undefined)}
+                  onMouseEnter={() =>
+                    hasChildren ? handleMenuEnter(item.id) : undefined
+                  }
                   onMouseLeave={hasChildren ? handleMenuLeave : undefined}
                   className="relative"
                 >
                   {hasChildren ? (
                     <div
                       className={`flex items-center gap-1.5 px-3 py-3 cursor-pointer transition-all text-[13.5px] font-semibold whitespace-nowrap group relative
-                        ${active ? 'text-orange-600' : 'text-gray-400 hover:text-gray-900'}`}
+                        ${active ? "text-orange-600" : "text-gray-400 hover:text-gray-900"}`}
                     >
                       <Icon
-                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`}
+                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? "text-orange-500" : "text-gray-300 group-hover:text-gray-500"}`}
                       />
                       <span>{item.label}</span>
                       <TbChevronDown
-                        className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-orange-500' : 'text-gray-300'}`}
+                        className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? "rotate-180 text-orange-500" : "text-gray-300"}`}
                       />
                       {active && (
                         <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-orange-500 rounded-full" />
@@ -191,10 +250,10 @@ const TabNavigation = () => {
                     <Link
                       to={item.path!}
                       className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative
-                        ${active ? 'text-orange-600' : 'text-gray-400 hover:text-gray-900'}`}
+                        ${active ? "text-orange-600" : "text-gray-400 hover:text-gray-900"}`}
                     >
                       <Icon
-                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`}
+                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? "text-orange-500" : "text-gray-300 group-hover:text-gray-500"}`}
                       />
                       <span>{item.label}</span>
                       {active && (
@@ -226,13 +285,14 @@ const TabNavigation = () => {
                                 to={child.path}
                                 onClick={() => setHoveredMenu(null)}
                                 className={`flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-150
-                                  ${isActive
-                                    ? 'bg-orange-50 text-orange-700 font-semibold'
-                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                                  ${
+                                    isActive
+                                      ? "bg-orange-50 text-orange-700 font-semibold"
+                                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                                   }`}
                               >
                                 <span
-                                  className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-orange-400' : 'bg-gray-300'}`}
+                                  className={`w-1.5 h-1.5 rounded-full ${isActive ? "bg-orange-400" : "bg-gray-300"}`}
                                 />
                                 {child.label}
                               </Link>
