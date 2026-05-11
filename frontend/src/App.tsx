@@ -118,6 +118,7 @@ import { ContractStatuses } from './features/parameters/setup-sell/setup-contrac
 import { CollectionZones } from './features/parameters/setup-sell/setup-collection-zones';
 import { OtherWorkPage } from './features/parameters/setup-sell/setup-other-work';
 import { ExpenseEntryPage } from './features/parameters/setup-sell/setup-expense-entries';
+import { DocumentAttachmentPage } from './features/parameters/setup-sell/setup-document-attachments';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -184,6 +185,7 @@ function App() {
               <Route path="setup-sell/collection-zones" element={<CollectionZones />} />
               <Route path="setup-sell/setup-other-work" element={<OtherWorkPage/>} />
               <Route path="setup-sell/setup-expense-entries" element={<ExpenseEntryPage/>} />
+              <Route path="setup-sell/setup-document-attachments" element={<DocumentAttachmentPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
