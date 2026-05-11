@@ -58,7 +58,7 @@ const apiRequest = async <T = any>(
     // Handle 401 Unauthorized
     if (response.status === 401) {
       clearStoredAuth();
-      window.location.href = '/login';
+      // window.location.href = '/login';
       throw new Error('Unauthorized');
     }
 

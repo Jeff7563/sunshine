@@ -1,4 +1,5 @@
-import { FaPlus, FaTrash, FaRegFileExcel, FaPrint } from 'react-icons/fa6';
+import { TbTrash, TbPlus, TbFileDescription, TbCircleCheckFilled, TbCircle } from 'react-icons/tb';
+import { useState } from 'react';
 import type { RepairLineFormData } from '../types';
 
 interface RepairPartsTableProps {
@@ -12,72 +13,114 @@ const RepairPartsTable = ({
   setRepairLines,
   vatRate
 }: RepairPartsTableProps) => {
-  const totalCostBeforeVat = repairLines.reduce((s, l) => s + (l.quantity * (l.unit_cost || 0)), 0);
-  const vatAmount = Math.round(totalCostBeforeVat * (vatRate / 100) * 100) / 100;
-  const netTotal = totalCostBeforeVat + vatAmount;
+  const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
+
+  const totalBeforeVat = repairLines.reduce((s, l) => s + (l.quantity * (l.unit_cost || 0)), 0);
+  const totalVat = Math.round(totalBeforeVat * (vatRate / 100) * 100) / 100;
+  const totalAmount = totalBeforeVat + totalVat;
+
+  const addLine = () => {
+    setRepairLines([...repairLines, { 
+      item_name: '', 
+      quantity: 1, 
+      unit_cost: 0, 
+      item_vat: 0, 
+      total_inc_vat: 0 
+    }]);
+  };
+
+  const updateLine = (idx: number, key: keyof RepairLineFormData, val: string | number) => {
+    setRepairLines(repairLines.map((l, i) => i === idx ? { ...l, [key]: val } : l));
+  };
+
+  const removeLine = (idx: number) => {
+    setRepairLines(repairLines.filter((_, i) => i !== idx));
+    setSelectedIndices(prev => prev.filter(i => i !== idx).map(i => i > idx ? i - 1 : i));
+  };
+
+  const toggleSelect = (idx: number) => {
+    setSelectedIndices(prev =>
+      prev.includes(idx) ? prev.filter(i => i !== idx) : [...prev, idx]
+    );
+  };
+
+  const headerBg = "bg-gray-950";
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="px-5 py-3 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
-          <span className="font-bold text-sm text-gray-700 flex items-center gap-2 italic">
-            <div className="w-1.5 h-4 bg-accent-500 rounded-full"></div>
-            ตารางรายการอะไหล่
-          </span>
-          <button onClick={() => setRepairLines([...repairLines, { item_name: '', quantity: 1, unit_cost: 0 }])}
-            className="bg-accent-50 text-accent-600 hover:bg-accent-100 px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95">
-            <FaPlus className="w-2.5 h-2.5" /> เพิ่มรายการใหม่
-          </button>
+    <div className="space-y-6   ">
+      <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-slate-200/20 overflow-hidden">
+        {/* Header Ribbon - Theme Enhanced */}
+        <div className="bg-gray-950 px-8 py-6 flex items-center justify-between border-b-2 border-orange-500">
+          <div className="flex items-center gap-4">
+            <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner">
+              <TbFileDescription size={24} />
+            </div>
+            <div>
+              <h3 className="text-white font-semibold text-[16px] tracking-tight uppercase">รายการสินค้าและค่าแรง</h3>
+            </div>
+          </div>
         </div>
+
+        {/* Table Area */}
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
-              <tr>
-                <th className="px-6 py-4 font-bold text-center w-16">ลำดับ</th>
-                <th className="px-4 py-4 font-bold min-w-[220px]">รายการสินค้า</th>
-                <th className="px-4 py-4 font-bold text-center w-28">จำนวน</th>
-                <th className="px-4 py-4 font-bold text-right w-32">ทุน/หน่วย</th>
-                <th className="px-4 py-4 font-bold text-right w-44">ภาษี ({vatRate}%)</th>
-                <th className="px-6 py-4 font-bold text-right w-40">ราคารวมภาษี</th>
-                <th className="w-16 text-center font-bold text-gray-400">ลบ</th>
+            <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
+              <tr className="text-base font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100">
+                <th className="px-8 py-5 w-20 text-center">เลือก</th>
+                <th className="px-8 py-5">รายการสินค้า</th>
+                <th className="px-8 py-5 text-center w-36">จำนวน</th>
+                <th className="px-8 py-5 text-right w-48">ราคาต่อหน่วย</th>
+                <th className="px-8 py-5 text-right w-52 bg-orange-100/50 text-orange-700">ราคาทุนรวม</th>
+                <th className="px-8 py-5 text-right w-52 bg-emerald-50 text-emerald-700">ยอดสุทธิ (+VAT)</th>
+                <th className="px-8 py-5 w-16"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 text-sm">
+            <tbody className="divide-y divide-gray-50">
               {repairLines.length === 0 ? (
-                <tr><td colSpan={7} className="px-6 py-12 text-center text-gray-400">ยังไม่มีรายการอะไหล่และค่าแรงใน JOB นี้</td></tr>
+                <tr>
+                  <td colSpan={6} className="px-8 py-24 text-center">
+                    <div className="flex flex-col items-center gap-4">
+                      <div className="p-5 bg-gray-50 rounded-full border border-gray-100 shadow-inner">
+                        <TbPlus className="w-8 h-8 text-gray-200" />
+                      </div>
+                      <span className="text-gray-300 text-sm font-semibold italic tracking-tight">-- ยังไม่มีรายการในใบซ่อมนี้ --</span>
+                    </div>
+                  </td>
+                </tr>
               ) : (
                 repairLines.map((line, idx) => {
-                  const subTotal = line.quantity * (line.unit_cost || 0);
-                  const lineVat = subTotal * (vatRate / 100);
-                  const lineTotal = subTotal + lineVat;
-
+                  const isSelected = selectedIndices.includes(idx);
+                  const lineTotal = line.quantity * (line.unit_cost || 0);
                   return (
-                    <tr key={idx} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-3 text-center text-gray-500">{idx + 1}</td>
-                      <td className="px-4 py-3">
-                        <input type="text" value={line.item_name}
-                          onChange={e => setRepairLines(repairLines.map((l, i) => i === idx ? { ...l, item_name: e.target.value } : l))}
-                          className="w-full px-3 py-1.5 border border-transparent hover:border-gray-200 focus:border-accent-400 focus:ring-1 focus:ring-accent-400 rounded text-sm text-gray-800 bg-transparent focus:bg-white transition-all placeholder:text-gray-300"
-                          placeholder="ระบุรายการสินค้า..." />
-                      </td>
-                      <td className="px-4 py-3">
-                        <input type="number" value={line.quantity}
-                          onChange={e => setRepairLines(repairLines.map((l, i) => i === idx ? { ...l, quantity: Number(e.target.value) } : l))}
-                          className="w-full px-3 py-1.5 border border-transparent hover:border-gray-200 focus:border-accent-400 focus:ring-1 focus:ring-accent-400 rounded text-center text-sm font-medium text-gray-900 bg-transparent focus:bg-white transition-all" />
-                      </td>
-                      <td className="px-4 py-3">
-                        <input type="number" value={line.unit_cost || ''}
-                          onChange={e => setRepairLines(repairLines.map((l, i) => i === idx ? { ...l, unit_cost: Number(e.target.value) } : l))}
-                          className="w-full px-3 py-1.5 border border-transparent hover:border-gray-200 focus:border-accent-400 focus:ring-1 focus:ring-accent-400 rounded text-right text-sm font-medium text-gray-900 bg-transparent focus:bg-white transition-all placeholder:text-gray-300"
-                          placeholder="0.00" />
-                      </td>
-                      <td className="px-4 py-3 text-right font-medium text-gray-600 tabular-nums">{lineVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
-                      <td className="px-6 py-3 text-right font-bold text-gray-900 bg-gray-50/30 tabular-nums">{lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
-                      <td className="text-center py-3">
-                        <button onClick={() => setRepairLines(repairLines.filter((_, i) => i !== idx))}
-                          className="text-gray-400 hover:text-red-500 p-1.5 rounded hover:bg-red-50 transition-all">
-                          <FaTrash className="w-3.5 h-3.5" />
+                    <tr key={idx} className={`group border-b border-gray-50 last:border-0 ${isSelected ? 'bg-orange-50/50' : 'hover:bg-orange-50/20'}`}>
+                      <td className="px-8 py-4 text-center">
+                        <button type="button" onClick={() => toggleSelect(idx)} className={`${isSelected ? 'text-orange-500' : 'text-gray-200 hover:text-gray-400'}`}>
+                          {isSelected ? <TbCircleCheckFilled size={24} /> : <TbCircle size={24} />}
                         </button>
+                      </td>
+                      <td className="px-8 py-4">
+                        <input type="text" value={line.item_name} onChange={e => updateLine(idx, 'item_name', e.target.value)}
+                          className="w-full bg-transparent border-none focus:ring-0 text-sm font-semibold text-gray-800 placeholder:text-gray-200"
+                          placeholder="ชื่ออะไหล่ หรือ รายการงานซ่อม..." />
+                      </td>
+                      <td className="px-8 py-4">
+                        <div className="flex items-center justify-center bg-white rounded-xl px-2 py-1.5 border border-gray-100 shadow-sm focus-within:border-orange-400">
+                          <input type="text" value={line.quantity} onChange={e => updateLine(idx, 'quantity', Number(e.target.value.replace(/[^0-9.]/g, '')))}
+                            className="w-full bg-transparent border-none focus:ring-0 text-center font-bold text-sm text-gray-700" />
+                        </div>
+                      </td>
+                      <td className="px-8 py-4 text-right">
+                        <input type="text" value={line.unit_cost} onChange={e => updateLine(idx, 'unit_cost', Number(e.target.value.replace(/[^0-9.]/g, '')))}
+                          className="w-full bg-transparent border-none focus:ring-0 text-right text-indigo-600 font-semibold text-sm tabular-nums" />
+                      </td>
+                      <td className={`px-8 py-4 text-right tabular-nums text-sm font-semibold bg-orange-50/20 ${isSelected ? 'text-orange-700' : 'text-orange-600'}`}>
+                        {lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                      </td>
+                      <td className={`px-8 py-4 text-right tabular-nums text-sm font-bold bg-emerald-50/30 ${isSelected ? 'text-emerald-700' : 'text-emerald-600'}`}>
+                        {(lineTotal * (1 + vatRate / 100)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                      </td>
+                      <td className="px-8 py-4 text-center">
+                        <button onClick={() => removeLine(idx)} className="p-2 hover:bg-red-50 hover:text-red-600 text-gray-200 rounded-xl group-hover:opacity-100"><TbTrash size={18} /></button>
                       </td>
                     </tr>
                   );
@@ -86,32 +129,38 @@ const RepairPartsTable = ({
             </tbody>
           </table>
         </div>
-      </div>
 
-      <div className="flex flex-col md:flex-row items-end justify-between gap-6">
-        <div className="flex gap-3">
-          <button className="px-5 py-2.5 rounded-xl text-sm font-bold bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 transition-all flex items-center gap-2">
-            <FaRegFileExcel className="w-4 h-4" /> Export Excel
-          </button>
-          <button className="px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition-all flex items-center gap-2 shadow-sm">
-            <FaPrint className="w-4 h-4 text-gray-500" /> พิมพ์เอกสาร
-          </button>
-        </div>
+        {/* Footer Area with Totals */}
+        <div className="bg-gray-50/80 px-10 py-8 flex flex-col md:flex-row md:items-center justify-between border-t border-gray-100 gap-8">
+          <div className="flex items-center gap-4">
+            <button onClick={addLine} className="px-8 py-4 bg-gray-950 text-orange-500 border border-gray-800 rounded-2xl text-sm font-semibold hover:bg-orange-500 hover:text-white flex items-center gap-3 shadow-xl shadow-gray-900/10">
+              <TbPlus size={20} /> เพิ่มรายการงานซ่อม
+            </button>
+            {selectedIndices.length > 0 && (
+              <button onClick={() => { setRepairLines(repairLines.filter((_, i) => !selectedIndices.includes(i))); setSelectedIndices([]); }}
+                className="px-8 py-4 bg-red-500 text-white rounded-2xl text-sm font-bold flex items-center gap-3 shadow-xl shadow-red-200/50">
+                <TbTrash size={20} /> ลบ ({selectedIndices.length})
+              </button>
+            )}
+          </div>
 
-        <div className="w-full md:w-80">
-          <div className="bg-gray-50 rounded-xl p-6 border border-gray-200 space-y-4">
-            <div className="flex justify-between text-sm text-gray-500">
-              <span>ราคาทุนก่อนภาษี</span>
-              <span className="font-medium text-gray-900 tabular-nums">{totalCostBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+          <div className="flex flex-wrap items-center justify-end gap-10">
+            <div className="flex flex-col items-end gap-1.5">
+              <span className="text-sm font-semibold text-gray-500 uppercase tracking-widest leading-none">ยอดรวมก่อนภาษี</span>
+              <div className="px-6 py-3 bg-white rounded-xl border border-gray-200 text-right tabular-nums text-sm font-semibold text-gray-400 shadow-inner min-w-[160px]">
+                {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+              </div>
             </div>
-            <div className="flex justify-between text-sm text-gray-500">
-              <span>ภาษี ({vatRate}%)</span>
-              <span className="font-medium text-gray-900 tabular-nums">{vatAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+            <div className="flex flex-col items-end gap-1.5">
+              <span className="text-sm font-semibold text-orange-500 uppercase tracking-widest leading-none">VAT (7%)</span>
+              <div className="px-6 py-3 bg-orange-50/50 rounded-xl border border-orange-100 text-right tabular-nums text-sm font-semibold text-orange-600 shadow-inner min-w-[160px]">
+                {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+              </div>
             </div>
-            <div className="border-t border-gray-200 pt-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-gray-800">ราคาสุทธิ (บาท)</span>
-                <span className="text-xl font-bold text-accent-600 tabular-nums">{netTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+            <div className="flex flex-col items-end gap-2">
+              <span className="text-sm font-semibold text-gray-950 uppercase tracking-widest leading-none">ยอดรวมทั้งสิ้น</span>
+              <div className="px-8 py-4 bg-white rounded-2xl border-4 border-orange-500 text-right tabular-nums text-2xl font-semibold text-gray-950 shadow-xl min-w-[220px]">
+                {totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
               </div>
             </div>
           </div>

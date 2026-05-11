@@ -1,75 +1,79 @@
 /**
- * รวมหน้าจอรายงานต่างๆ ของระบบของแถม
- * ทำหน้าที่รวบรวมและส่งออกคอมโพเนนต์รายงานประเภทต่างๆ เช่น รายงานรับเข้า, สินค้าคงเหลือ, การโอนย้าย ฯลฯ
+ * หน้า "รวบรวมคอมโพเนนต์รายงานพรีเมียม" (Premium Reports Hub)
+ * ทำหน้าที่รวบรวมและส่งออก (Export) คอมโพเนนต์รายงานประเภทต่างๆ ในระบบพรีเมียมและอะไหล่
+ * คุณสมบัติหลัก:
+ * 1. รวบรวมรายงานหลัก เช่น การรับเข้า (Receive), สินค้าคงเหลือ (Stock Balance) และความเคลื่อนไหว (Movement)
+ * 2. ใช้ระบบการกำหนดค่ารายงาน (Report Definitions) เพื่อดึงข้อมูลหัวข้อและคำอธิบายรายงานแบบไดนามิก
+ * 3. เป็นจุดศูนย์กลางในการเชื่อมโยงหน้าจอรายงานย่อยกับเทมเพลต PremiumReportPage
+ * 4. รองรับรายงานวิเคราะห์เชิงลึก เช่น สินค้าไม่เคลื่อนไหว (Non-moving) และผลการใช้โปรโมชัน (Promotion Performance)
+ * 5. จัดการการส่งผ่าน Props และ Configuration ไปยังคอมโพเนนต์รายงานที่เกี่ยวข้อง
  */
 import PremiumReportPage from './PremiumReportPage';
+import InventoryBalanceReport from './InventoryBalanceReport';
+import MovementReport from './MovementReport';
+import ReceivingReport from './ReceivingReport';
+import { findPremiumReportByPath } from './reportDefinitions';
 
+const getReportConfig = (path: string) => {
+    const report = findPremiumReportByPath(path);
+
+    if (!report) {
+        return {
+            title: 'รายงาน',
+            description: 'ไม่พบการกำหนดค่ารายงาน',
+            type: 'general' as const,
+        };
+    }
+
+    return {
+        title: report.title,
+        description: report.description,
+        type: report.type,
+    };
+};
+
+// --- 1. รายงานการรับเข้า (Goods Receiving Report) ---
 export const ReceiveReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานรับเข้าของแถม/อะไหล่" 
-        description="ตรวจสอบประวัติการรับสินค้าเข้าสต๊อกทั้งหมด" 
-    />
+    <ReceivingReport />
 );
 
+// --- 2. รายงานสินค้าคงเหลือ (Inventory Balance) ---
 export const StockBalanceReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานสินค้าคงเหลือ" 
-        description="สรุปยอดคงเหลือของแถมและอะไหล่ ณ ปัจจุบัน แยกตามคลังและสาขา" 
-    />
+    <InventoryBalanceReport />
 );
 
+// --- 3. รายงานสต็อกการเคลื่อนไหว (Stock Movement/Card) ---
 export const MovementReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานการเคลื่อนไหวสินค้า" 
-        description="ตรวจสอบประวัติการ เข้า-ออก ของสินค้าทุกรายการ" 
-    />
+    <MovementReport />
 );
 
+// --- 4. รายงานการโอนย้าย (Transfer Report) ---
 export const TransferReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานการโอนย้าย" 
-        description="ตรวจสอบประวัติการโอนย้ายสินค้าระหว่างคลังและสาขา" 
-    />
+    <PremiumReportPage {...getReportConfig('transfer')} />
 );
 
+// --- 5. รายงานขายแถม (Giveaway Sales Analysis) ---
 export const GiveawaySalesReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานขายแถม" 
-        description="สรุปรายการของแถมที่จ่ายออกพร้อมการขายรถ" 
-    />
+    <PremiumReportPage {...getReportConfig('giveaway-sales')} />
 );
 
 export const ReturnExchangeReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานคืน/เปลี่ยนสินค้า" 
-        description="ตรวจสอบรายการสินค้าที่มีการคืนหรือเปลี่ยนทดแทน" 
-    />
+    <PremiumReportPage {...getReportConfig('return-exchange')} />
 );
 
 export const AdjustmentReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานการปรับปรุงสต๊อก" 
-        description="ตรวจสอบรายการที่มีการปรับปรุงยอดสต๊อก (เพิ่ม/ลด)" 
-    />
+    <PremiumReportPage {...getReportConfig('adjustment')} />
 );
 
+// --- 6. รายงานสินค้าที่ไม่เคลื่อนไหว (Non-moving/Aging) ---
 export const NonMovingReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานสินค้าที่ไม่เคลื่อนไหว" 
-        description="ตรวจสอบรายการสินค้าที่ไม่มีการเคลื่อนไหวในช่วงเวลาที่กำหนด" 
-    />
+    <PremiumReportPage {...getReportConfig('non-moving')} />
 );
 
 export const GiveawayTradeReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานการค้าของแถม" 
-        description="ตรวจสอบรายการตัดค้างและประวัติการค้าของแถม" 
-    />
+    <PremiumReportPage {...getReportConfig('giveaway-trade')} />
 );
 
 export const PromotionPerformanceReportPage = () => (
-    <PremiumReportPage 
-        title="รายงานผลโปรโมชัน" 
-        description="วิเคราะห์ประสิทธิภาพและยอดขายจากโปรโมชันต่างๆ" 
-    />
+    <PremiumReportPage {...getReportConfig('promotion-performance')} />
 );

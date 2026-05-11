@@ -3,10 +3,11 @@ import { FaMagnifyingGlass, FaRotateLeft, FaEye } from 'react-icons/fa6';
 import { useInquiry } from '../../hooks/useInquiry';
 import { inquiryApi } from '../services/inquiryApi';
 import type { InquiryResultItem } from '../../types';
-import type { LookupColumn } from '../../components/LookupModal';
-import LookupInput from '../../components/LookupInput';
-import Pagination from '../../components/Pagination';
+import type { LookupColumn } from '../../../../components/LookupModal';
+import LookupInput from '../../../../components/LookupInput';
+import Pagination from '../../../../components/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
+import { formatDateDMY } from '../../../../utils/format';
 
 const InquiryByConditionsPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiry();
@@ -248,6 +249,7 @@ const InquiryByConditionsPage = () => {
               placeholder="ระบุขนาด CC"
               value={ccMin || ''}
               onChange={(e) => setCcMin(e.target.value ? Number(e.target.value) : undefined)}
+              onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
               className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none transition-all"
             />
           </div>
@@ -393,7 +395,10 @@ const InquiryByConditionsPage = () => {
         >
           <div className="space-y-5">
             <section className="rounded-2xl border border-orange-100 bg-orange-50/40 p-5">
-              <h4 className="text-sm font-bold text-orange-700 mb-4">ข้อมูลสัญญา</h4>
+              <h4 className="text-sm font-bold text-orange-700 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-orange-600 text-white text-xs">1</span>
+                ข้อมูลสัญญา
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่สัญญา</p>
@@ -411,7 +416,10 @@ const InquiryByConditionsPage = () => {
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <h4 className="text-sm font-bold text-gray-800 mb-4">ข้อมูลรถ</h4>
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">2</span>
+                ข้อมูลรถ
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ยี่ห้อ</p>
@@ -441,7 +449,10 @@ const InquiryByConditionsPage = () => {
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <h4 className="text-sm font-bold text-gray-800 mb-4">เลขอ้างอิงรถ</h4>
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">3</span>
+                เลขอ้างอิงรถ
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเลขถัง</p>
@@ -465,7 +476,10 @@ const InquiryByConditionsPage = () => {
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <h4 className="text-sm font-bold text-gray-800 mb-4">ข้อมูลโอนย้ายและรับเข้า</h4>
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">4</span>
+                ข้อมูลโอนย้ายและรับเข้า
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่แจ้งย้าย</p>
@@ -473,7 +487,7 @@ const InquiryByConditionsPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่แจ้งย้าย</p>
-                  <p className="text-sm text-gray-700">{selectedResult.transferNotifyDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.transferNotifyDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สถานที่รับ</p>
@@ -485,7 +499,7 @@ const InquiryByConditionsPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่รับ</p>
-                  <p className="text-sm text-gray-700">{selectedResult.receivingDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.receivingDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเหตุ</p>

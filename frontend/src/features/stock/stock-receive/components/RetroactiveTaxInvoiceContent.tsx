@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser, TbPlus, TbEdit } from 'react-icons/tb';
+import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { LookupModal } from '../../components';
 import RetroactiveSearch from './RetroactiveSearch';
 import RetroactiveBatchForm from './RetroactiveBatchForm';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from './RetroactiveVehicleTable';
+import type { StockReceiveItem, ReceiveVehicleItem } from '../types';
 
 interface ReceiveDocument {
   receive_id: string;
@@ -14,7 +15,8 @@ interface ReceiveDocument {
 }
 
 const RetroactiveTaxInvoiceContent = () => {
-  const { items, updateInvoices } = useStockReceive();
+  const { allItems: items, updateInvoices } = useStockReceive();
+  const [mode, setMode] = useState<'add' | 'edit'>('add');
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');
   const [isLookupOpen, setIsLookupOpen] = useState(false);
@@ -27,63 +29,75 @@ const RetroactiveTaxInvoiceContent = () => {
     invoice_issuer_name: '',
   });
 
-  const processFoundItem = (found: any) => {
+  const processFoundItem = (found: StockReceiveItem, currentMode: 'add' | 'edit') => {
     const doc: ReceiveDocument = {
-      receive_id: found.receive_code,
+      receive_id: found.receive_id,
       receive_date: found.receive_date,
       invoice_issuer_name: found.creditor_name
     };
 
+    let filteredVehicles = found.vehicles;
+    if (currentMode === 'add') {
+      filteredVehicles = found.vehicles.filter((v: ReceiveVehicleItem) => !v.invoice_no);
+      if (filteredVehicles.length === 0) {
+        Alert.warning('ไม่มีรถที่ต้องเพิ่มใบกำกับ', 'รถทุกคันในบิลนี้มีใบกำกับภาษีครบแล้ว (สามารถแก้ไขได้ในแท็บ "แก้ไขใบกำกับ")');
+        setReceiveDoc(null);
+        setVehicles([]);
+        return;
+      }
+    }
+
     setReceiveDoc(doc);
-    setVehicles(found.vehicles.map((v: any) => ({ 
+    setVehicles(filteredVehicles.map((v: ReceiveVehicleItem) => ({ 
       id: v.id,
       chassis_no: v.chassis_no,
-      model_name: v.model,
-      invoice_no: (found as any).invoice_no || '',
-      invoice_date: (found as any).invoice_date || '',
-      invoice_issuer_name: (found as any).invoice_issuer_name || found.creditor_name,
-      selected: false 
+      model_name: v.model_desc,
+      invoice_no: v.invoice_no || '',
+      invoice_date: v.invoice_date || '',
+      invoice_issuer_name: v.invoice_issuer_name || found.creditor_name,
+      selected: false,
+      isSold: v.status === 'received' || found.status === 'received'
     })));
     setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: doc.invoice_issuer_name });
   };
 
   const handleSearch = () => {
     if (!searchValue.trim()) {
-      void Swal.fire({ icon: 'warning', title: 'กรุณากรอกเงื่อนไขค้นหา', confirmButtonColor: '#f97316' });
+      Alert.warning('กรุณากรอกเงื่อนไขค้นหา');
       return;
     }
 
     const searchStr = searchValue.trim().toUpperCase();
 
     if (searchType === 'receive_id') {
-      const found = items.find(item => item.receive_code.toUpperCase() === searchStr);
+      const found = items.find(item => item.receive_id.toUpperCase() === searchStr);
       if (!found) {
-        void Swal.fire({ icon: 'error', title: 'ไม่พบเอกสาร', text: `ไม่พบเลขที่รับเข้า "${searchValue}"`, confirmButtonColor: '#f97316' });
+        Alert.error('ไม่พบเอกสาร', `ไม่พบเลขที่รับเข้า "${searchValue}"`);
         return;
       }
-      processFoundItem(found);
+      processFoundItem(found, mode);
     } else {
       const foundItem = items.find(item => 
         item.vehicles.some(v => v.chassis_no.toUpperCase().includes(searchStr))
       );
 
       if (!foundItem) {
-        void Swal.fire({ icon: 'error', title: 'ไม่พบข้อมูล', text: `ไม่พบเลขตัวถัง "${searchValue}"`, confirmButtonColor: '#f97316' });
+        Alert.error('ไม่พบข้อมูล', `ไม่พบเลขตัวถัง "${searchValue}"`);
         return;
       }
-      processFoundItem(foundItem);
+      processFoundItem(foundItem, mode);
     }
   };
 
-  const handleLookupSelect = (selected: any) => {
+  const handleLookupSelect = (selected: Record<string, any>) => {
     if (searchType === 'receive_id') {
-      setSearchValue(selected.receive_code);
-      processFoundItem(selected);
+      setSearchValue(selected.receive_id);
+      processFoundItem(selected as StockReceiveItem, mode);
     } else {
-      const parent = items.find(i => i.receive_code === selected.receive_code);
+      const parent = items.find(i => i.receive_id === selected.receive_id);
       if (parent) {
         setSearchValue(selected.chassis_no);
-        processFoundItem(parent);
+        processFoundItem(parent, mode);
       }
     }
     setIsLookupOpen(false);
@@ -98,43 +112,86 @@ const RetroactiveTaxInvoiceContent = () => {
   };
 
   const updateVehicleField = (id: number, field: keyof InvoiceVehicle, value: string) => {
-    setVehicles(prev => prev.map(v => v.id === id ? { ...v, [field]: value } : v));
+    setVehicles(prev => prev.map(v => v.id === id ? { ...v, [field]: value, ...(field === 'invoice_no' ? { error: undefined } : {}) } : v));
+  };
+
+  const handleCheckDuplicate = (id: number, invoiceNo: string) => {
+    if (!invoiceNo.trim()) {
+      setVehicles(prev => prev.map(v => v.id === id ? { ...v, error: undefined } : v));
+      return;
+    }
+
+    const trimmedNo = invoiceNo.trim().toUpperCase();
+
+    // Check with global items
+    const isDuplicateInDb = items.some(item => 
+      item.receive_id !== receiveDoc?.receive_id && // ไม่เช็คกับบิลตัวเอง
+      item.vehicles.some(v => v.invoice_no?.toUpperCase() === trimmedNo)
+    );
+
+    if (isDuplicateInDb) {
+      setVehicles(prev => prev.map(v => v.id === id ? { ...v, error: 'เลขที่ใบกำกับนี้ใช้แล้ว' } : v));
+    } else {
+      setVehicles(prev => prev.map(v => v.id === id ? { ...v, error: undefined } : v));
+    }
   };
 
   const handleApplyAll = () => {
-    setVehicles(prev => prev.map(v => ({
-      ...v,
-      invoice_no: batchForm.invoice_no || v.invoice_no,
-      invoice_date: batchForm.invoice_date || v.invoice_date,
-      invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name
-    })));
+    const newInvoiceNo = batchForm.invoice_no.trim();
+    const isDuplicateInDb = newInvoiceNo ? items.some(item => 
+      item.receive_id !== receiveDoc?.receive_id &&
+      item.vehicles.some(v => v.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase())
+    ) : false;
+
+    setVehicles(prev => prev.map(v => {
+      const finalInvoiceNo = newInvoiceNo || v.invoice_no;
+      const errorMsg = (finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb) 
+        ? 'เลขที่ใบกำกับนี้ใช้แล้ว' 
+        : undefined;
+
+      return {
+        ...v,
+        invoice_no: finalInvoiceNo,
+        invoice_date: batchForm.invoice_date || v.invoice_date,
+        invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name,
+        error: errorMsg
+      };
+    }));
   };
 
   const handleApplySelected = () => {
-    setVehicles(prev => prev.map(v => v.selected ? {
-      ...v,
-      invoice_no: batchForm.invoice_no || v.invoice_no,
-      invoice_date: batchForm.invoice_date || v.invoice_date,
-      invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name
-    } : v));
+    const newInvoiceNo = batchForm.invoice_no.trim();
+    const isDuplicateInDb = newInvoiceNo ? items.some(item => 
+      item.receive_id !== receiveDoc?.receive_id &&
+      item.vehicles.some(v => v.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase())
+    ) : false;
+
+    setVehicles(prev => prev.map(v => {
+      if (!v.selected) return v;
+      
+      const finalInvoiceNo = newInvoiceNo || v.invoice_no;
+      const errorMsg = (finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb) 
+        ? 'เลขที่ใบกำกับนี้ใช้แล้ว' 
+        : undefined;
+
+      return {
+        ...v,
+        invoice_no: finalInvoiceNo,
+        invoice_date: batchForm.invoice_date || v.invoice_date,
+        invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name,
+        error: errorMsg
+      };
+    }));
   };
 
   const handleSave = async () => {
     if (!receiveDoc) return;
 
-    const result = await Swal.fire({
-      title: 'ยืนยันการบันทึก?',
-      text: 'ข้อมูลใบกำกับภาษีจะถูกบันทึกลงในระบบ',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'บันทึก',
-      cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#f97316'
-    });
+    const result = await Alert.confirm('ยืนยันการบันทึก?', 'ข้อมูลใบกำกับภาษีจะถูกบันทึกลงในระบบ', 'question');
 
     if (result.isConfirmed) {
       updateInvoices(receiveDoc.receive_id, vehicles, batchForm);
-      void Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', showConfirmButton: false, timer: 1500 });
+      Alert.success('บันทึกสำเร็จ');
       setReceiveDoc(null);
       setVehicles([]);
       setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: '' });
@@ -142,15 +199,46 @@ const RetroactiveTaxInvoiceContent = () => {
     }
   };
 
+  const handleTabChange = (newMode: 'add' | 'edit') => {
+    if (newMode === mode) return;
+    setMode(newMode);
+    setReceiveDoc(null);
+    setVehicles([]);
+    setSearchValue('');
+    setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: '' });
+  };
+
   const allSelected = vehicles.length > 0 && vehicles.every(v => v.selected);
   const someSelected = vehicles.some(v => v.selected);
 
-  const labelCls = 'text-[11px] font-black text-gray-400 uppercase tracking-wider block mb-1.5 ml-1';
-  const inputCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-sm font-medium bg-white';
-  const readonlyCls = 'w-full px-4 py-2.5 rounded-xl border-2 border-dashed text-sm font-bold flex items-center min-h-[42px]';
+  const labelCls = 'text-sm font-semibold text-gray-500 uppercase tracking-widest block mb-1.5 ml-1';
+  const inputCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-sm font-semibold bg-white';
+  const readonlyCls = 'w-full px-4 py-2.5 rounded-xl border-2 border-dashed text-sm font-semibold flex items-center min-h-[42px]';
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="bg-transparent space-y-6">
+      {/* Tabs */}
+      <div className="flex items-center gap-2 mb-6 border-b border-gray-200">
+        <button
+          onClick={() => handleTabChange('add')}
+          className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold transition-all border-b-2 relative -mb-[1px] ${
+            mode === 'add' ? 'text-orange-600 border-orange-500' : 'text-gray-400 border-transparent hover:text-gray-600'
+          }`}
+        >
+          <TbPlus size={18} />
+          เพิ่มใบกำกับใหม่
+        </button>
+        <button
+          onClick={() => handleTabChange('edit')}
+          className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold transition-all border-b-2 relative -mb-[1px] ${
+            mode === 'edit' ? 'text-orange-600 border-orange-500' : 'text-gray-400 border-transparent hover:text-gray-600'
+          }`}
+        >
+          <TbEdit size={18} />
+          แก้ไขใบกำกับ
+        </button>
+      </div>
+
       <RetroactiveSearch
         searchType={searchType}
         setSearchType={setSearchType}
@@ -165,7 +253,7 @@ const RetroactiveTaxInvoiceContent = () => {
         <section className="bg-blue-50/30 border border-blue-100 rounded-2xl p-5">
            <div className="flex items-center gap-2 mb-4">
              <TbReceipt className="text-blue-500" />
-             <h4 className="text-sm font-black text-blue-900 uppercase tracking-wide">ข้อมูลการรับเข้าที่เลือก</h4>
+             <h4 className="text-sm font-semibold text-blue-900 uppercase tracking-wide">ข้อมูลการรับเข้าที่เลือก</h4>
            </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -173,7 +261,7 @@ const RetroactiveTaxInvoiceContent = () => {
                 <TbHash className="inline w-3 h-3 mr-0.5" />
                 เลขที่รับเข้า
               </label>
-              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800 font-mono`}>
+              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800 `}>
                 {receiveDoc.receive_id}
               </div>
             </div>
@@ -219,6 +307,7 @@ const RetroactiveTaxInvoiceContent = () => {
           onToggleSelect={toggleSelect}
           onToggleSelectAll={toggleSelectAll}
           onUpdateField={updateVehicleField}
+          onCheckDuplicate={handleCheckDuplicate}
           onSave={handleSave}
           allSelected={allSelected}
         />
@@ -227,8 +316,8 @@ const RetroactiveTaxInvoiceContent = () => {
       {vehicles.length === 0 && (
         <div className="rounded-2xl border-2 border-dashed border-gray-200 bg-white p-12 text-center">
           <TbFileInvoice className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-400 font-medium">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</p>
-          <p className="text-xs text-gray-300 mt-1">ทดลองค้นหาด้วยเลขที่ใบรับ เช่น RCV-2026-0001 หรือเลขตัวถังรถ</p>
+          <p className="text-gray-400 font-semibold text-sm">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</p>
+          <p className="text-sm font-semibold text-gray-300 mt-1">ทดลองค้นหาด้วยเลขที่ใบรับ เช่น RCV-2026-0001 หรือเลขตัวถังรถ</p>
         </div>
       )}
 
@@ -238,29 +327,35 @@ const RetroactiveTaxInvoiceContent = () => {
         title={searchType === 'receive_id' ? 'เลือกเอกสารรับเข้า' : 'เลือกจากรายการรถยนต์'}
         data={
           searchType === 'receive_id'
-          ? items.map(item => ({
-              ...item,
-              total_vehicles: item.vehicles.length
-            }))
-          : items.flatMap(item => item.vehicles.map(v => ({
-              ...v,
-              receive_code: item.receive_code,
-              receive_date: item.receive_date,
-              creditor_name: item.creditor_name
-            })))
+          ? items
+              .filter(item => item.vehicles.some(v => !v.invoice_no)) // Requirement #15: กรองเฉพาะใบที่มีรถที่ยังไม่มีใบกำกับ
+              .map(item => ({
+                ...item,
+                total_vehicles: item.vehicles.filter(v => !v.invoice_no).length // แสดงจำนวนที่ยังไม่ได้ทำ
+              }))
+          : items.flatMap(item => 
+              item.vehicles
+                .filter(v => !v.invoice_no) // Requirement #15: กรองเฉพาะรถที่ยังไม่มีใบกำกับ
+                .map(v => ({
+                  ...v,
+                  receive_id: item.receive_id,
+                  receive_date: item.receive_date,
+                  creditor_name: item.creditor_name
+                }))
+            )
         }
         columns={
           searchType === 'receive_id' 
           ? [
-              { key: 'receive_code', label: 'เลขที่รับเข้า', width: '150px' },
+              { key: 'receive_id', label: 'เลขที่รับเข้า', width: '150px' },
               { key: 'receive_date', label: 'วันที่รับเข้า' },
               { key: 'creditor_name', label: 'เจ้าหนี้' },
               { key: 'total_vehicles', label: 'จำนวนรถ' }
             ]
           : [
               { key: 'chassis_no', label: 'หมายเลขตัวถัง', width: '200px' },
-              { key: 'model', label: 'รุ่นรถ', width: '150px' },
-              { key: 'receive_code', label: 'จากเลขที่รับ', width: '150px' },
+              { key: 'model_desc', label: 'รุ่นรถ', width: '150px' },
+              { key: 'receive_id', label: 'จากเลขที่รับ', width: '150px' },
               { key: 'receive_date', label: 'วันที่รับเข้า' }
             ]
         }

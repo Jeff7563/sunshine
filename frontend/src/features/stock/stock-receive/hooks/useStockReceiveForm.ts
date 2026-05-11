@@ -1,48 +1,52 @@
 import { useState, useEffect } from 'react';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
-import { useAuth } from '../../../auth/hooks/useAuth';
-import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
+import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
+import type { ImportedFileInfo } from '../components/ReceiveTabContent';
 
 const currentYear = new Date().getFullYear();
 
 const emptyReceiveForm: StockReceiveFormData = {
-  receive_code: '', receive_date: new Date().toISOString().split('T')[0] ?? '',
-  branch_id: 0, creditor_code: '', creditor_name: '',
+  receive_id: '', receive_date: new Date().toISOString().split('T')[0] ?? '',
+  branch_id: 0, supplier_id: '', creditor_name: '',
   delivery_no: '', delivery_date: '', warehouse_id: 0,
   invoice_no: '', invoice_date: '', invoice_issuer_name: '',
   condition: 'รถใหม่',
+  source_from: 'พร้อมขาย',
   status: 'pending', remark: '',
   created_by: 'ผู้ดูแลระบบ',
   created_date: new Date().toISOString().split('T')[0],
 };
 
 const emptyVehicleForm: ReceiveVehicleFormData = {
-  chassis_no: '', engine_no: '', license_plate: '', brand: '', model: '', sub_model: '', color: '',
-  type_code: '', cc: 0, year: currentYear, mileage: 0,
-  tax_expire_date: '', storage_location: '',
-  sell_price_vat: 0, inbound_grade: '', outbound_grade: '', source_from: 'พร้อมขาย', remark: '',
+  chassis_no: '', engine_no: '', license_plate: '', brand: '', model_desc: '', sub_model: '', color: '',
+  type_code: '', engine_size: 0, manufacture_year: currentYear, mileage: 0,
+  Tax_Expire_Dat: '', location: '',
+  sale_price_vat: 0, receive_condition: '', current_status: '', source_from: 'พร้อมขาย', remark: '',
+  stock_status: 'In Stock',
   aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString().split('T')[0],
 };
 
 export type ReceiveFormErrors = {
   branch_id?: string;
   receive_date?: string;
-  receive_code?: string;
+  receive_id?: string;
 };
 
 export const useStockReceiveForm = () => {
-  const { items, addItem, updateItem, deleteItem, requestCancel } = useStockReceive();
+  const { items, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
-  const { user } = useAuth();
+  const { account } = useAuth();
   
-  const userName = user 
-    ? `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username || user.AccUser || 'ไม่ระบุ'
+  const userName = account 
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
     : 'ไม่ระบุ';
 
   // === State ===
@@ -51,6 +55,7 @@ export const useStockReceiveForm = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'received' | 'pending' | 'cancelled'>('all');
   const [receiveErrors, setReceiveErrors] = useState<ReceiveFormErrors>({});
 
   // Lookup Modals State
@@ -70,11 +75,52 @@ export const useStockReceiveForm = () => {
 
   // Form State
   const [formData, setFormData] = useState<StockReceiveFormData>(() => ({ ...emptyReceiveForm, created_by: userName }));
+  const [originalData, setOriginalData] = useState<StockReceiveItem | null>(null); // สำหรับทำ Audit Diff
   const [vehicleList, setVehicleList] = useState<ReceiveVehicleItem[]>([]);
   const [vehicleForm, setVehicleForm] = useState<ReceiveVehicleFormData>(() => ({ ...emptyVehicleForm, created_by: userName }));
   const [editingVehicleId, setEditingVehicleId] = useState<number | null>(null);
 
+  // ── Excel Import State ──
+  const [importedFile, setImportedFile] = useState<ImportedFileInfo | null>(null);
+
+  // ── Chassis Real-time Check State ──
+  const [chassisStatus, setChassisStatus] = useState<'duplicate-unsold' | 'duplicate-sold' | null>(null);
+
+  // Logic: Auto Generate Receive ID if empty
+  useEffect(() => {
+    if (isFormOpen && !editingId && !formData.receive_id) {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(now.getFullYear());
+      const prefix = `REC-${dd}${mm}${yyyy}-`;
+      
+      // Find latest number for this prefix
+      const samePrefixItems = items.filter(i => i.receive_id.startsWith(prefix));
+      
+      let nextNum = 1;
+      if (samePrefixItems.length > 0) {
+        const nums = samePrefixItems.map(i => {
+          const parts = i.receive_id.split('-');
+          const lastPart = parts[parts.length - 1];
+          return lastPart ? parseInt(lastPart, 10) : 0;
+        }).filter(n => !isNaN(n));
+        
+        if (nums.length > 0) {
+          nextNum = Math.max(...nums) + 1;
+        }
+      }
+      
+      const newId = `${prefix}${String(nextNum).padStart(3, '0')}`;
+      setFormData(prev => ({ ...prev, receive_id: newId }));
+    }
+  }, [isFormOpen, editingId, formData.receive_id, items]);
+
   // === Effects ===
+  useEffect(() => {
+    fetchItems(statusFilter);
+  }, [fetchItems, statusFilter]);
+
   useEffect(() => {
     if (userName !== 'ไม่ระบุ' && !editingId) {
       setFormData(p => (['ไม่ระบุ', 'ผู้ดูแลระบบ'].includes(p.created_by ?? '') ? { ...p, created_by: userName } : p));
@@ -96,41 +142,88 @@ export const useStockReceiveForm = () => {
     }
   }, [formData.receive_date, vehicleForm.aging_days]);
 
+  useEffect(() => {
+    if (!editingVehicleId && formData.source_from) {
+      setVehicleForm(prev => ({ ...prev, source_from: formData.source_from || 'พร้อมขาย' }));
+    }
+  }, [formData.source_from, editingVehicleId]);
+
+  // Logic: "เมื่อกรอกเกรดขาออก เปลี่ยนสถานะออโต้"
+  useEffect(() => {
+    if (vehicleForm.current_status && vehicleForm.current_status !== '') {
+      if (vehicleForm.stock_status !== 'Ready for Sale') {
+        setVehicleForm(prev => ({ ...prev, stock_status: 'Ready for Sale' }));
+      }
+    } else {
+      if (vehicleForm.stock_status !== 'In Stock') {
+        setVehicleForm(prev => ({ ...prev, stock_status: 'In Stock' }));
+      }
+    }
+  }, [vehicleForm.current_status]);
+
   // === Handlers ===
   const validateForm = () => {
     const errors: ReceiveFormErrors = {};
     if (!formData.branch_id) errors.branch_id = 'กรุณาเลือกสาขาที่รับสินค้า';
-    if (!formData.receive_date) errors.receive_date = 'กรุณาระบุวันรับ';
-    if (!formData.receive_code.trim()) errors.receive_code = 'กรุณาระบุเลขรับ';
+    
+    if (!formData.receive_date) {
+      errors.receive_date = 'กรุณาระบุวันรับ';
+    } else {
+      // Validation: Check not backdated more than 3 days
+      const receiveDate = new Date(formData.receive_date);
+      receiveDate.setHours(0, 0, 0, 0);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      const diffTime = today.getTime() - receiveDate.getTime();
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      
+      if (diffDays > 3) {
+        errors.receive_date = 'ไม่อนุญาตให้รับรถย้อนหลังเกิน 3 วัน';
+      }
+      if (diffTime < 0) {
+        errors.receive_date = 'ไม่อนุญาตให้บันทึกรับรถล่วงหน้า';
+      }
+    }
+
+    if (!formData.receive_id.trim()) errors.receive_id = 'กรุณาระบุเลขรับ';
     setReceiveErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
   const resetForm = () => {
     setFormData({ ...emptyReceiveForm, created_by: userName });
+    setOriginalData(null);
     setVehicleList([]);
     setVehicleForm({ ...emptyVehicleForm, created_by: userName });
     setEditingId(null);
     setEditingVehicleId(null);
     setReceiveErrors({});
+    setStatusFilter('all');
+    setImportedFile(null);
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: StockReceiveItem) => {
     setSelectedReceiveId(item.id);
     setEditingId(item.id);
     setFormData({
-      receive_code: item.receive_code, receive_date: item.receive_date,
-      branch_id: item.branch_id, creditor_code: item.creditor_code,
-      creditor_name: item.creditor_name, delivery_no: item.delivery_no,
-      delivery_date: item.delivery_date, warehouse_id: item.warehouse_id,
+      receive_id: item.receive_id, receive_date: item.receive_date,
+      branch_id: item.branch_id || 0, supplier_id: item.supplier_id || '',
+      creditor_name: item.creditor_name || '', delivery_no: item.delivery_no || '',
+      delivery_date: item.delivery_date || '', warehouse_id: item.warehouse_id || 0,
       invoice_no: item.invoice_no ?? '', invoice_date: item.invoice_date ?? '',
       invoice_issuer_name: item.invoice_issuer_name ?? '',
       condition: item.condition,
+      source_from: item.source_from || 'พร้อมขาย',
       status: item.status, remark: item.remark ?? '',
+      cancel_reason: item.cancel_reason,
+      cancelled_by: item.cancelled_by,
+      cancelled_date: item.cancelled_date,
       created_by: item.created_by ?? 'ไม่ระบุ',
       created_date: item.created_date ?? item.receive_date,
     });
     setVehicleList([...item.vehicles]);
+    setOriginalData(item);
     setReceiveErrors({});
     setIsFormOpen(true);
     setActiveTab('receive');
@@ -138,32 +231,43 @@ export const useStockReceiveForm = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณต้องการลบใบรับรถนี้หรือไม่?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#ff6200',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ใช่, ลบเลย',
-      cancelButtonText: 'ยกเลิก',
-    });
+    const result = await Alert.confirmDelete('คุณต้องการลบใบรับรถนี้หรือไม่?');
     if (result.isConfirmed) deleteItem(id);
   };
 
   const handleCancelRequest = (id: number, reason: string) => {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+
+    // Requirement #13: ป้องกันยกเลิกใบที่ขายแล้ว
+    const hasSoldVehicle = item.vehicles.some(v => !!v.contract_no);
+    if (hasSoldVehicle) {
+      Alert.error('ไม่สามารถยกเลิกได้', 'ใบรับรถนี้มีรถบางคันที่เปิดขายไปแล้ว จึงไม่อนุญาตให้ยกเลิกเอกสารได้');
+      return;
+    }
+
+    // Requirement #50: Audit Log for Cancellation
+    const auditLog = createAuditEntry({
+      action_type: 'CANCEL',
+      module_name: 'stock-receive',
+      ref_no: item.receive_id || String(id),
+      performed_by: userName,
+      reason: reason
+    });
+    console.log('[CANCEL AUDIT LOG]:', auditLog);
+    
     requestCancel(id, reason);
   };
 
   const handleSave = () => {
     if (!validateForm()) {
       setActiveTab('receive');
-      void Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบก่อนบันทึก', confirmButtonColor: '#ff6200' });
+      Alert.warning('ข้อมูลยังไม่ครบ', 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบก่อนบันทึก');
       return;
     }
     if (vehicleList.length === 0) {
       setActiveTab('vehicles');
-      void Swal.fire({ icon: 'warning', title: 'ยังไม่มีรายการเลขถัง', text: 'กรุณาเพิ่มรายการเลขถังอย่างน้อย 1 รายการ', confirmButtonColor: '#ff6200' });
+      Alert.warning('ยังไม่มีรายการเลขถัง', 'กรุณาเพิ่มรายการเลขถังอย่างน้อย 1 รายการ');
       return;
     }
 
@@ -172,9 +276,9 @@ export const useStockReceiveForm = () => {
       license_plate: v.license_plate ?? '',
       sub_model: v.sub_model ?? '',
       type_code: v.type_code ?? '',
-      tax_expire_date: v.tax_expire_date ?? '',
-      inbound_grade: v.inbound_grade ?? '',
-      outbound_grade: v.outbound_grade ?? '',
+      Tax_Expire_Dat: v.Tax_Expire_Dat ?? '',
+      receive_condition: v.receive_condition ?? '',
+      current_status: v.current_status ?? '',
       source_from: v.source_from ?? '',
       remark: v.remark ?? '',
       aging_days: v.aging_days ?? 0,
@@ -182,46 +286,191 @@ export const useStockReceiveForm = () => {
       created_date: v.created_date ?? formData.created_date,
     }));
 
-    if (editingId) updateItem(editingId, formData, vehicleData);
-    else addItem(formData, vehicleData);
+    if (editingId) {
+      // Requirement #49: Audit Log for UPDATE
+      const trackedFields = ['branch_id', 'warehouse_id', 'supplier_id', 'invoice_no', 'remark'];
+      const changes = originalData ? trackChanges(originalData, formData, trackedFields) : [];
+      
+      const auditLog = createAuditEntry({
+        action_type: 'UPDATE',
+        module_name: 'stock-receive',
+        ref_no: formData.receive_id,
+        performed_by: userName,
+        reason: 'แก้ไขข้อมูลใบรับสินค้า',
+        changes
+      });
+      console.log('[UPDATE AUDIT LOG]:', auditLog);
+      
+      updateItem(editingId, formData, vehicleData);
+    } else {
+      // Requirement #48: Audit Log for CREATE
+      const auditLog = createAuditEntry({
+        action_type: 'CREATE',
+        module_name: 'stock-receive',
+        ref_no: formData.receive_id,
+        performed_by: userName,
+        reason: `รับรถใหม่จำนวน ${vehicleData.length} คัน`
+      });
+      console.log('[CREATE AUDIT LOG]:', auditLog);
+      
+      addItem(formData, vehicleData);
+    }
     
     resetForm();
     setIsFormOpen(false);
   };
 
-  const handleImportExcel = (importedItems: any[]) => {
+  const onAddVehicle = () => {
+    // 0. Block if chassis is duplicate-unsold
+    if (chassisStatus === 'duplicate-unsold') {
+      Alert.error('เลขตัวถังซ้ำ', `เลขตัวถัง ${vehicleForm.chassis_no} ยังไม่ได้ขาย ไม่สามารถบันทึกซ้ำได้`);
+      return;
+    }
+    // 1. Duplicate Chassis Check
+    const isDuplicate = vehicleList.some((v, idx) => 
+      v.chassis_no === vehicleForm.chassis_no && (editingVehicleId !== null ? idx !== editingVehicleId : true)
+    );
+    
+    if (isDuplicate) {
+      Alert.error('เลขตัวถังซ้ำ', `มีเลขตัวถัง ${vehicleForm.chassis_no} อยู่ในรายการแล้ว กรุณาตรวจสอบอีกครั้ง`);
+      return;
+    }
+
+    // 2. Also check against global database (mock check)
+    const existsInDB = items.some(i => i.vehicles.some(v => v.chassis_no === vehicleForm.chassis_no));
+    if (existsInDB && !editingId) {
+       Alert.error('เลขตัวถังมีในระบบแล้ว', `เลขตัวถัง ${vehicleForm.chassis_no} เคยถูกรับเข้าสต็อกไปแล้ว`);
+      return;
+    }
+
+    if (editingVehicleId !== null && vehicleList[editingVehicleId]) {
+      const newList = [...vehicleList];
+      newList[editingVehicleId] = { ...vehicleForm, id: vehicleList[editingVehicleId].id };
+      setVehicleList(newList);
+      setEditingVehicleId(null);
+    } else {
+      setVehicleList(prev => [...prev, { ...vehicleForm, id: Date.now() }]);
+    }
+    setVehicleForm({ ...emptyVehicleForm, created_by: userName, source_from: formData.source_from || 'พร้อมขาย' });
+    setChassisStatus(null);
+  };
+
+  const handleImportExcel = (importedItems: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => {
     if (importedItems.length === 0) return;
-    setVehicleList(prev => [...prev, ...importedItems]);
-    void Swal.fire({ icon: 'success', title: 'นำเข้าข้อมูลสำเร็จ', text: `นำเข้าข้อมูลรถจำนวน ${importedItems.length} รายการเรียบร้อยแล้ว`, timer: 1500, showConfirmButton: false });
+
+    // กรองเอาเฉพาะรายการที่ตรงกับประเภทที่มาที่เลือกไว้ใน Header
+    const selectedSource = formData.source_from || 'พร้อมขาย';
+    const filteredItems = importedItems.filter(item => {
+      // ตรวจสอบทั้ง stock_status และ source_from (เผื่อในไฟล์ใช้คอลัมน์ไหน)
+      return item.stock_status === selectedSource || item.source_from === selectedSource;
+    });
+
+    if (filteredItems.length === 0) {
+      Alert.warning('ไม่พบข้อมูลที่ตรงกัน', `ในไฟล์ Excel ไม่มีรายการรถที่มีสถานะเป็น "${selectedSource}"`);
+      return;
+    }
+
+    const skippedCount = importedItems.length - filteredItems.length;
+    
+    setVehicleList(prev => [...prev, ...filteredItems]);
+    setImportedFile({
+      ...fileInfo,
+      vehicleCount: filteredItems.length // อัปเดตจำนวนรถใน Banner ให้ตรงกับที่กรองมา
+    });
+
+    if (skippedCount > 0) {
+      Alert.success(`นำเข้าข้อมูลรถจำนวน ${filteredItems.length} รายการเรียบร้อยแล้ว`, `(ข้ามไป ${skippedCount} รายการที่สถานะไม่ตรงกับ "${selectedSource}")`);
+    } else {
+      Alert.success(`นำเข้าข้อมูลรถจำนวน ${filteredItems.length} รายการเรียบร้อยแล้ว`);
+    }
+    
     setActiveTab('vehicles');
+  };
+
+  const handleCancelImport = () => {
+    Alert.confirm('ยกเลิกไฟล์ Excel นี้?', 'รายการรถที่นำเข้าจากไฟล์นี้จะถูกลบออกทั้งหมด').then(r => {
+      if (r.isConfirmed) {
+        setVehicleList([]);
+        setImportedFile(null);
+        Alert.toast('ยกเลิกไฟล์ Excel เรียบร้อย', 'success');
+      }
+    });
+  };
+
+  /** onBlur เลขตัวถัง: ตรวจกับ DB ว่าซ้ำไหม และขายแล้วหรือยังไม่ */
+  const handleChassisBlur = () => {
+    const chassis = vehicleForm.chassis_no.trim();
+    if (!chassis) { setChassisStatus(null); return; }
+
+    // หารถที่มีเลขถังนี้ใน items (ทุกใบยกเว้นใบที่กำลังแก้ไขอยู่)
+    const matchingItems = items.filter(i =>
+      i.id !== editingId &&
+      i.status !== 'cancelled' &&
+      i.vehicles.some(v => v.chassis_no === chassis)
+    );
+
+    if (matchingItems.length === 0) {
+      // ไม่ซ้ำ
+      setChassisStatus(null);
+    } else {
+      // ตรวจว่าใบไหนบ้างที่มีเลขถังนี้ มีสถานะ 'received' (ขายแล้ว)
+      const hasSold = matchingItems.some(i => i.status === 'received');
+      const hasUnsold = matchingItems.some(i => i.status === 'pending');
+
+      if (hasUnsold) {
+        // ยังไม่ได้ขาย — บล็อก
+        setChassisStatus('duplicate-unsold');
+      } else if (hasSold) {
+        // ขายแล้ว — อนุญาตให้รับเข้าใหม่
+        setChassisStatus('duplicate-sold');
+      } else {
+        setChassisStatus(null);
+      }
+    }
   };
 
   const handleExportExcel = async () => {
     if (vehicleList.length === 0) {
-      void Swal.fire({ icon: 'info', title: 'ไม่มีข้อมูล', text: 'กรุณาเพิ่มรายการชุดข้อมูลก่อนทำการส่งออก' });
+      Alert.info('ไม่มีข้อมูล', 'กรุณาเพิ่มรายการชุดข้อมูลก่อนทำการส่งออก');
       return;
     }
     try {
       const { exportToExcel } = await import('../../utils/excelUtils');
       const dataToExport = vehicleList.map(v => ({
         ...v,
-        receive_code: formData.receive_code,
+        receive_id: formData.receive_id,
         receive_date: formData.receive_date,
         branch_name: branches.find(b => b.id === formData.branch_id)?.branch_name || '',
         condition: formData.condition || 'รถใหม่',
       }));
-      exportToExcel(dataToExport, `stock_receive_${formData.receive_code || 'new'}.xlsx`);
+      exportToExcel(dataToExport, `stock_receive_${formData.receive_id || 'new'}.xlsx`);
     } catch (error) {
-      void Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: 'ไม่สามารถส่งออกข้อมูลได้' });
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถส่งออกข้อมูลได้');
     }
   };
 
-  const filteredItems = items.filter(i => 
-    i.receive_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (i.creditor_code || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (i.creditor_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (i.delivery_no || '').toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredItems = items.filter(i => {
+    const rId = i.receive_id || '';
+    const sId = i.supplier_id || '';
+    const cName = i.creditor_name || '';
+    const dNo = i.delivery_no || '';
+    
+    const matchesSearch = rId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      sId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      cName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      dNo.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === 'all' || i.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  // Effect: Auto-populate Invoice Issuer when Supplier changes
+  useEffect(() => {
+    if (formData.supplier_id && formData.creditor_name && !formData.invoice_issuer_name) {
+      setFormData(prev => ({ ...prev, invoice_issuer_name: prev.creditor_name }));
+    }
+  }, [formData.supplier_id, formData.creditor_name]);
 
   return {
     // Data
@@ -236,13 +485,18 @@ export const useStockReceiveForm = () => {
     // UI State
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedReceiveId, setSelectedReceiveId, isFormOpen, setIsFormOpen,
+    statusFilter, setStatusFilter,
     modals, setModalOpen,
     // Form State
     formData, setFormData, vehicleList, setVehicleList,
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
     receiveErrors, setReceiveErrors,
+    importedFile,
+    chassisStatus, setChassisStatus,
     // Handlers
-    resetForm, handleEdit, handleDelete, handleCancelRequest, handleSave, handleImportExcel, handleExportExcel,
-    validateForm
+    resetForm, handleEdit, handleDelete, handleCancelRequest, handleSave,
+    handleImportExcel, handleCancelImport, handleExportExcel,
+    handleChassisBlur,
+    validateForm, onAddVehicle
   };
 };

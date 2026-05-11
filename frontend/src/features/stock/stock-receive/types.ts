@@ -7,20 +7,44 @@ export interface ReceiveVehicleItem {
   engine_no: string;
   license_plate: string;
   brand: string;
-  model: string;
+  model_desc: string;
   sub_model: string;
   color: string;
   type_code: string;
-  cc: number;
-  year: number;
+  engine_size: number;
+  manufacture_year: number;
   mileage: number;
-  tax_expire_date?: string;
-  storage_location: string;
-  sell_price_vat: number;
+  Tax_Expire_Dat?: string;
+  registration_date?: string;
+  location: string;
+  sale_price_vat: number;
+  // Cost details
+  cost_before_vat?: number;
+  cost_vat?: number;
+  cost_total?: number;
+  repair_before_vat?: number;
+  repair_vat?: number;
+  repair_total?: number;
+  total_before_vat?: number;
+  total_vat?: number;
+  total_cost?: number;
+  // Reference details
+  tax_invoice_no?: string;
+  tax_invoice_date?: string;
+  transfer_no?: string;
+  transfer_date?: string;
+  credit_note_no?: string;
+  credit_note_date?: string;
+  product_type?: string;
+  receive_id?: string;
+  receive_date?: string;
+  branch_name?: string;
+  supplier_id?: string;
   stock_status?: StockStatus;
+  condition?: string;
   aging_days?: number;
-  inbound_grade?: string | null;
-  outbound_grade?: string | null;
+  receive_condition?: string | null;
+  current_status?: string | null;
   invoice_no?: string;
   invoice_date?: string;
   invoice_issuer_name?: string;
@@ -33,11 +57,11 @@ export interface ReceiveVehicleItem {
 // === ใบรับรถเข้าสต็อก (Tab เลขที่รับรถ) ===
 export interface StockReceiveItem {
   id: number;
-  receive_code: string;
+  receive_id: string;
   receive_date: string;
   branch_id: number;
   branch_name: string;
-  creditor_code: string;
+  supplier_id: string;
   creditor_name: string;
   delivery_no: string;
   delivery_date: string;
@@ -47,21 +71,23 @@ export interface StockReceiveItem {
   invoice_date?: string;
   invoice_issuer_name?: string;
   condition: string;
+  source_from?: string;
   status: 'pending' | 'received' | 'cancelled';
   remark?: string;
   created_by?: string;
   created_date?: string;
   cancel_reason?: string;
   cancelled_by?: string;
+  cancelled_date?: string;
   vehicles: ReceiveVehicleItem[];
 }
 
 // === ฟอร์ม Tab เลขที่รับรถ ===
 export interface StockReceiveFormData {
-  receive_code: string;
+  receive_id: string;
   receive_date: string;
   branch_id: number;
-  creditor_code: string;
+  supplier_id: string;
   creditor_name: string;
   delivery_no: string;
   delivery_date: string;
@@ -70,10 +96,14 @@ export interface StockReceiveFormData {
   invoice_date: string;
   invoice_issuer_name: string;
   condition: string;
+  source_from?: string;
   status: 'pending' | 'received' | 'cancelled';
   remark: string;
   created_by?: string;
   created_date?: string;
+  cancel_reason?: string;
+  cancelled_by?: string;
+  cancelled_date?: string;
 }
 
 // === ฟอร์ม Tab รายการเลขถัง ===
@@ -82,23 +112,43 @@ export interface ReceiveVehicleFormData {
   engine_no: string;
   license_plate: string;
   brand: string;
-  model: string;
+  model_desc: string;
   sub_model: string;
   color: string;
   type_code: string;
-  cc: number;
-  year: number;
+  engine_size: number;
+  manufacture_year: number;
   mileage: number;
-  tax_expire_date: string;
-  storage_location: string;
-  sell_price_vat: number;
-  inbound_grade: string;
-  outbound_grade: string;
+  Tax_Expire_Dat: string;
+  registration_date?: string;
+  location: string;
+  sale_price_vat: number;
+  // Cost details
+  cost_before_vat: number;
+  cost_vat: number;
+  cost_total: number;
+  repair_before_vat: number;
+  repair_vat: number;
+  repair_total: number;
+  total_before_vat: number;
+  total_vat: number;
+  total_cost: number;
+  // Reference details
+  tax_invoice_no: string;
+  tax_invoice_date: string;
+  transfer_no: string;
+  transfer_date: string;
+  credit_note_no: string;
+  credit_note_date: string;
+  product_type: string;
+  receive_condition: string;
+  current_status: string;
   invoice_no?: string;
   invoice_date?: string;
   invoice_issuer_name?: string;
   source_from: string;
   remark: string;
+  stock_status?: StockStatus;
   aging_days?: number;
   created_by?: string;
   created_date?: string;

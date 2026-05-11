@@ -1,11 +1,11 @@
 import { useState, useMemo } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, InquiryButton, PageHeader, SearchBar } from '../../components';
+import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, ScrollToTop } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
 import type { ImportRecord } from '../types';
 import ImportSummaryCards from '../components/ImportSummaryCards';
@@ -71,11 +71,11 @@ const TransferImportPage = () => {
     setIsFormOpen(false);
     setSelectedTransferId(null);
 
-    await Swal.fire({
+    Alert.fire({
       title: 'บันทึกสำเร็จ',
       text: `รับสินค้าจากใบโอน ${selectedTransfer.transfer_code} จำนวน ${selectedTransfer.vehicles.length} คัน เข้าสต๊อกเรียบร้อย`,
       icon: 'success',
-      confirmButtonColor: '#ff6200',
+      confirmButtonColor: '#10b981',
     });
   };
 
@@ -115,10 +115,15 @@ const TransferImportPage = () => {
             ]}
             data={importRecords}
             onSelect={() => {}}
+            customTrigger={(onClick) => (
+              <button type="button" onClick={onClick} className="px-5 py-2.5 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
+                <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
+              </button>
+            )}
           />
           <button onClick={() => { setIsFormOpen(true); setSelectedTransferId(null); }}
-            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
-            <FaPlus className="w-4 h-4" />รับสินค้าจากใบโอน
+            className="bg-orange-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 hover:bg-orange-600 hover:-translate-y-0.5 transition-all flex items-center gap-2  border border-orange-400">
+            <FaPlus className="w-3.5 h-3.5" /> รับสินค้าจากใบโอน
           </button>
         </div>
       </div>
@@ -155,6 +160,12 @@ const TransferImportPage = () => {
         data={pendingTransfers.map((t) => ({ ...t, vehicle_count: `${t.vehicles.length} คัน` }))}
         onClose={() => setTransferLookupOpen(false)}
         onSelect={(row) => { setSelectedTransferId(Number(row.id)); setTransferLookupOpen(false); }}
+      />
+      <ScrollToTop />
+      <ActionSpeedDial 
+        onAction={(action: string) => {
+          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
+        }} 
       />
     </div>
   );

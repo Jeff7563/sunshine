@@ -49,8 +49,12 @@ const parametersMenuItems: NavMenuItem[] = [
     label: 'Setup บริษัท',
     icon: TbBuildingFactory2,
     children: [
-      { path: '/parameters/setup-company/insurance-companies', label: 'บริษัทประกันภัย' },
+      { path: '/parameters/setup-company/setup-company-profile', label: 'ข้อมูลบริษัท' },
+      // { path: '/parameters/setup-company/insurance-companies', label: 'บริษัทประกันภัย' },
       { path: '/parameters/setup-company/finance-companies', label: 'บริษัทไฟแนนซ์' },
+      {path: '/parameters/setup-company/departments', label: 'แผนก' },
+        { path: '/parameters/setup-company/employees', label: 'พนักงาน' },
+        {path: '/parameters/setup-company/vendor-companies', label: 'บริษัทเจ้าหนี้' },
       { path: '/parameters/setup-company/creditor-profiles', label: 'ประวัติเจ้าหนี้' },
       { path: '/parameters/setup-company/name-prefixes', label: 'คำนำหน้าชื่อ' },
       { path: '/parameters/setup-company/customer-groups', label: 'กลุ่มลูกค้า' },
@@ -68,6 +72,29 @@ const parametersMenuItems: NavMenuItem[] = [
     label: 'คลังสินค้า',
     icon: TbBuildingWarehouse,
     path: '/parameters/setup-warehouse',
+  },
+  {
+    id: 'sell-setup',
+    label: 'Setup ขาย',
+    icon: TbPackage,
+    children: [
+      {path: '/parameters/setup-sell/customer-profile', label: 'ข้อมูลลูกค้า'},
+      {path: '/parameters/setup-sell/nationality', label: 'สัญชาติ'},
+      {path: '/parameters/setup-sell/careers', label: 'อาชีพ'},
+      {path: '/parameters/setup-sell/residential-types', label: 'ลักษณะที่อยู่อาศัย'},
+      {path: '/parameters/setup-sell/identification-cards', label: 'บัตรประจำตัว'},
+      {path: '/parameters/setup-sell/income-ranges', label: 'แฟ้มช่วงรายได้และคะแนน'},
+      {path: '/parameters/setup-sell/age-ranges', label: 'แฟ้มช่วงอายุและคะแนน'},
+      {path: '/parameters/setup-sell/marital-statuses', label: 'สถานภาพสมรสและคะแนน'},
+      {path: '/parameters/setup-sell/collaterals', label: 'หลักทรัพย์และคะแนน'},
+      {path: '/parameters/setup-sell/activities', label: 'กิจกรรมและคะแนน'},
+      {path: '/parameters/setup-sell/campaigns', label: 'แคมเปญ'},
+      {path: '/parameters/setup-sell/contract-statuses', label: 'สถานะสัญญา'},
+      {path: '/parameters/setup-sell/collection-zones', label: 'โซนตามหนี้'},
+      {path: '/parameters/setup-sell/setup-other-work', label: 'งานนอก + ของแถมอื่น ๆ'},
+      {path: '/parameters/setup-sell/setup-expense-entries', label: 'ค่าใช้จ่าย'},
+      {path: '/parameters/setup-sell/setup-document-attachments', label: 'เอกสารแนบ'}
+    ],
   },
    {
     id: 'number-setup',
@@ -115,12 +142,16 @@ const TabNavigation = () => {
   return (
     <div className="space-y-6">
       {/* Parameters Top Navigation Bar */}
-      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100">
+      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40]">
         <div className="flex items-center">
-          {/* Brand */}
-          <div className="flex items-center gap-2 px-5 py-3 border-r border-gray-100 bg-gradient-to-r from-primary-50 to-primary-50 rounded-l-2xl">
-            <TbPackage className="w-5 h-5 text-primary-500" />
-            <h3 className="font-bold text-gray-800 text-sm whitespace-nowrap">จัดการพารามิเตอร์</h3>
+          {/* Brand — McLaren Inspired Style */}
+          <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">
+            <div className="w-1 h-5 bg-orange-500 rounded-full group-hover:h-6 transition-all shrink-0" />
+            <div className="flex items-center gap-2 min-w-0">
+              <h3 className="font-bold text-sm truncate tracking-tight uppercase">
+                {parametersMenuItems.find(isMenuActive)?.label || 'จัดการพารามิเตอร์'}
+              </h3>
+            </div>
           </div>
 
           {/* Menu Items */}
@@ -142,41 +173,32 @@ const TabNavigation = () => {
                 >
                   {hasChildren ? (
                     <div
-                      className={`flex items-center gap-1.5 px-3 py-3 cursor-pointer transition-all duration-200 text-sm font-medium whitespace-nowrap group
-                        ${active
-                          ? 'text-primary-700'
-                          : 'text-gray-500 hover:text-gray-900'
-                        }`}
+                      className={`flex items-center gap-1.5 px-3 py-3 cursor-pointer transition-all text-[13.5px] font-semibold whitespace-nowrap group relative
+                        ${active ? 'text-orange-600' : 'text-gray-400 hover:text-gray-900'}`}
                     >
                       <Icon
-                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'
-                          }`}
+                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`}
                       />
                       <span>{item.label}</span>
                       <TbChevronDown
-                        className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-primary-500' : 'text-gray-300'
-                          }`}
+                        className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-orange-500' : 'text-gray-300'}`}
                       />
                       {active && (
-                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-orange-500 rounded-full" />
                       )}
                     </div>
                   ) : (
                     <Link
                       to={item.path!}
-                      className={`flex items-center gap-1.5 px-3 py-3 transition-all duration-200 text-sm font-medium whitespace-nowrap group relative
-                        ${active
-                          ? 'text-primary-700'
-                          : 'text-gray-500 hover:text-gray-900'
-                        }`}
+                      className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative
+                        ${active ? 'text-orange-600' : 'text-gray-400 hover:text-gray-900'}`}
                     >
                       <Icon
-                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'
-                          }`}
+                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`}
                       />
                       <span>{item.label}</span>
                       {active && (
-                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-orange-500 rounded-full" />
                       )}
                     </Link>
                   )}
@@ -205,13 +227,12 @@ const TabNavigation = () => {
                                 onClick={() => setHoveredMenu(null)}
                                 className={`flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-150
                                   ${isActive
-                                    ? 'bg-primary-50 text-primary-700 font-semibold'
+                                    ? 'bg-orange-50 text-orange-700 font-semibold'
                                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                                   }`}
                               >
                                 <span
-                                  className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : 'bg-gray-300'
-                                    }`}
+                                  className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-orange-400' : 'bg-gray-300'}`}
                                 />
                                 {child.label}
                               </Link>
@@ -229,7 +250,7 @@ const TabNavigation = () => {
       </nav>
 
       {/* Main Content Area */}
-      <div className="min-w-0">
+      <div className="min-w-0 relative z-[30]">
         <Outlet />
       </div>
     </div>

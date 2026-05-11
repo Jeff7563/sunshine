@@ -1,32 +1,19 @@
 import { useState, useMemo } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX } from 'react-icons/tb';
+import { TbEdit, TbTrash, TbX } from 'react-icons/tb';
+import { FaPlus, FaFloppyDisk, FaListUl } from 'react-icons/fa6';
 import Swal from 'sweetalert2';
 
-import FormInput from '../../../setup-product/shared/components/FormInput';
-import FormSection from '../../../setup-product/shared/components/FormSection';
+import FormInput from '../../../shared/components/FormInput';
+import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { NamePrefix, NamePrefixFormData } from '../type';
-
-const initialData: NamePrefix[] = [
-  { id: 1, prefixCode: '01', prefixName: 'นาย' },
-  { id: 2, prefixCode: '02', prefixName: 'นาง' },
-  { id: 3, prefixCode: '03', prefixName: 'นางสาว' },
-  { id: 4, prefixCode: '04', prefixName: 'ดร.' },
-  { id: 5, prefixCode: '05', prefixName: 'ผศ.' },
-  { id: 6, prefixCode: '06', prefixName: 'รศ.' },
-  { id: 7, prefixCode: '07', prefixName: 'ศ.' },
-];
-
-const defaultFormData: NamePrefixFormData = {
-  prefixCode: '',
-  prefixName: '',
-};
+import type { NamePrefix, NamePrefixFormData } from '../types';
+import { NAME_PREFIX_MOCK_DATA, NAME_PREFIX_INITIAL_FORM } from '../mocks/namePrefix.mocks';
 
 const NamePrefixSetup = () => {
-  const [items, setItems] = useState<NamePrefix[]>(initialData);
+  const [items, setItems] = useState<NamePrefix[]>(NAME_PREFIX_MOCK_DATA);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<NamePrefixFormData>(defaultFormData);
+  const [formData, setFormData] = useState<NamePrefixFormData>(NAME_PREFIX_INITIAL_FORM);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -57,7 +44,7 @@ const NamePrefixSetup = () => {
       );
       setEditingId(null);
     } else {
-      const newItem: NamePrefix = { id: Date.now(), ...formData };
+      const newItem: NamePrefix = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
       setItems((prev) => [...prev, newItem]);
     }
 
@@ -102,7 +89,7 @@ const NamePrefixSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(NAME_PREFIX_INITIAL_FORM);
     setEditingId(null);
     setShowForm(false);
   };
@@ -113,9 +100,9 @@ const NamePrefixSetup = () => {
         <div className="flex justify-end">
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95"
           >
-            <TbPlus className="w-4 h-4" />
+            <FaPlus size={12} />
             เพิ่มข้อมูล
           </button>
         </div>
@@ -129,13 +116,7 @@ const NamePrefixSetup = () => {
         className="transition-all"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <FormInput
-            label="รหัสคำนำหน้าชื่อ"
-            placeholder="ระบุรหัสคำนำหน้าชื่อ"
-            value={formData.prefixCode}
-            onChange={(value) => setFormData({ ...formData, prefixCode: String(value) })}
-            required
-          />
+          
           <FormInput
             label="คำนำหน้าชื่อ"
             placeholder="ระบุคำนำหน้าชื่อ"
@@ -145,27 +126,27 @@ const NamePrefixSetup = () => {
           />
         </div>
 
-        <div className="flex items-center gap-3 mt-6 pt-5 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
           >
             {editingId ? (
               <>
-                <TbEdit className="w-4 h-4" />
-                บันทึกการแก้ไข
+                <FaFloppyDisk className="w-4 h-4" />
+                อัพเดตข้อมูล
               </>
             ) : (
               <>
-                <TbPlus className="w-4 h-4" />
-                เพิ่มข้อมูล
+                <FaFloppyDisk className="w-4 h-4" />
+                บันทึกข้อมูล
               </>
             )}
           </button>
           {editingId && (
             <button
               onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
             >
               <TbX className="w-4 h-4" />
               ยกเลิก
@@ -176,57 +157,55 @@ const NamePrefixSetup = () => {
       )}
 
       {/* Data Table Section */}
-      <FormSection
-        title="รายการคำนำหน้าชื่อ"
-        rightContent={
-          <div className="w-80">
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, คำนำหน้าชื่อ..."
-            />
+      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
+            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+              <FaListUl className="text-orange-400 w-3.5 h-3.5" />
+              รายการคำนำหน้าชื่อ
+            </h3>
           </div>
-        }
-      >
+          <span className="text-white text-xs font-bold">{filteredItems.length} รายการ</span>
+        </div>
+        <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
+          <div className="w-72">
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหารหัส, คำนำหน้าชื่อ..." />
+          </div>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  รหัส
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  คำนำหน้าชื่อ
-                </th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  จัดการ
-                </th>
+            <thead className="bg-gray-50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
+              <tr>
+                <th className="px-4 py-4 text-left">รหัส</th>
+                <th className="px-4 py-4 text-left">คำนำหน้าชื่อ</th>
+                <th className="px-4 py-4 text-center">จัดการ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-gray-50">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={3} className="px-6 py-12 text-center text-gray-400 font-medium">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
               ) : (
                 filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
-                  <td className="px-4 py-4 text-sm font-medium text-gray-900">{item.prefixCode}</td>
-                  <td className="px-4 py-4 text-sm text-gray-700">{item.prefixName}</td>
+                <tr key={item.id} className="hover:bg-orange-50/40 transition-all">
+                  <td className="px-4 py-4 text-sm font-semibold text-gray-700">{item.prefixCode}</td>
+                  <td className="px-4 py-4 text-sm font-medium text-gray-600">{item.prefixName}</td>
                   <td className="px-4 py-4 text-center">
                     <div className="flex items-center justify-center gap-2">
                       <button
                         onClick={() => handleEdit(item)}
-                        className="p-2 rounded-lg text-primary-600 hover:bg-primary-50 hover:text-primary-700 transition-colors"
+                        className="p-2 rounded-lg text-orange-500 hover:bg-orange-50 transition-colors"
                         title="แก้ไข"
                       >
                         <TbEdit className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(item.id)}
-                        className="p-2 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
+                        className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
                         title="ลบ"
                       >
                         <TbTrash className="w-4 h-4" />
@@ -239,7 +218,7 @@ const NamePrefixSetup = () => {
             </tbody>
           </table>
         </div>
-      </FormSection>
+      </section>
     </div>
   );
 };

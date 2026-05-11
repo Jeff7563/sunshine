@@ -1,0 +1,422 @@
+/**
+ * ส่วนแสดงผล: หน้าต่าง Pop-up (Modals)
+ * รวมหน้าต่างค้นหาและหน้าต่างจัดการข้อมูลย่อย เช่น สอบถามประวัติ, ค้นหาเจ้าหนี้, คลังสินค้า และเพิ่มสินค้า
+ */
+import React from 'react';
+import { 
+    TbSearch, TbFolder, TbX, TbPlus, TbBuildingWarehouse, TbFileText 
+} from 'react-icons/tb';
+
+interface ModalProps {
+    show: boolean;
+    onClose: () => void;
+}
+
+// --- 1. Inquiry Modal ---
+interface InquiryModalProps extends ModalProps {
+    search: string;
+    setSearch: (val: string) => void;
+    searchType: string;
+    setSearchType: (val: string) => void;
+    records: any[];
+    onSelect: (record: any) => void;
+}
+
+export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
+    show, onClose, search, setSearch, searchType, setSearchType, records, onSelect
+}) => {
+    if (!show) return null;
+    return (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-8">
+            <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={onClose} />
+            <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                <div className="flex items-center justify-between px-8 py-6 bg-[#1a1a1a]">
+                    <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-orange-500/40">
+                            <TbFolder size={22} className="text-orange-500" />
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-bold text-white tracking-tight">สอบถามใบรับสินค้าเข้าสต็อก</h3>
+                            <p className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
+                        </div>
+                    </div>
+                    <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors p-1">
+                        <TbX size={22} />
+                    </button>
+                </div>
+                <div className="h-[3px] bg-orange-500" />
+                <div className="p-0 bg-white">
+                    <div className="flex items-center gap-4 px-8 py-6 border-b border-slate-100">
+                        <span className="text-sm font-bold text-slate-500 shrink-0">ค้นหาตาม</span>
+                        <select 
+                            className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm min-w-[200px]"
+                            value={searchType}
+                            onChange={(e) => setSearchType(e.target.value)}
+                        >
+                            <option value="docNo">เลขที่เอกสาร</option>
+                            <option value="date">วันที่ทำรายการ</option>
+                            <option value="supplier">ผู้จำหน่าย</option>
+                            <option value="product">รหัสสินค้า</option>
+                        </select>
+                        <div className="flex-1 relative">
+                            <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+                            <input 
+                                autoFocus
+                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" 
+                                placeholder="พิมพ์คำค้นหา..." 
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
+                        </div>
+                    </div>
+                    <div className="overflow-hidden">
+                        <table className="w-full text-left">
+                            <thead className="bg-white text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                <tr className="divide-x divide-slate-50">
+                                    <th className="px-6 py-6 w-20 text-center">ลำดับ</th>
+                                    <th className={`px-6 py-6 ${searchType === 'docNo' ? 'bg-orange-50/60 text-orange-600' : ''}`}>เลขที่เอกสาร</th>
+                                    <th className={`px-6 py-6 ${searchType === 'date' ? 'bg-orange-50/60 text-orange-600' : ''}`}>วันที่ทำรายการ</th>
+                                    <th className={`px-6 py-6 ${searchType === 'supplier' ? 'bg-orange-50/60 text-orange-600' : ''}`}>ผู้จำหน่าย</th>
+                                    <th className={`px-6 py-6 ${searchType === 'product' ? 'bg-orange-50/60 text-orange-600' : ''}`}>รหัสสินค้า (ตัวอย่าง)</th>
+                                </tr>
+                            </thead>
+                            <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">
+                                {records.filter(r => 
+                                    r.docNo.toLowerCase().includes(search.toLowerCase()) || 
+                                    r.supplier.toLowerCase().includes(search.toLowerCase()) ||
+                                    r.productCode.toLowerCase().includes(search.toLowerCase())
+                                ).map((p, index) => (
+                                    <tr key={index} className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50" onDoubleClick={() => onSelect(p)}>
+                                        <td className="px-6 py-5 text-center text-slate-400">{index + 1}</td>
+                                        <td className={`px-6 py-5 font-bold ${searchType === 'docNo' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{p.docNo}</td>
+                                        <td className={`px-6 py-5 font-medium ${searchType === 'date' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-500'}`}>{p.receiveDate}</td>
+                                        <td className={`px-6 py-5 font-bold ${searchType === 'supplier' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{p.supplier}</td>
+                                        <td className={`px-6 py-5 font-bold ${searchType === 'product' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{p.productCode}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div className="flex justify-between items-center px-10 py-6 border-t border-slate-100 bg-white">
+                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em]">
+                            {records.length} รายการ — <span className="text-slate-500 italic">ดับเบิลคลิกเพื่อเลือก</span>
+                        </span>
+                        <div className="flex gap-4">
+                            <button onClick={onClose} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
+                            <button onClick={onClose} className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm">ตกลง</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- 2. Supplier Modal ---
+interface SupplierModalProps extends ModalProps {
+    search: string;
+    setSearch: (val: string) => void;
+    suppliers: any[];
+    onSelect: (supplier: any) => void;
+}
+
+export const SupplierModal: React.FC<SupplierModalProps> = ({
+    show, onClose, search, setSearch, suppliers, onSelect
+}) => {
+    if (!show) return null;
+    return (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-8">
+            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+            <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <h3 className="text-lg font-bold text-slate-800 flex items-center gap-3">
+                        <div className="p-2 bg-white rounded-xl shadow-sm border border-slate-100 text-orange-500">
+                            <TbFolder size={20} />
+                        </div>
+                        เลือกข้อมูลเจ้าหนี้ / ผู้จำหน่าย
+                    </h3>
+                    <button onClick={onClose} className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
+                        <TbX size={20} />
+                    </button>
+                </div>
+                <div className="p-8 space-y-6">
+                    <div className="relative group">
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <input 
+                            autoFocus
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all" 
+                            placeholder="ค้นหาด้วย รหัส, ชื่อบริษัท, หรือเลขผู้เสียภาษี..." 
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <div className="max-h-[450px] overflow-y-auto pr-2 custom-scrollbar">
+                        <table className="w-full text-left border-separate border-spacing-y-2">
+                            <thead className="sticky top-0 bg-white z-10">
+                                <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                    <th className="px-6 py-2">รหัส</th>
+                                    <th className="px-6 py-2">ชื่อบริษัท</th>
+                                    <th className="px-6 py-2">สาขา</th>
+                                    <th className="px-6 py-2">เครดิต (วัน)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {suppliers.map((s, i) => (
+                                    <tr 
+                                        key={i} 
+                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        onClick={() => onSelect(s)}
+                                    >
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">{s.code}</td>
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">{s.name}</td>
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-400">{s.branch}</td>
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800 text-center">{s.credit}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- 3. Warehouse Modal ---
+interface WarehouseModalProps extends ModalProps {
+    search: string;
+    setSearch: (val: string) => void;
+    warehouses: any[];
+    onSelect: (warehouse: any) => void;
+}
+
+export const WarehouseModal: React.FC<WarehouseModalProps> = ({
+    show, onClose, search, setSearch, warehouses, onSelect
+}) => {
+    if (!show) return null;
+    return (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-8">
+            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+            <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <h3 className="text-lg font-bold text-slate-800 flex items-center gap-3">
+                        <div className="p-2 bg-white rounded-xl shadow-sm border border-slate-100 text-orange-500">
+                            <TbBuildingWarehouse size={20} />
+                        </div>
+                        เลือกคลังสินค้า (Warehouse)
+                    </h3>
+                    <button onClick={onClose} className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
+                        <TbX size={20} />
+                    </button>
+                </div>
+                <div className="p-8 space-y-6">
+                    <div className="relative group">
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <input 
+                            autoFocus
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all" 
+                            placeholder="ค้นหาด้วยรหัส หรือชื่อคลัง..." 
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <div className="grid grid-cols-1 gap-3">
+                        {warehouses.map((w, i) => (
+                            <button 
+                                key={i}
+                                onClick={() => onSelect(w)}
+                                className="flex items-center justify-between p-5 bg-slate-50 hover:bg-orange-50 border border-slate-100 hover:border-orange-200 rounded-2xl transition-all group text-left"
+                            >
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 group-hover:text-orange-500 group-hover:border-orange-100 shadow-sm transition-all">
+                                        <TbBuildingWarehouse size={24} />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{w.name}</p>
+                                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">{w.code} • {w.location}</p>
+                                    </div>
+                                </div>
+                                <div className="p-2 bg-white rounded-lg opacity-0 group-hover:opacity-100 transition-all shadow-sm">
+                                    <TbPlus size={18} className="text-orange-500" />
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- 4. Product Lookup Modal ---
+interface ProductLookupModalProps extends ModalProps {
+    search: string;
+    setSearch: (val: string) => void;
+    products: any[];
+    onSelect: (product: any) => void;
+}
+
+export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({
+    show, onClose, search, setSearch, products, onSelect
+}) => {
+    if (!show) return null;
+    return (
+        <div className="fixed inset-0 z-[140] flex items-center justify-center p-8">
+            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+            <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <h3 className="text-lg font-bold text-slate-800 flex items-center gap-3">
+                        <div className="p-2 bg-white rounded-xl shadow-sm border border-slate-100 text-orange-500">
+                            <TbSearch size={20} />
+                        </div>
+                        ค้นหารายการสินค้าพรีเมียม / อะไหล่
+                    </h3>
+                    <button onClick={onClose} className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
+                        <TbX size={20} />
+                    </button>
+                </div>
+                <div className="p-8 space-y-6">
+                    <div className="relative group">
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <input 
+                            autoFocus
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all" 
+                            placeholder="ระบุรหัส หรือชื่อสินค้าเพื่อค้นหา..." 
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <div className="max-h-[450px] overflow-y-auto pr-2 custom-scrollbar">
+                        <table className="w-full text-left border-separate border-spacing-y-2">
+                            <thead className="sticky top-0 bg-white z-10">
+                                <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                    <th className="px-6 py-2">รหัสสินค้า</th>
+                                    <th className="px-6 py-2">ชื่อรายการสินค้า</th>
+                                    <th className="px-6 py-2">หน่วยนับ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {products.filter(p => p.code.toLowerCase().includes(search.toLowerCase()) || p.name.toLowerCase().includes(search.toLowerCase())).map((p, i) => (
+                                    <tr 
+                                        key={i} 
+                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        onClick={() => onSelect(p)}
+                                    >
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">{p.code}</td>
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">{p.name}</td>
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-400 text-center">{p.unit}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- 5. Item Modal (Add/Edit Item) ---
+interface ItemModalProps extends ModalProps {
+    editingItem: any;
+    onSave: (item: any) => void;
+    onLookupProduct: () => void;
+    onLookupWarehouse: () => void;
+    form: any;
+}
+
+export const ItemModal: React.FC<ItemModalProps> = ({
+    show, onClose, editingItem, onSave, onLookupProduct, onLookupWarehouse, form
+}) => {
+    const [localItem, setLocalItem] = React.useState<any>({
+        productCode: '', productName: '', qty: 1, unitPrice: 0, totalPrice: 0, warehouse: form.warehouseCode
+    });
+
+    React.useEffect(() => {
+        if (editingItem) {
+            setLocalItem(editingItem);
+        } else {
+            setLocalItem({ productCode: '', productName: '', qty: 1, unitPrice: 0, totalPrice: 0, warehouse: form.warehouseCode });
+        }
+    }, [editingItem, form.warehouseCode, show]);
+
+    if (!show) return null;
+
+    const handleSave = () => {
+        if (!localItem.productCode || localItem.qty <= 0) return;
+        onSave({ ...localItem, totalPrice: localItem.qty * localItem.unitPrice });
+    };
+
+    return (
+        <div className="fixed inset-0 z-[130] flex items-center justify-center p-8">
+            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+            <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                <div className="px-10 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <h3 className="text-xl font-bold text-slate-800 flex items-center gap-4">
+                        <div className="w-12 h-12 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center text-orange-500">
+                            <TbFileText size={24} />
+                        </div>
+                        {editingItem ? 'แก้ไขรายการสินค้า' : 'เพิ่มรายการสินค้าใหม่'}
+                    </h3>
+                    <button onClick={onClose} className="p-2.5 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all border border-transparent hover:border-rose-100">
+                        <TbX size={24} />
+                    </button>
+                </div>
+                <div className="p-10 space-y-8">
+                    <div className="space-y-3">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า / ชื่อสินค้า</label>
+                        <div className="flex gap-2">
+                            <input 
+                                className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                                placeholder="เลือกจากระบบ..."
+                                value={localItem.productCode}
+                                readOnly
+                            />
+                            <button onClick={onLookupProduct} className="px-5 bg-orange-600 text-white rounded-2xl hover:bg-orange-700 shadow-lg shadow-orange-100 transition-all active:scale-95">
+                                <TbSearch size={20} />
+                            </button>
+                        </div>
+                        <p className="text-sm font-bold text-slate-400 ml-1 italic">{localItem.productName || 'กรุณาเลือกรายการสินค้า'}</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-8">
+                        <div className="space-y-3">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">จำนวนรับ</label>
+                            <input 
+                                type="number"
+                                className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                                value={localItem.qty}
+                                onChange={(e) => setLocalItem({...localItem, qty: Number(e.target.value)})}
+                            />
+                        </div>
+                        <div className="space-y-3">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">ราคาต่อหน่วย (฿)</label>
+                            <input 
+                                type="number"
+                                className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                                value={localItem.unitPrice}
+                                onChange={(e) => setLocalItem({...localItem, unitPrice: Number(e.target.value)})}
+                            />
+                        </div>
+                    </div>
+                    <div className="space-y-3">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">คลังที่จัดเก็บ</label>
+                        <div className="flex gap-2">
+                            <input 
+                                className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                                value={localItem.warehouse}
+                                readOnly
+                            />
+                            <button onClick={onLookupWarehouse} className="px-5 bg-orange-600 text-white rounded-2xl hover:bg-orange-700 shadow-lg shadow-orange-100 transition-all active:scale-95">
+                                <TbBuildingWarehouse size={20} />
+                            </button>
+                        </div>
+                    </div>
+                    <div className="pt-6 border-t border-slate-100 flex justify-end gap-4">
+                        <button onClick={onClose} className="px-10 py-4 text-sm font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
+                        <button onClick={handleSave} className="px-12 py-4 bg-orange-600 text-white rounded-3xl text-sm font-bold hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95">บันทึกรายการ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};

@@ -11,7 +11,7 @@ export { StockOnDatePage } from './stock-on-date';
 export * from './stock-on-date';
 
 // Sub-feature: Vehicle Stock Query
-export { default as VehicleStockQueryPage } from './inquiry-vehicle-stock/pages/vehicle-stock-query';
+export { default as VehicleStockQueryPage } from './inquiry-vehicle-stock/pages/VehicleStockQuery';
 export * from './inquiry-vehicle-stock';
 
 // Sub-feature: Inquiry Sellable Stock
@@ -24,4 +24,4 @@ export * from './inquiry-in-transit';
 
 // Shared types and components
 export * from './types';
-export { default as LookupInput } from './components/LookupInput';
+export { default as LookupInput } from '../../components/LookupInput';

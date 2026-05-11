@@ -1,72 +1,21 @@
 import { useState, useMemo } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX } from 'react-icons/tb';
+import { TbEdit, TbTrash, TbX } from 'react-icons/tb';
+import { FaPlus, FaFloppyDisk, FaListUl } from 'react-icons/fa6';
 import Swal from 'sweetalert2';
 
-import FormInput from '../../../setup-product/shared/components/FormInput';
-import FormSection from '../../../setup-product/shared/components/FormSection';
+import FormInput from '../../../shared/components/FormInput';
+import FormSection from '../../../shared/components/FormSection';
 import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio';
 import TransferButton from '../../shared/components/TransferButton';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { CreditorProfile, CreditorProfileFormData } from '../type';
-
-const initialData: CreditorProfile[] = [
-  {
-    id: 1,
-    creditorType: 'legal-entity',
-    creditorCode: 'CRD001',
-    creditorName: 'บริษัท ซัพพลายเออร์ ไทย จำกัด',
-    address: 'เขตวัฒนา กรุงเทพมหานคร 10110',
-    phone: '02-111-2222',
-    email: 'info@supplierthai.com',
-    creditDays: 30,
-    discount: 2.0,
-    accountCode: 'ACCT-SUP-001',
-    debtorAccountCode: 'DEBT-SUP-001',
-    taxId: '1112223334445',
-    organizationType: 'head-office',
-    defaultPaymentMethod: 'credit',
-  },
-  {
-    id: 2,
-    creditorType: 'individual',
-    creditorCode: 'CRD002',
-    creditorName: 'สมชาย ใจดี',
-    address: '222 หมู่ 1 ตำบลหนองประ อำเภอเมือง จังหวัดนนทบุรี 11000',
-    phone: '089-123-4567',
-    email: 'somchai@example.com',
-    creditDays: 15,
-    discount: 1.5,
-    accountCode: 'ACCT-IND-002',
-    debtorAccountCode: 'DEBT-IND-002',
-    taxId: '1234567890123',
-    organizationType: 'branch',
-    branch: 'สาขาปทุมธานี',
-    defaultPaymentMethod: 'cash',
-  },
-];
-
-const defaultFormData: CreditorProfileFormData = {
-  creditorType: 'individual',
-  creditorCode: '',
-  creditorName: '',
-  address: '',
-  phone: '',
-  email: '',
-  creditDays: 0,
-  discount: 0,
-  accountCode: '',
-  debtorAccountCode: '',
-  taxId: '',
-  organizationType: 'head-office',
-  branch: '',
-  defaultPaymentMethod: 'cash',
-};
+import type { CreditorProfile, CreditorProfileFormData } from '../types';
+import { CREDITOR_PROFILE_MOCK_DATA, CREDITOR_PROFILE_INITIAL_FORM } from '../mocks/creditorProfile.mocks';
 
 const CreditorProfileSetup = () => {
-  const [items, setItems] = useState<CreditorProfile[]>(initialData);
+  const [items, setItems] = useState<CreditorProfile[]>(CREDITOR_PROFILE_MOCK_DATA);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CreditorProfileFormData>(defaultFormData);
+  const [formData, setFormData] = useState<CreditorProfileFormData>(CREDITOR_PROFILE_INITIAL_FORM);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -75,13 +24,13 @@ const CreditorProfileSetup = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ['creditorCode', 'creditorName', 'phone', 'taxId'],
+        searchFields: ['creditorName', 'phone', 'taxId'],
       }),
     [items, searchTerm]
   );
 
   const handleSubmit = () => {
-    if (!formData.creditorCode || !formData.creditorName || !formData.phone) {
+    if (!formData.creditorName || !formData.phone) {
       Swal.fire({
         icon: 'warning',
         title: 'ข้อมูลไม่ครบถ้วน',
@@ -97,7 +46,7 @@ const CreditorProfileSetup = () => {
       );
       setEditingId(null);
     } else {
-      const newItem: CreditorProfile = { id: Date.now(), ...formData };
+      const newItem: CreditorProfile = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
       setItems((prev) => [...prev, newItem]);
     }
 
@@ -142,7 +91,7 @@ const CreditorProfileSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(CREDITOR_PROFILE_INITIAL_FORM);
     setEditingId(null);
     setShowForm(false);
   };
@@ -162,9 +111,9 @@ const CreditorProfileSetup = () => {
         <div className="flex justify-end">
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95"
           >
-            <TbPlus className="w-4 h-4" />
+            <FaPlus size={12} />
             เพิ่มข้อมูล
           </button>
         </div>
@@ -212,13 +161,7 @@ const CreditorProfileSetup = () => {
           </div>
 
           {/* Contact Information */}
-          <FormInput
-            label="รหัสเจ้าหนี้"
-            placeholder="ระบุรหัสเจ้าหนี้"
-            value={formData.creditorCode}
-            onChange={(value) => setFormData({ ...formData, creditorCode: String(value) })}
-            required
-          />
+          {/* `creditorCode` UI field removed per request */}
           <FormInput
             label="ชื่อเจ้าหนี้"
             placeholder="ระบุชื่อเจ้าหนี้"
@@ -343,18 +286,19 @@ const CreditorProfileSetup = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 mt-6 pt-5 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
           >
             {editingId ? (
               <>
-                <TbEdit className="w-4 h-4" />
-                บันทึกการแก้ไข
+                <FaFloppyDisk className="w-4 h-4" />
+                อัพเดตข้อมูล
               </>
             ) : (
               <>
+                <FaFloppyDisk className="w-4 h-4" />
                 บันทึกข้อมูล
               </>
             )}
@@ -362,7 +306,7 @@ const CreditorProfileSetup = () => {
           {editingId && (
             <button
               onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
             >
               <TbX className="w-4 h-4" />
               ยกเลิก
@@ -376,71 +320,61 @@ const CreditorProfileSetup = () => {
       )}
 
       {/* Data Table Section */}
-      <FormSection
-        title="รายการประวัติเจ้าหนี้"
-        rightContent={
-          <div className="w-80">
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อเจ้าหนี้, เบอร์โทร..."
-            />
+      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
+            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+              <FaListUl className="text-orange-400 w-3.5 h-3.5" />
+              รายการประวัติเจ้าหนี้
+            </h3>
           </div>
-        }
-      >
+          <span className="text-white text-xs font-bold">{filteredItems.length} รายการ</span>
+        </div>
+          <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
+          <div className="w-72">
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาชื่อเจ้าหนี้, เบอร์โทร..." />
+          </div>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  รหัสเจ้าหนี้
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  ชื่อเจ้าหนี้
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  ประเภท
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  โทรศัพท์
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  เครดิต(วัน)
-                </th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  จัดการ
-                </th>
+            <thead className="bg-gray-50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
+              <tr>
+                <th className="px-4 py-4 text-left">ชื่อเจ้าหนี้</th>
+                <th className="px-4 py-4 text-left">ประเภท</th>
+                <th className="px-4 py-4 text-left">โทรศัพท์</th>
+                <th className="px-4 py-4 text-left">เครดิต(วัน)</th>
+                <th className="px-4 py-4 text-center">จัดการ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-gray-50">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-gray-400">
+                  <td colSpan={5} className="px-6 py-12 text-center text-gray-400 font-medium">
                     {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
                   </td>
                 </tr>
               ) : (
                 filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
-                  <td className="px-4 py-4 text-sm font-medium text-gray-900">{item.creditorCode}</td>
-                  <td className="px-4 py-4 text-sm text-gray-700">{item.creditorName}</td>
-                  <td className="px-4 py-4 text-sm text-gray-700">
+                <tr key={item.id} className="hover:bg-orange-50/40 transition-all">
+                  <td className="px-4 py-4 text-sm font-medium text-gray-600">{item.creditorName}</td>
+                  <td className="px-4 py-4 text-sm font-medium text-gray-500">
                     {item.creditorType === 'individual' ? 'บุคคล' : 'นิติบุคคล'}
                   </td>
                   <td className="px-4 py-4 text-sm text-gray-700">{item.phone}</td>
-                  <td className="px-4 py-4 text-sm text-gray-700">{item.creditDays} วัน</td>
+                  <td className="px-4 py-4 text-sm font-medium text-gray-500">{item.creditDays} วัน</td>
                   <td className="px-4 py-4 text-center">
                     <div className="flex items-center justify-center gap-2">
                       <button
                         onClick={() => handleEdit(item)}
-                        className="p-2 rounded-lg text-primary-600 hover:bg-primary-50 hover:text-primary-700 transition-colors"
+                        className="p-2 rounded-lg text-orange-500 hover:bg-orange-50 transition-colors"
                         title="แก้ไข"
                       >
                         <TbEdit className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(item.id)}
-                        className="p-2 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
+                        className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
                         title="ลบ"
                       >
                         <TbTrash className="w-4 h-4" />
@@ -453,7 +387,7 @@ const CreditorProfileSetup = () => {
             </tbody>
           </table>
         </div>
-      </FormSection>
+      </section>
     </div>
   );
 };

@@ -13,3 +13,5 @@ export interface BranchFormData {
   address: string;
   is_active: boolean;
 }
+
+export type StockBranch = BranchItem;

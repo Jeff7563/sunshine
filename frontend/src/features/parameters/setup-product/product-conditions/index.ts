@@ -1,2 +1,2 @@
 export { default as ConditionsSetup } from './pages/ConditionsSetup';
-export type { ConditionItem, ConditionFormData } from './type';
+export type { ConditionItem, ConditionFormData } from './types';

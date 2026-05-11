@@ -1,0 +1,26 @@
+export interface CompanySetupResult {
+  license_key: string;
+  company_name: string;
+  address_line: string;
+  phone_number: string;
+  tax_id: string;
+  email: string;
+}
+
+export interface CompanyProfileItem {
+  license_key: string;
+  company_name: string;
+  address_line: string;
+  phone_number: string;
+  tax_id: string;
+  email: string;
+}
+
+export interface CompanySetupFormData {
+  license_key: string;
+  company_name: string;
+  address_line: string;
+  phone_number: string;
+  tax_id: string;
+  email: string;
+}

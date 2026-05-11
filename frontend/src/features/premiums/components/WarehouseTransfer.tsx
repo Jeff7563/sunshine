@@ -1,3 +1,1 @@
-import WarehouseTransfer from './transfer/WarehouseTransfer';
-
-export default WarehouseTransfer;
+export { default } from './transfer/warehouse/WarehouseTransferModal';

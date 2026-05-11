@@ -1,0 +1,29 @@
+import { useState, useEffect } from 'react';
+import { departmentApi } from '../services/departmentApi';
+import type { DepartmentResult } from '../types';
+
+export const useDepartment = () => {
+  const [data, setData] = useState<DepartmentResult[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchDepartments = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await departmentApi.getAll();
+      setData(result);
+    } catch (err) {
+      console.error('Error fetching departments:', err);
+      setError('ไม่สามารถดึงข้อมูลแผนกได้');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDepartments();
+  }, []);
+
+  return { data, loading, error, refetch: fetchDepartments };
+};

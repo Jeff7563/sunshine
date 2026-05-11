@@ -1,4 +1,5 @@
-import { FaTrash, FaPencil } from 'react-icons/fa6';
+import { useState, useEffect } from 'react';
+import { FaTrash, FaPencil, FaAngleLeft, FaAngleRight } from 'react-icons/fa6';
 import type { ReceiveVehicleItem } from '../types';
 
 type Props = {
@@ -8,55 +9,187 @@ type Props = {
   onDeleteVehicle: (id: number) => void;
 };
 
-const VehicleListTable = ({ vehicleList, editingVehicleId, onEditVehicle, onDeleteVehicle }: Props) => {
+const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle }: Props) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  // Reset to page 1 if list length significantly changes or becomes shorter than current range
+  useEffect(() => {
+    const totalPages = Math.ceil(vehicleList.length / itemsPerPage);
+    if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(totalPages);
+    }
+  }, [vehicleList.length, currentPage]);
+
+  const totalPages = Math.ceil(vehicleList.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentItems = vehicleList.slice(startIndex, startIndex + itemsPerPage);
+
+  const handlePrevPage = () => setCurrentPage(p => Math.max(1, p - 1));
+  const handleNextPage = () => setCurrentPage(p => Math.min(totalPages, p + 1));
+
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm mt-6">
-      <div className="bg-gray-100 px-4 py-2 border-b border-gray-200">
-        <h5 className="text-sm font-bold text-gray-700">สรุปรายการรถยนต์ ({vehicleList.length} รายการ)</h5>
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white mt-6 flex flex-col">
+      <div className="bg-gray-100 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
+        <h5 className="text-base font-semibold text-gray-700">สรุปรายการรถ ({vehicleList.length} รายการ)</h5>
+        {totalPages > 1 && (
+          <span className="text-sm font-semibold text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-200">
+            หน้า {currentPage} จาก {totalPages}
+          </span>
+        )}
       </div>
+      
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-        <thead className="bg-gray-50 text-gray-600 border-b border-gray-200">
-          <tr>
-            <th className="px-3 py-2 font-bold w-12 text-center text-xs">ลำดับ</th>
-            <th className="px-3 py-2 font-bold text-xs">เลขตัวถัง</th>
-            <th className="px-3 py-2 font-bold text-xs">เลขเครื่อง</th>
-            <th className="px-3 py-2 font-bold text-xs">ยี่ห้อ</th>
-            <th className="px-3 py-2 font-bold text-xs">รุ่นรถ</th>
-            <th className="px-3 py-2 font-bold text-xs">สี</th>
-            <th className="px-3 py-2 font-bold text-xs">ทะเบียน</th>
-            <th className="px-3 py-2 font-bold text-right text-xs">ราคาขาย/VAT</th>
-            <th className="px-3 py-2 font-bold text-center text-xs w-16">จัดการ</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {vehicleList.length === 0 ? (
-            <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-400 text-xs italic">ยังไม่มีข้อมูลรถยนต์</td></tr>
-          ) : (
-            vehicleList.map((v, idx) => (
-              <tr key={v.id} className={`hover:bg-blue-50/50 transition-colors ${editingVehicleId === v.id ? 'bg-yellow-50' : ''}`}>
-                <td className="px-3 py-2 text-center text-xs text-gray-500 font-bold">{idx + 1}</td>
-                <td className="px-3 py-2 font-medium text-blue-700">{v.chassis_no}</td>
-                <td className="px-3 py-2 text-gray-700">{v.engine_no}</td>
-                <td className="px-3 py-2 text-gray-700">{v.brand}</td>
-                <td className="px-3 py-2 text-gray-700">{v.model}</td>
-                <td className="px-3 py-2 text-gray-700">{v.color}</td>
-                <td className="px-3 py-2 text-gray-700">{v.license_plate}</td>
-                <td className="px-3 py-2 text-right font-bold text-green-700">
-                  {((v.sell_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                </td>
-                <td className="px-3 py-2 text-center">
-                  <div className="flex justify-center gap-1">
-                    <button onClick={() => onEditVehicle(v)} className="p-1 rounded text-blue-600 hover:bg-blue-100"><FaPencil size={12} /></button>
-                    <button onClick={() => onDeleteVehicle(v.id)} className="p-1 rounded text-red-600 hover:bg-red-100"><FaTrash size={12} /></button>
-                  </div>
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
+          <thead className="bg-gray-50/50 text-gray-500 border-b border-gray-100">
+            <tr>
+              <th className="px-3 py-4 font-semibold w-12 text-center text-sm uppercase tracking-wider">ลำดับ</th>
+              <th className="px-3 py-4 font-semibold text-sm uppercase tracking-wider">ยี่ห้อ</th>
+              <th className="px-3 py-4 font-semibold text-sm uppercase tracking-wider">รุ่น / รุ่นย่อย</th>
+              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">CC</th>
+              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">ปีผลิต</th>
+              <th className="px-3 py-4 font-semibold text-sm uppercase tracking-wider">เลขตัวถัง</th>
+              <th className="px-3 py-4 font-semibold text-sm uppercase tracking-wider">เลขเครื่อง</th>
+              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">สีรถ</th>
+              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">สถานที่เก็บ</th>
+              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">เลขไมล์</th>
+              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">สภาพรถ</th>
+              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">สถานะ</th>
+              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">อายุสต็อก</th>
+              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">เกรด (In)</th>
+              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">เกรด (Out)</th>
+              <th className="px-3 py-4 font-semibold text-right text-sm uppercase tracking-wider">ราคาขาย</th>
+              <th className="px-3 py-4 font-semibold text-center text-sm uppercase tracking-wider w-16">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-50">
+            {vehicleList.length === 0 ? (
+              <tr><td colSpan={17} className="px-4 py-20 text-center text-gray-400 text-sm font-semibold italic uppercase tracking-widest">ยังไม่มีข้อมูลรถในรายการ</td></tr>
+            ) : (
+              currentItems.map((v, idx) => (
+                <tr key={v.id} className={`hover:bg-gray-50/50 transition-colors ${editingVehicleId === v.id ? 'bg-amber-50/50' : ''}`}>
+                  <td className="px-3 py-4 text-center text-sm text-gray-400 font-semibold">{startIndex + idx + 1}</td>
+                  <td className="px-3 py-4">
+                    <span className="font-semibold text-gray-900 text-sm">{v.brand}</span>
+                  </td>
+                  <td className="px-3 py-4">
+                    <span className="text-sm font-semibold text-gray-500 leading-tight">{v.model_desc} {v.sub_model}</span>
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <span className="font-semibold text-gray-500 text-sm">{v.engine_size ? `${v.engine_size}` : '-'}</span>
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <span className="text-sm font-semibold text-indigo-500">{v.manufacture_year || '-'}</span>
+                  </td>
+                  <td className="px-3 py-4">
+                    <span className="font-semibold text-blue-600 text-sm tracking-tight">{v.chassis_no}</span>
+                  </td>
+                  <td className="px-3 py-4">
+                    <span className="text-sm font-semibold text-gray-400">{v.engine_no}</span>
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <span className="text-gray-600 text-sm font-semibold">{v.color}</span>
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <span className="px-2 py-0.5 bg-gray-100 text-sm font-semibold text-gray-600 rounded-lg">{v.location || '-'}</span>
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <span className="text-sm font-semibold text-gray-400 tabular-nums">{v.mileage?.toLocaleString() || 0} กม.</span>
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <span className={`px-4 py-1.5 rounded text-sm font-semibold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>
+                      {v.condition || 'รถใหม่'}
+                    </span>
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <span className={`px-3 py-1.5 rounded-full text-sm font-semibold border uppercase tracking-widest ${
+                      v.stock_status === 'พร้อมขาย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 
+                      v.stock_status === 'จองแล้ว' ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                      'bg-gray-50 text-gray-500 border-gray-100'
+                    }`}>
+                      {v.stock_status || 'พร้อมขาย'}
+                    </span>
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <span className="text-sm font-semibold text-rose-500 bg-rose-50 px-2 rounded-lg">{v.aging_days || 0} วัน</span>
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <div className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-xl border border-gray-100 text-sm font-semibold justify-center min-w-[60px]">
+                      <span className="text-gray-600">{v.receive_condition || '-'}</span>
+                    </div>
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <div className="flex items-center gap-1 bg-indigo-50 px-2 py-1 rounded-xl border border-indigo-100 text-sm font-semibold justify-center min-w-[60px]">
+                      <span className="text-indigo-600">{v.current_status || '-'}</span>
+                    </div>
+                  </td>
+                  <td className="px-3 py-4 text-right font-semibold text-emerald-600 text-sm tabular-nums tracking-tight">
+                    {((v.sale_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                  </td>
+                  <td className="px-3 py-4 text-center">
+                    <div className="flex justify-center gap-1.5">
+                      <button onClick={() => onEditVehicle(v)} className="w-8 h-8 flex items-center justify-center rounded-xl text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all " title="แก้ไข"><FaPencil size={12} /></button>
+                      <button onClick={() => onDeleteVehicle(v.id)} className="w-8 h-8 flex items-center justify-center rounded-xl text-rose-300 hover:text-rose-500 hover:bg-rose-50 transition-all " title="ลบ"><FaTrash size={12} /></button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
         </table>
       </div>
+
+      {/* Pagination Footer */}
+      {totalPages > 1 && (
+        <div className="bg-gray-50 px-4 py-3 border-t border-gray-200 flex items-center justify-between">
+          <div className="text-sm text-gray-500 font-semibold">
+            แสดง {startIndex + 1} ถึง {Math.min(startIndex + itemsPerPage, vehicleList.length)} จากทั้งหมด {vehicleList.length} รายการ
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handlePrevPage}
+              disabled={currentPage === 1}
+              className="p-1.5 rounded-lg border border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            >
+              <FaAngleLeft size={14} />
+            </button>
+            
+            <div className="flex items-center gap-1">
+              {[...Array(totalPages)].map((_, i) => {
+                const pageNum = i + 1;
+                // Show only current, first, last and 1 near current
+                if (pageNum === 1 || pageNum === totalPages || (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)) {
+                  return (
+                    <button
+                      key={pageNum}
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`w-8 h-8 rounded-lg text-sm font-semibold transition-all ${
+                        currentPage === pageNum
+                          ? 'bg-orange-500 text-white shadow-lg shadow-orange-200'
+                          : 'bg-white border border-gray-300 text-gray-600 hover:border-orange-400 hover:text-orange-600'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                }
+                if (pageNum === currentPage - 2 || pageNum === currentPage + 2) {
+                  return <span key={pageNum} className="text-gray-400">...</span>;
+                }
+                return null;
+              })}
+            </div>
+
+            <button
+              onClick={handleNextPage}
+              disabled={currentPage === totalPages}
+              className="p-1.5 rounded-lg border border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            >
+              <FaAngleRight size={14} />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

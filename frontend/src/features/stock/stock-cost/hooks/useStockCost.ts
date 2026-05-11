@@ -1,94 +1,157 @@
 import { useState, useCallback } from 'react';
 import { useLocalStorage } from '../../../../hooks/useLocalStorage';
-import { useAuth } from '../../../auth/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
 let nextVehicleId = 100;
 
-const MOCK_COST_ITEMS: StockCostItem[] = [
-  {
-    id: 1,
-    cost_code: 'CST-2026-0001',
-    receive_code: 'RCV-2026-0001',
-    cost_date: '2026-04-01',
-    branch_id: 1,
-    branch_name: 'สาขาเชียงใหม่',
-    creditor_code: 'CR-001',
-    creditor_name: 'บริษัท ฮอนด้า ออโตโมบิล (ประเทศไทย) จำกัด',
-    receiver_code: 'EMP-001',
-    payment_type: 'credit',
-    credit_days: 30,
-    tax_invoice_no: 'TAX-2026-00001',
-    tax_invoice_date: '2026-04-01',
-    tax_receive_date: '2026-04-02',
-    delivery_no: 'DLV-0001',
-    delivery_date: '2026-04-01',
-    due_date: '2026-05-01',
-    vehicles: [
-      {
-        id: 1, chassis_no: 'MRHGB2120NY000001', engine_no: 'GB210E0000001',
-        brand: 'Honda', model: 'PCX160', variant: 'Standard', product_type: 'สกู๊ตเตอร์',
-        color: 'ขาว Pearl', cc: 160, quantity: 1, cost_price: 62000, sell_price_vat: 78000,
-      }
-    ],
-    goods_value: 127000,
-    vat_rate: 7,
-    vat_amount: 8890,
-    net_total: 135890,
-    status: 'recorded',
-    created_by: 'system',
-    created_date: '2026-04-01T10:30:00Z',
-  }
-];
+import { MOCK_COST_ITEMS } from '@/mocks/stockData';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
 export const useStockCost = () => {
   const { account } = useAuth()!;
-  const [items, setItems] = useLocalStorage<StockCostItem[]>('stock-costs', MOCK_COST_ITEMS);
-  const [loading] = useState(false);
+  const [storedItems, setStoredItems] = useLocalStorage<StockCostItem[]>('stock-costs-v2', MOCK_COST_ITEMS);
+  
+  // 📑 Pagination State
+  const [pagination, setPagination] = useState({
+    data: [] as StockCostItem[],
+    total: 0,
+    totalPages: 0,
+    currentPage: 1,
+    pageSize: 10
+  });
 
-  const addItem = useCallback((data: StockCostFormData, vehicleList: CostVehicleFormData[]) => {
-    const vehicles: CostVehicleItem[] = vehicleList.map((v) => ({ ...v, id: Date.now() + nextVehicleId++ }));
-    const goodsValue = vehicles.reduce((s, v) => s + v.cost_price * v.quantity, 0);
-    const vatAmount = Math.round(goodsValue * (data.vat_rate / 100) * 100) / 100;
-    const newItem: StockCostItem = {
-      ...data,
-      id: Math.max(...items.map((i) => i.id), 0) + 1,
-      branch_name: '',
-      vehicles,
-      goods_value: goodsValue,
-      vat_amount: vatAmount,
-      net_total: goodsValue + vatAmount,
-      created_by: account?.username || 'system',
-      created_date: new Date().toISOString(),
-    } as unknown as StockCostItem;
-    setItems((prev) => [...prev, newItem]);
-  }, [items, account, setItems]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { updateCost } = useVehicleMaster();
 
-  const updateItem = useCallback((id: number, data: StockCostFormData, vehicleList: CostVehicleFormData[]) => {
-    setItems((prev) => prev.map((item) => {
-      if (item.id !== id) return item;
-      const vehicles: CostVehicleItem[] = vehicleList.map((v, idx) => ({ ...v, id: item.vehicles[idx]?.id ?? (Date.now() + nextVehicleId++) }));
-      const goodsValue = vehicles.reduce((s, v) => s + v.cost_price * v.quantity, 0);
-      const vatAmount = Math.round(goodsValue * (data.vat_rate / 100) * 100) / 100;
-      return { ...item, ...data, vehicles, goods_value: goodsValue, vat_amount: vatAmount, net_total: goodsValue + vatAmount };
-    }));
-  }, [setItems]);
+  /**
+   * 📡 Fetch Items (Simulated Server-side Pagination)
+   */
+  const fetchItems = useCallback(async (status?: string, page = 1, limit = 10) => {
+    setLoading(true);
+    setError(null);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 600));
 
-  const requestCancel = useCallback((id: number, reason: string) => {
-    setItems((prev) => prev.map((item) => {
-      if (item.id !== id) return item;
-      return { 
-        ...item, 
-        status: 'cancelled', 
-        cancel_reason: reason, 
-        cancelled_by: account?.username || 'system' 
+      let filtered = [...storedItems];
+      if (status && status !== 'all') {
+        filtered = filtered.filter(i => i.status === status);
+      }
+
+      const startIndex = (page - 1) * limit;
+      const paginatedData = filtered.slice(startIndex, startIndex + limit);
+
+      setPagination({
+        data: paginatedData,
+        total: filtered.length,
+        totalPages: Math.ceil(filtered.length / limit),
+        currentPage: page,
+        pageSize: limit
+      });
+    } catch (err) {
+      setError('ไม่สามารถโหลดข้อมูลได้');
+    } finally {
+      setLoading(false);
+    }
+  }, [storedItems]);
+
+  const clearError = useCallback(() => setError(null), []);
+
+  const addItem = useCallback(async (data: StockCostFormData, vehicleList: CostVehicleFormData[]) => {
+    setLoading(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      const vehicles: CostVehicleItem[] = vehicleList.map((v) => ({ ...v, id: Date.now() + nextVehicleId++ }));
+      const amountBeforeTax = vehicles.reduce((s, v) => s + v.cost_price * v.quantity, 0);
+      const vatAmount = Math.round(amountBeforeTax * (data.vat_rate / 100) * 100) / 100;
+
+      vehicles.forEach(v => {
+        const itemVat = Math.round(v.cost_price * (data.vat_rate / 100) * 100) / 100;
+        updateCost(v.chassis_no, { cost_price: v.cost_price, vat_amount: itemVat, total_cost: v.cost_price + itemVat });
+      });
+
+      const newItem: StockCostItem = {
+        ...data,
+        id: Math.max(...storedItems.map((i) => i.id), 0) + 1,
+        vehicles,
+        amount_before_tax: amountBeforeTax,
+        vat_amount: vatAmount,
+        total_amount_inc_tax: amountBeforeTax + vatAmount,
+        created_by: account?.acc_user || 'system',
+        created_date: new Date().toISOString(),
       };
-    }));
-  }, [setItems, account]);
+      setStoredItems((prev) => [...prev, newItem]);
+      Alert.success('บันทึกต้นทุนเรียบร้อย');
+      return newItem;
+    } catch (err) {
+      Alert.error('บันทึกต้นทุนไม่สำเร็จ');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [storedItems, setStoredItems, updateCost, account]);
+
+  const updateItem = useCallback(async (id: number, data: StockCostFormData, vehicleList: CostVehicleFormData[]) => {
+    setLoading(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 700));
+      setStoredItems((prev) => prev.map((item) => {
+        if (item.id !== id) return item;
+        const vehicles: CostVehicleItem[] = vehicleList.map((v, idx) => ({ ...v, id: item.vehicles[idx]?.id ?? (Date.now() + nextVehicleId++) }));
+        const amountBeforeTax = vehicles.reduce((s, v) => s + v.cost_price * v.quantity, 0);
+        const vatAmount = Math.round(amountBeforeTax * (data.vat_rate / 100) * 100) / 100;
+        vehicles.forEach(v => {
+          const itemVat = Math.round(v.cost_price * (data.vat_rate / 100) * 100) / 100;
+          updateCost(v.chassis_no, { cost_price: v.cost_price, vat_amount: itemVat, total_cost: v.cost_price + itemVat });
+        });
+        return { ...item, ...data, vehicles, amount_before_tax: amountBeforeTax, vat_amount: vatAmount, total_amount_inc_tax: amountBeforeTax + vatAmount };
+      }));
+      Alert.success('แก้ไขข้อมูลสำเร็จ');
+    } catch (err) {
+      Alert.error('ไม่สามารถแก้ไขได้');
+    } finally {
+      setLoading(false);
+    }
+  }, [setStoredItems, updateCost]);
+
+  const requestCancel = useCallback(async (id: number, reason: string) => {
+    setLoading(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 600));
+      setStoredItems((prev) => prev.map((item) => {
+        if (item.id !== id) return item;
+        return { 
+          ...item, 
+          status: 'cancelled', 
+          cancel_reason: reason, 
+          cancelled_by: account?.acc_user || 'system',
+          cancelled_date: new Date().toISOString()
+        };
+      }));
+      Alert.success('ยกเลิกเอกสารต้นทุนเรียบร้อย');
+    } catch (err) {
+      Alert.error('ไม่สามารถยกเลิกได้');
+    } finally {
+      setLoading(false);
+    }
+  }, [setStoredItems, account]);
 
   const deleteItem = useCallback((id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  }, [setItems]);
+    setStoredItems((prev) => prev.filter((item) => item.id !== id));
+    Alert.success('ลบรายการต้นทุนสำเร็จ');
+  }, [setStoredItems]);
 
-  return { items, loading, addItem, updateItem, deleteItem, requestCancel };
+  return { 
+    items: pagination.data, 
+    pagination,
+    loading, 
+    error, 
+    clearError, 
+    fetchItems,
+    addItem, 
+    updateItem, 
+    deleteItem, 
+    requestCancel 
+  };
 };

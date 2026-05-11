@@ -2,10 +2,11 @@ import { useState, useEffect } from 'react';
 import { FaMagnifyingGlass, FaRotateLeft, FaEye } from 'react-icons/fa6';
 import { useInquiryInTransit, type InquiryInTransitResult } from '../hooks/useInquiryInTransit';
 import { inquiryInTransitApi } from '../services/inquiryInTransitApi';
-import type { LookupColumn } from '../../components/LookupModal';
-import LookupInput from '../../components/LookupInput';
-import Pagination from '../../components/Pagination';
+import type { LookupColumn } from '../../../../components/LookupModal';
+import LookupInput from '../../../../components/LookupInput';
+import Pagination from '../../../../components/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
+import { formatDateDMY } from '../../../../utils/format';
 
 const InquiryInTransitPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiryInTransit();
@@ -180,7 +181,7 @@ const InquiryInTransitPage = () => {
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 font-semibold mb-1">วันที่โอน</p>
-                      <p className="text-sm text-gray-600">{item.transferDate}</p>
+                      <p className="text-sm text-gray-600">{formatDateDMY(item.transferDate)}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 font-semibold mb-1">สาขาต้นทาง → ปลายทาง</p>
@@ -215,62 +216,87 @@ const InquiryInTransitPage = () => {
           title="รายละเอียดสินค้าระหว่างทาง"
           onClose={() => setSelectedItem(null)}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่เอกสาร</p>
-              <p className="text-sm font-bold text-gray-900">{selectedItem.documentNo}</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่โอน</p>
-              <p className="text-sm text-gray-700">{selectedItem.transferDate}</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สาขาที่โอน</p>
-              <p className="text-sm text-gray-700">{selectedItem.fromBranchName}</p>
-            </div>
+          <div className="space-y-5">
+            
 
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">รหัสสาขาที่รอรับ</p>
-              <p className="text-sm text-gray-700">{selectedItem.toBranchCode}</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ยี่ห้อ</p>
-              <p className="text-sm font-medium text-gray-900">{selectedItem.brand}</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">รุ่น</p>
-              <p className="text-sm text-gray-700">{selectedItem.model}</p>
-            </div>
+            <section className="rounded-2xl border border-orange-100 bg-orange-50/40 p-5">
+              <h4 className="text-sm font-bold text-orange-700 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-orange-600 text-white text-xs">1</span>
+                ข้อมูลเอกสารโอน
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่เอกสาร</p>
+                  <p className="text-sm font-bold text-gray-900">{selectedItem.documentNo}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่โอน</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedItem.transferDate)}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สาขาที่โอน</p>
+                  <p className="text-sm text-gray-700">{selectedItem.fromBranchName}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">รหัสสาขาที่รอรับ</p>
+                  <p className="text-sm text-gray-700">{selectedItem.toBranchCode}</p>
+                </div>
+                <div className="md:col-span-2 lg:col-span-2">
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเหตุ</p>
+                  <p className="text-sm text-gray-700 break-words">{selectedItem.note || '-'}</p>
+                </div>
+              </div>
+            </section>
 
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">แบบ</p>
-              <p className="text-sm text-gray-700">{selectedItem.style}</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สี</p>
-              <p className="text-sm text-gray-700">{selectedItem.color}</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ขนาด</p>
-              <p className="text-sm text-gray-700">{selectedItem.size}</p>
-            </div>
+            <section className="rounded-2xl border border-gray-100 bg-white p-5">
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">2</span>
+                ข้อมูลรถ
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ยี่ห้อ</p>
+                  <p className="text-sm font-medium text-gray-900">{selectedItem.brand}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">รุ่น</p>
+                  <p className="text-sm text-gray-700">{selectedItem.model}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">แบบ</p>
+                  <p className="text-sm text-gray-700">{selectedItem.style}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สี</p>
+                  <p className="text-sm text-gray-700">{selectedItem.color}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ขนาด</p>
+                  <p className="text-sm text-gray-700">{selectedItem.size}</p>
+                </div>
+              </div>
+            </section>
 
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขตัวถัง</p>
-              <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
-                {selectedItem.chassisNo}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขเครื่อง</p>
-              <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
-                {selectedItem.engineNo}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเหตุ</p>
-              <p className="text-sm text-gray-700">{selectedItem.note || '-'}</p>
-            </div>
+            <section className="rounded-2xl border border-gray-100 bg-white p-5">
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">3</span>
+                เลขอ้างอิงรถ
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขตัวถัง</p>
+                  <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
+                    {selectedItem.chassisNo}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขเครื่อง</p>
+                  <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
+                    {selectedItem.engineNo}
+                  </p>
+                </div>
+              </div>
+            </section>
           </div>
         </ModalFrame>
       )}

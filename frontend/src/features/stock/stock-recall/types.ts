@@ -15,6 +15,7 @@ export interface RecallVehicle {
   stock_status: StockStatus;
   status: string;
   status_date: string;
+  condition?: string; // 🔥 เพิ่มฟิลด์ที่หายไป
 }
 
 export interface RecallFormData {
@@ -23,4 +24,22 @@ export interface RecallFormData {
   from_branch_id: string;
   created_by: string;
   remark: string;
+  status?: string;
+  cancelled_by?: string;
+  cancelled_date?: string;
+}
+
+export interface RecallHistoryItem {
+  id: number;
+  recall_no: string;
+  recall_date: string;
+  from_branch_id?: string | number;
+  from_branch_name: string;
+  created_by: string;
+  total_vehicles: number;
+  status: 'pending' | 'completed' | 'cancelled';
+  remark?: string;
+  vehicles?: RecallVehicle[];
+  cancelled_by?: string;
+  cancelled_date?: string;
 }

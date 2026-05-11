@@ -1,129 +1,183 @@
 import { useState, useCallback } from 'react';
 import { useLocalStorage } from '../../../../hooks/useLocalStorage';
-import { useAuth } from '../../../auth/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 
 let nextVehicleId = 10;
 
-const MOCK_DATA: StockReceiveItem[] = [
-  {
-    id: 1,
-    receive_code: 'RCV-2026-0001',
-    receive_date: '2026-04-15',
-    delivery_date: '2026-04-14',
-    branch_id: 1,
-    branch_name: 'สาขาเมืองเชียงใหม่',
-    warehouse_id: 1,
-    warehouse_name: 'คลังหลัก',
-    creditor_code: 'CRD-001',
-    creditor_name: 'บริษัท ดาวสว่าง จำกัด',
-    delivery_no: 'DEL-001',
-    condition: 'รถใหม่',
-    status: 'received',
-    created_by: 'system',
-    created_date: '2026-04-15T08:00:00Z',
-    remark: '',
-    vehicles: [
-      {
-        id: 1,
-        chassis_no: 'JF4SD54A234500001',
-        engine_no: 'SD54E1234501',
-        license_plate: '',
-        brand: 'Honda',
-        model: 'CB150R',
-        sub_model: '',
-        color: 'สีดำ',
-        type_code: '',
-        cc: 150,
-        year: 2024,
-        mileage: 0,
-        storage_location: 'ชั้น 1 ตรง A',
-        sell_price_vat: 0,
-      }
-    ],
-  },
-];
+import { MOCK_RECEIVE_ITEMS } from '@/mocks/stockData';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
 export const useStockReceive = () => {
   const { account } = useAuth()!;
-  const [items, setItems] = useLocalStorage<StockReceiveItem[]>('stock-receives', MOCK_DATA);
-  const [loading] = useState(false);
+  const [storedItems, setStoredItems] = useLocalStorage<StockReceiveItem[]>('stock-receives-v3', MOCK_RECEIVE_ITEMS);
+  
+  // 📑 Pagination State
+  const [pagination, setPagination] = useState({
+    data: [] as StockReceiveItem[],
+    total: 0,
+    totalPages: 0,
+    currentPage: 1,
+    pageSize: 10
+  });
 
-  const addItem = useCallback((data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
-    const vehicles: ReceiveVehicleItem[] = vehicleList.map((v) => ({
-      ...v,
-      id: nextVehicleId++,
-      created_by: account?.username || 'system',
-      created_date: new Date().toISOString(),
-    }));
-    setItems((prev) => [
-      ...prev,
-      {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { upsertVehicle } = useVehicleMaster();
+
+  /**
+   * 📡 Fetch Items (Simulated Server-side Pagination & Filtering)
+   */
+  const fetchItems = useCallback(async (status?: string, page = 1, limit = 10) => {
+    setLoading(true);
+    setError(null);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 600));
+
+      let filtered = [...storedItems];
+      if (status && status !== 'all') {
+        filtered = filtered.filter(i => i.status === status);
+      }
+
+      const startIndex = (page - 1) * limit;
+      const paginatedData = filtered.slice(startIndex, startIndex + limit);
+
+      setPagination({
+        data: paginatedData,
+        total: filtered.length,
+        totalPages: Math.ceil(filtered.length / limit),
+        currentPage: page,
+        pageSize: limit
+      });
+    } catch (err) {
+      setError('ไม่สามารถโหลดข้อมูลได้');
+    } finally {
+      setLoading(false);
+    }
+  }, [storedItems]);
+
+  const clearError = useCallback(() => setError(null), []);
+
+  const addItem = useCallback(async (data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
+    setLoading(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      const now = new Date().toISOString();
+      const vehicles: ReceiveVehicleItem[] = vehicleList.map((v) => ({
+        ...v,
+        id: nextVehicleId++,
+        created_by: account?.acc_user || 'system',
+        created_date: now,
+      }));
+
+      // 🔗 Sync with Master Vehicle
+      vehicles.forEach(v => {
+        upsertVehicle({
+          chassis_no: v.chassis_no,
+          engine_no: v.engine_no,
+          brand_name: v.brand,
+          model_name: v.model_desc,
+          sub_model: v.sub_model,
+          color_name: v.color,
+          engine_size: v.engine_size,
+          manufacture_year: v.manufacture_year,
+          license_plate: v.license_plate,
+          branch_id: data.branch_id,
+          stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
+          receive_id: data.receive_id,
+          receive_date: data.receive_date,
+          sale_price_vat: v.sale_price_vat,
+        });
+      });
+
+      const newItem = {
         ...data,
-        id: Math.max(...prev.map((i) => i.id), 0) + 1,
-        branch_name: '',
-        warehouse_name: '',
-        created_by: account?.username || 'system',
-        created_date: new Date().toISOString(),
+        id: Math.max(...storedItems.map((i) => i.id), 0) + 1,
+        created_by: account?.acc_user || 'system',
+        created_date: now,
         vehicles,
-      },
-    ]);
-  }, [setItems, account]);
-
-  const updateItem = useCallback((id: number, data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
-    const vehicles: ReceiveVehicleItem[] = vehicleList.map((v) => ({
-      ...v,
-      id: nextVehicleId++,
-    }));
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, ...data, vehicles }
-          : item
-      )
-    );
-  }, [setItems]);
-
-  const requestCancel = useCallback((id: number, reason: string) => {
-    setItems((prev) => prev.map((item) => {
-      if (item.id !== id) return item;
-      return { 
-        ...item, 
-        status: 'cancelled', 
-        cancel_reason: reason, 
-        cancelled_by: account?.username || 'system' 
       };
-    }));
-  }, [setItems, account]);
 
-  const updateInvoices = useCallback((receiveCode: string, vehiclesWithInvoices: any[], batchHeader?: { invoice_no?: string; invoice_date?: string; invoice_issuer_name?: string }) => {
-    setItems((prev) => prev.map((item) => {
-      if (item.receive_code !== receiveCode) return item;
-      
+      setStoredItems((prev) => [...prev, newItem]);
+      Alert.success('บันทึกการรับรถสำเร็จ');
+      return newItem;
+    } catch (err) {
+      Alert.error('ไม่สามารถบันทึกได้');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [storedItems, setStoredItems, account, upsertVehicle]);
+
+  const updateItem = useCallback(async (id: number, data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
+    setLoading(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      setStoredItems((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, ...data, vehicles: vehicleList.map(v => ({ ...v, id: nextVehicleId++ })) } : item
+        )
+      );
+      Alert.success('แก้ไขข้อมูลสำเร็จ');
+    } catch (err) {
+      Alert.error('ไม่สามารถอัปเดตได้');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [setStoredItems]);
+
+  const requestCancel = useCallback(async (id: number, reason: string) => {
+    setLoading(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 600));
+      setStoredItems((prev) => prev.map((item) => {
+        if (item.id !== id) return item;
+        return { 
+          ...item, 
+          status: 'cancelled', 
+          cancel_reason: reason, 
+          cancelled_by: account?.acc_user || 'system',
+          cancelled_date: new Date().toISOString()
+        };
+      }));
+      Alert.success('ยกเลิกเอกสารเรียบร้อย');
+    } catch (err) {
+      Alert.error('ไม่สามารถยกเลิกได้');
+    } finally {
+      setLoading(false);
+    }
+  }, [setStoredItems, account]);
+
+  const updateInvoices = useCallback((receiveId: string, vehiclesWithInvoices: any[]) => {
+    setStoredItems((prev) => prev.map((item) => {
+      if (item.receive_id !== receiveId) return item;
       const updatedVehicles = item.vehicles.map((v) => {
         const update = vehiclesWithInvoices.find((uv) => uv.id === v.id);
         if (!update) return v;
-        return {
-          ...v,
-          invoice_no: update.invoice_no,
-          invoice_date: update.invoice_date,
-          invoice_issuer_name: update.invoice_issuer_name
-        };
+        return { ...v, ...update, invoice_updated_by: account?.acc_user || 'system', invoice_updated_date: new Date().toISOString() };
       });
-
-      return {
-        ...item,
-        invoice_no: batchHeader?.invoice_no || item.invoice_no,
-        invoice_date: batchHeader?.invoice_date || item.invoice_date,
-        invoice_issuer_name: batchHeader?.invoice_issuer_name || item.invoice_issuer_name,
-        vehicles: updatedVehicles
-      };
+      return { ...item, vehicles: updatedVehicles };
     }));
-  }, [setItems]);
+  }, [setStoredItems, account]);
 
   const deleteItem = useCallback((id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  }, [setItems]);
+    setStoredItems((prev) => prev.filter((item) => item.id !== id));
+    Alert.success('ลบรายการสำเร็จ');
+  }, [setStoredItems]);
 
-  return { items, loading, addItem, updateItem, updateInvoices, deleteItem, requestCancel };
+  return { 
+    items: pagination.data, 
+    allItems: storedItems,
+    pagination, 
+    loading, 
+    error, 
+    clearError, 
+    fetchItems, 
+    addItem, 
+    updateItem, 
+    updateInvoices, 
+    deleteItem, 
+    requestCancel 
+  };
 };

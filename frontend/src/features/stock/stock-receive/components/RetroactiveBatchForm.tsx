@@ -1,5 +1,5 @@
 import { TbFileInvoice } from 'react-icons/tb';
-import { FaCheck } from 'react-icons/fa6';
+import { FaCheck, FaRotate } from 'react-icons/fa6';
 
 interface RetroactiveBatchFormProps {
   batchForm: {
@@ -33,18 +33,20 @@ const RetroactiveBatchForm = ({
   inputCls
 }: RetroactiveBatchFormProps) => {
   return (
-    <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-      <div className="flex items-center gap-2 mb-1">
-        <TbFileInvoice className="w-4 h-4 text-accent-500" />
-        <h3 className="text-sm font-bold text-gray-700">กรอกข้อมูลใบกำกับภาษี</h3>
-      </div>
-      <p className="text-xs text-gray-400 mb-4 ml-6">กรอกแล้วกด "อัปเดตทั้งบิล" หรือ "อัปเดตเฉพาะคันที่เลือก" เพื่อเติมในตาราง</p>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <section className="rounded-[2.5rem] border border-gray-100 bg-white overflow-hidden shadow-sm">
+      <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex items-center gap-4 relative z-10">
+        <div className="p-2 bg-gray-900 border border-gray-800 text-orange-500 rounded-xl shadow-inner">
+          <TbFileInvoice size={24} />
+        </div>
         <div>
-          <label className={labelCls}>
-            เลขที่ใบกำกับภาษี <span className="text-red-500">*</span>
-          </label>
+          <h3 className="text-xl font-semibold text-white tracking-tight uppercase">จัดการข้อมูลใบกำกับภาษีแบบกลุ่ม</h3>
+          <p className="text-sm font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Bulk Invoice Assignment</p>
+        </div>
+      </div>
+
+      <div className="p-10 grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
+        <div className="space-y-2 group/field">
+          <label className={labelCls}>เลขที่ใบกำกับภาษี <span className="text-orange-500 font-black">*</span></label>
           <input
             value={batchForm.invoice_no}
             onChange={(e) => setBatchForm((p) => ({ ...p, invoice_no: e.target.value }))}
@@ -52,7 +54,7 @@ const RetroactiveBatchForm = ({
             placeholder="เช่น INV-2604001"
           />
         </div>
-        <div>
+        <div className="space-y-2">
           <label className={labelCls}>วันที่ใบกำกับ</label>
           <input
             type="date"
@@ -61,7 +63,7 @@ const RetroactiveBatchForm = ({
             className={inputCls}
           />
         </div>
-        <div>
+        <div className="space-y-2">
           <label className={labelCls}>ผู้ออกใบกำกับ</label>
           <input
             value={batchForm.invoice_issuer_name}
@@ -72,20 +74,20 @@ const RetroactiveBatchForm = ({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3 mt-4 pt-4 border-t border-gray-100">
+      <div className="flex flex-wrap gap-4 px-10 pb-10 relative z-10">
         <button
           onClick={onApplyAll}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-accent-500 hover:bg-accent-600 text-white shadow-md shadow-accent-200 transition-all"
+          className="flex items-center gap-3 px-10 py-3.5 rounded-2xl text-base font-semibold bg-orange-500 hover:bg-orange-600 text-white border border-orange-400 transition-all  shadow-lg shadow-orange-200/50"
         >
-          <FaCheck className="w-3 h-3" />
+          <FaRotate className="w-4 h-4" />
           อัปเดตทั้งบิล ({totalVehicles} รายการ)
         </button>
         <button
           onClick={onApplySelected}
           disabled={!someSelected}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-3 px-10 py-3.5 rounded-2xl text-base font-semibold bg-gray-50 hover:bg-gray-100 text-gray-500 border border-gray-200 transition-all disabled:opacity-40 disabled:cursor-not-allowed "
         >
-          <FaCheck className="w-3 h-3" />
+          <FaCheck className="w-4 h-4" />
           อัปเดตเฉพาะคันที่เลือก ({selectedCount})
         </button>
       </div>

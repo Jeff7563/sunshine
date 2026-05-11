@@ -1,10 +1,23 @@
-// Stock module entry point
+// Stock module entry point - v2
 export { StockLayout } from './layout';
+export { StockExtrasDashboard, VehicleEditDetailPage, VehicleEditChassisPage, ReportCancelLogPage, StockDesignSystemPage, StockDesignStandardV4 } from './extras';
 export { StockReceivePage, RetroactiveTaxInvoicePage } from './stock-receive';
-export { StockCostPage, CostSummaryPage } from './stock-cost';
+export { StockCostPage } from './stock-cost';
 export { StockRepairPage, RepairHistoryPage } from './stock-repair';
-export { StockTransferPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage } from './stock-transfer';
-export { ReportReceiveTransferPage, ReportTransferByChassisPage, ReportTransferWarehousePage, ReportInTransitPage, ReportReceiveCostPage, ReportInventoryPage, ReportReceiveSummaryPage, ReportCancelLogPage } from './stock-report';
+export { StockTransferPage, TransferWarehousePage, TransferReceivingPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage } from './stock-transfer';
+export {
+  ReportReceiveTransferPage,
+  ReportTransferByChassisPage,
+  ReportTransferWarehousePage,
+  ReportInTransitPage,
+  ReportReceiveCostPage,
+  ReportInventoryPage,
+  ReportReceiveSummaryPage,
+  ReportReceiveExcelPage,
+  ReportInventoryExcelPage,
+  ReportTransferExcelPage,
+  StockReportHubPage
+} from './stock-report';
 export { StockInquiryPage } from './stock-inquiry';
 export { StockBranchPage } from './stock-branch';
 export { StockWarehousePage } from './stock-warehouse';
