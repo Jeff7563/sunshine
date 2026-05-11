@@ -92,6 +92,7 @@ const parametersMenuItems: NavMenuItem[] = [
       {path: '/parameters/setup-sell/contract-statuses', label: 'สถานะสัญญา'},
       {path: '/parameters/setup-sell/collection-zones', label: 'โซนตามหนี้'},
       {path: '/parameters/setup-sell/setup-other-work', label: 'งานนอก + ของแถมอื่น ๆ'},
+      {path: '/parameters/setup-sell/setup-expense-entries', label: 'ค่าใช้จ่าย'},
     ],
   },
    {
