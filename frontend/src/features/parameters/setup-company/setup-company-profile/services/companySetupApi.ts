@@ -30,9 +30,9 @@ const mapToCompanySetupResult = (item: BackendCompanySetup): CompanySetupResult 
 const mapToBackendPayload = (data: CompanySetupFormData) => ({
   og_license_key: data.license_key,
   og_company_name: data.company_name,
-  og_address_line: data.address_line || null,
+  og_address_line: data.address_line || '',
   og_phone_number: data.phone_number,
-  og_tax_id: data.tax_id || null,
+  og_tax_id: data.tax_id || '',
   og_email: data.email,
 });
 

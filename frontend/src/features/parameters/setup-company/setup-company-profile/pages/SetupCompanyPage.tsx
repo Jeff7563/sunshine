@@ -20,6 +20,9 @@ const defaultFormData: CompanySetupFormData = {
   email: '',
 };
 
+const getItemIdentity = (item: CompanyProfileItem, index?: number) =>
+  item.id ?? `${item.license_key || 'company'}-${index ?? 'pending'}`;
+
 const SetupCompanyPage = () => {
   const { data, loading, error } = useCompanySetup();
   const [items, setItems] = useState<CompanyProfileItem[]>([]);
@@ -77,7 +80,7 @@ const SetupCompanyPage = () => {
         const updated = await companySetupApi.updateCompanySetup(editingDbId, formData);
         setItems((prev) =>
           prev.map((item) =>
-            item.license_key === editingId ? { ...item, ...formData, id: updated.id } : item
+            item.id === editingDbId ? { ...item, ...formData, id: updated.id ?? item.id } : item
           )
         );
       } else {
@@ -130,7 +133,15 @@ const SetupCompanyPage = () => {
           if (item.id !== undefined) {
             await companySetupApi.deleteCompanySetup(item.id);
           }
-          setItems((prev) => prev.filter((i) => i.license_key !== item.license_key));
+          setItems((prev) =>
+            prev.filter((currentItem, index) => {
+              if (item.id !== undefined) {
+                return currentItem.id !== item.id;
+              }
+
+              return getItemIdentity(currentItem, index) !== getItemIdentity(item);
+            })
+          );
           Swal.fire({ icon: 'success', title: 'ลบสำเร็จ', text: 'ข้อมูลถูกลบเรียบร้อยแล้ว', confirmButtonColor: '#f97316' });
         } catch {
           Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: 'ไม่สามารถลบข้อมูลได้', confirmButtonColor: '#f97316' });
@@ -299,8 +310,8 @@ const SetupCompanyPage = () => {
                     </td>
                   </tr>
                 ) : (
-                  filteredItems.map((item) => (
-                    <tr key={item.license_key} className="hover:bg-gray-50/70 transition-colors">
+                  filteredItems.map((item, index) => (
+                    <tr key={getItemIdentity(item, index)} className="hover:bg-gray-50/70 transition-colors">
                       <td className="px-4 py-4 text-sm text-gray-700">{item.license_key}</td>
                       <td className="px-4 py-4 text-sm text-gray-700">{item.company_name}</td>
                       <td className="px-4 py-4 text-sm text-gray-700">{item.phone_number}</td>

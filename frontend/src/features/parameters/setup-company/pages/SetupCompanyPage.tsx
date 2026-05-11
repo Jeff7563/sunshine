@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { TbShieldCheck, TbCurrencyDollar, TbUserCog, TbTextWrap, TbUsers, TbStar } from 'react-icons/tb';
 
-import InsuranceSetup from '../../insurance-companies/pages/InsuranceSetup';
-import FinanceSetup from '../../finance-companies/pages/FinanceSetup';
-import CreditorProfileSetup from '../../creditor-profiles/pages/CreditorProfileSetup';
-import NamePrefixSetup from '../../name-prefixes/pages/NamePrefixSetup';
-import CustomerGroupSetup from '../../customer-groups/pages/CustomerGroupSetup';
-import CustomerGradeSetup from '../../customer-grades/pages/CustomerGradeSetup';
+import InsuranceSetup from '../insurance-companies/pages/InsuranceSetup';
+import FinanceSetup from '../finance-companies/pages/FinanceSetup';
+import CreditorProfileSetup from '../creditor-profiles/pages/CreditorProfileSetup';
+import NamePrefixSetup from '../name-prefixes/pages/NamePrefixSetup';
+import CustomerGroupSetup from '../customer-groups/pages/CustomerGroupSetup';
+import CustomerGradeSetup from '../customer-grades/pages/CustomerGradeSetup';
 
 export interface TabConfig {
   id: string;
