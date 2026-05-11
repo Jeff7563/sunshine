@@ -57,11 +57,11 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction }) 
         onClick={() => setIsOpen(false)}
       />
 
-      <div ref={menuRef} className="fixed bottom-8 left-8 z-[9999] flex flex-col-reverse items-start gap-5">
+      <div ref={menuRef} className="fixed bottom-8 left-8 z-[9999] flex flex-col-reverse items-start gap-5 pointer-events-none">
         {/* Main Trigger Button */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className={`w-14 h-14 rounded-2xl shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group relative overflow-hidden z-20 flex items-center justify-center ${
+          className={`w-14 h-14 rounded-2xl shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group relative overflow-hidden z-20 flex items-center justify-center pointer-events-auto ${
             isOpen ? 'bg-gray-950 text-white rotate-180' : 'bg-orange-500 text-white active:scale-90'
           }`}
         >
@@ -74,8 +74,9 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction }) 
         </button>
 
         {/* Action Menu (Vertical List) */}
-        {/* Action Menu (Vertical List) */}
-        <div className="flex flex-col-reverse items-start gap-4 pointer-events-none">
+        <div className={`flex flex-col-reverse items-start gap-4 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          isOpen ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto' : 'opacity-0 translate-y-12 scale-75'
+        }`}>
           {displayedActions.map((action, idx) => (
             <button
               key={action.id}

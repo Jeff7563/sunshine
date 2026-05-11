@@ -59,8 +59,15 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
           <button
-            onClick={onBack}
-            className="p-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-gray-600 transition-all bg-white"
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              console.log('StickyFormHeader: Back button triggered');
+              if (onBack) onBack();
+              else window.history.back();
+            }}
+            className="p-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 active:scale-95 text-gray-600 transition-all bg-white shadow-sm cursor-pointer z-50"
           >
             <FaArrowLeft size={16} />
           </button>

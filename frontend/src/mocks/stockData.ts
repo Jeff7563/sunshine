@@ -78,7 +78,34 @@ export const MOCK_VEHICLES: MockVehicle[] = [
     stock_status: 'พร้อมขาย', 
     condition: 'รถใหม่',
     status_date: '2026-04-15',
-    contract_no: 'C-690501-002'
+    contract_no: ''
+  },
+  { 
+    id: 3, 
+    chassis_no: 'REAL-CASE-TEST-001', 
+    engine_no: 'ENG-999-XYZ', 
+    license_plate: 'ชบ-999 ชลบุรี', 
+    brand_name: 'YAMAHA', 
+    model_name: 'XMAX 300', 
+    color_name: 'แดง-ดำ', 
+    warehouse_id: 'W03', 
+    warehouse_name: 'คลังสาขาเชียงใหม่', 
+    aging_days: 5, 
+    stock_status: 'จองแล้ว', 
+    condition: 'รถใหม่',
+    status_date: '2026-05-10',
+    contract_no: 'CNT-2026-8888',
+    // Extra fields for edit detail page
+    transfer_no: 'TRF-2026-005',
+    transfer_date: '2026-05-01',
+    ref_no: 'REF-AUTO-99',
+    sale_type: 'H',
+    grade_in: 'A+',
+    grade_out: 'A',
+    mileage: 15,
+    key_no: 'KEY-X-001',
+    vin_no: 'REAL-CASE-TEST-001',
+    vehicle_registration: 'ชบ-999 ชลบุรี'
   },
 ];
 

@@ -3,8 +3,7 @@ import { createPortal } from 'react-dom';
 import { FaFloppyDisk } from 'react-icons/fa6';
 import { TbReplace, TbPlus, TbFolder, TbFileText, TbNotes, TbCar, TbArrowRight, TbArrowDown } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import PageHeader from '../../components/PageHeader';
-import { LookupModal, ScrollToTop, ContractPreviewModal } from '../../components';
+import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal } from '../../components';
 import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
@@ -116,24 +115,21 @@ const VehicleEditChassisPage = () => {
    return (
       <div className="relative min-h-screen bg-[#fcfdfe] text-slate-900 antialiased overflow-hidden flex flex-col h-full">
          <div ref={scrollRef} className="flex flex-col h-full overflow-y-auto pb-20">
-            {/* Page Header V4 */}
-            <div className="bg-white border-b border-slate-100 px-6 lg:px-8 py-5 sticky top-0 z-50 backdrop-blur-md bg-white/90">
-               <PageHeader
-                  icon={TbReplace}
-                  title="แก้ไขหมายเลขตัวถัง"
-                  onBack={() => window.history.back()}
-                  extra={
-                     <div className="flex items-center gap-3">
-                        <button onClick={handleNew} className="px-6 py-2.5 bg-white border-2 border-orange-200 rounded-xl text-sm font-bold text-orange-600 hover:bg-orange-50 transition-all flex items-center gap-2 shadow-sm">
-                           <TbPlus size={20} /> เริ่มรายการใหม่
-                        </button>
-                        <button onClick={handleSubmit} className="px-10 py-2.5 bg-orange-500 text-white rounded-xl hover:bg-orange-600 text-sm font-black shadow-lg shadow-orange-200/50 transition-all flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]">
-                           <FaFloppyDisk size={18} /> ยืนยันการแก้ไข
-                        </button>
-                     </div>
-                  }
-               />
-            </div>
+            {/* Standardized V4 Sticky Header */}
+            <StickyFormHeader
+               title="แก้ไขหมายเลขตัวถัง"
+               icon={TbReplace}
+               breadcrumbs={[{ label: 'Stock' }, { label: 'Extras' }, { label: 'Edit Chassis', active: true }]}
+               onBack={() => window.history.back()}
+               onSave={handleSubmit}
+               onExit={() => window.history.back()}
+               onNew={handleNew}
+               recorderName="แอดมินระบบ"
+               recordDate="11 พ.ค. 2569 07:00"
+               docNo={formData.chassis_no_old || '--'}
+               docLabel="OLD CHASSIS"
+               saveLabel="ยืนยันการแก้ไข"
+            />
 
             {/* Content Area */}
             <div className="p-6 lg:p-8 max-w-[1580px] mx-auto w-full">

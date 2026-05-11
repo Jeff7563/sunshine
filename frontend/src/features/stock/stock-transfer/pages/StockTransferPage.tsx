@@ -161,7 +161,10 @@ const StockTransferPage = () => {
       <StickyFormHeader
         title="บันทึกการโอนย้ายรถออกจากสาขา" icon={TbArrowsTransferDown}
         breadcrumbs={[{ label: 'Stock' }, { label: 'Transfer', active: true }]}
-        onBack={() => setViewMode('dashboard')} 
+        onBack={() => {
+          console.log('Transfer: Back to dashboard');
+          setViewMode('dashboard');
+        }} 
         onSave={isCancelled ? undefined : handleSubmit}
         onExit={() => setViewMode('dashboard')} 
         onNew={() => handleNew(false)}

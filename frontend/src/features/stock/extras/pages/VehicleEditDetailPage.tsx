@@ -8,8 +8,7 @@ import { createPortal } from 'react-dom';
 import { FaFloppyDisk } from 'react-icons/fa6';
 import { TbEdit, TbPlus, TbLayoutColumns, TbCar, TbFileText, TbSettings, TbArrowLeft } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import PageHeader from '../../components/PageHeader';
-import { LookupModal, ScrollToTop, ContractPreviewModal, AuditLogTimeline } from '../../components';
+import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal, AuditLogTimeline } from '../../components';
 import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
@@ -195,30 +194,21 @@ const VehicleEditDetailPage = () => {
     <div className="relative min-h-screen bg-[#fcfdfe] text-slate-900 antialiased overflow-hidden flex flex-col h-full">
       <div ref={scrollRef} className="flex flex-col h-full overflow-y-auto pb-20">
 
-        {/* Page Header V4 */}
-        <div className="bg-white border-b border-slate-100 px-6 lg:px-8 py-5 sticky top-0 z-50 backdrop-blur-md bg-white/90">
-          <PageHeader
-            icon={TbEdit}
-            title="แก้ไขรายละเอียดรถ"
-            onBack={() => window.history.back()}
-            extra={
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={handleNew}
-                  className="px-6 py-2.5 bg-white border-2 border-orange-200 rounded-xl text-sm font-bold text-orange-600 hover:bg-orange-50 transition-all flex items-center gap-2 shadow-sm"
-                >
-                  <TbPlus size={20} /> เริ่มรายการใหม่
-                </button>
-                <button
-                  onClick={handleSubmit}
-                  className="px-10 py-2.5 bg-orange-500 text-white rounded-xl hover:bg-orange-600 text-sm font-bold shadow-lg shadow-orange-200/50 transition-all flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  <FaFloppyDisk size={18} /> ยืนยันการแก้ไข
-                </button>
-              </div>
-            }
-          />
-        </div>
+        {/* Standardized V4 Sticky Header */}
+        <StickyFormHeader
+          title="แก้ไขรายละเอียดรถ"
+          icon={TbEdit}
+          breadcrumbs={[{ label: 'Stock' }, { label: 'Extras' }, { label: 'Edit Detail', active: true }]}
+          onBack={() => window.history.back()}
+          onSave={handleSubmit}
+          onExit={() => window.history.back()}
+          onNew={handleNew}
+          recorderName="แอดมินระบบ" // Mock หรือดึงจาก Auth
+          recordDate="11 พ.ค. 2569 07:00" // Mock หรือดึงจาก data
+          docNo={formData.chassis_no || '--'}
+          docLabel="CHASSIS NO."
+          saveLabel="ยืนยันการแก้ไข"
+        />
 
         <div className="p-6 lg:p-8 max-w-[1580px] mx-auto w-full">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
@@ -425,13 +415,37 @@ const VehicleEditDetailPage = () => {
             <AuditLogTimeline 
               logs={[
                 {
+                  log_id: '3',
+                  action_type: 'UPDATE',
+                  module_name: 'vehicle-edit-detail',
+                  ref_no: formData.chassis_no,
+                  performed_by: 'กิตติศักดิ์ รักดี (S003)',
+                  performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), // 1 day ago
+                  reason: 'แก้ไขเลขเครื่องยนต์เนื่องจากบันทึกผิดพลาดในขั้นตอนรับรถ',
+                  changes: [
+                    { field_name: 'engine_no', field_label: 'เลขเครื่องยนต์', old_value: 'ENG-OLD-123', new_value: formData.engine_no }
+                  ]
+                },
+                {
+                  log_id: '2',
+                  action_type: 'UPDATE',
+                  module_name: 'stock-transfer',
+                  ref_no: formData.chassis_no,
+                  performed_by: 'สมชาย สายซ่อม (S001)',
+                  performed_at: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(), // 2 days ago
+                  reason: 'โอนย้ายรถจากคลังสำนักงานใหญ่ เข้าคลังสาขาเชียงใหม่',
+                  changes: [
+                    { field_name: 'warehouse_id', field_label: 'คลังสินค้า', old_value: 'คลังกลาง (W01)', new_value: 'คลังสาขาเชียงใหม่ (W03)' }
+                  ]
+                },
+                {
                   log_id: '1',
                   action_type: 'CREATE',
                   module_name: 'stock-receive',
                   ref_no: formData.chassis_no,
                   performed_by: 'SYSTEM AUTO',
-                  performed_at: new Date().toISOString(),
-                  reason: 'รับรถเข้าสต็อกครั้งแรก'
+                  performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), // 5 days ago
+                  reason: 'รับรถใหม่เข้าสต็อก (RCV-2026-0002)'
                 }
               ]} 
             />
