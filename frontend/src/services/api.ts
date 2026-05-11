@@ -1,8 +1,17 @@
 import axios from 'axios';
 import { getStoredToken } from '../utils';
 
-// ใช้ /api เพื่อให้ Vite proxy จัดการเรื่อง CORS ตามที่ตั้งไว้ใน vite.config.js
-const BASE_URL = '/api';
+// ฟังก์ชันดึง URL ของ Backend จาก Environment Variables
+const getBackendURL = (): string => {
+  const envURL = (import.meta as any).env.VITE_BACKEND_URL;
+
+  if (envURL) {
+    return String(envURL).replace(/\/$/, '');
+  }
+
+  // Fallback สำหรับ Local Development
+  return 'http://10.10.10.70:8099';
+};
 
 // สร้าง Instance ของ Axios
 const api = axios.create({
@@ -41,9 +50,16 @@ api.interceptors.response.use(
       // }
     }
     
-    // ดึง Error Message จาก Backend ถ้ามี
+    // ดึง Error Message จาก Backend ถ้ามี และคงสถานะ HTTP ไว้ให้ปลายทางตัดสินใจได้
     const message = error.response?.data?.error || error.message || 'Something went wrong';
-    return Promise.reject(new Error(message));
+    const normalizedError = new Error(message) as Error & {
+      status?: number;
+      response?: unknown;
+    };
+    normalizedError.status = error.response?.status;
+    normalizedError.response = error.response;
+
+    return Promise.reject(normalizedError);
   }
 );
 
