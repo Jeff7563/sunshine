@@ -1,13 +1,13 @@
 import { useState, useMemo, useRef } from 'react';
-import { FaListUl, FaRegFileExcel, FaFloppyDisk } from 'react-icons/fa6';
+import { FaRegFileExcel } from 'react-icons/fa6';
 import { TbTools, TbFileCheck, TbCurrencyBaht, TbBuildingWarehouse, TbHistory, TbSearch } from 'react-icons/tb';
 import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/sweetalert';
 import { useStockRepair } from '../hooks/useStockRepair';
-import { PageHeader, Pagination, LookupModal, DashboardMainTable, ScrollToTop } from '@/components';
+import { PageHeader, LookupModal, DashboardMainTable, ScrollToTop } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 import { usePagination } from '../../hooks/usePagination';
-import type { StockRepairItem, RepairLineItem, RepairLineFormData } from '../types';
+import type { StockRepairItem, RepairLineItem } from '../types';
 
 interface RepairTotals {
   cost: number;
@@ -51,9 +51,9 @@ const RepairHistoryPage = () => {
         const promises = json.map((row, index) => {
           const subtotal = Number(row.cost) || 0;
           return addItem({
-            record_no: '', job_no: row.job_no || `IMP-${Date.now()}-${index}`,
-            record_date: new Date().toISOString().split('T')[0], branch_id: 1, chassis_no: row.chassis_no || '',
-            brand: row.brand || '', model_name: row.model || '', model_desc: row.model || '', sub_model: '', color: '', license_plate: '', type_code: '', engine_size: '', condition: 'รถใหม่',
+            record_no: '', job_no: (row.job_no || `IMP-${Date.now()}-${index}`) as string,
+            record_date: (new Date().toISOString().split('T')[0]) as string, branch_id: 1, chassis_no: (row.chassis_no || '') as string,
+            brand: (row.brand || '') as string, model_name: (row.model || '') as string, model_desc: (row.model || '') as string, sub_model: '', color: '', license_plate: '', type_code: '', engine_size: '', condition: 'รถใหม่',
             staff_id: 'SYSTEM', mechanic_id: 'M001', vat_rate: 7, current_status: 'pending', created_by: 'SYSTEM', created_date: new Date().toISOString()
           }, [{ item_name: 'นำเข้าจาก Excel', quantity: 1, unit_cost: subtotal, item_vat: subtotal * 0.07, total_inc_vat: subtotal * 1.07 }]);
         });

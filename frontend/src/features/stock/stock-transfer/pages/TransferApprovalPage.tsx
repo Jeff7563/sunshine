@@ -217,7 +217,7 @@ const TransferApprovalPage = () => {
       />
 
       <div className="flex-1 min-h-0 p-8 space-y-10">
-        <ApprovalReviewHeader formData={formData} userName={userName} branches={branches} warehouses={warehouses} />
+        <ApprovalReviewHeader formData={formData} branches={branches} warehouses={warehouses} />
 
         <div className="bg-white rounded-[3rem] border border-gray-100 shadow-sm overflow-hidden max-w-[1600px] mx-auto group/table">
           <div className="bg-gray-950 px-10 py-6 flex items-center justify-between border-b-2 border-orange-500">

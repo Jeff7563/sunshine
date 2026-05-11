@@ -1,4 +1,4 @@
-import { FaFloppyDisk } from 'react-icons/fa6';
+
 
 export interface InvoiceVehicle {
   id: number;
@@ -18,7 +18,6 @@ interface RetroactiveVehicleTableProps {
   onToggleSelectAll: (checked: boolean) => void;
   onUpdateField: (id: number, field: keyof InvoiceVehicle, value: string) => void;
   onCheckDuplicate?: (id: number, invoiceNo: string) => void;
-  onSave: () => void;
   allSelected: boolean;
 }
 
@@ -28,7 +27,6 @@ const RetroactiveVehicleTable = ({
   onToggleSelectAll,
   onUpdateField,
   onCheckDuplicate,
-  onSave,
   allSelected
 }: RetroactiveVehicleTableProps) => {
   return (

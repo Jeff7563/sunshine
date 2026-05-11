@@ -11,14 +11,9 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
 import type { Account } from '@/features/auth/types';
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
-import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
 
-interface CreditorItem {
-  supplier_id: string;
-  creditor_name: string;
-}
+
+
 
 type StockStatusFilter = 'all' | 'new' | 'used';
 type PrintType = 'horizontal' | 'vertical';
@@ -47,7 +42,7 @@ const ReportReceiveSummaryPage = () => {
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     date_from: '', date_to: '',
@@ -361,12 +356,12 @@ const ReportReceiveSummaryPage = () => {
                 <div className="w-full h-px bg-gray-100" />
                 <div className="flex justify-between items-center">
                   <span className="text-[12px] font-bold text-gray-400">จำนวนรถรวม</span>
-                  <span className="text-[14px] font-bold text-indigo-600">{grandCount} คัน</span>
+                  <span className="text-[14px] font-bold text-orange-600">{grandCount} คัน</span>
                 </div>
                 <div className="w-full h-px bg-gray-100" />
                 <div className="flex justify-between items-center">
                   <span className="text-[12px] font-bold text-gray-400">รวมราคาทุน</span>
-                  <span className="text-[13px] font-bold text-indigo-700 tabular-nums">
+                  <span className="text-[13px] font-bold text-orange-700 tabular-nums">
                     {grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </span>
                 </div>

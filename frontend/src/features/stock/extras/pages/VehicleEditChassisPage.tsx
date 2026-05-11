@@ -1,13 +1,10 @@
 import { useState, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbReplace, TbPlus, TbFolder, TbFileText, TbNotes, TbCar, TbArrowRight, TbArrowDown } from 'react-icons/tb';
+import { TbReplace, TbCar, TbFolder, TbFileText, TbNotes, TbArrowDown } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal } from '../../components';
-import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
-import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
-import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
-import type { VehicleEditChassisFormData, LookupVehicleItem } from '../types';
+import { FormInput, SidebarSection } from '../../components/FormElements';
+import { createAuditEntry } from '../../utils/auditLogger';
+import type { VehicleEditChassisFormData } from '../types';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
 const emptyForm: VehicleEditChassisFormData = {

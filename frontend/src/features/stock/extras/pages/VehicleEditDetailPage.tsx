@@ -4,20 +4,16 @@
  * ช่วยให้ผู้ใช้งานสามารถปรับปรุงข้อมูลรถในสต็อกให้ถูกต้องตามสภาพจริงหรือเอกสารที่อัปเดต
  */
 import { useState, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
-import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbEdit, TbPlus, TbLayoutColumns, TbCar, TbFileText, TbSettings, TbArrowLeft } from 'react-icons/tb';
+import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal, AuditLogTimeline } from '../../components';
 import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
-import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import type {
   VehicleEditDetailFormData,
-  LookupVehicleItem,
   BrandItem,
   ModelItem,
   ColorItem,

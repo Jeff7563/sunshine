@@ -15,7 +15,7 @@ interface ReceiveDocument {
 }
 
 const RetroactiveTaxInvoiceContent = () => {
-  const { allItems: items, updateInvoices } = useStockReceive();
+  const { allItems: items } = useStockReceive();
   const [mode, setMode] = useState<'add' | 'edit'>('add');
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');
@@ -184,20 +184,7 @@ const RetroactiveTaxInvoiceContent = () => {
     }));
   };
 
-  const handleSave = async () => {
-    if (!receiveDoc) return;
 
-    const result = await Alert.confirm('ยืนยันการบันทึก?', 'ข้อมูลใบกำกับภาษีจะถูกบันทึกลงในระบบ', 'question');
-
-    if (result.isConfirmed) {
-      updateInvoices(receiveDoc.receive_id, vehicles);
-      Alert.success('บันทึกสำเร็จ');
-      setReceiveDoc(null);
-      setVehicles([]);
-      setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: '' });
-      setSearchValue('');
-    }
-  };
 
   const handleTabChange = (newMode: 'add' | 'edit') => {
     if (newMode === mode) return;
@@ -308,7 +295,6 @@ const RetroactiveTaxInvoiceContent = () => {
           onToggleSelectAll={toggleSelectAll}
           onUpdateField={updateVehicleField}
           onCheckDuplicate={handleCheckDuplicate}
-          onSave={handleSave}
           allSelected={allSelected}
         />
       )}

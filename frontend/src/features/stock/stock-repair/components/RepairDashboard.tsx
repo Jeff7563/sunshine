@@ -1,5 +1,5 @@
 import { FaPlus, FaMagnifyingGlass } from 'react-icons/fa6';
-import { TbTools, TbSearch } from 'react-icons/tb';
+import { TbTools } from 'react-icons/tb';
 import { SummaryCard, SearchBar, ActionSpeedDial } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import type { StockRepairItem } from '../types';
@@ -104,8 +104,7 @@ const RepairDashboard = ({
         }
         paginatedItems={paginatedItems}
         onEdit={onEdit}
-        onDelete={(id) => onRequestCancel(id)}
-        onCancelRequest={(id, reason) => onRequestCancel(id)}
+        onCancelRequest={(id: number, _reason?: string) => onRequestCancel(id)}
         currentPage={currentPage}
         totalItems={totalItems}
         pageSize={pageSize}

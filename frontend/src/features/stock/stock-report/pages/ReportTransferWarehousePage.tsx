@@ -10,8 +10,6 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
 import type { Account } from '@/features/auth/types';
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
 import { StockTransferItem } from '../../stock-transfer/types';
 
 type SortOrder = 'by_branch' | 'by_date' | 'by_brand_product' | 'by_type';
@@ -46,7 +44,7 @@ const ReportTransferWarehousePage = () => {
   const { items: warehouses } = useStockWarehouse();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     from_branch_id: '', from_branch_name: '',

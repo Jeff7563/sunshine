@@ -38,7 +38,6 @@ interface TransferDashboardProps {
   setCurrentPage: (p: number) => void;
   pageSize: number;
   setPageSize: (s: number) => void;
-  userName: string;
   onNew: () => void;
   onRowClick: (item: StockTransferItem) => void;
   onNavigateWarehouse: () => void;
@@ -52,7 +51,7 @@ const TransferDashboard = ({
   branches, warehouses, statusFilter, setStatusFilter,
   historySearchTerm, setHistorySearchTerm,
   currentPage, setCurrentPage, pageSize, setPageSize,
-  userName, onNew, onRowClick,
+  onNew, onRowClick,
   onNavigateWarehouse, onNavigateApproval, onNavigateReceiving, onOpenInquiry,
 }: TransferDashboardProps) => {
   return (
@@ -75,14 +74,14 @@ const TransferDashboard = ({
         </div>
       </section>
 
-      <TransferSummaryCards items={savedItems} statusFilter={statusFilter} setStatusFilter={setStatusFilter} userName={userName} />
+      <TransferSummaryCards items={savedItems} statusFilter={statusFilter} setStatusFilter={setStatusFilter} />
 
       <TransferHistoryTable
         items={paginatedHistory} searchTerm={historySearchTerm} setSearchTerm={setHistorySearchTerm}
         branches={branches} warehouses={warehouses}
         currentPage={currentPage} pageSize={pageSize}
         onPageChange={setCurrentPage} onPageSizeChange={s => { setPageSize(s); setCurrentPage(1); }}
-        userName={userName} onRowClick={onRowClick}
+        onRowClick={onRowClick}
       />
       <ScrollToTop />
       <ActionSpeedDial actions={['transfer_form']} onAction={action => { if (action === 'transfer_form') Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'); }} />

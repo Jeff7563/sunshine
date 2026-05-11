@@ -4,7 +4,6 @@ import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -12,12 +11,9 @@ import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/comp
 import { usePagination } from '../../hooks/usePagination';
 import { StockReceiveItem } from '../../stock-receive/types';
 import type { Account } from '@/features/auth/types';
-import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
 
-interface CreditorItem {
-  supplier_id: string;
-  creditor_name: string;
-}
+
+
 
 type SortOrder = 'by_model_type_color' | 'by_chassis' | 'by_receive_date' | 'by_product_group';
 type StockStatusFilter = 'all' | 'new' | 'used';
@@ -41,6 +37,7 @@ interface InventoryVehicle {
 
 const ReportInventoryPage = () => {
   const navigate = useNavigate();
+  const scrollRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const [processedData, setProcessedData] = useState<InventoryVehicle[]>([]);
   const { items } = useStockReceive();

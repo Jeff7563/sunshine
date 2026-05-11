@@ -83,9 +83,9 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
         setRepairHistory([{
           id: Date.now(),
           job_no: `JOB-${new Date().toISOString().slice(2,10).replace(/-/g,'')}-001`,
-          record_date: new Date().toISOString().split('T')[0],
+          record_date: new Date().toISOString().split('T')[0] as string,
           branch_id: 'B01',
-          chassis_no: found.chassis_no,
+          chassis_no: found.chassis_no as string,
           cost_net: 1500.00,
           tax_amount: 105.00,
           total_amount: 1605.00,
@@ -125,8 +125,8 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
           try {
             const { importFromExcel } = await import('../../utils/excelUtils');
             const items = await importFromExcel(file);
-            if (items.length > 0) {
-              const firstChassis = items[0].chassis_no;
+            if (items && items.length > 0) {
+              const firstChassis = (items[0] as any).chassis_no;
               if (firstChassis) {
                 setSearchValue(firstChassis);
                 handleSearch(firstChassis);
@@ -454,6 +454,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
       <LookupModal
         open={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
+        onSelect={() => {}}
         title={`รายละเอียดการซ่อม: ${selectedJob?.job_no}`}
         data={mockRepairItems}
         columns={[

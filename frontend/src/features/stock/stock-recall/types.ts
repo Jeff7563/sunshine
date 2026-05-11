@@ -16,6 +16,7 @@ export interface RecallVehicle {
   status: string;
   status_date: string;
   condition?: string; // 🔥 เพิ่มฟิลด์ที่หายไป
+  vehicle_id?: string;
 }
 
 export interface RecallFormData {

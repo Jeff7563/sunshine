@@ -13,6 +13,7 @@ import RepairPartsTable from '../components/RepairPartsTable';
 import RepairInquiryView from '../components/RepairInquiryView';
 import RepairDashboard from '../components/RepairDashboard';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { MOCK_STAFF } from '@/mocks/stockData';
 
 const emptyForm: StockRepairFormData = {
   record_no: '', job_no: '', chassis_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
@@ -40,7 +41,7 @@ const StockRepairPage = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const { items, pagination, loading, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
+  const { items, pagination, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
   const { items: branches } = useStockBranch();
   const { vehicles } = useVehicleMaster();
 

@@ -8,7 +8,6 @@ import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import type { Account } from '@/features/auth/types';
-import type { StockBranch } from '../../stock-branch/types';
 import { StockTransferItem, TransferVehicle } from '../../stock-transfer/types';
 
 type PrintType = 'horizontal' | 'vertical';
@@ -30,7 +29,7 @@ const ReportInTransitPage = () => {
   const { items: branches } = useStockBranch();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     from_branch_id: '', from_branch_name: '',

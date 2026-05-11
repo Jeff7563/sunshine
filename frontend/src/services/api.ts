@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getStoredToken, clearStoredAuth } from '../utils';
+import { getStoredToken } from '../utils';
 
 // ใช้ /api เพื่อให้ Vite proxy จัดการเรื่อง CORS ตามที่ตั้งไว้ใน vite.config.js
 const BASE_URL = '/api';

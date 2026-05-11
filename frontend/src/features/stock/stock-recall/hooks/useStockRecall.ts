@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
-import type { RecallHistoryItem, RecallVehicle } from '../types';
+import type { RecallHistoryItem } from '../types';
 
 import { MOCK_RECALL_HISTORY } from '@/mocks/stockData';
 

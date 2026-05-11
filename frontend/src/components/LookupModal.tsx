@@ -8,6 +8,8 @@ export interface LookupColumn {
   label: string;
   width?: string;
   align?: 'left' | 'center' | 'right';
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  render?: (value: any, row: any) => React.ReactNode;
 }
 
 export interface LookupModalProps {
@@ -251,7 +253,7 @@ const LookupModal = ({
                           col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
                         }`}
                       >
-                        {String(row[col.key] ?? '')}
+                        {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
                       </td>
                     ))}
                   </tr>

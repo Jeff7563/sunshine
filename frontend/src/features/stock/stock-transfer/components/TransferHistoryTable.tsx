@@ -15,7 +15,6 @@ interface TransferHistoryTableProps {
   onPageChange: (p: number) => void;
   onPageSizeChange: (s: number) => void;
   onRowClick: (item: StockTransferItem) => void;
-  userName: string;
 }
 
 const TransferHistoryTable = ({

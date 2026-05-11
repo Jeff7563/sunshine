@@ -109,11 +109,15 @@ export const useVehicleMaster = () => {
       if (existingIdx > -1) {
         // Update existing
         const updated = [...prev];
-        updated[existingIdx] = {
-          ...updated[existingIdx],
-          ...vehicleData,
-          updated_at: now
-        };
+        const existing = updated[existingIdx];
+        if (existing) {
+          updated[existingIdx] = {
+            ...existing,
+            ...vehicleData,
+            vehicle_id: vehicleData.vehicle_id ?? existing.vehicle_id,
+            updated_at: now
+          } as MasterVehicle;
+        }
         return updated;
       } else {
         // Insert new

@@ -1,5 +1,4 @@
-import { FaListUl, FaPencil, FaTrash, FaBan, FaCheck } from 'react-icons/fa6';
-import { TbAlertCircle } from 'react-icons/tb';
+import { FaListUl, FaPencil, FaTrash } from 'react-icons/fa6';
 import { Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
@@ -11,7 +10,6 @@ interface ReceiveMainTableProps {
   selectedReceiveId: number | null;
   setSelectedReceiveId: (id: number | null) => void;
   onEdit: (item: StockReceiveItem) => void;
-  onDelete: (id: number) => void;
   onCancelRequest: (id: number, reason: string) => void;
   statusBadge: (status: string) => React.ReactNode;
   branches: { id: number; branch_name: string }[];
@@ -29,7 +27,6 @@ const ReceiveMainTable = ({
   selectedReceiveId,
   setSelectedReceiveId,
   onEdit,
-  onDelete,
   onCancelRequest,
   statusBadge,
   branches,

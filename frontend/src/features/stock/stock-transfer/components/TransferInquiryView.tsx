@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { FaArrowLeft, FaListUl } from 'react-icons/fa6';
 import { TbHistory, TbSearch, TbArrowsTransferDown, TbBuildingWarehouse, TbUserCircle } from 'react-icons/tb';
 import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
@@ -205,7 +205,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                         performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(),
                         reason: 'รับเข้า: รับรถใหม่เข้าสต็อกครั้งแรก (RCV-2026-0002)'
                       }
-                    ]} 
+                    ] as any[]} 
                   />
                 </div>
               </div>

@@ -44,7 +44,7 @@ const TransferReceivingPage = () => {
 
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
-  const { items: savedItems, updateItem, receiveItem } = useStockTransfer();
+  const { items: savedItems, receiveItem } = useStockTransfer();
 
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);

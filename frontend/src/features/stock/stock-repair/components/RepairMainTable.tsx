@@ -10,7 +10,7 @@ interface RepairMainTableProps {
   headerActions?: React.ReactNode;
   paginatedItems: any[];
   onEdit: (item: any) => void;
-  onDelete: (id: number) => void;
+
   onCancelRequest: (id: number, reason: string) => void;
   currentPage: number;
   totalItems: number;
@@ -26,7 +26,7 @@ const RepairMainTable = ({
   headerActions,
   paginatedItems,
   onEdit,
-  onDelete,
+
   onCancelRequest,
   currentPage,
   totalItems,

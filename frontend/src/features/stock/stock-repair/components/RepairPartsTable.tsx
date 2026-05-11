@@ -44,7 +44,7 @@ const RepairPartsTable = ({
     );
   };
 
-  const headerBg = "bg-gray-950";
+
 
   return (
     <div className="space-y-6   ">

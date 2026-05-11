@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TbReceiptTax, TbBuildingWarehouse, TbFolder, TbFileSpreadsheet, TbX, TbInfoCircle, TbBan } from 'react-icons/tb';
+import { TbReceiptTax, TbBuildingWarehouse, TbFileSpreadsheet, TbX, TbInfoCircle } from 'react-icons/tb';
 import { FormInput, LookupInput, FormSelect } from '../../components/FormElements';
 import type { StockReceiveFormData, ReceiveVehicleItem } from '../types';
 

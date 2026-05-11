@@ -120,7 +120,7 @@ interface LookupInputProps extends BaseFieldProps {
 }
 
 export const LookupInput: React.FC<LookupInputProps> = ({ 
-  label, value, onClick, required, readOnlyStyle, disabled, error, onChange, placeholder, orientation = 'vertical', labelWidth = 'w-[140px]', className, icon
+  label, value, onClick, required, readOnlyStyle, disabled, error, onChange, placeholder, orientation = 'vertical', labelWidth = 'w-[140px]', icon
 }) => {
   const isHorizontal = orientation === 'horizontal';
   const isEditable = !!onChange;
