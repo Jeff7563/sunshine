@@ -39,7 +39,7 @@ export type ReceiveFormErrors = {
 };
 
 export const useStockReceiveForm = () => {
-  const { items, addItem, updateItem, deleteItem, requestCancel } = useStockReceive();
+  const { items, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
@@ -117,6 +117,10 @@ export const useStockReceiveForm = () => {
   }, [isFormOpen, editingId, formData.receive_id, items]);
 
   // === Effects ===
+  useEffect(() => {
+    fetchItems(statusFilter);
+  }, [fetchItems, statusFilter]);
+
   useEffect(() => {
     if (userName !== 'ไม่ระบุ' && !editingId) {
       setFormData(p => (['ไม่ระบุ', 'ผู้ดูแลระบบ'].includes(p.created_by ?? '') ? { ...p, created_by: userName } : p));

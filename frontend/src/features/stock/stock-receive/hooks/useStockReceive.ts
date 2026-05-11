@@ -10,7 +10,7 @@ import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
 export const useStockReceive = () => {
   const { account } = useAuth()!;
-  const [storedItems, setStoredItems] = useLocalStorage<StockReceiveItem[]>('stock-receives-v2', MOCK_RECEIVE_ITEMS);
+  const [storedItems, setStoredItems] = useLocalStorage<StockReceiveItem[]>('stock-receives-v3', MOCK_RECEIVE_ITEMS);
   
   // 📑 Pagination State
   const [pagination, setPagination] = useState({
@@ -168,6 +168,7 @@ export const useStockReceive = () => {
 
   return { 
     items: pagination.data, 
+    allItems: storedItems,
     pagination, 
     loading, 
     error, 

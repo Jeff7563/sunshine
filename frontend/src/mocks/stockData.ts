@@ -206,6 +206,42 @@ export const MOCK_RECEIVE_ITEMS = [
       }
     ],
   },
+  {
+    id: 3,
+    receive_id: 'RCV-2026-0005',
+    receive_date: '2026-05-10',
+    delivery_date: '2026-05-09',
+    branch_id: 1,
+    branch_name: 'สาขาเมืองเชียงใหม่',
+    warehouse_id: 3,
+    warehouse_name: 'คลังสาขาเชียงใหม่',
+    supplier_id: 'CRD-005',
+    creditor_name: 'บริษัท ไทยยามาฮ่ามอเตอร์ จำกัด',
+    delivery_no: 'DLV-YMH-888',
+    condition: 'รถใหม่',
+    status: 'received',
+    created_by: 'กิตติศักดิ์ รักดี (S003)',
+    created_date: '2026-05-10T10:00:00Z',
+    remark: 'รับรถ XMAX ข้อมูลพิเศษสำหรับทดสอบ Edit Detail',
+    vehicles: [
+      {
+        id: 3,
+        chassis_no: 'REAL-CASE-TEST-001',
+        engine_no: 'ENG-999-XYZ',
+        brand: 'Yamaha',
+        model_desc: 'XMAX 300',
+        color: 'แดง-ดำ',
+        engine_size: 300,
+        manufacture_year: 2025,
+        mileage: 15,
+        location: 'โซนพิเศษ A1',
+        sale_price_vat: 185000,
+        invoice_no: '', // ตั้งใจให้ว่างเพื่อโชว์ในหน้า Retroactive
+        receive_condition: 'A+',
+        source_from: 'พร้อมขาย'
+      }
+    ],
+  },
 ];
 
 /**
