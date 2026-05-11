@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getStoredToken, clearStoredAuth } from '../utils';
+import { getStoredToken } from '../utils';
 
 // ฟังก์ชันดึง URL ของ Backend จาก Environment Variables
 const getBackendURL = (): string => {
@@ -10,17 +10,7 @@ const getBackendURL = (): string => {
   }
 
   // Fallback สำหรับ Local Development
-  if (typeof window !== 'undefined') {
-    // ถ้าเข้าผ่าน 10.10.10.68 ให้ใช้ IP นั้นเลย
-    if (window.location.hostname === '10.10.10.68') {
-      return `http://10.10.10.68:3008`;
-    }
-    // ถ้าเข้าผ่าน localhost แต่ Backend จริงอยู่ที่ 10.10.10.68 
-    // เราจะลองใช้ IP กลางเป็นลำดับถัดไป
-    return `http://10.10.10.68:3008`;
-  }
-
-  return 'http://localhost:3008';
+  return 'http://10.10.10.70:8099';
 };
 
 // สร้าง Instance ของ Axios
@@ -61,9 +51,16 @@ api.interceptors.response.use(
     //   }
     // }
     
-    // ดึง Error Message จาก Backend ถ้ามี
+    // ดึง Error Message จาก Backend ถ้ามี และคงสถานะ HTTP ไว้ให้ปลายทางตัดสินใจได้
     const message = error.response?.data?.error || error.message || 'Something went wrong';
-    return Promise.reject(new Error(message));
+    const normalizedError = new Error(message) as Error & {
+      status?: number;
+      response?: unknown;
+    };
+    normalizedError.status = error.response?.status;
+    normalizedError.response = error.response;
+
+    return Promise.reject(normalizedError);
   }
 );
 
