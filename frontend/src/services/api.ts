@@ -1,7 +1,8 @@
 import axios from 'axios';
-import { getStoredToken } from '../utils';
+import { getStoredToken, clearStoredAuth } from '../utils';
 
-const BASE_URL = (import.meta as any).env.VITE_BACKEND_URL || 'http://10.10.10.70:8099';
+// ใช้ /api เพื่อให้ Vite proxy จัดการเรื่อง CORS ตามที่ตั้งไว้ใน vite.config.js
+const BASE_URL = '/api';
 
 // สร้าง Instance ของ Axios
 const api = axios.create({
@@ -31,15 +32,14 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    // TODO: เปิด redirect กลับมาเมื่อ backend พร้อม
-    // ถ้าพบ 401 ให้ส่งกลับไปหน้า Login
-    // if (error.response && error.response.status === 401) {
-    //   clearStoredAuth();
-    //   // ไม่ redirect ทันทีถ้าอยู่ในหน้า Login อยู่แล้ว เพื่อป้องกัน loop
-    //   if (!window.location.pathname.includes('/login')) {
-    //     window.location.href = '/login';
-    //   }
-    // }
+    // ถ้าพบ 401 ให้ส่งกลับไปหน้า Login (ป้องกัน session หมดอายุ)
+    if (error.response && error.response.status === 401) {
+      clearStoredAuth();
+      // ไม่ redirect ทันทีถ้าอยู่ในหน้า Login อยู่แล้ว เพื่อป้องกัน loop
+      if (!window.location.pathname.includes('/login')) {
+        window.location.href = '/login';
+      }
+    }
     
     // ดึง Error Message จาก Backend ถ้ามี
     const message = error.response?.data?.error || error.message || 'Something went wrong';

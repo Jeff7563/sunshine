@@ -70,6 +70,7 @@ import {
   StockLayout,
   StockReceivePage,
   StockCostPage,
+  CostSummaryPage,
   StockRepairPage,
   RepairHistoryPage,
   StockTransferPage,
@@ -186,8 +187,8 @@ function App() {
               <Route path="setup-sell/campaigns" element={<CampaignsPage />} />
               <Route path="setup-sell/contract-statuses" element={<ContractStatuses />} />
               <Route path="setup-sell/collection-zones" element={<CollectionZones />} />
-              <Route path="setup-sell/setup-other-work" element={<OtherWorkPage/>} />
-              <Route path="setup-sell/setup-expense-entries" element={<ExpenseEntryPage/>} />
+              <Route path="setup-sell/setup-other-work" element={<OtherWorkPage />} />
+              <Route path="setup-sell/setup-expense-entries" element={<ExpenseEntryPage />} />
               <Route path="setup-sell/setup-document-attachments" element={<DocumentAttachmentPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
@@ -203,6 +204,7 @@ function App() {
 
               <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
               <Route path="cost" element={<StockCostPage />} />
+              <Route path="cost/summary" element={<CostSummaryPage />} />
               <Route path="repair" element={<StockRepairPage />} />
               <Route path="repair/history" element={<RepairHistoryPage />} />
               <Route path="transfer" element={<StockTransferPage />} />
