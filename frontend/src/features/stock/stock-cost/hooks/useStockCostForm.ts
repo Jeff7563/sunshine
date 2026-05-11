@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { MOCK_STAFF } from '@/mocks/stockData';
 import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
@@ -237,11 +238,7 @@ export const useStockCostForm = () => {
     ).values()
   );
 
-  const mockEmployees = [
-    { emp_code: 'EMP001', name: 'สมชาย สายตรวจ', position: 'ฝ่ายจัดซื้อ' },
-    { emp_code: 'EMP002', name: 'วิชัย ใจดี', position: 'ผู้จัดการคลัง' },
-    { emp_code: 'EMP003', name: 'กนกวรรณ ขยันเรียน', position: 'เจ้าหน้าที่บัญชี' },
-  ];
+  const mockEmployees = MOCK_STAFF;
 
   const amountBeforeTaxValue = vehicleList.reduce((sum, v) => sum + (Number(v.cost_price || 0) * Number(v.quantity || 1)), 0);
   const vatAmountValue = (amountBeforeTaxValue * (formData.vat_rate || 0)) / 100;

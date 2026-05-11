@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { MOCK_STAFF, MOCK_VEHICLES } from '@/mocks/stockData';
 import { FaPlus, FaFloppyDisk, FaTrash } from 'react-icons/fa6';
 import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
@@ -58,13 +59,15 @@ const RepairCostPage = () => {
   const [formData, setFormData] = useState<RepairCostFormData>({ ...emptyRepairForm });
   const [partList, setPartList] = useState<Omit<RepairPartItem, 'id'>[]>([]);
 
-  // === Mock Data ===
-  const mockVehicles: VehicleItem[] = [
-    { chassis_no: 'MRHGB2120NY000001', brand: 'Honda', model: 'PCX160', sub_model: 'ABS', color: 'ขาว Pearl', license_plate: '1กข-1234 กทม.' },
-    { chassis_no: 'MRHGB2120NY000002', brand: 'Honda', model: 'PCX160', sub_model: 'Standard', color: 'ดำ', license_plate: '2กค-5678 กทม.' },
-  ];
-  const mockStaff: StaffItem[] = [{ emp_code: 'EMP-001', name: 'สมชาย รักดี' }];
-  const mockMechanics: MechanicItem[] = [{ emp_code: 'MCH-001', name: 'ช่างเอก สารพัดซ่อม' }];
+  // === Mock Data (Moved to Centralized Store) ===
+  const mockVehicles = MOCK_VEHICLES.map(v => ({
+    ...v,
+    brand: v.brand_name,
+    model: v.model_name,
+    sub_model: v.model_desc || 'Standard'
+  }));
+  const mockStaff = MOCK_STAFF;
+  const mockMechanics = MOCK_STAFF.filter(s => s.role === 'Mechanic' || s.position?.includes('ช่าง'));
 
   const filteredItems = useMemo(() => {
     return items.filter(i => 

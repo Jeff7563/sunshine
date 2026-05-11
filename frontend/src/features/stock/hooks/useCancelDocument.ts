@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Alert } from '@/utils/sweetalert';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { StockCancelLog } from '../types';
 
 /**
@@ -8,6 +9,11 @@ import type { StockCancelLog } from '../types';
  */
 export const useCancelDocument = () => {
   const [cancelLogs, setCancelLogs] = useState<StockCancelLog[]>([]);
+  const auth = useAuth();
+  const account = auth?.account;
+  const userName = account 
+    ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User'))
+    : 'System';
 
   const cancelDocument = useCallback(
     async (docType: string, docRefNo: string, docDate: string): Promise<StockCancelLog | null> => {
@@ -35,7 +41,7 @@ export const useCancelDocument = () => {
         doc_type: docType,
         doc_ref_no: docRefNo,
         doc_date: docDate,
-        cancelled_by: 'current_user', // TODO: ดึงจาก auth context
+        cancelled_by: userName,
         cancel_date: new Date().toISOString(),
         reason: result.value,
       };

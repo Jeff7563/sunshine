@@ -36,10 +36,6 @@ const TransferHeaderForm = ({
             </div>
             <div>
               <h2 className="text-2xl font-bold text-gray-950 tracking-tight">รายละเอียดใบโอนย้ายรถ</h2>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
-                <span className="text-[12px] font-bold text-slate-400 uppercase tracking-widest italic">Document Routing & Logistics</span>
-              </div>
             </div>
             <div className="ml-auto">
               <span className={`px-6 py-2.5 rounded-2xl text-base font-semibold border tracking-tight transition-all shadow-sm ${formData.status === 'pending' ? 'bg-amber-50 text-amber-600 border-amber-200' :

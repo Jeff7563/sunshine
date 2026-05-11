@@ -33,8 +33,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       text: 'text-orange-600',
       iconBg: 'bg-orange-100',
       iconText: 'text-orange-500',
-      activeBorder: 'border-orange-500',
-      ring: 'ring-transparent',
+      activeBorder: 'border-orange-600',
+      ring: 'ring-orange-500/20',
       bar: 'bg-orange-500',
     },
     emerald: {
@@ -42,8 +42,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       text: 'text-emerald-600',
       iconBg: 'bg-emerald-100',
       iconText: 'text-emerald-500',
-      activeBorder: 'border-emerald-500',
-      ring: 'ring-transparent',
+      activeBorder: 'border-emerald-600',
+      ring: 'ring-emerald-500/20',
       bar: 'bg-emerald-500',
     },
     amber: {
@@ -51,8 +51,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       text: 'text-amber-600',
       iconBg: 'bg-amber-100',
       iconText: 'text-amber-500',
-      activeBorder: 'border-amber-500',
-      ring: 'ring-transparent',
+      activeBorder: 'border-amber-600',
+      ring: 'ring-amber-500/20',
       bar: 'bg-amber-500',
     },
     blue: {
@@ -60,8 +60,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       text: 'text-blue-600',
       iconBg: 'bg-blue-100',
       iconText: 'text-blue-500',
-      activeBorder: 'border-blue-500',
-      ring: 'ring-transparent',
+      activeBorder: 'border-blue-600',
+      ring: 'ring-blue-500/20',
       bar: 'bg-blue-500',
     },
     purple: {
@@ -69,8 +69,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       text: 'text-purple-600',
       iconBg: 'bg-purple-100',
       iconText: 'text-purple-500',
-      activeBorder: 'border-purple-500',
-      ring: 'ring-transparent',
+      activeBorder: 'border-purple-600',
+      ring: 'ring-purple-500/20',
       bar: 'bg-purple-500',
     },
     gray: {
@@ -78,8 +78,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       text: 'text-gray-700',
       iconBg: 'bg-gray-100',
       iconText: 'text-gray-500',
-      activeBorder: 'border-gray-500',
-      ring: 'ring-transparent',
+      activeBorder: 'border-gray-600',
+      ring: 'ring-gray-500/20',
       bar: 'bg-gray-500',
     },
     red: {
@@ -87,8 +87,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       text: 'text-red-600',
       iconBg: 'bg-red-100',
       iconText: 'text-red-500',
-      activeBorder: 'border-red-500',
-      ring: 'ring-transparent',
+      activeBorder: 'border-red-600',
+      ring: 'ring-red-500/20',
       bar: 'bg-red-500',
     },
     indigo: {
@@ -96,8 +96,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       text: 'text-indigo-600',
       iconBg: 'bg-indigo-100',
       iconText: 'text-indigo-500',
-      activeBorder: 'border-indigo-500',
-      ring: 'ring-transparent',
+      activeBorder: 'border-indigo-600',
+      ring: 'ring-indigo-500/20',
       bar: 'bg-indigo-500',
     },
     cyan: {
@@ -105,8 +105,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       text: 'text-cyan-600',
       iconBg: 'bg-cyan-100',
       iconText: 'text-cyan-500',
-      activeBorder: 'border-cyan-500',
-      ring: 'ring-transparent',
+      activeBorder: 'border-cyan-600',
+      ring: 'ring-cyan-500/20',
       bar: 'bg-cyan-500',
     },
     rose: {
@@ -114,8 +114,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       text: 'text-rose-600',
       iconBg: 'bg-rose-100',
       iconText: 'text-rose-500',
-      activeBorder: 'border-rose-500',
-      ring: 'ring-transparent',
+      activeBorder: 'border-rose-600',
+      ring: 'ring-rose-500/20',
       bar: 'bg-rose-500',
     },
   };
@@ -130,13 +130,13 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       className={`
         relative overflow-hidden
         ${isTransparent ? 'bg-transparent' : (isDark ? 'bg-gray-950' : 'bg-white')}
-        ${isDark ? 'border-orange-500/20' : 'border-gray-100'}
         rounded-3xl p-8
         flex items-center gap-6
-        border-2
-        ${isTransparent ? 'shadow-none' : (isDark ? 'shadow-xl shadow-orange-500/5' : 'shadow-xl shadow-gray-200/5')}
-        transition-all duration-300
-        ${isActive && !isDark && !isTransparent ? colors.activeBorder : ''}
+        border-2 transition-all duration-200
+        ${isActive && !isDark && !isTransparent 
+          ? `${colors.activeBorder} shadow-md z-20` 
+          : `${isDark ? 'border-orange-500/20' : 'border-gray-100'} shadow-xl shadow-gray-200/5 z-10`
+        }
         ${isDark ? 'hover:border-orange-500/40 hover:shadow-orange-500/10' : 'hover:border-gray-200 hover:bg-gray-50/50'}
         ${!onClick ? 'cursor-default' : 'cursor-pointer active:scale-[0.98]'}
       `}

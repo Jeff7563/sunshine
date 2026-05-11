@@ -15,7 +15,7 @@ export type ActionType =
   | 'print_booking'      // ใบจอง
   | 'tax_invoice'        // ใบกำกับ
   | 'delivery_note'      // ใบส่งมอบ
-  | 'tex_dll'            // tax DLL
+  | 'tax_dll'            // tax DLL
   | 'equipment'          // ใบเบิกอุปกรณ์
   | 'approval_sale'      // ใบอนุมัติการขาย
   | 'lease_agreement'    // หนังสือสัญญาเช่าซื้อ
@@ -36,7 +36,7 @@ export const DOCUMENT_ACTIONS: ActionOption[] = [
   { id: 'print_booking', label: 'ใบจอง', icon: TbFileInvoice, color: 'bg-amber-500' },
   { id: 'tax_invoice', label: 'ใบกำกับ', icon: TbFileInvoice, color: 'bg-rose-500' },
   { id: 'delivery_note', label: 'ใบส่งมอบ', icon: TbFileExport, color: 'bg-sky-500' },
-  { id: 'tex_dll', label: 'tax DLL', icon: TbFileInvoice, color: 'bg-slate-500' },
+  { id: 'tax_dll', label: 'tax DLL', icon: TbFileInvoice, color: 'bg-slate-500' },
   { id: 'equipment', label: 'ใบเบิกอุปกรณ์', icon: TbPlus, color: 'bg-teal-500' },
   { id: 'approval_sale', label: 'ใบอนุมัติการขาย', icon: TbFileInvoice, color: 'bg-purple-500' },
   { id: 'lease_agreement', label: 'หนังสือสัญญาเช่าซื้อ', icon: TbFileInvoice, color: 'bg-cyan-600' },

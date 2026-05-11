@@ -106,26 +106,9 @@ export interface TransferReceivingFormData {
 export type StockTransferFormData = any; // ใช้ชั่วคราวเพื่อรอ Refactor useTransferForm
 export type TransferVehicleFormData = Omit<TransferVehicle, 'id'>;
 
-/**
- * 🏢 RECALL HQ TYPES
- */
-export interface RecallFormData {
-  recall_no: string;
-  recall_date: string;
-  from_branch_id: string;
-  created_by: string;
-  remark: string;
-}
-
-export interface RecallVehicle extends MotorcycleBase {
-  warehouse_id: string;
-  warehouse_name: string;
-  transfer_no: string;
-  aging_days: number;
-  stock_status: StockStatus;
-  status: string;
-  status_date: string;
-}
+// ✅ [FIXED P0] RecallFormData และ RecallVehicle ถูกย้ายไปอยู่ที่ stock-recall/types.ts แล้ว
+// อย่าประกาศซ้ำที่นี่ เพราะจะทำให้เกิด type conflict ระหว่างโมดูล
+// หากต้องการใช้ให้ import จาก '../stock-recall/types' แทน
 
 /**
  * 🛠️ VEHICLE EDIT TYPES (FChg)

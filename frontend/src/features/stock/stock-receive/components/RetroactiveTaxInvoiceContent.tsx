@@ -15,7 +15,7 @@ interface ReceiveDocument {
 }
 
 const RetroactiveTaxInvoiceContent = () => {
-  const { items, updateInvoices } = useStockReceive();
+  const { allItems: items, updateInvoices } = useStockReceive();
   const [mode, setMode] = useState<'add' | 'edit'>('add');
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');

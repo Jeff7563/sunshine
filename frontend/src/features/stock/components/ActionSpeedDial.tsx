@@ -2,10 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   TbPlus, 
-  TbPrinter, 
-  TbFileExport, 
-  TbFileInvoice, 
-  TbArrowsLeftRight,
   TbMenu2
 } from 'react-icons/tb';
 

@@ -23,8 +23,12 @@ const FIELD_LABELS: Record<string, string> = {
 /**
  * Requirement #49: เปรียบเทียบความแตกต่างของข้อมูลเพื่อสร้าง Audit Log
  */
+// ⚠️ [NOTE P0] ใช้ Record<string, unknown> ไม่ได้เพราะต้องรองรับ object หลายรูปแบบจากทุก module
+// ไว้เป็น `any` ชั่วคราว (eslint-disable-next-line สำหรับจัดการ warning)
 export const trackChanges = (
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   original: Record<string, any>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   updated: Record<string, any>,
   fieldsToTrack: string[]
 ): AuditFieldChange[] => {
@@ -56,7 +60,8 @@ export const createAuditEntry = (
 ): AuditActionLog => {
   return {
     ...params,
-    log_id: `LOG-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    // ✅ [FIXED P0] เปลี่ยน substr() เป็น substring() เพราะ substr() ถูก deprecated ใน ES2015+
+    log_id: `LOG-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
     performed_at: new Date().toISOString(),
   };
 };

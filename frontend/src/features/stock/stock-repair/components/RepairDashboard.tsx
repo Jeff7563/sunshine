@@ -1,4 +1,4 @@
-import { FaPlus, FaPencil, FaTrash, FaMagnifyingGlass } from 'react-icons/fa6';
+import { FaPlus, FaPencil, FaMagnifyingGlass } from 'react-icons/fa6';
 import { TbTools, TbSearch, TbBan } from 'react-icons/tb';
 import { SummaryCard, SearchBar, DashboardMainTable, ActionSpeedDial } from '@/components';
 import { Alert } from '@/utils/sweetalert';

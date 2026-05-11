@@ -20,44 +20,7 @@ interface CancelLogItem {
   doc_type: string;       // ประเภทเอกสาร (Receive, Transfer, etc)
 }
 
-const mockLogs: CancelLogItem[] = [
-  { 
-    id: 1, 
-    cancel_date: '2026-04-28 10:45', 
-    cancelled_by: 'สมชาย สายตรวจ', 
-    ref_doc_no: 'RCV-2604001', 
-    doc_date: '2026-04-25',
-    chassis_no: 'JF4SD54A234500001',
-    amount: 85000,
-    contract_no: '-',
-    cancel_reason: 'ระบุเลขตัวถังผิดพลาด ข้อมูลไม่ตรงตามใบส่งของ',
-    doc_type: 'STOCK_RECEIVE'
-  },
-  { 
-    id: 2, 
-    cancel_date: '2026-04-27 15:20', 
-    cancelled_by: 'วิภาวี ขยันเรียน', 
-    ref_doc_no: 'TRN-2604002', 
-    doc_date: '2026-04-26',
-    chassis_no: 'JF4SD54A234500042',
-    amount: 0,
-    contract_no: 'CNT-2026-001',
-    cancel_reason: 'ยกเลิกเนื่องจากคลังปลายทางเต็มกะทันหัน',
-    doc_type: 'STOCK_TRANSFER'
-  },
-  { 
-    id: 3, 
-    cancel_date: '2026-04-25 09:12', 
-    cancelled_by: 'สมชาย สายตรวจ', 
-    ref_doc_no: 'RCV-2604003', 
-    doc_date: '2026-04-24',
-    chassis_no: 'JF4SD54A234500088',
-    amount: 72000,
-    contract_no: '-',
-    cancel_reason: 'ลูกค้าเปลี่ยนใจ ยกเลิกรถคัน PCX 160',
-    doc_type: 'STOCK_RECEIVE'
-  },
-];
+import { MOCK_CANCEL_LOGS } from '@/mocks/stockData';
 
 const ReportStockCancellationPage = () => {
   const navigate = useNavigate();
@@ -88,7 +51,7 @@ const ReportStockCancellationPage = () => {
     }
   }, [processedData, shouldScroll]);
 
-  const filteredLogs = mockLogs.filter((log) => {
+  const filteredLogs = MOCK_CANCEL_LOGS.filter((log) => {
     if (filters.date_from && log.cancel_date && (log.cancel_date.split(' ')[0] || '') < filters.date_from) return false;
     if (filters.date_to && log.cancel_date && (log.cancel_date.split(' ')[0] || '') > filters.date_to) return false;
     if (filters.doc_type !== 'all' && log.doc_type !== filters.doc_type) return false;

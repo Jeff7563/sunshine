@@ -48,6 +48,37 @@ const INITIAL_VEHICLES: MasterVehicle[] = [
     created_by: 'admin',
     created_at: '2026-05-01T09:00:00Z',
     updated_at: '2026-05-01T09:00:00Z'
+  },
+  {
+    vehicle_id: 'VEH-REAL-001',
+    chassis_no: 'REAL-CASE-TEST-001',
+    engine_no: 'ENG-999-XYZ',
+    brand_name: 'Yamaha',
+    model_name: 'XMAX 300',
+    color_name: 'แดง-ดำ',
+    engine_size: 300,
+    manufacture_year: 2025,
+    branch_id: 1,
+    branch_name: 'สาขาเมืองเชียงใหม่',
+    warehouse_id: 3,
+    warehouse_name: 'คลังสาขาเชียงใหม่',
+    stock_status: 'จองแล้ว',
+    condition: 'ใหม่',
+    contract_no: 'CNT-2026-8888',
+    sale_date: '2026-05-10',
+    sale_type: 'H',
+    grade_in: 'A+',
+    grade_out: 'A',
+    mileage: 15,
+    key_no: 'KEY-X-001',
+    transfer_no: 'TRF-2026-005',
+    transfer_date: '2026-05-01',
+    ref_no: 'REF-AUTO-99',
+    vehicle_registration: 'ชบ-999 ชลบุรี',
+    edit_reason: 'พบรอยขีดข่วนหลังขนย้าย จึงปรับเกรดลงจาก A+ เป็น A',
+    created_by: 'admin',
+    created_at: '2026-05-01T09:00:00Z',
+    updated_at: '2026-05-01T09:00:00Z'
   }
 ];
 

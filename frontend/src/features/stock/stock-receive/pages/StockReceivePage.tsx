@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { FaPencil, FaTrash } from 'react-icons/fa6';
+
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbCalendarSearch, TbBan } from 'react-icons/tb';
 import { VoidInformationBanner } from '../../components';
 import { ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ActionSpeedDial } from '@/components';

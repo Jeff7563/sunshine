@@ -38,5 +38,6 @@ export interface RepairPartItem {
   total_inc_vat: number; // ราคารวมภาษี
 }
 
-export interface RepairCostFormData extends Omit<RepairCostItem, 'id' | 'items' | 'goods_value' | 'vat_amount' | 'net_total' | 'branch_name'> {
+// ✅ [FIXED P0] ลบ 'branch_name' ออกจาก Omit เพราะ RepairCostItem ไม่มีฟิลด์นี้ (ทำให้เกิด TS2344)
+export interface RepairCostFormData extends Omit<RepairCostItem, 'id' | 'items' | 'goods_value' | 'vat_amount' | 'net_total'> {
 }

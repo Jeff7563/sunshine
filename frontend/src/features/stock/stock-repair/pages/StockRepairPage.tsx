@@ -1,12 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTools } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
 import { VoidModal, VoidInformationBanner } from '../../components';
-import { usePagination } from '../../hooks/usePagination';
-import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount } from '../types';
+import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
 import type { StockBranch } from '../../stock-branch/types';
 import { Alert } from '@/utils/sweetalert';
 import RepairInfoForm from '../components/RepairInfoForm';
@@ -37,12 +36,26 @@ const StockRepairPage = () => {
   const account = auth?.account as AuthAccount | null;
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
-  const { items, addItem, updateItem, requestCancel } = useStockRepair();
+  const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const { items, pagination, loading, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
   const { items: branches } = useStockBranch();
   const { vehicles } = useVehicleMaster();
 
+  // 🔄 Fetch data when filters or pagination change
+  useEffect(() => {
+    const statusMap: Record<string, RepairStatus | undefined> = {
+      recorded: 'completed',
+      pending: 'pending',
+      cancelled: 'cancelled',
+      all: undefined
+    };
+    fetchItems(statusMap[statusFilter], page, pageSize);
+  }, [fetchItems, statusFilter, page, pageSize]);
+
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
   const [activeTab, setActiveTab] = useState<'info' | 'parts'>('info');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'dashboard' | 'repair_form' | 'inquiry'>('dashboard');
@@ -67,15 +80,11 @@ const StockRepairPage = () => {
   const [formData, setFormData] = useState<StockRepairFormData>({ ...emptyForm });
   const [repairLines, setRepairLines] = useState<RepairLineFormData[]>([]);
 
-
-
+  // Local filtering for search (only among current page items for UI speed)
   const filteredItems = useMemo(() => items.filter(i => {
     const matchesSearch = (i.job_no || '').toLowerCase().includes(searchTerm.toLowerCase()) || (i.chassis_no || '').toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || (statusFilter === 'recorded' && i.current_status === 'completed') || (statusFilter === 'pending' && i.current_status === 'pending') || (statusFilter === 'cancelled' && i.current_status === 'cancelled');
-    return matchesSearch && matchesStatus;
-  }), [items, searchTerm, statusFilter]);
-
-  const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } = usePagination(filteredItems);
+    return matchesSearch;
+  }), [items, searchTerm]);
 
   const resetForm = () => { setFormData({ ...emptyForm }); setRepairLines([]); setEditingId(null); };
 
@@ -200,13 +209,21 @@ const StockRepairPage = () => {
     );
     return (
       <RepairDashboard
-        items={items} paginatedItems={paginatedItems} totalItems={totalItems}
-        searchTerm={searchTerm} setSearchTerm={setSearchTerm}
-        statusFilter={statusFilter} setStatusFilter={setStatusFilter}
-        currentPage={currentPage} setCurrentPage={setCurrentPage}
-        pageSize={pageSize} setPageSize={setPageSize}
-        onNew={() => handleNew(true)} onEdit={handleEdit}
-        onRequestCancel={handleOpenVoidModal} onOpenInquiry={() => setViewMode('inquiry')}
+        items={items} 
+        paginatedItems={filteredItems} 
+        totalItems={pagination.total}
+        searchTerm={searchTerm} 
+        setSearchTerm={setSearchTerm}
+        statusFilter={statusFilter} 
+        setStatusFilter={(s) => { setStatusFilter(s); setPage(1); }}
+        currentPage={page} 
+        setCurrentPage={setPage}
+        pageSize={pageSize} 
+        setPageSize={setPageSize}
+        onNew={() => handleNew(true)} 
+        onEdit={handleEdit}
+        onRequestCancel={handleOpenVoidModal} 
+        onOpenInquiry={() => setViewMode('inquiry')}
       />
     );
   };
