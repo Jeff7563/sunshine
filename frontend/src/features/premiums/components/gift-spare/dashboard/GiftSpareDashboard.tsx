@@ -1,3 +1,10 @@
+/**
+ * คอมโพเนนต์ "แดชบอร์ดจัดการของแถม" (Gift & Spare Dashboard)
+ * ทำหน้าที่แสดงภาพรวมของสต็อกสินค้าพรีเมียมและอะไหล่ โดยประกอบด้วย:
+ * 1. ส่วน Quick Actions สำหรับเข้าถึงเมนูต่างๆ ได้รวดเร็ว
+ * 2. ส่วนการแจ้งเตือนสต็อกต่ำ (Stock Alerts)
+ * 3. ตารางรายการสินค้าทั้งหมดพร้อมระบบค้นหาและกรองข้อมูล
+ */
 import React from 'react';
 import { TbBox } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';

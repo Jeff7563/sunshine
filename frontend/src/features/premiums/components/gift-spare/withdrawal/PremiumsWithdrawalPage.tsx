@@ -1,7 +1,11 @@
 /**
  * หน้า "บันทึกใบเบิกสินค้าของแถม" (Premiums Withdrawal / Picking Slip)
- * ปรับปรุงดีไซน์ให้เป็นแบบ Enterprise High-Density (Premium Orange)
- * ตามรูปแบบของหน้าบันทึกรับสินค้า (Sunshine Design System)
+ * ทำหน้าที่จัดการการเบิกสินค้าพรีเมียมออกจากสต็อกเพื่อส่งมอบให้ลูกค้าหรือหน่วยงานภายใน
+ * คุณสมบัติหลัก:
+ * 1. ระบบค้นหาและแสดงประวัติการเบิกสินค้า
+ * 2. แบบฟอร์มบันทึกการเบิก (Entry Form) พร้อมระบบ Tab แยกข้อมูลหลักและรายการสินค้า
+ * 3. ระบบค้นหาสัญญา (Contract Lookup) และสินค้าคงเหลือ (Stock Lookup)
+ * 4. รองรับการพิมพ์ใบเบิก (Picking Slip) และการส่งออกข้อมูล
  */
 import { useState } from 'react';
 import Swal from 'sweetalert2';
@@ -15,14 +19,20 @@ import * as XLSX from 'xlsx';
 import { MOCK_CONTRACTS } from './withdrawalConstants';
 import { FormRow } from '../shared/components/FormRow';
 
-// Helper to check stock for a given contract and update status
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-interface FreebieItem {
-  code: string;
-  name: string;
-  qty: number;
-  stock: number;
-  requestQty: number;
+interface WithdrawalItem {
+    code: string;
+    name: string;
+    orderQty: number;
+    receiveQty: number;
+    net: number;
+    bo: string;
+    free: string;
+    unitPrice: number;
+    disc1: number;
+    disc2: number;
+    disc3: number;
+    total: number;
+    stock?: number;
 }
 const processContract = (contractNo: string) => {
   const contract = MOCK_CONTRACTS.find(c => c.contractNo === contractNo);
@@ -105,9 +115,9 @@ const PremiumsWithdrawalPage = () => {
         contractNo: ''
     });
 
-    const [withdrawalItems, setWithdrawalItems] = useState([
-        { code: '16700-KWW-641', orderQty: 1, receiveQty: 1, net: 1, bo: 'N', free: 'N', unitPrice: 2000, disc1: 10, disc2: 0, disc3: 0, total: 1800, name: 'ชุดปั๊มน้ำมันเชื้อเพลิง110รุ่นกลาง' },
-        { code: '17572-KWB-600', orderQty: 1, receiveQty: 1, net: 1, bo: 'N', free: 'N', unitPrice: 50, disc1: 10, disc2: 0, disc3: 0, total: 45, name: 'โอริงปั๊มน้ำมัน' },
+    const [withdrawalItems, setWithdrawalItems] = useState<WithdrawalItem[]>([
+        { code: '16700-KWW-641', orderQty: 1, receiveQty: 1, net: 1, bo: 'N', free: 'N', unitPrice: 2000, disc1: 10, disc2: 0, disc3: 0, total: 1800, name: 'ชุดปั๊มน้ำมันเชื้อเพลิง110รุ่นกลาง', stock: 10 },
+        { code: '17572-KWB-600', orderQty: 1, receiveQty: 1, net: 1, bo: 'N', free: 'N', unitPrice: 50, disc1: 10, disc2: 0, disc3: 0, total: 45, name: 'โอริงปั๊มน้ำมัน', stock: 5 },
     ]);
 
     // Logic Functions
@@ -152,7 +162,7 @@ const PremiumsWithdrawalPage = () => {
         if (result.status === 'error') {
             void Swal.fire('ไม่พบข้อมูล', result.message, 'error');
         } else {
-            setWithdrawalItems(result.items as any);
+            setWithdrawalItems(result.items as WithdrawalItem[]);
             void Swal.fire({
                 title: result.status === 'completed' ? 'สำเร็จ' : 'แจ้งเตือนสต็อก',
                 text: result.message,
@@ -180,16 +190,20 @@ const PremiumsWithdrawalPage = () => {
         }).then((res) => {
             if (res.isConfirmed && res.value) {
                 const newItems = [...withdrawalItems];
-                newItems[index] = {
-                    ...newItems[index],
-                    code: res.value,
-                    name: res.value === 'GF-9999' ? 'ของแถมทดแทน (Premium A)' : 'ของแถมทดแทน (Premium B)',
-                    bo: 'N',
-                    receiveQty: newItems[index].orderQty,
-                    stock: 99 // Assume replacement is in stock
-                };
-                setWithdrawalItems(newItems);
-                void Swal.fire('สำเร็จ', 'เปลี่ยนรายการสินค้าเรียบร้อยแล้ว', 'success');
+                const targetItem = newItems[index];
+                
+                if (targetItem) {
+                    newItems[index] = {
+                        ...targetItem,
+                        code: res.value,
+                        name: res.value === 'GF-9999' ? 'ของแถมทดแทน (Premium A)' : 'ของแถมทดแทน (Premium B)',
+                        bo: 'N',
+                        receiveQty: targetItem.orderQty,
+                        stock: 99 // Assume replacement is in stock
+                    };
+                    setWithdrawalItems(newItems);
+                    void Swal.fire('สำเร็จ', 'เปลี่ยนรายการสินค้าเรียบร้อยแล้ว', 'success');
+                }
             } else if (res.dismiss === Swal.DismissReason.cancel) {
                 void Swal.fire('บันทึก', 'รอกดรับสินค้าเดิม (Back-Order)', 'info');
             }
