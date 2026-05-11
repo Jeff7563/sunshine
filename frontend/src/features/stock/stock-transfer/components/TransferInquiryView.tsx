@@ -149,7 +149,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                   <DashboardMainTable
                     title="ประวัติการเคลื่อนย้ายรถ"
                     icon={TbHistory}
-                    data={transferHistory}
+                    data={transferHistory as any[]}
                     columns={[
                       { header: 'วันที่', render: (item) => <span className="font-semibold text-gray-500">{item.transfer_date}</span> },
                       { header: 'เลขที่เอกสาร', render: (item) => <span className="font-bold text-orange-600">{item.transfer_no}</span> },

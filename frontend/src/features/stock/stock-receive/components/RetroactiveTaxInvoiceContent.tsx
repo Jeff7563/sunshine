@@ -56,7 +56,7 @@ const RetroactiveTaxInvoiceContent = () => {
       invoice_date: v.invoice_date || '',
       invoice_issuer_name: v.invoice_issuer_name || found.creditor_name,
       selected: false,
-      isSold: v.status === 'received' || found.status === 'received'
+      isSold: v.stock_status === 'Ready for Sale' || found.status === 'received'
     })));
     setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: doc.invoice_issuer_name });
   };
@@ -190,7 +190,7 @@ const RetroactiveTaxInvoiceContent = () => {
     const result = await Alert.confirm('ยืนยันการบันทึก?', 'ข้อมูลใบกำกับภาษีจะถูกบันทึกลงในระบบ', 'question');
 
     if (result.isConfirmed) {
-      updateInvoices(receiveDoc.receive_id, vehicles, batchForm);
+      updateInvoices(receiveDoc.receive_id, vehicles);
       Alert.success('บันทึกสำเร็จ');
       setReceiveDoc(null);
       setVehicles([]);

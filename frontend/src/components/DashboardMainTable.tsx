@@ -15,7 +15,7 @@ export interface ColumnDefinition<T> {
   width?: string;
 }
 
-interface DashboardMainTableProps<T> {
+export interface DashboardMainTableProps<T> {
   // Header Props
   title: string;
   subtitle?: string;

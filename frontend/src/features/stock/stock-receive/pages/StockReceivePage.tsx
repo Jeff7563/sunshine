@@ -3,7 +3,7 @@ import { Alert } from '@/utils/sweetalert';
 
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbCalendarSearch, TbBan } from 'react-icons/tb';
 import { VoidInformationBanner } from '../../components';
-import { ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ActionSpeedDial } from '@/components';
+import { ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, ActionSpeedDial } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
@@ -105,9 +105,26 @@ const StockReceivePage = () => {
       source_from: vehicle.source_from ?? '',
       remark: vehicle.remark ?? '',
       created_by: vehicle.created_by ?? userName,
-      created_date: vehicle.created_date ?? ''
+      created_date: vehicle.created_date ?? '',
+      contract_no: vehicle.contract_no ?? '',
+      cost_before_vat: vehicle.cost_before_vat ?? 0,
+      cost_vat: vehicle.cost_vat ?? 0,
+      cost_total: vehicle.cost_total ?? 0,
+      repair_before_vat: vehicle.repair_before_vat ?? 0,
+      repair_vat: vehicle.repair_vat ?? 0,
+      repair_total: vehicle.repair_total ?? 0,
+      total_before_vat: vehicle.total_before_vat ?? 0,
+      total_vat: vehicle.total_vat ?? 0,
+      total_cost: vehicle.total_cost ?? 0,
+      tax_invoice_no: vehicle.tax_invoice_no ?? '',
+      tax_invoice_date: vehicle.tax_invoice_date ?? '',
+      transfer_no: vehicle.transfer_no ?? '',
+      transfer_date: vehicle.transfer_date ?? '',
+      credit_note_no: vehicle.credit_note_no ?? '',
+      credit_note_date: vehicle.credit_note_date ?? '',
+      product_type: vehicle.product_type ?? '',
     });
-    setModalOpen({ ...modals, vehicle: true });
+    setModalOpen('vehicle', true);
   };
 
   const statusBadge = (status: string) => {
@@ -229,7 +246,7 @@ const StockReceivePage = () => {
                   <VoidInformationBanner
                     reason={formData.cancel_reason}
                     cancelledBy={formData.cancelled_by}
-                    createdDate={formData.cancelled_date}
+                    recordDate={formData.cancelled_date}
                   />
                 )}
 
@@ -320,7 +337,7 @@ const StockReceivePage = () => {
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
             statusFilter={statusFilter}
-            setStatusFilter={setStatusFilter}
+            setStatusFilter={setStatusFilter as any}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
             pageSize={pageSize}
@@ -359,13 +376,13 @@ const StockReceivePage = () => {
       <ScrollToTop />
       <ActionSpeedDial 
         actions={['print_form']} 
-        onAction={(action: string) => {
+        onAction={(action: any) => {
           if (action === 'print_form') {
             Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
           }
         }} 
         onNew={handleNew} 
-        onImport={() => setModalOpen({ ...modals, import: true })} 
+        onImport={() => setModalOpen('import', true)} 
       />
     </div>
   );

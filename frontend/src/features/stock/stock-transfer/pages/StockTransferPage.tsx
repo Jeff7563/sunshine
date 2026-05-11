@@ -199,7 +199,7 @@ const StockTransferPage = () => {
           <VoidInformationBanner 
             reason={formData.remark} 
             cancelledBy={formData.cancelled_by || 'System'} 
-            createdDate={formData.cancelled_date} 
+            recordDate={formData.cancelled_date} 
           />
         )}
 

@@ -3,8 +3,8 @@ import { TbReceiptTax, TbBuildingWarehouse, TbFolder, TbFileSpreadsheet, TbX, Tb
 import { FormInput, LookupInput, FormSelect } from '../../components/FormElements';
 import type { StockReceiveFormData, ReceiveVehicleItem } from '../types';
 
-type BranchOption = { id: number; branch_name: string; };
-type WarehouseOption = { id: number; warehouse_name: string; };
+type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
+type WarehouseOption = { id: number; warehouse_code?: string; warehouse_name: string; branch_id?: number; is_active?: boolean; };
 type CreditorOption = { supplier_id: string; creditor_name: string; };
 type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; };
 
@@ -39,6 +39,7 @@ type Props = {
   existingItems?: { id: number; invoice_no?: string; }[];
   /** id ที่กำลังแก้ไข — ยกเว้น ตอนตรวจซ้ำ */
   editingItemId?: number | null;
+  isReadOnly?: boolean;
 };
 
 const sourceOptions = [

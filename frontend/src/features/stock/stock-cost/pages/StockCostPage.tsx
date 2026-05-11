@@ -3,7 +3,6 @@ import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbCurrencyBaht, TbReceiptTax, TbArrowLeft, TbFileDescription } from 'react-icons/tb';
 import {
-  LookupModal,
   ScrollToTop,
   StickyFormHeader,
   InquiryButton,
@@ -12,7 +11,7 @@ import {
   VoidModal,
   VoidInformationBanner
 } from '../../components';
-import { formatDate } from '../../utils/formatDate';
+import { useStockCostForm } from '../hooks/useStockCostForm';
 import CostInformationForm from '../components/CostInformationForm';
 import CostVehicleForm from '../components/CostVehicleForm';
 import CostLookupModals from '../components/CostLookupModals';
@@ -40,7 +39,7 @@ const StockCostPage = () => {
     items, formData, setFormData, vehicleList, setVehicleList,
     branches, mockEmployees, isFormOpen, setIsFormOpen,
     activeTab, setActiveTab, modals, setModalOpen, editingId,
-    handleEdit, handleDelete, requestCancel, handleSave, resetForm,
+    handleEdit, requestCancel, handleSave, resetForm,
     handleLookupReceive, creditorOptions, receiveItems, dueDate,
     amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue,
   } = useStockCostForm();
@@ -111,7 +110,7 @@ const StockCostPage = () => {
               title="บันทึกต้นทุนมอเตอร์ไซค์" icon={TbCurrencyBaht}
               breadcrumbs={[{ label: 'Stock' }, { label: 'Cost' }, { label: 'Form', active: true }]}
               onBack={() => { resetForm(); setIsFormOpen(false); }} 
-              onSave={isCancelled ? undefined : handleSave}
+              onSave={isCancelled ? () => {} : handleSave}
               onExit={() => setIsFormOpen(false)} 
               onNew={() => handleNew(false)}
               onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
@@ -146,7 +145,7 @@ const StockCostPage = () => {
           <VoidInformationBanner 
             reason={formData.cancel_reason} 
             cancelledBy={formData.cancelled_by || 'System'} 
-            createdDate={formData.cancelled_date} 
+            recordDate={formData.cancelled_date} 
           />
         )}
 

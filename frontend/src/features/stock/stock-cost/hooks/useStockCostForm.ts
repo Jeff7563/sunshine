@@ -129,7 +129,7 @@ export const useStockCostForm = () => {
         chassis_no: v.chassis_no,
         engine_no: v.engine_no,
         brand: v.brand,
-        model: (v as Record<string, any>).model || v.model_desc || '',
+        model_desc: (v as any).model_desc || (v as any).model || '',
         variant: (v as Record<string, any>).variant ?? '',
         product_type: (v as Record<string, any>).product_type ?? '',
         color: v.color,
@@ -196,7 +196,7 @@ export const useStockCostForm = () => {
     }
 
     const vehicleFormList: CostVehicleFormData[] = vehicleList.map(v => ({
-      chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model: v.model,
+      chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model_desc: v.model_desc,
       variant: v.variant, product_type: v.product_type, color: v.color, cc: v.cc,
       quantity: v.quantity, cost_price: v.cost_price, sell_price_vat: v.sell_price_vat,
     }));

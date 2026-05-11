@@ -75,7 +75,7 @@ const ReceivingHeaderForm = ({
                 />
                 <LookupInput
                   label="จากสาขาต้นทาง"
-                  value={activeBranches.find(b => b.id === formData.dispatch_branch_id)?.branch_name ?? ''}
+                  value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''}
                   onClick={() => setModal('dispatchBranch', true)}
                   placeholder="สาขาต้นทาง..."
                   className="!bg-white"
@@ -96,7 +96,7 @@ const ReceivingHeaderForm = ({
                 />
                 <LookupInput
                   label="สาขาปลายทางที่รับ"
-                  value={activeBranches.find(b => b.id === formData.receiving_branch_id)?.branch_name ?? ''}
+                  value={activeBranches.find(b => b.id === formData.to_branch_id)?.branch_name ?? ''}
                   onClick={() => setModal('receiveBranch', true)}
                   placeholder="สาขาปลายทาง..."
                   className="!bg-white"

@@ -4,11 +4,13 @@ import { TbBan, TbInfoCircle } from 'react-icons/tb';
 interface VoidInformationBannerProps {
   reason?: string;
   cancelledBy?: string;
+  recordDate?: string;
 }
 
 export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
   reason,
-  cancelledBy
+  cancelledBy,
+  recordDate
 }) => {
 
 
@@ -36,10 +38,16 @@ export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
 
 
 
-      {/* Cancelled By */}
-      <div className="text-right pl-6 hidden md:block min-w-[120px] shrink-0">
+      {/* Cancelled By & Date */}
+      <div className="text-right pl-6 hidden md:block min-w-[140px] shrink-0 border-l border-white/10 ml-4">
         <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">ยกเลิกโดย</p>
-        <p className="text-base font-bold text-white leading-tight">{cancelledBy || 'ไม่ระบุชื่อ'}</p>
+        <p className="text-base font-bold text-white leading-tight mb-2">{cancelledBy || 'ไม่ระบุชื่อ'}</p>
+        {recordDate && (
+          <>
+            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">เมื่อวันที่</p>
+            <p className="text-sm font-bold text-red-500 leading-tight">{recordDate}</p>
+          </>
+        )}
       </div>
     </div>
   );

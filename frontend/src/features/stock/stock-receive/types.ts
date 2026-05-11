@@ -52,6 +52,7 @@ export interface ReceiveVehicleItem {
   remark?: string;
   created_by?: string;
   created_date?: string;
+  contract_no?: string;
 }
 
 // === ใบรับรถเข้าสต็อก (Tab เลขที่รับรถ) ===
@@ -152,4 +153,5 @@ export interface ReceiveVehicleFormData {
   aging_days?: number;
   created_by?: string;
   created_date?: string;
+  contract_no?: string;
 }

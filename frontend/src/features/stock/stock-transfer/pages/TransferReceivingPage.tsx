@@ -18,7 +18,7 @@ const today = new Date().toISOString().split('T')[0] ?? '';
 
 const emptyForm: TransferReceivingFormData = {
   transfer_date: '', transfer_no: '', receive_date: today,
-  dispatch_branch_id: 0, receiving_branch_id: 0, to_warehouse_id: 0,
+  from_branch_id: 0, to_branch_id: 0, to_warehouse_id: 0,
   sender_staff_id: '', receiver_staff_id: '', approver_id: '',
   created_by: '', created_date: '',
 };
@@ -84,7 +84,7 @@ const TransferReceivingPage = () => {
 
   const activeBranches = branches.filter(b => b.is_active);
   const activeWarehouses = warehouses.filter(w => w.is_active);
-  const filteredWarehouses = activeWarehouses.filter(w => w.branch_id === formData.receiving_branch_id);
+  const filteredWarehouses = activeWarehouses.filter(w => w.branch_id === formData.to_branch_id);
 
   const inquiryData = useMemo(() => {
     return savedItems.filter(i => i.status === 'approved').map(item => ({
@@ -125,8 +125,8 @@ const TransferReceivingPage = () => {
                   ...formData,
                   transfer_no: item.transfer_no,
                   transfer_date: item.transfer_date,
-                  dispatch_branch_id: item.from_branch_id,
-                  receiving_branch_id: item.to_branch_id,
+                  from_branch_id: item.from_branch_id,
+                  to_branch_id: item.to_branch_id,
                   sender_staff_id: item.transfer_staff_id,
                   approver_id: item.approver_id || '',
                   remark: item.remark
@@ -232,8 +232,8 @@ const TransferReceivingPage = () => {
           )}
         </div>
       </div>
-      <LookupModal open={modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('dispatch_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
-      <LookupModal open={modals.receiveBranch} title="สาขารับงาน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('receiving_branch_id', b.id); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
+      <LookupModal open={modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
+      <LookupModal open={modals.receiveBranch} title="สาขารับงาน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('to_branch_id', b.id); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
       <LookupModal open={modals.warehouse} title="คลังสินค้า" data={filteredWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('warehouse', false); }} onClose={() => setModal('warehouse', false)} />
       <LookupModal open={modals.sender} title="เจ้าหน้าที่ส่งโอน" data={[{ id: 1, emp_code: 'S01', name: 'นายมานะ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('sender_staff_id', `${s.emp_code} - ${s.name}`); setModal('sender', false); }} onClose={() => setModal('sender', false)} />
       <LookupModal open={modals.receiver} title="พนักงานรับของ" data={[{ id: 1, emp_code: 'R01', name: 'นายปิติ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />

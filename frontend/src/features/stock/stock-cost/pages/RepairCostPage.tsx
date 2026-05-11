@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { MOCK_STAFF, MOCK_VEHICLES } from '@/mocks/stockData';
-import { FaPlus, FaFloppyDisk, FaTrash } from 'react-icons/fa6';
+import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';

@@ -1,4 +1,3 @@
-import type { StockStatus } from '../types';
 
 /**
  * 🏍️ SUNSHINE MOTORCYCLE BASE TYPES
@@ -91,8 +90,8 @@ export interface TransferReceivingFormData {
   transfer_date: string;
   transfer_no: string;
   receive_date: string;
-  dispatch_branch_id: number;
-  receiving_branch_id: number;
+  from_branch_id: number;
+  to_branch_id: number;
   to_warehouse_id: number;
   sender_staff_id: string;
   receiver_staff_id: string;

@@ -20,6 +20,7 @@ type Props = {
   onCancelEditVehicle: () => void;
   onChassisBlur?: () => void;
   chassisStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
+  isReadOnly?: boolean;
 };
 
 const VehicleTabContent = ({

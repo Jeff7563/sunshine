@@ -7,10 +7,11 @@ let nextVehicleId = 10;
 
 import { MOCK_RECEIVE_ITEMS } from '@/mocks/stockData';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { Alert } from '@/utils/sweetalert';
 
 export const useStockReceive = () => {
   const { account } = useAuth()!;
-  const [storedItems, setStoredItems] = useLocalStorage<StockReceiveItem[]>('stock-receives-v3', MOCK_RECEIVE_ITEMS);
+  const [storedItems, setStoredItems] = useLocalStorage<StockReceiveItem[]>('stock-receives-v4', MOCK_RECEIVE_ITEMS as StockReceiveItem[]);
   
   // 📑 Pagination State
   const [pagination, setPagination] = useState({
@@ -89,10 +90,11 @@ export const useStockReceive = () => {
           sale_price_vat: v.sale_price_vat,
         });
       });
-
-      const newItem = {
+      const newItem: StockReceiveItem = {
         ...data,
         id: Math.max(...storedItems.map((i) => i.id), 0) + 1,
+        branch_name: (data as any).branch_name || 'สาขาสำนักงานใหญ่',
+        warehouse_name: (data as any).warehouse_name || 'คลังสินค้าหลัก',
         created_by: account?.acc_user || 'system',
         created_date: now,
         vehicles,
@@ -115,7 +117,13 @@ export const useStockReceive = () => {
       await new Promise(resolve => setTimeout(resolve, 800));
       setStoredItems((prev) =>
         prev.map((item) =>
-          item.id === id ? { ...item, ...data, vehicles: vehicleList.map(v => ({ ...v, id: nextVehicleId++ })) } : item
+          item.id === id ? { 
+            ...item, 
+            ...data, 
+            branch_name: (data as any).branch_name || item.branch_name,
+            warehouse_name: (data as any).warehouse_name || item.warehouse_name,
+            vehicles: vehicleList.map(v => ({ ...v, id: nextVehicleId++, created_by: item.created_by, created_date: item.created_date })) as ReceiveVehicleItem[]
+          } : item
         )
       );
       Alert.success('แก้ไขข้อมูลสำเร็จ');

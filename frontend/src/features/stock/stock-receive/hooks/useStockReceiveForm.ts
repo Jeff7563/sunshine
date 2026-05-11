@@ -30,6 +30,15 @@ const emptyVehicleForm: ReceiveVehicleFormData = {
   sale_price_vat: 0, receive_condition: '', current_status: '', source_from: 'พร้อมขาย', remark: '',
   stock_status: 'In Stock',
   aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString().split('T')[0],
+  // New cost & reference fields
+  cost_before_vat: 0, cost_vat: 0, cost_total: 0,
+  repair_before_vat: 0, repair_vat: 0, repair_total: 0,
+  total_before_vat: 0, total_vat: 0, total_cost: 0,
+  tax_invoice_no: '', tax_invoice_date: '',
+  transfer_no: '', transfer_date: '',
+  credit_note_no: '', credit_note_date: '',
+  product_type: '',
+  contract_no: ''
 };
 
 export type ReceiveFormErrors = {
@@ -67,6 +76,8 @@ export const useStockReceiveForm = () => {
     model: false,
     color: false,
     storage: false,
+    vehicle: false,
+    import: false,
   });
 
   const setModalOpen = (key: keyof typeof modals, isOpen: boolean) => {
@@ -284,6 +295,23 @@ export const useStockReceiveForm = () => {
       aging_days: v.aging_days ?? 0,
       created_by: v.created_by ?? formData.created_by,
       created_date: v.created_date ?? formData.created_date,
+      // Cost & Reference fallbacks
+      cost_before_vat: v.cost_before_vat ?? 0,
+      cost_vat: v.cost_vat ?? 0,
+      cost_total: v.cost_total ?? 0,
+      repair_before_vat: v.repair_before_vat ?? 0,
+      repair_vat: v.repair_vat ?? 0,
+      repair_total: v.repair_total ?? 0,
+      total_before_vat: v.total_before_vat ?? 0,
+      total_vat: v.total_vat ?? 0,
+      total_cost: v.total_cost ?? 0,
+      tax_invoice_no: v.tax_invoice_no ?? '',
+      tax_invoice_date: v.tax_invoice_date ?? '',
+      transfer_no: v.transfer_no ?? '',
+      transfer_date: v.transfer_date ?? '',
+      credit_note_no: v.credit_note_no ?? '',
+      credit_note_date: v.credit_note_date ?? '',
+      product_type: v.product_type ?? ''
     }));
 
     if (editingId) {

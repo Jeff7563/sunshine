@@ -9,6 +9,7 @@ interface CostVehicleFormProps {
   amountBeforeTaxValue: number;
   vatAmountValue: number;
   totalAmountIncTaxValue: number;
+  isReadOnly?: boolean;
 }
 
 const CostVehicleForm = ({
@@ -18,6 +19,7 @@ const CostVehicleForm = ({
   amountBeforeTaxValue,
   vatAmountValue,
   totalAmountIncTaxValue,
+  isReadOnly = false
 }: CostVehicleFormProps) => {
   if (vehicleList.length === 0) {
     return (
@@ -88,7 +90,7 @@ const CostVehicleForm = ({
                       <div className="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-400 transition-all shadow-sm">
                         <span className="text-xs font-bold text-gray-300 uppercase leading-none">THB</span>
                         <input type="text" inputMode="decimal" value={v.cost_price || ''} onChange={(e) => handleVehicleCostChange(v.id, Number(e.target.value.replace(/[^0-9.]/g, '')))}
-                          className="w-24 bg-transparent outline-none text-right font-bold text-orange-600 text-sm" placeholder="0.00" />
+                          className={`w-24 bg-transparent outline-none text-right font-bold text-orange-600 text-sm ${isReadOnly ? 'pointer-events-none opacity-50' : ''}`} placeholder="0.00" disabled={isReadOnly} />
                       </div>
                     </td>
                     <td className="px-4 py-5 text-right font-semibold text-gray-500 text-sm tabular-nums">{vatPerUnit.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>

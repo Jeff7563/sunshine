@@ -16,7 +16,7 @@ const TransferHistoryPage = () => {
     .filter((item) => statusFilter === 'all' || item.status === statusFilter)
     .filter(
       (item) =>
-        item.transfer_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.transfer_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.transfer_date.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.from_warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.to_warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -105,7 +105,7 @@ const TransferHistoryPage = () => {
         <InquiryButton
           title="สอบถามรายการโอนย้ายออกจากสาขา"
           columns={[
-            { key: 'transfer_code', label: 'เลขที่โอน' },
+            { key: 'transfer_no', label: 'เลขที่โอน' },
             { key: 'transfer_date', label: 'วันที่โอน' },
             { key: 'from_branch_name', label: 'โอนจากสาขา' },
             { key: 'to_branch_name', label: 'ไปยังสาขา' },
@@ -149,7 +149,7 @@ const TransferHistoryPage = () => {
               ) : (
                 paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-orange-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
-                    <td className="px-8 py-5 font-bold text-orange-600 tracking-tight">{item.transfer_code}</td>
+                    <td className="px-8 py-5 font-bold text-orange-600 tracking-tight">{item.transfer_no}</td>
                     <td className="px-6 py-5 font-bold text-gray-500 tabular-nums">{formatDate(item.transfer_date)}</td>
                     <td className="px-6 py-5">
                       <div className="flex flex-col">

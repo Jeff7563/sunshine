@@ -14,6 +14,7 @@ interface CostInformationFormProps {
   dueDate: string;
   editingId?: number | null;
   userName: string;
+  isReadOnly?: boolean;
 }
 
 const CostInformationForm = ({
@@ -25,6 +26,7 @@ const CostInformationForm = ({
   setEmployeeModalOpen,
   setCreditorModalOpen,
   dueDate,
+  isReadOnly = false
 }: CostInformationFormProps) => {
   // Helper to format date to DD/MM/YYYY
   const formatDisplayDate = (dateStr: string) => {

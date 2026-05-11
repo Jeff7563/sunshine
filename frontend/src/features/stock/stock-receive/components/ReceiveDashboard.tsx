@@ -177,7 +177,7 @@ const ReceiveDashboard = ({
         ]}
         pagination={{ currentPage, totalItems: filteredItems.length, pageSize, onPageChange: setCurrentPage, onPageSizeChange: s => { setPageSize(s); setCurrentPage(1); } }}
       />
-      <ActionSpeedDial actions={['print_form']} onAction={action => { if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'); }} />
+      <ActionSpeedDial actions={['print_form'] as any} onAction={(action: any) => { if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'); }} />
 
       <VoidModal
         open={voidModalOpen}

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import {
-  FaPlus, FaTrash, FaPencil, FaListUl, FaCheck, FaXmark,
+  FaPlus, FaTrash, FaPencil, FaListUl,
 } from 'react-icons/fa6';
 import { TbBuildingWarehouse } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { useStockWarehouse } from '../hooks/useStockWarehouse';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { PageHeader, SearchBar, Pagination, DashboardMainTable } from '../../components';
+import { SearchBar, DashboardMainTable } from '../../components';
 import type { WarehouseFormData } from '../types';
 
 const emptyForm: WarehouseFormData = {
@@ -14,7 +14,7 @@ const emptyForm: WarehouseFormData = {
 };
 
 const StockWarehousePage = () => {
-  const { items, loading, error, addItem, updateItem, deleteItem } = useStockWarehouse();
+  const { items, error, addItem, updateItem, deleteItem } = useStockWarehouse();
   const { items: branches, loading: branchesLoading } = useStockBranch();
   const [searchTerm, setSearchTerm] = useState('');
   const [editingId, setEditingId] = useState<number | null>(null);

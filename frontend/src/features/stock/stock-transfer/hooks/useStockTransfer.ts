@@ -54,7 +54,7 @@ export const useStockTransfer = () => {
     // 🔗 Sync with Master Vehicle if it's a direct warehouse move
     if (type === 'warehouse' && data.vehicles) {
       data.vehicles.forEach(v => {
-        updateStockStatus(v.chassis_no, 'พร้อมขาย', undefined, { id: Number(data.receiving_branch_id), name: data.receiving_branch_name || '' });
+        updateStockStatus(v.chassis_no, 'พร้อมขาย', undefined, { id: Number(data.to_branch_id), name: data.to_branch_name || '' });
       });
     }
 
@@ -180,7 +180,7 @@ export const useStockTransfer = () => {
       if (currentItem && currentItem.vehicles) {
         currentItem.vehicles.forEach(v => {
           updateStockStatus(v.chassis_no, 'พร้อมขาย', 
-            { id: Number(currentItem.receiving_branch_id), name: currentItem.receiving_branch_name || '' },
+            { id: Number(currentItem.to_branch_id), name: currentItem.to_branch_name || '' },
             { id: Number(currentItem.to_warehouse_id), name: currentItem.to_warehouse_name || '' }
           );
         });
@@ -198,7 +198,7 @@ export const useStockTransfer = () => {
           // 🔗 Sync with Master Vehicle in Fallback mode
           updatedVehicles.forEach(v => {
             updateStockStatus(v.chassis_no, 'พร้อมขาย', 
-              { id: Number(item.receiving_branch_id), name: item.receiving_branch_name || '' },
+              { id: Number(item.to_branch_id), name: item.to_branch_name || '' },
               { id: Number(item.to_warehouse_id), name: item.to_warehouse_name || '' }
             );
           });
