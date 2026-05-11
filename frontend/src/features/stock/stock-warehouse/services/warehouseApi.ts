@@ -1,34 +1,79 @@
-import type { WarehouseFormData } from '../types';
+import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
+import type { WarehouseFormData, WarehouseItem } from '../types';
 
-const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
+export const STOCK_WAREHOUSE_MOCK_DATA: WarehouseItem[] = [
+  { id: 1, branch_id: 1, warehouse_code: 'WH01', warehouse_name: 'คลังสินค้าหลัก', is_active: true },
+  { id: 2, branch_id: 1, warehouse_code: 'WH02', warehouse_name: 'คลังโชว์รูม', is_active: true },
+  { id: 3, branch_id: 2, warehouse_code: 'WH03', warehouse_name: 'คลังสาขาหางดง', is_active: true },
+];
 
-const getHeaders = () => {
-  const token = localStorage.getItem('token');
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-};
+/**
+ * Mapping Layer
+ */
+const mapFromBackend = (item: any): WarehouseItem => ({
+  id: item.id || item.WarehouseId,
+  branch_id: item.branch_id || item.BranchId,
+  warehouse_code: item.warehouse_code || item.WarehouseCode,
+  warehouse_name: item.warehouse_name || item.WarehouseName,
+  is_active: item.is_active !== undefined ? item.is_active : item.IsActive,
+});
 
 export const warehouseApi = {
-  getAll: async () => {
-    const res = await fetch(`${API_URL}/stock/warehouses`, { headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch warehouses');
-    return res.json();
+  /**
+   * ดึงรายการคลังสินค้าทั้งหมด
+   */
+  getAll: async (): Promise<WarehouseItem[]> => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      return STOCK_WAREHOUSE_MOCK_DATA;
+    }
+
+    const res = await api.get<ApiResponse<any[]>>('/stock/warehouses');
+    const rows = res.data?.data || [];
+    return rows.map(mapFromBackend);
   },
-  create: async (data: WarehouseFormData) => {
-    const res = await fetch(`${API_URL}/stock/warehouses`, { method: 'POST', headers: getHeaders(), body: JSON.stringify(data) });
-    if (!res.ok) throw new Error('Failed to create warehouse');
-    return res.json();
+
+  /**
+   * สร้างคลังสินค้าใหม่
+   */
+  create: async (data: WarehouseFormData): Promise<WarehouseItem> => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      return { ...data, id: Math.floor(Math.random() * 1000) } as WarehouseItem;
+    }
+
+    const res = await api.post<ApiResponse<any>>('/stock/warehouses', data);
+    const row = res.data?.data;
+    if (!row) throw new Error('ไม่สามารถสร้างคลังสินค้าได้');
+    return mapFromBackend(row);
   },
-  update: async (id: number, data: WarehouseFormData) => {
-    const res = await fetch(`${API_URL}/stock/warehouses/${id}`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify(data) });
-    if (!res.ok) throw new Error('Failed to update warehouse');
-    return res.json();
+
+  /**
+   * อัปเดตคลังสินค้า
+   */
+  update: async (id: number, data: WarehouseFormData): Promise<WarehouseItem> => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      return { ...data, id } as WarehouseItem;
+    }
+
+    const res = await api.put<ApiResponse<any>>(`/stock/warehouses/${id}`, data);
+    const row = res.data?.data;
+    if (!row) throw new Error('ไม่สามารถอัปเดตข้อมูลได้');
+    return mapFromBackend(row);
   },
-  delete: async (id: number) => {
-    const res = await fetch(`${API_URL}/stock/warehouses/${id}`, { method: 'DELETE', headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to delete warehouse');
-    return res.json();
+
+  /**
+   * ลบคลังสินค้า
+   */
+  delete: async (id: number): Promise<void> => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      return;
+    }
+
+    await api.delete(`/stock/warehouses/${id}`);
   },
 };
+
+export default warehouseApi;

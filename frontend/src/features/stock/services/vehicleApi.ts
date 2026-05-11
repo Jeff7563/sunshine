@@ -1,0 +1,63 @@
+import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from './stockApiBase';
+import type { MasterVehicle } from '../types';
+import { MASTER_VEHICLE_MOCK_DATA } from '../mocks/vehicle.mocks';
+
+/**
+ * Mapping Layer
+ */
+const mapFromBackend = (item: any): MasterVehicle => ({
+  vehicle_id: item.vehicle_id || item.VehicleId,
+  chassis_no: item.chassis_no || item.ChassisNo,
+  engine_no: item.engine_no || item.EngineNo,
+  brand_name: item.brand_name || item.BrandName,
+  model_name: item.model_name || item.ModelName,
+  color_name: item.color_name || item.ColorName,
+  engine_size: item.engine_size || item.EngineSize,
+  manufacture_year: item.manufacture_year || item.ManufactureYear,
+  branch_id: item.branch_id || item.BranchId,
+  branch_name: item.branch_name || item.BranchName,
+  warehouse_id: item.warehouse_id || item.WarehouseId,
+  warehouse_name: item.warehouse_name || item.WarehouseName,
+  stock_status: item.stock_status || item.StockStatus,
+  condition: item.condition || item.Condition,
+  receive_id: item.receive_id || item.ReceiveId,
+  receive_date: item.receive_date || item.ReceiveDate,
+  contract_no: item.contract_no,
+  sale_date: item.sale_date,
+  created_by: item.created_by,
+  created_at: item.created_at,
+  updated_at: item.updated_at,
+});
+
+export const vehicleApi = {
+  /**
+   * ดึงข้อมูลรถทั้งหมด (Master Vehicle Inquiry)
+   */
+  getAll: async (): Promise<MasterVehicle[]> => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      return MASTER_VEHICLE_MOCK_DATA;
+    }
+
+    const res = await api.get<ApiResponse<any[]>>('/stock/vehicles');
+    const rows = res.data?.data || [];
+    return rows.map(mapFromBackend);
+  },
+
+  /**
+   * อัปเดตข้อมูลรถ
+   */
+  update: async (id: string, data: Partial<MasterVehicle>): Promise<MasterVehicle> => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      return { ...data, vehicle_id: id } as MasterVehicle;
+    }
+
+    const res = await api.put<ApiResponse<any>>(`/stock/vehicles/${id}`, data);
+    const row = res.data?.data;
+    if (!row) throw new Error('ไม่สามารถอัปเดตข้อมูลรถได้');
+    return mapFromBackend(row);
+  },
+};
+
+export default vehicleApi;
