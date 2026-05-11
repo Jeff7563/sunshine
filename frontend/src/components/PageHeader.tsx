@@ -13,7 +13,7 @@ interface PageHeaderProps {
   breadcrumbs?: BreadcrumbItem[];
 }
 
-const PageHeader = ({ icon: Icon, title, breadcrumbs }: PageHeaderProps) => (
+const PageHeader = ({ icon: Icon, title, subtitle, breadcrumbs }: PageHeaderProps) => (
   <div className="flex items-center gap-3">
     <Icon className="w-6 h-6 text-orange-500" />
     <div>

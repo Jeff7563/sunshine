@@ -9,11 +9,13 @@ interface RecallFormHeaderProps {
   selectedIdsSize: number;
   onOpenBranchModal: () => void;
   onOpenStaffModal: () => void;
+  isReadOnly?: boolean;
 }
 
 const RecallFormHeader = ({
   form, setForm, branches, selectedIdsSize,
   onOpenBranchModal, onOpenStaffModal,
+  isReadOnly = false,
 }: RecallFormHeaderProps) => {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start max-w-[1800px] mx-auto">
@@ -52,7 +54,8 @@ const RecallFormHeader = ({
                 type="date"
                 value={form.recall_date}
                 onChange={e => setForm(p => ({ ...p, recall_date: e.target.value }))}
-                className="w-full px-6 py-4 rounded-[1.5rem] border border-gray-100 bg-white text-base font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 outline-none transition-all group-hover/field:border-orange-100 shadow-sm"
+                disabled={isReadOnly}
+                className="w-full px-6 py-4 rounded-[1.5rem] border border-gray-100 bg-white text-base font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 outline-none transition-all group-hover/field:border-orange-100 shadow-sm disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
               />
             </div>
 
@@ -67,10 +70,14 @@ const RecallFormHeader = ({
                     return b ? `${b.branch_code} - ${b.branch_name}` : '';
                   })()}
                   placeholder="คลิกเลือกสาขาที่ต้องการเรียกเก็บรถ..."
-                  className="w-full px-6 py-4 rounded-l-[1.5rem] border border-gray-100 text-base font-semibold text-gray-900 outline-none bg-white cursor-pointer caret-transparent group-hover/field:border-orange-200 shadow-sm transition-all border-r-0"
-                  onClick={onOpenBranchModal}
+                  className={`w-full px-6 py-4 rounded-l-[1.5rem] border border-gray-100 text-base font-semibold text-gray-900 outline-none bg-white caret-transparent group-hover/field:border-orange-200 shadow-sm transition-all border-r-0 ${isReadOnly ? 'cursor-not-allowed bg-gray-50 text-gray-400' : 'cursor-pointer'}`}
+                  onClick={() => !isReadOnly && onOpenBranchModal()}
                 />
-                <button onClick={onOpenBranchModal} className="px-8 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-[1.5rem] border border-orange-500 shadow-lg shadow-orange-200/20 shrink-0">
+                <button 
+                  disabled={isReadOnly}
+                  onClick={onOpenBranchModal} 
+                  className="px-8 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-[1.5rem] border border-orange-500 shadow-lg shadow-orange-200/20 shrink-0 disabled:bg-gray-300 disabled:border-gray-300 disabled:shadow-none"
+                >
                   <TbFolder size={22} className="group-hover/lookup:scale-110 transition-transform" />
                 </button>
               </div>
@@ -85,8 +92,9 @@ const RecallFormHeader = ({
               <textarea
                 value={form.remark}
                 onChange={e => setForm(p => ({ ...p, remark: e.target.value }))}
+                disabled={isReadOnly}
                 rows={4}
-                className="w-full px-8 py-6 rounded-[2rem] border border-slate-100 bg-slate-50/20 text-base font-semibold text-slate-800 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/5 outline-none transition-all resize-none group-hover/field:border-slate-200 shadow-sm"
+                className="w-full px-8 py-6 rounded-[2rem] border border-slate-100 bg-slate-50/20 text-base font-semibold text-slate-800 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/5 outline-none transition-all resize-none group-hover/field:border-slate-200 shadow-sm disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
                 placeholder="ระบุเหตุผลในการเรียกเก็บ หรือรายละเอียดอื่นๆ..."
               />
             </div>
@@ -112,10 +120,14 @@ const RecallFormHeader = ({
                   readOnly
                   value={form.created_by}
                   placeholder="เลือกพนักงาน..."
-                  className="w-full px-5 py-4 rounded-l-2xl border border-gray-100 text-base font-semibold text-gray-900 outline-none bg-white cursor-pointer caret-transparent group-hover/field:border-blue-200 shadow-sm transition-all border-r-0"
-                  onClick={onOpenStaffModal}
+                  className={`w-full px-5 py-4 rounded-l-2xl border border-gray-100 text-base font-semibold text-gray-900 outline-none bg-white caret-transparent group-hover/field:border-blue-200 shadow-sm transition-all border-r-0 ${isReadOnly ? 'cursor-not-allowed bg-gray-50 text-gray-400' : 'cursor-pointer'}`}
+                  onClick={() => !isReadOnly && onOpenStaffModal()}
                 />
-                <button onClick={onOpenStaffModal} className="px-5 bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition-all rounded-r-2xl border border-blue-600 shadow-lg shadow-blue-200/20 shrink-0">
+                <button 
+                  disabled={isReadOnly}
+                  onClick={onOpenStaffModal} 
+                  className="px-5 bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition-all rounded-r-2xl border border-blue-600 shadow-lg shadow-blue-200/20 shrink-0 disabled:bg-gray-300 disabled:border-gray-300 disabled:shadow-none"
+                >
                   <TbSearch size={20} className="group-hover/lookup:scale-110 transition-transform" />
                 </button>
               </div>
@@ -127,7 +139,9 @@ const RecallFormHeader = ({
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-semibold text-gray-500">สถานะเอกสาร</span>
-                    <span className="px-3 py-1 bg-orange-50 text-orange-600 rounded-lg text-xs font-bold border border-orange-100 uppercase tracking-widest">Draft</span>
+                    <span className={`px-3 py-1 rounded-lg text-xs font-bold border uppercase tracking-widest ${form.status === 'cancelled' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
+                      {form.status === 'cancelled' ? 'Cancelled' : 'Draft'}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-semibold text-gray-500">จำนวนรถที่เลือก</span>

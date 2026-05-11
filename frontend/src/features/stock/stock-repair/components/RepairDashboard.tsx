@@ -35,21 +35,21 @@ const RepairDashboard = ({
         <div className="relative z-10">
           <div className="flex items-center gap-4 mb-8">
             <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm"><TbTools size={32} /></div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">การจัดการต้นทุนและประวัติงานซ่อม</h1>
+            <h1 className="text-2xl font-bold text-gray-950 tracking-tight">การจัดการต้นทุนและประวัติงานซ่อม</h1>
           </div>
-          <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
+          <h3 className="text-xl font-semibold text-gray-950 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             <button onClick={onNew} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm">
               <div className="flex items-center gap-3 mb-3">
                 <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600"><FaPlus size={18} /></div>
-                <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">บันทึกงานซ่อมใหม่</p>
+                <p className="text-base font-semibold text-gray-950 group-hover:text-orange-700 transition-colors">บันทึกงานซ่อมใหม่</p>
               </div>
               <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิด JOB ใหม่และระบุรายการอะไหล่ที่ใช้สำหรับรถแต่ละคัน (Key-in หรือ Import Excel)</p>
             </button>
             <button onClick={onOpenInquiry} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm">
               <div className="flex items-center gap-3 mb-3">
                 <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600"><FaMagnifyingGlass size={18} /></div>
-                <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">สอบถามรายการซ่อมแต่ละคัน</p>
+                <p className="text-base font-semibold text-gray-950 group-hover:text-orange-700 transition-colors">สอบถามรายการซ่อมแต่ละคัน</p>
               </div>
               <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง</p>
             </button>
@@ -86,27 +86,27 @@ const RepairDashboard = ({
             : ''
         }
         columns={[
-          { header: <span className="whitespace-nowrap text-[11px]">เลขที่ JOB</span>, key: 'job_no', width: '10%', render: (item) => <span className={`text-[13px] font-bold tracking-tight uppercase whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-orange-600'}`}>{item.job_no}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">วันที่</span>, key: 'record_date', width: '8%', render: (item) => <span className={`text-[13px] font-semibold tabular-nums whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-gray-500'}`}>{item.record_date}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">เลขตัวถัง</span>, key: 'chassis_no', width: '15%', render: (item) => <span className={`text-[13px] font-bold tracking-tight whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-gray-800'}`}>{item.chassis_no}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">รถ / ทะเบียน</span>, width: '12%', render: (item) => <span className={`text-[13px] font-semibold truncate max-w-[150px] ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-gray-700'}`}>{item.brand} {item.model_desc}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">ผู้รับผิดชอบ</span>, width: '10%', render: (item) => <span className={`text-[13px] font-semibold truncate ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-gray-600'}`}>{item.mechanic_id || '-'}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">ยอดสุทธิ</span>, align: 'right', width: '10%', render: (item) => <span className={`text-[13px] font-bold tabular-nums whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-gray-900'}`}>{(item.repair_items || []).reduce((ls: number, li: RepairLineFormData) => ls + ((li.quantity || 1) * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
-          { header: <span className="whitespace-nowrap text-[11px]">ยอดรวม</span>, align: 'right', width: '10%', render: (item) => <span className={`text-[13px] font-bold tabular-nums whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-400' : 'text-orange-600'}`}>{(item.repair_items || []).reduce((s: number, i: RepairLineFormData) => s + ((i.quantity || 1) * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
+          { header: 'เลขที่ JOB', key: 'job_no', width: '10%', render: (item) => <span className={`text-sm font-semibold tracking-tight uppercase whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-700' : 'text-gray-950'}`}>{item.job_no}</span> },
+          { header: 'วันที่', key: 'record_date', width: '8%', render: (item) => <span className={`text-sm font-semibold tabular-nums whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.record_date}</span> },
+          { header: 'เลขตัวถัง', key: 'chassis_no', width: '15%', render: (item) => <span className={`text-sm font-semibold tracking-tight whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-700' : 'text-gray-950'}`}>{item.chassis_no}</span> },
+          { header: 'รถ / ทะเบียน', width: '12%', render: (item) => <span className={`text-sm font-semibold truncate max-w-[150px] ${item.current_status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.brand} {item.model_desc}</span> },
+          { header: 'ผู้รับผิดชอบ', width: '10%', render: (item) => <span className={`text-sm font-semibold truncate ${item.current_status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.mechanic_id || '-'}</span> },
+          { header: 'ยอดสุทธิ', align: 'right', width: '10%', render: (item) => <span className={`text-sm font-bold tabular-nums whitespace-nowrap pr-4 ${item.current_status === 'cancelled' ? 'text-gray-700' : 'text-gray-950'}`}>{(item.repair_items || []).reduce((ls: number, li: RepairLineFormData) => ls + ((li.quantity || 1) * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
+          { header: 'ยอดรวม', align: 'right', width: '10%', render: (item) => <span className={`text-sm font-bold tabular-nums whitespace-nowrap pr-4 ${item.current_status === 'cancelled' ? 'text-gray-700' : 'text-gray-950'}`}>{(item.repair_items || []).reduce((s: number, i: RepairLineFormData) => s + ((i.quantity || 1) * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
           {
-            header: <span className="whitespace-nowrap text-[11px]">สถานะ</span>, align: 'center', width: '10%',
+            header: 'สถานะ', align: 'center', width: '10%',
             render: (item) => {
-              const base = "px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-widest border whitespace-nowrap";
+              const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap inline-flex items-center justify-center gap-1.5";
               switch (item.current_status) {
-                case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>เปิดงาน</span>;
-                case 'completed': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>เสร็จสิ้น</span>;
-                case 'cancelled': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>ยกเลิก</span>;
+                case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ รอดำเนินการ</span>;
+                case 'completed': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ เสร็จสิ้น</span>;
+                case 'cancelled': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิกรายการ</span>;
                 default: return null;
               }
             }
           },
           {
-            header: <span className="whitespace-nowrap text-[11px]">เครื่องมือ</span>, align: 'center', width: '9%',
+            header: 'เครื่องมือ', align: 'center', width: '9%',
             render: (item) => (
               <div className="flex justify-center gap-1.5">
                 <button 

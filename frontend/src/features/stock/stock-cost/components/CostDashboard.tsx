@@ -25,7 +25,7 @@ interface CostDashboardProps {
 }
 
 const statusBadge = (status: string) => {
-  const base = "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm border whitespace-nowrap";
+  const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap inline-flex items-center justify-center gap-1.5";
   switch (status) {
     case 'recorded': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ บันทึกต้นทุนแล้ว</span>;
     case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ รอดำเนินการ</span>;
@@ -87,12 +87,12 @@ const CostDashboard = ({
             : ''
         }
         columns={[
-          { header: 'เลขที่รับ', key: 'receive_ref_no', width: '12%', render: (item: StockCostItem) => <span className={`text-sm font-bold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-400' : 'text-orange-600'} tracking-tight`}>{item.receive_ref_no}</span> },
-          { header: 'ใบกำกับ', key: 'tax_invoice_no', width: '12%', render: (item: StockCostItem) => <span className={`text-sm font-semibold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`}>{item.tax_invoice_no || '-'}</span> },
-          { header: 'วันที่รับ', key: 'record_date', width: '12%', render: (item: StockCostItem) => <span className={`text-sm font-semibold tabular-nums whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`}>{formatDate(item.record_date)}</span> },
-          { header: 'สาขา', key: 'branch_id', width: '12%', render: (item: StockCostItem) => <span className={`text-sm font-semibold ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`}>{branches.find(b => b.id === item.branch_id)?.branch_name || '-'}</span> },
-          { header: 'เจ้าหนี้', width: '20%', render: (item: StockCostItem) => <span className={`text-sm font-bold uppercase truncate max-w-[300px] ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`} title={item.creditor_name}>{item.creditor_name}</span> },
-          { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '12%', render: (item: StockCostItem) => <span className={`text-sm font-semibold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-600'}`}>{item.delivery_no || '-'}</span> },
+          { header: 'เลขที่รับ', key: 'receive_ref_no', width: '12%', render: (item: StockCostItem) => <span className={`text-sm font-bold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'} tracking-tight`}>{item.receive_ref_no}</span> },
+          { header: 'ใบกำกับ', key: 'tax_invoice_no', width: '12%', render: (item: StockCostItem) => <span className={`text-sm font-semibold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.tax_invoice_no || '-'}</span> },
+          { header: 'วันที่รับ', key: 'record_date', width: '12%', render: (item: StockCostItem) => <span className={`text-sm font-semibold tabular-nums whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{formatDate(item.record_date)}</span> },
+          { header: 'สาขา', key: 'branch_id', width: '12%', render: (item: StockCostItem) => <span className={`text-sm font-semibold ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{branches.find(b => b.id === item.branch_id)?.branch_name || '-'}</span> },
+          { header: 'เจ้าหนี้', width: '20%', render: (item: StockCostItem) => <span className={`text-sm font-bold uppercase truncate max-w-[300px] ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`} title={item.creditor_name}>{item.creditor_name}</span> },
+          { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '12%', render: (item: StockCostItem) => <span className={`text-sm font-semibold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.delivery_no || '-'}</span> },
           { header: 'จำนวนคัน', align: 'center', width: '8%', render: (item: StockCostItem) => <span className={`px-3 py-1.5 rounded-lg text-sm font-bold border shadow-sm whitespace-nowrap ${item.status === 'cancelled' ? 'bg-gray-100/50 text-gray-400 border-gray-100' : 'bg-gray-50 text-gray-700 border-gray-200'}`}>{(item.vehicles || []).length} คัน</span> },
           { header: 'สถานะ', align: 'center', width: '10%', render: (item: StockCostItem) => statusBadge(item.status) },
           {
