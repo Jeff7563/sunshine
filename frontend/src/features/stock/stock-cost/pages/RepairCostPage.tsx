@@ -309,7 +309,6 @@ const RepairCostPage = () => {
                    </div>
                 </div>
 
-                </div>
               </div>
             )}
           </div>
@@ -320,9 +319,9 @@ const RepairCostPage = () => {
             breadcrumbs={[{ label: 'รับสินค้าเข้าสต็อก' }, { label: 'บันทึกต้นทุน' }, { label: 'บันทึกต้นทุนค่าซ่อมรถ', active: true }]} />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <SummaryCard title="งานซ่อมทั้งหมด" value={items.length} icon={TbFileDescription} trend="+2%" trendUp={true} />
-            <SummaryCard title="รอดำเนินการ" value={items.filter(i => i.status === 'pending').length} icon={TbTools} trend="-5%" trendUp={false} color="warning" />
-            <SummaryCard title="บันทึกแล้ว" value={items.filter(i => i.status === 'recorded').length} icon={TbCurrencyBaht} trend="+12%" trendUp={true} color="success" />
+            <SummaryCard icon={TbFileDescription} label="งานซ่อมทั้งหมด" value={items.length} unit="รายการ" color="orange" />
+            <SummaryCard icon={TbTools} label="รอดำเนินการ" value={items.filter(i => i.status === 'pending').length} unit="รายการ" color="amber" />
+            <SummaryCard icon={TbCurrencyBaht} label="บันทึกแล้ว" value={items.filter(i => i.status === 'recorded').length} unit="รายการ" color="emerald" />
           </div>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-[2rem] border border-gray-100 shadow-sm">
