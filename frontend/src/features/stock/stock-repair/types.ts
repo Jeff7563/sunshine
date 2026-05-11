@@ -24,7 +24,8 @@ export interface RepairLineItem {
  */
 export interface StockRepairItem extends MotorcycleBase {
   id: number;
-  job_no: string;
+  record_no: string;      // เลขที่บันทึก (Manual Key-in)
+  job_no: string;         // เลขที่ JOB (Auto-run)
   license_plate?: string;
   sub_model?: string;
   
@@ -43,6 +44,7 @@ export interface StockRepairItem extends MotorcycleBase {
   created_date?: string;
   cancel_reason?: string;
   cancelled_by?: string;
+  cancelled_date?: string;
 }
 
 /**

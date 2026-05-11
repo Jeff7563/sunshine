@@ -8,6 +8,7 @@ export interface ColorItem {
 }
 
 export interface ColorFormData {
+  id: number;
   color_name: string;
   remark: string;
   is_active: boolean;

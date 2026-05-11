@@ -12,6 +12,7 @@ interface Vehicle {
   type_code?: string;
   engine_size?: string;
   condition: string;
+  transfer_status?: string;
   from_warehouse_id?: number;
   [key: string]: any;
 }
@@ -91,19 +92,19 @@ function TransferVehicleSelection<T extends Vehicle>({
                   <div className="flex items-center justify-center">
                     <div
                       onClick={() => {
-                        const allIds = sourceVehicles.map(v => v.id);
-                        if (selectedSourceIds.size === sourceVehicles.length) {
+                        const allIds = sourceVehicles.filter(v => v.transfer_status !== 'Pending' && v.transfer_status !== 'รอโอนย้าย').map(v => v.id);
+                        if (selectedSourceIds.size === allIds.length) {
                           allIds.forEach(id => onToggleSource(id));
                         } else {
                           allIds.filter(id => !selectedSourceIds.has(id)).forEach(id => onToggleSource(id));
                         }
                       }}
-                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center cursor-pointer transition-all ${sourceVehicles.length > 0 && selectedSourceIds.size === sourceVehicles.length
+                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center cursor-pointer transition-all ${sourceVehicles.filter(v => v.transfer_status !== 'Pending' && v.transfer_status !== 'รอโอนย้าย').length > 0 && selectedSourceIds.size === sourceVehicles.filter(v => v.transfer_status !== 'Pending' && v.transfer_status !== 'รอโอนย้าย').length
                           ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-200'
                           : 'bg-white border-gray-300 hover:border-orange-400'
                         }`}
                     >
-                      {sourceVehicles.length > 0 && selectedSourceIds.size === sourceVehicles.length && <FaCheck size={10} />}
+                      {sourceVehicles.filter(v => v.transfer_status !== 'Pending' && v.transfer_status !== 'รอโอนย้าย').length > 0 && selectedSourceIds.size === sourceVehicles.filter(v => v.transfer_status !== 'Pending' && v.transfer_status !== 'รอโอนย้าย').length && <FaCheck size={10} />}
                     </div>
                   </div>
                 </th>
@@ -120,12 +121,17 @@ function TransferVehicleSelection<T extends Vehicle>({
             <tbody className="divide-y divide-gray-50">
               {sourceVehicles.length === 0 ? (
                 <tr><td colSpan={8} className="px-10 py-32 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลรถในคลังต้นทาง</td></tr>
-              ) : sourceVehicles.map((v) => (
-                <tr key={v.id} onClick={() => onToggleSource(v.id)} className={`group cursor-pointer border-b border-gray-50 last:border-0 ${selectedSourceIds.has(v.id) ? 'bg-orange-50/50' : 'hover:bg-orange-50/20'}`}>
+              ) : sourceVehicles.map((v) => {
+                const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
+                const isSold = !!v.contract_no; // Requirement #25: เช็ครถที่ขายแล้ว
+                const isLocked = isPending || isSold;
+
+                return (
+                <tr key={v.id} onClick={() => !isLocked && onToggleSource(v.id)} className={`group border-b border-gray-50 last:border-0 ${isLocked ? 'bg-gray-50/50 cursor-not-allowed opacity-75' : 'cursor-pointer hover:bg-orange-50/20'} ${selectedSourceIds.has(v.id) ? 'bg-orange-50/50' : ''}`}>
                   <td className="px-6 py-5">
                     <div className="flex items-center justify-center">
                       <div
-                        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${selectedSourceIds.has(v.id)
+                        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${isLocked ? 'bg-gray-100 border-gray-200 cursor-not-allowed' : selectedSourceIds.has(v.id)
                             ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-200'
                             : 'bg-white border-gray-200 group-hover:border-orange-300'
                           }`}
@@ -153,10 +159,16 @@ function TransferVehicleSelection<T extends Vehicle>({
                     <span className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>{v.condition}</span>
                   </td>
                   <td className="px-8 py-5 text-center">
-                    <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest">พร้อมขาย</span>
+                    {isSold ? (
+                      <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-red-50 text-red-600 border border-red-100 uppercase tracking-widest text-nowrap">ขายแล้ว</span>
+                    ) : isPending ? (
+                      <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-200 uppercase tracking-widest text-nowrap">รอโอนย้าย</span>
+                    ) : (
+                      <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest text-nowrap">พร้อมขาย</span>
+                    )}
                   </td>
                 </tr>
-              ))}
+              )})}
             </tbody>
           </table>
         </div>

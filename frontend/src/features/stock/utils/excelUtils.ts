@@ -5,27 +5,41 @@ import type { ReceiveVehicleItem } from '../stock-receive/types';
  * Mapping between Excel Headers (Thai) and ReceiveVehicleItem keys
  */
 const EXCEL_FIELD_MAP: { [key: string]: string } = {
-  'เลขที่รับ': 'receive_id',
-  'วันที่รับ': 'receive_date',
+  'เลขใบรับสินค้า': 'receive_id',
+  'วันที่ใบรับ': 'receive_date',
   'สาขาที่รับ': 'branch_name',
-  'ประเภทรถ': 'condition',
-  'เลขตัวถัง': 'chassis_no',
-  'เลขเครื่อง': 'engine_no',
-  'ทะเบียนรถ': 'license_plate',
   'ยี่ห้อ': 'brand',
   'รุ่น': 'model_desc',
-  'รุ่นย่อย': 'sub_model',
-  'แบบ (TH)': 'type_code',
+  'แบบ': 'type_code',
   'สี': 'color',
-  'ขนาด (cc)': 'engine_size',
-  'ปีที่ผลิต': 'manufacture_year',
-  'ไมล์': 'mileage',
-  'วันสิ้นสุดภาษี': 'Tax_Expire_Dat',
+  'ขนาด': 'engine_size',
+  'เลขตัวถัง': 'chassis_no',
+  'สถานะรถ': 'stock_status',
+  'เลขเครื่อง': 'engine_no',
+  'เลขไมล์': 'mileage',
+  'ประเภทกลุ่ม': 'product_type',
+  'เลขทะเบียน': 'license_plate',
+  'ราคาทุนก่อนภาษี': 'cost_before_vat',
+  'ภาษีราคาทุน': 'cost_vat',
+  'ราคาทุนรวมภาษี': 'cost_total',
+  'ค่าซ่อมก่อนภาษี': 'repair_before_vat',
+  'ภาษีค่าซ่อม': 'repair_vat',
+  'ค่าซ่อมรวมภาษี': 'repair_total',
+  'ทุนก่อนVatทั้งหมด': 'total_before_vat',
+  'ภาษีทุนทั้งหมด': 'total_vat',
+  'ทุนรวมภาษีทั้งหมด': 'sale_price_vat',
   'ที่เก็บสินค้า': 'location',
-  'ราคาขาย+VAT': 'sale_price_vat',
-  'เกรดรับเข้า': 'receive_condition',
-  'เกรดส่งออก': 'current_status',
-  'ที่มาของรถ': 'source_from',
+  'เลขที่Invoi': 'invoice_no',
+  'วันที่Inv': 'invoice_date',
+  'เลขที่ใบกำกับ': 'tax_invoice_no',
+  'วันที่ใบกำกับ': 'tax_invoice_date',
+  'เลขที่แจ้งย้าย': 'transfer_no',
+  'วันที่แจ้งย้าย': 'transfer_date',
+  'รหัสเจ้าหนี้': 'supplier_id',
+  'วันจดทะเบียน': 'registration_date',
+  'ปีทีผลิต': 'manufacture_year',
+  'เลขที่ใบลดหนี้': 'credit_note_no',
+  'วันที่ใบลดหนี้': 'credit_note_date',
   'หมายเหตุ': 'remark',
 };
 
@@ -105,7 +119,12 @@ export const importFromExcel = (file: File): Promise<ReceiveVehicleItem[]> => {
             let value = row[header];
             
             // Clean/Transform values
-            if (['engine_size', 'manufacture_year', 'mileage', 'sale_price_vat'].includes(key as string)) {
+            if ([
+              'engine_size', 'manufacture_year', 'mileage', 'sale_price_vat',
+              'cost_before_vat', 'cost_vat', 'cost_total',
+              'repair_before_vat', 'repair_vat', 'repair_total',
+              'total_before_vat', 'total_vat', 'total_cost'
+            ].includes(key as string)) {
               value = Number(value) || 0;
             }
             

@@ -188,7 +188,7 @@ export const SidebarSection = ({ title, children }: { title: string, children: R
   <div className="space-y-4">
     <div className="flex items-center gap-2.5 px-1">
       <div className="w-1 h-5 bg-orange-500 rounded-full" />
-      <h4 className="text-base font-semibold text-slate-800 tracking-tight">{title}</h4>
+      <h4 className="text-xl font-semibold text-slate-800 tracking-tight">{title}</h4>
     </div>
     <div className="space-y-3">
       {children}

@@ -27,7 +27,7 @@ export const useStockRepair = () => {
       const msg = err instanceof Error ? err.message : 'Failed to fetch repairs';
       setError(msg);
       // Fallback: ดึงจาก localStorage ถ้าช่วง Dev ยังไม่มี Backend
-      const saved = localStorage.getItem('stock-repairs');
+      const saved = localStorage.getItem('stock-repairs-v2');
       if (saved) setItems(JSON.parse(saved));
     } finally {
       setLoading(false);
@@ -79,7 +79,7 @@ export const useStockRepair = () => {
 
       setItems((prev) => {
         const next = [...prev, newItem];
-        localStorage.setItem('stock-repairs', JSON.stringify(next));
+        localStorage.setItem('stock-repairs-v2', JSON.stringify(next));
         return next;
       });
       return newItem;
@@ -124,7 +124,7 @@ export const useStockRepair = () => {
 
       setItems((prev) => {
         const next = prev.map((item) => (item.id === id ? updatedItem : item));
-        localStorage.setItem('stock-repairs', JSON.stringify(next));
+        localStorage.setItem('stock-repairs-v2', JSON.stringify(next));
         return next;
       });
       return updatedItem;
@@ -143,7 +143,8 @@ export const useStockRepair = () => {
       const payload = { 
         current_status: 'cancelled' as RepairStatus, 
         cancel_reason: reason,
-        cancelled_by: account?.acc_user || 'system'
+        cancelled_by: account?.acc_user || 'system',
+        cancelled_date: new Date().toISOString()
       };
 
       let updated;
@@ -162,7 +163,7 @@ export const useStockRepair = () => {
 
       setItems((prev) => {
         const next = prev.map((item) => (item.id === id ? updated : item));
-        localStorage.setItem('stock-repairs', JSON.stringify(next));
+        localStorage.setItem('stock-repairs-v2', JSON.stringify(next));
         return next;
       });
     } catch (err: unknown) {
@@ -191,7 +192,7 @@ export const useStockRepair = () => {
 
       setItems((prev) => {
         const next = prev.filter((item) => item.id !== id);
-        localStorage.setItem('stock-repairs', JSON.stringify(next));
+        localStorage.setItem('stock-repairs-v2', JSON.stringify(next));
         return next;
       });
     } catch (err: unknown) {

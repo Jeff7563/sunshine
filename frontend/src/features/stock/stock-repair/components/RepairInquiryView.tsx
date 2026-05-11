@@ -5,10 +5,9 @@ import {
   FaListUl,
   FaMagnifyingGlass
 } from 'react-icons/fa6';
-import {
-  TbHistory
-} from 'react-icons/tb';
-import { DashboardMainTable, LookupModal } from '@/components';
+import { TbHistory, TbSearch, TbFileDescription, TbTools, TbUserCircle, TbReceiptTax, TbFileText } from 'react-icons/tb';
+import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
+import { Alert } from '@/utils/sweetalert';
 
 interface RepairInquiryViewProps {
   onBack: () => void;
@@ -29,12 +28,30 @@ interface RepairInquiryItem {
 }
 
 const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
-  const [searchType, setSearchType] = useState<'chassis_no' | 'job_no'>('chassis_no');
+  const [searchType, setSearchType] = useState<'chassis_no' | 'contract_no'>('chassis_no');
   const [searchValue, setSearchValue] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
+  const [hasResult, setHasResult] = useState(false);
   const [isLookupOpen, setIsLookupOpen] = useState(false);
+
+  const [vehicleInfo, setVehicleInfo] = useState<any>(null);
+  const [repairHistory, setRepairHistory] = useState<RepairInquiryItem[]>([]);
+  const [selectedJob, setSelectedJob] = useState<any>(null);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Mock data
+  const handleImportExcel = () => {
+    fileInputRef.current?.click();
+  };
+
+  // Mock repair items for detail modal
+  const mockRepairItems = [
+    { id: 1, item_name: 'ยางนอก IRC NR77 80/90-14', quantity: 1, unit_cost: 650, item_vat: 45.5, total_inc_vat: 695.5 },
+    { id: 2, item_name: 'ยางใน 2.50-14', quantity: 1, unit_cost: 120, item_vat: 8.4, total_inc_vat: 128.4 },
+    { id: 3, item_name: 'น้ำมันเครื่องกึ่งสังเคราะห์ 0.8L', quantity: 1, unit_cost: 180, item_vat: 12.6, total_inc_vat: 192.6 },
+    { id: 4, item_name: 'ค่าแรงเปลี่ยนยางและตรวจเช็คระยะ', quantity: 1, unit_cost: 250, item_vat: 17.5, total_inc_vat: 267.5 },
+  ];
+
   const mockHistory: RepairInquiryItem[] = [
     {
       id: 1,
@@ -51,30 +68,91 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
     }
   ];
 
-  const filteredItems = useMemo(() => {
-    if (!searchValue) return mockHistory;
-    const q = searchValue.toLowerCase();
-    return mockHistory.filter(item => {
-      if (searchType === 'chassis_no') return item.chassis_no.toLowerCase().includes(q);
-      return item.job_no.toLowerCase().includes(q);
-    });
-  }, [searchValue, searchType]);
-
   const totals = useMemo(() => {
-    return filteredItems.reduce((acc, item) => ({
+    return repairHistory.reduce((acc, item) => ({
       cost: acc.cost + item.cost_net,
       tax: acc.tax + item.tax_amount,
       total: acc.total + item.total_amount
     }), { cost: 0, tax: 0, total: 0 });
-  }, [filteredItems]);
+  }, [repairHistory]);
 
-  const handleImportExcel = () => {
-    fileInputRef.current?.click();
+  const handleSearch = (value?: string) => {
+    const q = (value || searchValue).toUpperCase();
+    if (!q) {
+      setHasResult(false);
+      setVehicleInfo(null);
+      setRepairHistory([]);
+      return;
+    }
+
+    setIsSearching(true);
+    // Simulate API call
+    setTimeout(() => {
+      setIsSearching(false);
+      setHasResult(true);
+
+      const isForza = q.includes('000002') || q.includes('C-690501-002');
+
+      setVehicleInfo({
+        chassis_no: isForza ? 'MRHGB2120NY000002' : 'MRHGB2120NY000001',
+        brand: 'HONDA',
+        model: isForza ? 'FORZA350' : 'PCX160',
+        variant: 'Standard',
+        color: isForza ? 'เทา-ดำ' : 'ขาว-น้ำเงิน',
+        license_plate: isForza ? '2กข-5678 กทม.' : '1กข-1234 กทม.',
+        status: searchType === 'contract_no' ? 'ขายแล้ว' : 'พร้อมขาย',
+        contract_no: isForza ? 'C-690501-002' : 'C-690501-001',
+        tax_id: 'TX-99887766'
+      });
+
+      // Update chassis no in history to match search
+      setRepairHistory(mockHistory.map(h => ({
+        ...h,
+        chassis_no: isForza ? 'MRHGB2120NY000002' : 'MRHGB2120NY000001'
+      })));
+
+      Alert.toast('ค้นหาข้อมูลสำเร็จ', 'success');
+    }, 500);
   };
+
+  // Real-time search effect
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchValue.length >= 4) {
+        handleSearch();
+      }
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [searchValue, searchType]);
 
   return (
     <div className="flex flex-col h-full bg-white">
-      <input type="file" ref={fileInputRef} className="hidden" accept=".xlsx,.xls,.csv" />
+      <input
+        type="file"
+        ref={fileInputRef}
+        className="hidden"
+        accept=".xlsx,.xls,.csv"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+
+          try {
+            const { importFromExcel } = await import('../../utils/excelUtils');
+            const items = await importFromExcel(file);
+            if (items.length > 0) {
+              const firstChassis = items[0].chassis_no;
+              if (firstChassis) {
+                setSearchValue(firstChassis);
+                handleSearch(firstChassis);
+                Alert.toast(`Import สำเร็จ: พบ ${items.length} รายการ`, 'success');
+              }
+            }
+            e.target.value = '';
+          } catch (err) {
+            Alert.error('ไม่สามารถอ่านไฟล์ได้ กรุณาตรวจสอบรูปแบบไฟล์');
+          }
+        }}
+      />
 
       {/* Header Bar */}
       <div className="sticky top-0 z-50 bg-white/80 backdrop-blur-md px-8 py-5 border-b border-gray-100 flex items-center justify-between shadow-sm shrink-0">
@@ -93,184 +171,336 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
         </button>
       </div>
 
-      <div className="flex-1 overflow-auto p-10 space-y-10 custom-scrollbar">
-        {/* Integrated Search Panel */}
-        <section className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/5 p-10 relative overflow-hidden">
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-            {/* Left: Title & Toggle Buttons */}
-            <div className="space-y-6">
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-gray-50 text-gray-400 rounded-xl border border-gray-100">
-                  <FaListUl size={16} />
+      <div className="flex-1 overflow-auto bg-gray-50/20 custom-scrollbar">
+        <div className={`p-10 transition-all duration-500 max-w-[1800px] mx-auto space-y-10`}>
+
+          {/* Search Panel - Full Width V4 Style */}
+          <section className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/5 p-8 relative overflow-hidden group/search">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-[80px] opacity-20 -translate-y-1/2 translate-x-1/2" />
+
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="space-y-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 bg-gray-50 text-gray-400 border border-gray-100 group-hover/search:text-orange-500 group-hover/search:bg-orange-50 transition-all">
+                    <FaListUl size={20} />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 tracking-tight">สอบถามประวัติรถรายคัน</h3>
+                  </div>
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 tracking-tight">ค้นหาข้อมูลประวัติการซ่อม</h3>
+
+                <div className="bg-gray-50 p-1.5 rounded-2xl flex items-center gap-1 border border-gray-100 w-fit">
+                  <button
+                    onClick={() => setSearchType('chassis_no')}
+                    className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${searchType === 'chassis_no' ? 'bg-white text-orange-600 shadow-sm border border-orange-50' : 'text-gray-400 hover:text-gray-600'}`}
+                  >
+                    เลขตัวถัง
+                  </button>
+                  <button
+                    onClick={() => setSearchType('contract_no')}
+                    className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${searchType === 'contract_no' ? 'bg-white text-orange-600 shadow-sm border border-orange-50' : 'text-gray-400 hover:text-gray-600'}`}
+                  >
+                    เลขที่สัญญา
+                  </button>
+                </div>
               </div>
 
-              <div className="bg-gray-100/60 p-1.5 rounded-[1.5rem] flex items-center gap-1.5 border border-gray-200/50 w-fit">
-                <button
-                  onClick={() => setSearchType('chassis_no')}
-                  className={`px-8 py-2.5 rounded-2xl text-sm font-bold transition-all ${searchType === 'chassis_no' ? 'bg-white text-orange-600 shadow-sm border border-orange-50' : 'text-gray-400 hover:text-gray-600'}`}
-                >
-                  หมายเลขตัวถัง
-                </button>
-                <button
-                  onClick={() => setSearchType('job_no')}
-                  className={`px-8 py-2.5 rounded-2xl text-sm font-bold transition-all ${searchType === 'job_no' ? 'bg-white text-orange-600 shadow-sm border border-orange-50' : 'text-gray-400 hover:text-gray-500'}`}
-                >
-                  เลขที่ JOB
-                </button>
-              </div>
-            </div>
-
-            {/* Right: Search Input */}
-            <div className="relative group/field w-full lg:w-[450px]">
-              <div className="relative">
+              <div className="w-full lg:w-[500px] relative group/input">
                 <input
                   type="text"
                   value={searchValue}
                   onChange={(e) => setSearchValue(e.target.value.toUpperCase())}
-                  placeholder={searchType === 'chassis_no' ? 'ระบุ VIN 17 หลัก...' : 'ระบุเลขที่ JOB...'}
-                  className="w-full pl-6 pr-28 py-4 bg-white border border-gray-100 rounded-[1.5rem] text-base font-semibold focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm group-hover/field:border-orange-200"
+                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                  placeholder={searchType === 'chassis_no' ? 'ระบุหมายเลขตัวถัง 17 หลัก...' : 'ระบุเลขที่สัญญา...'}
+                  className="w-full pl-6 pr-36 py-4 bg-gray-50 border border-gray-100 rounded-[1.5rem] text-lg font-semibold focus:bg-white focus:border-orange-500 outline-none transition-all shadow-inner placeholder:text-gray-300"
                 />
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
-                  <button 
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); setIsLookupOpen(true); }}
-                    className="w-10 h-10 bg-gray-50 text-gray-400 rounded-xl flex items-center justify-center hover:bg-white hover:text-orange-500 transition-all border border-gray-100 hover:border-orange-300 shadow-sm"
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                  <button
+                    onClick={() => setIsLookupOpen(true)}
+                    className="w-12 h-12 bg-white border border-gray-100 text-gray-400 rounded-xl flex items-center justify-center hover:text-orange-500 transition-all shadow-sm"
                   >
                     <FaListUl size={16} />
                   </button>
-                  <button 
-                    type="button"
-                    className="w-11 h-11 bg-orange-500 text-white rounded-2xl flex items-center justify-center hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95"
+                  <button
+                    onClick={() => handleSearch()}
+                    disabled={isSearching}
+                    className="px-6 h-12 bg-orange-500 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-orange-600 shadow-lg shadow-orange-500/20 active:scale-95 disabled:opacity-50"
                   >
-                    <FaMagnifyingGlass size={18} />
+                    {isSearching ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <TbSearch size={20} />}
+                    <span>ค้นหา</span>
                   </button>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Standardized Premium Table Section */}
-        <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/10 overflow-hidden">
-          <DashboardMainTable
-            title="ประวัติการซ่อมและเบิกอะไหล่"
-            isWhiteHeader={false}
-            icon={TbHistory}
-            headerActions={
-              <div className="flex items-center gap-4">
-                <div className="px-5 py-1.5 bg-gray-700/50 text-white/90 rounded-xl text-xs font-bold border border-white/10 flex items-center gap-2">
-                  <span className="text-gray-400">พบข้อมูล</span>
-                  <span className="text-orange-400">{filteredItems.length}</span>
-                  <span className="text-gray-400 text-[10px] uppercase">Records</span>
+          <div className={`flex flex-col ${hasResult ? 'xl:flex-row gap-10' : 'gap-10'}`}>
+            {/* Main Content Area (Stats & Table) */}
+            {hasResult && (
+              <div className={`flex-1 space-y-10 min-w-0 transition-all duration-500`}>
+                {/* Quick Stats Summary */}
+                <section className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  <SummaryCard label="จำนวนครั้งที่เข้าซ่อม" value={repairHistory.length} unit="ครั้ง" icon={TbHistory} color="orange" isActive isTransparent />
+                  <SummaryCard label="ต้นทุนสะสมรวม" value={totals.total.toLocaleString()} unit="บาท" icon={TbReceiptTax} color="emerald" isActive isTransparent />
+                  <SummaryCard label="เลขไมล์ล่าสุด" value="1,240" unit="km" icon={TbUserCircle} color="blue" isActive isTransparent />
+                </section>
+
+                {/* History Table */}
+                <div className="bg-white rounded-[3rem] border border-gray-100 shadow-xl shadow-gray-200/10 overflow-hidden">
+                  <DashboardMainTable
+                    title="ประวัติการซ่อมและเบิกอะไหล่สะสม"
+                    isWhiteHeader={false}
+                    icon={TbHistory}
+                    headerActions={
+                      <div className="flex items-center gap-4">
+                        <div className="px-5 py-2 bg-gray-950 text-white rounded-[1.25rem] text-sm font-semibold border border-white/10 flex items-center gap-3 uppercase tracking-widest italic">
+                          <span className="text-gray-500">History Log</span>
+                          <span className="w-1 h-1 bg-orange-500 rounded-full" />
+                          <span className="text-orange-400">{repairHistory.length} Entries</span>
+                        </div>
+                      </div>
+                    }
+                    data={repairHistory}
+                    onRowClick={(item) => {
+                      setSelectedJob(item);
+                      setIsDetailModalOpen(true);
+                    }}
+                    columns={[
+                      {
+                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">ลำดับ</span>,
+                        align: 'center',
+                        width: '70px',
+                        render: (_, idx) => <span className="text-sm font-semibold text-gray-300 italic">{(idx ?? 0) + 1}</span>
+                      },
+                      {
+                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">เลขที่ JOB</span>,
+                        render: (item: RepairInquiryItem) => (
+                          <div className="flex flex-col group/job cursor-pointer">
+                            <span className="text-sm font-semibold text-gray-900 tracking-tight uppercase group-hover/job:text-orange-500 transition-colors">{item.job_no}</span>
+                            <span className="text-sm font-semibold text-gray-400 italic">{item.branch_id}</span>
+                          </div>
+                        )
+                      },
+                      {
+                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">วันที่บันทึก</span>,
+                        render: (item: RepairInquiryItem) => <span className="text-sm font-semibold text-gray-500 tabular-nums">{item.record_date}</span>
+                      },
+                      {
+                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">ช่าง / ผู้บันทึก</span>,
+                        render: (item: RepairInquiryItem) => (
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 bg-gray-50 rounded-full flex items-center justify-center text-gray-300 border border-gray-100"><TbUserCircle size={16} /></div>
+                            <div className="flex flex-col">
+                              <span className="text-sm font-semibold text-gray-700">{item.mechanic_id}</span>
+                              <span className="text-sm font-semibold text-gray-400 uppercase tracking-tighter">Recorder: {item.created_by}</span>
+                            </div>
+                          </div>
+                        )
+                      },
+                      {
+                        header: <span className="text-sm font-semibold uppercase tracking-widest text-orange-400 italic">ยอดสุทธิ</span>,
+                        align: 'right',
+                        render: (item: RepairInquiryItem) => <span className="text-sm font-semibold text-gray-900 tabular-nums">{item.cost_net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                      },
+                      {
+                        header: <span className="text-sm font-semibold uppercase tracking-widest text-indigo-400 italic">ภาษี</span>,
+                        align: 'right',
+                        render: (item: RepairInquiryItem) => <span className="text-sm font-semibold text-indigo-500/80 tabular-nums">{item.tax_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                      },
+                      {
+                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-900 italic">ยอดรวมสุทธิ</span>,
+                        align: 'right',
+                        render: (item: RepairInquiryItem) => <span className="text-base font-semibold text-gray-950 tabular-nums bg-gray-50 px-4 py-1.5 rounded-xl border border-gray-100">{item.total_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                      },
+                      {
+                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">Action</span>,
+                        align: 'center',
+                        render: () => (
+                          <button className="p-2 bg-gray-50 text-gray-400 rounded-lg hover:bg-orange-50 hover:text-orange-500 transition-all border border-gray-100 hover:border-orange-200">
+                            <TbFileDescription size={18} />
+                          </button>
+                        )
+                      }
+                    ]}
+                    footer={
+                      <div className="bg-slate-50/80 backdrop-blur-sm px-12 py-10 flex items-center justify-center relative overflow-hidden border-t border-gray-100">
+                        <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-orange-500/5 pointer-events-none" />
+                        <div className="flex flex-wrap items-center justify-center gap-16 relative z-10 w-full max-w-5xl">
+                          <div className="flex items-center gap-6">
+                            <div className="w-12 h-12 rounded-2xl bg-white border border-gray-100 flex items-center justify-center text-gray-400 shadow-sm">
+                              <TbReceiptTax size={24} />
+                            </div>
+                            <div className="text-left">
+                              <span className="text-sm font-semibold text-gray-400 uppercase tracking-widest block">ต้นทุนสะสม</span>
+                              <span className="text-2xl font-bold text-gray-900 tabular-nums tracking-tighter">{totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                            </div>
+                          </div>
+
+                          <div className="h-12 w-px bg-gray-200 hidden md:block" />
+
+                          <div className="flex items-center gap-6">
+                            <div className="w-12 h-12 rounded-2xl bg-orange-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/20">
+                              <TbHistory size={24} />
+                            </div>
+                            <div className="text-left">
+                              <span className="text-sm font-semibold text-orange-500 uppercase tracking-widest block underline decoration-orange-500/20 underline-offset-8">ยอดรวมค่าซ่อมสุทธิ</span>
+                              <span className="text-2xl font-bold text-gray-950 tabular-nums tracking-tighter">{totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  />
+                </div>
+
+                {/* Movement History (Receive/Sale) */}
+                <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
+                  <div className="bg-gray-50/80 px-8 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                      สรุปรายการรับเข้า - จำหน่ายรถ ({[
+                        { type: 'รับเข้า (Receive)', date: '12/03/2026', location: 'สาขาสำนักงานใหญ่ (HQ)', user: 'ADMIN', note: 'รับรถเข้าสต็อกใหม่' },
+                        { type: 'จำหน่าย (Sale)', date: vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-', location: vehicleInfo.status === 'ขายแล้ว' ? 'ลูกค้า (C-690501-001)' : '-', user: 'SALE001', note: 'ปิดการขาย' }
+                      ].filter(i => i.date !== '-').length} รายการ)
+                    </h3>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left">
+                      <thead>
+                        <tr className="bg-white border-b border-gray-100">
+                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest text-center w-16">ลำดับ</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest">ประเภทรายการ</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest">วันที่ / เวลา</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest">สาขา / สถานที่</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest">ผู้ดำเนินการ</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest">หมายเหตุ</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-50">
+                        {[
+                          { type: 'รับเข้า (Receive)', date: '12/03/2026', location: 'สาขาสำนักงานใหญ่ (HQ)', user: 'ADMIN', note: 'รับรถเข้าสต็อกใหม่' },
+                          { type: 'จำหน่าย (Sale)', date: vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-', location: vehicleInfo.status === 'ขายแล้ว' ? 'ลูกค้า (C-690501-001)' : '-', user: 'SALE001', note: 'ปิดการขาย' }
+                        ].filter(i => i.date !== '-').map((item, idx) => (
+                          <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
+                            <td className="px-6 py-4 text-sm font-semibold text-gray-400 text-center">{idx + 1}</td>
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-3">
+                                <div className={`w-2 h-2 rounded-full ${item.type.includes('รับ') ? 'bg-emerald-500' : 'bg-blue-500'}`} />
+                                <span className={`text-sm font-semibold ${item.type.includes('รับ') ? 'text-emerald-600' : 'text-blue-600'}`}>{item.type}</span>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4 text-sm font-semibold text-gray-700 tabular-nums">{item.date}</td>
+                            <td className="px-6 py-4 text-sm font-semibold text-gray-900">{item.location}</td>
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-2">
+                                <div className="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 border border-gray-200"><TbUserCircle size={14} /></div>
+                                <span className="text-sm font-semibold text-gray-700">{item.user}</span>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4 text-sm font-semibold text-gray-500 italic">{item.note}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
-            }
-            data={filteredItems}
-            columns={[
-              {
-                header: <span className="whitespace-nowrap text-[11px] uppercase tracking-wider text-gray-400">ลำดับ</span>,
-                align: 'center',
-                width: '80px',
-                render: (_, idx) => <span className="text-[13px] font-semibold text-gray-400">{(idx ?? 0) + 1}</span>
-              },
-              {
-                header: <span className="whitespace-nowrap text-[11px] uppercase tracking-wider text-gray-400">เลขที่ JOB</span>,
-                key: 'job_no',
-                render: (item: RepairInquiryItem) => <span className="text-[13px] font-bold text-gray-900 tracking-tight uppercase whitespace-nowrap">{item.job_no}</span>
-              },
-              {
-                header: <span className="whitespace-nowrap text-[11px] uppercase tracking-wider text-gray-400">วันที่บันทึก</span>,
-                key: 'record_date',
-                render: (item: RepairInquiryItem) => <span className="text-[13px] font-semibold text-gray-500 tabular-nums">{item.record_date}</span>
-              },
-              {
-                header: <span className="whitespace-nowrap text-[11px] uppercase tracking-wider text-gray-400">สาขา</span>,
-                render: (item: RepairInquiryItem) => <span className="text-[13px] font-semibold text-gray-400 italic">{item.branch_id}</span>
-              },
-              {
-                header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-gray-400">เลขตัวถัง</span>,
-                key: 'chassis_no',
-                width: '14%',
-                render: (item: RepairInquiryItem) => <span className="text-[12px] font-bold text-gray-800 tracking-wider uppercase">{item.chassis_no}</span>
-              },
-              {
-                header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-orange-400">ยอดสุทธิ</span>,
-                align: 'right',
-                width: '8%',
-                render: (item: RepairInquiryItem) => <span className="text-[12px] font-bold text-gray-900 tabular-nums">{item.cost_net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-              },
-              {
-                header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-gray-400">ภาษี</span>,
-                align: 'right',
-                width: '7%',
-                render: (item: RepairInquiryItem) => <span className="text-[12px] font-semibold text-gray-400 tabular-nums">{item.tax_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-              },
-              {
-                header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-gray-400">ยอดรวม</span>,
-                align: 'right',
-                width: '9%',
-                render: (item: RepairInquiryItem) => <span className="text-[12px] font-black text-gray-950 tabular-nums">{item.total_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-              },
-              {
-                header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-gray-400">ผู้บันทึก</span>,
-                width: '8%',
-                render: (item: RepairInquiryItem) => <span className="text-[12px] font-semibold text-gray-500">{item.created_by}</span>
-              },
-              {
-                header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-gray-400">ช่างซ่อม</span>,
-                width: '8%',
-                render: (item: RepairInquiryItem) => <span className="text-[12px] font-semibold text-gray-500">{item.mechanic_id}</span>
-              },
-              {
-                header: <span className="whitespace-nowrap text-[10px] uppercase tracking-wider text-red-400">ยกเลิกโดย</span>,
-                width: '8%',
-                render: (item: RepairInquiryItem) => <span className="text-[12px] font-semibold text-red-400/60">{item.cancelled_by}</span>
-              }
-            ]}
-            footer={
-              <div className="bg-white border-t border-gray-50 px-10 py-10 flex items-center justify-end">
-                <div className="flex items-center gap-6">
-                  <div className="text-right">
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest block mb-2 mr-2">รวมต้นทุนก่อนภาษี</span>
-                    <div className="bg-white border border-gray-200 px-8 py-2.5 rounded-2xl min-w-[180px] flex justify-center">
-                      <span className="text-lg font-bold text-gray-800 tabular-nums">{totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+            )}
+
+            {/* Sidebar Details Panel - Vehicle Info Card */}
+            {hasResult && vehicleInfo && (
+              <aside className="xl:w-[400px] shrink-0 space-y-6">
+                <div className="sticky top-28 animate-in fade-in slide-in-from-right-4 duration-500">
+                  <section className="bg-gray-950 rounded-[3rem] p-10 border border-orange-500/20 shadow-2xl shadow-orange-500/5 relative overflow-hidden flex flex-col gap-8 transition-all duration-500 hover:border-orange-500/40">
+                    <div className="absolute top-0 right-0 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+
+                    <div className="relative z-10 flex flex-col items-center text-center">
+                      <div className="w-16 h-16 bg-white/5 rounded-[1.5rem] flex items-center justify-center text-orange-500 mb-6 border border-white/10 shadow-inner">
+                        <TbTools size={32} />
+                      </div>
+                      <p className="text-xs font-black text-white/40 uppercase tracking-[0.3em] mb-2">{vehicleInfo.brand}</p>
+                      <h2 className="text-4xl font-black text-white tracking-tighter mb-2">{vehicleInfo.model}</h2>
+                      <div className="w-10 h-1 bg-orange-500 rounded-full mb-6" />
+                      <span className={`inline-flex px-5 py-2 rounded-xl text-xs font-semibold uppercase tracking-widest border ${vehicleInfo.status === 'ขายแล้ว' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30' : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'}`}>
+                        {vehicleInfo.status}
+                      </span>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-widest block mb-2 mr-2">ภาษีมูลค่าเพิ่มสะสม</span>
-                    <div className="bg-indigo-50/40 border border-indigo-100 px-8 py-2.5 rounded-2xl min-w-[180px] flex justify-center">
-                      <span className="text-lg font-bold text-indigo-500 tabular-nums">{totals.tax.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+
+                    <div className="h-px bg-white/10 w-full" />
+
+                    <div className="relative z-10 space-y-8">
+                      <div className="space-y-1">
+                        <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">หมายเลขตัวถัง</p>
+                        <p className="text-base font-semibold text-white tracking-wider bg-white/5 p-3 rounded-xl border border-white/5">{vehicleInfo.chassis_no}</p>
+                      </div>
+                      {vehicleInfo.contract_no !== '-' && (
+                        <div className="space-y-1">
+                          <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">เลขที่สัญญา</p>
+                          <p className="text-base font-semibold text-orange-400 tracking-wider bg-orange-500/5 p-3 rounded-xl border border-orange-500/10">{vehicleInfo.contract_no}</p>
+                        </div>
+                      )}
+                      <div className="grid grid-cols-2 gap-6">
+                        <div className="space-y-1">
+                          <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">ทะเบียนรถ</p>
+                          <p className="text-base font-semibold text-white">{vehicleInfo.license_plate}</p>
+                        </div>
+                        <div className="space-y-1 text-right">
+                          <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">เลขภาษี / ใบกำกับ</p>
+                          <p className="text-base font-semibold text-orange-500">{vehicleInfo.tax_id}</p>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-6 pt-4 border-t border-white/5">
+                        <div className="space-y-1">
+                          <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">วันที่รับเข้า</p>
+                          <p className="text-sm font-semibold text-white/80">12/03/2026</p>
+                        </div>
+                        <div className="space-y-1 text-right">
+                          <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">วันที่ขายออก</p>
+                          <p className="text-sm font-semibold text-white/80">{vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-'}</p>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[11px] font-bold text-orange-600 uppercase tracking-widest block mb-2 mr-2">ยอดเงินรวมสุทธิทั้งสิ้น</span>
-                    <div className="bg-white border-2 border-orange-500 px-10 py-2.5 rounded-2xl min-w-[220px] flex justify-center relative overflow-hidden">
-                      <span className="text-xl font-black text-gray-950 tabular-nums relative z-10 tracking-tight">{totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                    </div>
-                  </div>
+                  </section>
                 </div>
-              </div>
-            }
-          />
+              </aside>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Lookup Modal */}
+      {/* Detail Modal */}
+      <LookupModal
+        open={isDetailModalOpen}
+        onClose={() => setIsDetailModalOpen(false)}
+        title={`รายละเอียดการซ่อม: ${selectedJob?.job_no}`}
+        data={mockRepairItems}
+        columns={[
+          { label: 'รายการอะไหล่ / ค่าแรง', key: 'item_name', width: '400px' },
+          { label: 'จำนวน', key: 'quantity', width: '80px', align: 'center' },
+          { label: 'ราคา/หน่วย', key: 'unit_cost', align: 'right', render: (val) => val.toLocaleString('th-TH', { minimumFractionDigits: 2 }) },
+          { label: 'VAT', key: 'item_vat', align: 'right', render: (val) => val.toLocaleString('th-TH', { minimumFractionDigits: 2 }) },
+          { label: 'ยอดรวม', key: 'total_inc_vat', align: 'right', render: (val) => <span className="font-bold text-orange-600">{val.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
+        ]}
+      />
+
+      {/* Lookup Modal for Search */}
       <LookupModal
         open={isLookupOpen}
         onClose={() => setIsLookupOpen(false)}
-        onSelect={(item: RepairInquiryItem) => {
-          setSearchValue(searchType === 'chassis_no' ? item.chassis_no : item.job_no);
+        onSelect={(item: any) => {
+          const val = searchType === 'chassis_no' ? item.chassis_no : item.contract_no;
+          setSearchValue(val);
           setIsLookupOpen(false);
+          handleSearch(val);
         }}
-        title={searchType === 'chassis_no' ? "เลือกหมายเลขตัวถัง" : "เลือกเลขที่ JOB"}
-        data={mockHistory} 
+        title={searchType === 'chassis_no' ? "เลือกหมายเลขตัวถัง" : "เลือกเลขที่สัญญา"}
+        data={[
+          { chassis_no: 'MRHGB2120NY000001', contract_no: 'C-690501-001', brand: 'HONDA PCX160' },
+          { chassis_no: 'MRHGB2120NY000002', contract_no: 'C-690501-002', brand: 'HONDA FORZA350' },
+        ]}
         columns={[
-          { label: 'เลขที่ JOB', key: 'job_no' },
-          { label: 'หมายเลขตัวถัง', key: 'chassis_no' },
-          { label: 'วันที่', key: 'record_date' }
+          { label: 'เลขตัวถัง', key: 'chassis_no' },
+          { label: 'เลขที่สัญญา', key: 'contract_no' },
+          { label: 'ยี่ห้อ/รุ่น', key: 'brand' }
         ]}
       />
     </div>

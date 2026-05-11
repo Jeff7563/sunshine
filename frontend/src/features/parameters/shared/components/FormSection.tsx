@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 
 interface FormSectionProps {
   id?: string;
@@ -9,9 +9,9 @@ interface FormSectionProps {
   rightContent?: React.ReactNode;
 }
 
-const FormSection = ({ id, title, icon: Icon, children, className = '', rightContent }: FormSectionProps) => {
+const FormSection = forwardRef<HTMLDivElement, FormSectionProps>(({ id, title, icon: Icon, children, className = '', rightContent }, ref) => {
   return (
-    <section id={id} className={`bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden ${className}`}>
+    <section id={id} ref={ref} className={`bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden ${className}`}>
       <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-4">
         <h3 className="text-base font-semibold text-gray-800 flex items-center gap-2">
           {Icon && (
@@ -28,6 +28,8 @@ const FormSection = ({ id, title, icon: Icon, children, className = '', rightCon
       </div>
     </section>
   );
-};
+});
+
+FormSection.displayName = 'FormSection';
 
 export default FormSection;

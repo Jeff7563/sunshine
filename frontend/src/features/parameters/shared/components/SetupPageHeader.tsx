@@ -15,7 +15,7 @@ const SetupPageHeader = ({
 }: SetupPageHeaderProps) => (
   <div className="flex items-center gap-3">
     <div className="p-3 bg-orange-50 rounded-xl text-orange-500 border border-orange-100">
-      <Icon className="w-5 h-5" size={20} />
+      <Icon className="w-5 h-5" />
     </div>
     <div>
       <h2 className="text-xl font-semibold text-gray-900 tracking-tight">{title}</h2>

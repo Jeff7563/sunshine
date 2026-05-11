@@ -84,6 +84,7 @@ const TransferReceivingPage = () => {
 
   const activeBranches = branches.filter(b => b.is_active);
   const activeWarehouses = warehouses.filter(w => w.is_active);
+  const filteredWarehouses = activeWarehouses.filter(w => w.branch_id === formData.receiving_branch_id);
 
   const inquiryData = useMemo(() => {
     return savedItems.filter(i => i.status === 'approved').map(item => ({
@@ -130,14 +131,14 @@ const TransferReceivingPage = () => {
                   approver_id: item.approver_id || '',
                   remark: item.remark
                 });
-                setVehicles(item.vehicles.map(v => ({
+                setVehicles(item.vehicles.filter(v => v.approved_status !== 'Rejected').map(v => ({
                   id: v.id,
                   chassis_no: v.chassis_no,
                   brand: v.brand,
-                  model_desc: v.model,
+                  model_desc: v.model || v.model_desc,
                   color: v.color,
-                  engine_size: v.cc.toString(),
-                  type_code: v.type,
+                  engine_size: v.engine_size?.toString() || v.cc?.toString(),
+                  type_code: v.type_code || v.type,
                   engine_no: v.engine_no,
                   aging_days: 0,
                   transfer_status: 'PS'
@@ -163,7 +164,7 @@ const TransferReceivingPage = () => {
           {activeTab === 'header' ? (
             <ReceivingHeaderForm
               formData={formData} handleInputChange={handleInputChange} setModal={setModal}
-              activeBranches={activeBranches} activeWarehouses={activeWarehouses}
+              activeBranches={activeBranches} activeWarehouses={filteredWarehouses}
               userName={userName}
             />
           ) : (
@@ -201,10 +202,7 @@ const TransferReceivingPage = () => {
                           <td className="px-10 py-6">
                             <div className="flex flex-col">
                               <span className="text-base font-bold text-orange-600 tracking-tight">{v.chassis_no}</span>
-                              <div className="flex flex-wrap gap-1.5 mt-1">
-                                <span className="text-[11px] font-black text-orange-600 bg-orange-50 border border-orange-100 px-3 py-1 rounded w-fit tracking-widest uppercase shadow-sm">Verified V4</span>
-                                <span className="px-3 py-1 rounded-md text-[11px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit">พร้อมขาย 1 คัน</span>
-                              </div>
+                                <span className="px-3 py-1 rounded-md text-sm font-semibold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit">พร้อมขาย 1 คัน</span>
                             </div>
                           </td>
                           <td className="px-6 py-6">
@@ -236,7 +234,7 @@ const TransferReceivingPage = () => {
       </div>
       <LookupModal open={modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('dispatch_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
       <LookupModal open={modals.receiveBranch} title="สาขารับงาน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('receiving_branch_id', b.id); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
-      <LookupModal open={modals.warehouse} title="คลังสินค้า" data={activeWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('warehouse', false); }} onClose={() => setModal('warehouse', false)} />
+      <LookupModal open={modals.warehouse} title="คลังสินค้า" data={filteredWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('warehouse', false); }} onClose={() => setModal('warehouse', false)} />
       <LookupModal open={modals.sender} title="เจ้าหน้าที่ส่งโอน" data={[{ id: 1, emp_code: 'S01', name: 'นายมานะ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('sender_staff_id', `${s.emp_code} - ${s.name}`); setModal('sender', false); }} onClose={() => setModal('sender', false)} />
       <LookupModal open={modals.receiver} title="พนักงานรับของ" data={[{ id: 1, emp_code: 'R01', name: 'นายปิติ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
       <ScrollToTop />

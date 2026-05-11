@@ -1,5 +1,6 @@
 import React from 'react';
 import { IconType } from 'react-icons';
+import { ActionType } from './types';
 import { Pagination } from './';
 
 export interface ColumnDefinition<T> {
@@ -18,6 +19,7 @@ interface DashboardMainTableProps<T> {
   subtitle?: string;
   icon: IconType;
   headerActions?: React.ReactNode;
+  allowedActions?: ActionType[]; // เพิ่มการรองรับรายการเอกสาร
 
   // Table Props
   columns: ColumnDefinition<T>[];
@@ -61,7 +63,7 @@ const DashboardMainTable = <T extends { id?: number | string }>({
       <div className={`${isWhiteHeader ? 'bg-white' : 'bg-gray-950'} px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500 relative overflow-hidden group`}>
         {/* Subtle Background Glow */}
         <div className={`absolute top-0 right-0 w-64 h-64 ${isWhiteHeader ? 'bg-orange-500/10' : 'bg-orange-500'} rounded-full blur-[100px] ${isWhiteHeader ? 'opacity-100' : 'opacity-10'} -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:opacity-20 transition-opacity`} />
-        
+
         <div className="flex items-center gap-4 relative z-10">
           <div className={`p-3 ${isWhiteHeader ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-gray-900 border-gray-800 text-orange-500'} border rounded-2xl shadow-sm group-hover:scale-105 transition-transform`}>
             <Icon size={28} />
@@ -90,9 +92,8 @@ const DashboardMainTable = <T extends { id?: number | string }>({
               {columns.map((col, idx) => (
                 <th
                   key={idx}
-                  className={`px-6 py-5 ${col.headerClassName || ''} ${
-                    col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
-                  }`}
+                  className={`px-6 py-5 ${col.headerClassName || ''} ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
+                    }`}
                   style={{ width: col.width }}
                 >
                   {col.header}
@@ -118,22 +119,20 @@ const DashboardMainTable = <T extends { id?: number | string }>({
                 <tr
                   key={item.id || rowIdx}
                   onClick={() => onRowClick?.(item)}
-                  className={`group transition-all border-b border-gray-50 last:border-0 hover:bg-orange-50/30 ${
-                    onRowClick ? 'cursor-pointer' : ''
-                  }`}
+                  className={`group transition-all border-b border-gray-50 last:border-0 hover:bg-orange-50/30 ${onRowClick ? 'cursor-pointer' : ''
+                    }`}
                 >
                   {columns.map((col, colIdx) => (
                     <td
                       key={colIdx}
-                      className={`px-6 py-6 text-sm font-semibold text-gray-950 ${col.className || ''} ${
-                        col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
-                      }`}
+                      className={`px-6 py-6 text-sm font-semibold text-gray-950 ${col.className || ''} ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
+                        }`}
                     >
                       {col.render
                         ? col.render(item, rowIdx)
                         : col.key
-                        ? (item as any)[col.key]
-                        : null}
+                          ? (item as any)[col.key]
+                          : null}
                     </td>
                   ))}
                 </tr>

@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { FaPencil, FaTrash } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbCalendarSearch, TbBan } from 'react-icons/tb';
+import { VoidInformationBanner } from '../../components';
 import { ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ActionSpeedDial } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
 import ReceiveLookupModals from '../components/ReceiveLookupModals';
 import RetroactiveTaxInvoiceContent from '../components/RetroactiveTaxInvoiceContent';
+import ReceiveDashboard from '../components/ReceiveDashboard';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
 import type { ReceiveVehicleItem, StockReceiveItem } from '../types';
 
@@ -21,9 +23,14 @@ const StockReceivePage = () => {
     formData, setFormData, vehicleList, setVehicleList,
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
     receiveErrors, setReceiveErrors,
-    resetForm, handleEdit: originalHandleEdit, handleDelete, handleCancelRequest, handleSave, handleImportExcel, handleExportExcel,
+    resetForm, handleEdit: originalHandleEdit, handleDelete, handleCancelRequest, handleSave,
+    handleImportExcel, handleCancelImport, handleExportExcel,
+    handleChassisBlur,
+    importedFile, chassisStatus,
     validateForm, userName
   } = useStockReceiveForm();
+
+
 
   const handleNew = (isQuickAction = false) => {
     const reset = () => {
@@ -56,11 +63,11 @@ const StockReceivePage = () => {
   const activeBranches = branches.filter((b) => b.is_active);
   const activeWarehouses = warehouses.filter((w) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
 
-  const modelLookupData = models.map((m: { model_id: number, model_name: string, brand_id: number, [key: string]: unknown }) => ({
+  const modelLookupData = models.map((m: any) => ({
     model_id: m.model_id,
     model_code: `M-${m.model_id}`,
     model_name: m.model_name,
-    brand_name: brands.find((b: { brand_id: number, brand_name: string, [key: string]: unknown }) => b.brand_id === m.brand_id)?.brand_name ?? '',
+    brand_name: brands.find((b: any) => b.brand_id === m.brand_id)?.brand_name ?? '',
   }));
 
   const creditorOptions = Array.from(
@@ -100,6 +107,7 @@ const StockReceivePage = () => {
       created_by: vehicle.created_by ?? userName,
       created_date: vehicle.created_date ?? ''
     });
+    setModalOpen({ ...modals, vehicle: true });
   };
 
   const statusBadge = (status: string) => {
@@ -216,6 +224,15 @@ const StockReceivePage = () => {
               </div>
 
               <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
+                {/* ── Void Information Banner (Global for all tabs) ── */}
+                {formData.status === 'cancelled' && (
+                  <VoidInformationBanner
+                    reason={formData.cancel_reason}
+                    cancelledBy={formData.cancelled_by}
+                    createdDate={formData.cancelled_date}
+                  />
+                )}
+
                 {activeTab === 'receive' ? (
                   <div>
                     <ReceiveTabContent
@@ -230,6 +247,11 @@ const StockReceivePage = () => {
                       errors={receiveErrors}
                       onClearError={(field) => setReceiveErrors((prev) => ({ ...prev, [field]: undefined }))}
                       onImportExcel={handleImportExcel}
+                      onCancelImport={handleCancelImport}
+                      importedFile={importedFile}
+                      isReadOnly={formData.status === 'cancelled'}
+                      existingItems={items.map(i => ({ id: i.id, invoice_no: i.invoice_no }))}
+                      editingItemId={editingId}
                       userName={userName}
                     />
                   </div>
@@ -238,8 +260,11 @@ const StockReceivePage = () => {
                     <VehicleTabContent
                       receiveCondition={formData.condition} vehicleForm={vehicleForm} setVehicleForm={setVehicleForm}
                       vehicleList={vehicleList} editingVehicleId={editingVehicleId}
+                      isReadOnly={formData.status === 'cancelled'}
                       onOpenBrandModal={() => setModalOpen('brand', true)} onOpenModelModal={() => setModalOpen('model', true)}
                       onOpenColorModal={() => setModalOpen('color', true)} onOpenStorageModal={() => setModalOpen('storage', true)}
+                      onChassisBlur={handleChassisBlur}
+                      chassisStatus={chassisStatus}
                       onAddVehicle={() => {
                         if (!vehicleForm.chassis_no || !vehicleForm.engine_no) return;
                         if (editingVehicleId !== null) {
@@ -286,194 +311,27 @@ const StockReceivePage = () => {
 
       default:
         return (
-          <div className="space-y-6 p-8">
-            <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-
-              <div className="relative z-10">
-                <div className="flex items-center gap-4 mb-8">
-                  <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm">
-                    <TbBuildingWarehouse size={32} />
-                  </div>
-                  <div>
-                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">การจัดการสต็อกและบิลรับรถเข้าพอร์ต</h1>
-                  </div>
-                </div>
-
-                <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                  <button
-                    onClick={() => handleNew(true)}
-                    className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm"
-                  >
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
-                        <TbBuildingWarehouse size={36} />
-                      </div>
-                      <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">บันทึกรับรถเข้าสต็อก</p>
-                    </div>
-                    <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์</p>
-                  </button>
-
-                  <button
-                    onClick={() => { setIsFormOpen(false); setIsRetroModalOpen(true); }}
-                    className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm"
-                  >
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
-                        <TbReceiptTax size={18} />
-                      </div>
-                      <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">ใบกำกับภาษีย้อนหลัง</p>
-                    </div>
-                    <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">บันทึกข้อมูลภาษีซื้อย้อนหลังสำหรับรถที่รับเข้าคลังไปแล้ว</p>
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-              <SummaryCard
-                icon={TbBuildingWarehouse}
-                label="รถใหม่ในสต็อก"
-                value={totalVehicles}
-                unit="คัน"
-                color="orange"
-                isActive={statusFilter === 'all'}
-                onClick={() => setStatusFilter('all')}
-              />
-              <SummaryCard
-                icon={TbFileDescription}
-                label="บิลรับรถทั้งหมด"
-                value={items.length}
-                unit="บิล"
-                color="blue"
-                isActive={statusFilter === 'all'}
-                onClick={() => setStatusFilter('all')}
-              />
-              <SummaryCard
-                icon={TbCalendarSearch}
-                label="ยืนยันการรับแล้ว"
-                value={items.filter(i => i.status === 'received').length}
-                unit="บิล"
-                color="emerald"
-                isActive={statusFilter === 'received'}
-                onClick={() => setStatusFilter('received')}
-              />
-              <SummaryCard
-                icon={TbBan}
-                label="ยกเลิกรายการ"
-                value={items.filter(i => i.status === 'cancelled').length}
-                unit="บิล"
-                color="red"
-                isActive={statusFilter === 'cancelled'}
-                onClick={() => setStatusFilter('cancelled')}
-              />
-            </section>
-
-            <DashboardMainTable
-              title="รายงานการรับสินค้า"
-              subtitle={`Total: ${items.length} Receipts | ${totalVehicles} Vehicles`}
-              icon={TbFileDescription}
-              headerActions={
-                <>
-                  <InquiryButton
-                    title="สอบถามใบรับรถเข้าสต็อก"
-                    columns={[
-                      { key: 'receive_id', label: 'เลขที่ใบรับ' },
-                      { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
-                      { key: 'receive_date_display', label: 'วันที่รับ' },
-                      { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
-                    ]}
-                    data={inquiryRows}
-                    onSelect={handleEdit}
-                  />
-                  <div className="w-px h-8 bg-gray-800"></div>
-                  <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขรับ, เลขเครื่อง..." />
-                </>
-              }
-              data={paginatedItems}
-              onRowClick={handleEdit}
-              columns={[
-                {
-                  header: 'เลขที่ใบรับ',
-                  key: 'receive_id',
-                  width: '15%',
-                  render: (item) => <span className="text-sm font-semibold text-orange-600 tracking-tight whitespace-nowrap">{item.receive_id}</span>
-                },
-                {
-                  header: 'วันที่รับ',
-                  key: 'receive_date',
-                  width: '15%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</span>
-                },
-                {
-                  header: 'เลขที่ใบส่ง',
-                  key: 'delivery_no',
-                  width: '15%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</span>
-                },
-                {
-                  header: 'ผู้จำหน่าย',
-                  width: '25%',
-                  render: (item) => <span className="text-sm font-semibold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</span>
-                },
-                {
-                  header: 'จำนวนรถ',
-                  align: 'center',
-                  width: '10%',
-                  render: (item) => <span className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</span>
-                },
-                { header: 'สถานะ', align: 'center', width: '10%', render: (item) => statusBadge(item.status) },
-                {
-                  header: 'เครื่องมือ',
-                  align: 'right',
-                  width: '10%',
-                  render: (item) => (
-                    <div className="flex justify-end gap-2 transition-all">
-                      <button onClick={(e) => { e.stopPropagation(); handleEdit(item); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn"><FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" /></button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (item.status === 'cancelled') {
-                            Alert.confirm('ลบรายการถาวร?', 'คุณต้องการลบรายการที่ยกเลิกแล้วนี้ออกจากระบบใช่หรือไม่?').then((result) => {
-                              if (result.isConfirmed) handleDelete(item.id);
-                            });
-                          } else {
-                            Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกรายการรับสินค้านี้ใช่หรือไม่?').then((result) => {
-                              if (result.isConfirmed) {
-                                Alert.fire({
-                                  title: 'ระบุเหตุผลการยกเลิก',
-                                  input: 'text',
-                                  inputPlaceholder: 'กรุณาระบุเหตุผล...',
-                                  showCancelButton: true,
-                                  confirmButtonText: 'ยืนยันการยกเลิก',
-                                  cancelButtonText: 'ยกเลิก'
-                                }).then((inputResult) => {
-                                  if (inputResult.isConfirmed && inputResult.value) {
-                                    handleCancelRequest(item.id, inputResult.value);
-                                  }
-                                });
-                              }
-                            });
-                          }
-                        }}
-                        className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn"
-                      >
-                        <FaTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
-                      </button>
-                    </div>
-                  )
-                }
-              ]}
-              pagination={{
-                currentPage,
-                totalItems: filteredItems.length,
-                pageSize,
-                onPageChange: setCurrentPage,
-                onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
-              }}
-            />
-          </div>
+          <ReceiveDashboard
+            items={items}
+            filteredItems={filteredItems}
+            paginatedItems={paginatedItems}
+            totalVehicles={totalVehicles}
+            inquiryRows={inquiryRows}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            pageSize={pageSize}
+            setPageSize={setPageSize}
+            onNew={() => handleNew(true)}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onCancelRequest={handleCancelRequest}
+            onOpenRetro={() => { setIsFormOpen(false); setIsRetroModalOpen(true); }}
+            userName={userName}
+          />
         );
     }
   };
@@ -506,6 +364,8 @@ const StockReceivePage = () => {
             Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
           }
         }} 
+        onNew={handleNew} 
+        onImport={() => setModalOpen({ ...modals, import: true })} 
       />
     </div>
   );

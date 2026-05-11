@@ -129,6 +129,30 @@ export const Alert = {
   },
 
   /**
+   * Show a loading alert (no buttons, cannot be dismissed by user)
+   */
+  loading: (title: string, text?: string) => {
+    return Swal.fire({
+      ...DEFAULT_OPTIONS,
+      title,
+      text,
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      showConfirmButton: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+  },
+
+  /**
+   * Close any open alert
+   */
+  close: () => {
+    Swal.close();
+  },
+
+  /**
    * Direct access to Swal for custom cases
    */
   fire: (options: SweetAlertOptions) => {

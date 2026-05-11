@@ -28,12 +28,16 @@ type Props = {
   onOpenStorageModal: () => void;
   onAddVehicle: () => void;
   onCancelEditVehicle: () => void;
+  /** เรียกเมื่อ user ออกจากช่องเลขถัง — ให้ hook ตรวจสอบ */
+  onChassisBlur?: () => void;
+  /** สถานะเลขถังจาก hook: null | 'duplicate-unsold' | 'duplicate-sold' */
+  chassisStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
 };
 
 const VehicleFormSections = ({
   condition, vehicleForm, setVehicleForm, editingVehicleId,
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal,
-  onAddVehicle, onCancelEditVehicle
+  onAddVehicle, onCancelEditVehicle, onChassisBlur, chassisStatus,
 }: Props) => {
 
   return (
@@ -55,14 +59,36 @@ const VehicleFormSections = ({
 
         {/* Section 1: Identification */}
         <div className="space-y-6 bg-slate-50/30 p-8 rounded-[2rem] border border-slate-100/50">
-          <FormInput
-            label="เลขตัวถัง (VIN)"
-            value={vehicleForm.chassis_no}
-            onChange={(e) => setVehicleForm(p => ({ ...p, chassis_no: e.target.value.toUpperCase() }))}
-            placeholder="ระบุเลขตัวถัง..."
-            required
-            className="uppercase tracking-widest font-bold text-accent-600 !bg-white"
-          />
+          {/* ── เลขตัวถัง + inline status ── */}
+          <div className="space-y-1">
+            <FormInput
+              label="เลขตัวถัง (VIN)"
+              value={vehicleForm.chassis_no}
+              onChange={(e) => setVehicleForm(p => ({ ...p, chassis_no: e.target.value.toUpperCase() }))}
+              onBlur={onChassisBlur}
+              placeholder="ระบุเลขตัวถัง..."
+              required
+              className={`uppercase tracking-widest font-bold !bg-white ${
+                chassisStatus === 'duplicate-unsold'
+                  ? '!border-red-400 focus:!ring-red-400/20'
+                  : chassisStatus === 'duplicate-sold'
+                  ? '!border-amber-400 focus:!ring-amber-400/20'
+                  : 'text-accent-600'
+              }`}
+            />
+            {chassisStatus === 'duplicate-unsold' && (
+              <div className="flex items-center gap-2 text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2 animate-in fade-in duration-200">
+                <TbInfoCircle size={15} className="shrink-0" />
+                <p className="text-sm font-semibold">⚠️ เลขตัวถังนี้มีอยู่ในระบบและยังไม่ได้ขาย — ไม่สามารถบันทึกซ้ำได้</p>
+              </div>
+            )}
+            {chassisStatus === 'duplicate-sold' && (
+              <div className="flex items-center gap-2 text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 animate-in fade-in duration-200">
+                <TbInfoCircle size={15} className="shrink-0" />
+                <p className="text-sm font-semibold">ℹ️ เลขตัวถังนี้เคยดำเนินการขายไปแล้ว — สามารถรับเข้าใหม่ได้</p>
+              </div>
+            )}
+          </div>
           <FormInput
             label="เลขเครื่อง"
             value={vehicleForm.engine_no}

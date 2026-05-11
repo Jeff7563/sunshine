@@ -135,6 +135,21 @@ const CostInformationForm = ({
               </div>
             </div>
 
+            <div className="space-y-2">
+              <label className="text-base font-semibold text-slate-500 ml-1">ประเภทค่าใช้จ่าย (Setup)</label>
+              <select 
+                value={formData.cost_type || ''} 
+                onChange={(e) => setFormData(p => ({ ...p, cost_type: e.target.value }))}
+                className="w-full px-5 py-3 rounded-xl border border-gray-200 text-sm focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none font-bold text-gray-900 transition-all shadow-sm bg-white"
+              >
+                <option value="">-- เลือกประเภทค่าใช้จ่าย --</option>
+                <option value="CAR">ต้นทุนตัวรถ (Vehicle Cost)</option>
+                <option value="TRN">ค่าขนส่ง (Transportation)</option>
+                <option value="INS">ค่าเบี้ยประกัน (Insurance)</option>
+                <option value="OTH">ค่าใช้จ่ายอื่นๆ (Others)</option>
+              </select>
+            </div>
+
             <div className="grid grid-cols-2 gap-6">
               <FormInput
                 label="จำนวนวัน (วัน)"

@@ -6,27 +6,39 @@ import type { TransferApprovalItem } from '../types';
 interface ApprovalReviewHeaderProps {
   formData: TransferApprovalItem;
   userName: string;
+  branches: any[];
+  warehouses: any[];
 }
 
-const ApprovalReviewHeader = ({ formData }: ApprovalReviewHeaderProps) => {
+const ApprovalReviewHeader = ({ formData, branches, warehouses }: ApprovalReviewHeaderProps) => {
+  const fromBranch = branches.find(b => b.id === formData.from_branch_id || b.branch_id === formData.from_branch_id);
+  const toBranch = branches.find(b => b.id === formData.to_branch_id || b.branch_id === formData.to_branch_id);
+  const fromWH = warehouses.find(w => w.id === formData.from_warehouse_id);
+  const toWH = warehouses.find(w => w.id === formData.to_warehouse_id);
 
   return (
     <div className="bg-white rounded-[3rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30 relative overflow-hidden group/container max-w-[1600px] mx-auto">
       <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/20 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-      
+
       <div className="flex items-center gap-5 mb-10 border-b border-gray-50 pb-8 relative z-10">
         <div className="p-4 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 shadow-sm"><TbShieldCheck size={36} /></div>
         <div>
           <h4 className="text-2xl font-bold text-gray-950 tracking-tight">ตรวจสอบรายละเอียดเอกสารขออนุมัติ</h4>
-          <div className="flex items-center gap-2 mt-1">
-            <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-            <span className="text-[12px] font-bold text-slate-400 uppercase tracking-widest italic">Quality Control & Verification</span>
-          </div>
         </div>
         <div className="ml-auto">
-          <span className="px-5 py-2 bg-amber-50 text-amber-600 border border-amber-200 rounded-xl text-xs font-black uppercase tracking-[0.2em] shadow-sm">
-            Pending Review
-          </span>
+          {formData.status === 'approved' || formData.status === 'completed' || formData.status === 'received' ? (
+            <span className="px-5 py-2 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-xl text-sm font-bold shadow-sm">
+              อนุมัติแล้ว
+            </span>
+          ) : formData.status === 'cancelled' ? (
+            <span className="px-5 py-2 bg-red-50 text-red-600 border border-red-200 rounded-xl text-sm font-bold shadow-sm">
+              ปฏิเสธรายการ
+            </span>
+          ) : (
+            <span className="px-5 py-2 bg-amber-50 text-amber-600 border border-amber-200 rounded-xl text-sm font-bold shadow-sm">
+              รออนุมัติ
+            </span>
+          )}
         </div>
       </div>
 
@@ -51,7 +63,7 @@ const ApprovalReviewHeader = ({ formData }: ApprovalReviewHeaderProps) => {
           </div>
           <div className="space-y-2 md:col-span-2">
             <label className="text-base font-semibold text-slate-500 ml-1">พนักงานผู้ส่งโอน</label>
-            <div className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-white text-base font-semibold text-slate-800 shadow-sm">{formData.sender_staff_id || '-'}</div>
+            <div className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-white text-base font-bold text-slate-900 shadow-sm">{(formData as any).transfer_staff_id || '-'}</div>
           </div>
         </div>
 
@@ -62,11 +74,11 @@ const ApprovalReviewHeader = ({ formData }: ApprovalReviewHeaderProps) => {
               <div className="space-y-6 flex-1">
                 <div className="flex items-center gap-2">
                   <div className="w-1.5 h-4 bg-orange-400 rounded-full" />
-                  <span className="text-base font-semibold text-slate-500">ต้นทาง (Origin)</span>
+                  <span className="text-base font-semibold text-slate-500">ต้นทาง</span>
                 </div>
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">สาขา</label>
-                  <div className="w-full px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800">Branch {formData.dispatch_branch_id}</div>
+                  <div className="w-full px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800">{fromBranch?.branch_name || '-'}</div>
                 </div>
               </div>
               <div className="flex items-center justify-center pt-8">
@@ -77,23 +89,23 @@ const ApprovalReviewHeader = ({ formData }: ApprovalReviewHeaderProps) => {
               <div className="space-y-6 flex-1">
                 <div className="flex items-center gap-2">
                   <div className="w-1.5 h-4 bg-emerald-400 rounded-full" />
-                  <span className="text-base font-semibold text-slate-500">ปลายทาง (Dest)</span>
+                  <span className="text-base font-semibold text-slate-500">ปลายทาง</span>
                 </div>
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">สาขา</label>
-                  <div className="w-full px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800">Branch {formData.receiving_branch_id}</div>
+                  <div className="w-full px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800">{toBranch?.branch_name || '-'}</div>
                 </div>
               </div>
             </div>
-            
+
             <div className="grid grid-cols-2 gap-6 pt-4 border-t border-slate-100/50">
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">คลังต้นทาง</label>
-                <div className="text-base font-bold text-slate-600">WH {formData.from_warehouse_id}</div>
+                <div className="text-base font-bold text-slate-600">{fromWH?.warehouse_name || '-'}</div>
               </div>
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">คลังปลายทาง</label>
-                <div className="text-base font-bold text-emerald-600">WH {formData.to_warehouse_id}</div>
+                <div className="text-base font-bold text-emerald-600">{toWH?.warehouse_name || '-'}</div>
               </div>
             </div>
           </div>

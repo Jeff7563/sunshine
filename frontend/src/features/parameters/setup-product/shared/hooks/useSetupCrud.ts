@@ -139,4 +139,4 @@ export function useSetupCrud<T extends object, F extends object>({
     handleDelete,
     resetForm,
   };
-}
+};

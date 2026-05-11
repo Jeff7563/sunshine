@@ -55,6 +55,7 @@ export const useStockCostForm = () => {
     employee: false,
     taxReport: false,
     receive: false,
+    void: false,
   });
 
   const setModalOpen = (key: keyof typeof modals, isOpen: boolean) => {
@@ -163,6 +164,9 @@ export const useStockCostForm = () => {
       vat_rate: item.vat_rate || 7,
       status: item.status,
       note: item.note ?? '',
+      cancel_reason: item.cancel_reason,
+      cancelled_by: item.cancelled_by,
+      cancelled_date: item.cancelled_date,
       amount_before_tax: item.amount_before_tax || 0,
       vat_amount: item.vat_amount || 0,
       total_amount_inc_tax: item.total_amount_inc_tax || 0,

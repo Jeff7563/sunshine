@@ -8,6 +8,8 @@ export interface InvoiceVehicle {
   invoice_date: string;
   invoice_issuer_name: string;
   selected: boolean;
+  isSold?: boolean;
+  error?: string;
 }
 
 interface RetroactiveVehicleTableProps {
@@ -15,6 +17,7 @@ interface RetroactiveVehicleTableProps {
   onToggleSelect: (id: number) => void;
   onToggleSelectAll: (checked: boolean) => void;
   onUpdateField: (id: number, field: keyof InvoiceVehicle, value: string) => void;
+  onCheckDuplicate?: (id: number, invoiceNo: string) => void;
   onSave: () => void;
   allSelected: boolean;
 }
@@ -24,6 +27,7 @@ const RetroactiveVehicleTable = ({
   onToggleSelect,
   onToggleSelectAll,
   onUpdateField,
+  onCheckDuplicate,
   onSave,
   allSelected
 }: RetroactiveVehicleTableProps) => {
@@ -45,7 +49,8 @@ const RetroactiveVehicleTable = ({
                   type="checkbox"
                   checked={allSelected}
                   onChange={(e) => onToggleSelectAll(e.target.checked)}
-                  className="w-5 h-5 rounded-lg accent-orange-500 cursor-pointer"
+                  className="w-5 h-5 rounded-lg accent-orange-500 cursor-pointer disabled:opacity-50"
+                  disabled={vehicles.every(v => v.isSold)}
                 />
               </th>
               <th className="px-6 py-5 whitespace-nowrap">เลขตัวถัง</th>
@@ -61,42 +66,51 @@ const RetroactiveVehicleTable = ({
                 key={v.id}
                 className={`transition-all  border-b border-gray-50 last:border-0 ${v.selected ? 'bg-orange-50/60' : 'hover:bg-gray-50/80'}`}
               >
-                <td className="px-6 py-4 text-center">
+                <td className="px-6 py-4 align-top text-center pt-6">
                   <input
                     type="checkbox"
                     checked={v.selected}
                     onChange={() => onToggleSelect(v.id)}
-                    className="w-5 h-5 rounded-lg accent-orange-500 cursor-pointer"
+                    className="w-5 h-5 rounded-lg accent-orange-500 cursor-pointer disabled:opacity-50"
+                    disabled={v.isSold}
                   />
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-6 py-4 align-top pt-6">
                   <span className="text-sm font-semibold text-gray-800 tracking-tight">{v.chassis_no}</span>
                 </td>
-                <td className="px-6 py-4">
-                  <span className="text-sm font-semibold text-gray-600">{v.model_name}</span>
+                <td className="px-6 py-4 align-top pt-6">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-gray-600">{v.model_name}</span>
+                    {v.isSold && <span className="px-2 py-0.5 rounded text-xs font-bold bg-gray-100 text-gray-500">ขายแล้ว</span>}
+                  </div>
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-6 py-4 align-top">
                   <input
                     value={v.invoice_no}
                     onChange={(e) => onUpdateField(v.id, 'invoice_no', e.target.value)}
-                    className="w-full rounded-xl border border-gray-100 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm"
+                    onBlur={() => onCheckDuplicate && onCheckDuplicate(v.id, v.invoice_no)}
+                    className={`w-full rounded-xl border ${v.error ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-red-500/10' : 'border-gray-100 bg-white focus:border-orange-500 focus:ring-orange-500/10'} px-4 py-2.5 text-sm font-semibold text-gray-900 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed`}
                     placeholder="ระบุเลขที่..."
+                    disabled={v.isSold}
                   />
+                  {v.error && <p className="text-xs text-red-500 font-bold mt-1.5 tracking-widest uppercase">{v.error}</p>}
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-6 py-4 align-top">
                   <input
                     type="date"
                     value={v.invoice_date}
                     onChange={(e) => onUpdateField(v.id, 'invoice_date', e.target.value)}
-                    className="w-full rounded-xl border border-gray-100 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm"
+                    className="w-full rounded-xl border border-gray-100 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed"
+                    disabled={v.isSold}
                   />
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-6 py-4 align-top">
                   <input
                     value={v.invoice_issuer_name}
                     onChange={(e) => onUpdateField(v.id, 'invoice_issuer_name', e.target.value)}
-                    className="w-full rounded-xl border border-gray-100 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm"
+                    className="w-full rounded-xl border border-gray-100 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed"
                     placeholder="ระบุชื่อผู้ออก..."
+                    disabled={v.isSold}
                   />
                 </td>
               </tr>

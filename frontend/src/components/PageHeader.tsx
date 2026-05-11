@@ -10,6 +10,7 @@ interface BreadcrumbItem {
 interface PageHeaderProps {
   icon: IconType;
   title: string;
+  subtitle?: string;
   breadcrumbs?: BreadcrumbItem[];
   onBack?: () => void;
 }

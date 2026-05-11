@@ -128,12 +128,14 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
 
         <div className="w-px h-6 bg-gray-200 mx-2" />
 
-        <button
-          onClick={onSave}
-          className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-lg shadow-orange-200/50"
-        >
-          <FaFloppyDisk className="w-4 h-4" /> {saveLabel}
-        </button>
+        {onSave && (
+          <button
+            onClick={onSave}
+            className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-lg shadow-orange-200/50"
+          >
+            <FaFloppyDisk className="w-4 h-4" /> {saveLabel}
+          </button>
+        )}
       </div>
     </div>
   );
