@@ -20,6 +20,7 @@ import ProductSalesPage from '../../sales/ProductSalesPage';
 import ProductManagementPage from '../ProductManagementPage';
 import OrderTrackingPage from '../OrderTrackingPage';
 import WarehouseStatusPage from '../WarehouseStatusPage';
+import PremiumsAdjustmentPage from '../adjustment/PremiumsAdjustmentPage';
 
 // Constants & Types
 import { INITIAL_ITEMS, GiftStockItem } from './constants';
@@ -30,7 +31,7 @@ const GiftSpareStockPage = () => {
     const initialView = (searchParams.get('view') as any) || 'dashboard';
 
     // Navigation State
-    const [view, setView] = useState<'dashboard' | 'cut-pending' | 'front-sale' | 'depreciation' | 'import' | 'management' | 'track-order' | 'warehouse-status'>(initialView);
+    const [view, setView] = useState<'dashboard' | 'cut-pending' | 'front-sale' | 'depreciation' | 'import' | 'management' | 'track-order' | 'warehouse-status' | 'adjustment'>(initialView);
 
     // Data States
     const [items, setItems] = useState<GiftStockItem[]>(INITIAL_ITEMS);
@@ -138,6 +139,7 @@ const GiftSpareStockPage = () => {
     if (view === 'management') return <ProductManagementPage onBack={() => { setSearchParams({}); setView('dashboard'); }} />;
     if (view === 'track-order') return <OrderTrackingPage onBack={() => { setSearchParams({}); setView('dashboard'); }} />;
     if (view === 'warehouse-status') return <WarehouseStatusPage onBack={() => { setSearchParams({}); setView('dashboard'); }} />;
+    if (view === 'adjustment') return <PremiumsAdjustmentPage />;
 
     // --- Form Views ---
     if (view === 'cut-pending' || view === 'depreciation') {

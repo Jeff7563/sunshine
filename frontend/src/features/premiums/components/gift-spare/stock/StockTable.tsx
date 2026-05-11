@@ -15,18 +15,34 @@ interface StockTableProps {
     onToggleDiscontinued: (val: boolean) => void;
     onExport: () => void;
     onStatusChange: (id: number, newStatus: string) => void;
+    getDaysSince: (dateString: string) => number;
 }
 
 const StockTable: React.FC<StockTableProps> = ({
     data, pageSize, onPageSizeChange, search, onSearchChange, 
-    showDiscontinued, onToggleDiscontinued, onExport, onStatusChange
+    showDiscontinued, onToggleDiscontinued, onExport, onStatusChange,
+    getDaysSince
 }) => {
+    const [currentPage, setCurrentPage] = React.useState(1);
+
+    // Reset to page 1 when search or filters change
+    React.useEffect(() => {
+        setCurrentPage(1);
+    }, [search, showDiscontinued, pageSize]);
+
+    const startIndex = (currentPage - 1) * pageSize;
+    const paginatedData = data.slice(startIndex, startIndex + pageSize);
+
+    const handlePrint = () => {
+        window.print();
+    };
+
     return (
         <DashboardMainTable
             title="รายการสต๊อกปัจจุบัน"
             subtitle="Premium Inventory Status"
             icon={TbBox}
-            data={data.slice(0, pageSize)}
+            data={paginatedData}
             columns={[
                 { 
                     header: 'รหัส', 
@@ -85,7 +101,21 @@ const StockTable: React.FC<StockTableProps> = ({
                     ),
                     align: 'right'
                 },
-                { header: 'อัปเดตล่าสุด', key: 'lastMovementDate', align: 'center', className: 'text-gray-400' },
+                { 
+                    header: 'อัปเดตล่าสุด', 
+                    render: (item: GiftStockItem) => {
+                        const days = getDaysSince(item.lastMovementDate);
+                        return (
+                            <div className="flex flex-col items-center">
+                                <span className="text-gray-500">{item.lastMovementDate}</span>
+                                <span className={`text-[10px] font-bold ${days > 90 ? 'text-rose-500' : 'text-gray-400'}`}>
+                                    {days === 0 ? 'วันนี้' : `${days} วันที่แล้ว`}
+                                </span>
+                            </div>
+                        );
+                    },
+                    align: 'center' 
+                },
                 { 
                     header: 'สถานะสต๊อก', 
                     render: (item: GiftStockItem) => {
@@ -129,15 +159,15 @@ const StockTable: React.FC<StockTableProps> = ({
                     <div className="flex items-center bg-gray-900 rounded-xl p-1.5 border border-gray-800 shadow-inner shrink-0">
                         <button onClick={onExport} className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-emerald-500 transition-all active:scale-90" title="Export Excel"><TbDownload size={20} /></button>
                         <div className="w-px h-4 bg-gray-800 mx-1.5" />
-                        <button className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-blue-500 transition-all active:scale-90" title="Print Report"><TbPrinter size={20} /></button>
+                        <button onClick={handlePrint} className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-blue-500 transition-all active:scale-90" title="Print Report"><TbPrinter size={20} /></button>
                     </div>
                 </div>
             }
             pagination={{
-                currentPage: 1,
+                currentPage: currentPage,
                 totalItems: data.length,
                 pageSize: pageSize,
-                onPageChange: () => {}, 
+                onPageChange: (p: number) => setCurrentPage(p), 
                 onPageSizeChange: (s: number) => onPageSizeChange(s),
                 pageSizeOptions: [5, 10, 25, 50, 100]
             }}

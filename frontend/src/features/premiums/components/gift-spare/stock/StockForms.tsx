@@ -77,7 +77,7 @@ const StockForms: React.FC<StockFormsProps> = ({
                 {view === 'cut-pending' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
                         <FormInput label="รหัสสินค้า" value={cutForm.itemCode} onChange={(e) => setCutForm({...cutForm, itemCode: e.target.value})} icon={TbBox} placeholder="ระบุรหัสสินค้าที่ต้องการตัดจ่าย" />
-                        <FormInput label="จำนวน" value={cutForm.qty} type="number" onChange={(e) => setCutForm({...cutForm, qty: parseInt(e.target.value)})} icon={TbPlus} />
+                        <FormInput label="จำนวน" value={cutForm.qty} type="number" onChange={(e) => setCutForm({...cutForm, qty: Number(e.target.value) || 0})} icon={TbPlus} />
                         <FormInput label="เลขที่สัญญา" value={cutForm.contractNo} onChange={(e) => setCutForm({...cutForm, contractNo: e.target.value})} icon={TbFileText} placeholder="อ้างอิงใบสัญญาขาย" />
                         <FormInput label="PORT" value={cutForm.port} onChange={(e) => setCutForm({...cutForm, port: e.target.value})} icon={TbHistory} placeholder="ระบุ PORT การจัดส่ง" />
                     </div>
@@ -86,8 +86,8 @@ const StockForms: React.FC<StockFormsProps> = ({
                 {view === 'depreciation' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
                         <FormInput label="รหัสสินค้า" value={depreciationForm.itemCode} onChange={(e) => setDepreciationForm({...depreciationForm, itemCode: e.target.value})} icon={TbBox} />
-                        <FormInput label="จำนวนสินค้า" value={depreciationForm.qty} type="number" onChange={(e) => setDepreciationForm({...depreciationForm, qty: parseInt(e.target.value)})} icon={TbPlus} />
-                        <FormInput label="อัตราค่าเสื่อม (%)" value={depreciationForm.rate} type="number" onChange={(e) => setDepreciationForm({...depreciationForm, rate: parseFloat(e.target.value)})} icon={TbTrendingDown} />
+                        <FormInput label="จำนวนสินค้า" value={depreciationForm.qty} type="number" onChange={(e) => setDepreciationForm({...depreciationForm, qty: Number(e.target.value) || 0})} icon={TbPlus} />
+                        <FormInput label="อัตราค่าเสื่อม (%)" value={depreciationForm.rate} type="number" onChange={(e) => setDepreciationForm({...depreciationForm, rate: Number(e.target.value) || 0})} icon={TbTrendingDown} />
                         <div className="md:col-span-2 space-y-2">
                             <label className="text-base font-semibold text-gray-500">เหตุผลการปรับปรุง</label>
                             <textarea className="text-base font-semibold w-full p-4 border border-gray-300 rounded h-32 focus:border-orange-500 outline-none shadow-sm" placeholder="ระบุเหตุผล เช่น สินค้าชำรุดจากการขนส่ง, เก่าเก็บ ฯลฯ" />
