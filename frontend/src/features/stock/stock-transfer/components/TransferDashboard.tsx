@@ -1,7 +1,6 @@
 import { FaPlus } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbShieldCheck, TbBuildingWarehouse, TbPackageImport, TbHistory } from 'react-icons/tb';
-import { ScrollToTop, ActionSpeedDial } from '../../components';
-import { Alert } from '@/utils/sweetalert';
+import { ScrollToTop } from '../../components';
 import TransferSummaryCards from './TransferSummaryCards';
 import TransferHistoryTable from './TransferHistoryTable';
 import type { StockTransferItem } from '../types';

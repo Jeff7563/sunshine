@@ -2,9 +2,9 @@ import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/
 import type { WarehouseFormData, WarehouseItem } from '../types';
 
 export const STOCK_WAREHOUSE_MOCK_DATA: WarehouseItem[] = [
-  { id: 1, branch_id: 1, warehouse_code: 'WH01', warehouse_name: 'คลังสินค้าหลัก', is_active: true },
-  { id: 2, branch_id: 1, warehouse_code: 'WH02', warehouse_name: 'คลังโชว์รูม', is_active: true },
-  { id: 3, branch_id: 2, warehouse_code: 'WH03', warehouse_name: 'คลังสาขาหางดง', is_active: true },
+  { id: 1, branch_id: 1, warehouse_code: 'WH01', warehouse_name: 'คลังสินค้าหลัก', location: 'เชียงใหม่', is_active: true },
+  { id: 2, branch_id: 1, warehouse_code: 'WH02', warehouse_name: 'คลังโชว์รูม', location: 'เชียงใหม่', is_active: true },
+  { id: 3, branch_id: 2, warehouse_code: 'WH03', warehouse_name: 'คลังสาขาหางดง', location: 'หางดง', is_active: true },
 ];
 
 /**
@@ -15,6 +15,7 @@ const mapFromBackend = (item: any): WarehouseItem => ({
   branch_id: item.branch_id || item.BranchId,
   warehouse_code: item.warehouse_code || item.WarehouseCode,
   warehouse_name: item.warehouse_name || item.WarehouseName,
+  location: item.location || item.Location || '',
   is_active: item.is_active !== undefined ? item.is_active : item.IsActive,
 });
 

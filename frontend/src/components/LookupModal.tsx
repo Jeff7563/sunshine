@@ -29,6 +29,8 @@ export interface LookupModalProps {
   selectedRowId?: number | string | null;
   /** เลือกจากการคลิกแถวครั้งเดียวแล้วปิด modal ทันที */
   selectOnRowClick?: boolean;
+  /** แสดงสถานะกำลังโหลด */
+  isLoading?: boolean;
 }
 
 const PAGE_SIZE = 10;
@@ -43,6 +45,7 @@ const LookupModal = ({
   lazy = false,
   selectedRowId = null,
   selectOnRowClick = false,
+  isLoading = false,
 }: LookupModalProps) => {
   const [searchColumn, setSearchColumn] = useState(columns[0]?.key ?? '');
   const [searchText, setSearchText] = useState('');
@@ -210,7 +213,16 @@ const LookupModal = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 bg-white">
-              {lazy && !hasSearched ? (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={columns.length + 1} className="px-6 py-24 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="w-12 h-12 border-4 border-orange-200 border-t-orange-500 rounded-full animate-spin" />
+                      <p className="text-gray-400 font-semibold text-sm tracking-tight uppercase">กำลังโหลดข้อมูล...</p>
+                    </div>
+                  </td>
+                </tr>
+              ) : lazy && !hasSearched ? (
                 <tr>
                   <td colSpan={columns.length + 1} className="px-6 py-24 text-center">
                     <div className="flex flex-col items-center gap-3">

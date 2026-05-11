@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FaPencil } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbCalendarSearch, TbBan, TbReceiptTax, TbSearch } from 'react-icons/tb';
-import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, ActionSpeedDial } from '@/components';
+import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton } from '@/components';
 import { VoidModal } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import { Alert } from '@/utils/sweetalert';

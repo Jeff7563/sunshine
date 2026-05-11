@@ -19,8 +19,9 @@ const mapFromBackend = (item: any): StockTransferItem => ({
   to_warehouse_id: item.to_warehouse_id,
   to_warehouse_name: item.to_warehouse_name,
   status: item.status,
-  total_vehicles: item.total_vehicles,
+  transfer_staff_id: item.transfer_staff_id || item.TransferStaffId,
   created_by: item.created_by,
+  created_date: item.created_date || item.CreatedDate,
   vehicles: Array.isArray(item.vehicles) ? item.vehicles : [],
 });
 

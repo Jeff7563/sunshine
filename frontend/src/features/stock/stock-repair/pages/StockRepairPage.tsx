@@ -43,7 +43,14 @@ const StockRepairPage = () => {
 
   const { items, pagination, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
   const { items: branches } = useStockBranch();
-  const { vehicles } = useVehicleMaster();
+  const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError } = useVehicleMaster();
+
+  // Handle vehicle master error
+  useEffect(() => {
+    if (vehiclesError) {
+      Alert.error('ข้อผิดพลาดข้อมูลรถ', vehiclesError);
+    }
+  }, [vehiclesError]);
 
   // 🔄 Fetch data when filters or pagination change
   useEffect(() => {
@@ -232,6 +239,7 @@ const StockRepairPage = () => {
       <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({ ...formData, branch_id: b.branch_id || 0 }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
       <LookupModal 
         open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy 
+        isLoading={isVehiclesLoading}
         data={vehicles.map(v => ({ 
           ...v, 
           brand: v.brand_name, 

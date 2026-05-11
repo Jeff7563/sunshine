@@ -47,7 +47,7 @@ const saleTypeOptions = [
 
 const VehicleEditDetailPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { vehicles, upsertVehicle } = useVehicleMaster();
+  const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, upsertVehicle } = useVehicleMaster();
   const { brands, models, colors } = useMotorcycleCategories();
   const { data: employees } = useEmployee();
 
@@ -354,6 +354,7 @@ const VehicleEditDetailPage = () => {
 
         <LookupModal
           open={modals.chassis} title="ค้นหาและเลือกข้อมูลรถ"
+          isLoading={isVehiclesLoading}
           data={vehicles.map(v => ({ ...v, brand: v.brand_name, contract_no: v.contract_no || '-' }))}
           columns={[
             { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },

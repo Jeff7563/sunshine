@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { MasterVehicle, StockStatus } from '../types';
-import vehicleApi from '../services/vehicleApi';
+import { vehicleApi } from '../services/vehicleApi';
 
 /**
  * 🛰️ useVehicleMaster

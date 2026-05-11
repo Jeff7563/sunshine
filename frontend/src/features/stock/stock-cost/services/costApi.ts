@@ -7,13 +7,29 @@ import { STOCK_COST_MOCK_DATA } from '../mocks/cost.mocks';
  */
 const mapFromBackend = (item: any): StockCostItem => ({
   id: item.id || item.CostId,
-  cost_id: item.cost_id || item.CostId,
-  cost_date: item.cost_date || item.CostDate,
-  receive_id: item.receive_id || item.ReceiveId,
+  cost_code: item.cost_code || item.CostCode,
+  receive_ref_no: item.receive_ref_no || item.ReceiveRefNo,
+  cost_type: item.cost_type,
+  record_date: item.record_date || item.RecordDate,
+  branch_id: item.branch_id || item.BranchId,
+  branch_name: item.branch_name || item.BranchName,
   supplier_id: item.supplier_id || item.SupplierId,
   creditor_name: item.creditor_name || item.CreditorName,
-  status: item.status,
-  total_cost: item.total_cost,
+  receiver_id: item.receiver_id || item.ReceiverId,
+  delivery_no: item.delivery_no,
+  delivery_date: item.delivery_date,
+  payment_type: item.payment_type || 1,
+  credit_days: item.credit_days || 0,
+  due_date: item.due_date,
+  tax_invoice_no: item.tax_invoice_no,
+  tax_invoice_date: item.tax_invoice_date,
+  tax_received_date: item.tax_received_date,
+  amount_before_tax: item.amount_before_tax || 0,
+  vat_rate: item.vat_rate || 7,
+  vat_amount: item.vat_amount || 0,
+  total_amount_inc_tax: item.total_amount_inc_tax || 0,
+  status: item.status || 'pending',
+  note: item.note || '',
   vehicles: Array.isArray(item.vehicles) ? item.vehicles : [],
 });
 
@@ -24,7 +40,7 @@ export const stockCostApi = {
   getAll: async (): Promise<StockCostItem[]> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
-      return STOCK_COST_MOCK_DATA;
+      return STOCK_COST_MOCK_DATA as unknown as StockCostItem[];
     }
 
     const res = await api.get<ApiResponse<any[]>>('/stock/costs');
@@ -41,7 +57,7 @@ export const stockCostApi = {
       const newItem: StockCostItem = {
         ...data,
         id: Math.floor(Math.random() * 1000),
-        total_cost: data.vehicles.reduce((sum, v) => sum + (v.cost_total || 0), 0),
+        branch_name: 'สาขาเมืองเชียงใหม่',
         vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 1 }))
       };
       return newItem;
@@ -59,7 +75,7 @@ export const stockCostApi = {
   update: async (id: number, data: StockCostFormData & { vehicles: CostVehicleFormData[] }): Promise<StockCostItem> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
-      return { ...data, id, total_cost: data.vehicles.reduce((sum, v) => sum + (v.cost_total || 0), 0), vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 1 })) } as StockCostItem;
+      return { ...data, id, branch_name: 'สาขาเมืองเชียงใหม่', vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 1 })) } as StockCostItem;
     }
 
     const res = await api.put<ApiResponse<any>>(`/stock/costs/${id}`, data);

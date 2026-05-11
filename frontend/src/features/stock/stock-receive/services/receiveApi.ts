@@ -67,6 +67,8 @@ export const stockReceiveApi = {
       const newItem: StockReceiveItem = {
         ...data,
         id: Math.floor(Math.random() * 1000),
+        branch_name: 'สาขาเมืองเชียงใหม่', // Mock default
+        warehouse_name: 'คลังสินค้าหลัก', // Mock default
         vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 100 }))
       };
       return newItem;
@@ -84,7 +86,13 @@ export const stockReceiveApi = {
   update: async (id: number | string, data: StockReceiveFormData & { vehicles: ReceiveVehicleFormData[] }): Promise<StockReceiveItem> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
-      return { ...data, id: Number(id), vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 100 })) };
+      return { 
+        ...data, 
+        id: Number(id), 
+        branch_name: 'สาขาเมืองเชียงใหม่', // Mock default
+        warehouse_name: 'คลังสินค้าหลัก', // Mock default
+        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 100 })) 
+      };
     }
 
     const res = await api.put<ApiResponse<any>>(`/stock/receives/${id}`, data);

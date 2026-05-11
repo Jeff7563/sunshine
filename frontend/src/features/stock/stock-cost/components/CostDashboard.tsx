@@ -1,8 +1,7 @@
 import { FaPlus, FaPencil } from 'react-icons/fa6';
 import { TbCurrencyBaht, TbFileDescription, TbSearch, TbBan } from 'react-icons/tb';
-import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, ActionSpeedDial } from '../../components';
+import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton } from '../../components';
 import { formatDate } from '../../utils/formatDate';
-import { Alert } from '@/utils/sweetalert';
 import type { StockCostItem } from '../types';
 import type { StockBranch } from '../../stock-branch/types';
 

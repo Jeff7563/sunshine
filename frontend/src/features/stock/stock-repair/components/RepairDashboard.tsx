@@ -1,7 +1,6 @@
 import { FaPlus, FaMagnifyingGlass } from 'react-icons/fa6';
 import { TbTools } from 'react-icons/tb';
-import { SummaryCard, SearchBar, ActionSpeedDial } from '@/components';
-import { Alert } from '@/utils/sweetalert';
+import { SummaryCard, SearchBar } from '@/components';
 import type { StockRepairItem } from '../types';
 import RepairMainTable from './RepairMainTable';
 

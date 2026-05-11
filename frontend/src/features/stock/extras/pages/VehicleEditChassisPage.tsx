@@ -22,7 +22,7 @@ const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
 
 const VehicleEditChassisPage = () => {
    const scrollRef = useRef<HTMLDivElement>(null);
-   const { vehicles, upsertVehicle, deleteVehicle } = useVehicleMaster();
+   const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, upsertVehicle, deleteVehicle } = useVehicleMaster();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({ ...emptyForm });
    const [selectedVehicle, setSelectedVehicle] = useState<any | null>(null);
    const [modals, setModals] = useState({ chassis: false, contract: false });
@@ -310,6 +310,7 @@ const VehicleEditChassisPage = () => {
             <LookupModal
                open={modals.chassis}
                title="ค้นหาเลขตัวถังที่ต้องการแก้ไข"
+               isLoading={isVehiclesLoading}
                data={vehicles.map(v => ({ ...v, brand: v.brand_name, model_desc: v.model_name, color: v.color_name, contract_no: v.contract_no || '-' }))}
                columns={[
                   { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
