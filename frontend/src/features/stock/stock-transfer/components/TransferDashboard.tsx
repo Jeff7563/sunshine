@@ -84,7 +84,7 @@ const TransferDashboard = ({
         onRowClick={onRowClick}
       />
       <ScrollToTop />
-      <ActionSpeedDial actions={['transfer_form']} onAction={action => { if (action === 'transfer_form') Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'); }} />
+
     </div>
   );
 };

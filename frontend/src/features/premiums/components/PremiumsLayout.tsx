@@ -218,9 +218,6 @@ const PremiumsLayout = () => {
           <Outlet />
         )}
       </div>
-
-      {/* Global Action Speed Dial — ปุ่มลอยที่ปรากฏในทุกหน้าของระบบ Premiums */}
-      <ActionSpeedDial />
     </div>
   );
 };

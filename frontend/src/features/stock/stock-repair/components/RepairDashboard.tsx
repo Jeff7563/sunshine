@@ -111,10 +111,7 @@ const RepairDashboard = ({
         onPageChange={setCurrentPage}
         onPageSizeChange={setPageSize}
       />
-      <ActionSpeedDial actions={['export_excel', 'print_form']} onAction={action => {
-        if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
-        if (action === 'export_excel') Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel');
-      }} />
+
     </div>
   );
 };
