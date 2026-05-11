@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { getStoredToken } from '../utils';
-import { getStoredToken } from '../utils';
+
 
 const BASE_URL = (import.meta as any).env.VITE_BACKEND_URL || 'http://10.10.10.70:8099';
 
