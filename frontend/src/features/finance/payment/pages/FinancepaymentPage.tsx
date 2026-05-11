@@ -541,6 +541,84 @@ const FinancePaymentPage = () => {
                 </Field>
               </div>
 
+              <hr className="border-gray-100" />
+
+              {/* Row 3:  เช็ค */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+                <Field label="เลขที่เช็ค">
+                  <input
+                    type="text"
+                    value={formData.cheque_no}
+                    onChange={(e) => set({ cheque_no: e.target.value })}
+                    className={inputCls}
+                    placeholder="CHQ-001"
+                  />                
+                </Field>
+                <Field label="ธนาคาร">
+                  <LookupField
+                    label=""
+                    value={formData.cheque_bank}
+                    placeholder="เลือกธนาคาร"
+                    onClick={() => {}}
+                    className={inputCls}
+                  />
+                </Field>
+                <Field label="สาขาธนาคาร">
+                 <LookupField 
+                    label=""
+                    value={formData.cheque_bank_branch ?? ''}
+                    placeholder="เลือกสาขาธนาคาร"
+                    onClick={() => {}}
+                    className={inputCls}
+                  />
+                </Field>
+                <Field label="วันที่เช็ค">
+                  <input
+                    type="date"
+                    value={formData.cheque_date}
+                    onChange={(e) => set({ cheque_date: e.target.value })}
+                    className={inputCls}
+                  />
+                </Field>
+                <Field label="จำนวนเงิน">
+                  <input
+                    type="number"
+                    value={formData.amount_paid}
+                    onChange={(e) => set({ amount_paid: Number(e.target.value) })}
+                    className={inputCls}
+                  />
+                </Field>
+                
+                <Field label="เลขที่ใบเสร็จ">
+                  <input
+                    type="text"
+                    value={formData.receipt_no}
+                    onChange={(e) => set({ receipt_no: e.target.value })}
+                    className={inputCls}
+                    placeholder="RC-2026-0001"
+                  />
+                </Field>
+                <Field label="วันที่">
+                  <input
+                    type="date" 
+                    value={formData.payment_date}
+                    onChange={(e) => set({ payment_date: e.target.value })}
+                    className={inputCls}
+                  />
+                </Field>
+                  <Field label="ภาษีหัก ณ ที่จ่าย">
+                  <input
+                    type="number"
+                    value={formData.withholding_tax}
+                    onChange={(e) => set({ withholding_tax: Number(e.target.value) })}
+                    className={inputCls}
+                  />
+                </Field>
+              </div>
+
+
+              
+
               {/* Cheque section — visible only when payment_method === 'cheque' */}
               {formData.payment_method === 'cheque' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4 p-4 bg-amber-50 rounded-xl border border-amber-100">
