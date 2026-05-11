@@ -2,6 +2,12 @@ import api from '../../../../../services/api';
 import type { CompanySetupFormData, CompanySetupResult } from '../types';
 
 export const companySetupApi = {
+  getCompanySetup: async (): Promise<CompanySetupResult | null> => {
+    const response = await api.get('/og-setup-company');
+    const data = response.data;
+    return Array.isArray(data) && data.length > 0 ? data[0] : null;
+  },
+
   getAll: async (): Promise<CompanySetupResult[]> => {
     const response = await api.get('/og-setup-company');
     return response.data;
@@ -14,7 +20,7 @@ export const companySetupApi = {
 
   create: async (data: CompanySetupFormData): Promise<CompanySetupResult> => {
     const response = await api.post('/og-setup-company', data);
-    return response.data;
+    return response.data; 
   },
 
   update: async (id: string, data: CompanySetupFormData): Promise<CompanySetupResult> => {
