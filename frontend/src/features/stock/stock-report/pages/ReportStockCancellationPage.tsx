@@ -24,7 +24,6 @@ import { MOCK_CANCEL_LOGS } from '@/mocks/stockData';
 
 const ReportStockCancellationPage = () => {
   const navigate = useNavigate();
-  const scrollRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const auth = useAuth();
   const account = auth?.account as Account | null;

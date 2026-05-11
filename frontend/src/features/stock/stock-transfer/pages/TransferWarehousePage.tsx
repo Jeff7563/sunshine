@@ -23,6 +23,7 @@ const emptyForm: TransferWarehouseFormData = {
   from_branch_id: 0, from_warehouse_id: 0, to_warehouse_id: 0,
   transfer_staff_id: '', remark: '',
   created_by: '', created_date: '',
+  status: 'pending',
 };
 
 const MASTER_VEHICLES: TransferWarehouseVehicle[] = [

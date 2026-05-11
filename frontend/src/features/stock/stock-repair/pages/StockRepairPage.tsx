@@ -143,10 +143,7 @@ const StockRepairPage = () => {
     }
   };
 
-  const handleRequestCancel = async (id: number) => {
-    const { value: reason, isConfirmed } = await Alert.fire({ title: 'ระบุเหตุผลการยกเลิก', input: 'text', inputLabel: 'เหตุผลการยกเลิกรายการ', inputPlaceholder: 'ระบุเหตุผลที่นี่...', showCancelButton: true, confirmButtonText: 'ยืนยันยกเลิก', cancelButtonText: 'ปิด', inputValidator: v => (!v ? 'กรุณาระบุเหตุผลการยกเลิก' : null) });
-    if (isConfirmed && reason) { requestCancel(id, reason); Alert.success('ส่งคำขอยกเลิกเรียบร้อย'); }
-  };
+
 
   const renderContent = () => {
     if (viewMode === 'inquiry') return <RepairInquiryView onBack={() => setViewMode('dashboard')} />;
@@ -170,7 +167,7 @@ const StockRepairPage = () => {
           <VoidInformationBanner 
             reason={formData.cancel_reason} 
             cancelledBy={formData.cancelled_by || 'System'} 
-            createdDate={formData.cancelled_date} 
+            recordDate={formData.cancelled_date} 
           />
         )}
         <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
@@ -231,7 +228,7 @@ const StockRepairPage = () => {
   return (
     <div className="relative min-h-0">
       {renderContent()}
-      <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({ ...formData, branch_id: b.branch_id }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
+      <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({ ...formData, branch_id: b.branch_id || 0 }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
       <LookupModal 
         open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy 
         data={vehicles.map(v => ({ 
@@ -262,8 +259,8 @@ const StockRepairPage = () => {
         }} 
         onClose={() => setModalOpen('chassis', false)} 
       />
-      <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.employee_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
-      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.employee_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
+      <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={MOCK_STAFF} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.emp_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
+      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={MOCK_STAFF.filter(s => s.role === 'Mechanic')} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.emp_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
       
       <VoidModal 
         open={modals.void} 

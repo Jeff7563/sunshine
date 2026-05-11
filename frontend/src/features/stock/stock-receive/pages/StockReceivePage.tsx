@@ -17,14 +17,14 @@ const StockReceivePage = () => {
   const {
     items, filteredItems, branches, warehouses, brands, models, colors,
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
-    selectedReceiveId, setSelectedReceiveId, isFormOpen, setIsFormOpen,
+    selectedReceiveId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter,
     modals, setModalOpen,
     formData, setFormData, vehicleList, setVehicleList,
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
     receiveErrors, setReceiveErrors,
     resetForm, handleEdit: originalHandleEdit, handleDelete, handleCancelRequest, handleSave,
-    handleImportExcel, handleCancelImport, handleExportExcel,
+    handleImportExcel, handleCancelImport,
     handleChassisBlur,
     importedFile, chassisStatus,
     validateForm, userName
@@ -59,7 +59,6 @@ const StockReceivePage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const productTypes = ['รถใหม่', 'รถมือสอง'];
   const activeBranches = branches.filter((b) => b.is_active);
   const activeWarehouses = warehouses.filter((w) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
 
@@ -127,15 +126,7 @@ const StockReceivePage = () => {
     setModalOpen('vehicle', true);
   };
 
-  const statusBadge = (status: string) => {
-    const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap";
-    switch (status) {
-      case 'received': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ รับสินค้าแล้ว</span>;
-      case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ รอดำเนินการ</span>;
-      case 'cancelled': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิกรายการ</span>;
-      default: return null;
-    }
-  };
+
 
   const inputClass = 'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-semibold';
   const labelClass = 'text-sm font-semibold text-gray-700 mb-1.5 block';

@@ -90,7 +90,7 @@ export const useStockCostForm = () => {
       if (sameYearItems.length > 0) {
         const nums = sameYearItems.map(i => {
           const parts = i.cost_code.split('-');
-          return parseInt(parts[parts.length - 1], 10);
+          return parseInt(parts[parts.length - 1] ?? '0', 10);
         }).filter(n => !isNaN(n));
         
         if (nums.length > 0) {
@@ -203,7 +203,7 @@ export const useStockCostForm = () => {
 
     const finalData = {
       ...formData,
-      due_date: dueDate,
+      due_date: dueDate as string,
       amount_before_tax: amountBeforeTaxValue,
       vat_amount: vatAmountValue,
       total_amount_inc_tax: totalAmountIncTaxValue,
@@ -260,7 +260,7 @@ export const useStockCostForm = () => {
       amount_before_tax: amountBeforeTaxValue,
       vat_amount: vatAmountValue,
       total_amount_inc_tax: totalAmountIncTaxValue,
-      due_date: dueDate
+      due_date: dueDate as string
     }));
   }, [amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue, dueDate]);
 

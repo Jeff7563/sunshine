@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { FaMagnifyingGlass, FaArrowLeft, FaCheck } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbArrowsTransferDown } from 'react-icons/tb';
 
@@ -34,6 +34,7 @@ interface TransferVehicleSelectionProps<T extends Vehicle> {
   targetTitle?: string;
   fromWarehouseName?: string;
   toWarehouseName?: string;
+  isReadOnly?: boolean;
 }
 
 function TransferVehicleSelection<T extends Vehicle>({
@@ -52,7 +53,8 @@ function TransferVehicleSelection<T extends Vehicle>({
   sourceTitle = "รถคงเหลือในคลังต้นทาง",
   targetTitle = "รายการที่เลือกเตรียมโอนย้าย",
   fromWarehouseName,
-  toWarehouseName
+  toWarehouseName,
+  isReadOnly = false
 }: TransferVehicleSelectionProps<T>) {
   return (
     <div className="h-full flex flex-col gap-4">
@@ -174,10 +176,10 @@ function TransferVehicleSelection<T extends Vehicle>({
         </div>
       </div>
       <div className="flex items-center justify-center gap-8 py-6 shrink-0">
-        <button onClick={onMoveToTarget} disabled={selectedSourceIds.size === 0} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-20 shadow-xl shadow-orange-200/50 border-4 border-white">
+        <button onClick={onMoveToTarget} disabled={selectedSourceIds.size === 0 || isReadOnly} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-20 shadow-xl shadow-orange-200/50 border-4 border-white">
           <FaArrowLeft className="-rotate-90 group-hover/btn:-translate-y-1" size={24} />
         </button>
-        <button onClick={onMoveToSource} disabled={selectedTargetIds.size === 0} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-gray-950 text-white hover:bg-black disabled:opacity-20 shadow-xl shadow-gray-900/10 border-4 border-white">
+        <button onClick={onMoveToSource} disabled={selectedTargetIds.size === 0 || isReadOnly} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-gray-950 text-white hover:bg-black disabled:opacity-20 shadow-xl shadow-gray-900/10 border-4 border-white">
           <FaArrowLeft className="rotate-90 group-hover/btn:translate-y-1" size={24} />
         </button>
       </div>

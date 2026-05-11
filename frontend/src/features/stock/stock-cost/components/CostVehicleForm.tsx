@@ -1,4 +1,4 @@
-import { TbFileDescription, TbCurrencyBaht, TbReceiptTax, TbChevronRight, TbInfoCircle } from 'react-icons/tb';
+import { TbFileDescription, TbInfoCircle } from 'react-icons/tb';
 
 import type { CostVehicleItem } from '../types';
 

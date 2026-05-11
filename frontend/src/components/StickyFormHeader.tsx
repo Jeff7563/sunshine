@@ -16,7 +16,7 @@ interface StickyFormHeaderProps {
   icon: IconType;
   breadcrumbs: BreadcrumbItem[];
   onBack: () => void;
-  onSave: () => void;
+  onSave?: () => void;
   onExit: () => void;
   onNew?: () => void;
   onInquiry?: () => void;

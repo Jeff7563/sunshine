@@ -48,6 +48,7 @@ export interface Account {
   bank_id: string;
   bank_name: string;
   role: string;
+  display_name?: string;
   update_pass_date?: string;
 }
 

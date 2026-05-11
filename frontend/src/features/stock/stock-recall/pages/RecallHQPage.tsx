@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaXmark, FaPlus, FaPencil, FaTrash } from 'react-icons/fa6';
-import { TbArrowBackUp, TbCalendarSearch, TbUserCircle, TbSearch, TbBan } from 'react-icons/tb';
+import { TbArrowBackUp, TbSearch, TbCalendarSearch, TbUserCircle } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { createAuditEntry } from '../../utils/auditLogger';
 import { LookupModal, VoidModal, ScrollToTop, SearchBar, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial, VoidInformationBanner } from '../../components';
@@ -12,7 +12,7 @@ import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types'
 
 import RecallFormHeader from '../components/RecallFormHeader';
 import RecallStockTable from '../components/RecallStockTable';
-import { MOCK_STAFF } from '@/mocks/stockData';
+
 import { useStockRecall } from '../hooks/useStockRecall';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

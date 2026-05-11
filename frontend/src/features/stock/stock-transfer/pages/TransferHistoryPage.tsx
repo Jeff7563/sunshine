@@ -18,8 +18,8 @@ const TransferHistoryPage = () => {
       (item) =>
         item.transfer_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.transfer_date.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.from_warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.to_warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.from_warehouse_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.to_warehouse_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.vehicles.some((v) => v.chassis_no.toLowerCase().includes(searchTerm.toLowerCase()))
     );
 

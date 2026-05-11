@@ -9,7 +9,7 @@ import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedD
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { MOCK_VEHICLES, MOCK_STAFF } from '@/mocks/stockData';
+import { MOCK_VEHICLES } from '@/mocks/stockData';
 import type { TransferBranchFormData, TransferBranchVehicle, StockTransferItem } from '../types';
 import TransferHeaderForm from '../components/TransferHeaderForm';
 import TransferVehicleSelection from '../components/TransferVehicleSelection';
@@ -24,6 +24,7 @@ const emptyForm: TransferBranchFormData = {
   transfer_staff_id: '', receiver_staff_id: '', approver_id: '', approved_date: '',
   carrier_id1: '', carrier_id2: '', remark: '',
   created_by: '', created_date: '',
+  status: 'pending',
 };
 
 // ใช้ MOCK_VEHICLES จากคลังกลางแทน MASTER_VEHICLES เดิม
@@ -168,7 +169,7 @@ const StockTransferPage = () => {
           console.log('Transfer: Back to dashboard');
           setViewMode('dashboard');
         }} 
-        onSave={isCancelled ? undefined : handleSubmit}
+        onSave={isCancelled ? undefined : () => { handleSubmit(); }}
         onExit={() => setViewMode('dashboard')} 
         onNew={() => handleNew(false)}
         onVoid={(!editingId || isCancelled) ? undefined : () => Alert.info('Coming Soon', 'ระบบยกเลิกแจ้งย้ายกำลังอยู่ระหว่างพัฒนา')}
@@ -209,14 +210,14 @@ const StockTransferPage = () => {
           <TransferVehicleSelection sourceVehicles={filteredSource} targetVehicles={targetVehicles} selectedSourceIds={selectedSourceIds} selectedTargetIds={selectedTargetIds} searchTerm={stockSearchTerm} onSearchChange={setStockSearchTerm} onToggleSource={toggleSource} onToggleTarget={toggleTarget} onMoveToTarget={moveToTarget} onMoveToSource={moveToSource} warehouses={warehouses} fromWarehouseName={warehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name} toWarehouseName={warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name} isReadOnly={isCancelled} />
         )}
       </div>
-      <LookupModal open={modals.recall} title="สอบถามใบเรียกเก็บ" data={[]} columns={[]} onSelect={() => {}} onClose={() => setModal('recall', false)} />
-      <LookupModal open={modals.fromBranch} title="เลือกสาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); handleInputChange('from_warehouse_id', 0); setModal('fromBranch', false); }} onClose={() => setModal('fromBranch', false)} />
-      <LookupModal open={modals.fromWarehouse} title="เลือกคลังต้นทาง" data={fromWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
-      <LookupModal open={modals.toBranch} title="เลือกสาขาปลายทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('to_branch_id', b.id); handleInputChange('to_warehouse_id', 0); setModal('toBranch', false); }} onClose={() => setModal('toBranch', false)} />
-      <LookupModal open={modals.toWarehouse} title="เลือกคลังปลายทาง" data={toWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
-      <LookupModal open={modals.staff} title="เลือกพนักงานส่งโอน" data={[{ id: 1, emp_code: 'ES001', name: 'นายสมชาย ใจดี' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('transfer_staff_id', `${s.emp_code} - ${s.name}`); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
-      <LookupModal open={modals.receiver} title="เลือกพนักงานรับโอน" data={[{ id: 1, emp_code: 'ER001', name: 'นายมานะ ขยันงาน' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
-      <LookupModal open={modals.approver} title="เลือกผู้อนุมัติ" data={[{ id: 1, emp_code: 'APP001', name: 'ผู้จัดการ ประหยัด' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('approver_id', `${s.emp_code} - ${s.name}`); setModal('approver', false); }} onClose={() => setModal('approver', false)} />
+      <LookupModal open={!!modals.recall} title="สอบถามใบเรียกเก็บ" data={[]} columns={[]} onSelect={() => {}} onClose={() => setModal('recall', false)} />
+      <LookupModal open={!!modals.fromBranch} title="เลือกสาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); handleInputChange('from_warehouse_id', 0); setModal('fromBranch', false); }} onClose={() => setModal('fromBranch', false)} />
+      <LookupModal open={!!modals.fromWarehouse} title="เลือกคลังต้นทาง" data={fromWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
+      <LookupModal open={!!modals.toBranch} title="เลือกสาขาปลายทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('to_branch_id', b.id); handleInputChange('to_warehouse_id', 0); setModal('toBranch', false); }} onClose={() => setModal('toBranch', false)} />
+      <LookupModal open={!!modals.toWarehouse} title="เลือกคลังปลายทาง" data={toWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
+      <LookupModal open={!!modals.staff} title="เลือกพนักงานส่งโอน" data={[{ id: 1, emp_code: 'ES001', name: 'นายสมชาย ใจดี' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('transfer_staff_id', `${s.emp_code} - ${s.name}`); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
+      <LookupModal open={!!modals.receiver} title="เลือกพนักงานรับโอน" data={[{ id: 1, emp_code: 'ER001', name: 'นายมานะ ขยันงาน' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
+      <LookupModal open={!!modals.approver} title="เลือกผู้อนุมัติ" data={[{ id: 1, emp_code: 'APP001', name: 'ผู้จัดการ ประหยัด' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('approver_id', `${s.emp_code} - ${s.name}`); setModal('approver', false); }} onClose={() => setModal('approver', false)} />
       <ScrollToTop />
       <ActionSpeedDial actions={['transfer_form']} onAction={action => { if (action === 'transfer_form') Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'); }} />
     </div>
@@ -224,7 +225,7 @@ const StockTransferPage = () => {
 
   return (
     <TransferDashboard
-      savedItems={savedItems} paginatedHistory={paginatedHistory} filteredHistory={filteredHistory}
+      savedItems={savedItems} paginatedHistory={paginatedHistory}
       branches={branches} warehouses={warehouses}
       statusFilter={statusFilter} setStatusFilter={setStatusFilter}
       historySearchTerm={historySearchTerm} setHistorySearchTerm={setHistorySearchTerm}

@@ -19,6 +19,7 @@ export interface StockCostItem {
   id: number;
   cost_code: string;               // เลขที่เอกสาร (Generated)
   receive_ref_no: string;          // อ้างอิงเลขใบรับสินค้า (DB: receive_ref_no)
+  cost_type?: string;              // ประเภทค่าใช้จ่าย
   record_date: string;              // วันที่ทำรายการ (DB: record_date)
   branch_id: number;
   branch_name: string;
@@ -51,6 +52,7 @@ export interface StockCostItem {
 export interface StockCostFormData {
   cost_code: string;
   receive_ref_no: string;
+  cost_type?: string;
   record_date: string;
   branch_id: number;
   supplier_id: string;

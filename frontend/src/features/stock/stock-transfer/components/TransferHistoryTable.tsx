@@ -1,7 +1,6 @@
-import React from 'react';
 import { TbFileDescription, TbSearch } from 'react-icons/tb';
 import { FaPencil } from 'react-icons/fa6';
-import { SearchBar, Pagination, DashboardMainTable } from '../../components';
+import { SearchBar, DashboardMainTable } from '../../components';
 
 import type { StockTransferItem } from '../types';
 
@@ -30,7 +29,6 @@ const TransferHistoryTable = ({
   onPageChange,
   onPageSizeChange,
   onRowClick,
-  userName
 }: TransferHistoryTableProps) => {
   return (
     <DashboardMainTable
@@ -66,6 +64,7 @@ const TransferHistoryTable = ({
               approval: { label: 'รออนุมัติ', color: 'bg-amber-50 text-amber-600 border-amber-200' }
             };
             const config = types[item.transfer_type || 'branch'] || types.branch;
+            if (!config) return null;
             return (
               <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border shadow-sm ${config.color}`}>
                 {config.label}

@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { Alert } from '@/utils/sweetalert';
 import { useLocalStorage } from '../../../../hooks/useLocalStorage';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
@@ -10,7 +11,7 @@ import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
 export const useStockCost = () => {
   const { account } = useAuth()!;
-  const [storedItems, setStoredItems] = useLocalStorage<StockCostItem[]>('stock-costs-v2', MOCK_COST_ITEMS);
+  const [storedItems, setStoredItems] = useLocalStorage<StockCostItem[]>('stock-costs-v2', MOCK_COST_ITEMS as unknown as StockCostItem[]);
   
   // 📑 Pagination State
   const [pagination, setPagination] = useState({
@@ -78,6 +79,7 @@ export const useStockCost = () => {
         amount_before_tax: amountBeforeTax,
         vat_amount: vatAmount,
         total_amount_inc_tax: amountBeforeTax + vatAmount,
+        branch_name: 'สาขาหลัก', // Placeholder or look up from branches if available
         created_by: account?.acc_user || 'system',
         created_date: new Date().toISOString(),
       };

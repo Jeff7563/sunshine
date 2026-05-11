@@ -21,7 +21,7 @@ interface CostDashboardProps {
   setPageSize: (s: number) => void;
   onNew: () => void;
   onEdit: (item: StockCostItem) => void;
-  onRequestCancel: (id: number, reason: string) => void;
+  onRequestCancel: (id: number) => void;
 }
 
 const statusBadge = (status: string) => {

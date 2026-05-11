@@ -28,7 +28,6 @@ const QuickActionCard = ({ icon: Icon, title, desc, onClick }: QuickActionCardPr
 interface TransferDashboardProps {
   savedItems: StockTransferItem[];
   paginatedHistory: StockTransferItem[];
-  filteredHistory: StockTransferItem[];
   branches: StockBranch[];
   warehouses: StockWarehouse[];
   statusFilter: string;
@@ -49,7 +48,7 @@ interface TransferDashboardProps {
 }
 
 const TransferDashboard = ({
-  savedItems, paginatedHistory, filteredHistory,
+  savedItems, paginatedHistory,
   branches, warehouses, statusFilter, setStatusFilter,
   historySearchTerm, setHistorySearchTerm,
   currentPage, setCurrentPage, pageSize, setPageSize,

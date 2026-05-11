@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { Alert } from '@/utils/sweetalert';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import type { RecallHistoryItem, RecallVehicle } from '../types';
 
@@ -11,7 +12,7 @@ const RECALL_STORAGE_KEY = 'sunshine_stock_recalls_v4';
  * Hook สำหรับจัดการข้อมูลการเรียกเก็บรถเข้า HQ (Recall)
  */
 export const useStockRecall = () => {
-  const [items, setItems] = useLocalStorage<RecallHistoryItem[]>(RECALL_STORAGE_KEY, MOCK_RECALL_HISTORY);
+  const [items, setItems] = useLocalStorage<RecallHistoryItem[]>(RECALL_STORAGE_KEY, MOCK_RECALL_HISTORY as RecallHistoryItem[]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

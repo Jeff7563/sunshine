@@ -24,13 +24,13 @@ interface ExcelRepairRow {
 }
 
 const RepairHistoryPage = () => {
-  const { items, setItems } = useStockRepair();
+  const { items, addItem } = useStockRepair();
   const [searchTerm, setSearchTerm] = useState('');
   const [chassisModalOpen, setChassisModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const mockVehicles = [{ 
-    chassis_no: 'MRHGB2120NY000001', brand: 'Honda', model: 'PCX160', sub_model: 'Standard', color: 'ขาว Pearl', license_plate: '1กข-1234'
+  const mockVehicles: any[] = [{ 
+    id: 1, chassis_no: 'MRHGB2120NY000001', brand: 'Honda', model: 'PCX160', sub_model: 'Standard', color: 'ขาว Pearl', license_plate: '1กข-1234'
   }];
 
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -48,19 +48,20 @@ const RepairHistoryPage = () => {
         if (!sheet) return;
         const json = XLSX.utils.sheet_to_json<ExcelRepairRow>(sheet);
         if (json.length === 0) return;
-        const lastId = Math.max(...items.map((i: StockRepairItem) => i.id || 0), 0);
-        const importedItems: StockRepairItem[] = json.map((row, index) => {
+        const promises = json.map((row, index) => {
           const subtotal = Number(row.cost) || 0;
-          return {
-            id: lastId + index + 1, job_no: row.job_no || `IMP-${Date.now()}-${index}`,
+          return addItem({
+            record_no: '', job_no: row.job_no || `IMP-${Date.now()}-${index}`,
             record_date: new Date().toISOString().split('T')[0], branch_id: 1, chassis_no: row.chassis_no || '',
-            brand: row.brand || '', model_name: row.model || '', model_desc: row.model || '', sub_model: '', color: '', license_plate: '',
-            staff_id: 'SYSTEM', mechanic_id: 'M001', vat_rate: 7, current_status: 'pending',
-            repair_items: [{ id: Date.now() + index, item_name: 'นำเข้าจาก Excel', quantity: 1, unit_cost: subtotal, item_vat: subtotal * 0.07, total_inc_vat: subtotal * 1.07 }]
-          };
+            brand: row.brand || '', model_name: row.model || '', model_desc: row.model || '', sub_model: '', color: '', license_plate: '', type_code: '', engine_size: '', condition: 'รถใหม่',
+            staff_id: 'SYSTEM', mechanic_id: 'M001', vat_rate: 7, current_status: 'pending', created_by: 'SYSTEM', created_date: new Date().toISOString()
+          }, [{ item_name: 'นำเข้าจาก Excel', quantity: 1, unit_cost: subtotal, item_vat: subtotal * 0.07, total_inc_vat: subtotal * 1.07 }]);
         });
-        setItems((prev) => [...prev, ...importedItems]);
-        Alert.success(`นำเข้า ${importedItems.length} รายการ`);
+        Promise.all(promises).then(() => {
+          Alert.success(`นำเข้า ${json.length} รายการ`);
+        }).catch(() => {
+          Alert.error('ข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ทั้งหมด');
+        });
       } catch (error) { Alert.error('ข้อผิดพลาด', 'รูปแบบไฟล์ไม่ถูกต้อง'); }
     };
     reader.readAsBinaryString(file);
@@ -139,17 +140,17 @@ const RepairHistoryPage = () => {
           { 
             header: 'ราคา (ก่อนภาษี)', 
             align: 'right',
-            render: (item) => <span className="text-right tabular-nums text-base font-semibold text-gray-700">{fmt(item.repair_items.reduce((s: number, l: RepairLineFormData) => s + ((l.quantity || 1) * l.unit_cost), 0))}</span>
+            render: (item) => <span className="text-right tabular-nums text-base font-semibold text-gray-700">{fmt(item.repair_items.reduce((s: number, l: RepairLineItem) => s + ((l.quantity || 1) * l.unit_cost), 0))}</span>
           },
           { 
             header: 'ภาษีมูลค่าเพิ่ม', 
             align: 'right',
-            render: (item) => <span className="text-right tabular-nums text-sm font-semibold text-gray-400 tracking-tight">{fmt(item.repair_items.reduce((s: number, l: RepairLineFormData) => s + ((l.quantity || 1) * l.unit_cost), 0) * 0.07)}</span>
+            render: (item) => <span className="text-right tabular-nums text-sm font-semibold text-gray-400 tracking-tight">{fmt(item.repair_items.reduce((s: number, l: RepairLineItem) => s + ((l.quantity || 1) * l.unit_cost), 0) * 0.07)}</span>
           },
           { 
             header: 'ยอดรวมทั้งสิ้น', 
             align: 'right',
-            render: (item) => <span className="text-right tabular-nums text-lg font-semibold text-orange-600 bg-orange-50/20 group-hover:bg-orange-50 transition-colors px-2 py-1 rounded-lg">{fmt(item.repair_items.reduce((s: number, l: RepairLineFormData) => s + ((l.quantity || 1) * l.unit_cost), 0) * 1.07)}</span>
+            render: (item) => <span className="text-right tabular-nums text-lg font-semibold text-orange-600 bg-orange-50/20 group-hover:bg-orange-50 transition-colors px-2 py-1 rounded-lg">{fmt(item.repair_items.reduce((s: number, l: RepairLineItem) => s + ((l.quantity || 1) * l.unit_cost), 0) * 1.07)}</span>
           },
           {
             header: 'พนักงาน / ช่าง',

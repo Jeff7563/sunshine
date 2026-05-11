@@ -26,7 +26,6 @@ const CostInformationForm = ({
   setEmployeeModalOpen,
   setCreditorModalOpen,
   dueDate,
-  isReadOnly = false
 }: CostInformationFormProps) => {
   // Helper to format date to DD/MM/YYYY
   const formatDisplayDate = (dateStr: string) => {

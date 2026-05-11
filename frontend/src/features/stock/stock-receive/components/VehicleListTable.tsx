@@ -7,9 +7,10 @@ type Props = {
   editingVehicleId: number | null;
   onEditVehicle: (vehicle: ReceiveVehicleItem) => void;
   onDeleteVehicle: (id: number) => void;
+  isReadOnly?: boolean;
 };
 
-const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle }: Props) => {
+const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle, isReadOnly = false }: Props) => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -59,7 +60,7 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
               <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">เกรด (In)</th>
               <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">เกรด (Out)</th>
               <th className="px-3 py-4 font-semibold text-right text-sm uppercase tracking-wider">ราคาขาย</th>
-              <th className="px-3 py-4 font-semibold text-center text-sm uppercase tracking-wider w-16">จัดการ</th>
+              {!isReadOnly && <th className="px-3 py-4 font-semibold text-center text-sm uppercase tracking-wider w-16">จัดการ</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
@@ -126,12 +127,14 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                   <td className="px-3 py-4 text-right font-semibold text-emerald-600 text-sm tabular-nums tracking-tight">
                     {((v.sale_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>
-                  <td className="px-3 py-4 text-center">
-                    <div className="flex justify-center gap-1.5">
-                      <button onClick={() => onEditVehicle(v)} className="w-8 h-8 flex items-center justify-center rounded-xl text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all " title="แก้ไข"><FaPencil size={12} /></button>
-                      <button onClick={() => onDeleteVehicle(v.id)} className="w-8 h-8 flex items-center justify-center rounded-xl text-rose-300 hover:text-rose-500 hover:bg-rose-50 transition-all " title="ลบ"><FaTrash size={12} /></button>
-                    </div>
-                  </td>
+                  {!isReadOnly && (
+                    <td className="px-3 py-4 text-center">
+                      <div className="flex justify-center gap-1.5">
+                        <button onClick={() => onEditVehicle(v)} className="w-8 h-8 flex items-center justify-center rounded-xl text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all " title="แก้ไข"><FaPencil size={12} /></button>
+                        <button onClick={() => onDeleteVehicle(v.id)} className="w-8 h-8 flex items-center justify-center rounded-xl text-rose-300 hover:text-rose-500 hover:bg-rose-50 transition-all " title="ลบ"><FaTrash size={12} /></button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}

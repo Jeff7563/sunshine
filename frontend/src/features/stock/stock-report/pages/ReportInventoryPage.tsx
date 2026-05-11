@@ -12,8 +12,6 @@ import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/comp
 import { usePagination } from '../../hooks/usePagination';
 import { StockReceiveItem } from '../../stock-receive/types';
 import type { Account } from '@/features/auth/types';
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
 import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
 
 interface CreditorItem {
@@ -43,11 +41,9 @@ interface InventoryVehicle {
 
 const ReportInventoryPage = () => {
   const navigate = useNavigate();
-  const scrollRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const [processedData, setProcessedData] = useState<InventoryVehicle[]>([]);
   const { items } = useStockReceive();
-  const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();

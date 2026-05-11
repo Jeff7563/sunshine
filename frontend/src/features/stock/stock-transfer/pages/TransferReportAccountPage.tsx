@@ -159,7 +159,7 @@ const TransferReportAccountPage = () => {
               ) : (
                 reportRows.map((r) => (
                   <tr key={`${r.item.id}-${r.id}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                    <td className="px-10 py-5 font-bold text-orange-600 tracking-tight text-[15px]">{r.idx === 0 ? r.item.transfer_code || r.item.transfer_no : ''}</td>
+                    <td className="px-10 py-5 font-bold text-orange-600 tracking-tight text-[15px]">{r.idx === 0 ? r.item.transfer_no : ''}</td>
                     <td className="px-3 py-5 font-bold text-gray-400 text-xs text-center tabular-nums">{r.idx === 0 ? formatDate(r.item.transfer_date) : ''}</td>
                     <td className="px-3 py-5 text-center">
                        {r.idx === 0 && (

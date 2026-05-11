@@ -81,11 +81,11 @@ export interface StockTransferItem {
 // ========================================
 // 🔄 LEGACY COMPATIBILITY (จะค่อยๆ ทยอยเปลี่ยนออก)
 // ========================================
-export type TransferBranchFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'status' | 'transfer_type'> & {
+export type TransferBranchFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'transfer_type'> & {
   carrier_id1?: string;
   carrier_id2?: string;
 };
-export type TransferWarehouseFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'status' | 'transfer_type' | 'to_branch_id'>;
+export type TransferWarehouseFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'transfer_type' | 'to_branch_id'>;
 export interface TransferReceivingFormData {
   transfer_date: string;
   transfer_no: string;

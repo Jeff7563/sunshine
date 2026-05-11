@@ -23,6 +23,7 @@ import type {
   ColorItem,
   EmployeeItem
 } from '../types';
+import type { MasterVehicle } from '../../types';
 
 const emptyForm: VehicleEditDetailFormData = {
   chassis_no: '', engine_no: '', brand: '', model: '', type_code: '',
@@ -133,7 +134,7 @@ const VehicleEditDetailPage = () => {
           engine_size: Number(formData.engine_size),
           contract_no: formData.contract_no,
           stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย',
-          vehicle_registration: formData.vehicle_registration,
+          license_plate: formData.vehicle_registration,
           sale_date: formData.sale_date,
           mileage: Number(formData.mileage),
           // preserve some fields
@@ -171,7 +172,7 @@ const VehicleEditDetailPage = () => {
         sale_type: (found as any).sale_type || 'C',
         key_no: (found as any).key_no || '',
         vin_no: found.chassis_no || '',
-        vehicle_registration: found.vehicle_registration || '',
+        vehicle_registration: found.license_plate || '',
         sale_date: found.sale_date || '',
         grade: (found as any).grade || '',
         grade_in: (found as any).grade_in || 'A',

@@ -75,8 +75,8 @@ const ReportCancelLogPage = () => {
   }, [shouldScroll]);
 
   const filteredLogs = mockLogs.filter((log: CancelLogItem) => {
-    if (filters.date_from && log.cancel_date.split(' ')[0] < filters.date_from) return false;
-    if (filters.date_to && log.cancel_date.split(' ')[0] > filters.date_to) return false;
+    if (filters.date_from && log.cancel_date.substring(0, 10) < filters.date_from) return false;
+    if (filters.date_to && log.cancel_date.substring(0, 10) > filters.date_to) return false;
     if (filters.cancel_type && log.cancel_type !== filters.cancel_type) return false;
     return true;
   });

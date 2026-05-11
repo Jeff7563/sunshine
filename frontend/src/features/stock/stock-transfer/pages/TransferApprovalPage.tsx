@@ -7,19 +7,19 @@ import { StickyFormHeader, ActionSpeedDial, ScrollToTop, VoidModal } from '../..
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import type { TransferApprovalVehicle, TransferApprovalItem } from '../types';
+import type { TransferApprovalItem } from '../types';
 
 import ApprovalReviewHeader from '../components/ApprovalReviewHeader';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
-const emptyForm: TransferApprovalItem = {
+const emptyForm = {
   id: 0,
   approval_no: '', transfer_date: '', receive_date: '', transfer_no: '',
-  dispatch_branch_id: 0, receiving_branch_id: 0, to_warehouse_id: 0,
+  from_branch_id: 0, to_branch_id: 0, to_warehouse_id: 0,
   sender_staff_id: '', from_warehouse_id: 0,
   vehicles: [], created_by: '', created_date: today
-};
+} as unknown as TransferApprovalItem;
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
@@ -201,7 +201,7 @@ const TransferApprovalPage = () => {
         title="อนุมัติการโอนย้ายรถ" icon={TbShieldCheck}
         breadcrumbs={[{ label: 'ระบบโอนย้าย' }, { label: 'รายการรออนุมัติ', onClick: () => setViewMode('list') }, { label: 'ตรวจสอบรายละเอียด', active: true }]}
         onBack={() => setViewMode('list')} 
-        onSave={isPending ? handleApprove : undefined} 
+        onSave={isPending ? () => handleApprove() : undefined} 
         onExit={() => setViewMode('list')}
         recorderName={formData.created_by || userName || '-'}
         recordDate={formatMetaDate(formData.created_date) || '-'}
