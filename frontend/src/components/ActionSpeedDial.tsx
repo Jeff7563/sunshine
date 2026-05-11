@@ -57,66 +57,55 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction }) 
         onClick={() => setIsOpen(false)}
       />
 
-      <div ref={menuRef} className="fixed bottom-8 left-8 z-[9999] w-14 h-14">
-        {/* Action Menu (Radial Arc) */}
-        {displayedActions.map((action, idx) => {
-          // Calculate angle for each button in a 90-degree arc
-          // If 1 button: 90 deg
-          // If 2 buttons: 90, 0 deg
-          // If 3 buttons: 90, 45, 0 deg
-          // If 4 buttons: 90, 60, 30, 0 deg
-          const total = displayedActions.length;
-          const angle = total === 1 ? 90 : 90 - (idx * (90 / (total - 1)));
-          const radian = (angle * Math.PI) / 180;
-          
-          const x = isOpen ? Math.cos(radian) * radius : 0;
-          const y = isOpen ? Math.sin(radian) * radius : 0;
+      <div ref={menuRef} className="fixed bottom-8 left-8 z-[9999] flex flex-col-reverse items-start gap-5">
+        {/* Main Trigger Button */}
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className={`w-14 h-14 rounded-2xl shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group relative overflow-hidden z-20 flex items-center justify-center ${
+            isOpen ? 'bg-gray-950 text-white rotate-180' : 'bg-orange-500 text-white active:scale-90'
+          }`}
+        >
+          <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          {isOpen ? (
+            <TbPlus className="rotate-45 relative z-10 transition-transform duration-500" size={26} />
+          ) : (
+            <TbMenu2 className="relative z-10" size={26} />
+          )}
+        </button>
 
-          return (
+        {/* Action Menu (Vertical List) */}
+        {/* Action Menu (Vertical List) */}
+        <div className="flex flex-col-reverse items-start gap-4 pointer-events-none">
+          {displayedActions.map((action, idx) => (
             <button
               key={action.id}
               onClick={() => {
                 onAction?.(action.id);
                 setIsOpen(false);
               }}
-              className={`absolute group flex items-center justify-center transition-all duration-500 ease-out-back ${
-                isOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-0 pointer-events-none'
-              }`}
+              className={`group flex items-center gap-4 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                isOpen 
+                  ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto' 
+                  : 'opacity-0 translate-y-12 scale-75 pointer-events-none'
+              } hover:translate-x-2`}
               style={{ 
-                transform: `translate(${x}px, ${-y}px)`,
-                transitionDelay: isOpen ? `${idx * 50}ms` : '0ms'
+                transitionDelay: isOpen 
+                  ? `${idx * 100}ms` 
+                  : `${(displayedActions.length - 1 - idx) * 50}ms` 
               }}
             >
-              <div className={`${action.color} text-white p-3.5 rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all relative`}>
+              <div className={`${action.color} text-white p-3.5 rounded-2xl shadow-xl group-hover:scale-110 active:scale-90 transition-all duration-300 shadow-orange-500/10`}>
                 <action.icon size={22} />
-                
-                {/* Tooltip Label */}
-                <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 bg-gray-950/90 backdrop-blur-md text-white text-[10px] font-bold px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity shadow-lg border border-white/10 whitespace-nowrap pointer-events-none uppercase tracking-widest">
+              </div>
+              
+              <div className="bg-white/95 backdrop-blur-md border border-gray-100 px-5 py-2.5 rounded-2xl shadow-xl group-hover:shadow-2xl transition-all duration-300">
+                <span className="text-sm font-bold text-gray-700 whitespace-nowrap uppercase tracking-widest">
                   {action.label}
                 </span>
               </div>
             </button>
-          );
-        })}
-
-        {/* Main Trigger Button */}
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className={`absolute inset-0 p-4 rounded-[1.5rem] shadow-2xl transition-all duration-500 group relative overflow-hidden z-20 ${
-            isOpen ? 'bg-gray-950 text-white rotate-180' : 'bg-orange-500 text-white'
-          }`}
-        >
-          {/* Glow effect */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-white/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-          
-          {isOpen ? (
-            <TbPlus className="rotate-45 relative z-10" size={28} />
-          ) : (
-            <div className="relative z-10 flex items-center justify-center">
-               <TbMenu2 size={28} />
-            </div>
-          )}
-        </button>
+          ))}
+        </div>
       </div>
     </>,
     document.body

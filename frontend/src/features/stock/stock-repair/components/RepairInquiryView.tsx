@@ -7,6 +7,7 @@ import {
 import { TbHistory, TbSearch, TbFileDescription, TbTools, TbUserCircle, TbReceiptTax } from 'react-icons/tb';
 import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
 import { Alert } from '@/utils/sweetalert';
+import { MOCK_VEHICLES } from '@/mocks/stockData';
 
 interface RepairInquiryViewProps {
   onBack: () => void;
@@ -79,21 +80,6 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
         setHasResult(false);
         Alert.error('ไม่พบข้อมูล', 'ไม่พบหมายเลขตัวถังหรือเลขที่สัญญาที่ระบุ');
       }
-    }, 500);
-  };
-        license_plate: isForza ? '2กข-5678 กทม.' : '1กข-1234 กทม.',
-        status: searchType === 'contract_no' ? 'ขายแล้ว' : 'พร้อมขาย',
-        contract_no: isForza ? 'C-690501-002' : 'C-690501-001',
-        tax_id: 'TX-99887766'
-      });
-
-      // Update chassis no in history to match search
-      setRepairHistory(mockHistory.map(h => ({
-        ...h,
-        chassis_no: isForza ? 'MRHGB2120NY000002' : 'MRHGB2120NY000001'
-      })));
-
-      Alert.toast('ค้นหาข้อมูลสำเร็จ', 'success');
     }, 500);
   };
 

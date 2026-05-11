@@ -73,8 +73,8 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
               <TbUserCircle size={18} />
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-              <span className="text-[12px] font-bold text-gray-700">{recorderName}</span>
+              <span className="text-sm font-semibold text-gray-400 uppercase tracking-tight leading-none mb-1">ผู้บันทึก</span>
+              <span className="text-base font-semibold text-gray-950 leading-tight">{recorderName}</span>
             </div>
           </div>
 
@@ -85,16 +85,16 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
               <TbCalendarSearch size={18} />
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่บันทึก</span>
-              <span className="text-[12px] font-bold text-gray-700">{recordDate}</span>
+              <span className="text-sm font-semibold text-gray-400 uppercase tracking-tight leading-none mb-1">วันที่บันทึก</span>
+              <span className="text-base font-semibold text-gray-950 leading-tight">{recordDate}</span>
             </div>
           </div>
         </div>
 
         {(docNo || docLabel) && (
           <div className="hidden lg:flex flex-col items-start ml-2">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none">{docLabel}</span>
-            <span className="text-[14px] font-bold text-gray-900 tracking-tight leading-none mt-1">{docNo}</span>
+            <span className="text-sm font-semibold text-gray-400 uppercase tracking-tight leading-none mb-1">{docLabel}</span>
+            <span className="text-base font-semibold text-gray-950 tracking-tight leading-tight">{docNo}</span>
           </div>
         )}
       </div>
