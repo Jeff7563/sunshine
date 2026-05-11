@@ -1,7 +1,7 @@
 import React from 'react';
 import { TbBox, TbAlertTriangle, TbActivity, TbSum } from 'react-icons/tb';
 import { GiftStockItem } from '../stock/constants';
-import SummaryCard from '../../../../stock/components/SummaryCard';
+import SummaryCard from '../../../../../components/SummaryCard';
 
 interface GiftSpareSummaryCardsProps {
     items: GiftStockItem[];
