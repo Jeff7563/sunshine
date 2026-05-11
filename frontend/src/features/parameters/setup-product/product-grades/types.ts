@@ -1,4 +1,5 @@
 export interface GradeItem {
+  id: number;
   grade_id: number;
   grade_name: string;
   grade_description?: string;

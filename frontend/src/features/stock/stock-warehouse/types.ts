@@ -16,3 +16,5 @@ export interface WarehouseFormData {
   location: string;
   is_active: boolean;
 }
+
+export type StockWarehouse = WarehouseItem;

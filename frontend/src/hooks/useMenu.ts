@@ -33,7 +33,7 @@ export const useMenu = () => {
             .filter(child => child.parent_id === parent.id)
             .sort((a, b) => a.order_num - b.order_num);
 
-          // ฉีดเมนู "รับของแถมเข้า" เข้าไปใน "จัดการของแถม" (Premiums)
+          // ฉีดเมนูเข้าหน้า "จัดการของแถม" (Premiums)
           if (parent.path === '/premiums' || parent.name.includes('ของแถม')) {
             const hasReceive = itemChildren.some(c => c.path === '/premiums/receive');
             if (!hasReceive) {
@@ -44,6 +44,23 @@ export const useMenu = () => {
                 path: '/premiums/receive',
                 icon: 'TbTruckDelivery',
                 order_num: 1,
+                parent_id: parent.id,
+                menu_level: 2,
+                show_in_sidebar: true,
+                is_active: true,
+                permissions: { view: true, create: true, update: true, cancel: true, export: true, print: true }
+              } as any);
+            }
+
+            const hasBacklog = itemChildren.some(c => c.path === '/premiums/backlog');
+            if (!hasBacklog) {
+              itemChildren.push({
+                id: 999902,
+                name: 'บันทึกจ่ายค้างของแถม',
+                code: 'PREMIUM_BACKLOG',
+                path: '/premiums/backlog',
+                icon: 'TbClock',
+                order_num: 2,
                 parent_id: parent.id,
                 menu_level: 2,
                 show_in_sidebar: true,

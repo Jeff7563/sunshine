@@ -1307,7 +1307,7 @@ const SalesBookingPage = () => {
                 {
                   header: 'สถานะ',
                   align: 'center',
-                  width: '10%',
+                  width: '20%',
                   render: (item) => <StatusBadge status={item.status} />,
                 },
                 {

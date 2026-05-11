@@ -3,34 +3,47 @@ import { LookupModal } from '../../components';
 interface CostLookupModalsProps {
   branchModalOpen: boolean;
   onCloseBranch: () => void;
-  activeBranches: any[];
-  onSelectBranch: (row: any) => void;
+  activeBranches: Record<string, any>[];
+  onSelectBranch: (row: Record<string, any>) => void;
   employeeModalOpen: boolean;
   onCloseEmployee: () => void;
-  mockEmployees: any[];
-  onSelectEmployee: (row: any) => void;
+  mockEmployees: Record<string, any>[];
+  onSelectEmployee: (row: Record<string, any>) => void;
   creditorModalOpen: boolean;
   onCloseCreditor: () => void;
-  creditorOptions: any[];
-  onSelectCreditor: (row: any) => void;
+  creditorOptions: Record<string, any>[];
+  onSelectCreditor: (row: Record<string, any>) => void;
+  // Receive lookup
+  receiveModalOpen: boolean;
+  onCloseReceive: () => void;
+  receiveItems: Record<string, any>[];
+  onSelectReceive: (row: Record<string, any>) => void;
 }
 
 const CostLookupModals = ({
-  branchModalOpen,
-  onCloseBranch,
-  activeBranches,
-  onSelectBranch,
-  employeeModalOpen,
-  onCloseEmployee,
-  mockEmployees,
-  onSelectEmployee,
-  creditorModalOpen,
-  onCloseCreditor,
-  creditorOptions,
-  onSelectCreditor,
+  branchModalOpen, onCloseBranch, activeBranches, onSelectBranch,
+  employeeModalOpen, onCloseEmployee, mockEmployees, onSelectEmployee,
+  creditorModalOpen, onCloseCreditor, creditorOptions, onSelectCreditor,
+  receiveModalOpen, onCloseReceive, receiveItems, onSelectReceive,
 }: CostLookupModalsProps) => {
   return (
     <>
+      <LookupModal
+        open={receiveModalOpen}
+        title="เลือกใบรับสินค้า"
+        columns={[
+          { key: 'receive_id', label: 'เลขที่ใบรับ', width: '160px' },
+          { key: 'receive_date', label: 'วันที่รับ', width: '120px' },
+          { key: 'creditor_name', label: 'เจ้าหนี้ / ผู้จำหน่าย' },
+          { key: 'delivery_no', label: 'เลขใบส่งของ', width: '130px' },
+          { key: 'status', label: 'สถานะ', width: '110px' },
+        ]}
+        data={receiveItems}
+        onSelect={onSelectReceive}
+        onClose={onCloseReceive}
+        selectOnRowClick
+      />
+
       <LookupModal
         open={branchModalOpen}
         title="เลือกสาขา"

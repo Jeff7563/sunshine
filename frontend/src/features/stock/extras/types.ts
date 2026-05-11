@@ -1,4 +1,43 @@
 // ========================================
+// Shared Lookup Types
+// ========================================
+export interface LookupVehicleItem {
+  chassis_no: string;
+  brand?: string;
+  model_desc?: string;
+  color?: string;
+  engine_no?: string;
+  receive_id?: string;
+  status?: string;
+}
+
+export interface BrandItem {
+  brand_id: number;
+  brand_code: string;
+  brand_name: string;
+}
+
+export interface ModelItem {
+  model_id: number;
+  model_code: string;
+  model_name: string;
+  brand_id?: number;
+  brand_name?: string;
+}
+
+export interface ColorItem {
+  color_id: number;
+  color_code: string;
+  color_name: string;
+}
+
+export interface EmployeeItem {
+  id: number;
+  employee_code: string;
+  display_name: string;
+}
+
+// ========================================
 // Vehicle Edit Detail (แก้ไขรายละเอียดรถ)
 // ========================================
 export interface VehicleEditDetailFormData {

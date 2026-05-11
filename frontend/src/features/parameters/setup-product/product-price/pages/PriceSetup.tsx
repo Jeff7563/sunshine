@@ -2,16 +2,18 @@ import { FaMoneyBillWave } from 'react-icons/fa6';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import SetupTableSection from '../../shared/components/SetupTableSection';
-import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
 import LookupInput from '../../../../../components/LookupInput';
+import SearchFilter from '../../../shared/components/SearchFilter';
+import StatusBadge from '../../shared/components/StatusBadge';
 import type { PriceItem, PriceFormData } from '../types';
 import { PRICE_MOCK_DATA, PRICE_INITIAL_FORM } from '../mocks/price.mocks';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const formatPrice = (price: number) => new Intl.NumberFormat('th-TH').format(price);
 
@@ -64,6 +66,8 @@ const getDisplayValue = (
   return `${String(selected[idKey])} - ${String(selected[nameKey] ?? '')}`;
 };
 
+
+
 const PriceSetup = () => {
   const {
     editingId,
@@ -96,6 +100,7 @@ const PriceSetup = () => {
       is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({
+      id,
       price_config_id: id,
       cond_name: form.cond_name,
       brand_id: form.brand_id,
@@ -118,11 +123,66 @@ const PriceSetup = () => {
     entityLabel: 'ราคามาตรฐาน',
   });
 
+  const columns: ColumnDefinition<PriceItem>[] = [
+    {
+      header: 'Price Config ID',
+      key: 'price_config_id',
+      width: '12%',
+    },
+    {
+      header: 'Condition',
+      key: 'cond_name',
+    },
+    {
+      header: 'Brand ID',
+      key: 'brand_id',
+    },
+    {
+      header: 'Model ID',
+      key: 'model_id',
+    },
+    {
+      header: 'Design ID',
+      key: 'design_id',
+    },
+    {
+      header: 'Color ID',
+      key: 'color_id',
+    },
+    {
+      header: 'Size ID',
+      key: 'size_id',
+    },
+    {
+      header: 'Cost Ex VAT',
+      key: 'cost_exclude_vat',
+      render: (item) => formatPrice(item.cost_exclude_vat),
+    },
+    {
+      header: 'Sale Inc VAT',
+      key: 'sale_include_vat',
+      render: (item) => formatPrice(item.sale_include_vat),
+    },
+    {
+      header: 'การใช้งาน',
+      key: 'is_active',
+      align: 'center',
+      width: '150px',
+      render: (item) => <StatusBadge isActive={item.is_active} />,
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '120px',
+      render: (item) => (
+        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.price_config_id)} />
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <SetupPageHeader title="ราคามาตรฐาน" subtitle="จัดการข้อมูลราคามาตรฐานที่ใช้ในระบบ" icon={FaMoneyBillWave} />
-
-      {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
 
       {(showForm || editingId !== null) && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
@@ -212,46 +272,32 @@ const PriceSetup = () => {
         </FormSection>
       )}
 
-      <SetupTableSection
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหา price_config_id, condition, brand, model..."
-        pagination={pagination}
-        colSpan={11}
-        tableHeader={
-          <tr>
-            <th className="px-4 py-4 font-bold">Price Config ID</th>
-            <th className="px-4 py-4 font-bold">Condition</th>
-            <th className="px-4 py-4 font-bold">Brand ID</th>
-            <th className="px-4 py-4 font-bold">Model ID</th>
-            <th className="px-4 py-4 font-bold">Design ID</th>
-            <th className="px-4 py-4 font-bold">Color ID</th>
-            <th className="px-4 py-4 font-bold">Size ID</th>
-            <th className="px-4 py-4 font-bold">Cost Ex VAT</th>
-            <th className="px-4 py-4 font-bold">Sale Inc VAT</th>
-            <th className="px-4 py-4 font-bold text-center">การใช้งาน</th>
-            <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
-          </tr>
+      <DashboardMainTable<PriceItem>
+        title="รายการข้อมูลที่บันทึกแล้ว"
+        subtitle="ราคามาตรฐาน"
+        icon={FaMoneyBillWave}
+        columns={columns}
+        data={pagination.pagedItems}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        headerActions={
+          <>
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหา price_config_id, condition, brand, model..."
+            />
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+          </>
         }
-      >
-        {(pagination.pagedItems as PriceItem[]).map((item) => (
-          <tr key={item.price_config_id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-4 py-4 text-gray-700 font-medium">{item.price_config_id}</td>
-            <td className="px-4 py-4 text-gray-600">{item.cond_name}</td>
-            <td className="px-4 py-4 text-gray-600">{item.brand_id}</td>
-            <td className="px-4 py-4 text-gray-600">{item.model_id}</td>
-            <td className="px-4 py-4 text-gray-600">{item.design_id}</td>
-            <td className="px-4 py-4 text-gray-600">{item.color_id}</td>
-            <td className="px-4 py-4 text-gray-600">{item.size_id}</td>
-            <td className="px-4 py-4 text-gray-600">{formatPrice(item.cost_exclude_vat)}</td>
-            <td className="px-4 py-4 text-gray-700 font-medium">{formatPrice(item.sale_include_vat)}</td>
-            <td className="px-4 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
-            <td className="px-4 py-4 text-center">
-              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.price_config_id)} />
-            </td>
-          </tr>
-        ))}
-      </SetupTableSection>
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
+      />
     </div>
   );
 };

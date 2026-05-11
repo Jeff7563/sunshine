@@ -3,6 +3,7 @@ import type { IconType } from 'react-icons';
 import { FaArrowLeft, FaFloppyDisk, FaPlus, FaMagnifyingGlass } from 'react-icons/fa6';
 import { TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import PageHeader from './PageHeader';
+import { ActionType } from './types';
 
 interface BreadcrumbItem {
   label: string;
@@ -29,6 +30,7 @@ interface StickyFormHeaderProps {
   saveLabel?: string;
   extraActions?: React.ReactNode;
   leftActions?: React.ReactNode;
+  topOffset?: string; // ระยะห่างจากด้านบน (เช่น 'top-[64px]')
 }
 
 const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
@@ -50,9 +52,10 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   saveLabel = 'บันทึกข้อมูล',
   extraActions,
   leftActions,
+  topOffset = 'top-0', // Default เป็น top-0 แต่สามารถปรับเปลี่ยนได้
 }) => {
   return (
-    <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+    <div className={`sticky ${topOffset} z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm`}>
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
           <button
@@ -128,12 +131,14 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
 
         <div className="w-px h-6 bg-gray-200 mx-2" />
 
-        <button
-          onClick={onSave}
-          className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-lg shadow-orange-200/50"
-        >
-          <FaFloppyDisk className="w-4 h-4" /> {saveLabel}
-        </button>
+        {onSave && (
+          <button
+            onClick={onSave}
+            className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-lg shadow-orange-200/50"
+          >
+            <FaFloppyDisk className="w-4 h-4" /> {saveLabel}
+          </button>
+        )}
       </div>
     </div>
   );

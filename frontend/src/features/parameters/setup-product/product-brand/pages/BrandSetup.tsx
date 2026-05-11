@@ -1,16 +1,17 @@
-import { FaPencil } from 'react-icons/fa6';
-import FormSection from '../../shared/components/FormSection';
-import FormInput from '../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
-import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
-import SetupFormActions from '../../shared/components/SetupFormActions';
-import SetupTableSection from '../../shared/components/SetupTableSection';
-import StatusBadge from '../../shared/components/StatusBadge';
-import ActionButtons from '../../shared/components/ActionButtons';
-import type { BrandItem, BrandFormData } from '../types';
-import { BRAND_MOCK_DATA, BRAND_INITIAL_FORM } from '../mocks/brand.mocks';
+import { FaPencil } from "react-icons/fa6";
+import FormSection from "../../shared/components/FormSection";
+import FormInput from "../../shared/components/FormInput";
+import IsActive from "../../../shared/components/IsActive";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
+import SetupAddButton from "../../shared/components/SetupAddButton";
+import SetupFormActions from "../../shared/components/SetupFormActions";
+import SetupPageHeader from "../../shared/components/SetupPageHeader";
+import ActionButtons from "../../shared/components/ActionButtons";
+import type { BrandItem, BrandFormData } from "../types";
+import { BRAND_MOCK_DATA, BRAND_INITIAL_FORM } from "../mocks/brand.mocks";
+import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -31,10 +32,10 @@ const BrandSetup = () => {
   } = useSetupCrud<BrandItem, BrandFormData>({
     initialData: BRAND_MOCK_DATA,
     initialForm: BRAND_INITIAL_FORM,
-    searchFields: ['brand_id', 'brand_name', 'remark'],
+    searchFields: ["brand_id", "brand_name", "remark"],
     toFormData: (item) => ({
       brand_name: item.brand_name,
-      remark: item.remark ?? '',
+      remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({
@@ -46,12 +47,55 @@ const BrandSetup = () => {
       is_active: form.is_active,
     }),
     validate: (form) => {
-      if (!form.brand_name) return 'กรุณากรอกชื่อยี่ห้อสินค้า';
+      if (!form.brand_name) return "กรุณากรอกชื่อยี่ห้อสินค้า";
       return null;
     },
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบยี่ห้อสินค้านี้?',
-    entityLabel: 'ยี่ห้อสินค้า',
+    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบยี่ห้อสินค้านี้?",
+    entityLabel: "ยี่ห้อสินค้า",
   });
+
+  const columns: ColumnDefinition<BrandItem>[] = [
+    {
+      header: "รหัสสินค้า",
+      key: "brand_id",
+    },
+    {
+      header: "ชื่อยี่ห้อสินค้า",
+      key: "brand_name",
+    },
+    {
+      header: "หมายเหตุ",
+      key: "remark",
+      render: (item) => item.remark || "-",
+    },
+    {
+      header: "สถานะ",
+      align: "center",
+      width: "150px",
+      render: (item) => (
+        <span
+          className={
+            (item.is_active ?? item.isActive !== false)
+              ? "text-green-600"
+              : "text-red-600"
+          }
+        >
+          {(item.is_active ?? item.isActive !== false) ? "เปิด" : "ปิด"}
+        </span>
+      ),
+    },
+    {
+      header: "จัดการ",
+      align: "center",
+      width: "120px",
+      render: (item) => (
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -61,23 +105,18 @@ const BrandSetup = () => {
         icon={FaPencil}
       />
 
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
-      )}
-
-      {/* Form */}
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}
+          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
           icon={FaPencil}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
               label="ชื่อยี่ห้อสินค้า"
               placeholder="เช่น Honda"
               value={formData.brand_name}
-              onChange={(v) => updateField('brand_name', v as string)}
+              onChange={(v) => updateField("brand_name", v as string)}
               required
             />
             <div className="md:col-span-2">
@@ -85,7 +124,7 @@ const BrandSetup = () => {
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                 placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับยี่ห้อสินค้านี้..."
                 value={formData.remark}
-                onChange={(v) => updateField('remark', v as string)}
+                onChange={(v) => updateField("remark", v as string)}
                 type="textarea"
                 rows={2}
               />
@@ -95,7 +134,7 @@ const BrandSetup = () => {
           <div className="mt-4">
             <IsActive
               value={formData.is_active}
-              onChange={(v) => updateField('is_active', v)}
+              onChange={(v) => updateField("is_active", v)}
             />
           </div>
 
@@ -107,40 +146,31 @@ const BrandSetup = () => {
         </FormSection>
       )}
 
-      {/* Data table */}
-      <SetupTableSection
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหา รหัสสินค้า, ชื่อยี่ห้อ, หมายเหตุ..."
-        pagination={pagination}
-        colSpan={5}
-        tableHeader={
-          <tr>
-            <th className="px-6 py-4 font-bold">รหัสสินค้า</th>
-            <th className="px-6 py-4 font-bold">ชื่อยี่ห้อสินค้า</th>
-            <th className="px-6 py-4 font-bold">หมายเหตุ</th>
-            <th className="px-6 py-4 font-bold text-center">สถานะ</th>
-            <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
-          </tr>
+      <DashboardMainTable<BrandItem>
+        title="รายการข้อมูลที่บันทึกแล้ว"
+        subtitle="ยี่ห้อสินค้า"
+        icon={FaPencil}
+        columns={columns}
+        data={pagination.pagedItems as BrandItem[]}
+        headerActions={
+          <>
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหา รหัสสินค้า, ชื่อยี่ห้อ, หมายเหตุ..."
+            />
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+          </>
         }
-      >
-        {(pagination.pagedItems as BrandItem[]).map((item) => (
-          <tr key={item.brand_id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-6 py-4 font-medium text-gray-900">{item.brand_id}</td>
-            <td className="px-6 py-4 text-gray-600 font-medium">{item.brand_name}</td>
-            <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{item.remark || '-'}</td>
-            <td className="px-6 py-4 text-center">
-              <StatusBadge isActive={item.is_active} />
-            </td>
-            <td className="px-4 py-4 text-center">
-              <ActionButtons
-                onEdit={() => handleEdit(item)}
-                onDelete={() => handleDelete(item.id)}
-              />
-            </td>
-          </tr>
-        ))}
-      </SetupTableSection>
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
+      />
     </div>
   );
 };

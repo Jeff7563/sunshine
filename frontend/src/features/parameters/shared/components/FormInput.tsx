@@ -4,8 +4,9 @@ interface FormInputProps {
   value: string | number;
   onChange: (value: string | number) => void;
   required?: boolean;
-  type?: 'text' | 'number' | 'email' | 'tel' | 'textarea';
+  type?: 'text' | 'number' | 'email' | 'tel' | 'textarea' | 'date' | 'time';
   disabled?: boolean;
+  readOnly?: boolean;
   rows?: number;
 }
 
@@ -17,6 +18,7 @@ const FormInput = ({
   required = false,
   type = 'text',
   disabled = false,
+  readOnly = false,
   rows = 1
 }: FormInputProps) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -39,6 +41,7 @@ const FormInput = ({
           value={value as string}
           onChange={handleChange}
           disabled={disabled}
+          readOnly={readOnly}
           className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm"
           placeholder={placeholder}
         />
@@ -49,6 +52,7 @@ const FormInput = ({
           onChange={handleChange}
           onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
           disabled={disabled}
+          readOnly={readOnly}
           className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm"
           placeholder={placeholder}
         />

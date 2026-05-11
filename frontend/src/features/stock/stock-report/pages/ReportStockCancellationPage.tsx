@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbFilter, TbPrinter, TbDownload, TbUser, TbPlayerPlay, TbHistory, TbX, TbChartBar } from 'react-icons/tb';
+import { TbFilter, TbPrinter, TbDownload, TbUser, TbPlayerPlay, TbHistory, TbChartBar } from 'react-icons/tb';
 import { PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import type { Account } from '@/features/auth/types';
 
 interface CancelLogItem {
   id: number;
@@ -63,7 +64,8 @@ const ReportStockCancellationPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const auth = useAuth();
-  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ';
+  const account = auth?.account as Account | null;
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({ 
     date_from: new Date().toISOString().split('T')[0], 
@@ -87,9 +89,9 @@ const ReportStockCancellationPage = () => {
   }, [processedData, shouldScroll]);
 
   const filteredLogs = mockLogs.filter((log) => {
-    if (filters?.date_from && log.cancel_date.split(' ')[0] < filters.date_from) return false;
-    if (filters?.date_to && log.cancel_date.split(' ')[0] > filters.date_to) return false;
-    if (filters?.doc_type !== 'all' && log.doc_type !== filters.doc_type) return false;
+    if (filters.date_from && log.cancel_date && (log.cancel_date.split(' ')[0] || '') < filters.date_from) return false;
+    if (filters.date_to && log.cancel_date && (log.cancel_date.split(' ')[0] || '') > filters.date_to) return false;
+    if (filters.doc_type !== 'all' && log.doc_type !== filters.doc_type) return false;
     return true;
   });
 
@@ -164,36 +166,36 @@ const ReportStockCancellationPage = () => {
                 columns={[
                   {
                     header: 'วันที่ยกเลิก',
-                    render: (row) => <span className="text-base font-semibold text-gray-950">{row.cancel_date}</span>
+                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-950">{row.cancel_date}</span>
                   },
                   {
                     header: 'ผู้ยกเลิก',
-                    render: (row) => <span className="text-base font-semibold text-gray-500">{row.cancelled_by}</span>
+                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-500">{row.cancelled_by}</span>
                   },
                   {
                     header: 'เลขที่เอกสาร',
-                    render: (row) => <span className="text-base font-semibold text-orange-600">{row.ref_doc_no}</span>
+                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-orange-600">{row.ref_doc_no}</span>
                   },
                   {
                     header: 'วันที่เอกสาร',
-                    render: (row) => <span className="text-base font-semibold text-gray-700">{row.doc_date}</span>
+                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-700">{row.doc_date}</span>
                   },
                   {
                     header: 'ประเภท',
-                    render: (row) => <span className="text-sm font-semibold bg-gray-100 px-2.5 py-1 rounded text-gray-500">{getDocTypeLabel(row.doc_type)}</span>
+                    render: (row: CancelLogItem) => <span className="text-sm font-semibold bg-gray-100 px-2.5 py-1 rounded text-gray-500">{getDocTypeLabel(row.doc_type)}</span>
                   },
                   {
                     header: 'เลขตัวถัง',
-                    render: (row) => <span className="text-base font-semibold text-gray-800 tracking-tight">{row.chassis_no}</span>
+                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-800 tracking-tight">{row.chassis_no}</span>
                   },
                   {
                     header: 'จำนวนเงิน',
                     align: 'right',
-                    render: (row) => <span className="text-base font-semibold text-gray-950 tabular-nums">{row.amount > 0 ? row.amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) : '-'}</span>
+                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-950 tabular-nums">{row.amount > 0 ? row.amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) : '-'}</span>
                   },
                   {
                     header: 'สาเหตุที่ยกเลิก',
-                    render: (row) => <p className="text-sm font-semibold text-gray-700 leading-tight max-w-[200px] truncate" title={row.cancel_reason}>{row.cancel_reason}</p>
+                    render: (row: CancelLogItem) => <p className="text-sm font-semibold text-gray-700 leading-tight max-w-[200px] truncate" title={row.cancel_reason}>{row.cancel_reason}</p>
                   }
                 ]}
                 pagination={{
@@ -201,7 +203,7 @@ const ReportStockCancellationPage = () => {
                   totalItems: processedData.length,
                   pageSize,
                   onPageChange: setCurrentPage,
-                  onPageSizeChange: setPageSize
+                  onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
                 }}
               />
             </div>

@@ -111,6 +111,48 @@ export const Alert = {
   },
 
   /**
+   * Show a small toast notification
+   */
+  toast: (title: string, icon: 'success' | 'error' | 'warning' | 'info' = 'success') => {
+    return Swal.fire({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+      icon,
+      title,
+      customClass: {
+        popup: 'rounded-xl border-none shadow-lg font-sans',
+      },
+    });
+  },
+
+  /**
+   * Show a loading alert (no buttons, cannot be dismissed by user)
+   */
+  loading: (title: string, text?: string) => {
+    return Swal.fire({
+      ...DEFAULT_OPTIONS,
+      title,
+      text,
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      showConfirmButton: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+  },
+
+  /**
+   * Close any open alert
+   */
+  close: () => {
+    Swal.close();
+  },
+
+  /**
    * Direct access to Swal for custom cases
    */
   fire: (options: SweetAlertOptions) => {

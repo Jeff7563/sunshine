@@ -18,6 +18,8 @@ type Props = {
   onEditVehicle: (v: ReceiveVehicleItem) => void;
   onDeleteVehicle: (id: number) => void;
   onCancelEditVehicle: () => void;
+  onChassisBlur?: () => void;
+  chassisStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
 };
 
 const VehicleTabContent = ({
@@ -25,40 +27,47 @@ const VehicleTabContent = ({
   vehicleForm, setVehicleForm, vehicleList, editingVehicleId,
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal,
   onAddVehicle, onEditVehicle, onDeleteVehicle, onCancelEditVehicle,
-}: Props) => {
+  onChassisBlur, chassisStatus,
+  isReadOnly = false,
+}: Props & { isReadOnly?: boolean }) => {
   return (
     <div className="bg-transparent flex flex-col gap-2">
-      <VehicleFormSections
-        condition={receiveCondition}
-        vehicleForm={vehicleForm}
-        setVehicleForm={setVehicleForm}
-        editingVehicleId={editingVehicleId}
-        inputClass=""
-        productTypes={[]}
-        onOpenBrandModal={onOpenBrandModal}
-        onOpenModelModal={onOpenModelModal}
-        onOpenColorModal={onOpenColorModal}
-        onOpenStorageModal={onOpenStorageModal}
-        onAddVehicle={onAddVehicle}
-        onCancelEditVehicle={onCancelEditVehicle}
-      />
+      {!isReadOnly && (
+        <VehicleFormSections
+          condition={receiveCondition}
+          vehicleForm={vehicleForm}
+          setVehicleForm={setVehicleForm}
+          editingVehicleId={editingVehicleId}
+          inputClass=""
+          productTypes={[]}
+          onOpenBrandModal={onOpenBrandModal}
+          onOpenModelModal={onOpenModelModal}
+          onOpenColorModal={onOpenColorModal}
+          onOpenStorageModal={onOpenStorageModal}
+          onAddVehicle={onAddVehicle}
+          onCancelEditVehicle={onCancelEditVehicle}
+          onChassisBlur={onChassisBlur}
+          chassisStatus={chassisStatus}
+        />
+      )}
 
-      <div className="mt-8">
+      <div className={`${isReadOnly ? 'mt-0' : 'mt-8'}`}>
         <div className="flex items-center gap-3 mb-6 px-4">
           <div className="p-2 bg-gray-100 rounded-xl text-gray-400">
             <TbInfoCircle size={20} />
           </div>
           <div>
-            <h4 className="text-base font-semibold text-gray-700">รายการรถที่เตรียมบันทึก</h4>
-            <p className="text-sm text-gray-400 font-semibold tracking-tight">ตรวจสอบความถูกต้องของเลขตัวถังและเลขเครื่องยนต์ก่อนบันทึกจริง</p>
+            <h4 className="text-base font-semibold text-gray-700">รายการรถที่บันทึกไว้</h4>
+            <p className="text-sm text-gray-400 font-semibold tracking-tight">รายการรถทั้งหมดที่อยู่ในเอกสารรับบิลฉบับนี้</p>
           </div>
         </div>
 
         <VehicleListTable
           vehicleList={vehicleList}
           editingVehicleId={editingVehicleId}
-          onEditVehicle={onEditVehicle}
-          onDeleteVehicle={onDeleteVehicle}
+          onEditVehicle={!isReadOnly ? onEditVehicle : () => { }}
+          onDeleteVehicle={!isReadOnly ? onDeleteVehicle : () => { }}
+          isReadOnly={isReadOnly}
         />
       </div>
     </div>

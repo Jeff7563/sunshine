@@ -192,7 +192,7 @@ const LookupModal = ({
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 z-20">
               <tr className="bg-gray-50 text-base font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                <th className="px-6 py-4">ลำดับ</th>
+                <th className="px-6 py-4 w-20 text-center">ลำดับ</th>
                 {columns.map((col) => (
                   <th 
                     key={col.key} 
@@ -234,7 +234,7 @@ const LookupModal = ({
                         : 'hover:bg-orange-50/50'
                     }`}
                   >
-                    <td className="px-6 py-4 text-sm text-gray-500 font-semibold">
+                    <td className="px-6 py-4 text-sm text-gray-400 font-semibold text-center tabular-nums">
                       {(safePage - 1) * PAGE_SIZE + idx + 1}
                     </td>
                     {columns.map((col) => (

@@ -2,24 +2,35 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload, TbFolder } from 'react-icons/tb';
+import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
-import { Alert } from '@/utils/sweetalert';
+import type { Account } from '@/features/auth/types';
+import type { StockBranch } from '../../stock-branch/types';
+import { StockTransferItem, TransferVehicle } from '../../stock-transfer/types';
 
 type PrintType = 'horizontal' | 'vertical';
+
+interface InTransitVehicle extends TransferVehicle {
+  transfer_no: string;
+  transfer_date: string;
+  from_branch_name: string;
+  to_branch_name: string;
+  status: string;
+}
 
 const ReportInTransitPage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
-  const [processedData, setProcessedData] = useState<any[]>([]);
+  const [processedData, setProcessedData] = useState<InTransitVehicle[]>([]);
   const { items } = useStockTransfer();
   const { items: branches } = useStockBranch();
   const auth = useAuth();
-  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ';
+  const account = auth?.account as Account | null;
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     from_branch_id: '', from_branch_name: '',
@@ -49,16 +60,16 @@ const ReportInTransitPage = () => {
   });
   const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
 
-  const inTransitVehicles = items
-    .flatMap((item) => item.vehicles.map((v) => ({
+  const inTransitVehicles: InTransitVehicle[] = items
+    .flatMap((item: StockTransferItem) => item.vehicles.map((v) => ({
       ...v,
-      transfer_no: item.transfer_code,
+      transfer_no: item.transfer_no,
       transfer_date: item.transfer_date,
-      from_branch_name: item.from_branch_name,
-      to_branch_name: item.to_branch_name,
+      from_branch_name: item.from_branch_name || '-',
+      to_branch_name: item.to_branch_name || '-',
       status: item.status,
     })))
-    .filter((v) => {
+    .filter((v: InTransitVehicle) => {
       if (filters.date_from && v.transfer_date < filters.date_from) return false;
       if (filters.date_to && v.transfer_date > filters.date_to) return false;
       if (filters.from_branch_name && !v.from_branch_name.includes(filters.from_branch_name)) return false;
@@ -168,12 +179,10 @@ const ReportInTransitPage = () => {
                     },
                     {
                       header: 'ต้นทาง (From)',
-                      key: 'from_branch_name',
                       render: (v) => <span className="text-gray-700 font-bold">{v.from_branch_name}</span>
                     },
                     {
                       header: 'ปลายทาง (To)',
-                      key: 'to_branch_name',
                       render: (v) => <span className="text-gray-700 font-bold">{v.to_branch_name}</span>
                     },
                     {
@@ -270,10 +279,9 @@ const ReportInTransitPage = () => {
       </div>
 
       {/* Lookup Modals */}
-      <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
-      <LookupModal open={modals.to_branch} title="เลือกสาขาปลายทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('to_branch', false)} onSelect={(b) => { setFilters(p => ({ ...p, to_branch_id: String(b.branch_id), to_branch_name: String(b.branch_name) })); setModal('to_branch', false); }} />
+      <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
+      <LookupModal open={modals.to_branch} title="เลือกสาขาปลายทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('to_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, to_branch_id: String(b.branch_id), to_branch_name: String(b.branch_name) })); setModal('to_branch', false); }} />
       <ScrollToTop containerRef={scrollRef} />
-      <ScrollToTop containerRef={tableRef} />
     </div>
   );
 };

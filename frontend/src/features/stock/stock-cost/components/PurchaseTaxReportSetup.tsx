@@ -3,8 +3,8 @@ import { TbReceiptTax, TbDownload, TbPrinter, TbCalendarSearch, TbFilter, TbSort
 import type { PurchaseTaxReportFilter } from '../types';
 
 interface PurchaseTaxReportSetupProps {
-  branches: any[];
-  creditors: any[];
+  branches: Record<string, any>[];
+  creditors: Record<string, any>[];
   onViewReport: (filters: PurchaseTaxReportFilter) => void;
   onBack: () => void;
 }
@@ -28,7 +28,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
   };
 
   const handleExport = () => {
-    onViewReport({ ...filter, autoExport: true } as any);
+    onViewReport({ ...filter, autoExport: true });
   };
 
   return (
@@ -138,7 +138,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             <label className={labelClass}>เรียงลำดับตาม</label>
             <select 
               value={filter.sort_by}
-              onChange={e => setFilter(p => ({ ...p, sort_by: e.target.value as any }))}
+              onChange={e => setFilter(p => ({ ...p, sort_by: e.target.value as PurchaseTaxReportFilter['sort_by'] }))}
               className={inputClass}
             >
               <option value="tax_invoice_date">วันที่ในใบกำกับภาษี</option>
@@ -151,7 +151,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             <label className={labelClass}>ประเภทรายงาน</label>
             <select 
               value={filter.report_type}
-              onChange={e => setFilter(p => ({ ...p, report_type: e.target.value as any }))}
+              onChange={e => setFilter(p => ({ ...p, report_type: e.target.value as PurchaseTaxReportFilter['report_type'] }))}
               className={inputClass}
             >
               <option value="all">แสดงทั้งหมด</option>
@@ -163,7 +163,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             <label className={labelClass}>ลักษณะภาษี</label>
             <select 
               value={filter.tax_type}
-              onChange={e => setFilter(p => ({ ...p, tax_type: e.target.value as any }))}
+              onChange={e => setFilter(p => ({ ...p, tax_type: e.target.value as PurchaseTaxReportFilter['tax_type'] }))}
               className={inputClass}
             >
               <option value="all">ทั้งหมด</option>

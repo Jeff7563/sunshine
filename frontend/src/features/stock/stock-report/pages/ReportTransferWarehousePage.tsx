@@ -1,29 +1,52 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload, TbFolder } from 'react-icons/tb';
+import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
-import { Alert } from '@/utils/sweetalert';
+import { usePagination } from '../../hooks/usePagination';
+import type { Account } from '@/features/auth/types';
+import type { StockBranch } from '../../stock-branch/types';
+import type { StockWarehouse } from '../../stock-warehouse/types';
+import { StockTransferItem } from '../../stock-transfer/types';
 
 type SortOrder = 'by_branch' | 'by_date' | 'by_brand_product' | 'by_type';
 type PrintType = 'horizontal' | 'vertical';
 type TransferStatus = 'all' | 'transferred' | 'pending';
 
+interface WarehouseTransferVehicle {
+  id: number;
+  transfer_no: string;
+  transfer_date: string;
+  from_branch_name: string;
+  from_warehouse_name: string;
+  to_warehouse_name: string;
+  brand: string;
+  model: string;
+  chassis_no: string;
+  status: string;
+}
+
 const ReportTransferWarehousePage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
-  const [processedData, setProcessedData] = useState<any[]>([]);
+  const [processedData, setProcessedData] = useState<WarehouseTransferVehicle[]>([]);
+
+  const {
+    currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
+    setCurrentPage, setPageSize,
+  } = usePagination(processedData);
   const { items } = useStockTransfer();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const auth = useAuth();
-  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ';
+  const account = auth?.account as Account | null;
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     from_branch_id: '', from_branch_name: '',
@@ -55,29 +78,36 @@ const ReportTransferWarehousePage = () => {
   });
   const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
 
-  const allVehicles = items
-    .flatMap((item) => item.vehicles.map((v) => ({
-      ...v,
-      transfer_no: item.transfer_code,
-      transfer_date: item.transfer_date,
-      from_branch_name: item.from_branch_name,
-      from_warehouse_name: item.from_warehouse_name,
-      to_warehouse_name: item.to_warehouse_name,
-      status: item.status,
-    })))
-    .filter((v) => {
-      if (filters.date_from && v.transfer_date < filters.date_from) return false;
-      if (filters.date_to && v.transfer_date > filters.date_to) return false;
-      if (transferStatus !== 'all' && (transferStatus === 'transferred' ? v.status !== 'completed' : v.status === 'completed')) return false;
-      if (filters.from_warehouse_name && !v.from_warehouse_name.includes(filters.from_warehouse_name)) return false;
-      if (filters.to_warehouse_name && !v.to_warehouse_name.includes(filters.to_warehouse_name)) return false;
-      return true;
-    })
-    .sort((a, b) => {
-      if (sortOrder === 'by_date') return a.transfer_date.localeCompare(b.transfer_date);
-      if (sortOrder === 'by_branch') return a.from_branch_name.localeCompare(b.from_branch_name);
-      return 0;
-    });
+  const memoizedData = useMemo(() => {
+    return items
+      .flatMap((item: StockTransferItem) => item.vehicles.map((v) => ({
+        ...v,
+        model: v.model_name || v.model || v.model_desc || '-',
+        transfer_no: item.transfer_no,
+        transfer_date: item.transfer_date,
+        from_branch_name: item.from_branch_name || '-',
+        from_warehouse_name: item.from_warehouse_name || '-',
+        to_warehouse_name: item.to_warehouse_name || '-',
+        status: item.status,
+      })))
+      .filter((v: WarehouseTransferVehicle) => {
+        if (filters.date_from && v.transfer_date < filters.date_from) return false;
+        if (filters.date_to && v.transfer_date > filters.date_to) return false;
+        if (transferStatus !== 'all' && (transferStatus === 'transferred' ? v.status !== 'completed' : v.status === 'completed')) return false;
+        if (filters.from_warehouse_name && !v.from_warehouse_name.includes(filters.from_warehouse_name)) return false;
+        if (filters.to_warehouse_name && !v.to_warehouse_name.includes(filters.to_warehouse_name)) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortOrder === 'by_date') return a.transfer_date.localeCompare(b.transfer_date);
+        if (sortOrder === 'by_branch') return a.from_branch_name.localeCompare(b.from_branch_name);
+        return 0;
+      });
+  }, [items, filters, transferStatus, sortOrder]);
+
+  useEffect(() => {
+    setProcessedData(memoizedData);
+  }, [memoizedData]);
 
   const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
@@ -104,7 +134,7 @@ const ReportTransferWarehousePage = () => {
   );
 
   return (
-    <div className="   flex flex-col h-full bg-white overflow-hidden">
+    <div className="flex flex-col h-full bg-white overflow-hidden">
       <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
         <div className="flex-1 flex items-center gap-3">
           <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
@@ -115,7 +145,7 @@ const ReportTransferWarehousePage = () => {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={() => exportRawToExcel(allVehicles, 'TransferWarehouseReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm">
+          <button onClick={() => exportRawToExcel(processedData, 'TransferWarehouseReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm">
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
           <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm">
@@ -123,7 +153,6 @@ const ReportTransferWarehousePage = () => {
           </button>
           <button 
             onClick={() => {
-              setProcessedData(allVehicles);
               setShowResults(true);
               setShouldScroll(true);
             }} 
@@ -160,32 +189,28 @@ const ReportTransferWarehousePage = () => {
                   title="ผลลัพธ์รายงานการโอนย้ายระหว่างคลัง"
                   subtitle={`รวมทั้งสิ้น: ${processedData.length} รายการ`}
                   icon={TbChartBar}
-                  data={processedData.map((v, i) => ({ ...v, id: i }))}
+                  data={paginatedResults}
                   columns={[
                     {
                       header: '#',
                       width: '60px',
                       align: 'center',
-                      render: (_, idx) => <span className="text-gray-400 font-bold">{idx + 1}</span>
+                      render: (_, idx) => <span className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + idx + 1}</span>
                     },
                     {
                       header: 'เลขที่ใบโอน',
-                      key: 'transfer_no',
                       render: (row) => <span className="text-orange-600 font-bold tracking-tight">{row.transfer_no}</span>
                     },
                     {
                       header: 'วันที่โอน',
-                      key: 'transfer_date',
                       render: (row) => <span className="text-gray-600 font-bold">{row.transfer_date}</span>
                     },
                     {
                       header: 'คลังต้นทาง',
-                      key: 'from_warehouse_name',
                       render: (row) => <span className="text-gray-700 font-bold">{row.from_warehouse_name}</span>
                     },
                     {
                       header: 'คลังปลายทาง',
-                      key: 'to_warehouse_name',
                       render: (row) => <span className="text-gray-700 font-bold">{row.to_warehouse_name}</span>
                     },
                     {
@@ -206,6 +231,13 @@ const ReportTransferWarehousePage = () => {
                       )
                     }
                   ]}
+                  pagination={{
+                    currentPage,
+                    totalItems: totalResults,
+                    pageSize,
+                    onPageChange: setCurrentPage,
+                    onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
+                  }}
                   footer={
                     <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
                       <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</span>
@@ -329,11 +361,10 @@ const ReportTransferWarehousePage = () => {
       </div>
 
       {/* Lookup Modals */}
-      <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
-      <LookupModal open={modals.from_warehouse} title="เลือกคลังต้นทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses.filter(w => !filters.from_branch_id || w.branch_id === Number(filters.from_branch_id))} onClose={() => setModal('from_warehouse', false)} onSelect={(w) => { setFilters(p => ({ ...p, from_warehouse_id: String(w.warehouse_id), from_warehouse_name: String(w.warehouse_name) })); setModal('from_warehouse', false); }} />
-      <LookupModal open={modals.to_warehouse} title="เลือกคลังปลายทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('to_warehouse', false)} onSelect={(w) => { setFilters(p => ({ ...p, to_warehouse_id: String(w.warehouse_id), to_warehouse_name: String(w.warehouse_name) })); setModal('to_warehouse', false); }} />
+      <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
+      <LookupModal open={modals.from_warehouse} title="เลือกคลังต้นทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses.filter(w => !filters.from_branch_id || w.branch_id === Number(filters.from_branch_id))} onClose={() => setModal('from_warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, from_warehouse_id: String(w.warehouse_id), from_warehouse_name: String(w.warehouse_name) })); setModal('from_warehouse', false); }} />
+      <LookupModal open={modals.to_warehouse} title="เลือกคลังปลายทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('to_warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, to_warehouse_id: String(w.warehouse_id), to_warehouse_name: String(w.warehouse_name) })); setModal('to_warehouse', false); }} />
       <ScrollToTop containerRef={scrollRef} />
-      <ScrollToTop containerRef={tableRef} />
     </div>
   );
 };
