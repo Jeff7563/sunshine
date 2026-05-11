@@ -46,7 +46,7 @@ export interface PaymentItem {
   created_by?: string
   // computed
   grand_total?: number
-  //
+  // 
   withholding_tax?: number
   cheque_bank_branch?: string
 
