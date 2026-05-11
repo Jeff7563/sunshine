@@ -113,6 +113,12 @@ import { AgeRangesPage } from './features/parameters/setup-sell/setup-age-ranges
 import MaritalStatusesPage from './features/parameters/setup-sell/setup-marital-statuses/pages/maritalStatusesPage';
 import { CollateralsPage } from './features/parameters/setup-sell/setup-collateral';
 import { ActivitiesPage } from './features/parameters/setup-sell/setup-activity';
+import { CampaignsPage } from './features/parameters/setup-sell/setup-campaigns';
+import { ContractStatuses } from './features/parameters/setup-sell/setup-contract-statuses';
+import { CollectionZones } from './features/parameters/setup-sell/setup-collection-zones';
+import { OtherWorkPage } from './features/parameters/setup-sell/setup-other-work';
+import { ExpenseEntryPage } from './features/parameters/setup-sell/setup-expense-entries';
+import { DocumentAttachmentPage } from './features/parameters/setup-sell/setup-document-attachments';
 //import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -174,6 +180,12 @@ function App() {
               <Route path="setup-sell/marital-statuses" element={<MaritalStatusesPage />} />
               <Route path="setup-sell/collaterals" element={<CollateralsPage />} />
               <Route path="setup-sell/activities" element={<ActivitiesPage />} />
+              <Route path="setup-sell/campaigns" element={<CampaignsPage />} />
+              <Route path="setup-sell/contract-statuses" element={<ContractStatuses />} />
+              <Route path="setup-sell/collection-zones" element={<CollectionZones />} />
+              <Route path="setup-sell/setup-other-work" element={<OtherWorkPage/>} />
+              <Route path="setup-sell/setup-expense-entries" element={<ExpenseEntryPage/>} />
+              <Route path="setup-sell/setup-document-attachments" element={<DocumentAttachmentPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
