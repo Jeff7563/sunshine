@@ -20,10 +20,9 @@ export interface Account {
   acc_user: string;
   acc_fname: string;
   acc_lname: string;
-  acc_status: string;
-  acc_duty: string;
-  acc_tel: string;
-  email: string;
+  department: string;
+  department_key: string;
+  department_group: string;
   group_com_id_acc: number;
   branch_id: number;
   position_id: number;
@@ -36,18 +35,15 @@ export interface Account {
   acc_line: string;
   acc_facebook: string;
   acc_pic_show_name: string;
-  acc_pic_path: string;
   acc_address: string;
   acc_address_now: string;
   acc_start: string;
   acc_end: string;
   on_off: string;
   off_status: string;
-  pdpa_acc: number;
   signature_acc: string;
   bank_id: string;
   bank_name: string;
-  role: string;
   update_pass_date?: string;
 }
 

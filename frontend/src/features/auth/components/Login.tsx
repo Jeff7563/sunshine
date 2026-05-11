@@ -14,6 +14,17 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!username.trim() || !password) {
+      void Swal.fire({
+        icon: 'warning',
+        title: 'กรอกข้อมูลไม่ครบ',
+        text: 'กรุณากรอกชื่อผู้ใช้งานและรหัสผ่าน',
+        confirmButtonColor: '#f97316'
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -24,7 +35,7 @@ const Login = () => {
           title: 'เข้าสู่ระบบสำเร็จ',
           text: 'ยินดีต้อนรับเข้าใช้งานระบบ',
           timer: 1500,
-          showConfirmButton: false
+          showConfirmButton: false,
         });
         navigate('/dashboard');
       } else {
@@ -32,16 +43,9 @@ const Login = () => {
           icon: 'error',
           title: 'เข้าสู่ระบบไม่สำเร็จ',
           text: result.error || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
-          confirmButtonColor: '#f97316'
+          confirmButtonColor: '#f97316',
         });
       }
-    } catch (err) {
-      void Swal.fire({
-        icon: 'error',
-        title: 'เกิดข้อผิดพลาด',
-        text: 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้ กรุณลองใหม่อีกครั้ง',
-        confirmButtonColor: '#ff4444'
-      });
     } finally {
       setLoading(false);
     }
@@ -58,7 +62,7 @@ const Login = () => {
 
         {/* Login Card - Reverted to Original Orange Tint */}
         <div className="bg-orange-50/80 backdrop-blur-sm rounded-3xl shadow-xl overflow-hidden border border-white/40">
-          <form onSubmit={handleSubmit} className="p-8 space-y-6">
+          <form onSubmit={handleSubmit} className="p-8 space-y-6" autoComplete="on">
             {/* User Id */}
             <div className="space-y-1.5">
               <label className="block text-sm font-bold text-gray-700 ml-1">
@@ -72,6 +76,7 @@ const Login = () => {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
+                  name="txtUsername"
                   className="w-full pl-11 pr-4 py-3 bg-white border border-orange-200 rounded-2xl focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none transition-all duration-200 text-sm shadow-sm"
                   placeholder="กรอกชื่อผู้ใช้งาน"
                   required
@@ -94,6 +99,7 @@ const Login = () => {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  name="txtPassword"
                   className="w-full pl-11 pr-12 py-3 bg-white border border-orange-200 rounded-2xl focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none transition-all duration-200 text-sm shadow-sm"
                   placeholder="กรอกรหัสผ่าน"
                   required

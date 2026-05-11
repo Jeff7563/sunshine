@@ -6,6 +6,7 @@ import path from 'path'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const backendURL = env.VITE_BACKEND_URL || 'http://localhost:3008'
+  const intraBaseURL = env.VITE_INTRA_BASE_URL || 'https://intra.ungkuiheng.com'
 
   return {
     plugins: [react()],
@@ -22,6 +23,12 @@ export default defineConfig(({ mode }) => {
           target: backendURL,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api/, '')
+        },
+        '/intra-api': {
+          target: intraBaseURL,
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path) => path.replace(/^\/intra-api/, '')
         }
       }
     },

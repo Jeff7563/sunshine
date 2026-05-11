@@ -1,9 +1,10 @@
 import type { StockCostFormData, CostVehicleFormData } from '../types';
+import { getStoredToken } from '../../../../utils';
 
 const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
 
 const getHeaders = () => {
-  const token = localStorage.getItem('token');
+  const token = getStoredToken();
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),

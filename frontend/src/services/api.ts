@@ -55,8 +55,13 @@ api.interceptors.response.use(
     //   }
     // }
     
-    // ดึง Error Message จาก Backend ถ้ามี
-    const message = error.response?.data?.error || error.message || 'Something went wrong';
+    // ดึง Error Message จาก Backend ถ้ามี (รองรับทั้ง { error } และ { message })
+    const message =
+      error.response?.data?.error ||
+      error.response?.data?.message ||
+      error.response?.data?.data?.message ||
+      error.message ||
+      'Something went wrong';
     return Promise.reject(new Error(message));
   }
 );

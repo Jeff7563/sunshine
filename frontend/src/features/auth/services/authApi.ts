@@ -2,6 +2,13 @@ import type { LoginCredentials, Account } from '../types';
 import type { UserMenu } from '../../../services/menuApi';
 import api from '../../../services/api';
 
+const unwrapApiPayload = <T = any>(raw: any): T | null => {
+  if (!raw) {
+    return null;
+  }
+  return (raw.data ?? raw) as T;
+};
+
 /**
  * API Service สำหรับจัดการระบบ Authentication
  */
@@ -12,17 +19,42 @@ export const authAPI = {
    */
   login: async (credentials: LoginCredentials) => {
     try {
-      const response = await api.post('/auth/login', {
-        username: credentials.username,
-        password: credentials.password,
-      });
+      const response = await api.post(
+        '/auth/login',
+        {
+          AccUser: credentials.username,
+          AccPass: credentials.password,
+        }
+      );
+
+      const responseData = response.data ?? {};
+      const payload = unwrapApiPayload<any>(responseData) ?? {};
+      const token =
+        payload?.uiukhtoken ||
+        payload?.intratoken ||
+        payload?.access_token ||
+        payload?.token ||
+        null;
+
+      if (!token || typeof token !== 'string' || token.trim() === '') {
+        return {
+          success: false,
+          error: payload?.message || responseData?.message || 'Login succeeded but token was not returned',
+        };
+      }
 
       return {
         success: true,
-        data: response.data,
+        data: {
+          token,
+          account: null,
+          menus: [],
+          uiukhtoken: payload?.uiukhtoken,
+          expires_in: payload?.expires_in,
+        },
       };
     } catch (error: any) {
-      const backendError = error?.response?.data?.error;
+      const backendError = error?.response?.data?.error || error?.response?.data?.message;
       return {
         success: false,
         error: backendError || error.message || 'Login failed',
@@ -45,27 +77,4 @@ export const authAPI = {
     }
   },
 
-  /**
-   * ดึงข้อมูลผู้ใช้ปัจจุบัน
-   */
-  getCurrentUser: async (): Promise<{ account: Account; menus: UserMenu[] } | null> => {
-    try {
-      const response = await api.get('/me');
-      return response.data;
-    } catch (error) {
-      return null;
-    }
-  },
-
-  /**
-   * รีเฟรชข้อมูลผู้ใช้
-   */
-  refreshUser: async (): Promise<{ account: Account; menus: UserMenu[] } | null> => {
-    try {
-      const response = await api.get('/me');
-      return response.data;
-    } catch (error) {
-      return null;
-    }
-  },
 };
