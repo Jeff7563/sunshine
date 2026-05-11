@@ -122,7 +122,7 @@ import { CollectionZones } from './features/parameters/setup-sell/setup-collecti
 import { OtherWorkPage } from './features/parameters/setup-sell/setup-other-work';
 import { ExpenseEntryPage } from './features/parameters/setup-sell/setup-expense-entries';
 import { DocumentAttachmentPage } from './features/parameters/setup-sell/setup-document-attachments';
-//import ProtectedRoute from './features/auth/components/ProtectedRoute';
+import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
   return (
@@ -139,9 +139,9 @@ function App() {
           <Route
             path="/"
             element={
-              //<ProtectedRoute>
+              <ProtectedRoute>
               <MainLayout />
-              //</ProtectedRoute>
+              </ProtectedRoute>
             }
           >
             <Route index element={<Navigate to="/dashboard" replace />} />
