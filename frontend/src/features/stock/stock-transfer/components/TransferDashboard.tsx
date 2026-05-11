@@ -1,5 +1,5 @@
 import { FaPlus } from 'react-icons/fa6';
-import { TbArrowsTransferDown, TbShieldCheck, TbBuildingWarehouse, TbPackageImport } from 'react-icons/tb';
+import { TbArrowsTransferDown, TbShieldCheck, TbBuildingWarehouse, TbPackageImport, TbHistory } from 'react-icons/tb';
 import { ScrollToTop, ActionSpeedDial } from '../../components';
 import { Alert } from '@/utils/sweetalert';
 import TransferSummaryCards from './TransferSummaryCards';
@@ -45,6 +45,7 @@ interface TransferDashboardProps {
   onNavigateWarehouse: () => void;
   onNavigateApproval: () => void;
   onNavigateReceiving: () => void;
+  onOpenInquiry: () => void;
 }
 
 const TransferDashboard = ({
@@ -53,7 +54,7 @@ const TransferDashboard = ({
   historySearchTerm, setHistorySearchTerm,
   currentPage, setCurrentPage, pageSize, setPageSize,
   userName, onNew, onRowClick,
-  onNavigateWarehouse, onNavigateApproval, onNavigateReceiving,
+  onNavigateWarehouse, onNavigateApproval, onNavigateReceiving, onOpenInquiry,
 }: TransferDashboardProps) => {
   return (
     <div className="space-y-6 p-8">
@@ -70,6 +71,7 @@ const TransferDashboard = ({
             <QuickActionCard icon={TbBuildingWarehouse} title="โอนย้ายคลัง" desc="โอนย้ายรถระหว่างคลังภายในสาขาเดียวกัน" onClick={onNavigateWarehouse} />
             <QuickActionCard icon={TbShieldCheck} title="อนุมัติโอนย้าย" desc="ตรวจสอบและอนุมัติเอกสารโอนย้ายทั้งหมด" onClick={onNavigateApproval} />
             <QuickActionCard icon={TbPackageImport} title="รับรถโอนย้าย" desc="บันทึกรับรถที่โอนย้ายมาจากสาขาอื่นเข้าคลัง" onClick={onNavigateReceiving} />
+            <QuickActionCard icon={TbHistory} title="สอบถามรายคัน" desc="ค้นหาประวัติการเคลื่อนย้ายรถด้วยเลขตัวถัง" onClick={onOpenInquiry} />
           </div>
         </div>
       </section>

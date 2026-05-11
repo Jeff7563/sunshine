@@ -2,7 +2,7 @@
 export { StockLayout } from './layout';
 export { StockExtrasDashboard, VehicleEditDetailPage, VehicleEditChassisPage, ReportCancelLogPage, StockDesignSystemPage, StockDesignStandardV4 } from './extras';
 export { StockReceivePage, RetroactiveTaxInvoicePage } from './stock-receive';
-export { StockCostPage, CostSummaryPage } from './stock-cost';
+export { StockCostPage } from './stock-cost';
 export { StockRepairPage, RepairHistoryPage } from './stock-repair';
 export { StockTransferPage, TransferWarehousePage, TransferReceivingPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage } from './stock-transfer';
 export {

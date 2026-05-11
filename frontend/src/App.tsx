@@ -70,7 +70,6 @@ import {
   StockLayout,
   StockReceivePage,
   StockCostPage,
-  CostSummaryPage,
   StockRepairPage,
   RepairHistoryPage,
   StockTransferPage,
@@ -204,7 +203,6 @@ function App() {
 
               <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
               <Route path="cost" element={<StockCostPage />} />
-              <Route path="cost/summary" element={<CostSummaryPage />} />
               <Route path="repair" element={<StockRepairPage />} />
               <Route path="repair/history" element={<RepairHistoryPage />} />
               <Route path="transfer" element={<StockTransferPage />} />

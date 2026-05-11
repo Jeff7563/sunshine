@@ -40,6 +40,24 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const mockRepairItems = [
+    { item_name: 'น้ำมันเครื่องสังเคราะห์ 10W-40', quantity: 1, unit_cost: 350, item_vat: 24.5, total_inc_vat: 374.5 },
+    { item_name: 'ไส้กรองน้ำมันเครื่อง', quantity: 1, unit_cost: 180, item_vat: 12.6, total_inc_vat: 192.6 },
+    { item_name: 'ค่าแรงเช็คระยะ 1,000 กม.', quantity: 1, unit_cost: 500, item_vat: 35, total_inc_vat: 535 },
+  ];
+
+  const totals = useMemo(() => {
+    return repairHistory.reduce((acc, curr) => ({
+      cost: acc.cost + curr.cost_net,
+      tax: acc.tax + curr.tax_amount,
+      total: acc.total + curr.total_amount
+    }), { cost: 0, tax: 0, total: 0 });
+  }, [repairHistory]);
+
+  const handleImportExcel = () => {
+    fileInputRef.current?.click();
+  };
+
   const handleSearch = (value?: string) => {
     const q = (value || searchValue).toUpperCase();
     if (!q) {
@@ -385,12 +403,9 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                       <div className="w-16 h-16 bg-white/5 rounded-[1.5rem] flex items-center justify-center text-orange-500 mb-6 border border-white/10 shadow-inner">
                         <TbTools size={32} />
                       </div>
-                      <p className="text-xs font-black text-white/40 uppercase tracking-[0.3em] mb-2">{vehicleInfo.brand}</p>
-                      <h2 className="text-4xl font-black text-white tracking-tighter mb-2">{vehicleInfo.model}</h2>
-                      <div className="w-10 h-1 bg-orange-500 rounded-full mb-6" />
-                      <span className={`inline-flex px-5 py-2 rounded-xl text-xs font-semibold uppercase tracking-widest border ${vehicleInfo.status === 'ขายแล้ว' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30' : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'}`}>
-                        {vehicleInfo.status}
-                      </span>
+                      <p className="text-base font-semibold text-white/60 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</p>
+                      <h2 className="text-4xl font-black text-white tracking-tighter mb-2">{vehicleInfo.model_name}</h2>
+                      <div className="w-10 h-1 bg-orange-500 rounded-full" />
                     </div>
 
                     <div className="h-px bg-white/10 w-full" />
@@ -462,9 +477,13 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
         }}
         title={searchType === 'chassis_no' ? "เลือกหมายเลขตัวถัง" : "เลือกเลขที่สัญญา"}
         data={MOCK_VEHICLES.map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }))}
-        columns={[
+        columns={searchType === 'chassis_no' ? [
           { label: 'เลขตัวถัง', key: 'chassis_no' },
           { label: 'เลขที่สัญญา', key: 'contract_no' },
+          { label: 'ยี่ห้อ/รุ่น', key: 'brand' }
+        ] : [
+          { label: 'เลขที่สัญญา', key: 'contract_no' },
+          { label: 'เลขตัวถัง', key: 'chassis_no' },
           { label: 'ยี่ห้อ/รุ่น', key: 'brand' }
         ]}
       />

@@ -59,22 +59,49 @@ const RepairDashboard = ({
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        <SummaryCard icon={TbTools} label="จำนวนงานซ่อมทั้งหมด" value={items.length} unit="รายการ" color="orange" isActive={statusFilter === 'all'} onClick={() => setStatusFilter('all')} />
-        <SummaryCard icon={TbTools} label="งานซ่อมที่เสร็จสิ้น" value={items.filter(i => i.current_status === 'completed').length} unit="รายการ" color="emerald" isActive={statusFilter === 'recorded'} onClick={() => setStatusFilter('recorded')} />
-        <SummaryCard icon={TbTools} label="งานซ่อมรอดำเนินการ" value={items.filter(i => i.current_status === 'pending').length} unit="รายการ" color="amber" isActive={statusFilter === 'pending'} onClick={() => setStatusFilter('pending')} />
-        <SummaryCard icon={TbTools} label="รายการที่ยกเลิก" value={items.filter(i => i.current_status === 'cancelled').length} unit="รายการ" color="rose" isActive={statusFilter === 'cancelled'} onClick={() => setStatusFilter('cancelled')} />
+        <SummaryCard icon={TbTools} label="จำนวนงานซ่อมทั้งหมด" value={(items || []).length} unit="รายการ" color="orange" isActive={statusFilter === 'all'} onClick={() => setStatusFilter('all')} />
+        <SummaryCard icon={TbTools} label="งานซ่อมที่เสร็จสิ้น" value={(items || []).filter(i => i.current_status === 'completed').length} unit="รายการ" color="emerald" isActive={statusFilter === 'recorded'} onClick={() => setStatusFilter('recorded')} />
+        <SummaryCard icon={TbTools} label="งานซ่อมรอดำเนินการ" value={(items || []).filter(i => i.current_status === 'pending').length} unit="รายการ" color="amber" isActive={statusFilter === 'pending'} onClick={() => setStatusFilter('pending')} />
+        <SummaryCard icon={TbTools} label="รายการที่ยกเลิก" value={(items || []).filter(i => i.current_status === 'cancelled').length} unit="รายการ" color="rose" isActive={statusFilter === 'cancelled'} onClick={() => setStatusFilter('cancelled')} />
       </section>
 
-      <div className="flex items-center justify-between gap-4">
-        <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลข JOB, เลขตัวถัง..." />
-        <div className="flex items-center gap-1.5 p-1 bg-gray-900 border border-gray-800 rounded-xl shadow-inner shrink-0">
-          <button onClick={() => setStatusFilter('pending')} className={`px-4 py-1.5 rounded-lg text-[11px] font-bold transition-all ${statusFilter === 'pending' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>รอดำเนินการ</button>
-          <button onClick={() => setStatusFilter('recorded')} className={`px-4 py-1.5 rounded-lg text-[11px] font-bold transition-all ${statusFilter === 'recorded' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>เสร็จสิ้น</button>
-          <button onClick={() => setStatusFilter('all')} className={`px-4 py-1.5 rounded-lg text-[11px] font-bold transition-all ${statusFilter === 'all' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>ทั้งหมด</button>
-        </div>
-      </div>
-
       <RepairMainTable
+        title="ประวัติงานซ่อมและเบิกอะไหล่"
+        subtitle="ประวัติการบันทึกรายการรายวัน"
+        icon={TbTools}
+        headerActions={
+          <div className="flex items-center gap-6">
+            <div className="w-80">
+              <SearchBar 
+                value={searchTerm} 
+                onChange={setSearchTerm} 
+                placeholder="ค้นหาเลข JOB, เลขตัวถัง..." 
+                isTransparent 
+              />
+            </div>
+            <div className="h-8 w-px bg-gray-800" /> {/* Divider */}
+            <div className="flex items-center gap-1.5 p-1 bg-gray-900 border border-gray-800 rounded-xl shadow-inner shrink-0">
+              <button 
+                onClick={() => setStatusFilter('pending')} 
+                className={`px-4 py-1.5 rounded-lg text-[10px] font-bold transition-all ${statusFilter === 'pending' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+              >
+                รอดำเนินการ
+              </button>
+              <button 
+                onClick={() => setStatusFilter('recorded')} 
+                className={`px-4 py-1.5 rounded-lg text-[10px] font-bold transition-all ${statusFilter === 'recorded' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+              >
+                เสร็จสิ้น
+              </button>
+              <button 
+                onClick={() => setStatusFilter('all')} 
+                className={`px-4 py-1.5 rounded-lg text-[10px] font-bold transition-all ${statusFilter === 'all' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+              >
+                ทั้งหมด
+              </button>
+            </div>
+          </div>
+        }
         paginatedItems={paginatedItems}
         onEdit={onEdit}
         onDelete={(id) => onRequestCancel(id)}

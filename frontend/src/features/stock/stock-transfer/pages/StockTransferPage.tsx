@@ -14,6 +14,7 @@ import type { TransferBranchFormData, TransferBranchVehicle, StockTransferItem }
 import TransferHeaderForm from '../components/TransferHeaderForm';
 import TransferVehicleSelection from '../components/TransferVehicleSelection';
 import TransferDashboard from '../components/TransferDashboard';
+import TransferInquiryView from '../components/TransferInquiryView';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -53,7 +54,7 @@ const StockTransferPage = () => {
   const { items: warehouses } = useStockWarehouse();
   const { items: savedItems, addItem, updateItem } = useStockTransfer();
 
-  const [viewMode, setViewMode] = useState<'dashboard' | 'form'>('dashboard');
+  const [viewMode, setViewMode] = useState<'dashboard' | 'form' | 'inquiry'>('dashboard');
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [historySearchTerm, setHistorySearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -156,8 +157,10 @@ const StockTransferPage = () => {
   const fromWarehouses = warehouses.filter(w => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
   const toWarehouses = warehouses.filter(w => w.is_active && (formData.to_branch_id === 0 || w.branch_id === formData.to_branch_id));
 
-  if (viewMode === 'form') return (
-    <div className="h-full flex flex-col bg-gray-50/20">
+  const renderContent = () => {
+    if (viewMode === 'inquiry') return <TransferInquiryView onBack={() => setViewMode('dashboard')} />;
+    if (viewMode === 'form') return (
+      <div className="h-full flex flex-col bg-gray-50/20">
       <StickyFormHeader
         title="บันทึกการโอนย้ายรถออกจากสาขา" icon={TbArrowsTransferDown}
         breadcrumbs={[{ label: 'Stock' }, { label: 'Transfer', active: true }]}
@@ -237,8 +240,16 @@ const StockTransferPage = () => {
       onNavigateWarehouse={() => navigate('/stock/transfer/warehouse')}
       onNavigateApproval={() => navigate('/stock/transfer/approval')}
       onNavigateReceiving={() => navigate('/stock/transfer/receiving')}
+      onOpenInquiry={() => setViewMode('inquiry')}
     />
   );
+};
+
+return (
+  <div className="h-full relative overflow-hidden">
+    {renderContent()}
+  </div>
+);
 };
 
 export default StockTransferPage;

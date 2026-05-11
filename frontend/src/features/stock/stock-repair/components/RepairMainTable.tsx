@@ -4,6 +4,10 @@ import { Pagination } from '../../components';
 import Swal from 'sweetalert2';
 
 interface RepairMainTableProps {
+  title: string;
+  subtitle?: string;
+  icon: any;
+  headerActions?: React.ReactNode;
   paginatedItems: any[];
   onEdit: (item: any) => void;
   onDelete: (id: number) => void;
@@ -16,6 +20,10 @@ interface RepairMainTableProps {
 }
 
 const RepairMainTable = ({
+  title,
+  subtitle,
+  icon: Icon,
+  headerActions,
   paginatedItems,
   onEdit,
   onDelete,
@@ -65,7 +73,30 @@ const RepairMainTable = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden transition-all hover:shadow-md">
+      {/* 🧾 Standard V4 Header Bar */}
+      <div className="bg-gray-950 px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500 rounded-full blur-[100px] opacity-10 -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:opacity-20 transition-opacity" />
+        
+        <div className="flex items-center gap-4 relative z-10">
+          <div className="p-3 bg-gray-900 border border-gray-800 text-orange-500 rounded-2xl shadow-sm group-hover:scale-105 transition-transform">
+            <Icon size={28} />
+          </div>
+          <div>
+            <h3 className="text-xl font-semibold text-white tracking-tight leading-tight">{title}</h3>
+            {subtitle && (
+              <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-widest opacity-80 leading-none">
+                {subtitle}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-6 relative z-10">
+          {headerActions}
+        </div>
+      </div>
+
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-gray-50/80 border-b border-gray-100">

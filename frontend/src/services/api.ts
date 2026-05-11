@@ -32,13 +32,13 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    // ถ้าพบ 401 ให้ส่งกลับไปหน้า Login (ป้องกัน session หมดอายุ)
+    // ปิด Redirect ชั่วคราวเพื่อให้เทสหน้าจอได้แม้ไม่มี Token หรือ API ตอบ 401
     if (error.response && error.response.status === 401) {
-      clearStoredAuth();
-      // ไม่ redirect ทันทีถ้าอยู่ในหน้า Login อยู่แล้ว เพื่อป้องกัน loop
-      if (!window.location.pathname.includes('/login')) {
-        window.location.href = '/login';
-      }
+      console.warn('401 Unauthorized detected, but redirect is disabled for testing.');
+      // clearStoredAuth();
+      // if (!window.location.pathname.includes('/login')) {
+      //   window.location.href = '/login';
+      // }
     }
     
     // ดึง Error Message จาก Backend ถ้ามี
