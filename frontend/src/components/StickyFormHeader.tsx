@@ -3,7 +3,7 @@ import type { IconType } from 'react-icons';
 import { FaArrowLeft, FaFloppyDisk, FaPlus, FaMagnifyingGlass } from 'react-icons/fa6';
 import { TbUserCircle, TbCalendarSearch } from 'react-icons/tb';
 import PageHeader from './PageHeader';
-import { ActionType } from './types';
+
 
 interface BreadcrumbItem {
   label: string;
@@ -39,7 +39,6 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   breadcrumbs,
   onBack,
   onSave,
-  onExit,
   onNew,
   onInquiry,
   onVoid,
@@ -71,7 +70,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           >
             <FaArrowLeft size={16} />
           </button>
-          <PageHeader icon={icon} title={title} breadcrumbs={[]} />
+          <PageHeader icon={icon} title={title} breadcrumbs={breadcrumbs} />
         </div>
 
         <div className="hidden xl:flex items-center gap-6 shrink-0 px-6 py-2 bg-gray-50/30 rounded-2xl">

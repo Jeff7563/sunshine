@@ -2,10 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   TbPlus, 
-  TbPrinter, 
-  TbFileExport, 
-  TbFileInvoice, 
-  TbArrowsLeftRight,
   TbMenu2
 } from 'react-icons/tb';
 
@@ -45,7 +41,6 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction }) 
 
   if (displayedActions.length === 0 || !mounted) return null;
 
-  const radius = 100; // Distance from main button
 
   return createPortal(
     <>

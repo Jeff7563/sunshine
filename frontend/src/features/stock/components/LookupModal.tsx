@@ -7,6 +7,7 @@ export interface LookupColumn {
   key: string;
   label: string;
   width?: string;
+  align?: 'left' | 'center' | 'right';
 }
 
 export interface LookupModalProps {
@@ -196,7 +197,9 @@ const LookupModal = ({
                 {columns.map((col) => (
                   <th 
                     key={col.key} 
-                    className={`px-6 py-4 ${searchColumn === col.key ? 'bg-orange-100 text-orange-700' : ''}`}
+                    className={`px-6 py-4 ${searchColumn === col.key ? 'bg-orange-100 text-orange-700' : ''} ${
+                      col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
+                    }`}
                     style={col.width ? { width: col.width } : undefined}
                   >
                     {col.label}
@@ -244,7 +247,9 @@ const LookupModal = ({
                           searchColumn === col.key 
                             ? 'bg-orange-50/40 text-orange-600' 
                             : 'text-gray-700'
-                        } group-hover:text-orange-600`}
+                        } group-hover:text-orange-600 ${
+                          col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
+                        }`}
                       >
                         {String(row[col.key] ?? '')}
                       </td>

@@ -1,17 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { TbBan, TbClockHour4, TbInfoCircle } from 'react-icons/tb';
+import React from 'react';
+import { TbBan, TbInfoCircle } from 'react-icons/tb';
 
 interface VoidInformationBannerProps {
   reason?: string;
   cancelledBy?: string;
-  /** ISO timestamp of when the document was cancelled — used for the 24-hour countdown */
-  createdDate?: string;
 }
 
 export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
   reason,
-  cancelledBy,
-  createdDate
+  cancelledBy
 }) => {
 
 

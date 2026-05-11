@@ -151,4 +151,5 @@ export type { TransferApprovalItem, TransferApprovalVehicle } from '../types';
 export type TransferWarehouseVehicle = TransferVehicle;
 export type TransferReceivingVehicle = TransferVehicle;
 export type TransferBranchVehicle = TransferVehicle;
+export type TransferVehicleItem = TransferVehicle;
 
