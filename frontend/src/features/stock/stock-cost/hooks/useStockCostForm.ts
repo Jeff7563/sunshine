@@ -34,8 +34,13 @@ const emptyCostForm: StockCostFormData = {
 export const useStockCostForm = () => {
   const { items, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
   const { items: branches } = useStockBranch();
-  const { items: receiveItems } = useStockReceive();
+  const { items: receiveItems, fetchItems: fetchReceiveItems } = useStockReceive();
   const { account } = useAuth();
+
+  // 🔄 Auto-fetch receive items for lookup
+  useEffect(() => {
+    fetchReceiveItems();
+  }, [fetchReceiveItems]);
   
   const userName = account 
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'

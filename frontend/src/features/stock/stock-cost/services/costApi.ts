@@ -33,6 +33,26 @@ const mapFromBackend = (item: any): StockCostItem => ({
   vehicles: Array.isArray(item.vehicles) ? item.vehicles : [],
 });
 
+const STORAGE_KEY = 'STOCK_COST_V4';
+
+// Helper to get items from local storage with mock data as fallback
+const getStoredItems = (): StockCostItem[] => {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch (e) {
+      return STOCK_COST_MOCK_DATA as unknown as StockCostItem[];
+    }
+  }
+  return STOCK_COST_MOCK_DATA as unknown as StockCostItem[];
+};
+
+// Helper to save items to local storage
+const saveItems = (items: StockCostItem[]) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+};
+
 export const stockCostApi = {
   /**
    * ดึงรายการต้นทุนทั้งหมด
@@ -40,7 +60,7 @@ export const stockCostApi = {
   getAll: async (): Promise<StockCostItem[]> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
-      return STOCK_COST_MOCK_DATA as unknown as StockCostItem[];
+      return getStoredItems();
     }
 
     const res = await api.get<ApiResponse<any[]>>('/stock/costs');
@@ -54,12 +74,14 @@ export const stockCostApi = {
   create: async (data: StockCostFormData & { vehicles: CostVehicleFormData[] }): Promise<StockCostItem> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
+      const items = getStoredItems();
       const newItem: StockCostItem = {
         ...data,
-        id: Math.floor(Math.random() * 1000),
+        id: Date.now(),
         branch_name: 'สาขาเมืองเชียงใหม่',
         vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 1 }))
       };
+      saveItems([newItem, ...items]);
       return newItem;
     }
 
@@ -75,7 +97,21 @@ export const stockCostApi = {
   update: async (id: number, data: StockCostFormData & { vehicles: CostVehicleFormData[] }): Promise<StockCostItem> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
-      return { ...data, id, branch_name: 'สาขาเมืองเชียงใหม่', vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 1 })) } as StockCostItem;
+      const items = getStoredItems();
+      const index = items.findIndex(i => i.id === id);
+      if (index === -1) throw new Error('ไม่พบรายการที่ต้องการแก้ไข');
+
+      const updatedItem: StockCostItem = { 
+        ...items[index],
+        ...data, 
+        id, 
+        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: v.id || idx + 1 })) 
+      };
+      
+      const newItems = [...items];
+      newItems[index] = updatedItem;
+      saveItems(newItems);
+      return updatedItem;
     }
 
     const res = await api.put<ApiResponse<any>>(`/stock/costs/${id}`, data);
@@ -90,6 +126,9 @@ export const stockCostApi = {
   delete: async (id: number): Promise<void> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
+      const items = getStoredItems();
+      const newItems = items.filter(i => i.id !== id);
+      saveItems(newItems);
       return;
     }
 

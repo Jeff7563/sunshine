@@ -22,7 +22,7 @@ const toDisplayDate = (val: string | number | readonly string[] | undefined): st
 };
 
 // Custom date input that shows dd/mm/yyyy but keeps yyyy-mm-dd value
-const DateInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, onChange, value, readOnly, disabled, ...rest }) => {
+export const DateInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, onChange, value, readOnly, disabled, ...rest }) => {
   const hiddenRef = useRef<HTMLInputElement>(null);
   const displayValue = toDisplayDate(value as string);
 

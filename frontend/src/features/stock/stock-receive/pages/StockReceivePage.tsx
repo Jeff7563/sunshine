@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Alert } from '@/utils/sweetalert';
 
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax } from 'react-icons/tb';
@@ -58,6 +58,7 @@ const StockReceivePage = () => {
   const [isRetroModalOpen, setIsRetroModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const retroRef = useRef<any>(null);
 
   const activeBranches = branches.filter((b) => b.is_active);
   const activeWarehouses = warehouses.filter((w) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
@@ -302,7 +303,7 @@ const StockReceivePage = () => {
                 icon={TbReceiptTax}
                 breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Retroactive' }]}
                 onBack={() => setIsRetroModalOpen(false)}
-                onSave={() => { }}
+                onSave={() => retroRef.current?.handleSave()}
                 onExit={() => setIsRetroModalOpen(false)}
                 recorderName={userName}
                 recordDate={formatDate(new Date())}
@@ -311,7 +312,7 @@ const StockReceivePage = () => {
                 saveLabel="บันทึก"
               />
               <div className="p-8">
-                <RetroactiveTaxInvoiceContent />
+                <RetroactiveTaxInvoiceContent ref={retroRef} />
               </div>
             </div>
           </div>

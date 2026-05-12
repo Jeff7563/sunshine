@@ -373,11 +373,11 @@ export const useStockReceiveForm = () => {
 
     if (editingVehicleId !== null && vehicleList[editingVehicleId]) {
       const newList = [...vehicleList];
-      newList[editingVehicleId] = { ...vehicleForm, id: vehicleList[editingVehicleId].id };
+      newList[editingVehicleId] = { ...vehicleForm, condition: formData.condition, id: vehicleList[editingVehicleId].id };
       setVehicleList(newList);
       setEditingVehicleId(null);
     } else {
-      setVehicleList(prev => [...prev, { ...vehicleForm, id: Date.now() }]);
+      setVehicleList(prev => [...prev, { ...vehicleForm, condition: formData.condition, id: Date.now() }]);
     }
     setVehicleForm({ ...emptyVehicleForm, created_by: userName, source_from: formData.source_from || 'พร้อมขาย' });
     setChassisStatus(null);

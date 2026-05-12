@@ -58,10 +58,10 @@ const ReceiveDashboard = ({
       return;
     }
     
-    // ป้องกันการยกเลิกถ้ารถถูกขายแล้ว
-    // หมายเหตุ: item.status === 'received' คือสถานะขายแล้ว
-    if (item.status === 'received') {
-      Alert.error('ไม่สามารถยกเลิกได้', 'เอกสารนี้ถูกดำเนินการขายไปแล้ว ไม่สามารถยกเลิกได้');
+    // ป้องกันการยกเลิกถ้ารถถูกขายไปแล้วจริงๆ (เช็กจากเลขสัญญาในตัวรถ)
+    const hasSoldVehicle = (item.vehicles || []).some(v => !!v.contract_no);
+    if (hasSoldVehicle) {
+      Alert.error('ไม่สามารถยกเลิกได้', 'ใบรับรถนี้มีรถบางคันที่ถูกเปิดสัญญาขายไปแล้ว จึงไม่สามารถยกเลิกได้');
       return;
     }
 

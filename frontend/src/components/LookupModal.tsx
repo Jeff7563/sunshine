@@ -195,9 +195,9 @@ const LookupModal = ({
 
         {/* Table */}
         <div className="flex-1 overflow-auto custom-scrollbar">
-          <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 z-20">
-              <tr className="bg-gray-50 text-base font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100">
+          <table className="min-w-[920px] w-full text-left border-collapse">
+            <thead className="sticky top-0 z-20 bg-gray-50 text-gray-700 border-b border-gray-100">
+              <tr className="text-base font-semibold">
                 <th className="px-6 py-4 w-20 text-center">ลำดับ</th>
                 {columns.map((col) => (
                   <th 

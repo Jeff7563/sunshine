@@ -17,7 +17,7 @@ export const USE_MOCK_DATA = (import.meta as any).env.VITE_USE_MOCK_DATA === 'tr
 /**
  * Helper to simulate network latency
  */
-export const mockDelay = (ms: number = 800) => new Promise(resolve => setTimeout(resolve, ms));
+export const mockDelay = (ms: number = 300) => new Promise(resolve => setTimeout(resolve, ms));
 
 /**
  * Helper to wrap raw data into the standard ApiResponse format

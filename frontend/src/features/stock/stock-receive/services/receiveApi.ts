@@ -26,6 +26,26 @@ const mapFromBackend = (item: any): StockReceiveItem => ({
   vehicles: Array.isArray(item.vehicles) ? item.vehicles : [],
 });
 
+const STORAGE_KEY = 'STOCK_RECEIVE_V4'; // Bumped version for persistence
+
+// Helper to get items from local storage with mock data as fallback
+const getStoredItems = (): StockReceiveItem[] => {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch (e) {
+      return STOCK_RECEIVE_MOCK_DATA;
+    }
+  }
+  return STOCK_RECEIVE_MOCK_DATA;
+};
+
+// Helper to save items to local storage
+const saveItems = (items: StockReceiveItem[]) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+};
+
 export const stockReceiveApi = {
   /**
    * ดึงรายการใบรับรถทั้งหมด
@@ -33,7 +53,7 @@ export const stockReceiveApi = {
   getAll: async (): Promise<StockReceiveItem[]> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
-      return STOCK_RECEIVE_MOCK_DATA;
+      return getStoredItems();
     }
 
     const res = await api.get<ApiResponse<any[]>>('/stock/receives');
@@ -47,7 +67,8 @@ export const stockReceiveApi = {
   getById: async (id: number | string): Promise<StockReceiveItem> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
-      const item = STOCK_RECEIVE_MOCK_DATA.find(i => i.id === Number(id) || i.receive_id === id);
+      const items = getStoredItems();
+      const item = items.find(i => i.id === Number(id) || i.receive_id === id);
       if (!item) throw new Error('ไม่พบข้อมูลใบรับรถ');
       return item;
     }
@@ -64,13 +85,16 @@ export const stockReceiveApi = {
   create: async (data: StockReceiveFormData & { vehicles: ReceiveVehicleFormData[] }): Promise<StockReceiveItem> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
+      const items = getStoredItems();
       const newItem: StockReceiveItem = {
         ...data,
-        id: Math.floor(Math.random() * 1000),
+        id: Date.now(),
         branch_name: 'สาขาเมืองเชียงใหม่', // Mock default
         warehouse_name: 'คลังสินค้าหลัก', // Mock default
-        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 100 }))
+        status: 'received', // Auto receive in mock mode
+        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: Date.now() + idx }))
       };
+      saveItems([newItem, ...items]);
       return newItem;
     }
 
@@ -86,13 +110,21 @@ export const stockReceiveApi = {
   update: async (id: number | string, data: StockReceiveFormData & { vehicles: ReceiveVehicleFormData[] }): Promise<StockReceiveItem> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
-      return { 
+      const items = getStoredItems();
+      const index = items.findIndex(i => i.id === Number(id));
+      if (index === -1) throw new Error('ไม่พบรายการที่ต้องการแก้ไข');
+
+      const updatedItem: StockReceiveItem = { 
+        ...items[index],
         ...data, 
         id: Number(id), 
-        branch_name: 'สาขาเมืองเชียงใหม่', // Mock default
-        warehouse_name: 'คลังสินค้าหลัก', // Mock default
-        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 100 })) 
+        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: v.id || Date.now() + idx })) 
       };
+      
+      const newItems = [...items];
+      newItems[index] = updatedItem;
+      saveItems(newItems);
+      return updatedItem;
     }
 
     const res = await api.put<ApiResponse<any>>(`/stock/receives/${id}`, data);
@@ -107,6 +139,9 @@ export const stockReceiveApi = {
   delete: async (id: number | string): Promise<void> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
+      const items = getStoredItems();
+      const newItems = items.filter(i => i.id !== Number(id));
+      saveItems(newItems);
       return;
     }
 

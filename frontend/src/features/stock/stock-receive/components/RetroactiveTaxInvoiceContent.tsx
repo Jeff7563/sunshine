@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser, TbPlus, TbEdit } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
@@ -14,8 +14,47 @@ interface ReceiveDocument {
   invoice_issuer_name: string;
 }
 
-const RetroactiveTaxInvoiceContent = () => {
-  const { allItems: items } = useStockReceive();
+const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
+  const { allItems: items, fetchItems, updateInvoices } = useStockReceive();
+
+  // 🛡️ EXPOSE SAVE HANDLER TO PARENT
+  useImperativeHandle(ref, () => ({
+    handleSave: async () => {
+      if (!receiveDoc) {
+        Alert.warning('กรุณาเลือกเอกสาร', 'ค้นหาและเลือกเอกสารรับเข้าที่ต้องการบันทึกก่อน');
+        return;
+      }
+      
+      const toUpdate = vehicles.filter(v => v.invoice_no.trim() !== '');
+      if (toUpdate.length === 0) {
+        Alert.warning('ไม่มีข้อมูลใหม่', 'กรุณาระบุเลขที่ใบกำกับภาษีอย่างน้อย 1 รายการ');
+        return;
+      }
+
+      // Check for errors
+      if (vehicles.some(v => v.error)) {
+        Alert.error('ข้อมูลไม่ถูกต้อง', 'กรุณาแก้ไขเลขที่ใบกำกับที่ซ้ำกันก่อนบันทึก');
+        return;
+      }
+
+      try {
+        await updateInvoices(receiveDoc.receive_id, toUpdate);
+        Alert.success('บันทึกข้อมูลใบกำกับภาษีเรียบร้อย');
+        // Clear state after success
+        setReceiveDoc(null);
+        setVehicles([]);
+        setSearchValue('');
+        fetchItems();
+      } catch (err) {
+        // Error handled by hook
+      }
+    }
+  }));
+
+  // 🔄 Auto-fetch receipts for lookup
+  useEffect(() => {
+    fetchItems();
+  }, [fetchItems]);
   const [mode, setMode] = useState<'add' | 'edit'>('add');
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');
@@ -56,7 +95,7 @@ const RetroactiveTaxInvoiceContent = () => {
       invoice_date: v.invoice_date || '',
       invoice_issuer_name: v.invoice_issuer_name || found.creditor_name,
       selected: false,
-      isSold: v.stock_status === 'Ready for Sale' || found.status === 'received'
+      isSold: !!v.contract_no
     })));
     setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: doc.invoice_issuer_name });
   };
@@ -349,6 +388,6 @@ const RetroactiveTaxInvoiceContent = () => {
       />
     </div>
   );
-};
+});
 
 export default RetroactiveTaxInvoiceContent;

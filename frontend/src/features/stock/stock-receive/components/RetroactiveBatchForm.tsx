@@ -1,5 +1,6 @@
 import { TbFileInvoice } from 'react-icons/tb';
 import { FaCheck, FaRotate } from 'react-icons/fa6';
+import { FormInput } from '../../components/FormElements';
 
 interface RetroactiveBatchFormProps {
   batchForm: {
@@ -54,15 +55,12 @@ const RetroactiveBatchForm = ({
             placeholder="เช่น INV-2604001"
           />
         </div>
-        <div className="space-y-2">
-          <label className={labelCls}>วันที่ใบกำกับ</label>
-          <input
-            type="date"
-            value={batchForm.invoice_date}
-            onChange={(e) => setBatchForm((p) => ({ ...p, invoice_date: e.target.value }))}
-            className={inputCls}
-          />
-        </div>
+        <FormInput
+          label="วันที่ใบกำกับ"
+          type="date"
+          value={batchForm.invoice_date}
+          onChange={(e) => setBatchForm((p) => ({ ...p, invoice_date: e.target.value }))}
+        />
         <div className="space-y-2">
           <label className={labelCls}>ผู้ออกใบกำกับ</label>
           <input
