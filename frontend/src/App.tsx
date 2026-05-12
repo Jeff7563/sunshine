@@ -124,6 +124,7 @@ import { ExpenseEntryPage } from './features/parameters/setup-sell/setup-expense
 import { DocumentAttachmentPage } from './features/parameters/setup-sell/setup-document-attachments';
 import { RejectionReasonPage } from './features/parameters/setup-rejection-reasons';
 import { DepositTypesPage } from './features/parameters/setup-sell/setup-deposit-types';
+import { default as PaymentTypeSetup } from './features/parameters/setup-finance/finance-payment';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -193,8 +194,7 @@ function App() {
               <Route path="setup-sell/setup-document-attachments" element={<DocumentAttachmentPage />} />
               <Route path="setup-sell/deposit-types" element={<DepositTypesPage />} />
               <Route path="setup-rejection-reasons" element={<RejectionReasonPage />} />
-              <Route path="setup-sell/setup-document-attachments" element={<DocumentAttachmentPage />} />
-              <Route path="setup-sell/deposit-types" element={<DepositTypesPage />} />
+              <Route path="setup-finance/payment-type" element={<PaymentTypeSetup />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />

@@ -85,6 +85,14 @@ const parametersMenuItems: NavMenuItem[] = [
     ],
   },
   {
+    id: "finance-setup",
+    label: "Setup การเงิน",
+    icon: TbPackage,
+    children: [
+      { path: "/parameters/setup-finance/payment-type", label: "ประเภทการชำระเงิน" },
+    ],
+  },
+  {
     id: "branch-setup",
     label: "สาขา",
     icon: TbMapPin,
