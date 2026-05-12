@@ -9,6 +9,8 @@ import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
+import { stockReportApi } from '../services/reportApi';
+import { createAuditEntry } from '../../utils/auditLogger';
 import { usePagination } from '../../hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 
@@ -31,6 +33,7 @@ const ReportReceiveSummaryPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const [processedData, setProcessedData] = useState<ReceiveSummaryRow[]>([]);
+  const [loading, setLoading] = useState(false);
 
   const {
     currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
@@ -117,6 +120,41 @@ const ReportReceiveSummaryPage = () => {
     }));
   }, [items, filters.date_from, filters.date_to, filters.creditor_code, filters.brand, filters.model, filters.color]);
 
+  const handleProcess = async () => {
+    setLoading(true);
+    try {
+      // 📡 เรียกใช้ API Service สำหรับรายงานสรุปการรับรถ
+      const apiData = await stockReportApi.getReceiveSummary(filters);
+      
+      if (apiData && apiData.length > 0) {
+        setProcessedData(apiData);
+      } else {
+        // Fallback: ใช้ Logic เดิมในหน้าจอ (summaryRows)
+        setProcessedData(summaryRows);
+      }
+      setShouldScroll(true);
+    } catch (error) {
+      console.error('Report processing failed:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleExportExcel = () => {
+    exportRawToExcel(summaryRows, 'ReceiveSummaryReport.xlsx');
+    
+    // 🛡️ SECURITY: บันทึก Audit Log เมื่อมีการส่งออกข้อมูลรายงาน
+    const auditLog = createAuditEntry({
+      action_type: 'EXPORT',
+      module_name: 'report-receive-summary',
+      ref_no: `RANGE-${filters.date_from || 'START'}-TO-${filters.date_to || 'END'}`,
+      performed_by: userName,
+      reason: 'ส่งออกรายงานสรุปการรับสินค้า (Excel)',
+      changes: [{ field_name: 'record_count', field_label: 'จำนวนรายการที่ส่งออก', old_value: '-', new_value: String(summaryRows.length) }]
+    });
+    console.log('[SECURITY AUDIT]: Data Exported', auditLog);
+  };
+
   const grandTotal = summaryRows.reduce((s, r) => s + r.total, 0);
   const grandCount = summaryRows.reduce((s, r) => s + r.count, 0);
 
@@ -151,7 +189,15 @@ const ReportReceiveSummaryPage = () => {
   ];
 
   return (
-    <div className="flex flex-col h-full bg-white overflow-hidden">
+    <div className="flex flex-col h-full bg-white overflow-hidden relative">
+      {/* Loading Overlay */}
+      {loading && (
+        <div className="absolute inset-0 z-[100] bg-white/60 backdrop-blur-sm flex flex-col items-center justify-center gap-4 animate-in fade-in duration-300">
+          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
+          <p className="text-orange-600 font-bold animate-pulse">กำลังดึงข้อมูลสรุปการรับสินค้า...</p>
+        </div>
+      )}
+
       {/* Top Bar */}
       <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
         <div className="flex-1 flex items-center gap-3">
@@ -166,24 +212,20 @@ const ReportReceiveSummaryPage = () => {
                 { label: 'รายงานสรุปการรับสินค้า', active: true }
               ]}
             />
-            <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
-            </div>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={() => exportRawToExcel(summaryRows, 'ReceiveSummaryReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
+          <button onClick={handleExportExcel} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
           <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
           <button
-            onClick={() => {
-              setProcessedData(summaryRows);
-              setShouldScroll(true);
-            }}
-            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
+            disabled={loading}
+            onClick={handleProcess}
+            className={`flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all shadow-xl shadow-orange-200/50 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>

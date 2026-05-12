@@ -1,108 +1,173 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { RecallHistoryItem } from '../types';
-
-import { MOCK_RECALL_HISTORY } from '@/mocks/stockData';
-
-const RECALL_STORAGE_KEY = 'sunshine_stock_recalls_v4';
+import { stockRecallApi } from '../services/recallApi';
+import { createAuditEntry } from '../../utils/auditLogger';
 
 /**
  * 🎣 USE STOCK RECALL HOOK
- * Hook สำหรับจัดการข้อมูลการเรียกเก็บรถเข้า HQ (Recall)
+ * Hook สำหรับจัดการข้อมูลการเรียกเก็บรถเข้า HQ (Recall) เชื่อมต่อผ่าน API Service
  */
 export const useStockRecall = () => {
-  const [items, setItems] = useLocalStorage<RecallHistoryItem[]>(RECALL_STORAGE_KEY, MOCK_RECALL_HISTORY as RecallHistoryItem[]);
+  const [items, setItems] = useState<RecallHistoryItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // ดึงข้อมูล User จาก Auth มาใช้ทำ Audit Log
+  const { account } = useAuth()!;
+  const currentUserName = account ? `${account.acc_fname} ${account.acc_lname}` : 'System User';
+
+  /**
+   * 📡 ดึงข้อมูลจาก API
+   */
+  const fetchItems = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await stockRecallApi.getAll();
+      setItems(data);
+    } catch (err: any) {
+      setError(err.message || 'ไม่สามารถโหลดข้อมูลได้');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // โหลดข้อมูลอัตโนมัติเมื่อ Mount
+  useEffect(() => {
+    fetchItems();
+  }, [fetchItems]);
+
   const clearError = useCallback(() => setError(null), []);
 
+  /**
+   * ➕ เพิ่มรายการเรียกเก็บใหม่
+   */
   const addItem = useCallback(async (item: Omit<RecallHistoryItem, 'id'>) => {
     setLoading(true);
     setError(null);
     try {
-      await new Promise(resolve => setTimeout(resolve, 800));
-      const newItem = { ...item, id: Date.now() };
+      const newItem = await stockRecallApi.create(item);
+      
+      // 📝 AUDIT LOG: บันทึกการสร้างรายการใหม่
+      const auditLog = createAuditEntry({
+        action_type: 'CREATE',
+        module_name: 'stock-recall',
+        ref_no: newItem.recall_no,
+        performed_by: currentUserName,
+        reason: 'สร้างรายการเรียกเก็บรถใหม่',
+        changes: []
+      });
+      console.log('[AUDIT CREATE]:', auditLog);
+
       setItems(prev => [newItem, ...prev]);
       Alert.success('สร้างรายการเรียกคืนสำเร็จ');
       return newItem;
-    } catch (err) {
-      setError('ไม่สามารถบันทึกได้');
+    } catch (err: any) {
+      setError(err.message || 'ไม่สามารถบันทึกได้');
       Alert.error('ข้อผิดพลาด', 'ไม่สามารถบันทึกรายการเรียกคืนได้');
       throw err;
     } finally {
       setLoading(false);
     }
-  }, [setItems]);
+  }, []);
 
-  const updateItem = useCallback(async (id: number, data: Partial<RecallHistoryItem>) => {
+  /**
+   * 📝 อัปเดตข้อมูล
+   */
+  const updateItem = useCallback(async (id: number | string, data: Partial<RecallHistoryItem>) => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 600));
-      setItems(prev => prev.map(item => item.id === id ? { ...item, ...data } : item));
+      const updated = await stockRecallApi.update(id, data);
+
+      // 📝 AUDIT LOG: บันทึกการแก้ไขข้อมูล
+      const auditLog = createAuditEntry({
+        action_type: 'UPDATE',
+        module_name: 'stock-recall',
+        ref_no: updated.recall_no,
+        performed_by: currentUserName,
+        reason: 'แก้ไขข้อมูลรายการเรียกเก็บรถ',
+        changes: [] // ในอนาคตสามารถใช้ trackChanges() มาใส่ตรงนี้ได้
+      });
+      console.log('[AUDIT UPDATE]:', auditLog);
+
+      setItems(prev => prev.map(item => item.id === id ? { ...item, ...updated } : item));
       Alert.success('แก้ไขข้อมูลสำเร็จ');
-    } catch (err) {
-      Alert.error('ไม่สามารถแก้ไขได้');
+    } catch (err: any) {
+      Alert.error('ไม่สามารถแก้ไขได้', err.message);
     } finally {
       setLoading(false);
     }
-  }, [setItems]);
+  }, []);
 
-  const deleteItem = useCallback(async (id: number) => {
+  /**
+   * 🗑️ ลบรายการ
+   */
+  const deleteItem = useCallback(async (id: number | string) => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await stockRecallApi.delete(id);
       setItems(prev => prev.filter(item => item.id !== id));
       Alert.success('ลบรายการสำเร็จ');
-    } catch (err) {
-      Alert.error('ไม่สามารถลบได้');
+    } catch (err: any) {
+      Alert.error('ไม่สามารถลบได้', err.message);
     } finally {
       setLoading(false);
     }
-  }, [setItems]);
+  }, []);
 
+  /**
+   * 🚫 ยกเลิกรายการ (Cancel Request)
+   */
   const requestCancel = useCallback(async (recallNo: string, reason: string, cancelledBy: string) => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 700));
-      setItems(prev => prev.map(item => 
-        item.recall_no === recallNo 
-          ? { 
-              ...item, 
-              status: 'cancelled' as const, 
-              remark: reason, 
-              cancelled_by: cancelledBy, 
-              cancelled_date: new Date().toISOString() 
-            } 
-          : item
-      ));
+      const target = items.find(i => i.recall_no === recallNo);
+      if (!target) throw new Error('ไม่พบรายการที่ต้องการยกเลิก');
+
+      const updated = await stockRecallApi.update(target.id, {
+        status: 'cancelled',
+        remark: reason,
+        cancelled_by: cancelledBy,
+        cancelled_date: new Date().toISOString()
+      });
+
+      // 📝 AUDIT LOG: บันทึกการยกเลิกรายการ (สำคัญมาก)
+      const auditLog = createAuditEntry({
+        action_type: 'CANCEL',
+        module_name: 'stock-recall',
+        ref_no: recallNo,
+        performed_by: currentUserName,
+        reason: reason,
+        changes: [{ field_name: 'status', field_label: 'สถานะ', old_value: 'pending', new_value: 'cancelled' }]
+      });
+      console.log('[AUDIT CANCEL]:', auditLog);
+
+      setItems(prev => prev.map(item => item.id === target.id ? { ...item, ...updated } : item));
       Alert.success('ยกเลิกรายการเรียกคืนเรียบร้อย');
-    } catch (err) {
-      Alert.error('ไม่สามารถยกเลิกได้');
+    } catch (err: any) {
+      Alert.error('ไม่สามารถยกเลิกได้', err.message);
     } finally {
       setLoading(false);
     }
-  }, [setItems]);
+  }, [items]);
 
   const clearHistory = useCallback(async () => {
-    setLoading(true);
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+    // ฟังก์ชันนี้เก็บไว้สำหรับกรณีต้องการ Reset ข้อมูล (หน้า UI อาจจะยังใช้อยู่)
+    const result = await Alert.confirm('ล้างประวัติทั้งหมด?', 'ข้อมูลจะหายไปจากหน้าจอชั่วคราว');
+    if (result.isConfirmed) {
       setItems([]);
-      Alert.success('ล้างประวัติเรียบร้อย');
-    } catch (err) {
-      Alert.error('ไม่สามารถล้างข้อมูลได้');
-    } finally {
-      setLoading(false);
+      Alert.toast('ล้างประวัติชั่วคราวเรียบร้อย', 'success');
     }
-  }, [setItems]);
+  }, []);
 
   return {
     items,
     loading,
     error,
     clearError,
+    fetchItems,
     addItem,
     updateItem,
     deleteItem,

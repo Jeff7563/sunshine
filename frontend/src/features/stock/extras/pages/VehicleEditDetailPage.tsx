@@ -11,6 +11,7 @@ import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } fro
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import type {
   VehicleEditDetailFormData,
@@ -47,9 +48,12 @@ const saleTypeOptions = [
 
 const VehicleEditDetailPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, upsertVehicle } = useVehicleMaster();
+  const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
   const { brands, models, colors } = useMotorcycleCategories();
   const { data: employees } = useEmployee();
+  const auth = useAuth();
+  const account = auth?.account as Account | null;
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const [formData, setFormData] = useState<VehicleEditDetailFormData>({
     ...emptyForm,
@@ -112,7 +116,7 @@ const VehicleEditDetailPage = () => {
           module_name: 'vehicle-edit-detail',
           ref_no: formData.chassis_no,
           vehicle_id: originalData?.vehicle_id, // Requirement #52
-          performed_by: 'ADMIN USER', // Mock User
+          performed_by: userName, 
           reason: formData.edit_reason,
           changes: changes
         });

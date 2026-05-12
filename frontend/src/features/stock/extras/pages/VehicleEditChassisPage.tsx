@@ -4,6 +4,8 @@ import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal } from '../../components';
 import { FormInput, SidebarSection } from '../../components/FormElements';
 import { createAuditEntry } from '../../utils/auditLogger';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import type { Account } from '@/features/auth/types';
 import type { VehicleEditChassisFormData } from '../types';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
@@ -18,15 +20,17 @@ const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
    console.log(`[SYSTEM] Updating all related tables: ${oldVin} -> ${newVin}`);
 };
 
-
-
 const VehicleEditChassisPage = () => {
    const scrollRef = useRef<HTMLDivElement>(null);
-   const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, upsertVehicle, deleteVehicle } = useVehicleMaster();
+   const { vehicles, isLoading: isVehiclesLoading, upsertVehicle, deleteVehicle } = useVehicleMaster();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({ ...emptyForm });
    const [selectedVehicle, setSelectedVehicle] = useState<any | null>(null);
    const [modals, setModals] = useState({ chassis: false, contract: false });
    const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
+
+   const auth = useAuth();
+   const account = auth?.account as Account | null;
+   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
    const handleNew = () => {
       Alert.confirm('ล้างข้อมูล?', 'คุณต้องการเริ่มรายการใหม่และล้างข้อมูลที่กรอกไว้ทั้งหมดใช่หรือไม่?').then(r => {
@@ -82,7 +86,7 @@ const VehicleEditChassisPage = () => {
                module_name: 'vehicle-edit-chassis',
                ref_no: formData.chassis_no_old,
                vehicle_id: String(selectedVehicle?.vehicle_id || ''), // Requirement #52
-               performed_by: 'ADMIN USER',
+               performed_by: userName,
                reason: formData.audit_remark,
                changes: changes
             });
