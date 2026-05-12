@@ -45,7 +45,16 @@ export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
         {recordDate && (
           <>
             <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">เมื่อวันที่</p>
-            <p className="text-sm font-bold text-red-500 leading-tight">{recordDate}</p>
+            <p className="text-sm font-bold text-red-500 leading-tight">
+              {new Date(recordDate).toLocaleString('th-TH', { 
+                year: 'numeric', 
+                month: '2-digit', 
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+              }).replace(',', '')}
+            </p>
           </>
         )}
       </div>

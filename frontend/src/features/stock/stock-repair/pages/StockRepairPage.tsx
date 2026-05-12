@@ -16,9 +16,9 @@ import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import { MOCK_STAFF } from '@/mocks/stockData';
 
 const emptyForm: StockRepairFormData = {
-  record_no: '', job_no: '', chassis_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
+  record_no: '', job_no: '', chassis_no: '', contract_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
   type_code: '', engine_size: '', condition: 'รถใหม่',
-  license_plate: '', branch_id: 0, staff_id: '', mechanic_id: '',
+  license_plate: '', branch_id: 0, staff_id: '', staff_name: '', mechanic_id: '', mechanic_name: '',
   record_date: new Date().toISOString().split('T')[0] ?? '',
   vat_rate: 7, current_status: 'pending',
   created_by: '', created_date: '',
@@ -259,6 +259,7 @@ const StockRepairPage = () => {
           setFormData({ 
             ...formData, 
             chassis_no: v.chassis_no,
+            contract_no: v.contract_no || '',
             brand: v.brand_name,
             model_name: v.model_name,
             model_desc: v.model_name,
@@ -271,8 +272,8 @@ const StockRepairPage = () => {
         }} 
         onClose={() => setModalOpen('chassis', false)} 
       />
-      <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={MOCK_STAFF} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.emp_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
-      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={MOCK_STAFF.filter(s => s.role === 'Mechanic')} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.emp_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
+      <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={MOCK_STAFF} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.emp_code, staff_name: s.name }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
+      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={MOCK_STAFF.filter(s => s.role === 'Mechanic')} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.emp_code, mechanic_name: m.name }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
       
       <VoidModal 
         open={modals.void} 

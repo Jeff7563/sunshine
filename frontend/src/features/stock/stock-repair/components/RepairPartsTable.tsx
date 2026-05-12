@@ -20,12 +20,12 @@ const RepairPartsTable = ({
   const totalAmount = totalBeforeVat + totalVat;
 
   const addLine = () => {
-    setRepairLines([...repairLines, { 
-      item_name: '', 
-      quantity: 1, 
-      unit_cost: 0, 
-      item_vat: 0, 
-      total_inc_vat: 0 
+    setRepairLines([...repairLines, {
+      item_name: '',
+      quantity: 1,
+      unit_cost: 0,
+      item_vat: 0,
+      total_inc_vat: 0
     }]);
   };
 
@@ -56,7 +56,7 @@ const RepairPartsTable = ({
               <TbFileDescription size={24} />
             </div>
             <div>
-              <h3 className="text-white font-semibold text-[16px] tracking-tight uppercase">รายการสินค้าและค่าแรง</h3>
+              <h3 className="text-white font-semibold text-[16px] tracking-tight uppercase">รายการสินค้า</h3>
             </div>
           </div>
         </div>
@@ -100,18 +100,18 @@ const RepairPartsTable = ({
                       </td>
                       <td className="px-8 py-4">
                         <input type="text" value={line.item_name} onChange={e => updateLine(idx, 'item_name', e.target.value)}
-                          className="w-full bg-transparent border-none focus:ring-0 text-sm font-semibold text-gray-800 placeholder:text-gray-200"
+                          className="w-full bg-white border border-gray-100 rounded-xl px-4 py-3 focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 text-base font-bold text-gray-800 placeholder:text-gray-200 shadow-sm transition-all"
                           placeholder="ชื่ออะไหล่ หรือ รายการงานซ่อม..." />
                       </td>
                       <td className="px-8 py-4">
-                        <div className="flex items-center justify-center bg-white rounded-xl px-2 py-1.5 border border-gray-100 shadow-sm focus-within:border-orange-400">
+                        <div className="flex items-center justify-center bg-white rounded-xl border border-gray-100 shadow-sm focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all overflow-hidden">
                           <input type="text" value={line.quantity} onChange={e => updateLine(idx, 'quantity', Number(e.target.value.replace(/[^0-9.]/g, '')))}
-                            className="w-full bg-transparent border-none focus:ring-0 text-center font-bold text-sm text-gray-700" />
+                            className="w-full bg-transparent border-none focus:ring-0 px-2 py-3 text-center font-bold text-base text-gray-700" />
                         </div>
                       </td>
                       <td className="px-8 py-4 text-right">
                         <input type="text" value={line.unit_cost} onChange={e => updateLine(idx, 'unit_cost', Number(e.target.value.replace(/[^0-9.]/g, '')))}
-                          className="w-full bg-transparent border-none focus:ring-0 text-right text-indigo-600 font-semibold text-sm tabular-nums" />
+                          className="w-full bg-white border border-gray-100 rounded-xl px-4 py-3 focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 text-right text-indigo-600 font-bold text-base tabular-nums shadow-sm transition-all" />
                       </td>
                       <td className={`px-8 py-4 text-right tabular-nums text-sm font-semibold bg-orange-50/20 ${isSelected ? 'text-orange-700' : 'text-orange-600'}`}>
                         {lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}

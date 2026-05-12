@@ -4,6 +4,7 @@ import { TbTools, TbFileCheck, TbCurrencyBaht, TbBuildingWarehouse, TbHistory, T
 import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/sweetalert';
 import { useStockRepair } from '../hooks/useStockRepair';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import { PageHeader, LookupModal, DashboardMainTable, ScrollToTop } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 import { usePagination } from '../../hooks/usePagination';
@@ -194,7 +195,7 @@ const RepairHistoryPage = () => {
         title="ค้นหาเลขตัวถัง" 
         lazy 
         isLoading={isVehiclesLoading}
-        data={vehicles.map(v => ({ 
+        data={vehicles.map((v: any) => ({ 
           ...v, 
           brand: `${v.brand_name} ${v.model_name}`, 
           license_plate: v.license_plate || '-' 

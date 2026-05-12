@@ -1,7 +1,6 @@
-import { FaTrash, FaBan, FaCheck } from 'react-icons/fa6';
-import { TbFileDescription, TbAlertCircle } from 'react-icons/tb';
+import { FaBan, FaCheck, FaMagnifyingGlass } from 'react-icons/fa6';
+import { TbAlertCircle, TbPencil, TbBan } from 'react-icons/tb';
 import { Pagination } from '../../components';
-import Swal from 'sweetalert2';
 
 interface RepairMainTableProps {
   title: string;
@@ -34,41 +33,17 @@ const RepairMainTable = ({
   onPageChange,
   onPageSizeChange
 }: RepairMainTableProps) => {
-  const handleCancelClick = (item: any) => {
-    Swal.fire({
-      title: 'ระบุเหตุผลการยกเลิก',
-      input: 'text',
-      inputPlaceholder: 'กรอกเหตุผลที่ต้องการยกเลิก...',
-      showCancelButton: true,
-      confirmButtonText: 'ยืนยันส่งคำขอ',
-      cancelButtonText: 'ปิด',
-      confirmButtonColor: '#f59e0b',
-      inputValidator: (value) => {
-        if (!value) return 'กรุณาระบุเหตุผลการยกเลิก';
-        return null;
-      }
-    }).then((result) => {
-      if (result.isConfirmed && typeof result.value === 'string') {
-        onCancelRequest(item.id, result.value);
-        Swal.fire({
-          title: 'ส่งคำขอแล้ว',
-          text: 'ส่งคำขอยกเลิกรายการเรียบร้อยแล้ว รอการอนุมัติ',
-          icon: 'success',
-          timer: 1500,
-          showConfirmButton: false
-        });
-      }
-    });
-  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'W':
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-100"><TbAlertCircle className="w-3 h-3" /> รออนุมัติยกเลิก</span>;
-      case 'C':
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-600 border border-red-100"><FaBan className="w-2.5 h-2.5" /> ยกเลิกแล้ว</span>;
+      case 'pending':
+        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-100 shadow-sm uppercase tracking-wider"><TbAlertCircle className="w-3.5 h-3.5" /> รอดำเนินการ</span>;
+      case 'cancelled':
+        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-100 shadow-sm uppercase tracking-wider"><FaBan className="w-3 h-3" /> ยกเลิกแล้ว</span>;
+      case 'completed':
+        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 shadow-sm uppercase tracking-wider"><FaCheck className="w-3 h-3" /> เสร็จสิ้น</span>;
       default:
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-50 text-green-600 border border-green-100"><FaCheck className="w-2.5 h-2.5" /> ปกติ</span>;
+        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-50 text-green-600 border border-green-100 shadow-sm uppercase tracking-wider"><FaCheck className="w-3 h-3" /> ปกติ</span>;
     }
   };
 
@@ -101,62 +76,80 @@ const RepairMainTable = ({
         <table className="w-full text-left text-sm">
           <thead className="bg-gray-50/80 border-b border-gray-100">
             <tr className="bg-gray-50/80 text-sm font-bold text-gray-900 border-b border-gray-100 tracking-wider uppercase">
-              <th className="px-6 py-5">เลขที่ JOB / สถานะ / ผู้จัดการ</th>
-              <th className="px-6 py-5">เลขตัวถัง / ทะเบียน</th>
-              <th className="px-6 py-5">รุ่น / แบบ / สี</th>
-              <th className="px-6 py-5 text-center">วันที่</th>
-              <th className="px-6 py-5 text-right">สุทธิ</th>
-              <th className="px-6 py-5"></th>
+              <th className="px-6 py-5 w-48 text-left">เลขที่ JOB</th>
+              <th className="px-6 py-5 w-40 text-center">สถานะ</th>
+              <th className="px-6 py-5 w-52">เลขตัวถัง</th>
+              <th className="px-6 py-5 w-36">ทะเบียน</th>
+              <th className="px-6 py-5 w-52">ยี่ห้อ / รุ่น</th>
+              <th className="px-6 py-5 w-32 text-center">แบบ</th>
+              <th className="px-6 py-5 w-32 text-center">สีรถ</th>
+              <th className="px-6 py-5 w-36 text-center">วันที่บันทึก</th>
+              <th className="px-6 py-5 w-40 text-right">ยอดสุทธิ</th>
+              <th className="px-6 py-5 w-32 text-center">เครื่องมือ</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
             {paginatedItems.map(item => {
               const total = (item.repair_items || []).reduce((s: number, l: any) => s + (l.quantity * (l.unit_cost || 0)), 0) * (1 + (item.vat_rate / 100));
-              const isInactive = item.current_status === 'W' || item.current_status === 'C';
+              const isInactive = item.current_status === 'cancelled';
 
               return (
                 <tr key={item.id} className={`hover:bg-gray-50 transition-all group ${isInactive ? 'opacity-60 bg-red-50/10 grayscale-[0.2]' : ''}`}>
-                  <td className="px-6 py-5">
-                    <div className="font-black text-gray-800">{item.job_no}</div>
-                    <div className="flex flex-wrap gap-1 mt-1.5 items-center">
-                      {getStatusBadge(item.current_status)}
-                      <span className="text-[9px] font-bold text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200" title={`บันทึกเมื่อ: ${item.created_date}`}>
-                        โดย: {item.created_by || 'system'}
-                      </span>
-                    </div>
-                    {item.cancel_reason && (
-                      <div className="mt-2 p-1.5 bg-amber-50/50 border-l-2 border-amber-300 text-[10px] text-amber-700 italic flex flex-col gap-0.5">
-                        <span className="font-bold">เหตุผล: {item.cancel_reason}</span>
-                        <span className="text-[9px] text-amber-500">โดย: {item.cancelled_by}</span>
-                      </div>
-                    )}
+                  <td className="px-6 py-6">
+                    <div className="font-semibold text-orange-600 text-base tracking-tight">{item.job_no}</div>
+                    <div className="text-xs font-bold text-gray-400 mt-1 uppercase">โดย: {item.created_by || 'system'}</div>
                   </td>
-                  <td className="px-6 py-5">
-                    <div className="font-bold text-gray-700">{item.chassis_no}</div>
-                    <div className="text-[10px] text-accent-500 font-black uppercase">{item.license_plate}</div>
+                  <td className="px-6 py-6 text-center">
+                    {getStatusBadge(item.current_status)}
                   </td>
-                  <td className="px-6 py-5">
-                    <div className="font-bold text-gray-600 truncate max-w-[150px]">{item.model}</div>
-                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-tight">{item.sub_model} | {item.color}</div>
+                  <td className="px-6 py-6">
+                    <div className="font-semibold text-gray-900 text-base font-mono tracking-wider">{item.chassis_no}</div>
                   </td>
-                  <td className="px-6 py-5 text-center text-gray-400 font-medium">{item.record_date}</td>
-                  <td className="px-6 py-5 text-right font-black text-gray-900 border-r border-gray-50/50 tabular-nums">
+                  <td className="px-6 py-6">
+                    <div className="text-base text-gray-700 font-semibold uppercase">{item.license_plate || '-'}</div>
+                  </td>
+                  <td className="px-6 py-6">
+                    <div className="font-semibold text-gray-800 text-base truncate max-w-[200px]">{item.model_desc || item.model_name}</div>
+                  </td>
+                  <td className="px-6 py-6 text-center">
+                    <div className="text-base font-semibold text-gray-500 uppercase">{item.sub_model || '-'}</div>
+                  </td>
+                  <td className="px-6 py-6 text-center">
+                    <div className="text-base font-semibold text-gray-500 uppercase">{item.color || '-'}</div>
+                  </td>
+                  <td className="px-6 py-6 text-center text-gray-800 font-semibold text-base tabular-nums">
+                    {item.record_date}
+                  </td>
+                  <td className="px-6 py-6 text-right font-black text-gray-950 tabular-nums text-lg">
                     {total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>
-                  <td className="px-6 py-5 text-right">
-                    <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                      {!isInactive && (
+                  <td className="px-6 py-6">
+                    <div className="flex justify-center gap-3">
+                      {!isInactive ? (
                         <>
-                          <button onClick={() => onEdit(item)} className="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors" title="แก้ไข">
-                            <TbFileDescription className="w-5 h-5" />
+                          <button 
+                            onClick={(e) => { e.stopPropagation(); onEdit(item); }} 
+                            className="w-10 h-10 rounded-2xl flex items-center justify-center bg-white border border-gray-100 shadow-sm hover:bg-blue-50 hover:border-blue-100 transition-all active:scale-90 group/btn" 
+                            title="แก้ไขข้อมูล"
+                          >
+                            <TbPencil className="w-5 h-5 text-blue-600 group-hover/btn:scale-110 transition-transform" />
                           </button>
-                          <button onClick={() => handleCancelClick(item)} className="p-2 text-amber-500 hover:bg-amber-50 rounded-lg transition-colors" title="ขอยกเลิก">
-                            <FaTrash className="w-5 h-5" />
+                          <button 
+                            onClick={(e) => { e.stopPropagation(); onCancelRequest(item.id, ''); }} 
+                            className="w-10 h-10 rounded-2xl flex items-center justify-center bg-white border border-gray-100 shadow-sm hover:bg-red-600 hover:border-red-600 transition-all active:scale-90 group/btn shadow-red-50" 
+                            title="ยกเลิกรายการ"
+                          >
+                            <TbBan className="w-5 h-5 text-red-600 group-hover/btn:text-white group-hover/btn:scale-110 transition-all" />
                           </button>
                         </>
-                      )}
-                      {item.current_status === 'W' && (
-                        <div className="text-[10px] font-bold text-amber-500 bg-amber-50 px-2 py-1 rounded-md border border-amber-100">รออนุมัติ...</div>
+                      ) : (
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); onEdit(item); }} 
+                          className="w-10 h-10 rounded-2xl flex items-center justify-center bg-slate-600 text-white shadow-lg shadow-slate-200 hover:bg-slate-700 hover:scale-105 transition-all active:scale-90 group/btn" 
+                          title="ดูข้อมูล"
+                        >
+                          <FaMagnifyingGlass className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+                        </button>
                       )}
                     </div>
                   </td>

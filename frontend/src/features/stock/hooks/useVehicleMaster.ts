@@ -48,36 +48,17 @@ export const useVehicleMaster = () => {
     setIsLoading(true);
     try {
       const existing = vehicles.find(v => v.chassis_no === vehicleData.chassis_no);
-      
+      let updated;
       if (existing) {
-        // กรณีมีรถอยู่แล้ว -> เรียก Update API
-        const updated = await vehicleApi.update(existing.vehicle_id, vehicleData);
-        setVehicles(prev => prev.map(v => v.vehicle_id === updated.vehicle_id ? updated : v));
+        updated = await vehicleApi.update(existing.vehicle_id, vehicleData);
       } else {
-        // กรณีเป็นรถใหม่ (ในตัวอย่างนี้สมมติว่าใช้ Update API จัดการ หรือแยก API Create)
-        // เพื่อให้โปรเจกต์รันต่อได้ เราจะทำการ Mock Update หรือ Insert ใน State ไปก่อน
-        console.warn('Vehicle not found in master list. In production, this should call Create API.');
-        const mockNew: MasterVehicle = {
-            vehicle_id: `VEH-NEW-${Date.now()}`,
-            ...vehicleData,
-            brand_name: vehicleData.brand_name || '',
-            model_name: vehicleData.model_name || '',
-            color_name: vehicleData.color_name || '',
-            engine_no: vehicleData.engine_no || '',
-            engine_size: vehicleData.engine_size || 0,
-            manufacture_year: vehicleData.manufacture_year || new Date().getFullYear(),
-            branch_id: vehicleData.branch_id || 0,
-            branch_name: vehicleData.branch_name || '',
-            warehouse_id: vehicleData.warehouse_id || 0,
-            warehouse_name: vehicleData.warehouse_name || '',
-            stock_status: vehicleData.stock_status || 'พร้อมขาย',
-            condition: vehicleData.condition || 'ใหม่',
-            created_by: 'system',
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          } as MasterVehicle;
-        setVehicles(prev => [...prev, mockNew]);
+        // สำหรับรถใหม่ ส่งไปที่ update โดยใช้ chassis_no เป็นตัวอ้างอิง
+        // ใน vehicleApi.update ที่เราเพิ่งแก้ จะจัดการสร้าง id ใหม่และเซฟลง LocalStorage ให้เองครับ
+        updated = await vehicleApi.update(`VEH-NEW-${Date.now()}`, vehicleData);
       }
+      
+      await fetchVehicles(); // โหลดใหม่เพื่อให้ State ตรงกับ LocalStorage
+      return updated;
     } catch (err: any) {
       setError(err.message || 'ไม่สามารถบันทึกข้อมูลรถได้');
       throw err;

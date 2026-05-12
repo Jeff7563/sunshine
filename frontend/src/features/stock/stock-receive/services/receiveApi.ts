@@ -38,7 +38,7 @@ const getStoredItems = (): StockReceiveItem[] => {
       return STOCK_RECEIVE_MOCK_DATA;
     }
   }
-  return STOCK_RECEIVE_MOCK_DATA;
+  return [];
 };
 
 // Helper to save items to local storage

@@ -107,6 +107,14 @@ const RepairInfoForm = ({
             />
 
             <FormInput
+              label="เลขที่สัญญา (CONTRACT NO.)"
+              value={formData.contract_no || ''}
+              onChange={e => setFormData({ ...formData, contract_no: e.target.value.toUpperCase() })}
+              placeholder="ระบุเลขที่สัญญา (ถ้ามี)..."
+              className="text-orange-600 font-bold bg-orange-50/10"
+            />
+
+            <FormInput
               label="ยี่ห้อรถ"
               value={formData.brand}
               onChange={e => setFormData({ ...formData, brand: e.target.value })}
@@ -181,14 +189,14 @@ const RepairInfoForm = ({
             <div className="space-y-6 relative z-10">
               <LookupInput
                 label="ผู้บันทึก"
-                value={formData.staff_id}
+                value={formData.staff_id ? (formData.staff_name ? `[${formData.staff_id}] ${formData.staff_name}` : formData.staff_id) : ''}
                 onClick={() => setStaffModalOpen(true)}
                 placeholder="เลือกผู้บันทึก..."
                 className="!bg-white/80"
               />
               <LookupInput
                 label="ช่างประจำงาน"
-                value={formData.mechanic_id}
+                value={formData.mechanic_id ? (formData.mechanic_name ? `[${formData.mechanic_id}] ${formData.mechanic_name}` : formData.mechanic_id) : ''}
                 onClick={() => setMechanicModalOpen(true)}
                 placeholder="เลือกช่างประจำงาน..."
                 className="!bg-white/80"

@@ -38,9 +38,9 @@ export const vehicleApi = {
       await mockDelay();
       const stored = localStorage.getItem('sunshine_master_vehicles');
       if (stored) return JSON.parse(stored);
-      // If no data in localStorage, initialize with mock data
-      localStorage.setItem('sunshine_master_vehicles', JSON.stringify(MASTER_VEHICLE_MOCK_DATA));
-      return MASTER_VEHICLE_MOCK_DATA;
+      // Initialize with empty array instead of mock data
+      localStorage.setItem('sunshine_master_vehicles', JSON.stringify([]));
+      return [];
     }
 
     const res = await api.get<ApiResponse<any[]>>('/stock/vehicles');

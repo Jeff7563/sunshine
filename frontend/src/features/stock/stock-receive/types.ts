@@ -109,6 +109,7 @@ export interface StockReceiveFormData {
 
 // === ฟอร์ม Tab รายการเลขถัง ===
 export interface ReceiveVehicleFormData {
+  id?: number;
   chassis_no: string;
   engine_no: string;
   license_plate: string;
