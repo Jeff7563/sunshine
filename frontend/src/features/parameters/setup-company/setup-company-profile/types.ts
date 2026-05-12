@@ -1,4 +1,5 @@
 export interface CompanySetupResult {
+  id?: number;
   license_key: string;
   company_name: string;
   address_line: string;
@@ -8,6 +9,7 @@ export interface CompanySetupResult {
 }
 
 export interface CompanyProfileItem {
+  id?: number;
   license_key: string;
   company_name: string;
   address_line: string;

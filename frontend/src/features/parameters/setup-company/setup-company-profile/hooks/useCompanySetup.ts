@@ -3,7 +3,7 @@ import { companySetupApi } from '../services/companySetupApi';
 import type { CompanySetupResult } from '../types';
 
 export const useCompanySetup = () => {
-  const [data, setData] = useState<CompanySetupResult | null>(null);
+  const [data, setData] = useState<CompanySetupResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
