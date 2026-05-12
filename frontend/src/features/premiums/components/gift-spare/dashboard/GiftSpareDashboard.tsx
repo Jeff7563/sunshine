@@ -94,8 +94,8 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
 
             <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
                 <div className="flex items-center gap-3 px-2 mb-4">
-                    <div className="w-1.5 h-6 bg-orange-600 rounded-full" />
-                    <h2 className="text-2xl font-bold text-gray-800">รายการสถานะสินค้าทั้งหมด</h2>
+                    <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
+                    <h2 className="text-xl font-semibold text-gray-800">รายการสถานะสินค้าทั้งหมด</h2>
                 </div>
                 <StockTable
                     data={filteredItems}

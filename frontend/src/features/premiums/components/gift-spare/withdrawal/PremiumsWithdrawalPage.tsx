@@ -223,6 +223,7 @@ const PremiumsWithdrawalPage = () => {
                         <PageHeader 
                             icon={TbClipboardList} 
                             title="บันทึกใบเบิกสินค้า (Picking Slip)" 
+                            onBack={() => window.history.back()}
                             breadcrumbs={[
                                 { label: 'พรีเมียม / ของแถม' },
                                 { label: 'ใบเบิกสินค้า', active: true }

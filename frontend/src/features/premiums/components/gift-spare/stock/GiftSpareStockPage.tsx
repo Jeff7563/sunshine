@@ -17,10 +17,10 @@ import * as XLSX from 'xlsx';
 import GiftSpareDashboard from '../dashboard/GiftSpareDashboard';
 import StockForms from './StockForms';
 import ProductSalesPage from '../../sales/ProductSalesPage';
-import ProductManagementPage from '../ProductManagementPage';
-import OrderTrackingPage from '../OrderTrackingPage';
-import WarehouseStatusPage from '../WarehouseStatusPage';
-import PremiumsAdjustmentPage from '../adjustment/PremiumsAdjustmentPage';
+import ProductManagementPage from '../pages/ProductManagementPage';
+import OrderTrackingPage from '../pages/OrderTrackingPage';
+import WarehouseStatusPage from '../pages/WarehouseStatusPage';
+import PremiumsAdjustmentPage from '../pages/PremiumsAdjustmentPage';
 
 // Constants & Types
 import { INITIAL_ITEMS, GiftStockItem } from './constants';

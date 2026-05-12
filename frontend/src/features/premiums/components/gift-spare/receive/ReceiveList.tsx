@@ -16,10 +16,11 @@ interface ReceiveListProps {
     onExport: () => void;
     onEdit: (record: any) => void;
     onDelete: (id: number, e: React.MouseEvent) => void;
+    onBack?: () => void;
 }
 
 const ReceiveList: React.FC<ReceiveListProps> = ({ 
-    records, search, setSearch, setView, onExport, onEdit, onDelete 
+    records, search, setSearch, setView, onExport, onEdit, onDelete, onBack 
 }) => {
     return (
         <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
@@ -29,6 +30,7 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                     <PageHeader 
                         icon={TbTruckDelivery} 
                         title="บันทึกรับสินค้าเข้าสต็อก" 
+                        onBack={onBack}
                         breadcrumbs={[
                             { label: 'พรีเมียม / ของแถม' },
                             { label: 'รับสินค้าเข้าสต็อก', active: true }

@@ -1,3 +1,9 @@
+/**
+ * Component "ฟอร์มจัดการสต๊อก" (Stock Forms)
+ * ทำหน้าที่แสดงแบบฟอร์มสำหรับการทำรายการเกี่ยวกับสต๊อกสินค้า ได้แก่:
+ * 1. ฟอร์มตัดจ่ายของแถมค้างรับ (Cut Pending)
+ * 2. ฟอร์มบันทึกค่าเสื่อมสภาพสินค้า (Depreciation)
+ */
 import React from 'react';
 import { 
     TbBox, TbPlus, TbFileText, TbHistory, TbTrendingDown, TbArrowLeft, TbCheck 

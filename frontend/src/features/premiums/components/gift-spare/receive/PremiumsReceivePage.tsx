@@ -253,6 +253,7 @@ const PremiumsReceivePage = () => {
                     onExport={exportToExcel}
                     onEdit={loadRecordIntoForm}
                     onDelete={handleDeleteRecord}
+                    onBack={() => window.history.back()}
                 />
             ) : (
                 <ReceiveForm 

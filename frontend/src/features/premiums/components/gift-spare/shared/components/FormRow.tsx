@@ -1,4 +1,3 @@
-import React from 'react';
 
 export const FormRow = ({ label, icon: Icon, children }: any) => (
     <div className="flex items-center gap-6 group">

@@ -1,16 +1,13 @@
 /**
- * หน้า "ติดตามใบสั่งซื้อและสถานะจัดส่ง" (Order Tracking Page)
- * ทำหน้าที่เป็นศูนย์กลางการติดตามสถานะใบสั่งซื้อ (PO) และการจัดส่งสินค้าพรีเมียม/อะไหล่ในระบบ
- * คุณสมบัติหลัก:
- * 1. ระบบค้นหาสถานะใบสั่งซื้อ (Search & Track) ผ่านเลขที่ออเดอร์, Tracking Number หรือข้อมูลลูกค้า
- * 2. แสดงสถานะการจัดส่งแบบลำดับเวลา (Timeline View) พร้อมรายละเอียดรายการสินค้าในคำสั่งซื้อ
- * 3. ตรวจสอบรายการสินค้าระหว่างทาง (In-Transit Items) และสถานะการรับเข้าคลังสินค้า
- * 4. ระบบสอบถามข้อมูลขั้นสูง (Inquiry Modal) เพื่อค้นหาประวัติการจัดส่งย้อนหลัง
- * 5. ฟังก์ชันแสดงสถานะแบบ Real-time และการเชื่อมโยงกับระบบคลังสินค้าปลายทาง
+ * หน้า "ติดตามใบสั่งซื้อและสถานะจัดส่ง" (Order Tracking Page) - V4 Standard
+ * ทำหน้าที่เป็นศูนย์กลางการติดตามสถานะใบสั่งซื้อ (PO) และการจัดส่งสินค้าพรีเมียม/อะไหล่
  */
 import React, { useState } from 'react';
-import { TbArrowLeft } from 'react-icons/tb';
+import { TbTruckDelivery } from 'react-icons/tb';
 import Swal from 'sweetalert2';
+
+// Standard Components
+import { PageHeader } from '@/features/stock/components';
 
 // Sub-components
 import TrackingSearch from './TrackingSearch';
@@ -60,7 +57,11 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                     title: 'ไม่พบข้อมูล',
                     text: 'ไม่พบหมายเลขใบสั่งซื้อหรือรหัสติดตามพัสดุที่ระบุ กรุณาตรวจสอบอีกครั้ง',
                     icon: 'warning',
-                    confirmButtonColor: '#ea580c'
+                    confirmButtonColor: '#f97316',
+                    customClass: {
+                        popup: 'rounded-3xl',
+                        confirmButton: 'rounded-xl px-8 py-2.5 font-bold'
+                    }
                 });
             }
             setIsSearching(false);
@@ -74,7 +75,14 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
             icon: 'question',
             showCancelButton: true,
             confirmButtonColor: '#10b981',
-            confirmButtonText: 'ส่งออกข้อมูล'
+            cancelButtonColor: '#94a3b8',
+            confirmButtonText: 'ส่งออกข้อมูล',
+            cancelButtonText: 'ยกเลิก',
+            customClass: {
+                popup: 'rounded-3xl',
+                confirmButton: 'rounded-xl px-8 py-2.5 font-bold',
+                cancelButton: 'rounded-xl px-8 py-2.5 font-bold'
+            }
         }).then((result) => {
             if (result.isConfirmed) {
                 void Swal.fire('สำเร็จ', 'ส่งออกข้อมูลเรียบร้อยแล้ว', 'success');
@@ -83,24 +91,21 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
     };
 
     return (
-        <div className="flex flex-col gap-10 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
-            {/* Header Section */}
-            <div className="flex items-center justify-between bg-white p-6 border border-gray-200 rounded-[2.5rem] shadow-sm">
-                <div className="flex items-center gap-5">
-                    <button 
-                        onClick={onBack} 
-                        className="p-3 hover:bg-orange-50 rounded-2xl text-gray-400 hover:text-orange-600 transition-all border border-transparent hover:border-orange-100"
-                    >
-                        <TbArrowLeft size={24} />
-                    </button>
-                    <div>
-                        <h2 className="text-2xl font-bold text-gray-800">ติดตามใบสั่งซื้อ</h2>
-                        <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-wider">Purchase Order Tracking System</p>
-                    </div>
-                </div>
+        <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
+            {/* V4 Standard Header Section */}
+            <div className="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
+                <PageHeader 
+                    icon={TbTruckDelivery} 
+                    title="ติดตามใบสั่งซื้อ" 
+                    onBack={onBack}
+                    breadcrumbs={[
+                        { label: 'พรีเมียม / ของแถม' },
+                        { label: 'ติดตามสถานะ', active: true }
+                    ]} 
+                />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 px-2">
                 {/* Search Sidebar */}
                 <div className="lg:col-span-1">
                     <TrackingSearch 
@@ -123,10 +128,10 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
             </div>
 
             {/* In-Transit Section (Full Width) */}
-            <div className="mt-4">
-                <div className="flex items-center gap-3 px-4 mb-6">
-                    <div className="w-1.5 h-6 bg-orange-600 rounded-full" />
-                    <h2 className="text-2xl font-bold text-gray-800 uppercase tracking-tight">รายการสินค้าระหว่างทาง</h2>
+            <div className="mt-8">
+                <div className="flex items-center gap-3 px-6 mb-6">
+                    <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
+                    <h2 className="text-xl font-semibold text-gray-800 uppercase tracking-tight">รายการสินค้าระหว่างทาง</h2>
                 </div>
                 <TrackingInTransit 
                     rows={MOCK_IN_TRANSIT}
@@ -136,7 +141,7 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                 />
             </div>
 
-            {/* Modals */}
+            {/* Modals Container */}
             <OrderInquiryModal 
                 show={showOrderModal}
                 onClose={() => setShowOrderModal(false)}
