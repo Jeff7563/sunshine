@@ -1520,13 +1520,15 @@ const SalesBookingPage = () => {
       )}
 
       <ActionSpeedDial
-        actions={['print_form','receipt']}
+        actions={['tax_invoice','print_booking']}
         onAction={(action: string) => {
-          if (action === 'print_form') {
+          if (action === 'tax_invoice') {
             Swal.fire({ title: 'กำลังพิมพ์เอกสาร...', text: 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด', icon: 'info' });
-            
+          } else (action === 'print_booking') 
+             Swal.fire({ title: 'กำลังพิมพ์เอกสาร...', text: 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด', icon: 'info' });
+          
           }
-        }}
+        }
      
       />
       <ScrollToTop />

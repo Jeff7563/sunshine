@@ -22,9 +22,10 @@ import { LookupField, LookupModal, Pagination, SearchBar, InquiryButton, PageHea
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { useSetupBranch } from '../../../parameters';
-import type { SalesAccessoryItem } from '../types';
-import { DashboardMainTable, ActionSpeedDial } from '@/components';
+import type { SalesAccessoryItem  } from '../types';
+import { DashboardMainTable, ActionSpeedDial , ActionType} from '@/components';
 import { useNavigate } from 'react-router-dom'
+ 
 
 
 // ─── Shared Styles ─────────────────────────────────────────────────────────────
@@ -522,7 +523,7 @@ const SalesOrderPage = () => {
                           <label className="text-sm font-medium text-gray-700">รหัสลูกค้า</label>
                           <button
                             type="button"
-                            onClick={() => navigate('parameters/setup-sell/customer-profile')}
+                            onClick={() => navigate('/parameters/setup-sell/customer-profile')}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-green-200 bg-green-50 text-green-600 text-[11px] font-semibold hover:bg-green-100 transition-colors"
                           >
                             <TbUser className="w-3 h-3" />
@@ -1119,20 +1120,7 @@ const SalesOrderPage = () => {
                 <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">บันทึกการขายสดใหม่</p>
               </div>
               <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">สร้างใบขายสด ผู้ซื้อและและสินค้า อุปกรณ์ และรายละเอียดการชำระเงิน</p>
-            </button>
-
-            <button
-              onClick={() => { }}
-              className="text-left rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white px-5 py-5 hover:border-gray-300 hover:shadow-md transition-all active:scale-[0.98] group"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-gray-100 text-gray-700 rounded-lg group-hover:bg-gray-500 group-hover:text-white transition-colors shadow-inner border border-gray-200 group-hover:border-gray-600">
-                  <TbSearch size={18} />
-                </div>
-                <p className="font-semibold text-gray-800 text-[15px] group-hover:text-gray-700 transition-colors">สอบถามประวัติขาย</p>
-              </div>
-              <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">ค้นหาประวัติการขายและรายละเอียดอุปกรณ์แยกตามลูกค้า</p>
-            </button>
+            </button>        
           </div>
         </div>
       </section>
@@ -1313,13 +1301,13 @@ const SalesOrderPage = () => {
             </div>
             <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Field label="คำนำหน้า">
-                <div className={readOnlyCls}>{formData.prefix || '—'}</div>
+                <div className={readOnlyCls}>{formData.prefix || 'นาย'}</div>
               </Field>
               <Field label="ชื่อ">
-                <div className={readOnlyCls}>{formData.firstName || '—'}</div>
+                <div className={readOnlyCls}>{formData.firstName || 'ระบบ'}</div>
               </Field>
               <Field label="นามสกุล">
-                <div className={readOnlyCls}>{formData.lastName || '—'}</div>
+                <div className={readOnlyCls}>{formData.lastName || 'ณ อึ้งกุ่ยเฮง'}</div>
               </Field>
               <div className="sm:col-span-2 lg:col-span-3">
                 <Field label="ที่อยู่">
@@ -1381,7 +1369,7 @@ const SalesOrderPage = () => {
                 <div className={readOnlyCls}>150 cc</div>
               </Field>
               <Field label="ทะเบียน">
-                <div className={readOnlyCls}>{(formData as any).licensePlate || '—'}</div>
+                <div className={readOnlyCls}>{(formData as any).licensePlate || 'ทบ 2563'}</div>
               </Field>
               <div className="col-span-2">
                 <Field label="ราคามาตรฐาน">
@@ -1481,14 +1469,20 @@ const SalesOrderPage = () => {
       />
 
       <ActionSpeedDial
-        actions={['print_form', 'receipt']}
-        onAction={(action: string) => {
-          if (action === 'print_form') {
-            Swal.fire({ title: 'กำลังพิมพ์เอกสาร...', text: 'ระบบกำลังเตรียมไฟล์เพื่อนำส่งโรงพิมพ์', icon: 'info' });
-          } else if (action === 'receipt') {
-            Swal.fire({ title: 'พิมพ์ใบเสร็จ', text: 'ระบบกำลังสร้างใบเสร็จ', icon: 'info' });
-          }
-        }}
+        actions={['tax_invoice','delivery_note','equipment','approval_sale','tex_dll']}
+       onAction={(action: ActionType) => {
+  if (action === 'tax_invoice') {
+    Swal.fire({ title: 'ใบกำกับภาษี', text: 'กำลังสร้างใบกำกับ', icon: 'info' });
+  } else if (action === 'delivery_note') {
+    Swal.fire({ title: 'ใบส่งมอบ', text: 'กำลังสร้างใบส่งมอบ', icon: 'info' });
+  } else if (action === 'equipment') {
+    Swal.fire({ title: 'ใบเบิกอุปกรณ์', text: 'กำลังสร้างใบเบิก', icon: 'info' });
+  } else if (action === 'approval_sale') {
+    Swal.fire({ title: 'ใบอนุมัติการขาย', text: 'กำลังสร้างใบอนุมัติ', icon: 'info' });
+  } else if (action === 'tex_dll') {
+    Swal.fire({ title: 'Tax DLL', text: 'กำลังประมวลผล', icon: 'info' });
+  }
+}}
       />
 
       <ScrollToTop />

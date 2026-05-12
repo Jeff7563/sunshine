@@ -60,7 +60,7 @@ const salesMenuItems: NavMenuItem[] = [
       label: 'บันทึกประวัติลูกค้า', //---------------------- อยู่ในหน้า setup + สอบถาม ค่อยดึงมา ส่วนประวัติลูกค้าต้องดึงมาเช่นกัน 
       children: [
         { path: '/parameters/setup-company/name-prefixes', label: 'Setup คำนำหน้าชื่อ' },
-        { path: '/sales/customers/new', label: 'บันทึกประวัติลูกค้าใหม่' },
+        { path: '/parameters/setup-sell/customer-profile', label: 'บันทึกประวัติลูกค้าใหม่' },
         { path: '#', label: 'แก้ไขประวัติลูกค้า' }, 
       ],
     },
@@ -91,9 +91,9 @@ const salesMenuItems: NavMenuItem[] = [
 
   {
     id: 'history',
-    label: 'ประวัติการขาย',
+    label: 'ประวัติการขายทั้งหมด',
     icon: TbHistory,
-    path: '/sales/history',
+    path: '#',
   },
 
            //ยังไม่ทำ tools

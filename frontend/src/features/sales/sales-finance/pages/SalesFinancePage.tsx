@@ -980,7 +980,10 @@ const SalesFinancePage = () => {
 								⚠️ โปรดตรวจสอบรายการที่ต้องเก็บเงินจากลูกค้าก่อนบันทึก หลังจากบันทึกการขายแล้วจะไม่สามารถแก้ไขได้
 							</p>
 						</CollapsibleSection>
+						
 					)}
+
+					
 				</div>
 
 				<div className="bg-gray-100 px-6 py-4 border-t border-gray-200 flex flex-wrap gap-2 justify-between shrink-0">
@@ -1005,7 +1008,10 @@ const SalesFinancePage = () => {
 						</button>
 					</div>
 				</div>
+				
 			</div>
+
+			
 		);
 	};
 
@@ -1025,7 +1031,10 @@ const SalesFinancePage = () => {
 			<LookupModal open={salesActivityModalOpen} title="เลือกกิจกรรมการขาย" columns={[{ key: 'salesActivity', label: 'กิจกรรมการขาย' }]} data={salesActivityLookupData} onClose={() => setSalesActivityModalOpen(false)} onSelect={(row) => { setField('salesActivity', String(row.salesActivity ?? '')); setSalesActivityModalOpen(false); }} />
 			<LookupModal open={referrerModalOpen} title="เลือกผู้แนะนำการซื้อ" columns={[{ key: 'referrer', label: 'ผู้แนะนำการซื้อ' }]} data={referrerLookupData} onClose={() => setReferrerModalOpen(false)} onSelect={(row) => { setField('referrer', String(row.referrer ?? '')); setReferrerModalOpen(false); }} />
 		</div>
+		
 	);
+	
 };
+
 
 export default SalesFinancePage;
