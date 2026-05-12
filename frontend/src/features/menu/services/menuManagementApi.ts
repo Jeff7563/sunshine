@@ -3,11 +3,10 @@ import type { Menu, CreateMenuRequest, UpdateMenuRequest } from '../types';
 
 const getBackendURL = (): string => {
   const envURL = (import.meta as any).env.VITE_BACKEND_URL;
-  if (envURL) return String(envURL).replace(/\/$/, '');
-  if (typeof window !== 'undefined') {
-    return `${window.location.protocol}//${window.location.hostname}:3008`;
+  if (!envURL) {
+    throw new Error('Missing VITE_BACKEND_URL in frontend .env');
   }
-  return 'http://localhost:3008';
+  return String(envURL).replace(/\/$/, '');
 };
 
 const getHeaders = (): HeadersInit => {
@@ -53,11 +52,20 @@ export const menuManagementApi = {
    * ดึงเมนูทั้งหมด
    */
   getAllMenus: async (): Promise<Menu[]> => {
-    const data = await apiRequest<any[]>('/permissions/menus');
+    const data = await apiRequest<any[]>('/ac/menus');
     return data.map(m => ({
       ...m,
-      parent_id: m.parentId !== undefined ? m.parentId : m.parent_id,
-      order_num: m.orderNum !== undefined ? m.orderNum : m.order_num,
+      id: m.ACC_menu_id ?? m.ac_menu_id ?? m.id,
+      code: m.ACC_menu_code ?? m.ac_menu_code ?? m.code,
+      name: m.ACC_menu_name ?? m.ac_menu_name ?? m.name,
+      parent_id:
+        m.ACC_parent_menu_id ??
+        m.ac_parent_menu_id ??
+        (m.parentId !== undefined ? m.parentId : m.parent_id),
+      order_num:
+        m.ACC_sort_order ??
+        m.ac_sort_order ??
+        (m.orderNum !== undefined ? m.orderNum : m.order_num),
       menu_level: m.menuLevel !== undefined ? m.menuLevel : m.menu_level,
       show_in_navbar: m.showInNavbar !== undefined ? m.showInNavbar : m.show_in_navbar,
       is_active: m.isActive !== undefined ? m.isActive : m.is_active,
@@ -68,45 +76,21 @@ export const menuManagementApi = {
    * สร้างเมนูใหม่
    */
   createMenu: async (data: CreateMenuRequest): Promise<Menu> => {
-    const mappedData = {
-      ...data,
-      parentId: data.parent_id,
-      orderNum: data.order_num,
-      menuLevel: data.menu_level,
-      showInNavbar: data.show_in_navbar,
-      isActive: data.is_active,
-    };
-    return apiRequest<Menu>('/permissions/menus', {
-      method: 'POST',
-      body: JSON.stringify(mappedData),
-    });
+    throw new Error('Create menu endpoint is not available on current backend');
   },
 
   /**
    * แก้ไขเมนู
    */
   updateMenu: async (id: number, data: UpdateMenuRequest): Promise<Menu> => {
-    const mappedData = {
-      ...data,
-      parentId: data.parent_id,
-      orderNum: data.order_num,
-      menuLevel: data.menu_level,
-      showInNavbar: data.show_in_navbar,
-      isActive: data.is_active,
-    };
-    return apiRequest<Menu>(`/permissions/menus/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(mappedData),
-    });
+    throw new Error('Update menu endpoint is not available on current backend');
   },
 
   /**
    * ลบเมนู (soft delete)
    */
   deleteMenu: async (id: number): Promise<void> => {
-    await apiRequest<{ message: string }>(`/permissions/menus/${id}`, {
-      method: 'DELETE',
-    });
+    throw new Error('Delete menu endpoint is not available on current backend');
   },
 };
 

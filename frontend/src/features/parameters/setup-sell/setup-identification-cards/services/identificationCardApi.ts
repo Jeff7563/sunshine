@@ -7,11 +7,10 @@ import type {
 
 const getBackendURL = (): string => {
   const envURL = (import.meta as any).env.VITE_BACKEND_URL;
-  if (envURL) return String(envURL).replace(/\/$/, '');
-  if (typeof window !== 'undefined') {
-    return `${window.location.protocol}//${window.location.hostname}:3008`;
+  if (!envURL) {
+    throw new Error('Missing VITE_BACKEND_URL in frontend .env');
   }
-  return 'http://localhost:3008';
+  return String(envURL).replace(/\/$/, '');
 };
 
 const getHeaders = (): HeadersInit => {

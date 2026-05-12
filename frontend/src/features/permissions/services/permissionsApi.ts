@@ -29,6 +29,15 @@ interface MgmtUser {
   roles?: string[];
 }
 
+interface AcAccountRow {
+  ac_account_id?: number;
+  ukh_id?: number;
+  ac_username?: string | null;
+  acc_user?: string | null;
+  acc_fname?: string | null;
+  acc_lname?: string | null;
+}
+
 interface MgmtUserPermissionsResponse {
   ukh_id: number;
   menus: Array<{
@@ -102,8 +111,32 @@ const isPermissionAllowed = (
 };
 
 const getMgmtUsers = async (): Promise<MgmtUser[]> => {
-  const response = await api.get<ApiResponse<MgmtUser[]>>('/ac/mgmt/users');
-  return ensureArray(unwrapData<MgmtUser[] | null>(response.data));
+  try {
+    const response = await api.get<ApiResponse<AcAccountRow[]>>('/ac/accounts');
+    const rows = ensureArray(unwrapData<AcAccountRow[] | null>(response.data));
+
+    return rows
+      .map((row) => {
+        const ukhId = row.ukh_id ?? row.ac_account_id;
+        if (!Number.isFinite(ukhId as number)) return null;
+
+        return {
+          ukh_id: Number(ukhId),
+          acc_user: row.acc_user || row.ac_username || String(ukhId),
+          acc_fname: row.acc_fname || null,
+          acc_lname: row.acc_lname || null,
+          nickname: null,
+          roles: [],
+        } as MgmtUser;
+      })
+      .filter((row): row is MgmtUser => row !== null);
+  } catch (error: any) {
+    const status = error?.response?.status;
+    if (status === 400 || status === 403 || status === 404) {
+      return [];
+    }
+    throw error;
+  }
 };
 
 const resolveUkhId = async (accUserOrUkhId: string): Promise<number | null> => {

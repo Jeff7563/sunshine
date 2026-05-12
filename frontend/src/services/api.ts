@@ -4,13 +4,10 @@ import { getStoredToken } from '../utils';
 // ฟังก์ชันดึง URL ของ Backend จาก Environment Variables
 const getBackendURL = (): string => {
   const envURL = (import.meta as any).env.VITE_BACKEND_URL;
-
-  if (envURL) {
-    return String(envURL).replace(/\/$/, '');
+  if (!envURL) {
+    throw new Error('Missing VITE_BACKEND_URL in frontend .env');
   }
-
-  // Fallback สำหรับ Local Development
-  return 'http://10.10.10.70:8099';
+  return String(envURL).replace(/\/$/, '');
 };
 
 // สร้าง Instance ของ Axios
