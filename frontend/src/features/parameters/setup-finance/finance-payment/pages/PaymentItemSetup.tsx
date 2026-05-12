@@ -374,7 +374,7 @@ const PaymentItemSetup = () => {
     <div className="space-y-6">
       <SetupPageHeader
         title="Setup ชำระค่า"
-        subtitle="Setup Payment Items"
+        subtitle="กำหนดค่าต่างๆ ที่เกี่ยวข้องกับรายการชำระเงิน"
         icon={FaMoneyBillTransfer}
       />
 
