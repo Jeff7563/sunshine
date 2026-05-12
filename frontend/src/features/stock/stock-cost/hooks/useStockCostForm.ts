@@ -32,7 +32,7 @@ const emptyCostForm: StockCostFormData = {
 };
 
 export const useStockCostForm = () => {
-  const { items, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
+  const { items, fetchItems, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
   const { items: branches } = useStockBranch();
   const { items: receiveItems, fetchItems: fetchReceiveItems } = useStockReceive();
   const { account } = useAuth();
@@ -40,7 +40,8 @@ export const useStockCostForm = () => {
   // 🔄 Auto-fetch receive items for lookup
   useEffect(() => {
     fetchReceiveItems();
-  }, [fetchReceiveItems]);
+    fetchItems();
+  }, [fetchReceiveItems, fetchItems]);
   
   const userName = account 
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
@@ -126,6 +127,9 @@ export const useStockCostForm = () => {
       creditor_name: found.creditor_name,
       delivery_no: found.delivery_no || '',
       delivery_date: found.delivery_date || '',
+      tax_invoice_no: found.invoice_no || '',
+      tax_invoice_date: found.invoice_date || '',
+      invoice_issuer_name: found.invoice_issuer_name || found.creditor_name,
     }));
 
     setVehicleList(
@@ -167,6 +171,7 @@ export const useStockCostForm = () => {
       tax_invoice_no: item.tax_invoice_no || '',
       tax_invoice_date: item.tax_invoice_date || '',
       tax_received_date: item.tax_received_date || '',
+      invoice_issuer_name: item.invoice_issuer_name || '',
       vat_rate: item.vat_rate || 7,
       status: item.status,
       note: item.note ?? '',

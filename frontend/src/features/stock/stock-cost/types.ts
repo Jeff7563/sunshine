@@ -34,6 +34,7 @@ export interface StockCostItem {
   tax_invoice_no: string;           // เลขที่ใบกำกับภาษี
   tax_invoice_date: string;         // วันที่ใบกำกับภาษี
   tax_received_date: string;        // วันที่รับใบกำกับภาษี
+  invoice_issuer_name?: string;     // ผู้ออกใบกำกับภาษี
   vehicles: CostVehicleItem[];
   amount_before_tax: number;        // ราคาก่อนภาษี (DB: amount_before_tax)
   vat_rate: number;                 // อัตราภาษี 7, 0
@@ -66,6 +67,7 @@ export interface StockCostFormData {
   tax_invoice_no: string;
   tax_invoice_date: string;
   tax_received_date: string;
+  invoice_issuer_name?: string;
   vat_rate: number;
   status: 'recorded' | 'pending' | 'cancelled';
   note: string;

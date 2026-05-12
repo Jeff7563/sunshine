@@ -43,7 +43,7 @@ const StockRepairPage = () => {
 
   const { items, pagination, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
   const { items: branches } = useStockBranch();
-  const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError } = useVehicleMaster();
+  const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, refresh: refreshVehicles } = useVehicleMaster();
 
   // Handle vehicle master error
   useEffect(() => {
@@ -68,7 +68,10 @@ const StockRepairPage = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'dashboard' | 'repair_form' | 'inquiry'>('dashboard');
   const [modals, setModals] = useState({ branch: false, chassis: false, staff: false, mechanic: false, jobs: false, void: false });
-  const setModalOpen = (key: keyof typeof modals, open: boolean) => setModals(prev => ({ ...prev, [key]: open }));
+  const setModalOpen = (key: keyof typeof modals, open: boolean) => {
+    if (key === 'chassis' && open) refreshVehicles();
+    setModals(prev => ({ ...prev, [key]: open }));
+  };
   
   const [itemToVoid, setItemToVoid] = useState<number | null>(null);
 

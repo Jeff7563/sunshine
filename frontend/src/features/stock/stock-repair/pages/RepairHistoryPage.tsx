@@ -28,10 +28,7 @@ const RepairHistoryPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [chassisModalOpen, setChassisModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const mockVehicles: any[] = [{ 
-    id: 1, chassis_no: 'MRHGB2120NY000001', brand: 'Honda', model: 'PCX160', sub_model: 'Standard', color: 'ขาว Pearl', license_plate: '1กข-1234'
-  }];
+  const { vehicles, isLoading: isVehiclesLoading } = useVehicleMaster();
 
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -192,7 +189,24 @@ const RepairHistoryPage = () => {
           onPageSizeChange: setPageSize
         }}
       />
-      <LookupModal open={chassisModalOpen} title="ค้นหาเลขตัวถัง" lazy data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'เลขทะเบียน' }, { key: 'brand', label: 'ยี่ห้อ / รุ่น' }]} onSelect={v => { setSearchTerm(v.chassis_no); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
+      <LookupModal 
+        open={chassisModalOpen} 
+        title="ค้นหาเลขตัวถัง" 
+        lazy 
+        isLoading={isVehiclesLoading}
+        data={vehicles.map(v => ({ 
+          ...v, 
+          brand: `${v.brand_name} ${v.model_name}`, 
+          license_plate: v.license_plate || '-' 
+        }))} 
+        columns={[
+          { key: 'chassis_no', label: 'เลขตัวถัง' }, 
+          { key: 'license_plate', label: 'เลขทะเบียน' }, 
+          { key: 'brand', label: 'ยี่ห้อ / รุ่น' }
+        ]} 
+        onSelect={v => { setSearchTerm(v.chassis_no); setChassisModalOpen(false); }} 
+        onClose={() => setChassisModalOpen(false)} 
+      />
       <ScrollToTop />
     </div>
   );

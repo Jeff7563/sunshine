@@ -111,7 +111,7 @@ export const stockReceiveApi = {
     if (USE_MOCK_DATA) {
       await mockDelay();
       const items = getStoredItems();
-      const index = items.findIndex(i => i.id === Number(id));
+      const index = items.findIndex(i => i.id === Number(id) || i.receive_id === id);
       if (index === -1) throw new Error('ไม่พบรายการที่ต้องการแก้ไข');
 
       const updatedItem: StockReceiveItem = { 

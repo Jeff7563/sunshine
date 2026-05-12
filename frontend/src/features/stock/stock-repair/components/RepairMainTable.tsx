@@ -100,7 +100,7 @@ const RepairMainTable = ({
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-gray-50/80 border-b border-gray-100">
-            <tr className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+            <tr className="bg-gray-50/80 text-sm font-bold text-gray-900 border-b border-gray-100 tracking-wider uppercase">
               <th className="px-6 py-5">เลขที่ JOB / สถานะ / ผู้จัดการ</th>
               <th className="px-6 py-5">เลขตัวถัง / ทะเบียน</th>
               <th className="px-6 py-5">รุ่น / แบบ / สี</th>
@@ -115,7 +115,7 @@ const RepairMainTable = ({
               const isInactive = item.current_status === 'W' || item.current_status === 'C';
 
               return (
-                <tr key={item.id} className={`hover:bg-gray-50 transition-all group ${isInactive ? 'opacity-60 bg-gray-50/30' : ''}`}>
+                <tr key={item.id} className={`hover:bg-gray-50 transition-all group ${isInactive ? 'opacity-60 bg-red-50/10 grayscale-[0.2]' : ''}`}>
                   <td className="px-6 py-5">
                     <div className="font-black text-gray-800">{item.job_no}</div>
                     <div className="flex flex-wrap gap-1 mt-1.5 items-center">

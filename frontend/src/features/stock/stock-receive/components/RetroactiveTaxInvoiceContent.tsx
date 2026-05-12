@@ -1,6 +1,7 @@
 import { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser, TbPlus, TbEdit } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
+import { formatDate } from '../../utils/formatDate';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { LookupModal } from '../../components';
 import RetroactiveSearch from './RetroactiveSearch';
@@ -9,6 +10,7 @@ import RetroactiveVehicleTable, { type InvoiceVehicle } from './RetroactiveVehic
 import type { StockReceiveItem, ReceiveVehicleItem } from '../types';
 
 interface ReceiveDocument {
+  id: number;
   receive_id: string;
   receive_date: string;
   invoice_issuer_name: string;
@@ -38,7 +40,7 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
       }
 
       try {
-        await updateInvoices(receiveDoc.receive_id, toUpdate);
+        await updateInvoices(receiveDoc.id, toUpdate);
         Alert.success('บันทึกข้อมูลใบกำกับภาษีเรียบร้อย');
         // Clear state after success
         setReceiveDoc(null);
@@ -70,6 +72,7 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
 
   const processFoundItem = (found: StockReceiveItem, currentMode: 'add' | 'edit') => {
     const doc: ReceiveDocument = {
+      id: found.id,
       receive_id: found.receive_id,
       receive_date: found.receive_date,
       invoice_issuer_name: found.creditor_name
@@ -353,18 +356,22 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
         data={
           searchType === 'receive_id'
           ? items
-              .filter(item => item.vehicles.some(v => !v.invoice_no)) // Requirement #15: กรองเฉพาะใบที่มีรถที่ยังไม่มีใบกำกับ
+              .filter(item => item.status !== 'cancelled') // กรองใบที่ยกเลิกออก
+              .filter(item => mode === 'edit' || item.vehicles.some(v => !v.invoice_no)) 
               .map(item => ({
                 ...item,
-                total_vehicles: item.vehicles.filter(v => !v.invoice_no).length // แสดงจำนวนที่ยังไม่ได้ทำ
+                receive_date: formatDate(item.receive_date),
+                total_vehicles: item.vehicles.length // แสดงจำนวนรถทั้งหมดในบิล
               }))
-          : items.flatMap(item => 
+          : items
+              .filter(item => item.status !== 'cancelled') // กรองใบที่ยกเลิกออก
+              .flatMap(item => 
               item.vehicles
-                .filter(v => !v.invoice_no) // Requirement #15: กรองเฉพาะรถที่ยังไม่มีใบกำกับ
+                .filter(v => mode === 'edit' || !v.invoice_no) // Mode edit ให้เห็นทั้งหมด, Mode add ให้เห็นเฉพาะที่ยังไม่ครบ
                 .map(v => ({
                   ...v,
                   receive_id: item.receive_id,
-                  receive_date: item.receive_date,
+                  receive_date: formatDate(item.receive_date), // Format for display
                   creditor_name: item.creditor_name
                 }))
             )
@@ -372,8 +379,8 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
         columns={
           searchType === 'receive_id' 
           ? [
-              { key: 'receive_id', label: 'เลขที่รับเข้า', width: '150px' },
-              { key: 'receive_date', label: 'วันที่รับเข้า' },
+              { key: 'receive_id', label: 'เลขที่รับเข้า', width: '200px' },
+              { key: 'receive_date', label: 'วันที่รับเข้า', width: '150px' },
               { key: 'creditor_name', label: 'เจ้าหนี้' },
               { key: 'total_vehicles', label: 'จำนวนรถ' }
             ]

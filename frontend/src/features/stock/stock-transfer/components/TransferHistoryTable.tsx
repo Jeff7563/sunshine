@@ -156,7 +156,7 @@ const TransferHistoryTable = ({
       ]}
       getRowStyle={(item) => 
         item.status === 'cancelled' 
-          ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' 
+          ? 'bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' 
           : ''
       }
       pagination={{

@@ -98,9 +98,9 @@ const ReceiveMainTable = ({
                     onClick={() => setSelectedReceiveId(item.id)}
                     className={`group transition-all cursor-pointer ${
                       selectedReceiveId === item.id ? 'bg-accent-50' : 'bg-white hover:bg-gray-50'
-                    } ${isCancelled ? 'opacity-60' : ''}`}
+                    } ${isCancelled ? 'border-l-[6px] border-red-500 opacity-60 bg-red-50/10 grayscale-[0.2]' : ''}`}
                   >
-                    <td className={`px-6 py-4 ${isCancelled ? 'border-l-4 border-red-400' : 'border-l-4 border-transparent'}`}>
+                    <td className="px-6 py-4">
                       <div className="flex flex-col">
                         <span className="font-semibold text-gray-800">{item.receive_id}</span>
                         <div className="flex gap-1.5 mt-1">

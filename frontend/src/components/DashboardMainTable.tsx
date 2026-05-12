@@ -140,19 +140,32 @@ const DashboardMainTable = <T extends { id?: number | string }>({
                     className={`group transition-all border-b border-gray-50 last:border-0 hover:bg-orange-50/30 ${onRowClick ? 'cursor-pointer' : ''
                       } ${customClass}`}
                   >
-                    {columns.map((col, colIdx) => (
-                      <td
-                        key={colIdx}
-                        className={`px-6 py-6 text-sm font-semibold text-gray-950 ${col.className || ''} ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
-                          }`}
-                      >
-                        {col.render
-                          ? col.render(item, rowIdx)
-                          : col.key
-                            ? (item as any)[col.key]
-                            : null}
-                      </td>
-                    ))}
+                    {columns.map((col, colIdx) => {
+                      // Apply the 6px red bar directly if the item is cancelled
+                      const isFirstCol = colIdx === 0;
+                      const isCancelled = (item as any).status === 'cancelled' || (item as any).current_status === 'C' || (item as any).stock_status === 'รถคืน';
+                      const hasRedBar = isFirstCol && isCancelled;
+                      const barClass = hasRedBar 
+                        ? 'relative before:content-[""] before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[6px] before:bg-red-500 before:z-10' 
+                        : '';
+                      
+                      return (
+                        <td
+                          key={colIdx}
+                          className={`px-6 py-6 text-sm font-semibold text-gray-950 ${col.className || ''} ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
+                            } ${barClass}`}
+                        >
+                          {hasRedBar && (
+                            <div className="absolute left-0 top-0 bottom-0 w-[6px] bg-red-500 z-50 shadow-[2px_0_10px_rgba(239,68,68,0.3)]" />
+                          )}
+                          {col.render
+                            ? col.render(item, rowIdx)
+                            : col.key
+                              ? (item as any)[col.key]
+                              : null}
+                        </td>
+                      );
+                    })}
                   </tr>
                 );
               })

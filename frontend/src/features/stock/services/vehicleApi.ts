@@ -36,6 +36,10 @@ export const vehicleApi = {
   getAll: async (): Promise<MasterVehicle[]> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
+      const stored = localStorage.getItem('sunshine_master_vehicles');
+      if (stored) return JSON.parse(stored);
+      // If no data in localStorage, initialize with mock data
+      localStorage.setItem('sunshine_master_vehicles', JSON.stringify(MASTER_VEHICLE_MOCK_DATA));
       return MASTER_VEHICLE_MOCK_DATA;
     }
 
@@ -50,7 +54,27 @@ export const vehicleApi = {
   update: async (id: string, data: Partial<MasterVehicle>): Promise<MasterVehicle> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
-      return { ...data, vehicle_id: id } as MasterVehicle;
+      const stored = localStorage.getItem('sunshine_master_vehicles');
+      let vehicles = stored ? JSON.parse(stored) : [...MASTER_VEHICLE_MOCK_DATA];
+      
+      const idx = vehicles.findIndex((v: any) => v.vehicle_id === id || v.chassis_no === data.chassis_no);
+      let updatedVehicle;
+      
+      if (idx > -1) {
+        updatedVehicle = { ...vehicles[idx], ...data };
+        vehicles[idx] = updatedVehicle;
+      } else {
+        updatedVehicle = { 
+          vehicle_id: id, 
+          ...data,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+        vehicles.push(updatedVehicle);
+      }
+      
+      localStorage.setItem('sunshine_master_vehicles', JSON.stringify(vehicles));
+      return updatedVehicle as MasterVehicle;
     }
 
     const res = await api.put<ApiResponse<any>>(`/stock/vehicles/${id}`, data);

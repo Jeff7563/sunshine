@@ -132,7 +132,7 @@ const ReceiveDashboard = ({
         }}
         rowClassName={(item: StockReceiveItem) => 
           item.status === 'cancelled' 
-            ? 'border-l-4 border-l-red-500 bg-red-50/10 opacity-70 grayscale-[0.2]' 
+            ? 'bg-red-50/10 opacity-70 grayscale-[0.2]' 
             : ''
         }
         columns={[

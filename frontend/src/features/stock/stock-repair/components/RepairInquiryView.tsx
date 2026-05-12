@@ -8,6 +8,7 @@ import { TbHistory, TbSearch, TbFileDescription, TbTools, TbUserCircle, TbReceip
 import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import { MOCK_VEHICLES } from '@/mocks/stockData';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
 interface RepairInquiryViewProps {
   onBack: () => void;
@@ -36,9 +37,9 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
 
   const [vehicleInfo, setVehicleInfo] = useState<any>(null);
   const [repairHistory, setRepairHistory] = useState<RepairInquiryItem[]>([]);
-  const [selectedJob, setSelectedJob] = useState<any>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { vehicles, isLoading: isVehiclesLoading } = useVehicleMaster();
 
   const mockRepairItems = [
     { item_name: 'น้ำมันเครื่องสังเคราะห์ 10W-40', quantity: 1, unit_cost: 350, item_vat: 24.5, total_inc_vat: 374.5 },
@@ -470,6 +471,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
       <LookupModal
         open={isLookupOpen}
         onClose={() => setIsLookupOpen(false)}
+        isLoading={isVehiclesLoading}
         onSelect={(item: any) => {
           const val = searchType === 'chassis_no' ? item.chassis_no : item.contract_no;
           setSearchValue(val);
@@ -477,7 +479,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
           handleSearch(val);
         }}
         title={searchType === 'chassis_no' ? "เลือกหมายเลขตัวถัง" : "เลือกเลขที่สัญญา"}
-        data={MOCK_VEHICLES.map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }))}
+        data={vehicles.map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }))}
         columns={searchType === 'chassis_no' ? [
           { label: 'เลขตัวถัง', key: 'chassis_no' },
           { label: 'เลขที่สัญญา', key: 'contract_no' },
