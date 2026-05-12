@@ -14,6 +14,7 @@
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "moduleDetection": "force",
+    "ignoreDeprecations": "6.0",
     "noEmit": true,
     "jsx": "react-jsx",
     /* Linting */
@@ -26,7 +27,7 @@
     /* Allow CSS imports */
     "allowJs": true,
     "checkJs": false,
-    "baseUrl": ".",
+    "baseUrl": "",
     "paths": {
       "@/*": ["src/*"]
     }
