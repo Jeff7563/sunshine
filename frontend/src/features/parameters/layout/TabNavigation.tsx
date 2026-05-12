@@ -7,6 +7,7 @@ import {
   TbPackage,
   TbChevronDown,
   TbMapPin,
+  TbFileSad,
 } from "react-icons/tb";
 import type { IconType } from "react-icons";
 
@@ -153,6 +154,12 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup เลขที่เอกสาร",
     icon: TbPackage,
     path: "/parameters/setup-number",
+  },
+  {
+    id: "rejection-reason-setup",
+    label: "Setup เหตุผลการปฏิเสธ",
+    icon: TbFileSad,
+    path: "/parameters/setup-rejection-reasons",
   },
 ];
 
