@@ -101,14 +101,9 @@ const StockTransferPage = () => {
           }
         });
 
-        if (v.chassis_no.includes(stockSearchTerm) || stockSearchTerm === '') {
-           // Log special info for vehicles that might be of interest
-           console.log(`Vehicle ${v.chassis_no}:`, v);
-        }
-
         return { 
           ...v, 
-          id: v.vehicle_id, // Map for internal usage
+          id: v.vehicle_id, 
           brand: v.brand_name,
           model_desc: v.model_name,
           from_warehouse_id: currentWarehouse, 
@@ -119,11 +114,6 @@ const StockTransferPage = () => {
       // Filter vehicles that are actually in the selected warehouse (match by ID or Code)
       const selectedWh = warehouses.find(w => Number(w.id) === Number(formData.from_warehouse_id));
       
-      console.log('--- Transfer Filtering Debug ---');
-      console.log('Selected Warehouse ID:', formData.from_warehouse_id);
-      console.log('Selected Warehouse Code:', selectedWh?.warehouse_code);
-      console.log('Total Master Vehicles:', vehicles.length);
-
       const availableInWarehouse = currentInventory.filter(v => {
         const warehouseIdNum = Number(v.from_warehouse_id);
         const selectedIdNum = Number(formData.from_warehouse_id);
@@ -131,15 +121,8 @@ const StockTransferPage = () => {
         const matchesId = !isNaN(warehouseIdNum) && warehouseIdNum === selectedIdNum;
         const matchesCode = selectedWh && v.from_warehouse_id === selectedWh.warehouse_code;
         
-        if (matchesId || matchesCode) {
-          console.log(`✅ Match Found: ${v.chassis_no} in ${v.from_warehouse_id}`);
-        }
-        
         return matchesId || matchesCode;
       });
-      
-      console.log('Available Units:', availableInWarehouse.length);
-      console.log('-------------------------------');
       
       setSourceVehicles(availableInWarehouse); 
       setTargetVehicles([]);

@@ -52,12 +52,10 @@ export const useVehicleMaster = () => {
       if (existing) {
         updated = await vehicleApi.update(existing.vehicle_id, vehicleData);
       } else {
-        // สำหรับรถใหม่ ส่งไปที่ update โดยใช้ chassis_no เป็นตัวอ้างอิง
-        // ใน vehicleApi.update ที่เราเพิ่งแก้ จะจัดการสร้าง id ใหม่และเซฟลง LocalStorage ให้เองครับ
         updated = await vehicleApi.update(`VEH-NEW-${Date.now()}`, vehicleData);
       }
       
-      await fetchVehicles(); // โหลดใหม่เพื่อให้ State ตรงกับ LocalStorage
+      await fetchVehicles();
       return updated;
     } catch (err: any) {
       setError(err.message || 'ไม่สามารถบันทึกข้อมูลรถได้');
@@ -65,7 +63,25 @@ export const useVehicleMaster = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [vehicles]);
+  }, [vehicles, fetchVehicles]);
+
+  /**
+   * 🆙 บันทึกข้อมูลรถแบบกลุ่ม (Bulk Upsert)
+   * 🚩 รองรับ Excel และการรับรถหลายคันพร้อมกัน
+   */
+  const bulkUpsertVehicles = useCallback(async (vehiclesData: (Partial<MasterVehicle> & { chassis_no: string })[]) => {
+    setIsLoading(true);
+    try {
+      const results = await vehicleApi.bulkUpdate(vehiclesData);
+      await fetchVehicles();
+      return results;
+    } catch (err: any) {
+      setError(err.message || 'ไม่สามารถบันทึกข้อมูลรถแบบกลุ่มได้');
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchVehicles]);
 
   /**
    * 🏷️ อัปเดตสถานะสต็อก (เชื่อมต่อ API)
@@ -119,6 +135,7 @@ export const useVehicleMaster = () => {
     refresh: fetchVehicles,
     findByChassis,
     upsertVehicle,
+    bulkUpsertVehicles, // 🔑 พร้อมให้หน้าจอเรียกใช้แล้วครับ!
     updateStockStatus,
     updateCost,
     deleteVehicle

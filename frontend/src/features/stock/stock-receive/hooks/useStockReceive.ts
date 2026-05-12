@@ -25,7 +25,7 @@ export const useStockReceive = () => {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { upsertVehicle } = useVehicleMaster();
+  const { bulkUpsertVehicles } = useVehicleMaster(); // 🚀 ใช้ระบบบันทึกชุดใหญ่แทนครับ
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   /**
@@ -81,28 +81,29 @@ export const useStockReceive = () => {
         reason: `รับรถเข้าสต็อกใหม่จากผู้ขาย รหัสใบรับ: ${data.receive_id} จำนวน ${vehicleList.length} รายการ`,
       });
 
-      // 🔗 Sync with Master Vehicle (Sequential to avoid race conditions)
-      for (const v of newItem.vehicles) {
-        await upsertVehicle({
-          chassis_no: v.chassis_no,
-          engine_no: v.engine_no,
-          brand_name: v.brand,
-          model_name: v.model_desc,
-          sub_model: v.sub_model,
-          color_name: v.color,
-          engine_size: Number(v.engine_size),
-          manufacture_year: v.manufacture_year,
-          license_plate: v.license_plate,
-          condition: v.condition, 
-          type_code: v.type_code,
-          branch_id: data.branch_id,
-          warehouse_id: data.warehouse_id,
-          stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
-          receive_id: data.receive_id,
-          receive_date: data.receive_date,
-          sale_price_vat: v.sale_price_vat,
-        });
-      }
+      // 🔗 Sync with Master Vehicle (Bulk Upsert for stability and performance)
+      const masterVehicles = newItem.vehicles.map(v => ({
+        chassis_no: v.chassis_no,
+        engine_no: v.engine_no,
+        brand_name: v.brand,
+        model_name: v.model_desc,
+        sub_model: v.sub_model,
+        color_name: v.color,
+        engine_size: Number(v.engine_size),
+        manufacture_year: v.manufacture_year,
+        license_plate: v.license_plate,
+        condition: v.condition, 
+        type_code: v.type_code,
+        branch_id: data.branch_id,
+        warehouse_id: data.warehouse_id,
+        stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
+        receive_id: data.receive_id,
+        receive_date: data.receive_date,
+        sale_price_vat: v.sale_price_vat,
+        created_by: userName,
+      }));
+
+      await bulkUpsertVehicles(masterVehicles);
 
       await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
       Alert.success('บันทึกการรับรถสำเร็จ');
@@ -133,28 +134,28 @@ export const useStockReceive = () => {
         reason: `แก้ไขข้อมูลใบรับรถ เลขที่: ${data.receive_id}`,
       });
       
-      // 🔗 Sync with Master Vehicle (Sequential to avoid race conditions)
-      for (const v of updated.vehicles) {
-        await upsertVehicle({
-          chassis_no: v.chassis_no,
-          engine_no: v.engine_no,
-          brand_name: v.brand,
-          model_name: v.model_desc,
-          sub_model: v.sub_model,
-          color_name: v.color,
-          engine_size: Number(v.engine_size),
-          manufacture_year: v.manufacture_year,
-          license_plate: v.license_plate,
-          condition: v.condition, 
-          type_code: v.type_code,
-          branch_id: data.branch_id,
-          warehouse_id: data.warehouse_id,
-          stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
-          receive_id: data.receive_id,
-          receive_date: data.receive_date,
-          sale_price_vat: v.sale_price_vat,
-        });
-      }
+      // 🔗 Sync with Master Vehicle (Bulk Upsert for stability and performance)
+      const masterVehicles = updated.vehicles.map(v => ({
+        chassis_no: v.chassis_no,
+        engine_no: v.engine_no,
+        brand_name: v.brand,
+        model_name: v.model_desc,
+        sub_model: v.sub_model,
+        color_name: v.color,
+        engine_size: Number(v.engine_size),
+        manufacture_year: v.manufacture_year,
+        license_plate: v.license_plate,
+        condition: v.condition, 
+        type_code: v.type_code,
+        branch_id: data.branch_id,
+        warehouse_id: data.warehouse_id,
+        stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
+        receive_id: data.receive_id,
+        receive_date: data.receive_date,
+        sale_price_vat: v.sale_price_vat,
+      }));
+
+      await bulkUpsertVehicles(masterVehicles);
 
       await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
       Alert.success('แก้ไขข้อมูลสำเร็จ');

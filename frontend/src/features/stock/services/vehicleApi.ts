@@ -83,6 +83,45 @@ export const vehicleApi = {
     if (!row) throw new Error('ไม่สามารถอัปเดตข้อมูลรถได้');
     return mapFromBackend(row);
   },
+
+  /**
+   * อัปเดตข้อมูลรถแบบกลุ่ม (Bulk Update)
+   * 🚩 รองรับ Excel Import และการซิงค์ข้อมูลจำนวนมาก
+   */
+  bulkUpdate: async (vehiclesData: (Partial<MasterVehicle> & { chassis_no: string })[]): Promise<MasterVehicle[]> => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      const stored = localStorage.getItem('sunshine_master_vehicles');
+      let vehicles = stored ? JSON.parse(stored) : [...MASTER_VEHICLE_MOCK_DATA];
+      
+      const updatedList: MasterVehicle[] = [];
+
+      vehiclesData.forEach(data => {
+        const idx = vehicles.findIndex((v: any) => v.chassis_no === data.chassis_no);
+        if (idx > -1) {
+          const updated = { ...vehicles[idx], ...data, updated_at: new Date().toISOString() };
+          vehicles[idx] = updated;
+          updatedList.push(updated);
+        } else {
+          const newItem = { 
+            vehicle_id: `VEH-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`, 
+            ...data,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+          };
+          vehicles.push(newItem);
+          updatedList.push(newItem as MasterVehicle);
+        }
+      });
+      
+      localStorage.setItem('sunshine_master_vehicles', JSON.stringify(vehicles));
+      return updatedList;
+    }
+
+    const res = await api.post<ApiResponse<any[]>>('/stock/vehicles/bulk', { vehicles: vehiclesData });
+    const rows = res.data?.data || [];
+    return rows.map(mapFromBackend);
+  }
 };
 
 export default vehicleApi;
