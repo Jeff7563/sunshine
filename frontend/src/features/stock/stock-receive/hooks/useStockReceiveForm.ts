@@ -20,7 +20,7 @@ const emptyReceiveForm: StockReceiveFormData = {
   source_from: 'พร้อมขาย',
   status: 'pending', remark: '',
   created_by: 'ผู้ดูแลระบบ',
-  created_date: new Date().toISOString().split('T')[0],
+  created_date: new Date().toISOString(),
 };
 
 const emptyVehicleForm: ReceiveVehicleFormData = {
@@ -29,7 +29,7 @@ const emptyVehicleForm: ReceiveVehicleFormData = {
   Tax_Expire_Dat: '', location: '',
   sale_price_vat: 0, receive_condition: '', current_status: '', source_from: 'พร้อมขาย', remark: '',
   stock_status: 'In Stock',
-  aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString().split('T')[0],
+  aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString(),
   // New cost & reference fields
   cost_before_vat: 0, cost_vat: 0, cost_total: 0,
   repair_before_vat: 0, repair_vat: 0, repair_total: 0,
@@ -159,8 +159,17 @@ export const useStockReceiveForm = () => {
     }
   }, [formData.source_from, editingVehicleId]);
 
-  // Logic: "เมื่อกรอกเกรดขาออก เปลี่ยนสถานะออโต้"
+  // Logic: "เมื่อกรอกเกรดขาออก หรือ ประเภทที่มาเปลี่ยน เปลี่ยนสถานะออโต้"
   useEffect(() => {
+    // 🚩 กฎใหม่: ถ้าประเภทที่มาเป็น "พร้อมขาย" ให้ตั้งสถานะเป็น "พร้อมขาย" เลยครับนาย
+    if (formData.source_from === 'พร้อมขาย') {
+      if (vehicleForm.stock_status !== 'พร้อมขาย') {
+        setVehicleForm(prev => ({ ...prev, stock_status: 'พร้อมขาย' }));
+      }
+      return;
+    }
+
+    // กฎเดิม: ถ้าไม่ใช่พร้อมขาย ให้ดูที่เกรดขาออก
     if (vehicleForm.current_status && vehicleForm.current_status !== '') {
       if (vehicleForm.stock_status !== 'พร้อมขาย') {
         setVehicleForm(prev => ({ ...prev, stock_status: 'พร้อมขาย' }));
@@ -170,7 +179,7 @@ export const useStockReceiveForm = () => {
         setVehicleForm(prev => ({ ...prev, stock_status: 'In Stock' }));
       }
     }
-  }, [vehicleForm.current_status]);
+  }, [vehicleForm.current_status, formData.source_from]);
 
   // === Handlers ===
   const validateForm = () => {
@@ -203,10 +212,11 @@ export const useStockReceiveForm = () => {
   };
 
   const resetForm = () => {
-    setFormData({ ...emptyReceiveForm, created_by: userName });
+    const now = new Date().toISOString();
+    setFormData({ ...emptyReceiveForm, created_by: userName, created_date: now });
     setOriginalData(null);
     setVehicleList([]);
-    setVehicleForm({ ...emptyVehicleForm, created_by: userName });
+    setVehicleForm({ ...emptyVehicleForm, created_by: userName, created_date: now });
     setEditingId(null);
     setEditingVehicleId(null);
     setReceiveErrors({});

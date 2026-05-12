@@ -9,7 +9,7 @@ import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedD
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { MOCK_VEHICLES } from '@/mocks/stockData';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import type { TransferBranchFormData, TransferBranchVehicle, StockTransferItem } from '../types';
 import TransferHeaderForm from '../components/TransferHeaderForm';
 import TransferVehicleSelection from '../components/TransferVehicleSelection';
@@ -26,16 +26,6 @@ const emptyForm: TransferBranchFormData = {
   created_by: '', created_date: '',
   status: 'pending',
 };
-
-// ใช้ MOCK_VEHICLES จากคลังกลางแทน MASTER_VEHICLES เดิม
-const MASTER_VEHICLES = MOCK_VEHICLES.map(v => ({
-  ...v,
-  brand: v.brand_name,
-  model_desc: v.model_name,
-  type_code: 'Standard',
-  from_warehouse_id: Number(v.warehouse_id.replace('W','')),
-  transfer_status: 'PS'
-})) as unknown as TransferBranchVehicle[];
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
@@ -54,6 +44,7 @@ const StockTransferPage = () => {
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { items: savedItems, addItem, updateItem } = useStockTransfer();
+  const { vehicles } = useVehicleMaster();
 
   const [viewMode, setViewMode] = useState<'dashboard' | 'form' | 'inquiry'>('dashboard');
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
@@ -91,13 +82,13 @@ const StockTransferPage = () => {
   useEffect(() => {
     if (formData.from_warehouse_id > 0) {
       // Logic: Start with master list, then apply changes from all saved transfers
-      const currentInventory = MASTER_VEHICLES.map(v => {
+      const currentInventory = vehicles.map(v => {
         let currentStatus = 'PS';
-        let currentWarehouse = v.from_warehouse_id;
+        let currentWarehouse = v.warehouse_id;
 
         // Apply history of transfers to determine current state
         savedItems.forEach(item => {
-          const vehicleInDoc = item.vehicles?.find(iv => iv.id === v.id);
+          const vehicleInDoc = item.vehicles?.find(iv => iv.chassis_no === v.chassis_no);
           if (vehicleInDoc) {
             if (item.status === 'pending' || item.status === 'approved') {
               currentStatus = 'รอโอนย้าย';
@@ -110,16 +101,50 @@ const StockTransferPage = () => {
           }
         });
 
-        return { ...v, from_warehouse_id: currentWarehouse, transfer_status: currentStatus };
+        if (v.chassis_no.includes(stockSearchTerm) || stockSearchTerm === '') {
+           // Log special info for vehicles that might be of interest
+           console.log(`Vehicle ${v.chassis_no}:`, v);
+        }
+
+        return { 
+          ...v, 
+          id: v.vehicle_id, // Map for internal usage
+          brand: v.brand_name,
+          model_desc: v.model_name,
+          from_warehouse_id: currentWarehouse, 
+          transfer_status: v.stock_status === 'พร้อมขาย' ? currentStatus : v.stock_status 
+        };
       });
 
-      // Filter vehicles that are actually in the selected warehouse
-      const availableInWarehouse = currentInventory.filter(v => v.from_warehouse_id === formData.from_warehouse_id);
+      // Filter vehicles that are actually in the selected warehouse (match by ID or Code)
+      const selectedWh = warehouses.find(w => Number(w.id) === Number(formData.from_warehouse_id));
+      
+      console.log('--- Transfer Filtering Debug ---');
+      console.log('Selected Warehouse ID:', formData.from_warehouse_id);
+      console.log('Selected Warehouse Code:', selectedWh?.warehouse_code);
+      console.log('Total Master Vehicles:', vehicles.length);
+
+      const availableInWarehouse = currentInventory.filter(v => {
+        const warehouseIdNum = Number(v.from_warehouse_id);
+        const selectedIdNum = Number(formData.from_warehouse_id);
+        
+        const matchesId = !isNaN(warehouseIdNum) && warehouseIdNum === selectedIdNum;
+        const matchesCode = selectedWh && v.from_warehouse_id === selectedWh.warehouse_code;
+        
+        if (matchesId || matchesCode) {
+          console.log(`✅ Match Found: ${v.chassis_no} in ${v.from_warehouse_id}`);
+        }
+        
+        return matchesId || matchesCode;
+      });
+      
+      console.log('Available Units:', availableInWarehouse.length);
+      console.log('-------------------------------');
       
       setSourceVehicles(availableInWarehouse); 
       setTargetVehicles([]);
     } else setSourceVehicles([]);
-  }, [formData.from_warehouse_id, savedItems, setSourceVehicles, setTargetVehicles]);
+  }, [formData.from_warehouse_id, savedItems, vehicles, warehouses, setSourceVehicles, setTargetVehicles, stockSearchTerm]);
 
   useEffect(() => {
     if (viewMode === 'form' && !formData.transfer_no) {

@@ -86,13 +86,17 @@ export const stockReceiveApi = {
     if (USE_MOCK_DATA) {
       await mockDelay();
       const items = getStoredItems();
+      
+      // ดึงชื่อสาขาและคลังจากข้อมูลที่ส่งมา (ถ้ามี) หรือใช้ค่าว่าง
       const newItem: StockReceiveItem = {
         ...data,
         id: Date.now(),
-        branch_name: 'สาขาเมืองเชียงใหม่', // Mock default
-        warehouse_name: 'คลังสินค้าหลัก', // Mock default
-        status: 'received', // Auto receive in mock mode
-        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: Date.now() + idx }))
+        status: data.status || 'received', 
+        vehicles: data.vehicles.map((v, idx) => ({ 
+          ...v, 
+          id: v.id || (Date.now() + idx),
+          warehouse_id: data.warehouse_id // 📍 ตรวจสอบให้แน่ใจว่ารถทุกคันมีรหัสคลังติดไปด้วย
+        }))
       };
       saveItems([newItem, ...items]);
       return newItem;
@@ -118,7 +122,11 @@ export const stockReceiveApi = {
         ...items[index],
         ...data, 
         id: Number(id), 
-        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: v.id || Date.now() + idx })) 
+        vehicles: data.vehicles.map((v, idx) => ({ 
+          ...v, 
+          id: v.id || (Date.now() + idx),
+          warehouse_id: data.warehouse_id // 📍 ซิงค์รหัสคลังให้รถทุกคันตอนอัปเดตด้วยครับ
+        })) 
       };
       
       const newItems = [...items];

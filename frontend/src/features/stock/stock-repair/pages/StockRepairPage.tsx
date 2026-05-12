@@ -43,7 +43,7 @@ const StockRepairPage = () => {
 
   const { items, pagination, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
   const { items: branches } = useStockBranch();
-  const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, refresh: refreshVehicles } = useVehicleMaster();
+  const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
 
   // Handle vehicle master error
   useEffect(() => {
@@ -146,8 +146,29 @@ const StockRepairPage = () => {
   const handleSubmit = async () => {
     if (!formData.job_no || !formData.chassis_no) { Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่ JOB และหมายเลขตัวถัง'); return; }
     try {
-      if (editingId) { await updateItem(editingId, formData, repairLines); } else { await addItem(formData, repairLines); }
-      setViewMode('dashboard'); Alert.success('บันทึกข้อมูลเรียบร้อย');
+      Alert.loading('กำลังบันทึกข้อมูล...');
+      if (editingId) { 
+        await updateItem(editingId, formData, repairLines); 
+      } else { 
+        await addItem(formData, repairLines); 
+      }
+
+      // 🔗 Auto-sync with Master Vehicle
+      if (formData.chassis_no) {
+        await upsertVehicle({
+          chassis_no: formData.chassis_no,
+          contract_no: formData.contract_no,
+          license_plate: formData.license_plate,
+          brand_name: formData.brand,
+          model_name: formData.model_desc,
+          color_name: formData.color,
+          // If it has a contract, it's 'Reserved' (จองแล้ว)
+          stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย'
+        } as any);
+      }
+
+      setViewMode('dashboard'); 
+      Alert.success('บันทึกข้อมูลเรียบร้อย');
     } catch (error) {
       const err = error as { message?: string };
       Alert.error('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถบันทึกข้อมูลได้');
@@ -251,8 +272,8 @@ const StockRepairPage = () => {
           license_plate: v.license_plate || '-'
         }))} 
         columns={[
-          { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, 
-          { key: 'license_plate', label: 'เลขทะเบียน' }, 
+          { key: 'chassis_no', label: 'เลขตัวถัง', width: '180px' }, 
+          { key: 'contract_no', label: 'เลขที่สัญญา', width: '150px' },
           { key: 'brand', label: 'ยี่ห้อ / รุ่น' }
         ]} 
         onSelect={(v: any) => { 

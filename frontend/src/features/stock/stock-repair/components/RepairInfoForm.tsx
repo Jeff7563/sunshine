@@ -45,14 +45,14 @@ const RepairInfoForm = ({
                 <h4 className="text-2xl font-bold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ</h4>
               </div>
             </div>
-            
+
             <div className="flex items-center gap-4">
-              <input 
-                id="repair-excel-import" 
-                type="file" 
-                accept=".xlsx, .xls, .csv" 
-                className="hidden" 
-                onChange={onImportExcel} 
+              <input
+                id="repair-excel-import"
+                type="file"
+                accept=".xlsx, .xls, .csv"
+                className="hidden"
+                onChange={onImportExcel}
               />
               <button
                 type="button"
@@ -90,7 +90,7 @@ const RepairInfoForm = ({
             />
 
             <LookupInput
-              label="สาขาที่รับงาน *"
+              label="สาขาที่รับงาน"
               value={branches.find(b => b.id === formData.branch_id)?.branch_name ?? ''}
               onClick={() => setBranchModalOpen(true)}
               required
@@ -109,9 +109,9 @@ const RepairInfoForm = ({
             <FormInput
               label="เลขที่สัญญา (CONTRACT NO.)"
               value={formData.contract_no || ''}
-              onChange={e => setFormData({ ...formData, contract_no: e.target.value.toUpperCase() })}
-              placeholder="ระบุเลขที่สัญญา (ถ้ามี)..."
-              className="text-orange-600 font-bold bg-orange-50/10"
+              readOnly
+              placeholder="ดึงข้อมูลอัตโนมัติจากระบบขาย..."
+              className="text-orange-600 font-bold bg-slate-50"
             />
 
             <FormInput

@@ -81,9 +81,9 @@ export const useStockReceive = () => {
         reason: `รับรถเข้าสต็อกใหม่จากผู้ขาย รหัสใบรับ: ${data.receive_id} จำนวน ${vehicleList.length} รายการ`,
       });
 
-      // 🔗 Sync with Master Vehicle
-      newItem.vehicles.forEach(v => {
-        upsertVehicle({
+      // 🔗 Sync with Master Vehicle (Sequential to avoid race conditions)
+      for (const v of newItem.vehicles) {
+        await upsertVehicle({
           chassis_no: v.chassis_no,
           engine_no: v.engine_no,
           brand_name: v.brand,
@@ -93,13 +93,16 @@ export const useStockReceive = () => {
           engine_size: Number(v.engine_size),
           manufacture_year: v.manufacture_year,
           license_plate: v.license_plate,
+          condition: v.condition, 
+          type_code: v.type_code,
           branch_id: data.branch_id,
+          warehouse_id: data.warehouse_id,
           stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
           receive_id: data.receive_id,
           receive_date: data.receive_date,
           sale_price_vat: v.sale_price_vat,
         });
-      });
+      }
 
       await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
       Alert.success('บันทึกการรับรถสำเร็จ');
@@ -130,9 +133,9 @@ export const useStockReceive = () => {
         reason: `แก้ไขข้อมูลใบรับรถ เลขที่: ${data.receive_id}`,
       });
       
-      // 🔗 Sync with Master Vehicle
-      updated.vehicles.forEach(v => {
-        upsertVehicle({
+      // 🔗 Sync with Master Vehicle (Sequential to avoid race conditions)
+      for (const v of updated.vehicles) {
+        await upsertVehicle({
           chassis_no: v.chassis_no,
           engine_no: v.engine_no,
           brand_name: v.brand,
@@ -142,13 +145,16 @@ export const useStockReceive = () => {
           engine_size: Number(v.engine_size),
           manufacture_year: v.manufacture_year,
           license_plate: v.license_plate,
+          condition: v.condition, 
+          type_code: v.type_code,
           branch_id: data.branch_id,
+          warehouse_id: data.warehouse_id,
           stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
           receive_id: data.receive_id,
           receive_date: data.receive_date,
           sale_price_vat: v.sale_price_vat,
         });
-      });
+      }
 
       await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
       Alert.success('แก้ไขข้อมูลสำเร็จ');

@@ -4,7 +4,7 @@
 export type StockStatus = 'พร้อมขาย' | 'จองแล้ว' | 'รับเทิร์น' | 'ประมูล' | 'รับซื้อ' | 'รถคืน' | 'In Stock' | 'Ready for Sale';
 
 // สภาพสินค้า
-export type VehicleCondition = 'ใหม่' | 'มือสอง';
+export type VehicleCondition = 'ใหม่' | 'มือสอง' | 'รถใหม่' | 'รถมือสอง';
 
 /**
  * Requirement #51: ประเภทใบกำกับภาษี (Tax Invoice Types)
@@ -117,6 +117,7 @@ export interface MasterVehicle {
   engine_size: number;
   manufacture_year: number;
   license_plate?: string;
+  type_code?: string; // 🏷️ เพิ่มแบบ (TH) เข้าไปในเล่มทะเบียนหลักครับนาย
   
   // Stock Status
   branch_id: number;

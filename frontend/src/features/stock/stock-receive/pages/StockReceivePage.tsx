@@ -265,7 +265,7 @@ const StockReceivePage = () => {
                       onCancelImport={handleCancelImport}
                       importedFile={importedFile}
                       isReadOnly={formData.status === 'cancelled'}
-                      existingItems={items.map(i => ({ id: i.id, invoice_no: i.invoice_no }))}
+                      existingItems={items.filter(i => i.status !== 'cancelled').map(i => ({ id: i.id, invoice_no: i.invoice_no }))}
                       editingItemId={editingId}
                       userName={userName}
                     />
@@ -365,7 +365,7 @@ const StockReceivePage = () => {
         brandModalOpen={modals.brand} onCloseBrand={() => setModalOpen('brand', false)} brands={brands}
         onSelectBrand={(row) => { setVehicleForm((p) => ({ ...p, brand: String(row.brand_name ?? row.brand_code ?? '') })); setModalOpen('brand', false); }}
         modelModalOpen={modals.model} onCloseModel={() => setModalOpen('model', false)} modelLookupData={modelLookupData}
-        selectedBrand={vehicleForm.brand} onSelectModel={(row) => { setVehicleForm((p) => ({ ...p, model_desc: String(row.model_name ?? row.model_code ?? '') })); setModalOpen('model', false); }}
+        selectedBrand={vehicleForm.brand} onSelectModel={(row) => { setVehicleForm((p) => ({ ...p, model_desc: String(row.model_name ?? row.model_code ?? ''), type_code: String(row.model_code ?? '') })); setModalOpen('model', false); }}
         colorModalOpen={modals.color} onCloseColor={() => setModalOpen('color', false)} colors={colors}
         onSelectColor={(row) => { setVehicleForm((p) => ({ ...p, color: String(row.color_name ?? row.color_code ?? '') })); setModalOpen('color', false); }}
         storageModalOpen={modals.storage} onCloseStorage={() => setModalOpen('storage', false)}

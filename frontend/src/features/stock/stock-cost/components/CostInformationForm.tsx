@@ -21,6 +21,7 @@ const CostInformationForm = ({
   formData,
   setFormData,
   branches,
+  mockEmployees,
   openReceiveModal,
   setBranchModalOpen,
   setEmployeeModalOpen,
@@ -28,6 +29,12 @@ const CostInformationForm = ({
   dueDate,
   isReadOnly,
 }: CostInformationFormProps) => {
+  // Helper to find employee name
+  const getEmployeeDisplay = (id?: string) => {
+    if (!id) return '';
+    const emp = mockEmployees?.find(e => e.emp_code === id);
+    return emp ? `${id} - ${emp.name}` : id;
+  };
   // Helper to format date to DD/MM/YYYY
   const formatDisplayDate = (dateStr: string) => {
     if (!dateStr || dateStr === '-') return '-';
@@ -108,7 +115,7 @@ const CostInformationForm = ({
 
             <LookupInput
               label="ผู้รับสินค้า"
-              value={formData.receiver_id || ''}
+              value={getEmployeeDisplay(formData.receiver_id)}
               onClick={setEmployeeModalOpen}
               icon={<TbFolder size={18} />}
               disabled={isReadOnly}

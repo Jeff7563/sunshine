@@ -36,9 +36,9 @@ const CostLookupModals = ({
           { key: 'receive_date', label: 'วันที่รับ', width: '140px' },
           { key: 'creditor_name', label: 'เจ้าหนี้ / ผู้จำหน่าย', width: '280px' },
           { key: 'delivery_no', label: 'เลขใบส่งของ', width: '160px' },
-          { 
-            key: 'status', 
-            label: 'สถานะ', 
+          {
+            key: 'status',
+            label: 'สถานะ',
             width: '160px',
             render: (val) => {
               if (val === 'received') return <span className="text-emerald-600 font-bold whitespace-nowrap">✓ รับสินค้าแล้ว</span>;

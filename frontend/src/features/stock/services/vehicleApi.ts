@@ -20,6 +20,7 @@ const mapFromBackend = (item: any): MasterVehicle => ({
   warehouse_name: item.warehouse_name || item.WarehouseName,
   stock_status: item.stock_status || item.StockStatus,
   condition: item.condition || item.Condition,
+  type_code: item.type_code || item.TypeCode, // 🏷️ Mapping แบบ (TH)
   receive_id: item.receive_id || item.ReceiveId,
   receive_date: item.receive_date || item.ReceiveDate,
   contract_no: item.contract_no,
@@ -38,9 +39,9 @@ export const vehicleApi = {
       await mockDelay();
       const stored = localStorage.getItem('sunshine_master_vehicles');
       if (stored) return JSON.parse(stored);
-      // Initialize with empty array instead of mock data
-      localStorage.setItem('sunshine_master_vehicles', JSON.stringify([]));
-      return [];
+      // Initialize with mock data instead of empty array
+      localStorage.setItem('sunshine_master_vehicles', JSON.stringify(MASTER_VEHICLE_MOCK_DATA));
+      return MASTER_VEHICLE_MOCK_DATA;
     }
 
     const res = await api.get<ApiResponse<any[]>>('/stock/vehicles');
