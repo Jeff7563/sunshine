@@ -154,11 +154,18 @@ export const useStockRecall = () => {
   }, [items]);
 
   const clearHistory = useCallback(async () => {
-    // ฟังก์ชันนี้เก็บไว้สำหรับกรณีต้องการ Reset ข้อมูล (หน้า UI อาจจะยังใช้อยู่)
-    const result = await Alert.confirm('ล้างประวัติทั้งหมด?', 'ข้อมูลจะหายไปจากหน้าจอชั่วคราว');
+    const result = await Alert.confirm('ล้างประวัติทั้งหมด?', 'ข้อมูลทั้งหมดจะถูกลบออกจากระบบอย่างถาวร (รวมถึงในเครื่องของท่าน)');
     if (result.isConfirmed) {
-      setItems([]);
-      Alert.toast('ล้างประวัติชั่วคราวเรียบร้อย', 'success');
+      setLoading(true);
+      try {
+        await stockRecallApi.clearAll();
+        setItems([]);
+        Alert.success('ล้างประวัติทั้งหมดเรียบร้อยแล้ว');
+      } catch (err: any) {
+        Alert.error('ไม่สามารถล้างข้อมูลได้', err.message);
+      } finally {
+        setLoading(false);
+      }
     }
   }, []);
 

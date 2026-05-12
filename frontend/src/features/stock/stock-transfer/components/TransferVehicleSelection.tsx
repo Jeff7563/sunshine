@@ -225,7 +225,7 @@ function TransferVehicleSelection<T extends Vehicle>({
                 <th className="px-5 py-5 text-center">ขนาดเครื่อง</th>
                 <th className="px-6 py-5">เลขตัวถัง (VIN)</th>
                 <th className="px-5 py-5 text-center">ประเภทสินค้า</th>
-                <th className="px-10 py-5 text-center w-24">จัดการ</th>
+                <th className="px-8 py-5 text-center w-28">สถานะ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-orange-50">
@@ -263,10 +263,8 @@ function TransferVehicleSelection<T extends Vehicle>({
                   <td className="px-5 py-5 text-center">
                     <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-orange-500 text-white shadow-sm uppercase tracking-widest">{v.condition}</span>
                   </td>
-                  <td className="px-10 py-5 text-center">
-                    <button onClick={(e) => { e.stopPropagation(); if (onRemoveSingle) onRemoveSingle(v.id); else onMoveToSource(); }} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl border border-transparent hover:border-orange-100">
-                      <FaArrowLeft size={16} className="rotate-90" />
-                    </button>
+                  <td className="px-8 py-5 text-center">
+                    <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest text-nowrap">เตรียมโอนย้าย</span>
                   </td>
                 </tr>
               ))}
