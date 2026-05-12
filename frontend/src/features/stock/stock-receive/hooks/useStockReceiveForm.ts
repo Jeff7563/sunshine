@@ -162,8 +162,8 @@ export const useStockReceiveForm = () => {
   // Logic: "เมื่อกรอกเกรดขาออก เปลี่ยนสถานะออโต้"
   useEffect(() => {
     if (vehicleForm.current_status && vehicleForm.current_status !== '') {
-      if (vehicleForm.stock_status !== 'Ready for Sale') {
-        setVehicleForm(prev => ({ ...prev, stock_status: 'Ready for Sale' }));
+      if (vehicleForm.stock_status !== 'พร้อมขาย') {
+        setVehicleForm(prev => ({ ...prev, stock_status: 'พร้อมขาย' }));
       }
     } else {
       if (vehicleForm.stock_status !== 'In Stock') {
