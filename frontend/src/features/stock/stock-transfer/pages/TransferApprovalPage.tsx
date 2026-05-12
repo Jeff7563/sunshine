@@ -74,7 +74,7 @@ const TransferApprovalPage = () => {
     if (result.isConfirmed) {
       try {
         Alert.info('กำลังดำเนินการ...', 'กรุณารอสักครู่ขณะระบบกำลังบันทึกข้อมูล');
-        await approveItem(formData.id, userName || 'ADMIN', vehicles);
+        await approveItem(formData.id, vehicles);
         Alert.success('ดำเนินการอนุมัติสำเร็จ');
         setViewMode('list');
       } catch (err: any) {

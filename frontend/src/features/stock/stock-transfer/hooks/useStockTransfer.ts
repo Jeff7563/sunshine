@@ -119,6 +119,48 @@ export const useStockTransfer = () => {
   }, [fetchItems, userName]);
 
   /**
+   * อัปเดตรายการ (แก้ไขทั่วไป หรือ ยกเลิก)
+   */
+  const updateItem = useCallback(async (id: number, data: Partial<StockTransferItem>) => {
+    try {
+      let finalData = { ...data };
+      const isCancelling = data.status === 'cancelled';
+
+      // 🛡️ SECURITY: เตรียมข้อมูล Audit Log
+      const auditLog = createAuditEntry({
+        action_type: isCancelling ? 'CANCEL' : 'UPDATE',
+        module_name: 'stock-transfer',
+        ref_no: String(id),
+        performed_by: userName,
+        reason: isCancelling ? 'ยกเลิกรายการโอนย้ายรถ' : 'แก้ไขข้อมูลใบโอนย้าย',
+      });
+      console.log(`[SECURITY AUDIT]: Transfer ${isCancelling ? 'Cancelled' : 'Updated'}`, auditLog);
+
+      if (isCancelling) {
+        const currentItem = items.find(i => i.id === id);
+        if (currentItem && currentItem.vehicles) {
+          // ปลดล็อกรถ: เปลี่ยนสถานะกลับเป็นพร้อมขาย (PS)
+          finalData.vehicles = currentItem.vehicles.map(v => ({ ...v, transfer_status: 'PS' }));
+          
+          // Sync with Master Vehicle: แจ้งระบบว่ารถคันนี้กลับมาพร้อมขายที่สาขาเดิม
+          currentItem.vehicles.forEach(v => {
+            updateStockStatus(v.chassis_no, 'พร้อมขาย', 
+              { id: Number(currentItem.from_branch_id), name: currentItem.from_branch_name || '' }
+            );
+          });
+        }
+      }
+
+      const updatedItem = await stockTransferApi.update(id, finalData);
+      setItems((prev) => prev.map((item) => (item.id === id ? updatedItem : item)));
+      return updatedItem;
+    } catch (err: any) {
+      console.error('Update Failed', err);
+      throw err;
+    }
+  }, [items, updateStockStatus, userName]);
+
+  /**
    * ยืนยันการรับรถ (Receiving)
    */
   const receiveItem = useCallback(async (id: number, receiverId: string, receiveDate: string) => {
@@ -165,6 +207,14 @@ export const useStockTransfer = () => {
       throw err;
     }
   }, []);
+
+  /**
+   * ล้างข้อมูลทั้งหมด (Dev Utility)
+   */
+  const clearAll = useCallback(() => {
+    localStorage.removeItem('sunshine_stock_transfers_v3');
+    setItems([]);
+  }, []);
   
   return { 
     items, 
@@ -172,8 +222,10 @@ export const useStockTransfer = () => {
     error, 
     fetchItems, 
     addItem, 
+    updateItem, 
     approveItem, 
     receiveItem, 
-    deleteItem
+    deleteItem,
+    clearAll
   };
 };

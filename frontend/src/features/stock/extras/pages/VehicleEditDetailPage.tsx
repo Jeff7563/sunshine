@@ -13,6 +13,7 @@ import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import type { Account } from '@/features/auth/types';
 import type {
   VehicleEditDetailFormData,
   BrandItem,
