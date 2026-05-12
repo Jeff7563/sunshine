@@ -10,6 +10,6 @@ export const STATUS_MOCK_DATA: StatusItem[] = [
 
 export const STATUS_INITIAL_FORM: StatusFormData = {
   status_name: '',
-  warehouse_id: 0,
+  warehouse_id: '',
   is_active: true,
 };
