@@ -90,6 +90,7 @@ const parametersMenuItems: NavMenuItem[] = [
     icon: TbPackage,
     children: [
       { path: "/parameters/setup-finance/payment-type", label: "ประเภทการชำระเงิน" },
+      { path: "/parameters/setup-finance/payment-items", label: "รายการการชำระเงิน" },
     ],
   },
   {
