@@ -1,0 +1,85 @@
+import React from 'react';
+import { TbBookmark, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
+import { DashboardMainTable, SearchBar } from '../../../../../components';
+import { Brand } from '../mockBrandData';
+
+interface BrandHistoryProps {
+    brands: Brand[];
+    search: string;
+    setSearch: (val: string) => void;
+    onNew: () => void;
+    onEdit: (item: Brand) => void;
+}
+
+const BrandHistory: React.FC<BrandHistoryProps> = ({
+    brands,
+    search,
+    setSearch,
+    onNew,
+    onEdit
+}) => {
+    return (
+        <div className="max-w-[1400px] mx-auto space-y-8 animate-in fade-in duration-700">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row justify-between items-center gap-6 bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                <div className="flex items-center gap-5">
+                    <div className="w-16 h-16 bg-orange-600 text-white rounded-2xl flex items-center justify-center shadow-xl shadow-orange-200">
+                        <TbBookmark size={32} />
+                    </div>
+                    <div>
+                        <h1 className="text-2xl font-black text-slate-800 tracking-tight">Setup ยี่ห้อสินค้า</h1>
+                        <p className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-widest italic">Product Brand Configuration</p>
+                    </div>
+                </div>
+                <button 
+                    onClick={onNew}
+                    className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-orange-600 transition-all shadow-xl active:scale-95"
+                >
+                    <TbPlus size={20} /> เพิ่มยี่ห้อใหม่
+                </button>
+            </div>
+
+            {/* Table Section */}
+            <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+                <DashboardMainTable 
+                    title="รายชื่อยี่ห้อสินค้า"
+                    icon={TbBookmark}
+                    data={brands.filter(b => b.name.toLowerCase().includes(search.toLowerCase()) || b.id.toLowerCase().includes(search.toLowerCase()))}
+                    columns={[
+                        { header: 'รหัสยี่ห้อ', key: 'id', width: '150px', className: 'font-black text-orange-600' },
+                        { header: 'ชื่อยี่ห้อสินค้า', key: 'name', className: 'font-bold text-slate-700' },
+                        { header: 'แก้ไขล่าสุดโดย', key: 'updatedUser', width: '200px', align: 'center' },
+                        { header: 'วันที่แก้ไข', key: 'updatedDate', width: '200px', align: 'center' },
+                        { 
+                            header: 'จัดการ', 
+                            key: 'actions', 
+                            width: '120px', 
+                            align: 'center',
+                            render: (item: any) => (
+                                <div className="flex justify-center gap-2">
+                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all">
+                                        <TbEdit size={18} />
+                                    </button>
+                                    <button className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all">
+                                        <TbTrash size={18} />
+                                    </button>
+                                </div>
+                            )
+                        }
+                    ]}
+                    headerActions={
+                        <div className="relative w-full md:w-96">
+                            <SearchBar 
+                                value={search}
+                                onChange={(val) => setSearch(val)}
+                                placeholder="ค้นหารหัส หรือ ชื่อยี่ห้อ..."
+                            />
+                        </div>
+                    }
+                />
+            </div>
+        </div>
+    );
+};
+
+export default BrandHistory;

@@ -1,0 +1,74 @@
+import React from 'react';
+import { TbTable, TbChevronDown } from 'react-icons/tb';
+import { InventoryBalanceItem } from '../mockInventoryReportData';
+
+interface InventoryReportTableProps {
+    data: InventoryBalanceItem[];
+}
+
+const InventoryReportTable: React.FC<InventoryReportTableProps> = ({ data }) => {
+    return (
+        <section className="mt-8 rounded-[40px] border border-gray-100 bg-white shadow-xl shadow-gray-200/50 overflow-hidden animate-in slide-in-from-bottom duration-700">
+            <div className="p-8 border-b border-gray-50 bg-gray-50/30 flex justify-between items-center">
+                <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-4">
+                    <div className="p-2.5 bg-white rounded-xl shadow-sm">
+                        <TbTable size={24} className="text-orange-600" />
+                    </div>
+                    รายละเอียดสินค้าคงเหลือแยกตามคลัง (Stock Balance Report)
+                </h3>
+                <div className="flex items-center gap-4">
+                    <div className="px-5 py-2 bg-emerald-50 text-emerald-700 rounded-2xl text-sm font-semibold border border-emerald-100">
+                        มูลค่าคงคลังรวม: 1,240,500.00 บาท
+                    </div>
+                    <span className="px-5 py-2 bg-orange-50 text-orange-700 rounded-2xl text-sm font-semibold border border-orange-100">
+                        {data.length} รายการพบ
+                    </span>
+                </div>
+            </div>
+            
+            <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                    <thead className="bg-gray-50/30 text-gray-400">
+                        <tr>
+                            <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100">รหัสสินค้า (SKU)</th>
+                            <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100">ชื่อรายการสินค้า</th>
+                            <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-center">คลัง / ที่เก็บ</th>
+                            <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-right">จำนวนคงเหลือ</th>
+                            <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-right">จองไว้ (Allocated)</th>
+                            <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-right">จำนวนที่ขายได้</th>
+                            <th className="px-8 py-6 text-sm font-semibold text-gray-400 border-b border-gray-100 text-center">หน่วยนับ</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-50">
+                        {data.map((item, idx) => (
+                            <tr key={idx} className="hover:bg-orange-50/20 transition-all group cursor-pointer">
+                                <td className="px-8 py-7 text-sm font-semibold text-orange-600 tracking-tight">{item.sku}</td>
+                                <td className="px-8 py-7">
+                                    <span className="text-base font-semibold text-gray-700 leading-tight">{item.name}</span>
+                                </td>
+                                <td className="px-8 py-7 text-center">
+                                    <span className="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-100 text-gray-500 border border-gray-200/50">
+                                        {item.loc}
+                                    </span>
+                                </td>
+                                <td className="px-8 py-7 text-right text-xl font-bold text-gray-800">{item.onh}</td>
+                                <td className="px-8 py-7 text-right text-base font-semibold text-rose-400">{item.allo}</td>
+                                <td className="px-8 py-7 text-right text-xl font-bold text-emerald-600">{item.avail}</td>
+                                <td className="px-8 py-7 text-center text-sm font-semibold text-gray-400">{item.unit}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className="p-10 border-t border-gray-50 bg-gray-50/20 text-center">
+                <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-400 hover:text-orange-600 hover:border-orange-100 transition-all shadow-sm">
+                    ดูรายการสต็อกเพิ่มเติมทั้งหมด (LOAD MORE)
+                    <TbChevronDown className="group-hover:translate-y-0.5 transition-transform" />
+                </button>
+            </div>
+        </section>
+    );
+};
+
+export default InventoryReportTable;
