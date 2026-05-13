@@ -273,7 +273,7 @@ const VehicleEditDetailPage = () => {
                       <FormInput label="เลขที่สัญญา" value={formData.contract_no} onChange={handleChange('contract_no')} onBlur={(e) => handleSearchByField('contract_no', e.target.value)} />
                       <LookupInput 
                         label="รหัสผู้รับรถ" 
-                        value={formData.receiver_code ? `${formData.receiver_code}${employees.find(e => e.employee_code === formData.receiver_code) ? ` - ${employees.find(e => e.employee_code === formData.receiver_code)?.display_name}` : ''}` : ''} 
+                        value={formData.receiver_code ? `${formData.receiver_code}${employees?.find(e => e.employee_code === formData.receiver_code) ? ` - ${employees.find(e => e.employee_code === formData.receiver_code)?.first_name} ${employees.find(e => e.employee_code === formData.receiver_code)?.last_name}` : ''}` : ''} 
                         onClick={() => setModal('receiver', true)} 
                       />
                     </div>

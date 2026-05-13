@@ -103,7 +103,7 @@ export const useStockReceive = () => {
         created_by: userName,
       }));
 
-      await bulkUpsertVehicles(masterVehicles);
+      await bulkUpsertVehicles(masterVehicles as any);
 
       await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
       Alert.success('บันทึกการรับรถสำเร็จ');
@@ -114,7 +114,7 @@ export const useStockReceive = () => {
     } finally {
       setLoading(false);
     }
-  }, [fetchItems, pagination.currentPage, pagination.pageSize, upsertVehicle, userName]);
+  }, [fetchItems, pagination.currentPage, pagination.pageSize, bulkUpsertVehicles, userName]);
 
   /**
    * 📝 อัปเดตข้อมูลใบรับรถ
@@ -155,7 +155,7 @@ export const useStockReceive = () => {
         sale_price_vat: v.sale_price_vat,
       }));
 
-      await bulkUpsertVehicles(masterVehicles);
+      await bulkUpsertVehicles(masterVehicles as any);
 
       await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
       Alert.success('แก้ไขข้อมูลสำเร็จ');
@@ -166,7 +166,7 @@ export const useStockReceive = () => {
     } finally {
       setLoading(false);
     }
-  }, [fetchItems, pagination.currentPage, pagination.pageSize, upsertVehicle, userName]);
+  }, [fetchItems, pagination.currentPage, pagination.pageSize, bulkUpsertVehicles, userName]);
 
   /**
    * 🚫 ยกเลิกใบรับรถ

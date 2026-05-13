@@ -135,9 +135,10 @@ export const stockTransferApi = {
       await mockDelay();
       const mockData = getPersistentMockData();
       const index = mockData.findIndex(i => i.id === id);
-      if (index !== -1) {
-        mockData[index].status = 'approved';
-        mockData[index].vehicles = approvalData.vehicles;
+      const targetItem = mockData[index];
+      if (targetItem) {
+        targetItem.status = 'approved';
+        targetItem.vehicles = approvalData.vehicles;
         savePersistentMockData(mockData);
       }
       return { success: true };
@@ -155,9 +156,10 @@ export const stockTransferApi = {
       await mockDelay();
       const mockData = getPersistentMockData();
       const index = mockData.findIndex(i => i.id === id);
-      if (index !== -1) {
-        mockData[index].status = 'completed';
-        mockData[index].receive_date = receivingData.receive_date;
+      const targetItem = mockData[index];
+      if (targetItem) {
+        targetItem.status = 'completed';
+        targetItem.receive_date = receivingData.receive_date;
         savePersistentMockData(mockData);
       }
       return { success: true };

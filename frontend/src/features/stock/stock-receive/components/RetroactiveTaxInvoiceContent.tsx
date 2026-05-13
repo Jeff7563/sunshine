@@ -40,7 +40,7 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
       }
 
       try {
-        await updateInvoices(receiveDoc.id, toUpdate);
+        await updateInvoices(receiveDoc.id.toString(), toUpdate);
         Alert.success('บันทึกข้อมูลใบกำกับภาษีเรียบร้อย');
         // Clear state after success
         setReceiveDoc(null);

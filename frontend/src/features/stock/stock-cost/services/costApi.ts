@@ -75,12 +75,12 @@ export const stockCostApi = {
     if (USE_MOCK_DATA) {
       await mockDelay();
       const items = getStoredItems();
-      const newItem: StockCostItem = {
+      const newItem = {
         ...data,
         id: Date.now(),
         branch_name: 'สาขาเมืองเชียงใหม่',
         vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 1 }))
-      };
+      } as StockCostItem;
       saveItems([newItem, ...items]);
       return newItem;
     }
@@ -101,12 +101,12 @@ export const stockCostApi = {
       const index = items.findIndex(i => i.id === id);
       if (index === -1) throw new Error('ไม่พบรายการที่ต้องการแก้ไข');
 
-      const updatedItem: StockCostItem = { 
+      const updatedItem = { 
         ...items[index],
         ...data, 
         id, 
-        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: v.id || idx + 1 })) 
-      };
+        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: (v as any).id || idx + 1 })) 
+      } as StockCostItem;
       
       const newItems = [...items];
       newItems[index] = updatedItem;

@@ -88,16 +88,18 @@ export const stockReceiveApi = {
       const items = getStoredItems();
       
       // ดึงชื่อสาขาและคลังจากข้อมูลที่ส่งมา (ถ้ามี) หรือใช้ค่าว่าง
-      const newItem: StockReceiveItem = {
+      const newItem = {
         ...data,
         id: Date.now(),
+        branch_name: '', 
+        warehouse_name: '',
         status: data.status || 'received', 
         vehicles: data.vehicles.map((v, idx) => ({ 
           ...v, 
           id: v.id || (Date.now() + idx),
-          warehouse_id: data.warehouse_id // 📍 ตรวจสอบให้แน่ใจว่ารถทุกคันมีรหัสคลังติดไปด้วย
+          warehouse_id: data.warehouse_id 
         }))
-      };
+      } as StockReceiveItem;
       saveItems([newItem, ...items]);
       return newItem;
     }
@@ -118,16 +120,16 @@ export const stockReceiveApi = {
       const index = items.findIndex(i => i.id === Number(id) || i.receive_id === id);
       if (index === -1) throw new Error('ไม่พบรายการที่ต้องการแก้ไข');
 
-      const updatedItem: StockReceiveItem = { 
+      const updatedItem = { 
         ...items[index],
         ...data, 
         id: Number(id), 
         vehicles: data.vehicles.map((v, idx) => ({ 
           ...v, 
           id: v.id || (Date.now() + idx),
-          warehouse_id: data.warehouse_id // 📍 ซิงค์รหัสคลังให้รถทุกคันตอนอัปเดตด้วยครับ
+          warehouse_id: data.warehouse_id 
         })) 
-      };
+      } as StockReceiveItem;
       
       const newItems = [...items];
       newItems[index] = updatedItem;

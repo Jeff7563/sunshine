@@ -28,7 +28,6 @@ interface TransferVehicleSelectionProps<T extends Vehicle> {
   onToggleTarget: (id: number) => void;
   onMoveToTarget: () => void;
   onMoveToSource: () => void;
-  onRemoveSingle?: (id: number) => void;
   warehouses?: any[];
   sourceTitle?: string;
   targetTitle?: string;
@@ -48,7 +47,6 @@ function TransferVehicleSelection<T extends Vehicle>({
   onToggleTarget,
   onMoveToTarget,
   onMoveToSource,
-  onRemoveSingle,
   warehouses = [],
   sourceTitle = "รถคงเหลือในคลังต้นทาง",
   targetTitle = "รายการที่เลือกเตรียมโอนย้าย",

@@ -6,78 +6,74 @@ import type { StockRepairItem } from '../types';
 export const STOCK_REPAIR_MOCK_DATA: StockRepairItem[] = [
   {
     id: 1,
-    repair_no: 'REP-2026-0001',
-    repair_date: '2026-05-10',
+    record_no: 'REP-690312-001',
+    job_no: 'JOB-2026-0001',
+    record_date: '2026-05-10',
     chassis_no: 'VIN-001',
     engine_no: 'ENG-001',
     brand: 'Honda',
+    model_name: 'CB150R',
     model_desc: 'CB150R',
+    color: 'Red',
+    type_code: 'MC',
+    engine_size: '150',
+    condition: 'รถใหม่',
     branch_id: 1,
-    branch_name: 'สาขาเมืองเชียงใหม่',
-    warehouse_id: 3,
-    warehouse_name: 'คลังสาขาหางดง',
-    current_status: 'recorded',
-    repair_staff_id: 'STF-001',
-    repair_staff_name: 'ช่างสมชาย ใจดี',
-    total_amount: 1500,
-    remark: 'เปลี่ยนถ่ายน้ำมันเครื่องและตรวจเช็คระยะ',
-    created_by: 'Test Admin',
-    created_at: '2026-05-10T08:00:00Z',
-    updated_at: '2026-05-10T08:00:00Z',
-    items: [
+    staff_id: 'STF-001',
+    mechanic_id: 'M001',
+    vat_rate: 7,
+    current_status: 'pending',
+    repair_items: [
       {
         id: 1,
-        repair_id: 1,
-        part_no: 'OIL-001',
-        part_name: 'น้ำมันเครื่องสังเคราะห์ 10W-40',
-        qty: 1,
-        unit_price: 350,
-        amount: 350,
-        status: 'completed'
+        item_name: 'น้ำมันเครื่องสังเคราะห์ 10W-40',
+        quantity: 1,
+        unit_cost: 350,
+        item_vat: 24.5,
+        total_inc_vat: 374.5
       },
       {
         id: 2,
-        repair_id: 1,
-        part_no: 'LAB-001',
-        part_name: 'ค่าแรงตรวจเช็คระยะ',
-        qty: 1,
-        unit_price: 1150,
-        amount: 1150,
-        status: 'completed'
+        item_name: 'ค่าแรงตรวจเช็คระยะ',
+        quantity: 1,
+        unit_cost: 1150,
+        item_vat: 80.5,
+        total_inc_vat: 1230.5
       }
-    ]
+    ],
+    created_by: 'Test Admin',
+    created_date: '2026-05-10T08:00:00Z'
   },
   {
     id: 2,
-    repair_no: 'REP-2026-0002',
-    repair_date: '2026-05-11',
+    record_no: 'REP-690312-002',
+    job_no: 'JOB-2026-0002',
+    record_date: '2026-05-11',
     chassis_no: 'VIN-002',
     engine_no: 'ENG-002',
     brand: 'Yamaha',
+    model_name: 'YZF-R15',
     model_desc: 'YZF-R15',
+    color: 'Blue',
+    type_code: 'MC',
+    engine_size: '155',
+    condition: 'รถใหม่',
     branch_id: 1,
-    branch_name: 'สาขาเมืองเชียงใหม่',
-    warehouse_id: 3,
-    warehouse_name: 'คลังสาขาหางดง',
+    staff_id: 'STF-002',
+    mechanic_id: 'M002',
+    vat_rate: 7,
     current_status: 'pending',
-    repair_staff_id: 'STF-002',
-    repair_staff_name: 'ช่างวิชัย รวดเร็ว',
-    total_amount: 800,
-    remark: 'ตั้งโซ่และเช็คระบบไฟ',
-    created_by: 'Test Admin',
-    created_at: '2026-05-11T09:30:00Z',
-    updated_at: '2026-05-11T09:30:00Z',
-    items: [
+    repair_items: [
       {
         id: 3,
-        repair_id: 2,
-        part_no: 'LAB-002',
-        part_name: 'ค่าแรงปรับตั้งโซ่',
-        qty: 1,
-        unit_price: 200,
-        amount: 200,
-        status: 'pending'
+        item_name: 'ค่าแรงปรับตั้งโซ่',
+        quantity: 1,
+        unit_cost: 200,
+        item_vat: 14,
+        total_inc_vat: 214
       }
-    ]
+    ],
+    created_by: 'Test Admin',
+    created_date: '2026-05-11T09:30:00Z'
   }
 ];

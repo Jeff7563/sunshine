@@ -10,7 +10,7 @@ import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
-import type { TransferBranchFormData, TransferBranchVehicle, StockTransferItem } from '../types';
+import type { TransferBranchFormData, TransferBranchVehicle, StockTransferItem, TransferVehicle } from '../types';
 import TransferHeaderForm from '../components/TransferHeaderForm';
 import TransferVehicleSelection from '../components/TransferVehicleSelection';
 import TransferDashboard from '../components/TransferDashboard';
@@ -103,12 +103,15 @@ const StockTransferPage = () => {
 
         return { 
           ...v, 
-          id: v.vehicle_id, 
-          brand: v.brand_name,
-          model_desc: v.model_name,
+          id: Number(v.vehicle_id || 0) || Date.now(), 
+          brand: v.brand_name || '',
+          model_name: v.model_name || '',
+          model_desc: v.model_name || '',
+          color: v.color_name || '',
+          engine_size: v.engine_size?.toString() || '0',
           from_warehouse_id: currentWarehouse, 
           transfer_status: v.stock_status === 'พร้อมขาย' ? currentStatus : v.stock_status 
-        };
+        } as TransferVehicle;
       });
 
       // Filter vehicles that are actually in the selected warehouse (match by ID or Code)
@@ -119,7 +122,7 @@ const StockTransferPage = () => {
         const selectedIdNum = Number(formData.from_warehouse_id);
         
         const matchesId = !isNaN(warehouseIdNum) && warehouseIdNum === selectedIdNum;
-        const matchesCode = selectedWh && v.from_warehouse_id === selectedWh.warehouse_code;
+        const matchesCode = selectedWh && v.from_warehouse_id?.toString() === selectedWh.warehouse_code;
         
         return matchesId || matchesCode;
       });
