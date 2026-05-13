@@ -85,7 +85,7 @@ export const authAPI = {
   },
 
   /**
-   * ดึงข้อมูลผู้ใช้ปัจจุบัน — ชี้ไปที่ /auth/profile
+   * ดึงข้อมูลผู้ใช้ปัจจุบัน
    */
   getCurrentUser: async (): Promise<{ account: Account; menus: UserMenu[] } | null> => {
     try {

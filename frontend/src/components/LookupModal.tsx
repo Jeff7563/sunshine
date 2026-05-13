@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
+import { HiOutlineArrowsUpDown } from 'react-icons/hi2';
 import { TbFolder } from 'react-icons/tb';
 
 export interface LookupColumn {
@@ -289,7 +290,7 @@ const LookupModal = ({
                   disabled={safePage <= 1}
                   className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-orange-500 disabled:opacity-30"
                 >
-                  <FaMagnifyingGlass className="rotate-180" size={12} />
+                  <HiOutlineArrowsUpDown className="rotate-180" size={12} />
                 </button>
                 <span className="text-sm font-semibold text-gray-700 min-w-[3rem] text-center">
                   {safePage} / {totalPages}
@@ -299,7 +300,7 @@ const LookupModal = ({
                   disabled={safePage >= totalPages}
                   className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-orange-500 disabled:opacity-30"
                 >
-                  <FaMagnifyingGlass size={12} />
+                  <HiOutlineArrowsUpDown size={12} />
                 </button>
               </div>
             )}

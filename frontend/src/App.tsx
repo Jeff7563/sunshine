@@ -123,6 +123,10 @@ import { CollectionZones } from './features/parameters/setup-sell/setup-collecti
 import { OtherWorkPage } from './features/parameters/setup-sell/setup-other-work';
 import { ExpenseEntryPage } from './features/parameters/setup-sell/setup-expense-entries';
 import { DocumentAttachmentPage } from './features/parameters/setup-sell/setup-document-attachments';
+import { RejectionReasonPage } from './features/parameters/setup-rejection-reasons';
+import { DepositTypesPage } from './features/parameters/setup-sell/setup-deposit-types';
+import { default as PaymentTypeSetup } from './features/parameters/setup-finance/finance-types';
+import { PaymentItemSetup } from './features/parameters/setup-finance/finance-payment';
 import { AdminRoute } from './features/auth';
 import { SystemStatusPage, StockStatusPage } from './features/system-monitor';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -194,6 +198,10 @@ function App() {
               <Route path="setup-sell/setup-other-work" element={<OtherWorkPage />} />
               <Route path="setup-sell/setup-expense-entries" element={<ExpenseEntryPage />} />
               <Route path="setup-sell/setup-document-attachments" element={<DocumentAttachmentPage />} />
+              <Route path="setup-sell/deposit-types" element={<DepositTypesPage />} />
+              <Route path="setup-rejection-reasons" element={<RejectionReasonPage />} />
+              <Route path="setup-finance/payment-type" element={<PaymentTypeSetup />} />
+              <Route path="setup-finance/payment-items" element={<PaymentItemSetup />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />

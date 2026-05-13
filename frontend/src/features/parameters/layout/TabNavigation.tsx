@@ -7,6 +7,7 @@ import {
   TbPackage,
   TbChevronDown,
   TbMapPin,
+  TbFileSad,
 } from "react-icons/tb";
 import type { IconType } from "react-icons";
 
@@ -84,6 +85,15 @@ const parametersMenuItems: NavMenuItem[] = [
     ],
   },
   {
+    id: "finance-setup",
+    label: "Setup การเงิน",
+    icon: TbPackage,
+    children: [
+      { path: "/parameters/setup-finance/payment-type", label: "ประเภทการชำระเงิน" },
+      { path: "/parameters/setup-finance/payment-items", label: "รายการการชำระเงิน" },
+    ],
+  },
+  {
     id: "branch-setup",
     label: "สาขา",
     icon: TbMapPin,
@@ -146,6 +156,10 @@ const parametersMenuItems: NavMenuItem[] = [
         path: "/parameters/setup-sell/setup-document-attachments",
         label: "เอกสารแนบ",
       },
+      {
+      path: "/parameters/setup-sell/deposit-types",
+      label: "ประเภทเงินมัดจำ",
+      }
     ],
   },
   {
@@ -153,6 +167,12 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup เลขที่เอกสาร",
     icon: TbPackage,
     path: "/parameters/setup-number",
+  },
+  {
+    id: "rejection-reason-setup",
+    label: "Setup เหตุผลการปฏิเสธ",
+    icon: TbFileSad,
+    path: "/parameters/setup-rejection-reasons",
   },
 ];
 
