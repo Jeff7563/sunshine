@@ -1,7 +1,14 @@
 import axios from 'axios';
 import { getStoredToken } from '../utils';
 
-const BASE_URL = (import.meta as any).env.VITE_BACKEND_URL || 'http://10.10.10.70:8099';
+// ฟังก์ชันดึง URL ของ Backend จาก Environment Variables
+const getBackendURL = (): string => {
+  const envURL = (import.meta as any).env.VITE_BACKEND_URL;
+  if (!envURL) {
+    throw new Error('Missing VITE_BACKEND_URL in frontend .env');
+  }
+  return String(envURL).replace(/\/$/, '');
+};
 
 // สร้าง Instance ของ Axios
 const api = axios.create({

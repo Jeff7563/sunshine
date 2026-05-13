@@ -14,6 +14,8 @@ interface ProtectedMenuRouteProps {
 export const ProtectedMenuRoute = ({ children, requiredPath }: ProtectedMenuRouteProps) => {
   const { menus, loading } = useMenu();
 
+  const flatMenus = menus.flatMap((menu) => [menu, ...(menu.children || [])]);
+
   // รอโหลดข้อมูลเมนู
   if (loading) {
     return (
@@ -24,11 +26,11 @@ export const ProtectedMenuRoute = ({ children, requiredPath }: ProtectedMenuRout
   }
 
   // เช็คว่ามีสิทธิ์เข้าถึง path นี้หรือไม่
-  const hasAccess = menus.some((menu) => menu.path === requiredPath);
+  const hasAccess = flatMenus.some((menu) => menu.path === requiredPath);
 
   if (!hasAccess) {
     // ถ้าไม่มีสิทธิ์ redirect ไปหน้าแรกที่มีสิทธิ์
-    const firstMenu = menus[0];
+    const firstMenu = flatMenus[0];
     if (firstMenu) {
       return <Navigate to={firstMenu.path} replace />;
     }
