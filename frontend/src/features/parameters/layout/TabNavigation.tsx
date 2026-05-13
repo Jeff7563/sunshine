@@ -91,6 +91,7 @@ const parametersMenuItems: NavMenuItem[] = [
     children: [
       { path: "/parameters/setup-finance/payment-type", label: "ประเภทการชำระเงิน" },
       { path: "/parameters/setup-finance/payment-items", label: "รายการการชำระเงิน" },
+      { path: "/parameters/setup-finance/bank", label: "ธนาคาร" },
     ],
   },
   {

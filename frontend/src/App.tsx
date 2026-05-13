@@ -126,6 +126,7 @@ import { RejectionReasonPage } from './features/parameters/setup-rejection-reaso
 import { DepositTypesPage } from './features/parameters/setup-sell/setup-deposit-types';
 import { default as PaymentTypeSetup } from './features/parameters/setup-finance/finance-types';
 import { PaymentItemSetup } from './features/parameters/setup-finance/finance-payment';
+import { BankPage } from './features/parameters/setup-finance/finance-bank';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -197,6 +198,7 @@ function App() {
               <Route path="setup-rejection-reasons" element={<RejectionReasonPage />} />
               <Route path="setup-finance/payment-type" element={<PaymentTypeSetup />} />
               <Route path="setup-finance/payment-items" element={<PaymentItemSetup />} />
+              <Route path="setup-finance/bank" element={<BankPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
