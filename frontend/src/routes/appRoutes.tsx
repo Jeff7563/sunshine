@@ -9,6 +9,7 @@ import { Administration } from '../features/administration';
 import { AccountManagement } from '../features/accounts';
 import ProductSalesPage from '../features/premiums/components/sales/ProductSalesPage';
 import SalesPromotionPage from '../features/premiums/components/sales/SalesPromotionPage';
+import { SystemStatusPage } from '../features/system-monitor';
 
 const AppRoutes = () => {
   return (
@@ -115,6 +116,16 @@ const AppRoutes = () => {
           <Route
             path="accounts"
             element={<AccountManagement />}
+          />
+          
+          {/* Developer / Admin Only */}
+          <Route
+            path="system-status"
+            element={
+              <AdminRoute>
+                <SystemStatusPage />
+              </AdminRoute>
+            }
           />
         </Route>
 

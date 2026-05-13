@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getStoredToken } from '../utils';
+import { logger } from '../utils/logger';
 
 // ฟังก์ชันดึง URL ของ Backend จาก Environment Variables
 const getBackendURL = (): string => {
@@ -58,6 +59,9 @@ api.interceptors.response.use(
     };
     normalizedError.status = error.response?.status;
     normalizedError.response = error.response;
+
+    // บันทึกลง System Log อัตโนมัติ
+    logger.log(normalizedError);
 
     return Promise.reject(normalizedError);
   }

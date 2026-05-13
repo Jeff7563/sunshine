@@ -123,6 +123,8 @@ import { CollectionZones } from './features/parameters/setup-sell/setup-collecti
 import { OtherWorkPage } from './features/parameters/setup-sell/setup-other-work';
 import { ExpenseEntryPage } from './features/parameters/setup-sell/setup-expense-entries';
 import { DocumentAttachmentPage } from './features/parameters/setup-sell/setup-document-attachments';
+import { AdminRoute } from './features/auth';
+import { SystemStatusPage, StockStatusPage } from './features/system-monitor';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -196,6 +198,25 @@ function App() {
             <Route path="administration" element={<Administration />} />
             <Route path="accounts" element={<AccountManagement />} />
             <Route path="setup-product" element={<ParametersPage />} />
+            
+            {/* Developer / Admin Only */}
+            <Route
+              path="system-status"
+              element={
+                <AdminRoute>
+                  <SystemStatusPage />
+                </AdminRoute>
+              }
+            />
+            
+            <Route
+              path="system-status/stock"
+              element={
+                <AdminRoute>
+                  <StockStatusPage />
+                </AdminRoute>
+              }
+            />
 
             {/* Stock Management */}
             <Route path="stock" element={<StockLayout />}>
