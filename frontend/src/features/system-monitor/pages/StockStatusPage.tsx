@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { FaArrowLeft, FaBoxOpen, FaCode, FaCheckCircle, FaExclamationCircle, FaPlay, FaSpinner, FaHistory, FaLightbulb, FaTools, FaChevronRight, FaBug, FaTrash, FaSyncAlt } from 'react-icons/fa';
+import { FaBoxOpen, FaCode, FaCheckCircle, FaExclamationCircle, FaPlay, FaSpinner, FaLightbulb, FaTools, FaChevronRight, FaBug, FaTrash, FaSyncAlt } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import api from '../../../services/api';
 import { logger, SystemLog } from '../../../utils/logger';
+import LoadingSkeleton from '../components/LoadingSkeleton';
 
 interface Endpoint {
   method: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -95,28 +96,34 @@ const StockStatusPage: React.FC = () => {
   const [selectedLog, setSelectedLog] = useState<SystemLog | null>(null);
   const [filterSeverity, setFilterSeverity] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
   // Pagination for Stock Logs
   const [currentLogPage, setCurrentLogPage] = useState(1);
   const logsPerPage = 6;
 
   const refreshLogs = () => {
-    const allLogs = logger.getLogs();
-    const filtered = allLogs.filter(log => {
-      const isStock = log.path.includes('/stock');
-      const matchesSeverity = filterSeverity === 'all' || log.severity === filterSeverity;
-      const matchesSearch = log.message.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.path.toLowerCase().includes(searchTerm.toLowerCase());
+    setLoading(true);
+    setTimeout(() => {
+      const allLogs = logger.getLogs();
+      const filtered = allLogs.filter(log => {
+        const isStock = log.path.includes('/stock');
+        const matchesSeverity = filterSeverity === 'all' || log.severity === filterSeverity;
+        const matchesSearch = log.message.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          log.path.toLowerCase().includes(searchTerm.toLowerCase());
 
-      return isStock && matchesSeverity && matchesSearch;
-    });
-    setStockLogs(filtered);
-    if (filtered.length > 0 && !selectedLog) setSelectedLog(filtered[0]);
+        return isStock && matchesSeverity && matchesSearch;
+      });
+      setStockLogs(filtered);
+      if (filtered.length > 0 && !selectedLog) setSelectedLog(filtered[0] || null);
+      setLastUpdated(new Date());
+      setLoading(false);
+    }, 800);
   };
 
   useEffect(() => {
     refreshLogs();
-
     const handleNewLog = () => {
       refreshLogs();
     };
@@ -136,7 +143,7 @@ const StockStatusPage: React.FC = () => {
       acc.push({ ...log, count: 1 });
     }
     return acc;
-  }, []);
+  }, []).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
   // Pagination Logic for Logs
   const totalLogPages = Math.ceil(aggregatedStockLogs.length / logsPerPage);
@@ -359,9 +366,23 @@ const StockStatusPage: React.FC = () => {
               <option value="warning">Warning</option>
               <option value="info">Info</option>
             </select>
+            <div className="text-right hidden sm:block ml-2">
+              <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider leading-none">อัปเดตล่าสุด</p>
+              <p className="text-xs text-gray-300 font-medium">{lastUpdated.toLocaleTimeString('th-TH')} น.</p>
+            </div>
+            <button
+              onClick={refreshLogs}
+              disabled={loading}
+              className={`p-2 rounded-xl transition-all flex items-center justify-center ${
+                loading ? 'text-gray-600' : 'text-gray-400 hover:text-orange-500'
+              }`}
+              title="รีเฟรชข้อมูล"
+            >
+              <FaSyncAlt className={loading ? 'animate-spin text-orange-500' : ''} />
+            </button>
             <button
               onClick={() => { logger.clear(); setStockLogs([]); setSelectedLog(null); }}
-              className="p-2 text-gray-400 hover:text-white transition-colors ml-2"
+              className="p-2 text-gray-400 hover:text-red-500 transition-colors ml-1"
               title="ลบประวัติ"
             >
               <FaTrash />
@@ -369,8 +390,12 @@ const StockStatusPage: React.FC = () => {
           </div>
         </div>
 
-
-        <div className="flex flex-col lg:flex-row flex-1">
+        {loading ? (
+          <div className="p-8">
+            <LoadingSkeleton />
+          </div>
+        ) : (
+          <div className="flex flex-col lg:flex-row flex-1">
           {/* Left Side: Error List with Pagination */}
           <div className="lg:w-1/3 border-r border-gray-100 flex flex-col bg-gray-50/30">
             <div className="flex-1">
@@ -400,16 +425,23 @@ const StockStatusPage: React.FC = () => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-0.5">
-                          <span className={`text-[8px] font-bold px-1 py-0.5 rounded uppercase tracking-tighter ${log.severity === 'critical' ? 'bg-red-600 text-white' :
+                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-tighter ${log.severity === 'critical' ? 'bg-red-600 text-white' :
                               log.severity === 'error' ? 'bg-orange-500 text-white' :
                                 log.severity === 'warning' ? 'bg-yellow-400 text-yellow-900' :
                                   'bg-blue-500 text-white'
                             }`}>
                             {log.severity}
                           </span>
-                          <p className="text-sm font-semibold text-gray-800 truncate">{log.message}</p>
+                          <p className="text-base font-semibold text-gray-800 truncate">{log.message}</p>
                         </div>
-                        <p className="text-xs font-semibold text-gray-500 opacity-70">{new Date(log.timestamp).toLocaleTimeString()} - {log.path}</p>
+                        <div className="flex items-center justify-between mt-1 gap-2">
+                          <span className="text-xs font-mono text-gray-500 bg-gray-100 px-2 py-0.5 rounded break-all line-clamp-1 hover:line-clamp-none cursor-help transition-all flex-1" title={log.path}>
+                            {log.path}
+                          </span>
+                          <span className="text-base font-semibold text-gray-500 shrink-0">
+                            {new Date(log.timestamp).toLocaleTimeString('th-TH')} น.
+                          </span>
+                        </div>
                       </div>
                       <FaChevronRight className={`text-gray-300 text-[10px] transition-transform ${selectedLog?.id === log.id ? 'translate-x-1 text-red-500' : ''}`} />
                     </button>
@@ -461,14 +493,14 @@ const StockStatusPage: React.FC = () => {
 
                 <div className="flex flex-col gap-6">
                   {/* Row 1: Raw Data (Compact) */}
-                  <div className="space-y-2">
-                    <h4 className="text-sm font-semibold text-gray-400 uppercase flex items-center gap-2">
-                      <FaCode /> Raw Data
-                    </h4>
-                    <pre className="p-4 bg-gray-900 text-green-400 rounded-xl text-xs font-semibold font-mono overflow-auto max-h-[500px] leading-relaxed scrollbar-thin scrollbar-thumb-gray-700 whitespace-pre-wrap break-all">
-                      {JSON.stringify(selectedLog.details, null, 2).replace(/\\n/g, '\n')}
-                    </pre>
-                  </div>
+                    <div className="space-y-4">
+                      <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                        <FaCode /> RAW DATA
+                      </h4>
+                      <pre className="p-6 bg-gray-900 text-green-400 rounded-3xl text-sm font-semibold font-mono overflow-auto max-h-[600px] leading-relaxed scrollbar-thin scrollbar-thumb-gray-700 whitespace-pre-wrap break-all">
+                        {JSON.stringify(selectedLog.details, null, 2).replace(/\\n/g, '\n')}
+                      </pre>
+                    </div>
 
                   {/* Row 2: Analysis & Solutions (Side by Side) */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -502,6 +534,7 @@ const StockStatusPage: React.FC = () => {
             )}
           </div>
         </div>
+        )}
       </div>
 
       <style>{`
