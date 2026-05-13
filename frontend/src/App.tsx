@@ -125,12 +125,14 @@ import { ExpenseEntryPage } from './features/parameters/setup-sell/setup-expense
 import { DocumentAttachmentPage } from './features/parameters/setup-sell/setup-document-attachments';
 import { AdminRoute } from './features/auth';
 import { SystemStatusPage, StockStatusPage } from './features/system-monitor';
+import ErrorBoundary from './components/ErrorBoundary';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
+    <ErrorBoundary>
+      <AuthProvider>
+        <Router>
         <Routes>
           {/* Public Routes */}
           <Route
@@ -311,7 +313,8 @@ function App() {
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </Router>
-    </AuthProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 
