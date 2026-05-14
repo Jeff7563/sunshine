@@ -8,7 +8,7 @@
  * 4. การจัดการรายการค้างจ่าย (Backlog) และการคำนวณค่าเสื่อมสภาพสินค้า (Depreciation)
  * 5. ระบบแจ้งเตือนสินค้าสต็อกต่ำ (Low Stock Alerts) และข้อมูลสรุปยอดเคลื่อนไหวล่าสุด
  */
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
@@ -24,14 +24,15 @@ import PremiumsAdjustmentPage from '../pages/PremiumsAdjustmentPage';
 
 // Constants & Types
 import { INITIAL_ITEMS, GiftStockItem } from './constants';
+import { parseGiftSpareHubView, syncGiftSpareHubToUrl, type GiftSpareHubView } from '../giftSpareHubView';
+import { applyGiftSpareQuickAction, type GiftSpareDashboardAction } from '../dashboard/quickActions';
 
 const GiftSpareStockPage = () => {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
-    const initialView = (searchParams.get('view') as any) || 'dashboard';
 
     // Navigation State
-    const [view, setView] = useState<'dashboard' | 'cut-pending' | 'front-sale' | 'depreciation' | 'import' | 'management' | 'track-order' | 'warehouse-status' | 'adjustment'>(initialView);
+    const [view, setView] = useState<GiftSpareHubView>(() => parseGiftSpareHubView(searchParams.get('view')));
 
     // Data States
     const [items, setItems] = useState<GiftStockItem[]>(INITIAL_ITEMS);
@@ -44,12 +45,21 @@ const GiftSpareStockPage = () => {
     const [cutForm, setCutForm] = useState({ itemCode: '', qty: 1, contractNo: '', port: '' });
     const [depreciationForm, setDepreciationForm] = useState({ itemCode: '', qty: 1, rate: 0, reason: '' });
 
-    // Sync view with URL params
+    // Sync view with URL params (รองรับปุ่มย้อนกลับของเบราว์เซอร์)
     useEffect(() => {
-        const v = searchParams.get('view');
-        if (v) setView(v as any);
-        else setView('dashboard');
+        setView(parseGiftSpareHubView(searchParams.get('view')));
     }, [searchParams]);
+
+    const goDashboard = useCallback(() => {
+        setSearchParams({});
+    }, [setSearchParams]);
+
+    const handleQuickAction = useCallback(
+        (action: GiftSpareDashboardAction) => {
+            applyGiftSpareQuickAction(action, { navigate, setHubView: setView, setSearchParams });
+        },
+        [navigate, setSearchParams]
+    );
 
     // --- Handlers ---
     const handleStatusChange = (id: number, newStatus: string) => {
@@ -101,7 +111,7 @@ const GiftSpareStockPage = () => {
             if (result.isConfirmed) {
                 callback();
                 void Swal.fire({ title: 'สำเร็จ!', text: 'บันทึกข้อมูลเรียบร้อยแล้ว', icon: 'success', confirmButtonColor: '#ea580c' });
-                setView('dashboard');
+                goDashboard();
             }
         });
     };
@@ -123,22 +133,22 @@ const GiftSpareStockPage = () => {
                 onExport={handleExport}
                 onStatusChange={handleStatusChange}
                 getDaysSince={getDaysSince}
-                onNavigateAction={(action) => {
-                    if (action.view) {
-                        setView(action.view as any);
-                    }
-                }}
-                onOrderNow={(alert) => alert.stock === 0 ? setView('track-order') : navigate('/premiums/receive')}
-                onManageItem={() => setView('management')}
+                onQuickAction={handleQuickAction}
+                onOrderNow={(alert) =>
+                    alert.stock === 0
+                        ? syncGiftSpareHubToUrl(setView, setSearchParams, 'track-order')
+                        : navigate('/premiums/receive')
+                }
+                onManageItem={() => syncGiftSpareHubToUrl(setView, setSearchParams, 'management')}
             />
         );
     }
 
     // --- Navigation Views ---
-    if (view === 'front-sale') return <ProductSalesPage onBack={() => { setSearchParams({}); setView('dashboard'); }} />;
-    if (view === 'management') return <ProductManagementPage onBack={() => { setSearchParams({}); setView('dashboard'); }} />;
-    if (view === 'track-order') return <OrderTrackingPage onBack={() => { setSearchParams({}); setView('dashboard'); }} />;
-    if (view === 'warehouse-status') return <WarehouseStatusPage onBack={() => { setSearchParams({}); setView('dashboard'); }} />;
+    if (view === 'front-sale') return <ProductSalesPage onBack={goDashboard} />;
+    if (view === 'management') return <ProductManagementPage onBack={goDashboard} />;
+    if (view === 'track-order') return <OrderTrackingPage onBack={goDashboard} />;
+    if (view === 'warehouse-status') return <WarehouseStatusPage onBack={goDashboard} />;
     if (view === 'adjustment') return <PremiumsAdjustmentPage />;
 
     // --- Form Views ---
@@ -146,7 +156,7 @@ const GiftSpareStockPage = () => {
         return (
             <StockForms
                 view={view}
-                onBack={() => { setSearchParams({}); setView('dashboard'); }}
+                onBack={goDashboard}
                 onSave={handleAction}
                 cutForm={cutForm}
                 setCutForm={setCutForm}

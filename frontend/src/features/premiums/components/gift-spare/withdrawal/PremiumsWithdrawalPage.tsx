@@ -63,7 +63,6 @@ const PremiumsWithdrawalPage = () => {
     const [tab, setTab] = useState<'info' | 'items'>('info');
     const [showInquiryModal, setShowInquiryModal] = useState(false);
     const [inquirySearch, setInquirySearch] = useState('');
-    const [inquirySearchType, setInquirySearchType] = useState('docNo');
     const [showAddItem, setShowAddItem] = useState(false);
     const [search, setSearch] = useState('');
 
@@ -267,44 +266,91 @@ const PremiumsWithdrawalPage = () => {
                 )}
             </div>
 
+            {showInquiryModal && (
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/50 backdrop-blur-sm"
+                    role="dialog"
+                    aria-modal="true"
+                    onClick={() => setShowInquiryModal(false)}
+                >
+                    <div
+                        className="bg-white rounded-[32px] shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="px-10 py-6 border-b border-slate-100 flex justify-between items-center gap-4">
+                            <h3 className="text-lg font-black text-slate-800 tracking-tight">ค้นหาใบเบิกย้อนหลัง</h3>
+                            <button
+                                type="button"
+                                onClick={() => setShowInquiryModal(false)}
+                                className="text-2xl leading-none text-slate-300 hover:text-slate-600 px-2"
+                                aria-label="ปิด"
+                            >
+                                ×
+                            </button>
+                        </div>
+                        <div className="p-8 overflow-auto flex-1">
+                            <input
+                                type="search"
+                                value={inquirySearch}
+                                onChange={(e) => setInquirySearch(e.target.value)}
+                                placeholder="ค้นหาเลขที่เอกสารหรือชื่อลูกค้า..."
+                                className="w-full mb-6 px-5 py-4 rounded-2xl border border-slate-200 text-sm font-semibold text-slate-700 outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-50"
+                            />
+                            <div className="rounded-2xl border border-slate-100 overflow-hidden">
+                                <table className="w-full table-fixed">
+                                    <thead className="bg-slate-50 text-[11px] font-black uppercase tracking-widest text-slate-400">
+                                        <tr>
+                                            <th className="px-6 py-4 w-14 text-center">#</th>
+                                            <th className="px-6 py-4 text-left">เลขที่</th>
+                                            <th className="px-6 py-4 text-left">วันที่</th>
+                                            <th className="px-6 py-4 text-left">ลูกค้า</th>
+                                            <th className="px-6 py-4 text-right">ยอดรวม</th>
                                         </tr>
                                     </thead>
                                     <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">
-                                        {MOCK_INQUIRY_RECORDS.filter(r => 
-                                            r.docNo.toLowerCase().includes(inquirySearch.toLowerCase()) || 
-                                            r.customer.toLowerCase().includes(inquirySearch.toLowerCase())
+                                        {MOCK_INQUIRY_RECORDS.filter(
+                                            (r) =>
+                                                r.docNo.toLowerCase().includes(inquirySearch.toLowerCase()) ||
+                                                r.customer.toLowerCase().includes(inquirySearch.toLowerCase())
                                         ).map((r, index) => (
-                                            <tr 
-                                                key={index} 
-                                                className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50" 
-                                                onDoubleClick={() => {
-                                                    setShowInquiryModal(false);
-                                                }}
+                                            <tr
+                                                key={r.docNo}
+                                                className="hover:bg-slate-50 transition-colors cursor-pointer"
+                                                onDoubleClick={() => setShowInquiryModal(false)}
                                             >
                                                 <td className="px-6 py-5 text-center text-slate-400">{index + 1}</td>
-                                                <td className={`px-6 py-5 font-bold ${inquirySearchType === 'docNo' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{r.docNo}</td>
-                                                <td className={`px-6 py-5 font-medium ${inquirySearchType === 'date' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-500'}`}>{r.date}</td>
-                                                <td className={`px-6 py-5 font-bold ${inquirySearchType === 'customer' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{r.customer}</td>
-                                                <td className="px-6 py-5 text-right font-black text-slate-900">฿{r.total.toLocaleString()}</td>
+                                                <td className="px-6 py-5 font-bold text-slate-800">{r.docNo}</td>
+                                                <td className="px-6 py-5 font-medium text-slate-500">{r.date}</td>
+                                                <td className="px-6 py-5 font-bold text-slate-800">{r.customer}</td>
+                                                <td className="px-6 py-5 text-right font-black text-slate-900">
+                                                    ฿{r.total.toLocaleString()}
+                                                </td>
                                             </tr>
                                         ))}
                                     </tbody>
                                 </table>
                             </div>
-
-                            <div className="flex justify-between items-center px-10 py-6 border-t border-slate-100 bg-white">
-                                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em]">
-                                    {MOCK_INQUIRY_RECORDS.length} รายการ — <span className="text-slate-500 italic">ดับเบิลคลิกเพื่อเลือก</span>
-                                </span>
-                                <div className="flex gap-4">
-                                    <button onClick={() => setShowInquiryModal(false)} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
-<button
-    onClick={() => setShowInquiryModal(false)}
-    className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm"
->
-                                        ตกลง
-                                    </button>
-                                </div>
+                        </div>
+                        <div className="flex justify-between items-center px-10 py-6 border-t border-slate-100 bg-slate-50/30">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                                {MOCK_INQUIRY_RECORDS.length} รายการ —{' '}
+                                <span className="text-slate-500 italic">ดับเบิลคลิกเพื่อปิด</span>
+                            </span>
+                            <div className="flex gap-4">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowInquiryModal(false)}
+                                    className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest"
+                                >
+                                    ยกเลิก
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowInquiryModal(false)}
+                                    className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm"
+                                >
+                                    ตกลง
+                                </button>
                             </div>
                         </div>
                     </div>

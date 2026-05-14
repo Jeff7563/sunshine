@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbBox, TbDownload, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
-import { DashboardMainTable, SearchBar } from '../../../../components';
+import { DashboardMainTable, SearchBar } from '@/components';
 import { ProductMaster } from '../mockData';
 
 interface ProductMasterHistoryProps {

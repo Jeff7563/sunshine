@@ -155,4 +155,4 @@ const PremiumsReturnPage = () => {
     );
 };
 
- 
+export default PremiumsReturnPage;
