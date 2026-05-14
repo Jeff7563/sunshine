@@ -547,8 +547,8 @@ const SystemStatusPage: React.FC = () => {
             </p>
             <div className="flex flex-wrap gap-2">
               <span className="px-3 py-1 bg-white rounded text-xs font-mono text-blue-600 border border-blue-200">สภาพแวดล้อม: Production</span>
-              <span className="px-3 py-1 bg-white rounded text-xs font-mono text-blue-600 border border-blue-200">เวอร์ชัน: 1.0.0</span>
-              <span className="px-3 py-1 bg-white rounded text-xs font-mono text-blue-600 border border-blue-200">สถานะการทำงาน: 99.9%</span>
+              <span className="px-3 py-1 bg-white rounded text-xs font-mono text-blue-600 border border-blue-200">เวอร์ชัน: 4.2.0</span>
+              <span className="px-3 py-1 bg-white rounded text-xs font-mono text-blue-600 border border-blue-200">สถานะการทำงาน: {displayMetrics.stability}%</span>
             </div>
           </div>
         </div>
