@@ -62,10 +62,10 @@ const parametersMenuItems: NavMenuItem[] = [
       },
       { path: "/parameters/setup-company/departments", label: "แผนก" },
       { path: "/parameters/setup-company/employees", label: "พนักงาน" },
-      {
-        path: "/parameters/setup-company/vendor-companies",
-        label: "บริษัทเจ้าหนี้",
-      },
+      // {
+      //   path: "/parameters/setup-company/vendor-companies",
+      //   label: "บริษัทเจ้าหนี้",
+      // },
       {
         path: "/parameters/setup-company/creditor-profiles",
         label: "ประวัติเจ้าหนี้",
@@ -89,9 +89,44 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup การเงิน",
     icon: TbPackage,
     children: [
-      { path: "/parameters/setup-finance/payment-type", label: "ประเภทการชำระเงิน" },
-      { path: "/parameters/setup-finance/payment-items", label: "รายการการชำระเงิน" },
+      {
+        path: "/parameters/setup-finance/payment-type",
+        label: "ประเภทการชำระเงิน",
+      },
+      {
+        path: "/parameters/setup-finance/payment-items",
+        label: "รายการการชำระเงิน",
+      },
       { path: "/parameters/setup-finance/bank", label: "ธนาคาร" },
+    ],
+  },
+  {
+    id: "account-setup",
+    label: "Setup Scoring",
+    icon: TbPackage,
+    children: [
+      { path: "/parameters/setup-sell/careers", label: "อาชีพ" },
+      {
+        path: "/parameters/setup-sell/income-ranges",
+        label: "แฟ้มช่วงรายได้และคะแนน",
+      },
+      {
+        path: "/parameters/setup-sell/age-ranges",
+        label: "แฟ้มช่วงอายุและคะแนน",
+      },
+      {
+        path: "/parameters/setup-sell/marital-statuses",
+        label: "สถานภาพสมรสและคะแนน",
+      },
+      {
+        path: "/parameters/setup-sell/collaterals",
+        label: "หลักทรัพย์และคะแนน",
+      },
+      { path: "/parameters/setup-sell/activities", label: "กิจกรรมและคะแนน" },
+      {
+        path: "/parameters/setup-sell/residential-types",
+        label: "ลักษณะที่อยู่อาศัย",
+      },
     ],
   },
   {
@@ -116,32 +151,12 @@ const parametersMenuItems: NavMenuItem[] = [
         label: "ข้อมูลลูกค้า",
       },
       { path: "/parameters/setup-sell/nationality", label: "สัญชาติ" },
-      { path: "/parameters/setup-sell/careers", label: "อาชีพ" },
-      {
-        path: "/parameters/setup-sell/residential-types",
-        label: "ลักษณะที่อยู่อาศัย",
-      },
+
       {
         path: "/parameters/setup-sell/identification-cards",
         label: "บัตรประจำตัว",
       },
-      {
-        path: "/parameters/setup-sell/income-ranges",
-        label: "แฟ้มช่วงรายได้และคะแนน",
-      },
-      {
-        path: "/parameters/setup-sell/age-ranges",
-        label: "แฟ้มช่วงอายุและคะแนน",
-      },
-      {
-        path: "/parameters/setup-sell/marital-statuses",
-        label: "สถานภาพสมรสและคะแนน",
-      },
-      {
-        path: "/parameters/setup-sell/collaterals",
-        label: "หลักทรัพย์และคะแนน",
-      },
-      { path: "/parameters/setup-sell/activities", label: "กิจกรรมและคะแนน" },
+
       { path: "/parameters/setup-sell/campaigns", label: "แคมเปญ" },
       { path: "/parameters/setup-sell/contract-statuses", label: "สถานะสัญญา" },
       { path: "/parameters/setup-sell/collection-zones", label: "โซนตามหนี้" },
@@ -158,9 +173,9 @@ const parametersMenuItems: NavMenuItem[] = [
         label: "เอกสารแนบ",
       },
       {
-      path: "/parameters/setup-sell/deposit-types",
-      label: "ประเภทเงินมัดจำ",
-      }
+        path: "/parameters/setup-sell/deposit-types",
+        label: "ประเภทเงินมัดจำ",
+      },
     ],
   },
   {
