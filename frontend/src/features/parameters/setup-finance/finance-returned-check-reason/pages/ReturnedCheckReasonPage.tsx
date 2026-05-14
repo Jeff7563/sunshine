@@ -110,14 +110,11 @@ const ReturnedCheckReasonPage = () => {
     {
       header: "สถานะ",
       align: "center",
-      width: "10%",
+      width: "150px",
       render: (item) => (
-        <div className="flex justify-center">
-          <IsActive
-            value={Boolean(item.is_active ?? true)}
-            onChange={(v) => handleToggleActive(item.id, v)}
-          />
-        </div>
+        <span className={item.is_active !== false ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active !== false ? 'เปิด' : 'ปิด'}
+        </span>
       ),
     },
     {
@@ -232,23 +229,6 @@ const ReturnedCheckReasonPage = () => {
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleToggleActive = async (id: number, value: boolean) => {
-    try {
-      setItems((prev) =>
-        prev.map((it) =>
-          it.id === id ? { ...it, is_active: value } : it,
-        ),
-      );
-      await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error toggling active:", err);
-      await Alert.error(
-        "อัพเดตสถานะไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถอัพเดตสถานะได้",
-      );
-    }
-  };
-
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete(
       "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
@@ -307,7 +287,7 @@ const getReturnedCheckReasonDisplayValue = (code: string | null | undefined) => 
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="Setup Returned Check Reasons"
+        title="Setup รหัสการคืนเช็ค"
         subtitle="Setup รหัสการคืนเช็ค - จัดการข้อมูลเหตุผลการคืนเช็ค"
         icon={FaReceipt}
       />

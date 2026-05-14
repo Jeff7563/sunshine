@@ -42,7 +42,6 @@ export interface DashboardMainTableProps<T> {
   };
   footer?: React.ReactNode;
   isWhiteHeader?: boolean;
-  error?: string | null;
   rowClassName?: (item: T) => string;
   getRowStyle?: (item: T) => string;
 }
