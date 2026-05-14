@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ฟอร์มยี่ห้อสินค้า (Brand Form)
+ * ทำหน้าที่แสดงแบบฟอร์มสำหรับสร้างหรือแก้ไขข้อมูลยี่ห้อสินค้า
+ */
 import React from 'react';
 import { TbBookmark, TbEdit, TbRefresh } from 'react-icons/tb';
 import { Brand } from '../mockBrandData';

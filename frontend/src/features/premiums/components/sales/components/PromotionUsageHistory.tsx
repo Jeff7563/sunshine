@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ประวัติการใช้สิทธิ์โปรโมชัน (Promotion Usage History)
+ * ทำหน้าที่แสดงประวัติการใช้งานแคมเปญโปรโมชันต่างๆ จากรายการขาย
+ */
 import React from 'react';
 import { TbArrowLeft } from 'react-icons/tb';
 import { PromotionSaleRecord, PromotionConfig } from '../mockPromotionData';

@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ส่วนหัวของรายงานสินค้าคงเหลือ (Inventory Report Header)
+ * แสดงชื่อรายงาน, สิทธิ์การเข้าถึง และปุ่มดำเนินการ (Export, ประมวลผล)
+ */
 import React from 'react';
 import { TbFileAnalytics, TbLock, TbScreenShare } from 'react-icons/tb';
 import { FaFileExcel, FaFilePdf } from 'react-icons/fa';

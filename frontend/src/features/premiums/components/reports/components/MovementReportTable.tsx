@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ตารางแสดงผลสำหรับรายงานความเคลื่อนไหวสินค้า (Movement Report Table)
+ * ทำหน้าที่แสดงรายละเอียดการทำรายการเข้า-ออก และยอดคงเหลือแต่ละรายการ (Stock Card)
+ */
 import React from 'react';
 import { TbTable, TbChevronDown } from 'react-icons/tb';
 import { MovementRecord } from '../mockMovementReportData';

@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์หน้าต่างค้นหาสินค้า (Product Search Modal)
+ * ทำหน้าที่แสดงหน้าต่างสำหรับค้นหารายการสินค้าและของแถมในระบบ
+ */
 import React from 'react';
 import { TbX, TbSearch } from 'react-icons/tb';
 import { Product } from '../mockData';

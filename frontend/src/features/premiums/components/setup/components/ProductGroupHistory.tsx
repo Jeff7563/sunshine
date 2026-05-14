@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ประวัติกลุ่มสินค้า (Product Group History)
+ * ทำหน้าที่แสดงรายการกลุ่มสินค้าทั้งหมดที่มีในระบบพร้อมการค้นหา
+ */
 import React from 'react';
 import { TbLayoutGrid, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable, SearchBar } from '../../../../../components';

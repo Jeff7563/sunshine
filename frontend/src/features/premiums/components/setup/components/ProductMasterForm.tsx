@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ฟอร์มข้อมูลสินค้าหลัก (Product Master Form)
+ * ทำหน้าที่รับข้อมูลรายละเอียดพื้นฐานของสินค้า เช่น รหัสสินค้า ชื่อ และกลุ่มสินค้า
+ */
 import React from 'react';
 import { TbTag, TbLayoutGrid, TbBuildingWarehouse, TbNotes, TbArchive, TbHistory, TbBox } from 'react-icons/tb';
 import { ProductMaster } from '../mockData';

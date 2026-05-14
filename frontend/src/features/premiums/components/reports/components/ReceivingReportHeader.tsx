@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ส่วนหัวของรายงานการรับสินค้า (Receiving Report Header)
+ * แสดงชื่อรายงาน, สิทธิ์การเข้าถึง และปุ่มดำเนินการ
+ */
 import React from 'react';
 import { TbReceipt, TbLock, TbScreenShare } from 'react-icons/tb';
 import { FaFileExcel, FaFilePdf } from 'react-icons/fa';

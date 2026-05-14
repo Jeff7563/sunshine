@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์นโยบายสินค้าหลัก (Product Master Policy)
+ * ทำหน้าที่จัดการตั้งค่านโยบายและเงื่อนไขของสินค้า เช่น การให้ส่วนลดและสถานะสินค้า
+ */
 import React from 'react';
 import { TbBuildingWarehouse, TbCheck } from 'react-icons/tb';
 import { ProductMaster } from '../mockData';

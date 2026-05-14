@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ตัวกรองแบบทั่วไป (General Report Filters)
+ * สำหรับใช้งานในรายงานย่อยหรือแม่แบบรายงานพรีเมียมทั่วไป
+ */
 import React from 'react';
 import { TbFilter, TbSearch, TbCalendar, TbBox } from 'react-icons/tb';
 

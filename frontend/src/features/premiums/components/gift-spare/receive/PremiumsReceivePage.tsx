@@ -8,7 +8,7 @@
  * 4. จัดการรายการสินค้าย่อย (Receive Items) พร้อมคำนวณยอดรวมจำนวนและมูลค่าอัตโนมัติ
  * 5. ฟังก์ชันสอบถามประวัติการรับเข้า (Inquiry) และการพิมพ์ใบสำคัญรับสินค้า
  */
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 
@@ -20,7 +20,9 @@ import {
     SupplierModal, 
     WarehouseModal, 
     ProductLookupModal, 
-    ItemModal 
+    ItemModal,
+    BranchModal,
+    EmployeeModal
 } from './ReceiveModals';
 
 // Constants & Mocks
@@ -28,7 +30,9 @@ import {
     MOCK_SUPPLIERS, 
     MOCK_PRODUCTS, 
     MOCK_WAREHOUSES, 
-    INITIAL_FORM 
+    INITIAL_FORM,
+    MOCK_BRANCHES,
+    MOCK_EMPLOYEES
 } from './constants';
 
 const PremiumsReceivePage = () => {
@@ -42,6 +46,8 @@ const PremiumsReceivePage = () => {
     const [showWarehouseModal, setShowWarehouseModal] = useState(false);
     const [showProductLookup, setShowProductLookup] = useState(false);
     const [showItemModal, setShowItemModal] = useState(false);
+    const [showBranchModal, setShowBranchModal] = useState(false);
+    const [showEmployeeModal, setShowEmployeeModal] = useState(false);
 
     // Search States
     const [search, setSearch] = useState('');
@@ -50,6 +56,8 @@ const PremiumsReceivePage = () => {
     const [supplierSearch, setSupplierSearch] = useState('');
     const [warehouseSearch, setWarehouseSearch] = useState('');
     const [productSearch, setProductSearch] = useState('');
+    const [branchSearch, setBranchSearch] = useState('');
+    const [employeeSearch, setEmployeeSearch] = useState('');
 
     // Data States
     const [records, setRecords] = useState<any[]>([
@@ -60,8 +68,9 @@ const PremiumsReceivePage = () => {
     const [form, setForm] = useState(INITIAL_FORM);
     const [items, setItems] = useState<any[]>([]);
     const [editingItem, setEditingItem] = useState<any>(null);
+    const [pendingLineProduct, setPendingLineProduct] = useState<{ productCode: string; productName: string } | null>(null);
 
-    // --- Filtered Data for Modals ---
+    const clearPendingLineProduct = useCallback(() => setPendingLineProduct(null), []);
     const filteredSuppliers = MOCK_SUPPLIERS.filter(s =>
         s.code.toLowerCase().includes(supplierSearch.toLowerCase()) ||
         s.name.toLowerCase().includes(supplierSearch.toLowerCase()) ||
@@ -268,10 +277,20 @@ const PremiumsReceivePage = () => {
                     onInquiry={() => setShowInquiryModal(true)}
                     onLookupSupplier={() => { setSupplierSearch(''); setShowSupplierModal(true); }}
                     onLookupWarehouse={() => { setWarehouseSearch(''); setShowWarehouseModal(true); }}
+                    onLookupBranch={() => { setBranchSearch(''); setShowBranchModal(true); }}
+                    onLookupEmployee={() => { setEmployeeSearch(''); setShowEmployeeModal(true); }}
                     onImportExcel={handleImportExcel}
-                    onEditItem={(item) => { setEditingItem(item); setShowItemModal(true); }}
+                    onEditItem={(item) => {
+                        setPendingLineProduct(null);
+                        setEditingItem(item);
+                        setShowItemModal(true);
+                    }}
                     onDeleteItem={(id) => setItems(items.filter(it => it.id !== id))}
-                    onAddNewItem={() => { setEditingItem(null); setShowItemModal(true); }}
+                    onAddNewItem={() => {
+                        setPendingLineProduct(null);
+                        setEditingItem(null);
+                        setShowItemModal(true);
+                    }}
                     onLoadDemo={loadDemoItems}
                     onDownloadSample={downloadSampleExcel}
                     editingId={editingId}
@@ -310,7 +329,8 @@ const PremiumsReceivePage = () => {
                 setSearch={setWarehouseSearch}
                 warehouses={filteredWarehouses}
                 onSelect={(w) => {
-                    setForm({ ...form, warehouseCode: w.code, warehouseName: w.name });
+                    setForm((f) => ({ ...f, warehouseCode: w.code, warehouseName: w.name }));
+                    setEditingItem((it: any) => (it ? { ...it, warehouse: w.code } : it));
                     setShowWarehouseModal(false);
                 }}
             />
@@ -322,16 +342,25 @@ const PremiumsReceivePage = () => {
                 setSearch={setProductSearch}
                 products={MOCK_PRODUCTS}
                 onSelect={(p) => {
-                    setEditingItem((prev: any) => ({ ...prev, productCode: p.code, productName: p.name }));
+                    if (editingItem) {
+                        setEditingItem({ ...editingItem, productCode: p.code, productName: p.name });
+                    } else {
+                        setPendingLineProduct({ productCode: p.code, productName: p.name });
+                    }
                     setShowProductLookup(false);
                 }}
             />
 
             <ItemModal 
                 show={showItemModal}
-                onClose={() => setShowItemModal(false)}
+                onClose={() => {
+                    setShowItemModal(false);
+                    setPendingLineProduct(null);
+                }}
                 editingItem={editingItem}
                 form={form}
+                pendingLineProduct={pendingLineProduct}
+                onPendingLineProductConsumed={clearPendingLineProduct}
                 onSave={(item) => {
                     if (editingItem) {
                         setItems(items.map(it => it.id === item.id ? item : it));
@@ -340,9 +369,34 @@ const PremiumsReceivePage = () => {
                     }
                     setShowItemModal(false);
                     setEditingItem(null);
+                    setPendingLineProduct(null);
                 }}
                 onLookupProduct={() => setShowProductLookup(true)}
                 onLookupWarehouse={() => { setWarehouseSearch(''); setShowWarehouseModal(true); }}
+            />
+
+            <BranchModal 
+                show={showBranchModal}
+                onClose={() => setShowBranchModal(false)}
+                search={branchSearch}
+                setSearch={setBranchSearch}
+                branches={MOCK_BRANCHES}
+                onSelect={(b) => {
+                    setForm({ ...form, branch: b.code });
+                    setShowBranchModal(false);
+                }}
+            />
+
+            <EmployeeModal 
+                show={showEmployeeModal}
+                onClose={() => setShowEmployeeModal(false)}
+                search={employeeSearch}
+                setSearch={setEmployeeSearch}
+                employees={MOCK_EMPLOYEES}
+                onSelect={(emp) => {
+                    setForm({ ...form, employee: emp.code });
+                    setShowEmployeeModal(false);
+                }}
             />
         </>
     );

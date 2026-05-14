@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์การตั้งราคาสินค้าหลัก (Product Master Pricing)
+ * ทำหน้าที่จัดการข้อมูลต้นทุนและโครงสร้างราคาขายแบบต่างๆ ของสินค้า
+ */
 import React from 'react';
 import { TbCurrencyBaht } from 'react-icons/tb';
 import { ProductMaster } from '../mockData';

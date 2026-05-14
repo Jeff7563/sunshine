@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ฟอร์มโปรโมชัน (Promotion Form)
+ * ทำหน้าที่แสดงแบบฟอร์มสำหรับสร้างหรือแก้ไขแคมเปญโปรโมชัน
+ */
 import React from 'react';
 import { TbX, TbPrinter, TbChartBar, TbHistory, TbPlus, TbTrash, TbSearch, TbCheck } from 'react-icons/tb';
 import { PromotionConfig, PromotionType, PRODUCT_OPTIONS } from '../mockPromotionData';

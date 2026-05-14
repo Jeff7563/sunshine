@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ฟอร์มบันทึกการขาย (Sales Form)
+ * ทำหน้าที่รับข้อมูลการขาย เช่น ข้อมูลลูกค้า และรายการสินค้าที่ต้องการขาย
+ */
 import React from 'react';
 import { TbFolder, TbSearch, TbReceipt, TbUser, TbPlus } from 'react-icons/tb';
 

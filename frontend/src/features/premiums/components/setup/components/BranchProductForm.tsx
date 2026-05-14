@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ฟอร์มข้อมูลสินค้าสาขา (Branch Product Form)
+ * ทำหน้าที่รับข้อมูลรายละเอียดสินค้าที่ปรับแต่งเฉพาะสาขา เช่น จุดจัดเก็บ และรหัสแทนกัน
+ */
 import React from 'react';
 import { TbBuildingWarehouse, TbMapPin, TbTag, TbNotes, TbLayoutGrid, TbTruckDelivery, TbArchive, TbHistory } from 'react-icons/tb';
 import { BranchProduct } from '../mockBranchData';

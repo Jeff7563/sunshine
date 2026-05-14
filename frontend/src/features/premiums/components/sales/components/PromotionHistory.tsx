@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ประวัติแคมเปญ (Promotion History)
+ * ทำหน้าที่แสดงรายการแคมเปญโปรโมชันทั้งหมดที่มีในระบบพร้อมสถานะการใช้งาน
+ */
 import React from 'react';
 import { TbTarget, TbHistory, TbPlus, TbSearch } from 'react-icons/tb';
 import { PromotionConfig } from '../mockPromotionData';

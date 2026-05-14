@@ -1,7 +1,25 @@
+/**
+ * คอมโพเนนต์: ข้อมูลส่วนหัวสำหรับการรับสินค้าลดต้นทุน (Receiving Header Info)
+ * หน้าฟอร์มให้กรอกรายละเอียดใบรับสินค้าและอ้างอิง P/O
+ */
 import React from 'react';
 import { TbFileText, TbFolder, TbUser, TbSearch, TbReceipt, TbBox } from 'react-icons/tb';
 
-const ReceivingHeaderInfo: React.FC = () => {
+interface ReceivingHeaderInfoProps {
+    onLookupBranch: () => void;
+    onLookupEmployee: () => void;
+    onLookupSupplier: () => void;
+    onLookupPO: () => void;
+    onLookupWarehouse: () => void;
+}
+
+const ReceivingHeaderInfo: React.FC<ReceivingHeaderInfoProps> = ({
+    onLookupBranch,
+    onLookupEmployee,
+    onLookupSupplier,
+    onLookupPO,
+    onLookupWarehouse
+}) => {
     return (
         <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-10 space-y-10 relative overflow-hidden">
             {/* Header inside card */}
@@ -23,7 +41,7 @@ const ReceivingHeaderInfo: React.FC = () => {
                         <label className="text-sm font-black text-gray-400 uppercase tracking-wider shrink-0 w-32">สาขาที่รับสินค้า</label>
                         <div className="relative flex-1">
                             <input className="w-full pl-4 pr-12 py-3 bg-gray-50 border border-gray-100 rounded-2xl text-base font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all" value="RT" readOnly />
-                            <div className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-orange-500 text-white rounded-xl shadow-lg shadow-orange-200">
+                            <div className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-orange-500 text-white rounded-xl shadow-lg shadow-orange-200 cursor-pointer hover:bg-orange-600 active:scale-95 transition-all" onClick={onLookupBranch}>
                                 <TbFolder size={18} />
                             </div>
                         </div>
@@ -33,7 +51,7 @@ const ReceivingHeaderInfo: React.FC = () => {
                         <label className="text-sm font-black text-gray-400 uppercase tracking-wider shrink-0 w-32">พนักงานรับ</label>
                         <div className="relative flex-1">
                             <input className="w-full pl-4 pr-12 py-3 bg-gray-50 border border-gray-100 rounded-2xl text-base font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all" value="SP137" readOnly />
-                            <div className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-orange-500 text-white rounded-xl shadow-lg shadow-orange-200">
+                            <div className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-orange-500 text-white rounded-xl shadow-lg shadow-orange-200 cursor-pointer hover:bg-orange-600 active:scale-95 transition-all" onClick={onLookupEmployee}>
                                 <TbUser size={18} />
                             </div>
                         </div>
@@ -64,7 +82,7 @@ const ReceivingHeaderInfo: React.FC = () => {
                         <label className="text-sm font-black text-gray-400 uppercase tracking-wider shrink-0 w-32">รหัสเจ้าหนี้</label>
                         <div className="relative flex-1 flex gap-2">
                             <input className="flex-1 px-4 py-3 bg-white border border-gray-100 rounded-2xl text-base font-bold text-gray-700 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all" placeholder="เลือกเจ้าหนี้..." />
-                            <button className="p-3 bg-orange-500 text-white rounded-2xl shadow-lg shadow-orange-200 hover:bg-orange-600 transition-all active:scale-95">
+                            <button className="p-3 bg-orange-500 text-white rounded-2xl shadow-lg shadow-orange-200 hover:bg-orange-600 transition-all active:scale-95" onClick={onLookupSupplier}>
                                 <TbSearch size={22} />
                             </button>
                         </div>
@@ -77,7 +95,7 @@ const ReceivingHeaderInfo: React.FC = () => {
                         <label className="text-sm font-black text-gray-400 uppercase tracking-wider shrink-0 w-32">เลขที่ P/O</label>
                         <div className="relative flex-1">
                             <input className="w-full pl-4 pr-12 py-3 bg-white border border-gray-100 rounded-2xl text-base font-bold text-gray-700 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all" placeholder="ระบุเลขที่ใบสั่งซื้อ..." />
-                            <div className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-orange-500 text-white rounded-xl shadow-lg shadow-orange-200">
+                            <div className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-orange-500 text-white rounded-xl shadow-lg shadow-orange-200 cursor-pointer hover:bg-orange-600 active:scale-95 transition-all" onClick={onLookupPO}>
                                 <TbReceipt size={18} />
                             </div>
                         </div>
@@ -87,7 +105,7 @@ const ReceivingHeaderInfo: React.FC = () => {
                         <label className="text-sm font-black text-gray-400 uppercase tracking-wider shrink-0 w-32">รหัสคลัง</label>
                         <div className="relative flex-1">
                             <input className="w-full pl-4 pr-12 py-3 bg-gray-50 border border-gray-100 rounded-2xl text-base font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all" value="RT" readOnly />
-                            <div className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-orange-500 text-white rounded-xl shadow-lg shadow-orange-200">
+                            <div className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-orange-500 text-white rounded-xl shadow-lg shadow-orange-200 cursor-pointer hover:bg-orange-600 active:scale-95 transition-all" onClick={onLookupWarehouse}>
                                 <TbBox size={18} />
                             </div>
                         </div>

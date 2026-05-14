@@ -32,3 +32,19 @@ export const INITIAL_FORM_STATE = {
     returnType: 'normal',
     status: 'รอดำเนินการ'
 };
+
+export const MOCK_WAREHOUSES = [
+    { code: '01', name: 'สำนักงานใหญ่' },
+    { code: '02', name: 'สาขารัชดาภิเษก' },
+    { code: '03', name: 'สาขาบางนา' },
+];
+
+export const MOCK_CUSTOMERS = [
+    { code: '01ARS0010716', name: 'นางสาว ดวงดาว ดาวค้างฟ้า', phone: '081-123-4567' },
+    { code: '02CUS0020822', name: 'นาย สมชาย สายสมร', phone: '089-987-6543' },
+];
+
+export const MOCK_INVOICES = [
+    { invoiceNo: 'INV-00123', date: '2026-04-20', total: 1500.00 },
+    { invoiceNo: 'INV-00124', date: '2026-04-21', total: 850.00 },
+];

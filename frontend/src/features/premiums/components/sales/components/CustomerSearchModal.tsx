@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์หน้าต่างค้นหาลูกค้า (Customer Search Modal)
+ * ทำหน้าที่แสดงหน้าต่างสำหรับค้นหาและเลือกข้อมูลลูกค้าที่มีในระบบ
+ */
 import React from 'react';
 import { TbX, TbSearch, TbUser } from 'react-icons/tb';
 import Swal from 'sweetalert2';

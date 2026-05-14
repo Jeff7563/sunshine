@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ประวัติข้อมูลสินค้าสาขา (Branch Product History)
+ * ทำหน้าที่แสดงรายการข้อมูลสินค้าทั้งหมดของแต่ละสาขาพร้อมฟังก์ชันค้นหา
+ */
 import React from 'react';
 import { TbMapPin, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable, SearchBar } from '../../../../../components';

@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์หน้าต่างสอบถามโปรโมชัน (Promotion Inquiry Modal)
+ * ทำหน้าที่แสดงหน้าต่างสำหรับค้นหาโปรโมชันและสินค้าที่เข้าร่วมแคมเปญ
+ */
 import React from 'react';
 import { TbSearch, TbX } from 'react-icons/tb';
 import { PromotionConfig, InquiryProduct } from '../mockPromotionData';

@@ -29,7 +29,6 @@ const InTransitItemsModal = ({
     rows,
     onSearchChange,
     onExport,
-    onClose,
 }: InTransitItemsModalProps) => {
     if (!open) return null;
 

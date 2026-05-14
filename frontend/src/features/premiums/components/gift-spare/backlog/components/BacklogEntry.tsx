@@ -19,6 +19,7 @@ interface BacklogEntryProps {
     setForm: (val: any) => void;
     selectedEmployee: string;     // พนักงานที่เลือก
     items: any[];                 // รายการสินค้าในตาราง
+    onChassisSelect: () => void;  // เปิดหน้าต่างเลือกเลขตัวถัง
 }
 
 export const BacklogEntry: React.FC<BacklogEntryProps> = ({
@@ -31,7 +32,8 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
     form,
     setForm,
     selectedEmployee,
-    items
+    items,
+    onChassisSelect
 }) => {
     return (
         <div className="bg-[#f8fafc] min-h-screen pb-20 font-sans">
@@ -102,7 +104,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                             className="flex-1 px-6 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800 placeholder:text-slate-300"
                                             placeholder="ใส่เลขตัวถัง..."
                                         />
-                                        <button className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm">
+                                        <button onClick={onChassisSelect} className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm">
                                             <TbFolder size={22} />
                                         </button>
                                     </div>

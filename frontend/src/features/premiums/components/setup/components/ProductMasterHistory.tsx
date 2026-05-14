@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ประวัติสินค้าหลัก (Product Master History)
+ * ทำหน้าที่แสดงรายการข้อมูลสินค้าหลัก (Master Data) ทั้งหมดในระบบ
+ */
 import React from 'react';
 import { TbBox, TbDownload, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable, SearchBar } from '@/components';

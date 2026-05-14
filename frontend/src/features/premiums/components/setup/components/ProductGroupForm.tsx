@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ฟอร์มกลุ่มสินค้า (Product Group Form)
+ * ทำหน้าที่แสดงแบบฟอร์มจัดการกลุ่มสินค้าและการเชื่อมโยงรหัสบัญชี
+ */
 import React from 'react';
 import { TbLayoutGrid, TbSettings, TbRefresh, TbPercentage, TbSearch } from 'react-icons/tb';
 import { ProductGroup } from '../mockGroupData';

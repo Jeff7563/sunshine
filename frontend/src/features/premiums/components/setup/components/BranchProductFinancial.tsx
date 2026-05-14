@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ข้อมูลการเงินสินค้าสาขา (Branch Product Financial)
+ * ทำหน้าที่แสดงและจัดการข้อมูลต้นทุน ราคาขาย และข้อมูลที่เกี่ยวข้องกับการเงินของสินค้าในสาขา
+ */
 import React from 'react';
 import { TbTruckDelivery, TbUser, TbBuildingWarehouse, TbMapPin } from 'react-icons/tb';
 import { BranchProduct } from '../mockBranchData';

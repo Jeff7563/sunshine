@@ -29,14 +29,14 @@ const WarehouseStatusPage: React.FC<WarehouseStatusPageProps> = ({ onBack }) => 
     const [warehouses, setWarehouses] = useState<WarehouseStock[]>([
         {
             id: 1,
-            name: 'คลังสินค้าหลัก (Main Warehouse)',
+            name: 'คลังสินค้าสนญ. (Main Warehouse)',
             location: 'อาคาร A ชั้น 1',
             totalItems: 1250,
             premiumsCount: 800,
             sparesCount: 450,
             lowStockCount: 12,
             lastMovement: '2024-04-24 10:30',
-            manager: 'สมชาย สายลม',
+            manager: 'สมคิด กบแม่เลี้ยง',
             status: 'active'
         },
         {
@@ -48,7 +48,7 @@ const WarehouseStatusPage: React.FC<WarehouseStatusPageProps> = ({ onBack }) => 
             sparesCount: 0,
             lowStockCount: 5,
             lastMovement: '2024-04-24 09:15',
-            manager: 'วิภาวี สุขใจ',
+            manager: 'แม่หมอ ดูดวงไม่เป็น',
             status: 'active'
         },
         {
@@ -60,7 +60,7 @@ const WarehouseStatusPage: React.FC<WarehouseStatusPageProps> = ({ onBack }) => 
             sparesCount: 890,
             lowStockCount: 28,
             lastMovement: '2024-04-23 16:45',
-            manager: 'ธวัชชัย แข็งแรง',
+            manager: 'อูล ตร้าแมน',
             status: 'active'
         }
     ]);

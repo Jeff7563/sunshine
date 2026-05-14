@@ -2,14 +2,23 @@
  * หน้า "บันทึกใบเบิกสินค้าพรีเมียม / อะไหล่" (Premiums Withdrawal Page)
  * ทำหน้าที่จัดการการเบิกสินค้าพรีเมียมออกจากสต็อกเพื่อส่งมอบให้ลูกค้า (ของแถม) หรือใช้งานภายในหน่วยงาน
  */
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 import { ScrollToTop, StickyFormHeader } from '../../../../stock/components';
 import { TbClipboardList } from 'react-icons/tb';
 
 // Import Mock Data & Constants
-import { MOCK_CONTRACTS } from './withdrawalConstants';
+import { 
+    MOCK_CONTRACTS, 
+    MOCK_SALE_TYPES, 
+    MOCK_BRANCHES, 
+    MOCK_EMPLOYEES, 
+    MOCK_CUSTOMERS, 
+    MOCK_VEHICLES, 
+    MOCK_CAMPAIGNS, 
+    MOCK_LOCATIONS 
+} from './withdrawalConstants';
 import { 
     WithdrawalItem, 
     MOCK_INQUIRY_RECORDS, 
@@ -22,6 +31,7 @@ import WithdrawalHistory from './components/WithdrawalHistory';
 import WithdrawalForm from './components/WithdrawalForm';
 import WithdrawalSidebar from './components/WithdrawalSidebar';
 import WithdrawalItemsTable from './components/WithdrawalItemsTable';
+import { GenericLookupModal } from '../shared/components/GenericLookupModal';
 
 const processContract = (contractNo: string) => {
   const contract = MOCK_CONTRACTS.find(c => c.contractNo === contractNo);
@@ -65,6 +75,17 @@ const PremiumsWithdrawalPage = () => {
     const [inquirySearch, setInquirySearch] = useState('');
     const [showAddItem, setShowAddItem] = useState(false);
     const [search, setSearch] = useState('');
+
+    const [lookupConfig, setLookupConfig] = useState<{show: boolean, type: string, title: string, data: any[], columns: any[], onSelect: (item: any) => void}>({
+        show: false, type: '', title: '', data: [], columns: [], onSelect: () => {}
+    });
+    const [lookupSearch, setLookupSearch] = useState('');
+    const itemsSectionRef = useRef<HTMLDivElement>(null);
+
+    const openLookup = (type: string, title: string, data: any[], columns: any[], onSelect: (item: any) => void) => {
+        setLookupSearch('');
+        setLookupConfig({ show: true, type, title, data, columns, onSelect });
+    };
 
     // Data State
     const [records] = useState<any[]>(MOCK_RECORDS);
@@ -231,7 +252,12 @@ const PremiumsWithdrawalPage = () => {
                         ข้อมูลการเบิกสินค้า
                     </button>
                     <button 
-                        onClick={() => { setTab('items'); }}
+                        onClick={() => { 
+                            setTab('items');
+                            setTimeout(() => {
+                                itemsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 50);
+                        }}
                         className={`px-10 py-3 rounded-[20px] text-xs font-black uppercase tracking-widest transition-all ${tab === 'items' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
                     >
                         รายการสินค้า ({withdrawalItems.length})
@@ -239,15 +265,22 @@ const PremiumsWithdrawalPage = () => {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-                    <div className="lg:col-span-8 space-y-10">
+                <div className="lg:col-span-8 space-y-10 min-w-0">
                         <WithdrawalForm 
                             form={form}
                             setForm={setForm}
                             handleContractLookup={handleContractLookup}
+                            onLookupSaleType={() => openLookup('saleType', 'เลือกประเภทการขาย', MOCK_SALE_TYPES, [{header: 'รหัส', key: 'code'}, {header: 'ประเภท', key: 'name'}], (item) => { setForm({...form, saleTypeCode: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupBranch={() => openLookup('branch', 'เลือกสาขาที่เบิก', MOCK_BRANCHES, [{header: 'รหัส', key: 'code'}, {header: 'สาขา', key: 'name'}], (item) => { setForm({...form, branch: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupSalePerson={() => openLookup('salePerson', 'เลือกพนักงานขาย', MOCK_EMPLOYEES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อพนักงาน', key: 'name'}], (item) => { setForm({...form, salePerson: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupCustomer={() => openLookup('customer', 'เลือกรหัสลูกค้า', MOCK_CUSTOMERS, [{header: 'รหัสลูกค้า', key: 'code'}, {header: 'ชื่อลูกค้า', key: 'name'}, {header: 'เบอร์โทร', key: 'phone'}], (item) => { setForm({...form, customerCode: item.code, customerName: item.name}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupVehicle={() => openLookup('vehicle', 'เลือกเลขถังรถ', MOCK_VEHICLES, [{header: 'เลขถังรถ', key: 'tankNo'}, {header: 'รุ่นรถ', key: 'model'}], (item) => { setForm({...form, tankNo: item.tankNo}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupCampaign={() => openLookup('campaign', 'เลือกรหัสแคมเปญ', MOCK_CAMPAIGNS, [{header: 'รหัสแคมเปญ', key: 'code'}, {header: 'ชื่อแคมเปญ', key: 'name'}], (item) => { setForm({...form, campaignCode: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupLocation={() => openLookup('location', 'เลือกสถานที่ส่งสินค้า', MOCK_LOCATIONS, [{header: 'สถานที่ส่งสินค้า', key: 'location'}], (item) => { setForm({...form, shippingLocation: item.location}); setLookupConfig({...lookupConfig, show: false}); })}
                         />
                     </div>
 
-                    <div className="lg:col-span-4">
+                    <div className="lg:col-span-4 min-w-0">
                         <WithdrawalSidebar 
                             form={form}
                             setForm={setForm}
@@ -256,14 +289,14 @@ const PremiumsWithdrawalPage = () => {
                     </div>
                 </div>
 
-                {tab === 'items' && (
+                <div ref={itemsSectionRef} className="scroll-mt-32">
                     <WithdrawalItemsTable 
                         withdrawalItems={withdrawalItems}
                         showAddItem={showAddItem}
                         setShowAddItem={setShowAddItem}
                         handleSwapItem={handleSwapItem}
                     />
-                )}
+                </div>
             </div>
 
             {showInquiryModal && (
@@ -356,6 +389,17 @@ const PremiumsWithdrawalPage = () => {
                     </div>
                 </div>
             )}
+
+            <GenericLookupModal 
+                show={lookupConfig.show}
+                onClose={() => setLookupConfig({ ...lookupConfig, show: false })}
+                title={lookupConfig.title}
+                search={lookupSearch}
+                setSearch={setLookupSearch}
+                data={lookupConfig.data}
+                columns={lookupConfig.columns}
+                onSelect={lookupConfig.onSelect}
+            />
 
             {/* Scroll to Top button for Entry view */}
             <ScrollToTop />

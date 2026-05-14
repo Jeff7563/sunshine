@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ตารางตะกร้าสินค้า (Cart Table)
+ * ทำหน้าที่แสดงรายการสินค้าที่เลือกไว้เพื่อเตรียมบันทึกการขาย
+ */
 import React from 'react';
 import { TbLayoutGrid, TbTrash } from 'react-icons/tb';
 import { SaleItem } from '../mockData';

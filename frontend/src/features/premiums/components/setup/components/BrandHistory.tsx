@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ประวัติยี่ห้อสินค้า (Brand History)
+ * ทำหน้าที่แสดงรายการยี่ห้อสินค้าทั้งหมดในระบบพร้อมเวลาที่อัปเดตล่าสุด
+ */
 import React from 'react';
 import { TbBookmark, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable, SearchBar } from '../../../../../components';

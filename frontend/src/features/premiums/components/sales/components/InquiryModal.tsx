@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์หน้าต่างสอบถามข้อมูล (Inquiry Modal)
+ * ทำหน้าที่แสดงหน้าต่างสำหรับค้นหาประวัติการขายหรือใบเสร็จรับเงิน
+ */
 import React from 'react';
 import { TbX, TbSearch, TbFolder } from 'react-icons/tb';
 import { InquiryRecord } from '../mockData';

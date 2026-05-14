@@ -18,6 +18,7 @@ import { BacklogSummary } from './components/BacklogSummary';
 import { BacklogEntry } from './components/BacklogEntry';
 import { InquiryModal } from './components/InquiryModal';
 import { EmployeeSelectModal } from './components/EmployeeSelectModal';
+import { GenericLookupModal } from '../shared/components/GenericLookupModal';
 
 const PremiumsBacklogPage: React.FC = () => {
     // --- 1. การนำทางและสถานะหลัก (Navigation State) ---
@@ -31,6 +32,10 @@ const PremiumsBacklogPage: React.FC = () => {
     const [inquirySearch, setInquirySearch] = useState('');
     const [inquirySearchType, setInquirySearchType] = useState('docNo');
     
+    // สถานะสำหรับ Chassis Lookup
+    const [showChassisModal, setShowChassisModal] = useState(false);
+    const [chassisSearch, setChassisSearch] = useState('');
+
     // --- 3. ข้อมูลในฟอร์ม (Form State) ---
     const [selectedEmployee, setSelectedEmployee] = useState<string>(MOCK_EMPLOYEES[0] || '');
     const [items] = useState(MOCK_BACKLOG_ITEMS);
@@ -115,6 +120,7 @@ const PremiumsBacklogPage: React.FC = () => {
                     onSave={submitBacklog}
                     onInquiry={() => setShowInquiryModal(true)}
                     onEmployeeSelect={() => setShowEmployeeSelect(true)}
+                    onChassisSelect={() => { setChassisSearch(''); setShowChassisModal(true); }}
                     activeTab={activeTab}
                     setActiveTab={setActiveTab}
                     form={form}
@@ -145,6 +151,26 @@ const PremiumsBacklogPage: React.FC = () => {
                     employees={MOCK_EMPLOYEES}
                 />
             )}
+
+            <GenericLookupModal 
+                show={showChassisModal}
+                onClose={() => setShowChassisModal(false)}
+                title="ค้นหาและเลือกเลขตัวถัง"
+                search={chassisSearch}
+                setSearch={setChassisSearch}
+                data={[
+                    { tankNo: 'MLH-2024-001', model: 'Honda Wave 110i' },
+                    { tankNo: 'MLH-2024-002', model: 'Yamaha Finn' },
+                ]}
+                columns={[
+                    { header: 'เลขตัวถัง', key: 'tankNo' },
+                    { header: 'รุ่นรถ', key: 'model' }
+                ]}
+                onSelect={(item) => {
+                    setForm({ ...form, chassis: item.tankNo });
+                    setShowChassisModal(false);
+                }}
+            />
         </>
     );
 };

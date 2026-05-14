@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ส่วนหัวของรายงานความเคลื่อนไหวสินค้า (Movement Report Header)
+ * แสดงชื่อรายงาน, สิทธิ์การเข้าถึง และปุ่มดำเนินการส่งออกและประมวลผล
+ */
 import React from 'react';
 import { TbHistory, TbLock, TbScreenShare } from 'react-icons/tb';
 import { FaFileExcel, FaFilePdf } from 'react-icons/fa';

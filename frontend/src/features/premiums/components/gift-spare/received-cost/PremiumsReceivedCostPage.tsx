@@ -13,6 +13,8 @@ import { StickyFormHeader } from '@/features/stock/components';
 import ReceivingHeaderInfo from './components/ReceivingHeaderInfo';
 import ReceivingSidebar from './components/ReceivingSidebar';
 import ReceivingItemsTable from './components/ReceivingItemsTable';
+import { GenericLookupModal } from '../shared/components/GenericLookupModal';
+import { MOCK_SUPPLIERS, MOCK_WAREHOUSES, MOCK_BRANCHES, MOCK_EMPLOYEES } from '../receive/constants';
 
 interface PremiumsReceivedCostPageProps {
     onBack?: () => void;
@@ -22,6 +24,17 @@ const PremiumsReceivedCostPage: React.FC<PremiumsReceivedCostPageProps> = ({ onB
     const [activeTab, setActiveTab] = useState('receiving');
     const [paymentType, setPaymentType] = useState('credit');
     const [vatType, setVatType] = useState('exclude');
+    
+    // Lookup State
+    const [lookupConfig, setLookupConfig] = useState<{show: boolean, type: string, title: string, data: any[], columns: any[], onSelect: (item: any) => void}>({
+        show: false, type: '', title: '', data: [], columns: [], onSelect: () => {}
+    });
+    const [lookupSearch, setLookupSearch] = useState('');
+
+    const openLookup = (type: string, title: string, data: any[], columns: any[], onSelect: (item: any) => void) => {
+        setLookupSearch('');
+        setLookupConfig({ show: true, type, title, data, columns, onSelect });
+    };
 
     const handleSave = () => {
         // Implementation for saving data
@@ -76,7 +89,13 @@ const PremiumsReceivedCostPage: React.FC<PremiumsReceivedCostPageProps> = ({ onB
                         <div className="grid grid-cols-12 gap-8">
                             {/* Left Panel: Header Information & Vendor Data */}
                             <div className="col-span-12 lg:col-span-8 space-y-6">
-                                <ReceivingHeaderInfo />
+                                <ReceivingHeaderInfo 
+                                    onLookupBranch={() => openLookup('branch', 'เลือกสาขา', MOCK_BRANCHES, [{header: 'รหัส', key: 'code'}, {header: 'สาขา', key: 'name'}], (item) => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupEmployee={() => openLookup('employee', 'เลือกพนักงานรับ', MOCK_EMPLOYEES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อพนักงาน', key: 'name'}], (item) => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupSupplier={() => openLookup('supplier', 'เลือกผู้จำหน่าย', MOCK_SUPPLIERS, [{header: 'รหัสเจ้าหนี้', key: 'code'}, {header: 'ชื่อผู้จำหน่าย', key: 'name'}, {header: 'เบอร์โทรศัพท์', key: 'tel'}], (item) => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupWarehouse={() => openLookup('warehouse', 'เลือกคลัง', MOCK_WAREHOUSES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อคลัง', key: 'name'}], (item) => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupPO={() => openLookup('po', 'เลือกใบสั่งซื้อ (P/O)', [{ poNo: 'PO-2605-001', date: '2026-05-10', total: 15000 }], [{header: 'เลขที่ P/O', key: 'poNo'}, {header: 'วันที่', key: 'date'}, {header: 'ยอดรวม', key: 'total'}], (item) => { setLookupConfig({...lookupConfig, show: false}); })}
+                                />
                             </div>
 
                             {/* Right Panel: Sidebar Metadata */}
@@ -94,6 +113,16 @@ const PremiumsReceivedCostPage: React.FC<PremiumsReceivedCostPageProps> = ({ onB
                     )}
                 </div>
             </div>
+            <GenericLookupModal 
+                show={lookupConfig.show}
+                onClose={() => setLookupConfig({ ...lookupConfig, show: false })}
+                title={lookupConfig.title}
+                search={lookupSearch}
+                setSearch={setLookupSearch}
+                data={lookupConfig.data}
+                columns={lookupConfig.columns}
+                onSelect={lookupConfig.onSelect}
+            />
         </div>
     );
 };

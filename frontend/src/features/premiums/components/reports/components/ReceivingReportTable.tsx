@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ตารางแสดงผลสำหรับรายงานการรับสินค้า (Receiving Report Table)
+ * ทำหน้าที่แสดงรายละเอียดและประวัติรายการรับสินค้าเข้าคลัง
+ */
 import React from 'react';
 import { TbTable, TbChevronDown } from 'react-icons/tb';
 import { ReceivingRecord } from '../mockReceivingReportData';

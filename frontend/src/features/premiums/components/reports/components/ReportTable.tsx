@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ตารางแสดงผลแบบทั่วไป (General Report Table)
+ * สำหรับใช้งานแสดงข้อมูลในแม่แบบรายงานต่างๆ ตามประเภทที่กำหนด (Audit/Sales/Non-moving)
+ */
 import React from 'react';
 import { TbFileDescription, TbChevronDown, TbPlus, TbEdit, TbTrash, TbFileText, TbBox } from 'react-icons/tb';
 import { AuditRecord } from '../mockReportData';

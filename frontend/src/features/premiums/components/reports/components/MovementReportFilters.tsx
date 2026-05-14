@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ตัวกรองสำหรับรายงานความเคลื่อนไหวสินค้า (Movement Report Filters)
+ * ทำหน้าที่แสดงฟอร์มรับเงื่อนไขการค้นหาช่วงเวลาการเคลื่อนไหว และตัวเลือกรูปแบบการแสดงผล
+ */
 import React from 'react';
 import { TbFilter, TbFolder, TbCalendar, TbSettings, TbArrowRight, TbChevronDown, TbInfoCircle } from 'react-icons/tb';
 

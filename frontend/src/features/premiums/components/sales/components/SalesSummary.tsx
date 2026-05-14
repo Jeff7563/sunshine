@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์สรุปยอดขาย (Sales Summary)
+ * ทำหน้าที่แสดงสรุปยอดเงินรวมและตัวเลือกการชำระเงินของรายการขาย
+ */
 import React from 'react';
 import { TbReceipt, TbUser } from 'react-icons/tb';
 import { SaleItem } from '../mockData';

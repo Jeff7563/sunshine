@@ -17,12 +17,20 @@ import {
 } from '../../../../stock/components';
 
 // Import Mock Data & Components
-import { MOCK_RECORDS, INITIAL_FORM_STATE, ReturnRecord } from './mockData';
+import { 
+    MOCK_RECORDS, 
+    INITIAL_FORM_STATE, 
+    ReturnRecord,
+    MOCK_WAREHOUSES,
+    MOCK_CUSTOMERS,
+    MOCK_INVOICES
+} from './mockData';
 import ReturnHistory from './components/ReturnHistory';
 import ReturnForm from './components/ReturnForm';
 import ReturnSidebar from './components/ReturnSidebar';
 import ReturnItemsView from './components/ReturnItemsView';
 import ReturnInquiryModal from './components/ReturnInquiryModal';
+import { GenericLookupModal } from '../shared/components/GenericLookupModal';
 
 const PremiumsReturnPage = () => {
     // Navigation State
@@ -36,6 +44,17 @@ const PremiumsReturnPage = () => {
     // Data State
     const [records] = useState<ReturnRecord[]>(MOCK_RECORDS);
     const [form, setForm] = useState(INITIAL_FORM_STATE);
+
+    // Lookup State
+    const [lookupConfig, setLookupConfig] = useState<{show: boolean, type: string, title: string, data: any[], columns: any[], onSelect: (item: any) => void}>({
+        show: false, type: '', title: '', data: [], columns: [], onSelect: () => {}
+    });
+    const [lookupSearch, setLookupSearch] = useState('');
+
+    const openLookup = (type: string, title: string, data: any[], columns: any[], onSelect: (item: any) => void) => {
+        setLookupSearch('');
+        setLookupConfig({ show: true, type, title, data, columns, onSelect });
+    };
 
     const submitRecord = () => {
         void Swal.fire({
@@ -128,7 +147,13 @@ const PremiumsReturnPage = () => {
                 {entryTab === 'info' ? (
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
                         <div className="lg:col-span-8">
-                            <ReturnForm form={form} setForm={setForm} />
+                            <ReturnForm 
+                                form={form} 
+                                setForm={setForm} 
+                                onLookupWarehouse={() => openLookup('warehouse', 'เลือกคลังสินค้า', MOCK_WAREHOUSES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อคลัง', key: 'name'}], (item) => { setForm({...form, warehouse: `${item.code} (${item.name})`}); setLookupConfig({...lookupConfig, show: false}); })}
+                                onLookupCustomer={() => openLookup('customer', 'เลือกลูกค้า', MOCK_CUSTOMERS, [{header: 'รหัสลูกค้า', key: 'code'}, {header: 'ชื่อลูกค้า', key: 'name'}, {header: 'เบอร์โทร', key: 'phone'}], (item) => { setForm({...form, customerName: item.name}); setLookupConfig({...lookupConfig, show: false}); })}
+                                onLookupInvoice={() => openLookup('invoice', 'เลือกใบกำกับ', MOCK_INVOICES, [{header: 'เลขที่ใบกำกับ', key: 'invoiceNo'}, {header: 'วันที่', key: 'date'}, {header: 'ยอดรวม', key: 'total'}], (item) => { setForm({...form, invoiceRef: item.invoiceNo}); setLookupConfig({...lookupConfig, show: false}); })}
+                            />
                         </div>
                         <div className="lg:col-span-4">
                             <ReturnSidebar form={form} setForm={setForm} />
@@ -148,6 +173,17 @@ const PremiumsReturnPage = () => {
                 setSearchType={setInquirySearchType}
                 records={records}
                 onSelect={() => setShowInquiryModal(false)}
+            />
+
+            <GenericLookupModal 
+                show={lookupConfig.show}
+                onClose={() => setLookupConfig({ ...lookupConfig, show: false })}
+                title={lookupConfig.title}
+                search={lookupSearch}
+                setSearch={setLookupSearch}
+                data={lookupConfig.data}
+                columns={lookupConfig.columns}
+                onSelect={lookupConfig.onSelect}
             />
 
             <ScrollToTop />

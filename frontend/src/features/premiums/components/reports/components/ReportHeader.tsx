@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ส่วนหัวแบบทั่วไป (General Report Header)
+ * สำหรับใช้งานเป็นหัวข้อในแม่แบบรายงานพรีเมียมทั่วไป
+ */
 import React from 'react';
 import { TbFileAnalytics, TbLockOpen } from 'react-icons/tb';
 import { FaFilePdf, FaFileExcel } from 'react-icons/fa';

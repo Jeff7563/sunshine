@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ตารางแสดงผลสำหรับรายงานสินค้าคงเหลือ (Inventory Report Table)
+ * ทำหน้าที่แสดงรายการสินค้าคงเหลือ ยอดจอง และยอดพร้อมขายในรูปแบบตาราง
+ */
 import React from 'react';
 import { TbTable, TbChevronDown } from 'react-icons/tb';
 import { InventoryBalanceItem } from '../mockInventoryReportData';
