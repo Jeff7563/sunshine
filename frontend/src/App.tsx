@@ -1,6 +1,5 @@
 // Main Application Entry Point
 // Main App Component
-import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './features/auth';
 import { MainLayout } from './layouts';
@@ -131,6 +130,7 @@ import { AdminRoute } from './features/auth';
 import { SystemStatusPage, StockStatusPage } from './features/system-monitor';
 import ErrorBoundary from './components/ErrorBoundary';
 import { BankPage } from './features/parameters/setup-finance/finance-bank';
+import PassBookPage from './features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -204,6 +204,7 @@ function App() {
               <Route path="setup-finance/payment-type" element={<PaymentTypeSetup />} />
               <Route path="setup-finance/payment-items" element={<PaymentItemSetup />} />
               <Route path="setup-finance/bank" element={<BankPage />} />
+              <Route path="setup-finance/passbook" element={<PassBookPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />

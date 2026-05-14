@@ -98,6 +98,7 @@ const parametersMenuItems: NavMenuItem[] = [
         label: "รายการการชำระเงิน",
       },
       { path: "/parameters/setup-finance/bank", label: "ธนาคาร" },
+      { path: "/parameters/setup-finance/passbook", label: "สมุดบัญชีนำฝาก" },
     ],
   },
   {
