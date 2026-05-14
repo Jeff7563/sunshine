@@ -71,7 +71,7 @@ const reportCategories: ReportCategory[] = [
         title: 'รายงานการรับจองรถ',
         description: 'ตรวจสอบการจองโดยเลือกช่วงเวลา สาขา ประเภทสินค้า และอื่นๆ',
         icon: TbBookmarkPlus,
-        path: '#',
+        path: '/sales/sales-report/booking/received',
       },
       {
         title: 'รายงานการจองรถจองไม่ระบุตัวถัง',

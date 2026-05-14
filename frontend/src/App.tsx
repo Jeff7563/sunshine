@@ -122,6 +122,7 @@ import CustomerPage from './features/sales/customer/pages/Customerpage';
 import Mrr from './features/sales/components/mrr';
 import SalesCalculatePage from './features/sales/components/salepricecalculator';
 import { SalesReport } from './features/sales/sales-report/pages/SalesReportPage';
+import CarReservationReport from './features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
 import { SalesFinancePage } from './features/sales/sales-finance';
 import { SalesAgentPage } from './features/sales/sales-agent';
 import {
@@ -258,6 +259,10 @@ function App() {
               <Route path="calculate" element={<SalesCalculatePage />} />
               <Route path="history" element={<SalesHistoryPage />} />
               <Route path="report" element={<SalesReport />} />
+
+              {/* Sales Report */}
+             <Route path="sales-report/booking/received" element={<CarReservationReport />} />
+
             </Route>
 
             {/* Finance Management */}
