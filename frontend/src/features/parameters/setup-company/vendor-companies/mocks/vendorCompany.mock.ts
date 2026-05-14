@@ -2,6 +2,7 @@ import type { VendorCompany } from '../types';
 
 export const VENDOR_COMPANY_MOCK_DATA: VendorCompany[] = [
   {
+    id: 1,
     vendor_id: 1,
     vendor_name: 'บริษัท ตัวอย่าง ซัพพลาย จำกัด',
     address: '123 ถนนสุขุมวิท กรุงเทพมหานคร 10110',

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { TbEdit, TbTrash, TbX } from 'react-icons/tb';
 import { FaPlus, FaFloppyDisk, FaListUl } from 'react-icons/fa6';
-import Swal from 'sweetalert2';
+import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
@@ -31,31 +31,30 @@ const CreditorProfileSetup = () => {
 
   const handleSubmit = () => {
     if (!formData.creditorName || !formData.phone) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
-        confirmButtonColor: '#f97316',
-      });
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด');
       return;
     }
 
+    const saveData: Omit<CreditorProfile, 'id'> = {
+      ...formData,
+      creditDays: formData.creditDays === '' ? 0 : formData.creditDays,
+      discount: formData.discount === '' ? 0 : formData.discount,
+    };
+
     if (editingId) {
       setItems((prev) =>
-        prev.map((item) => (item.id === editingId ? { ...item, ...formData } : item))
+        prev.map((item) => (item.id === editingId ? { ...item, ...saveData } : item))
       );
       setEditingId(null);
     } else {
-      const newItem: CreditorProfile = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
+      const newItem: CreditorProfile = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...saveData };
       setItems((prev) => [...prev, newItem]);
     }
 
-    Swal.fire({
-      icon: 'success',
-      title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-      confirmButtonColor: '#f97316',
-    });
+    Alert.success(
+      editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+      editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว'
+    );
 
     resetForm();
   };
@@ -68,24 +67,10 @@ const CreditorProfileSetup = () => {
   };
 
   const handleDelete = (id: number) => {
-    Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-    }).then((result) => {
+    Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?').then((result) => {
       if (result.isConfirmed) {
         setItems((prev) => prev.filter((item) => item.id !== id));
-        Swal.fire({
-          icon: 'success',
-          title: 'ลบสำเร็จ',
-          text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-          confirmButtonColor: '#f97316',
-        });
+        Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
       }
     });
   };
@@ -97,12 +82,7 @@ const CreditorProfileSetup = () => {
   };
 
   const handleTransfer = () => {
-    Swal.fire({
-      icon: 'info',
-      title: 'ฟังก์ชันโอนข้อมูล',
-      text: 'ฟังก์ชันโอนข้อมูลไปแฟ้มลูกหนี้ (ยังไม่ทำงาน)',
-      confirmButtonColor: '#f97316',
-    });
+    Alert.info('ฟังก์ชันโอนข้อมูล', 'ฟังก์ชันโอนข้อมูลไปแฟ้มลูกหนี้ (ยังไม่ทำงาน)');
   };
 
   return (
@@ -201,14 +181,14 @@ const CreditorProfileSetup = () => {
             placeholder="ระบุจำนวนวัน"
             type="number"
             value={formData.creditDays}
-            onChange={(value) => setFormData({ ...formData, creditDays: Number(value) })}
+            onChange={(value) => setFormData({ ...formData, creditDays: value === '' ? '' : Number(value) })}
           />
           <FormInput
             label="ส่วนลด (%)"
             placeholder="ระบุเปอร์เซ็นต์"
             type="number"
             value={formData.discount}
-            onChange={(value) => setFormData({ ...formData, discount: Number(value) })}
+            onChange={(value) => setFormData({ ...formData, discount: value === '' ? '' : Number(value) })}
           />
           <div className="lg:col-span-3 space-y-1.5">
             <label className="block text-sm font-medium text-gray-700">Default การชำระเงิน</label>

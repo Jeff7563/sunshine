@@ -27,6 +27,7 @@ export interface DashboardMainTableProps<T> {
   columns: ColumnDefinition<T>[];
   data: T[];
   loading?: boolean;
+  error?: string | null;
   emptyMessage?: string;
   onRowClick?: (item: T) => void;
 
