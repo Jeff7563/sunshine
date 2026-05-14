@@ -1,14 +1,17 @@
-import { useState, useMemo } from 'react';
-import { TbEdit, TbTrash, TbX } from 'react-icons/tb';
-import { FaPlus, FaFloppyDisk, FaListUl } from 'react-icons/fa6';
-import Swal from 'sweetalert2';
+import { useState, useMemo, useRef } from 'react';
+import { TbEdit, TbTrash, TbPlus, TbX, TbStar } from 'react-icons/tb';
+import { FaStar } from 'react-icons/fa6';
+import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import type { CustomerGrade, CustomerGradeFormData } from '../types';
 import { CUSTOMER_GRADE_MOCK_DATA, CUSTOMER_GRADE_INITIAL_FORM } from '../mocks/customerGrade.mocks';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const CustomerGradeSetup = () => {
   const [items, setItems] = useState<CustomerGrade[]>(CUSTOMER_GRADE_MOCK_DATA);
@@ -16,6 +19,7 @@ const CustomerGradeSetup = () => {
   const [formData, setFormData] = useState<CustomerGradeFormData>(CUSTOMER_GRADE_INITIAL_FORM);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
     () =>
@@ -27,14 +31,67 @@ const CustomerGradeSetup = () => {
     [items, searchTerm]
   );
 
-  const handleSubmit = () => {
+  const columns: ColumnDefinition<CustomerGrade>[] = [
+    {
+      header: 'เกรด',
+      key: 'grade',
+      width: '25%',
+    },
+    {
+      header: 'รายละเอียด',
+      key: 'details',
+      width: '35%',
+    },
+    {
+      header: 'ปล่อยสินเชื่อ',
+      align: 'center',
+      width: '15%',
+      render: (item: CustomerGrade) => (
+        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${item.shouldGrantCredit ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-gray-100 text-gray-500 border-gray-200'}`}>
+          {item.shouldGrantCredit ? 'ใช่' : 'ไม่'}
+        </span>
+      ),
+    },
+    {
+      header: 'หมายเหตุ',
+      key: 'remarks',
+      width: '15%',
+      render: (item: CustomerGrade) => item.remarks || '-',
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '10%',
+      render: (item: CustomerGrade) => (
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEdit(item);
+            }}
+            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+            title="แก้ไข"
+          >
+            <TbEdit className="w-4 h-4" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete(item.id);
+            }}
+            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+            title="ลบ"
+          >
+            <TbTrash className="w-4 h-4" />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
+  const handleSubmit = async () => {
     if (!formData.grade || !formData.details) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
-        confirmButtonColor: '#f97316',
-      });
+      await Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด');
       return;
     }
 
@@ -48,12 +105,10 @@ const CustomerGradeSetup = () => {
       setItems((prev) => [...prev, newItem]);
     }
 
-    Swal.fire({
-      icon: 'success',
-      title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-      confirmButtonColor: '#f97316',
-    });
+    await Alert.success(
+      editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+      editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+    );
 
     resetForm();
   };
@@ -62,30 +117,14 @@ const CustomerGradeSetup = () => {
     setEditingId(item.id);
     setFormData({ ...item });
     setShowForm(true);
-    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleDelete = (id: number) => {
-    Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-    }).then((result) => {
-      if (result.isConfirmed) {
-        setItems((prev) => prev.filter((item) => item.id !== id));
-        Swal.fire({
-          icon: 'success',
-          title: 'ลบสำเร็จ',
-          text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-          confirmButtonColor: '#f97316',
-        });
-      }
-    });
+  const handleDelete = async (id: number) => {
+    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
+    if (!result.isConfirmed) return;
+    setItems((prev) => prev.filter((item) => item.id !== id));
+    await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
   };
 
   const resetForm = () => {
@@ -94,24 +133,35 @@ const CustomerGradeSetup = () => {
     setShowForm(false);
   };
 
+  const headerActions = (
+    <>
+      {!showForm && editingId === null && (
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+        >
+          <TbPlus className="w-4 h-4" />
+          เพิ่มข้อมูล
+        </button>
+      )}
+      <div className="w-80">
+        <SearchFilter
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="ค้นหาเกรด, รายละเอียด..."
+        />
+      </div>
+    </>
+  );
+
   return (
     <div className="space-y-6">
-      {!showForm && !editingId && (
-        <div className="flex justify-end">
-          <button
-            onClick={() => setShowForm(true)}
-            className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95"
-          >
-            <FaPlus size={12} />
-            เพิ่มข้อมูล
-          </button>
-        </div>
-      )}
+      <SetupPageHeader title="เกรดลูกค้า" subtitle="Setup Customer Grades - จัดการข้อมูลเกรดลูกค้า" icon={TbStar} />
 
       {/* Form Section */}
       {(showForm || editingId !== null) && (
         <FormSection
-          id="form-section"
+          ref={formSectionRef}
           title={editingId ? 'แก้ไขเกรดลูกค้า' : 'เพิ่มเกรดลูกค้าใหม่'}
           className="transition-all"
         >
@@ -172,24 +222,14 @@ const CustomerGradeSetup = () => {
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
-              className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
+              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
             >
-              {editingId ? (
-                <>
-                  <FaFloppyDisk className="w-4 h-4" />
-                  อัพเดตข้อมูล
-                </>
-              ) : (
-                <>
-                  <FaFloppyDisk className="w-4 h-4" />
-                  บันทึกข้อมูล
-                </>
-              )}
+              {editingId ? 'อัพเดตข้อมูล' : 'บันทึกข้อมูล'}
             </button>
             {editingId && (
               <button
                 onClick={resetForm}
-                className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
               >
                 <TbX className="w-4 h-4" />
                 ยกเลิก
@@ -199,93 +239,15 @@ const CustomerGradeSetup = () => {
         </FormSection>
       )}
 
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="bg-gray-900 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-1.5 h-6 bg-orange-500 rounded-full shadow-[0_0_8px_rgba(249,115,22,0.4)]" />
-              <h3 className="text-base font-semibold text-white tracking-wide flex items-center gap-2">
-                <FaListUl className="text-orange-400 w-4 h-4" />
-                รายการเกรดลูกค้า
-              </h3>
-            </div>
-            <span className="px-2.5 py-0.5 bg-gray-800 border border-gray-700 text-orange-400 text-[10px] font-bold rounded-full uppercase tracking-wider">
-              {filteredItems.length} รายการ
-            </span>
-          </div>
-          <div className="w-full md:w-80 relative">
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหาเกรด, รายละเอียด..."
-            />
-          </div>
-        </div>
-
-
-        {/* <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end"> */}
-
-        {/* </div> */}
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
-              <tr>
-                <th className="px-4 py-4 text-left">เกรด</th>
-                <th className="px-4 py-4 text-left">รายละเอียด</th>
-                <th className="px-4 py-4 text-left">ปล่อยสินเชื่อ</th>
-                <th className="px-4 py-4 text-left">หมายเหตุ</th>
-                <th className="px-4 py-4 text-center">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {filteredItems.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-gray-400 font-medium">
-                    {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
-                  </td>
-                </tr>
-              ) : (
-                filteredItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-orange-50/40 transition-all">
-                    <td className="px-4 py-4 text-sm font-bold text-gray-800">{item.grade}</td>
-                    <td className="px-4 py-4 text-sm font-medium text-gray-600">{item.details}</td>
-                    <td className="px-4 py-4 text-sm">
-                      {item.shouldGrantCredit ? (
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border bg-emerald-50 text-emerald-600 border-emerald-200">
-                          ✓ ใช่
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border bg-gray-100 text-gray-500 border-gray-200">
-                          ✕ ไม่
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-4 text-sm text-gray-600">{item.remarks || '-'}</td>
-                    <td className="px-4 py-4 text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          onClick={() => handleEdit(item)}
-                          className="p-2 rounded-lg text-orange-500 hover:bg-orange-50 transition-colors"
-                          title="แก้ไข"
-                        >
-                          <TbEdit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(item.id)}
-                          className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
-                          title="ลบ"
-                        >
-                          <TbTrash className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <DashboardMainTable
+        title="รายการเกรดลูกค้า"
+        subtitle={`${filteredItems.length} รายการ`}
+        icon={FaStar}
+        columns={columns}
+        data={filteredItems}
+        loading={false}
+        headerActions={headerActions}
+      />
     </div>
   );
 };

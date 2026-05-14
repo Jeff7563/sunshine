@@ -59,7 +59,7 @@ export const useCustomerProfilePage = () => {
     // ── Shared CRM form (address/crm tabs still use single form) ─────────────
     const [form, setForm] = useState<CustomerProfileForm>(() => customerProfileApi.getInitialForm());
     const [profileId, setProfileId] = useState<number | null>(null);
-    const [loading, setLoading] = useState(false);
+    const [loading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
 

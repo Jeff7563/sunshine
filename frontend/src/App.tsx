@@ -131,6 +131,10 @@ import { AdminRoute } from './features/auth';
 import { SystemStatusPage, ModuleHealthPage } from './features/system-monitor';
 import { AlertProvider } from './features/system-monitor/components/AlertProvider';
 import ErrorBoundary from './components/ErrorBoundary';
+import { BankPage } from './features/parameters/setup-finance/finance-bank';
+import PassBookPage from './features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
+import { ReturnedCheckReasonPage } from './features/parameters/setup-finance/finance-returned-check-reason';
+// import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
   return (
@@ -203,6 +207,9 @@ function App() {
               <Route path="setup-rejection-reasons" element={<RejectionReasonPage />} />
               <Route path="setup-finance/payment-type" element={<PaymentTypeSetup />} />
               <Route path="setup-finance/payment-items" element={<PaymentItemSetup />} />
+              <Route path="setup-finance/bank" element={<BankPage />} />
+              <Route path="setup-finance/passbook" element={<PassBookPage />} />
+              <Route path="setup-finance/returned-check-reasons" element={<ReturnedCheckReasonPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />

@@ -1,16 +1,21 @@
-import { useState, useEffect, useMemo } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { TbEdit, TbTrash, TbPlus, TbX,  } from 'react-icons/tb';
+import { FaWarehouse } from 'react-icons/fa6';
+import { Alert } from '../../../../utils/sweetalert';
 
 import FormInput from '../../shared/components/FormInput';
 import FormSection from '../../shared/components/FormSection';
 import SearchFilter from '../../shared/components/SearchFilter';
+import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import { filterItems } from '../../shared/utils/filterUtils';
 import { useSetupWarehouse } from '../hooks/useSetupWarehouse';
 import { warehouseApi } from '../services/warehouseApi';
 import type { WarehouseFormData } from '../types';
 import type { BranchItem } from '../../setup-branch/types';
 import IsActive from '../../shared/components/IsActive';
+import DashboardMainTable from '../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '../../../../components/DashboardMainTable';
+import { BsHouse } from 'react-icons/bs';
 
 const emptyForm: WarehouseFormData = {
   warehouse_code: '', warehouse_name: '', branch_id: 0, location: '', is_active: true,
@@ -25,6 +30,7 @@ const WarehouseSetup = () => {
   const [formData, setFormData] = useState<WarehouseFormData>({ ...emptyForm });
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const formSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setBranchesLoading(true);
@@ -44,14 +50,73 @@ const WarehouseSetup = () => {
     [items, searchTerm]
   );
 
+  const columns: ColumnDefinition<typeof items[0]>[] = [
+    {
+      header: 'รหัสคลัง',
+      key: 'warehouse_code',
+      width: '20%',
+    },
+    {
+      header: 'ชื่อคลัง',
+      key: 'warehouse_name',
+      width: '25%',
+    },
+    {
+      header: 'สาขา',
+      key: 'branch_name',
+      width: '25%',
+      render: (item: typeof items[0]) => item.branch_name || '-',
+    },
+    {
+      header: 'ที่ตั้ง',
+      key: 'location',
+      width: '15%',
+      render: (item: typeof items[0]) => item.location || '-',
+    },
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '10%',
+      render: (item: typeof items[0]) => (
+        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+          {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+        </span>
+      ),
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '10%',
+      render: (item: typeof items[0]) => (
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEdit(item);
+            }}
+            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+            title="แก้ไข"
+          >
+            <TbEdit className="w-4 h-4" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete(item.id);
+            }}
+            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+            title="ลบ"
+          >
+            <TbTrash className="w-4 h-4" />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
   const handleSubmit = async () => {
     if (!formData.warehouse_code || !formData.warehouse_name) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
-        confirmButtonColor: '#f97316',
-      });
+      await Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด');
       return;
     }
     setSubmitting(true);
@@ -60,12 +125,10 @@ const WarehouseSetup = () => {
         ? await updateItem(editingId, formData)
         : await addItem(formData);
       if (success) {
-        Swal.fire({
-          icon: 'success',
-          title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-          text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-          confirmButtonColor: '#f97316',
-        });
+        await Alert.success(
+          editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+          editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+        );
         resetForm();
       }
     } finally {
@@ -74,25 +137,11 @@ const WarehouseSetup = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-    });
+    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
     if (!result.isConfirmed) return;
     const success = await deleteItem(id);
     if (success) {
-      Swal.fire({
-        icon: 'success',
-        title: 'ลบสำเร็จ',
-        text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-        confirmButtonColor: '#f97316',
-      });
+      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
     }
   };
 
@@ -103,7 +152,7 @@ const WarehouseSetup = () => {
       branch_id: item.branch_id, location: item.location, is_active: item.is_active,
     });
     setShowForm(true);
-    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const resetForm = () => {
@@ -111,6 +160,27 @@ const WarehouseSetup = () => {
     setEditingId(null);
     setShowForm(false);
   };
+
+  const headerActions = (
+    <>
+      {!showForm && editingId === null && (
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+        >
+          <TbPlus className="w-4 h-4" />
+          เพิ่มข้อมูล
+        </button>
+      )}
+      <div className="w-80">
+        <SearchFilter
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="ค้นหารหัสคลัง, ชื่อคลัง..."
+        />
+      </div>
+    </>
+  );
 
   return (
     <div className="space-y-6">
@@ -120,22 +190,12 @@ const WarehouseSetup = () => {
         </div>
       )}
 
-      {!showForm && !editingId && (
-        <div className="flex justify-end">
-          <button
-            onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-          >
-            <TbPlus className="w-4 h-4" />
-            เพิ่มข้อมูล
-          </button>
-        </div>
-      )}
+      <SetupPageHeader title="คลังสินค้า" subtitle="Setup Warehouse - จัดการข้อมูลคลังสินค้า" icon={BsHouse} />
 
       {/* Form Section */}
       {(showForm || editingId !== null) && (
       <FormSection
-        id="form-section"
+        ref={formSectionRef}
         title={editingId ? 'แก้ไขข้อมูลคลังสินค้า' : 'เพิ่มคลังสินค้าใหม่'}
         className="transition-all"
       >
@@ -179,13 +239,11 @@ const WarehouseSetup = () => {
             value={formData.location}
             onChange={(value) => setFormData({ ...formData, location: String(value) })}
           />
-          
+
           <div className='mt-4'>
             <IsActive value={formData.is_active} onChange={(v) => setFormData({ ...formData, is_active: v })} />
           </div>
         </div>
-
-       
 
         <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
@@ -217,93 +275,15 @@ const WarehouseSetup = () => {
       </FormSection>
       )}
 
-      {/* Data Table Section */}
-      <FormSection
+      <DashboardMainTable
         title="รายการคลังสินค้า"
-        rightContent={
-          <div className="w-80">
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัสคลัง, ชื่อคลัง..."
-            />
-          </div>
-        }
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  รหัส
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  ชื่อคลัง
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  สาขา
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  ที่ตั้ง
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  สถานะ
-                </th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  จัดการ
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-gray-400">
-                    กำลังโหลดข้อมูล...
-                  </td>
-                </tr>
-              ) : filteredItems.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-gray-400">
-                    {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
-                  </td>
-                </tr>
-              ) : (
-                filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
-                  <td className="px-4 py-4 text-sm font-medium text-gray-900">{item.warehouse_code}</td>
-                  <td className="px-4 py-4 text-sm text-gray-700">{item.warehouse_name}</td>
-                  <td className="px-4 py-4 text-sm text-gray-600">{item.branch_name || '-'}</td>
-                  <td className="px-4 py-4 text-sm text-gray-600">{item.location || '-'}</td>
-                  <td className="px-4 py-4 text-sm">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                      {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <button
-                        onClick={() => handleEdit(item)}
-                        className="p-2 rounded-lg text-primary-600 hover:bg-primary-50 hover:text-primary-700 transition-colors"
-                        title="แก้ไข"
-                      >
-                        <TbEdit className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(item.id)}
-                        className="p-2 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
-                        title="ลบ"
-                      >
-                        <TbTrash className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-            </tbody>
-          </table>
-        </div>
-      </FormSection>
+        subtitle={`${filteredItems.length} รายการ`}
+        icon={FaWarehouse}
+        columns={columns}
+        data={filteredItems}
+        loading={loading}
+        headerActions={headerActions}
+      />
     </div>
   );
 };
