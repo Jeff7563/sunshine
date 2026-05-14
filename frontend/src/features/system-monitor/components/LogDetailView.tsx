@@ -61,9 +61,8 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ selectedLog, relatedLogs,
             selectedLog.details.stack.split('\n').map((line: string, i: number) => (
               <div
                 key={i}
-                className={`font-mono text-[11px] break-all leading-relaxed ${
-                  i === 0 ? 'text-red-400 font-semibold' : 'text-gray-400 opacity-80'
-                }`}
+                className={`font-mono text-[11px] break-all leading-relaxed ${i === 0 ? 'text-red-400 font-semibold' : 'text-gray-400 opacity-80'
+                  }`}
               >
                 {line.trim()}
               </div>
@@ -87,15 +86,15 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ selectedLog, relatedLogs,
               ...selectedLog,
               details: selectedLog.details
                 ? {
-                    ...selectedLog.details,
-                    stack:
-                      typeof selectedLog.details.stack === 'string'
-                        ? selectedLog.details.stack
-                            .split('\n')
-                            .map((s: string) => s.trim())
-                            .filter(Boolean)
-                        : selectedLog.details.stack,
-                  }
+                  ...selectedLog.details,
+                  stack:
+                    typeof selectedLog.details.stack === 'string'
+                      ? selectedLog.details.stack
+                        .split('\n')
+                        .map((s: string) => s.trim())
+                        .filter(Boolean)
+                      : selectedLog.details.stack,
+                }
                 : selectedLog.details,
             },
             null,
@@ -120,20 +119,18 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ selectedLog, relatedLogs,
               >
                 {/* Dot Indicator */}
                 <div
-                  className={`absolute left-0.5 top-2 w-5 h-5 rounded-full border-4 border-white transition-all z-10 ${
-                    isSelected
+                  className={`absolute left-0.5 top-2 w-5 h-5 rounded-full border-4 border-white transition-all z-10 ${isSelected
                       ? 'bg-red-500 scale-125 shadow-[0_0_10px_rgba(239,68,68,0.4)]'
                       : 'bg-gray-200 group-hover:bg-gray-300'
-                  }`}
+                    }`}
                 />
 
                 {/* Content Card */}
                 <div
-                  className={`p-4 rounded-2xl text-[11px] font-semibold transition-all ${
-                    isSelected
+                  className={`p-4 rounded-2xl text-sm font-semibold transition-all ${isSelected
                       ? 'bg-red-50 text-red-600 border border-red-200 shadow-sm'
                       : 'text-gray-400 hover:bg-gray-50'
-                  }`}
+                    }`}
                 >
                   <div className="flex justify-between items-center">
                     <span className={`truncate pr-2 ${isSelected ? 'text-red-700' : ''}`}>
