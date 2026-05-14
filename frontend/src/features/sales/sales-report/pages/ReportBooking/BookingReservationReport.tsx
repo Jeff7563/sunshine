@@ -200,7 +200,7 @@ const CarReservationReport = () => {
 
         <div className="flex items-center gap-3">
           <button
-            onClick={() => exportRawToExcel(processedData, 'CarReservationReport.xlsx')}
+            onClick={() => exportRawToExcel(processedData, 'BookingReservationReport.xlsx')}
             className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm"
           >
             <TbDownload size={18} className="text-gray-400" /> Export Excel

@@ -122,7 +122,15 @@ import CustomerPage from './features/sales/customer/pages/Customerpage';
 import Mrr from './features/sales/components/mrr';
 import SalesCalculatePage from './features/sales/components/salepricecalculator';
 import { SalesReport } from './features/sales/sales-report/pages/SalesReportPage';
-import CarReservationReport from './features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
+
+//import Report Sales
+import BookingReservationReport from './features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
+import BookingNoChassisReport from './features/sales/sales-report/pages/ReportBooking/BookingNoChassisReport';
+import BookingReservedReport from './features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
+import BookingUnsoldReport from './features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
+import ChackOrderRepoer from './features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
+
+
 import { SalesFinancePage } from './features/sales/sales-finance';
 import { SalesAgentPage } from './features/sales/sales-agent';
 import {
@@ -261,7 +269,12 @@ function App() {
               <Route path="report" element={<SalesReport />} />
 
               {/* Sales Report */}
-             <Route path="sales-report/booking/received" element={<CarReservationReport />} />
+             <Route path="sales-report/booking/received" element={<BookingReservationReport />} />
+             <Route path="sales-report/booking/no-chassis" element={<BookingNoChassisReport />} />
+             <Route path="sales-report/booking/reserved" element={<BookingReservedReport />} />
+             <Route path="sales-report/booking/unsold" element={<BookingUnsoldReport />} />
+             <Route path="sales-report/sale-check" element={<ChackOrderRepoer />} />
+
 
             </Route>
 
