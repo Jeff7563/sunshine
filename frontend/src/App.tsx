@@ -128,16 +128,17 @@ import { DepositTypesPage } from './features/parameters/setup-sell/setup-deposit
 import { default as PaymentTypeSetup } from './features/parameters/setup-finance/finance-types';
 import { PaymentItemSetup } from './features/parameters/setup-finance/finance-payment';
 import { AdminRoute } from './features/auth';
-import { SystemStatusPage, StockStatusPage } from './features/system-monitor';
+import { SystemStatusPage, ModuleHealthPage } from './features/system-monitor';
+import { AlertProvider } from './features/system-monitor/components/AlertProvider';
 import ErrorBoundary from './components/ErrorBoundary';
-// import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
   return (
-    <ErrorBoundary>
-      <AuthProvider>
-        <Router>
-        <Routes>
+    <AlertProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <Router>
+          <Routes>
           {/* Public Routes */}
           <Route
             path="/login"
@@ -220,10 +221,10 @@ function App() {
             />
             
             <Route
-              path="system-status/stock"
+              path="system-status/modules"
               element={
                 <AdminRoute>
-                  <StockStatusPage />
+                  <ModuleHealthPage />
                 </AdminRoute>
               }
             />
@@ -321,8 +322,9 @@ function App() {
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </Router>
-      </AuthProvider>
-    </ErrorBoundary>
+        </AuthProvider>
+      </ErrorBoundary>
+    </AlertProvider>
   );
 }
 

@@ -8,13 +8,14 @@ export interface SystemLog {
   message: string;
   status: number | string;
   severity: Severity;
+  latency?: number; // Time in milliseconds
   details?: any;
 }
 
 const STORAGE_KEY = 'SYSTEM_ERROR_LOGS';
 
 export const logger = {
-  log: (error: any, severity: Severity = 'error') => {
+  log: (error: any, severity: Severity = 'error', latency?: number) => {
     const logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     const newLog: SystemLog = {
       id: Date.now().toString(),
@@ -23,33 +24,33 @@ export const logger = {
       message: error.message || 'Unknown Error',
       status: error.status || error.response?.status || 'Error',
       severity: severity,
+      latency: latency,
       details: {
         data: error.response?.data,
+        requestData: error.config?.data,
         stack: error.stack,
         url: error.config?.url
       }
     };
     
-    // เก็บแค่ 100 รายการล่าสุด
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([newLog, ...logs].slice(0, 100)));
-    
-    // Dispatch custom event for real-time update in dashboard
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([newLog, ...logs].slice(0, 1000)));
     window.dispatchEvent(new CustomEvent('system-log-updated', { detail: newLog }));
   },
 
-  logGeneralError: (message: string, details: any = {}, severity: Severity = 'critical') => {
+  error: (message: string, options: { path?: string, status?: number | string, severity?: Severity, latency?: number, details?: any } = {}) => {
     const logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     const newLog: SystemLog = {
       id: Date.now().toString(),
       timestamp: new Date().toISOString(),
-      path: window.location.pathname,
+      path: options.path || window.location.pathname,
       message: message,
-      status: 'UI_ERROR',
-      severity: severity,
-      details: details
+      status: options.status || 'ERROR',
+      severity: options.severity || 'error',
+      latency: options.latency,
+      details: options.details || {}
     };
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([newLog, ...logs].slice(0, 100)));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([newLog, ...logs].slice(0, 1000)));
     window.dispatchEvent(new CustomEvent('system-log-updated', { detail: newLog }));
   },
 
