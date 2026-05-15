@@ -5,8 +5,8 @@ import { TbArrowBackUp, TbSearch, TbCalendarSearch, TbUserCircle, TbBan } from '
 import { Alert } from '@/utils/sweetalert';
 import { createAuditEntry } from '../../utils/auditLogger';
 import { LookupModal, VoidModal, ScrollToTop, SearchBar, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial, VoidInformationBanner } from '../../components';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import type { StockBranch } from '../../stock-branch/types';
+import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
+import type { BranchItem } from '../../types';
 import type { Account } from '@/features/auth/types';
 import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types';
 
@@ -39,7 +39,7 @@ const RecallHQPage = () => {
   const account = auth?.account as Account | null;
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const { items: historyItems, addItem, updateItem, requestCancel, clearHistory } = useStockRecall();
 
   // ── View & Form State ──────────────────────────────────────────────────────
@@ -325,7 +325,7 @@ const RecallHQPage = () => {
         <RecallStockTable vehicles={vehicles} filteredVehicles={filteredVehicles} paginatedVehicles={paginatedVehicles} selectedIds={selectedIds} setSelectedIds={setSelectedIds} selectionSummary={selectionSummary} whFilter={whFilter} setWhFilter={setWhFilter} vehicleSearch={vehicleSearch} setVehicleSearch={setVehicleSearch} agingSort={agingSort} setAgingSort={setAgingSort} dateSort={dateSort} setDateSort={setDateSort} vehiclePage={vehiclePage} setVehiclePage={setVehiclePage} vehiclePageSize={vehiclePageSize} setVehiclePageSize={setVehiclePageSize} isReadOnly={isCancelled} onSelectDeadStock={handleSelectDeadStock} onConfirmSelection={handleSave} />
       </div>
 
-      <LookupModal open={modals.branch} title="เลือกสาขา" data={branches.map(b => ({ ...b, label: `${b.branch_code} - ${b.branch_name}` }))} columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setForm(p => ({ ...p, from_branch_id: String(b.branch_id) })); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
+      <LookupModal open={modals.branch} title="เลือกสาขา" data={branches.map((b: BranchItem) => ({ ...b, label: `${b.branch_code} - ${b.branch_name}` }))} columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: BranchItem) => { setForm(p => ({ ...p, from_branch_id: String(b.branch_id) })); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
       <LookupModal open={modals.staff} title="เลือกพนักงาน" data={MOCK_STAFF.map(s => ({ ...s, label: `${s.emp_code} - ${s.name}` }))} columns={[{ key: 'emp_code', label: 'รหัสพนักงาน' }, { key: 'name', label: 'ชื่อ-นามสกุล' }]} onSelect={(s: any) => { setForm(p => ({ ...p, created_by: `${s.emp_code} - ${s.name}` })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
       <VoidModal open={modals.void} onClose={() => { setModal('void', false); setItemToVoid(null); }} onConfirm={handleVoid} docNo={itemToVoid || form.recall_no} docType="ใบเรียกเก็บรถ" title="ปิดใบเรียกเก็บ" requestedBy={userName} voidDate={today} />
       <ScrollToTop containerRef={scrollRef} />

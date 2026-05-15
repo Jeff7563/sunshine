@@ -1,8 +1,7 @@
 import { TbBuildingWarehouse, TbFileDescription } from 'react-icons/tb';
 import { FormInput, LookupInput } from '../../components/FormElements';
 import type { TransferWarehouseFormData } from '../types';
-import type { BranchItem } from '../../stock-branch/types';
-import type { WarehouseItem } from '../../stock-warehouse/types';
+import type { BranchItem, WarehouseItem } from '../../types';
 
 interface WarehouseTransferHeaderFormProps {
   formData: TransferWarehouseFormData;

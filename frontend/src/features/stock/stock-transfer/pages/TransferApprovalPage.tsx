@@ -5,8 +5,8 @@ import { TbShieldCheck, TbX, TbFolder, TbArrowLeft } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, ActionSpeedDial, ScrollToTop, VoidModal } from '../../components';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
 import type { TransferApprovalItem } from '../types';
 
 import ApprovalReviewHeader from '../components/ApprovalReviewHeader';
@@ -40,8 +40,8 @@ const TransferApprovalPage = () => {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User'
     : 'User';
 
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, updateItem, approveItem } = useStockTransfer();
   const [formData, setFormData] = useState<any>({ ...emptyForm });
   const [vehicles, setVehicles] = useState<any[]>([]);

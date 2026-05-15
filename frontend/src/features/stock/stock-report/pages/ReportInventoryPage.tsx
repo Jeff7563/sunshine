@@ -4,7 +4,7 @@ import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
@@ -43,7 +43,7 @@ const ReportInventoryPage = () => {
   const [processedData, setProcessedData] = useState<InventoryVehicle[]>([]);
   const [loading, setLoading] = useState(false);
   const { items } = useStockReceive();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: warehouses } = useSetupWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
   const account = auth?.account as Account | null;

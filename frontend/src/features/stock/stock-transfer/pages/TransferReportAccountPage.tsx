@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
+import type { BranchItem } from '@/features/stock/types';
 import { LookupModal, LookupField, PageHeader, ActionSpeedDial, ScrollToTop } from '../../components';
 import { Alert } from '@/utils/sweetalert';
 import { formatDate } from '../../utils/formatDate';
 
 const TransferReportAccountPage = () => {
   const { items } = useStockTransfer();
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
 
   const [filters, setFilters] = useState({
     from_branch_id: 0, to_branch_id: 0,
@@ -19,7 +20,7 @@ const TransferReportAccountPage = () => {
   const [fromBranchModalOpen, setFromBranchModalOpen] = useState(false);
   const [toBranchModalOpen, setToBranchModalOpen] = useState(false);
 
-  const activeBranches = branches.filter((b) => b.is_active);
+  const activeBranches = branches.filter((b: BranchItem) => b.is_active);
 
   const reportRows = items
     .filter((item) => {
@@ -82,10 +83,10 @@ const TransferReportAccountPage = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
           <div className="space-y-2">
-            <LookupField label="สาขาต้นทาง (Source Branch)" value={activeBranches.find((b) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setFromBranchModalOpen(true)} />
+            <LookupField label="สาขาต้นทาง (Source Branch)" value={activeBranches.find((b: BranchItem) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setFromBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <LookupField label="สาขาปลายทาง (Destination Branch)" value={activeBranches.find((b) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setToBranchModalOpen(true)} />
+            <LookupField label="สาขาปลายทาง (Destination Branch)" value={activeBranches.find((b: BranchItem) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setToBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
             <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สถานะรถ (Vehicle Condition)</label>

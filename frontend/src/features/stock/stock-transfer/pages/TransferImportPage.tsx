@@ -3,8 +3,8 @@ import { FaPlus } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
 import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, ScrollToTop } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
 export interface ImportRecord {
@@ -25,8 +25,8 @@ import ImportMainTable from '../components/ImportMainTable';
 
 const TransferImportPage = () => {
   const { items: transferItems } = useStockTransfer();
-  useStockBranch();
-  useStockWarehouse();
+  useSetupBranch();
+  useSetupWarehouse();
 
   const [importRecords, setImportRecords] = useState<ImportRecord[]>([]);
 

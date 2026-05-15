@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-warehouse/hooks/useSetupWarehouse';
+import type { BranchItem } from '../../types';
 import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
@@ -49,8 +50,8 @@ export type ReceiveFormErrors = {
 
 export const useStockReceiveForm = () => {
   const { items, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
   const { account } = useAuth();
   
@@ -478,7 +479,7 @@ export const useStockReceiveForm = () => {
         ...v,
         receive_id: formData.receive_id,
         receive_date: formData.receive_date,
-        branch_name: branches.find(b => b.id === formData.branch_id)?.branch_name || '',
+        branch_name: branches.find((b: BranchItem) => b.branch_id === formData.branch_id)?.branch_name || '',
         condition: formData.condition || 'รถใหม่',
       }));
       exportToExcel(dataToExport, `stock_receive_${formData.receive_id || 'new'}.xlsx`);

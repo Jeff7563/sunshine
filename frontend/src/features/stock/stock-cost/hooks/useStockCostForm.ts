@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { MOCK_STAFF } from '@/mocks/stockData';
 import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
@@ -33,7 +33,7 @@ const emptyCostForm: StockCostFormData = {
 
 export const useStockCostForm = () => {
   const { items, fetchItems, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const { items: receiveItems, fetchItems: fetchReceiveItems } = useStockReceive();
   const { account } = useAuth();
 

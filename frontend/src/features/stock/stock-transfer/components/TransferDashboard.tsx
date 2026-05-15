@@ -4,8 +4,7 @@ import { ScrollToTop } from '../../components';
 import TransferSummaryCards from './TransferSummaryCards';
 import TransferHistoryTable from './TransferHistoryTable';
 import type { StockTransferItem } from '../types';
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
+import type { BranchItem, WarehouseItem } from '../../types';
 
 interface QuickActionCardProps {
   icon: React.ElementType;
@@ -27,8 +26,8 @@ const QuickActionCard = ({ icon: Icon, title, desc, onClick }: QuickActionCardPr
 interface TransferDashboardProps {
   savedItems: StockTransferItem[];
   paginatedHistory: StockTransferItem[];
-  branches: StockBranch[];
-  warehouses: StockWarehouse[];
+  branches: BranchItem[];
+  warehouses: WarehouseItem[];
   statusFilter: string;
   setStatusFilter: (v: string) => void;
   historySearchTerm: string;
