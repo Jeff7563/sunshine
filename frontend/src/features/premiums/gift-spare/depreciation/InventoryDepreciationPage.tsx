@@ -1,12 +1,9 @@
-/**
- * หน้า "บันทึกตัดค่าเสื่อมสินค้า" (Inventory Depreciation Page)
- * ทำหน้าที่จัดการการบันทึกปรับลดมูลค่าสินค้าพรีเมียมและอะไหล่ตามสภาพการใช้งานหรือระยะเวลาที่ผ่านไป
- */
 import { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
 import { 
     TbTrendingDown, 
-    TbFileText
+    TbFileText,
+    TbBox
 } from 'react-icons/tb';
 import { ScrollToTop, StickyFormHeader } from '@/features/stock/components';
 
@@ -38,7 +35,7 @@ const InventoryDepreciationPage = () => {
     const [form, setForm] = useState({
         branch: 'RT',
         employee: 'SP137',
-        depDate: '2026-04-29',
+        depDate: new Date().toISOString().split('T')[0],
         docNo: 'DP-260400042',
         warehouse: '01 (สำนักงานใหญ่)',
         remark: '',
@@ -54,10 +51,24 @@ const InventoryDepreciationPage = () => {
             showCancelButton: true,
             confirmButtonColor: '#ea580c',
             confirmButtonText: 'ยืนยันบันทึก',
-            cancelButtonText: 'ยกเลิก'
+            cancelButtonText: 'ยกเลิก',
+            customClass: {
+                popup: 'rounded-[2rem]',
+                confirmButton: 'rounded-xl font-bold px-8',
+                cancelButton: 'rounded-xl font-bold px-8'
+            }
         }).then((result) => {
             if (result.isConfirmed) {
-                void Swal.fire({ title: 'สำเร็จ!', text: 'บันทึกรายการค่าเสื่อมสภาพเรียบร้อยแล้ว', icon: 'success', confirmButtonColor: '#ea580c' });
+                void Swal.fire({ 
+                    title: 'สำเร็จ!', 
+                    text: 'บันทึกรายการค่าเสื่อมสภาพเรียบร้อยแล้ว', 
+                    icon: 'success', 
+                    confirmButtonColor: '#ea580c',
+                    customClass: {
+                        popup: 'rounded-[2rem]',
+                        confirmButton: 'rounded-xl font-bold px-8'
+                    }
+                });
                 setView('list');
             }
         });
@@ -81,7 +92,7 @@ const InventoryDepreciationPage = () => {
 
     // --- VIEW: ENTRY (FORM) ---
     return (
-        <div className="bg-[#f8fafc] min-h-screen font-sans">
+        <div className="bg-[#f8fafc] min-h-screen font-sans flex flex-col -mt-6 -mx-6">
             {/* 📍 Sticky Header Standard V4 */}
             <StickyFormHeader 
                 title="บันทึกค่าเสื่อมสภาพสินค้า (Inventory Depreciation)"
@@ -95,67 +106,71 @@ const InventoryDepreciationPage = () => {
                 onSave={submitDepreciation}
                 onInquiry={() => setShowInquiryModal(true)}
                 onExit={() => setView('list')}
-                onNew={() => {}} 
+                onNew={() => {
+                    setSelectedItemCode('');
+                    setForm({
+                        ...form,
+                        remark: '',
+                        refDoc: '',
+                        depDate: new Date().toISOString().split('T')[0]
+                    });
+                }} 
                 recorderName="SP137 (แอดมิน)"
-                recordDate="29 เม.ย. 2569"
+                recordDate={new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })}
                 docNo="DP-2604XXXX"
                 docLabel="เลขที่เอกสาร"
-                topOffset="top-[64px]"
             />
 
-            <div className="max-w-[1600px] mx-auto p-10 space-y-10 flex flex-col">
-                {/* Tabs Section Standard V4 */}
-                <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex">
-                    <button 
-                        onClick={() => {
-                            setEntryTab('info');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${entryTab === 'info' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
-                    >
-                        <TbFileText size={22} /> ข้อมูลการตัดค่าเสื่อม
-                    </button>
-                    <button 
-                        onClick={() => {
-                            setEntryTab('items');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${entryTab === 'items' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
-                    >
-                        <TbTrendingDown size={22} /> รายการสินค้า
-                    </button>
-                </div>
-
-                {/* Body */}
-                <div className="p-8 flex-1 overflow-y-auto min-h-[500px]">
-                    {entryTab === 'info' ? (
-                        <DepreciationForm 
-                            form={form}
-                            setForm={setForm}
-                            selectedItemCode={selectedItemCode}
-                            setSelectedItemCode={setSelectedItemCode}
-                            selectedProduct={selectedProduct}
-                        />
-                    ) : (
-                        <DepreciationItems />
-                    )}
-                </div>
-
-                {/* Inquiry Modal */}
-                <InquiryModal 
-                    isOpen={showInquiryModal}
-                    onClose={() => setShowInquiryModal(false)}
-                    searchQuery={inquirySearch}
-                    setSearchQuery={setInquirySearch}
-                    searchType={inquirySearchType}
-                    setSearchType={setInquirySearchType}
-                    products={MOCK_PRODUCTS}
-                    onSelect={(p) => {
-                        setSelectedItemCode(p.code);
-                        setShowInquiryModal(false);
-                    }}
-                />
+            {/* Tabs Section Standard V4 */}
+            <div className="bg-white border-b border-gray-100 px-8 py-1 flex items-center gap-8 shadow-sm relative z-10">
+                <button 
+                    onClick={() => setEntryTab('info')}
+                    className={`flex items-center gap-2 px-6 py-4 text-sm font-black transition-all relative ${entryTab === 'info' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
+                >
+                    <TbFileText size={20} />
+                    <span>ข้อมูลการตัดค่าเสื่อม</span>
+                    {entryTab === 'info' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-500 rounded-t-full" />}
+                </button>
+                <button 
+                    onClick={() => setEntryTab('items')}
+                    className={`flex items-center gap-2 px-6 py-4 text-sm font-black transition-all relative ${entryTab === 'items' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
+                >
+                    <TbBox size={20} />
+                    <span>รายการสินค้าที่เลือก (1)</span>
+                    {entryTab === 'items' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-500 rounded-t-full" />}
+                </button>
             </div>
+
+            <div className="flex-1 p-10 overflow-y-auto max-w-[1600px] mx-auto w-full pb-24">
+                {/* Body Content */}
+                {entryTab === 'info' ? (
+                    <DepreciationForm 
+                        form={form}
+                        setForm={setForm}
+                        selectedItemCode={selectedItemCode}
+                        selectedProduct={selectedProduct}
+                        onItemSearch={() => setShowInquiryModal(true)}
+                    />
+                ) : (
+                    <DepreciationItems />
+                )}
+            </div>
+
+            {/* Inquiry Modal */}
+            <InquiryModal 
+                isOpen={showInquiryModal}
+                onClose={() => setShowInquiryModal(false)}
+                searchQuery={inquirySearch}
+                setSearchQuery={setInquirySearch}
+                searchType={inquirySearchType}
+                setSearchType={setInquirySearchType}
+                products={MOCK_PRODUCTS}
+                onSelect={(p) => {
+                    setSelectedItemCode(p.code);
+                    setShowInquiryModal(false);
+                }}
+            />
+            <ScrollToTop />
         </div>
     );
 };

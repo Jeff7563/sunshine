@@ -26,16 +26,15 @@ export const MOCK_SALE_TYPES = [
     { code: '02', name: 'ขายผ่อน' },
 ];
 
-export const MOCK_BRANCHES = [
-    { code: '01', name: 'สำนักงานใหญ่' },
-    { code: '02', name: 'สาขารัชดาภิเษก' },
-    { code: '03', name: 'สาขาบางนา' },
-];
+import { 
+    MOCK_BRANCHES, 
+    MOCK_EMPLOYEES 
+} from '@/features/premiums/mockData';
 
-export const MOCK_EMPLOYEES = [
-    { code: 'SP137', name: 'สมพร ใจดี' },
-    { code: 'SP044', name: 'วิไลวรรณ ขยัน' },
-];
+export { 
+    MOCK_BRANCHES, 
+    MOCK_EMPLOYEES 
+};
 
 export const MOCK_CUSTOMERS = [
     { code: '01ARS0010716', name: 'นางสาว ดวงดาว ดาวค้างฟ้า', phone: '081-123-4567' },

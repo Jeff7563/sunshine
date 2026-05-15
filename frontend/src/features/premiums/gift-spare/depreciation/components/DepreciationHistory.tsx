@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbPlus, TbHistory, TbTrendingDown, TbFileText, TbCalendar } from 'react-icons/tb';
-import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '@/features/stock/components';
+import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '../../../../stock/components';
 import { DepreciationRecord } from '../mockData';
 
 interface DepreciationHistoryProps {

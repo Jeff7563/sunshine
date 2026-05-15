@@ -8,7 +8,7 @@ interface EmployeeSelectModalProps {
     onClose: () => void;
     selectedEmployee: string;
     setSelectedEmployee: (val: string) => void;
-    employees: string[];
+    employees: any[];
 }
 
 export const EmployeeSelectModal: React.FC<EmployeeSelectModalProps> = ({
@@ -41,26 +41,29 @@ export const EmployeeSelectModal: React.FC<EmployeeSelectModalProps> = ({
                         <input className="w-full pl-13 pr-6 py-4 bg-slate-50 border border-gray-100 rounded-[2rem] text-sm font-bold outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-inner" placeholder="ค้นหาชื่อหรือรหัสพนักงาน..." />
                     </div>
                     <div className="space-y-3 max-h-[450px] overflow-y-auto pr-3 custom-scrollbar">
-                        {employees.map((emp) => (
-                            <button 
-                                key={emp}
-                                onClick={() => { setSelectedEmployee(emp); onClose(); }}
-                                className={`w-full p-6 text-left rounded-[2rem] border transition-all flex items-center gap-5 group relative overflow-hidden ${selectedEmployee === emp ? 'bg-orange-600 border-orange-600 text-white shadow-xl shadow-orange-100' : 'bg-white border-gray-100 text-gray-600 hover:bg-orange-50 hover:border-orange-200'}`}
-                            >
-                                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors ${selectedEmployee === emp ? 'bg-white/20 text-white' : 'bg-gray-50 text-gray-400 group-hover:text-orange-500'}`}>
-                                    <TbUser size={22} />
-                                </div>
-                                <div className="flex flex-col gap-0.5">
-                                    <span className="text-sm font-bold">{emp}</span>
-                                    <span className={`text-[10px] font-bold uppercase tracking-wider ${selectedEmployee === emp ? 'text-white/60' : 'text-gray-300 group-hover:text-orange-300'}`}>Sales Personnel</span>
-                                </div>
-                                {selectedEmployee === emp && (
-                                    <div className="ml-auto w-8 h-8 bg-white/20 rounded-xl flex items-center justify-center">
-                                        <TbCheck className="text-white" size={18} />
+                        {employees.map((emp) => {
+                            const empLabel = `${emp.code} - ${emp.name}`;
+                            return (
+                                <button 
+                                    key={emp.code}
+                                    onClick={() => { setSelectedEmployee(empLabel); onClose(); }}
+                                    className={`w-full p-6 text-left rounded-[2rem] border transition-all flex items-center gap-5 group relative overflow-hidden ${selectedEmployee === empLabel ? 'bg-orange-600 border-orange-600 text-white shadow-xl shadow-orange-100' : 'bg-white border-gray-100 text-gray-600 hover:bg-orange-50 hover:border-orange-200'}`}
+                                >
+                                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors ${selectedEmployee === empLabel ? 'bg-white/20 text-white' : 'bg-gray-50 text-gray-400 group-hover:text-orange-500'}`}>
+                                        <TbUser size={22} />
                                     </div>
-                                )}
-                            </button>
-                        ))}
+                                    <div className="flex flex-col gap-0.5">
+                                        <span className="text-sm font-bold">{empLabel}</span>
+                                        <span className={`text-[10px] font-bold uppercase tracking-wider ${selectedEmployee === empLabel ? 'text-white/60' : 'text-gray-300 group-hover:text-orange-300'}`}>Sales Personnel</span>
+                                    </div>
+                                    {selectedEmployee === empLabel && (
+                                        <div className="ml-auto w-8 h-8 bg-white/20 rounded-xl flex items-center justify-center">
+                                            <TbCheck className="text-white" size={18} />
+                                        </div>
+                                    )}
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
             </div>

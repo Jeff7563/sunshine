@@ -13,11 +13,13 @@ export const MOCK_INQUIRY_RECORDS = [
     { id: 2, docNo: 'BL-26040002', date: '2024-04-22', customer: 'สมหญิง รักดี', chassis: 'TH-0987654321', total: 0 },
 ];
 
-export const MOCK_EMPLOYEES = [
-    'SP137 - สมพร ใจดี', 
-    'SP138 - มานะ มั่นคง', 
-    'SP139 - วิไล สวยงาม'
-];
+import { 
+    MOCK_EMPLOYEES 
+} from '@/features/premiums/mockData';
+
+export { 
+    MOCK_EMPLOYEES 
+};
 
 export const MOCK_BACKLOG_ITEMS = [
     { id: 1, code: 'ACC-001', name: 'พรมปูพื้นรถยนต์ (Premium Mat)', isGift: 'Y', qty: 1.0, price: 550.00 }

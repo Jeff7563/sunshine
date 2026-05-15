@@ -22,6 +22,7 @@ interface ReceiveFormProps {
     onLookupWarehouse: () => void;
     onLookupBranch: () => void;
     onLookupEmployee: () => void;
+    onLookupPO: () => void;
     onImportExcel: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onEditItem: (item: any) => void;
     onDeleteItem: (id: number) => void;
@@ -34,7 +35,7 @@ interface ReceiveFormProps {
 
 const ReceiveForm: React.FC<ReceiveFormProps> = ({
     form, setForm, receiveTab, setReceiveTab, items, onSave, onBack, onNew, onInquiry,
-    onLookupSupplier, onLookupWarehouse, onLookupBranch, onLookupEmployee, onImportExcel, onEditItem, onDeleteItem,
+    onLookupSupplier, onLookupWarehouse, onLookupBranch, onLookupEmployee, onLookupPO, onImportExcel, onEditItem, onDeleteItem,
     onAddNewItem, onLoadDemo, onDownloadSample, editingId, records
 }) => {
     return (
@@ -97,7 +98,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
                                     {[
                                         { label: 'สาขาที่รับสินค้า', val: form.branch, key: 'branch', icon: TbFolder, readonly: false, action: 'branch' },
-                                        { label: 'เลขที่ P/O', val: form.poNo, key: 'poNo', icon: TbFolder, readonly: false },
+                                        { label: 'เลขที่ P/O', val: form.poNo, key: 'poNo', icon: TbFolder, readonly: false, action: 'po' },
                                         { label: 'พนักงานรับ', val: form.employee, key: 'employee', icon: TbFolder, readonly: false, action: 'employee' },
                                         { label: 'รหัสคลัง', val: form.warehouseCode, key: 'warehouseCode', icon: TbFolder, readonly: false, action: 'warehouse' },
                                         { label: 'ชื่อคลังที่เก็บ', val: form.warehouseName, key: 'warehouseName', icon: null, readonly: true },
@@ -152,6 +153,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                                                     else if (field.action === 'supplier') onLookupSupplier();
                                                                     else if (field.action === 'branch') onLookupBranch();
                                                                     else if (field.action === 'employee') onLookupEmployee();
+                                                                    else if (field.action === 'po') onLookupPO();
                                                                 }}
                                                                 className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-lg shadow-orange-200/30 active:scale-95 shrink-0"
                                                                 aria-label={field.action === 'warehouse' ? 'ค้นหาคลังสินค้า' : 'ค้นหาเจ้าหนี้'}

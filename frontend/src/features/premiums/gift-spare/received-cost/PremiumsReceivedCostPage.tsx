@@ -14,7 +14,7 @@ import ReceivingHeaderInfo from './components/ReceivingHeaderInfo';
 import ReceivingSidebar from './components/ReceivingSidebar';
 import ReceivingItemsTable from './components/ReceivingItemsTable';
 import { GenericLookupModal } from '../shared/components/GenericLookupModal';
-import { MOCK_SUPPLIERS, MOCK_WAREHOUSES, MOCK_BRANCHES, MOCK_EMPLOYEES } from '../receive/constants';
+import { MOCK_SUPPLIERS, MOCK_WAREHOUSES, MOCK_BRANCHES, MOCK_EMPLOYEES, MOCK_PO_NUMBERS } from '@/features/premiums/mockData';
 
 interface PremiumsReceivedCostPageProps {
     onBack?: () => void;
@@ -94,7 +94,7 @@ const PremiumsReceivedCostPage: React.FC<PremiumsReceivedCostPageProps> = ({ onB
                                     onLookupEmployee={() => openLookup('employee', 'เลือกพนักงานรับ', MOCK_EMPLOYEES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อพนักงาน', key: 'name'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
                                     onLookupSupplier={() => openLookup('supplier', 'เลือกผู้จำหน่าย', MOCK_SUPPLIERS, [{header: 'รหัสเจ้าหนี้', key: 'code'}, {header: 'ชื่อผู้จำหน่าย', key: 'name'}, {header: 'เบอร์โทรศัพท์', key: 'tel'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
                                     onLookupWarehouse={() => openLookup('warehouse', 'เลือกคลัง', MOCK_WAREHOUSES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อคลัง', key: 'name'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
-                                    onLookupPO={() => openLookup('po', 'เลือกใบสั่งซื้อ (P/O)', [{ poNo: 'PO-2605-001', date: '2026-05-10', total: 15000 }], [{header: 'เลขที่ P/O', key: 'poNo'}, {header: 'วันที่', key: 'date'}, {header: 'ยอดรวม', key: 'total'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupPO={() => openLookup('po', 'เลือกใบสั่งซื้อ (P/O)', MOCK_PO_NUMBERS, [{header: 'เลขที่ P/O', key: 'no'}, {header: 'วันที่', key: 'date'}, {header: 'ผู้จำหน่าย', key: 'supplier'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
                                 />
                             </div>
 

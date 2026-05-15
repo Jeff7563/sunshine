@@ -576,3 +576,70 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
         </div>
     );
 };
+
+// --- 8. PO Modal ---
+interface POModalProps extends ModalProps {
+    search: string;
+    setSearch: (val: string) => void;
+    poNumbers: any[];
+    onSelect: (po: any) => void;
+}
+
+export const POModal: React.FC<POModalProps> = ({
+    show, onClose, search, setSearch, poNumbers, onSelect
+}) => {
+    if (!show) return null;
+    return (
+        <div className="fixed inset-0 z-[145] flex items-center justify-center p-8">
+            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+            <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <h3 className="text-lg font-bold text-slate-800 flex items-center gap-3">
+                        <div className="p-2 bg-white rounded-xl shadow-sm border border-slate-100 text-orange-500">
+                            <TbFileText size={20} />
+                        </div>
+                        เลือกเลขที่ใบสั่งซื้อ (P/O Number)
+                    </h3>
+                    <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
+                        <TbX size={20} />
+                    </button>
+                </div>
+                <div className="p-8 space-y-6">
+                    <div className="relative group">
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <input 
+                            autoFocus
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all" 
+                            placeholder="ค้นหาเลขที่ P/O หรือชื่อผู้จำหน่าย..." 
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <div className="max-h-[350px] overflow-y-auto pr-2 custom-scrollbar space-y-2">
+                        {poNumbers.filter(po => po.no.toLowerCase().includes(search.toLowerCase()) || po.supplier.toLowerCase().includes(search.toLowerCase())).map((po, i) => (
+                            <button 
+                                key={i}
+                                onClick={() => onSelect(po)}
+                                className="w-full flex items-center justify-between p-5 bg-slate-50 hover:bg-orange-50 border border-slate-100 hover:border-orange-200 rounded-2xl transition-all group text-left"
+                            >
+                                <div className="flex items-center gap-4">
+                                    <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 group-hover:text-orange-500 group-hover:border-orange-100 shadow-sm transition-all">
+                                        <TbFileText size={20} />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{po.no}</p>
+                                        <p className="text-[11px] font-bold text-slate-400 mt-0.5">{po.supplier} • {po.date}</p>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-sm font-black text-slate-700 group-hover:text-orange-600">฿{po.amount.toLocaleString()}</p>
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${po.status === 'รอรับสินค้า' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'}`}>{po.status}</span>
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};

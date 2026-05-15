@@ -37,7 +37,9 @@ const PremiumsBacklogPage: React.FC = () => {
     const [chassisSearch, setChassisSearch] = useState('');
 
     // --- 3. ข้อมูลในฟอร์ม (Form State) ---
-    const [selectedEmployee, setSelectedEmployee] = useState<string>(MOCK_EMPLOYEES[0] || '');
+    const [selectedEmployee, setSelectedEmployee] = useState<string>(
+        MOCK_EMPLOYEES[0] ? `${MOCK_EMPLOYEES[0].code} - ${MOCK_EMPLOYEES[0].name}` : ''
+    );
     const [items] = useState(MOCK_BACKLOG_ITEMS);
     const [form, setForm] = useState({
         docNo: 'BL-26040042',

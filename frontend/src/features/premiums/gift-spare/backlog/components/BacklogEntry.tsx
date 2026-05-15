@@ -6,7 +6,7 @@ import React from 'react';
 import { 
     TbTruckDelivery, TbInfoCircle, TbBox, TbFolder, TbSearch, TbPlus, TbTrash 
 } from 'react-icons/tb';
-import { StickyFormHeader, ScrollToTop } from '@/features/stock/components';
+import { StickyFormHeader, ScrollToTop } from '../../../../stock/components';
 
 interface BacklogEntryProps {
     onBack: () => void;           // กลับไปหน้า List

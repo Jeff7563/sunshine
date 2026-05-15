@@ -13,7 +13,8 @@ import { StickyFormHeader } from '@/components';
 // Import Mock Data & Types
 import { 
     SaleItem, Product, 
-    MOCK_INQUIRY_RECORDS, MOCK_CUSTOMERS, MOCK_PRODUCTS 
+    MOCK_INQUIRY_RECORDS, MOCK_CUSTOMERS, MOCK_PRODUCTS,
+    MOCK_BRANCHES, MOCK_EMPLOYEES, MOCK_PO_NUMBERS
 } from './mockData';
 
 // Import Modular Components
@@ -23,6 +24,7 @@ import SalesSummary from './components/SalesSummary';
 import ProductSearchModal from './components/ProductSearchModal';
 import CustomerSearchModal from './components/CustomerSearchModal';
 import InquiryModal from './components/InquiryModal';
+import { BranchModal, StaffModal, POModal } from './components/BranchStaffPOModals';
 
 interface ProductSalesPageProps {
     onBack?: () => void;
@@ -45,7 +47,8 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
         isItemDiscountBaht: true,
         remark: '',
         branch: 'RT',
-        salesPerson: 'SP137'
+        salesPerson: 'SP137',
+        poNo: ''
     });
 
     const [entryForm, setEntryForm] = useState({
@@ -62,11 +65,18 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
     // UI States
     const [isProductSearchOpen, setIsProductSearchOpen] = useState(false);
     const [isCustomerSearchOpen, setIsCustomerSearchOpen] = useState(false);
+    const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+    const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
+    const [isPOModalOpen, setIsPOModalOpen] = useState(false);
+    
     const [showInquiryModal, setShowInquiryModal] = useState(false);
     const [inquirySearch, setInquirySearch] = useState('');
     const [inquirySearchType, setInquirySearchType] = useState('docNo');
     const [productSearchQuery, setProductSearchQuery] = useState('');
     const [customerSearchQuery, setCustomerSearchQuery] = useState('');
+    const [branchSearchQuery, setBranchSearchQuery] = useState('');
+    const [staffSearchQuery, setStaffSearchQuery] = useState('');
+    const [poSearchQuery, setPOSearchQuery] = useState('');
     const [productSearchResults, setProductSearchResults] = useState<Product[]>([]);
 
     // Handlers
@@ -153,7 +163,8 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                             isItemDiscountBaht: true,
                             remark: '',
                             branch: 'RT',
-                            salesPerson: 'SP137'
+                            salesPerson: 'SP137',
+                            poNo: ''
                         });
                     }}
                     onInquiry={() => setShowInquiryModal(true)}
@@ -207,6 +218,9 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                                         setIsProductSearchOpen(true);
                                     }}
                                     onCustomerSearch={() => setIsCustomerSearchOpen(true)}
+                                    onBranchSearch={() => { setBranchSearchQuery(''); setIsBranchModalOpen(true); }}
+                                    onPOSearch={() => { setPOSearchQuery(''); setIsPOModalOpen(true); }}
+                                    onStaffSearch={() => { setStaffSearchQuery(''); setIsStaffModalOpen(true); }}
                                     addToCart={addToCart}
                                 />
                             ) : activeTab === 'items' ? (
@@ -273,6 +287,33 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                     }));
                     setShowInquiryModal(false);
                 }}
+            />
+
+            <BranchModal 
+                isOpen={isBranchModalOpen}
+                onClose={() => setIsBranchModalOpen(false)}
+                searchQuery={branchSearchQuery}
+                setSearchQuery={setBranchSearchQuery}
+                branches={MOCK_BRANCHES}
+                onSelect={(b) => setHeaderForm({...headerForm, branch: b.code})}
+            />
+
+            <StaffModal 
+                isOpen={isStaffModalOpen}
+                onClose={() => setIsStaffModalOpen(false)}
+                searchQuery={staffSearchQuery}
+                setSearchQuery={setStaffSearchQuery}
+                staffs={MOCK_EMPLOYEES}
+                onSelect={(s) => setHeaderForm({...headerForm, salesPerson: s.code})}
+            />
+
+            <POModal 
+                isOpen={isPOModalOpen}
+                onClose={() => setIsPOModalOpen(false)}
+                searchQuery={poSearchQuery}
+                setSearchQuery={setPOSearchQuery}
+                poNumbers={MOCK_PO_NUMBERS}
+                onSelect={(po) => setHeaderForm({...headerForm, poNo: po.no})}
             />
         </>
     );

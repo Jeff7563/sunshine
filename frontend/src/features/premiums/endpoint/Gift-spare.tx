@@ -73,8 +73,8 @@
                 GET /premiums/reports/stock-value: รายงานมูลค่าสินค้าคงคลัง
 
     
-สรุป Backend ต้องเตรียม
+ Backend ต้องเตรียม
     CRUD Standard: สำหรับเอกสารทุกประเภท (รับ, เบิก, โอน, ส่งคืน)
     Lookup System: API สำหรับค้นหาข้อมูล Master (คน, ของ, สาขา, คลัง)
     Stock Calculator: ระบบคำนวณยอดคงเหลือ (Balance) และยอดที่โอนได้ (Available)
-    Reference Link: ระบบเชื่อมโยงเอกสาร (เช่น เบิกจากสัญญาขาย, คืนจากใบรับ)
+    Reference Link: ระบบเชื่อมโยงเอกสาร (เช่น เบิกจากสัญญาขาย, คืนจากใบรับ) 

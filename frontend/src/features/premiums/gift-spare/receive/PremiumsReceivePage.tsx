@@ -22,7 +22,8 @@ import {
     ProductLookupModal, 
     ItemModal,
     BranchModal,
-    EmployeeModal
+    EmployeeModal,
+    POModal
 } from './ReceiveModals';
 
 // Constants & Mocks
@@ -32,7 +33,8 @@ import {
     MOCK_WAREHOUSES, 
     INITIAL_FORM,
     MOCK_BRANCHES,
-    MOCK_EMPLOYEES
+    MOCK_EMPLOYEES,
+    MOCK_PO_NUMBERS
 } from './constants';
 
 const PremiumsReceivePage = () => {
@@ -48,6 +50,7 @@ const PremiumsReceivePage = () => {
     const [showItemModal, setShowItemModal] = useState(false);
     const [showBranchModal, setShowBranchModal] = useState(false);
     const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+    const [showPOModal, setShowPOModal] = useState(false);
 
     // Search States
     const [search, setSearch] = useState('');
@@ -58,6 +61,7 @@ const PremiumsReceivePage = () => {
     const [productSearch, setProductSearch] = useState('');
     const [branchSearch, setBranchSearch] = useState('');
     const [employeeSearch, setEmployeeSearch] = useState('');
+    const [poSearch, setPOSearch] = useState('');
 
     // Data States
     const [records, setRecords] = useState<any[]>([
@@ -279,6 +283,7 @@ const PremiumsReceivePage = () => {
                     onLookupWarehouse={() => { setWarehouseSearch(''); setShowWarehouseModal(true); }}
                     onLookupBranch={() => { setBranchSearch(''); setShowBranchModal(true); }}
                     onLookupEmployee={() => { setEmployeeSearch(''); setShowEmployeeModal(true); }}
+                    onLookupPO={() => { setPOSearch(''); setShowPOModal(true); }}
                     onImportExcel={handleImportExcel}
                     onEditItem={(item) => {
                         setPendingLineProduct(null);
@@ -396,6 +401,25 @@ const PremiumsReceivePage = () => {
                 onSelect={(emp) => {
                     setForm({ ...form, employee: emp.code });
                     setShowEmployeeModal(false);
+                }}
+            />
+
+            <POModal 
+                show={showPOModal}
+                onClose={() => setShowPOModal(false)}
+                search={poSearch}
+                setSearch={setPOSearch}
+                poNumbers={MOCK_PO_NUMBERS}
+                onSelect={(po) => {
+                    setForm({ ...form, poNo: po.no });
+                    setShowPOModal(false);
+                    void Swal.fire({
+                        title: 'ดึงข้อมูลจาก P/O สำเร็จ',
+                        text: `เลขที่ ${po.no} จาก ${po.supplier}`,
+                        icon: 'success',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
                 }}
             />
         </>

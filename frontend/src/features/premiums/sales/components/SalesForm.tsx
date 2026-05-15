@@ -41,6 +41,9 @@ interface SalesFormProps {
     handleCodeChange: (code: string) => void;
     onProductSearch: () => void;
     onCustomerSearch: () => void;
+    onBranchSearch: () => void;
+    onPOSearch: () => void;
+    onStaffSearch: () => void;
     addToCart: () => void;
 }
 
@@ -52,6 +55,9 @@ const SalesForm: React.FC<SalesFormProps> = ({
     handleCodeChange,
     onProductSearch,
     onCustomerSearch,
+    onBranchSearch,
+    onPOSearch,
+    onStaffSearch,
     addToCart
 }) => {
     return (
@@ -71,13 +77,13 @@ const SalesForm: React.FC<SalesFormProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
-                <FormRow label="สาขาที่รับสินค้า" btnIcon={TbFolder} onBtnClick={() => {}}>
+                <FormRow label="สาขาที่รับสินค้า" btnIcon={TbFolder} onBtnClick={onBranchSearch}>
                     <InputNew hasBtn value={headerForm.branch} readOnly />
                 </FormRow>
-                <FormRow label="เลขที่ P/O" btnIcon={TbFolder} onBtnClick={() => {}}>
-                    <InputNew hasBtn placeholder="ระบุเลขที่ P/O..." />
+                <FormRow label="เลขที่ P/O" btnIcon={TbFolder} onBtnClick={onPOSearch}>
+                    <InputNew hasBtn value={headerForm.poNo} placeholder="ระบุเลขที่ P/O..." readOnly />
                 </FormRow>
-                <FormRow label="พนักงานรับ" btnIcon={TbFolder} onBtnClick={() => {}}>
+                <FormRow label="พนักงานรับ" btnIcon={TbFolder} onBtnClick={onStaffSearch}>
                     <InputNew hasBtn value={headerForm.salesPerson} readOnly />
                 </FormRow>
                 <FormRow label="เลขที่ใบส่งของ">

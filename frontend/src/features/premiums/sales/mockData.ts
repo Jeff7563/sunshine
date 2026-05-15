@@ -85,3 +85,15 @@ export const MOCK_PRODUCTS: Product[] = [
     { code: 'SP-OIL-1L', name: 'น้ำมันเครื่อง 4T (1 ลิตร)', category: 'ของเหลว', compatibility: 'รถมอเตอร์ไซค์ 4 จังหวะ', stock: 100, price: 160, cost: 110, location: 'S1-01', vendor: 'Castrol Thailand', receiveDate: '2024-04-25' },
     { code: 'GF-POT-2Y', name: 'กาน้ำร้อน (1 ลิตร)', category: 'ของแถม', compatibility: 'คาซาวากิ', stock: 800, price: 160, cost: 85, location: 'G3-02', vendor: 'Castrol Thailand', receiveDate: '2024-04-27' },
 ];
+
+import { 
+    MOCK_BRANCHES, 
+    MOCK_EMPLOYEES, 
+    MOCK_PO_NUMBERS 
+} from '@/features/premiums/mockData';
+
+export { 
+    MOCK_BRANCHES, 
+    MOCK_EMPLOYEES, 
+    MOCK_PO_NUMBERS 
+};
