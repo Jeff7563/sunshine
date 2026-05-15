@@ -1,6 +1,7 @@
 import type { ActionColumn, CombinedPermissionRow, SaveSummary } from '../../types/rbac.types';
 import { MenuApiPermissionRow } from './MenuApiPermissionRow';
 import { PermissionCard } from './PermissionCard';
+import { PermissionCheckbox } from './PermissionCheckbox';
 import { PermissionCheckboxSlot } from './PermissionCheckboxSlot';
 import { PERM_MENU_COL, PERM_TABLE, permActionColClass } from './permissionTableStyles';
 
@@ -60,7 +61,7 @@ export const MenuApiPermissionsCard = ({
             type="button"
             onClick={() => selectAllPermissions(true)}
             disabled={saving || combinedRows.length === 0}
-            className="rounded-md border border-orange-200 bg-orange-50 px-2 py-1 font-medium text-orange-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md border border-slate-300 bg-white px-2 py-1 font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             เลือกทั้งหมด
           </button>
@@ -102,31 +103,29 @@ export const MenuApiPermissionsCard = ({
         <div className="h-5 w-5 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
         </div>
       ) : (
-        <div className="max-h-[28rem] overflow-x-auto overflow-y-auto">
+        <div className="max-h-[24rem] overflow-auto">
           <table className={PERM_TABLE}>
-            <thead className="text-sm text-slate-600">
+            <thead className="text-xs text-slate-600">
               <tr className="border-b border-slate-100">
                 <th rowSpan={2} className={`${PERM_MENU_COL} align-bottom font-medium`}>เมนู</th>
-                <th className={`${permActionColClass('เห็นเมนู')} pb-2 pt-3 font-medium`}>เห็นเมนู</th>
+                <th className={`${permActionColClass()} pb-1.5 pt-2.5 font-medium`}>เห็นเมนู</th>
                 {actionColumns.map((col) => (
-                  <th key={col.actionCode} className={`${permActionColClass(col.label)} pb-2 pt-3 font-medium`}>
+                  <th key={col.actionCode} className={`${permActionColClass()} pb-1.5 pt-2.5 font-medium`}>
                     {col.label}
                   </th>
                 ))}
               </tr>
               <tr className="border-b border-slate-200">
-                <th className={`${permActionColClass('เห็นเมนู')} pb-3 pt-1`}>
+                <th className={`${permActionColClass()} pb-2.5 pt-0.5`}>
                   <PermissionCheckboxSlot
                     checkbox={(
-                      <input
-                        type="checkbox"
+                      <PermissionCheckbox
                         checked={visibilityColumnState.all}
-                        ref={(el) => {
+                        ref={(el: HTMLInputElement | null) => {
                           if (el) el.indeterminate = visibilityColumnState.some;
                         }}
                         disabled={saving || visibilityColumnState.togglable === 0}
                         onChange={onToggleVisibilityColumn}
-                        className="h-4 w-4 rounded border-slate-300 accent-orange-500"
                         title="เลือกทั้งคอลัมน์"
                       />
                     )}
@@ -135,18 +134,16 @@ export const MenuApiPermissionsCard = ({
                 {actionColumns.map((col) => {
                   const colState = actionColumnStates.get(col.actionCode);
                   return (
-                    <th key={col.actionCode} className={`${permActionColClass(col.label)} pb-3 pt-1`}>
+                    <th key={col.actionCode} className={`${permActionColClass()} pb-2.5 pt-0.5`}>
                       <PermissionCheckboxSlot
                         checkbox={(
-                          <input
-                            type="checkbox"
+                          <PermissionCheckbox
                             checked={colState?.all ?? false}
-                            ref={(el) => {
+                            ref={(el: HTMLInputElement | null) => {
                               if (el) el.indeterminate = colState?.some ?? false;
                             }}
                             disabled={saving || (colState?.togglable ?? 0) === 0}
                             onChange={() => onToggleActionColumn(col.actionCode)}
-                            className="h-4 w-4 rounded border-slate-300 accent-orange-500"
                             title={`เลือกทั้งคอลัมน์ ${col.label}`}
                           />
                         )}

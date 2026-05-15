@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { TbLock } from 'react-icons/tb';
 import type { ActionColumn, CombinedPermissionRow } from '../../types/rbac.types';
+import { PermissionCheckbox } from './PermissionCheckbox';
 import { PermissionCheckboxSlot } from './PermissionCheckboxSlot';
 import { PERM_MENU_COL, permActionColClass } from './permissionTableStyles';
 
@@ -79,14 +80,13 @@ export const MenuApiPermissionRow = memo(function MenuApiPermissionRow({
         <p className="text-xs text-slate-500">{row.menu_code}</p>
       </td>
 
-      <td className={`${permActionColClass('เห็นเมนู')} text-center`}>
+      <td className={`${permActionColClass()} text-center`}>
         {!visibility ? (
           <span className="text-slate-400">-</span>
         ) : (
           <PermissionCheckboxSlot
             checkbox={(
-              <input
-                type="checkbox"
+              <PermissionCheckbox
                 checked={
                   (() => {
                     const draftKey = `${visibility.menu_id}-${visibility.permission_id ?? 0}`;
@@ -102,7 +102,6 @@ export const MenuApiPermissionRow = memo(function MenuApiPermissionRow({
                   if (!visibility.permission_id) return;
                   onToggleVisibilityDraft(visibility.menu_id, visibility.permission_id, e.target.checked);
                 }}
-                className="h-4 w-4 rounded border-slate-300 accent-orange-500"
               />
             )}
             trailing={(
@@ -126,7 +125,7 @@ export const MenuApiPermissionRow = memo(function MenuApiPermissionRow({
         const item = row.byAction.get(col.actionCode);
         const fallbackPermissionId = permissionCodeToId.get(col.actionCode);
         if (!item && !fallbackPermissionId) {
-          return <td key={col.actionCode} className={`${permActionColClass(col.label)} text-center text-slate-400`}>-</td>;
+          return <td key={col.actionCode} className={`${permActionColClass()} text-center text-slate-400`}>-</td>;
         }
 
         const permissionId = item?.permission_id ?? fallbackPermissionId ?? 0;
@@ -134,15 +133,13 @@ export const MenuApiPermissionRow = memo(function MenuApiPermissionRow({
         const checked = draftKey in draftActions ? draftActions[draftKey] : (item?.is_allowed ?? false);
 
         return (
-          <td key={col.actionCode} className={`${permActionColClass(col.label)} text-center`}>
+          <td key={col.actionCode} className={`${permActionColClass()} text-center`}>
             <PermissionCheckboxSlot
               checkbox={(
-                <input
-                  type="checkbox"
+                <PermissionCheckbox
                   checked={checked}
                   disabled={saving}
                   onChange={(e) => onToggleActionDraft(row.menu_id, permissionId, e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 accent-orange-500"
                   title={item?.has_role_permission ? 'มีสิทธิ์จาก Role ร่วมด้วย' : 'สิทธิ์รายบุคคล'}
                 />
               )}
