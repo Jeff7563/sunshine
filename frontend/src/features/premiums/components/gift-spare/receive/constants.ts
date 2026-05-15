@@ -52,3 +52,16 @@ export const INITIAL_FORM = {
     warehouseName: 'คลังหน้าร้าน (Main)',
     remark: ''
 };
+
+export const MOCK_BRANCHES = [
+    { code: '01', name: 'สำนักงานใหญ่' },
+    { code: '02', name: 'สาขารัชดาภิเษก' },
+    { code: '03', name: 'สาขาบางนา' },
+    { code: 'RT', name: 'สาขา RT (Retail)' },
+];
+
+export const MOCK_EMPLOYEES = [
+    { code: 'SP137', name: 'สมพร ใจดี' },
+    { code: 'SP138', name: 'สมชาย รักดี' },
+    { code: 'SP044', name: 'วิไลวรรณ ขยัน' },
+];

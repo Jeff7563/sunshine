@@ -1,45 +1,128 @@
 /**
- * หน้า "บันทึกต้นทุนสินค้ารับเข้า" (Premiums Received Cost Page)
- * ทำหน้าที่จัดการข้อมูลต้นทุนของสินค้าพรีเมียมและอะไหล่ที่รับเข้าสต็อกเพื่อใช้ในการวิเคราะห์มูลค่าคลังสินค้า
- * คุณสมบัติหลัก:
- * 1. บันทึกและปรับปรุงข้อมูลต้นทุน (Costing) แยกตามรายการรับเข้า (Receiving Records)
- * 2. คำนวณมูลค่ารวมและสถิติต้นทุนเพื่อนำไปใช้ในการกำหนดราคาขายหรือวิเคราะห์กำไร
- * 3. ระบบเชื่อมโยงข้อมูลกับใบรับสินค้า (GR) เพื่อความถูกต้องของข้อมูลบัญชี
- * 4. ฟังก์ชันสรุปต้นทุนเฉลี่ย (Moving Average Cost) เบื้องต้นของสินค้าแต่ละรายการ
- * 5. (หมายเหตุ: ปัจจุบันระบบอยู่ระหว่างการพัฒนา UI/UX เพิ่มเติม)
+ * หน้า "บันทึกต้นทุนสินค้ารับเข้า" (Premiums Received Cost Page) - V4 Standard
+ * ทำหน้าที่จัดการข้อมูลเอกสารการรับสินค้าพรีเมียมและอะไหล่เข้าสต็อก
  */
-import React from 'react';
-import { TbArrowLeft, TbCurrencyDollar } from 'react-icons/tb';
+import React, { useState } from 'react';
+import { 
+    TbBox, 
+    TbTruck
+} from 'react-icons/tb';
+import { StickyFormHeader } from '@/features/stock/components';
+
+// Import Modular Components
+import ReceivingHeaderInfo from './components/ReceivingHeaderInfo';
+import ReceivingSidebar from './components/ReceivingSidebar';
+import ReceivingItemsTable from './components/ReceivingItemsTable';
+import { GenericLookupModal } from '../shared/components/GenericLookupModal';
+import { MOCK_SUPPLIERS, MOCK_WAREHOUSES, MOCK_BRANCHES, MOCK_EMPLOYEES } from '../receive/constants';
 
 interface PremiumsReceivedCostPageProps {
     onBack?: () => void;
 }
 
 const PremiumsReceivedCostPage: React.FC<PremiumsReceivedCostPageProps> = ({ onBack }) => {
+    const [activeTab, setActiveTab] = useState('receiving');
+    const [paymentType, setPaymentType] = useState('credit');
+    const [vatType, setVatType] = useState('exclude');
+    
+    // Lookup State
+    const [lookupConfig, setLookupConfig] = useState<{show: boolean, type: string, title: string, data: any[], columns: any[], onSelect: (item: any) => void}>({
+        show: false, type: '', title: '', data: [], columns: [], onSelect: () => {}
+    });
+    const [lookupSearch, setLookupSearch] = useState('');
+
+    const openLookup = (type: string, title: string, data: any[], columns: any[], onSelect: (item: any) => void) => {
+        setLookupSearch('');
+        setLookupConfig({ show: true, type, title, data, columns, onSelect });
+    };
+
+    const handleSave = () => {
+        // Implementation for saving data
+    };
+
     return (
-        <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex items-center justify-between bg-white p-6 border border-gray-200 rounded-3xl shadow-sm">
-                <div className="flex items-center gap-5">
-                    <button 
-                        onClick={() => onBack ? onBack() : window.history.back()} 
-                        className="p-3 hover:bg-orange-50 rounded-2xl text-gray-400 hover:text-orange-600 transition-all border border-transparent hover:border-orange-100"
-                    >
-                        <TbArrowLeft size={24} />
-                    </button>
-                    <div>
-                        <h2 className="text-2xl font-bold text-gray-800">ต้นทุนสินค้าที่รับเข้า</h2>
-                        <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-wider">Premium Received Cost Management</p>
-                    </div>
-                </div>
+        <div className="min-h-screen bg-slate-50/50 -mt-6 -mx-6 animate-in fade-in slide-in-from-bottom-4 duration-700 flex flex-col">
+            {/* V4 Standard Sticky Header */}
+            <StickyFormHeader
+                title="บันทึกรับสินค้าเข้าสต็อก"
+                icon={TbTruck}
+                breadcrumbs={[
+                    { label: 'พรีเมียม' },
+                    { label: 'รับสินค้า' },
+                    { label: 'บันทึกรับเข้าสต็อก', active: true }
+                ]}
+                onBack={() => onBack ? onBack() : window.history.back()}
+                onSave={handleSave}
+                onExit={() => onBack ? onBack() : window.history.back()}
+                onNew={() => {}}
+                onInquiry={() => {}}
+                recorderName="SP137 (แอดมิน)"
+                recordDate="12/5/2569 13:37:35"
+                docNo="--"
+                docLabel="เลขที่เอกสารรับ"
+            />
+
+            {/* Sub-Navigation Tabs */}
+            <div className="bg-white border-b border-gray-100 px-8 py-1 flex items-center gap-8 shadow-sm relative z-10">
+                <button 
+                    onClick={() => setActiveTab('receiving')}
+                    className={`flex items-center gap-2 px-4 py-3 text-sm font-black transition-all relative ${activeTab === 'receiving' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
+                >
+                    <TbTruck size={18} />
+                    <span>รับสินค้าเข้าสต็อก</span>
+                    {activeTab === 'receiving' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-500 rounded-t-full" />}
+                </button>
+                <button 
+                    onClick={() => setActiveTab('items')}
+                    className={`flex items-center gap-2 px-4 py-3 text-sm font-black transition-all relative ${activeTab === 'items' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
+                >
+                    <TbBox size={18} />
+                    <span>รายการสินค้า</span>
+                    {activeTab === 'items' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-500 rounded-t-full" />}
+                </button>
             </div>
 
-            <div className="bg-white border border-dashed border-gray-300 rounded-[32px] p-20 flex flex-col items-center justify-center text-center">
-                <div className="w-24 h-24 rounded-full bg-orange-50 flex items-center justify-center text-orange-200 mb-6 shadow-sm border border-orange-100">
-                    <TbCurrencyDollar size={48} />
+            {/* Main Content Area */}
+            <div className="flex-1 p-8 overflow-y-auto">
+                <div className="max-w-[1600px] mx-auto pb-12">
+                    {activeTab === 'receiving' ? (
+                        <div className="grid grid-cols-12 gap-8">
+                            {/* Left Panel: Header Information & Vendor Data */}
+                            <div className="col-span-12 lg:col-span-8 space-y-6">
+                                <ReceivingHeaderInfo 
+                                    onLookupBranch={() => openLookup('branch', 'เลือกสาขา', MOCK_BRANCHES, [{header: 'รหัส', key: 'code'}, {header: 'สาขา', key: 'name'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupEmployee={() => openLookup('employee', 'เลือกพนักงานรับ', MOCK_EMPLOYEES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อพนักงาน', key: 'name'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupSupplier={() => openLookup('supplier', 'เลือกผู้จำหน่าย', MOCK_SUPPLIERS, [{header: 'รหัสเจ้าหนี้', key: 'code'}, {header: 'ชื่อผู้จำหน่าย', key: 'name'}, {header: 'เบอร์โทรศัพท์', key: 'tel'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupWarehouse={() => openLookup('warehouse', 'เลือกคลัง', MOCK_WAREHOUSES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อคลัง', key: 'name'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupPO={() => openLookup('po', 'เลือกใบสั่งซื้อ (P/O)', [{ poNo: 'PO-2605-001', date: '2026-05-10', total: 15000 }], [{header: 'เลขที่ P/O', key: 'poNo'}, {header: 'วันที่', key: 'date'}, {header: 'ยอดรวม', key: 'total'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
+                                />
+                            </div>
+
+                            {/* Right Panel: Sidebar Metadata */}
+                            <div className="col-span-12 lg:col-span-4 space-y-6">
+                                <ReceivingSidebar 
+                                    paymentType={paymentType}
+                                    setPaymentType={setPaymentType}
+                                    vatType={vatType}
+                                    setVatType={setVatType}
+                                />
+                            </div>
+                        </div>
+                    ) : (
+                        <ReceivingItemsTable />
+                    )}
                 </div>
-                <h4 className="text-xl font-bold text-gray-400">อยู่ระหว่างการพัฒนา</h4>
-                <p className="text-sm font-semibold text-gray-400 mt-2 max-w-xs">หน้านี้กำลังอยู่ระหว่างการปรับปรุงระบบต้นทุนสินค้าพรีเมียม</p>
             </div>
+            <GenericLookupModal 
+                show={lookupConfig.show}
+                onClose={() => setLookupConfig({ ...lookupConfig, show: false })}
+                title={lookupConfig.title}
+                search={lookupSearch}
+                setSearch={setLookupSearch}
+                data={lookupConfig.data}
+                columns={lookupConfig.columns}
+                onSelect={lookupConfig.onSelect}
+            />
         </div>
     );
 };

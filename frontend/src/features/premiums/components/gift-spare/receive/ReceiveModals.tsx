@@ -40,15 +40,17 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
                             <p className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors p-1">
+                    <button type="button" onClick={onClose} aria-label="ปิด" className="text-slate-400 hover:text-white transition-colors p-1">
                         <TbX size={22} />
                     </button>
                 </div>
                 <div className="h-[3px] bg-orange-500" />
                 <div className="p-0 bg-white">
                     <div className="flex items-center gap-4 px-8 py-6 border-b border-slate-100">
-                        <span className="text-sm font-bold text-slate-500 shrink-0">ค้นหาตาม</span>
+                        <span id="receive-inquiry-search-type-label" className="text-sm font-bold text-slate-500 shrink-0">ค้นหาตาม</span>
                         <select 
+                            id="receive-inquiry-search-type"
+                            aria-labelledby="receive-inquiry-search-type-label"
                             className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm min-w-[200px]"
                             value={searchType}
                             onChange={(e) => setSearchType(e.target.value)}
@@ -102,8 +104,8 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
                             {records.length} รายการ — <span className="text-slate-500 italic">ดับเบิลคลิกเพื่อเลือก</span>
                         </span>
                         <div className="flex gap-4">
-                            <button onClick={onClose} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
-                            <button onClick={onClose} className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm">ตกลง</button>
+                            <button type="button" onClick={onClose} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
+                            <button type="button" onClick={onClose} className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm">ตกลง</button>
                         </div>
                     </div>
                 </div>
@@ -125,7 +127,7 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
 }) => {
     if (!show) return null;
     return (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[145] flex items-center justify-center p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
@@ -135,7 +137,7 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
                         </div>
                         เลือกข้อมูลเจ้าหนี้ / ผู้จำหน่าย
                     </h3>
-                    <button onClick={onClose} className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
+                    <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
                         <TbX size={20} />
                     </button>
                 </div>
@@ -195,9 +197,11 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
 }) => {
     if (!show) return null;
     return (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-8">
-            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+        <>
+            {/* z-[150] สูงกว่า ItemModal (130) เพื่อไม่ให้โมดัลคลังถูกบังเมื่อเปิดจาก "เพิ่มสินค้า" */}
+            <div className="fixed inset-0 z-[150] flex items-center justify-center p-8">
+                <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+                <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                     <h3 className="text-lg font-bold text-slate-800 flex items-center gap-3">
                         <div className="p-2 bg-white rounded-xl shadow-sm border border-slate-100 text-orange-500">
@@ -205,7 +209,7 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
                         </div>
                         เลือกคลังสินค้า (Warehouse)
                     </h3>
-                    <button onClick={onClose} className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
+                    <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
                         <TbX size={20} />
                     </button>
                 </div>
@@ -244,7 +248,8 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
                     </div>
                 </div>
             </div>
-        </div>
+            </div>
+        </>
     );
 };
 
@@ -261,7 +266,7 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({
 }) => {
     if (!show) return null;
     return (
-        <div className="fixed inset-0 z-[140] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[155] flex items-center justify-center p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
@@ -271,7 +276,7 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({
                         </div>
                         ค้นหารายการสินค้าพรีเมียม / อะไหล่
                     </h3>
-                    <button onClick={onClose} className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
+                    <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
                         <TbX size={20} />
                     </button>
                 </div>
@@ -323,10 +328,21 @@ interface ItemModalProps extends ModalProps {
     onLookupProduct: () => void;
     onLookupWarehouse: () => void;
     form: any;
+    /** เลือกสินค้าจาก ProductLookup ตอนเพิ่มรายการใหม่ (editingItem เป็น null) */
+    pendingLineProduct?: { productCode: string; productName: string } | null;
+    onPendingLineProductConsumed?: () => void;
 }
 
 export const ItemModal: React.FC<ItemModalProps> = ({
-    show, onClose, editingItem, onSave, onLookupProduct, onLookupWarehouse, form
+    show,
+    onClose,
+    editingItem,
+    onSave,
+    onLookupProduct,
+    onLookupWarehouse,
+    form,
+    pendingLineProduct,
+    onPendingLineProductConsumed,
 }) => {
     const [localItem, setLocalItem] = React.useState<any>({
         productCode: '', productName: '', qty: 1, unitPrice: 0, totalPrice: 0, warehouse: form.warehouseCode
@@ -339,6 +355,16 @@ export const ItemModal: React.FC<ItemModalProps> = ({
             setLocalItem({ productCode: '', productName: '', qty: 1, unitPrice: 0, totalPrice: 0, warehouse: form.warehouseCode });
         }
     }, [editingItem, form.warehouseCode, show]);
+
+    React.useEffect(() => {
+        if (!pendingLineProduct) return;
+        setLocalItem((li: any) => ({
+            ...li,
+            productCode: pendingLineProduct.productCode,
+            productName: pendingLineProduct.productName,
+        }));
+        onPendingLineProductConsumed?.();
+    }, [pendingLineProduct, onPendingLineProductConsumed]);
 
     if (!show) return null;
 
@@ -354,34 +380,36 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                 <div className="px-10 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                     <h3 className="text-xl font-bold text-slate-800 flex items-center gap-4">
                         <div className="w-12 h-12 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center text-orange-500">
-                            <TbFileText size={24} />
+                            <TbFileText size={24} aria-hidden />
                         </div>
                         {editingItem ? 'แก้ไขรายการสินค้า' : 'เพิ่มรายการสินค้าใหม่'}
                     </h3>
-                    <button onClick={onClose} className="p-2.5 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all border border-transparent hover:border-rose-100">
-                        <TbX size={24} />
+                    <button type="button" onClick={onClose} aria-label="ปิด" className="p-2.5 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all border border-transparent hover:border-rose-100">
+                        <TbX size={24} aria-hidden />
                     </button>
                 </div>
                 <div className="p-10 space-y-8">
                     <div className="space-y-3">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า / ชื่อสินค้า</label>
+                        <label htmlFor="receive-item-product-code" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า / ชื่อสินค้า</label>
                         <div className="flex gap-2">
                             <input 
+                                id="receive-item-product-code"
                                 className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
                                 placeholder="เลือกจากระบบ..."
                                 value={localItem.productCode}
                                 readOnly
                             />
-                            <button onClick={onLookupProduct} className="px-5 bg-orange-600 text-white rounded-2xl hover:bg-orange-700 shadow-lg shadow-orange-100 transition-all active:scale-95">
-                                <TbSearch size={20} />
+                            <button type="button" onClick={onLookupProduct} aria-label="ค้นหาสินค้า" className="px-5 bg-orange-600 text-white rounded-2xl hover:bg-orange-700 shadow-lg shadow-orange-100 transition-all active:scale-95">
+                                <TbSearch size={20} aria-hidden />
                             </button>
                         </div>
                         <p className="text-sm font-bold text-slate-400 ml-1 italic">{localItem.productName || 'กรุณาเลือกรายการสินค้า'}</p>
                     </div>
                     <div className="grid grid-cols-2 gap-8">
                         <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">จำนวนรับ</label>
+                            <label htmlFor="receive-item-qty" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">จำนวนรับ</label>
                             <input 
+                                id="receive-item-qty"
                                 type="number"
                                 className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
                                 value={localItem.qty}
@@ -389,8 +417,9 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                             />
                         </div>
                         <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">ราคาต่อหน่วย (฿)</label>
+                            <label htmlFor="receive-item-unit-price" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">ราคาต่อหน่วย (฿)</label>
                             <input 
+                                id="receive-item-unit-price"
                                 type="number"
                                 className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
                                 value={localItem.unitPrice}
@@ -399,21 +428,148 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                         </div>
                     </div>
                     <div className="space-y-3">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">คลังที่จัดเก็บ</label>
+                        <label htmlFor="receive-item-warehouse" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">คลังที่จัดเก็บ</label>
                         <div className="flex gap-2">
                             <input 
+                                id="receive-item-warehouse"
                                 className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
                                 value={localItem.warehouse}
                                 readOnly
                             />
-                            <button onClick={onLookupWarehouse} className="px-5 bg-orange-600 text-white rounded-2xl hover:bg-orange-700 shadow-lg shadow-orange-100 transition-all active:scale-95">
-                                <TbBuildingWarehouse size={20} />
+                            <button type="button" onClick={onLookupWarehouse} aria-label="เลือกคลังสินค้า" className="px-5 bg-orange-600 text-white rounded-2xl hover:bg-orange-700 shadow-lg shadow-orange-100 transition-all active:scale-95">
+                                <TbBuildingWarehouse size={20} aria-hidden />
                             </button>
                         </div>
                     </div>
                     <div className="pt-6 border-t border-slate-100 flex justify-end gap-4">
-                        <button onClick={onClose} className="px-10 py-4 text-sm font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
-                        <button onClick={handleSave} className="px-12 py-4 bg-orange-600 text-white rounded-3xl text-sm font-bold hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95">บันทึกรายการ</button>
+                        <button type="button" onClick={onClose} className="px-10 py-4 text-sm font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
+                        <button type="button" onClick={handleSave} className="px-12 py-4 bg-orange-600 text-white rounded-3xl text-sm font-bold hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95">บันทึกรายการ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- 6. Branch Modal ---
+interface BranchModalProps extends ModalProps {
+    search: string;
+    setSearch: (val: string) => void;
+    branches: any[];
+    onSelect: (branch: any) => void;
+}
+
+export const BranchModal: React.FC<BranchModalProps> = ({
+    show, onClose, search, setSearch, branches, onSelect
+}) => {
+    if (!show) return null;
+    return (
+        <div className="fixed inset-0 z-[145] flex items-center justify-center p-8">
+            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+            <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <h3 className="text-lg font-bold text-slate-800 flex items-center gap-3">
+                        <div className="p-2 bg-white rounded-xl shadow-sm border border-slate-100 text-orange-500">
+                            <TbFolder size={20} />
+                        </div>
+                        เลือกสาขาที่รับสินค้า
+                    </h3>
+                    <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
+                        <TbX size={20} />
+                    </button>
+                </div>
+                <div className="p-8 space-y-6">
+                    <div className="relative group">
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <input 
+                            autoFocus
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all" 
+                            placeholder="ค้นหาสาขา..." 
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <div className="max-h-[350px] overflow-y-auto pr-2 custom-scrollbar space-y-2">
+                        {branches.filter(b => b.code.toLowerCase().includes(search.toLowerCase()) || b.name.toLowerCase().includes(search.toLowerCase())).map((b, i) => (
+                            <button 
+                                key={i}
+                                onClick={() => onSelect(b)}
+                                className="w-full flex items-center justify-between p-4 bg-slate-50 hover:bg-orange-50 border border-slate-100 hover:border-orange-200 rounded-2xl transition-all group text-left"
+                            >
+                                <div className="flex items-center gap-4">
+                                    <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 group-hover:text-orange-500 group-hover:border-orange-100 shadow-sm transition-all">
+                                        <TbFolder size={20} />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{b.code}</p>
+                                        <p className="text-[11px] font-bold text-slate-400 mt-0.5">{b.name}</p>
+                                    </div>
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- 7. Employee Modal ---
+interface EmployeeModalProps extends ModalProps {
+    search: string;
+    setSearch: (val: string) => void;
+    employees: any[];
+    onSelect: (employee: any) => void;
+}
+
+export const EmployeeModal: React.FC<EmployeeModalProps> = ({
+    show, onClose, search, setSearch, employees, onSelect
+}) => {
+    if (!show) return null;
+    return (
+        <div className="fixed inset-0 z-[145] flex items-center justify-center p-8">
+            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+            <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <h3 className="text-lg font-bold text-slate-800 flex items-center gap-3">
+                        <div className="p-2 bg-white rounded-xl shadow-sm border border-slate-100 text-orange-500">
+                            <TbFolder size={20} />
+                        </div>
+                        เลือกพนักงานรับสินค้า
+                    </h3>
+                    <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
+                        <TbX size={20} />
+                    </button>
+                </div>
+                <div className="p-8 space-y-6">
+                    <div className="relative group">
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <input 
+                            autoFocus
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all" 
+                            placeholder="ค้นหาพนักงาน..." 
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <div className="max-h-[350px] overflow-y-auto pr-2 custom-scrollbar space-y-2">
+                        {employees.filter(emp => emp.code.toLowerCase().includes(search.toLowerCase()) || emp.name.toLowerCase().includes(search.toLowerCase())).map((emp, i) => (
+                            <button 
+                                key={i}
+                                onClick={() => onSelect(emp)}
+                                className="w-full flex items-center justify-between p-4 bg-slate-50 hover:bg-orange-50 border border-slate-100 hover:border-orange-200 rounded-2xl transition-all group text-left"
+                            >
+                                <div className="flex items-center gap-4">
+                                    <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 group-hover:text-orange-500 group-hover:border-orange-100 shadow-sm transition-all">
+                                        <TbFolder size={20} />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{emp.code}</p>
+                                        <p className="text-[11px] font-bold text-slate-400 mt-0.5">{emp.name}</p>
+                                    </div>
+                                </div>
+                            </button>
+                        ))}
                     </div>
                 </div>
             </div>

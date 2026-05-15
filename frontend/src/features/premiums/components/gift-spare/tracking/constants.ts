@@ -5,7 +5,7 @@
 export const MOCK_ORDERS = [
     {
         orderId: 'PO-2024-001',
-        customerName: 'สมชาย รักดี',
+        customerName: 'เบส สาวมข.',
         email: 'somchai@email.com',
         phone: '081-234-5678',
         status: 'shipped',
@@ -27,7 +27,7 @@ export const MOCK_ORDERS = [
     },
     {
         orderId: 'PO-2024-002',
-        customerName: 'วิภาดา มีสุข',
+        customerName: 'เบสตัวเล็ก สาวผมทอง',
         email: 'wipada@email.com',
         phone: '089-876-5432',
         status: 'processing',
@@ -55,7 +55,7 @@ export const MOCK_IN_TRANSIT = [
         transfer_type: 'โอนระหว่างสาขา',
         from_name: 'คลังสินค้าหลัก (HQ)',
         to_name: 'สาขาบางนา',
-        approver: 'ประเสริฐ ยอดเยี่ยม',
+        approver: 'ประเสริฐ จิตใจมุ่งหมั่น',
         qty: 45
     },
     {
@@ -64,7 +64,7 @@ export const MOCK_IN_TRANSIT = [
         transfer_type: 'ส่งคืนผู้จำหน่าย',
         from_name: 'คลังสินค้าหลัก (HQ)',
         to_name: 'บริษัท ไทยฮอนด้า จำกัด',
-        approver: 'สมศรี มีมานะ',
+        approver: 'ลูฟี่ มั่งมี',
         qty: 12
     },
     {
@@ -73,7 +73,7 @@ export const MOCK_IN_TRANSIT = [
         transfer_type: 'รับสินค้าจาก Vendor',
         from_name: 'บริษัท เอ.พี. ฮอนด้า จำกัด',
         to_name: 'คลังสินค้าพรีเมียม',
-        approver: 'ประเสริฐ ยอดเยี่ยม',
+        approver: 'ประเสริฐ จิตใจมุ่งหมั่น',
         qty: 150
     }
 ];

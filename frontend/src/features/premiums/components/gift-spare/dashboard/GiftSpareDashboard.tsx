@@ -7,14 +7,13 @@
  */
 import React from 'react';
 import { TbBox } from 'react-icons/tb';
-import { useNavigate } from 'react-router-dom';
 import GiftSpareQuickActions from './GiftSpareQuickActions';
 import GiftSpareSummaryCards from './GiftSpareSummaryCards';
 import { GiftSpareDashboardAction } from './quickActions';
 import StockAlerts from '../stock/StockAlerts';
 import StockTable from '../stock/StockTable';
 import { GiftStockItem } from '../stock/constants';
-import { PageHeader } from '../../../../stock/components';
+import { PageHeader } from '@/components';
 
 interface GiftSpareDashboardProps {
     items: GiftStockItem[];
@@ -30,7 +29,7 @@ interface GiftSpareDashboardProps {
     onExport: () => void;
     onStatusChange: (id: number, newStatus: string) => void;
     getDaysSince: (dateString: string) => number;
-    onNavigateAction: (action: GiftSpareDashboardAction) => void;
+    onQuickAction: (action: GiftSpareDashboardAction) => void;
     onOrderNow: (alert: GiftStockItem) => void;
     onManageItem: (alert: GiftStockItem) => void;
 }
@@ -49,12 +48,10 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
     onExport,
     onStatusChange,
     getDaysSince,
-    onNavigateAction,
+    onQuickAction,
     onOrderNow,
     onManageItem
 }) => {
-    const navigate = useNavigate();
-
     return (
         <div className="flex flex-col gap-10">
             <PageHeader
@@ -71,14 +68,7 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
             </section>
 
             <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-75">
-                <GiftSpareQuickActions
-                    onNavigate={(action) => {
-                        onNavigateAction(action);
-                        if (action.path) {
-                            navigate(action.path);
-                        }
-                    }}
-                />
+                <GiftSpareQuickActions onNavigate={onQuickAction} />
             </section>
 
             <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150">
@@ -94,8 +84,8 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
 
             <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
                 <div className="flex items-center gap-3 px-2 mb-4">
-                    <div className="w-1.5 h-6 bg-orange-600 rounded-full" />
-                    <h2 className="text-2xl font-bold text-gray-800">รายการสถานะสินค้าทั้งหมด</h2>
+                    <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
+                    <h2 className="text-xl font-semibold text-gray-800">รายการสถานะสินค้าทั้งหมด</h2>
                 </div>
                 <StockTable
                     data={filteredItems}
