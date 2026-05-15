@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { FaExclamationTriangle, FaTimes, FaBug, FaInfoCircle } from 'react-icons/fa';
-import { SystemLog, logger } from '../../../utils/logger';
+import { SystemLog } from '../../../utils/logger';
 
 interface Alert {
   id: string;

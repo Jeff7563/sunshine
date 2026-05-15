@@ -1,6 +1,5 @@
 // Main Application Entry Point
 // Main App Component
-import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './features/auth';
 import { MainLayout } from './layouts';

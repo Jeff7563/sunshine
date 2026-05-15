@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '../layouts';
-import { AuthProvider, ProtectedMenuRoute } from '../features/auth';
+import { AuthProvider, ProtectedMenuRoute, AdminRoute } from '../features/auth';
 import Login from '../features/auth/components/Login';
 import { ParametersPage } from '../features/parameters/setup-product/product-type';
 import { PermissionManagement } from '../features/permissions';
