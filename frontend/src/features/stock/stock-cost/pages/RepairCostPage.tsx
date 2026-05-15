@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
-import { MOCK_STAFF, MOCK_VEHICLES } from '@/mocks/stockData';
+import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
@@ -44,6 +45,8 @@ const RepairCostPage = () => {
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const { data: employees } = useEmployee();
+  const { vehicles: vehicleMasterList } = useVehicleMaster();
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -59,15 +62,15 @@ const RepairCostPage = () => {
   const [formData, setFormData] = useState<RepairCostFormData>({ ...emptyRepairForm });
   const [partList, setPartList] = useState<Omit<RepairPartItem, 'id'>[]>([]);
 
-  // === Mock Data (Moved to Centralized Store) ===
-  const mockVehicles = MOCK_VEHICLES.map(v => ({
+  // === Real Data from Centralized Hooks ===
+  const mockVehicles = (vehicleMasterList || []).map(v => ({
     ...v,
     brand: v.brand_name,
     model: v.model_name,
-    sub_model: v.model_desc || 'Standard'
+    sub_model: (v as any).model_desc || 'Standard'
   }));
-  const mockStaff = MOCK_STAFF;
-  const mockMechanics = MOCK_STAFF.filter(s => s.role === 'Mechanic' || s.position?.includes('ช่าง'));
+  const mockStaff = (employees || []).map(e => ({ emp_code: e.employee_code, name: e.display_name }));
+  const mockMechanics = mockStaff; // ถ้าในอนาคตมีฟิลด์ role ก็สามารถ filter ได้
 
   const filteredItems = useMemo(() => {
     return items.filter(i => 

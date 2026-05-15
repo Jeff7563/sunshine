@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TbAlertTriangle, TbX } from 'react-icons/tb';
+import { TbAlertTriangle, TbX, TbChevronDown, TbLoader2 } from 'react-icons/tb';
+import { useRejectionReason } from '@/features/parameters/setup-rejection-reasons/hooks/useRejectionReason';
 
 interface VoidModalProps {
   open: boolean;
@@ -14,14 +15,18 @@ interface VoidModalProps {
 }
 
 const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedBy, voidDate }: VoidModalProps) => {
-  const [remark, setRemark] = useState('');
+  const [selectedReasonId, setSelectedReasonId] = useState<string>('');
+  const { data: reasons, loading: loadingReasons } = useRejectionReason();
 
   if (!open) return null;
 
+  const selectedReason = reasons.find(r => String(r.id) === selectedReasonId);
+
   const handleConfirm = () => {
-    if (!remark.trim()) return;
-    onConfirm(remark.trim());
-    setRemark('');
+    if (!selectedReason) return;
+    // ส่ง "reason_code — name" เป็น string เพื่อ backward-compatible กับทุก onConfirm ที่มีอยู่
+    onConfirm(`[${selectedReason.reason_code}] ${selectedReason.name}`);
+    setSelectedReasonId('');
   };
 
   return createPortal(
@@ -72,16 +77,40 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
 
           <div className="pt-2 flex flex-col gap-3">
             <label className="text-base font-semibold text-slate-500 flex items-center gap-2">
-              ระบุเหตุผลการยกเลิก (REMARK) <span className="text-rose-500">*</span>
+              เหตุผลการยกเลิก <span className="text-rose-500">*</span>
             </label>
-            <textarea
-              autoFocus
-              value={remark}
-              onChange={(e) => setRemark(e.target.value)}
-              rows={4}
-              placeholder="กรุณาระบุเหตุผลที่ต้องการยกเลิกเอกสารนี้..."
-              className="w-full px-5 py-4 rounded-3xl border border-rose-100 text-base font-semibold text-slate-800 bg-rose-50/20 focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-500/5 outline-none resize-none transition-all shadow-inner placeholder:text-slate-300"
-            />
+
+            {loadingReasons ? (
+              <div className="flex items-center gap-3 px-5 py-4 rounded-3xl border border-rose-100 bg-rose-50/20 text-slate-400">
+                <TbLoader2 size={18} className="animate-spin text-rose-400" />
+                <span className="text-base font-semibold">กำลังโหลดรายการเหตุผล...</span>
+              </div>
+            ) : (
+              <div className="relative">
+                <select
+                  value={selectedReasonId}
+                  onChange={(e) => setSelectedReasonId(e.target.value)}
+                  className="w-full appearance-none pl-5 pr-12 py-4 rounded-3xl border border-rose-100 text-base font-semibold text-slate-800 bg-rose-50/20 focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-500/5 outline-none transition-all shadow-inner cursor-pointer"
+                >
+                  <option value="" disabled>— เลือกเหตุผลการยกเลิก —</option>
+                  {reasons.filter(r => r.is_active !== false).map(r => (
+                    <option key={r.id} value={String(r.id)}>
+                      [{r.reason_code}] {r.name}
+                    </option>
+                  ))}
+                </select>
+                <TbChevronDown
+                  size={20}
+                  className="absolute right-5 top-1/2 -translate-y-1/2 text-rose-400 pointer-events-none"
+                />
+              </div>
+            )}
+
+            {selectedReason?.description && (
+              <p className="text-sm font-semibold text-slate-400 italic px-2">
+                💬 {selectedReason.description}
+              </p>
+            )}
           </div>
 
           {/* Footer Actions */}
@@ -93,8 +122,8 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
             </button>
             <button
               onClick={handleConfirm}
-              disabled={!remark.trim()}
-              className={`px-10 py-4 rounded-3xl text-sm font-semibold tracking-tight transition-all duration-300 flex items-center gap-3 ${remark.trim()
+              disabled={!selectedReason}
+              className={`px-10 py-4 rounded-3xl text-sm font-semibold tracking-tight transition-all duration-300 flex items-center gap-3 ${selectedReason
                 ? 'bg-gradient-to-r from-red-500 via-rose-600 to-red-600 text-white hover:scale-[1.05] active:scale-[0.95] cursor-pointer'
                 : 'bg-slate-100 text-slate-300 cursor-not-allowed grayscale'
                 }`}

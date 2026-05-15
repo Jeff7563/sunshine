@@ -2,42 +2,45 @@ import { useState, useEffect } from 'react';
 import { BRAND_MOCK_DATA } from '../../product-brand/mocks/brand.mocks';
 import { MAIN_MODEL_MOCK_DATA } from '../../product-model/mocks/model.mocks';
 import { COLOR_MOCK_DATA } from '../../product-color/mocks/color.mocks';
-import { PRODUCT_TYPE_MOCK_DATA } from '../../product-type/mocks/productType.mocks';
+import type { BrandItem } from '../../product-brand/types';
+import type { ModelItem } from '../../product-model/types';
+import type { ColorItem } from '../../product-color/types';
 
+/**
+ * Hook สำหรับดึงข้อมูลสินค้า (ยี่ห้อ, รุ่น, สี) จากระบบ Parameter Setup
+ * เพื่อใช้แทนที่ useMotorcycleCategories เดิมในโมดูล Stock
+ */
 export const useSetupProduct = () => {
-  const [brands, setBrands] = useState<any[]>([]);
-  const [models, setModels] = useState<any[]>([]);
-  const [colors, setColors] = useState<any[]>([]);
-  const [productTypes, setProductTypes] = useState<any[]>([]);
+  const [brands, setBrands] = useState<BrandItem[]>([]);
+  const [models, setModels] = useState<ModelItem[]>([]);
+  const [colors, setColors] = useState<ColorItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // In the future, this can be replaced with actual API calls from setup-product services.
-    // For now, we simulate loading the setup data.
-    const loadSetupData = async () => {
-      setLoading(true);
+    // ในอนาคตสามารถเปลี่ยนจาก Mock เป็นการดึงจาก API จริงผ่าน Service ได้ที่นี่
+    const fetchAllData = async () => {
       try {
-        // Map the data to match the expected format used in Stock forms (e.g. brand_code, brand_name)
-        setBrands(BRAND_MOCK_DATA.filter(b => b.is_active));
-        setModels(MAIN_MODEL_MOCK_DATA.filter(m => m.is_active));
-        setColors(COLOR_MOCK_DATA.filter(c => c.is_active));
-        setProductTypes(PRODUCT_TYPE_MOCK_DATA ? PRODUCT_TYPE_MOCK_DATA.filter((p: any) => p.is_active) : []);
+        setLoading(true);
+        // จำลองการโหลดข้อมูล
+        setBrands(BRAND_MOCK_DATA);
+        setModels(MAIN_MODEL_MOCK_DATA);
+        setColors(COLOR_MOCK_DATA);
       } catch (error) {
-        console.error('Failed to load setup product data', error);
+        console.error('Failed to fetch product setup data:', error);
       } finally {
         setLoading(false);
       }
     };
 
-    loadSetupData();
+    fetchAllData();
   }, []);
 
   return {
     brands,
     models,
     colors,
-    productTypes,
     loading,
-    refetch: () => {}
+    // เพิ่มเติมหมวดหมู่สินค้ามาตรฐาน (Product Types)
+    productTypes: ['รถใหม่', 'รถมือสอง', 'อะไหล่', 'ของแถม'],
   };
 };

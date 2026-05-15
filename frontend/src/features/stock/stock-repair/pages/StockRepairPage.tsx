@@ -13,7 +13,8 @@ import RepairPartsTable from '../components/RepairPartsTable';
 import RepairInquiryView from '../components/RepairInquiryView';
 import RepairDashboard from '../components/RepairDashboard';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
-import { MOCK_STAFF } from '@/mocks/stockData';
+import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
+import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
 
 const emptyForm: StockRepairFormData = {
   record_no: '', job_no: '', chassis_no: '', contract_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
@@ -44,6 +45,8 @@ const StockRepairPage = () => {
   const { items, pagination, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
   const { items: branches } = useSetupBranch();
   const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
+  const { generateDocumentNumber } = useDocumentGenerator();
+  const { data: employees } = useEmployee();
 
   // Handle vehicle master error
   useEffect(() => {
@@ -102,10 +105,10 @@ const StockRepairPage = () => {
   const handleNew = (isQuickAction = false) => {
     const reset = () => {
       resetForm();
-      const today = new Date();
-      const prefix = `JOB-${String(today.getDate()).padStart(2,'0')}${String(today.getMonth()+1).padStart(2,'0')}${today.getFullYear()}-`;
-      const nums = items.filter(i => i.job_no?.startsWith(prefix)).map(i => parseInt((i.job_no?.split('-').pop() || '0'), 10));
-      setFormData({ ...emptyForm, job_no: `${prefix}${String((Math.max(0, ...nums) + 1)).padStart(3, '0')}` });
+      const branchInfo = branches.find(b => b.id === formData.branch_id);
+      const branchCode = branchInfo?.branch_code || 'B01';
+      const newJobNo = generateDocumentNumber('JOB', branchCode);
+      setFormData({ ...emptyForm, job_no: newJobNo });
       setViewMode('repair_form'); setActiveTab('info');
     };
     if (isQuickAction) reset();
@@ -293,8 +296,8 @@ const StockRepairPage = () => {
         }} 
         onClose={() => setModalOpen('chassis', false)} 
       />
-      <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={MOCK_STAFF} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.emp_code, staff_name: s.name }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
-      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={MOCK_STAFF.filter(s => s.role === 'Mechanic')} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.emp_code, mechanic_name: m.name }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
+      <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: s.display_name }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.emp_code, staff_name: s.name }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
+      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: s.display_name }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.emp_code, mechanic_name: m.name }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
       
       <VoidModal 
         open={modals.void} 
