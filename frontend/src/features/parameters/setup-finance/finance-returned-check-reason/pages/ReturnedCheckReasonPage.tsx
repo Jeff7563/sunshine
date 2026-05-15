@@ -287,8 +287,8 @@ const getReturnedCheckReasonDisplayValue = (code: string | null | undefined) => 
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="Setup รหัสการคืนเช็ค"
-        subtitle="Setup รหัสการคืนเช็ค - จัดการข้อมูลเหตุผลการคืนเช็ค"
+        title="รหัสการคืนเช็ค"
+        subtitle="จัดการข้อมูลเหตุผลการคืนเช็ค"
         icon={FaReceipt}
       />
 

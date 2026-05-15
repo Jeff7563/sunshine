@@ -310,7 +310,7 @@ const PaymentTypeSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="Setup ประเภทการชำระเงิน"
+        title="ประเภทการชำระเงิน"
         subtitle="ตั้งค่าประเภทการชำระเงินและบัญชีที่เกี่ยวข้อง"
         icon={FaPiggyBank}
       />

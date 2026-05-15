@@ -1,5 +1,6 @@
 // Main Application Entry Point
 // Main App Component
+
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './features/auth';
 import { MainLayout } from './layouts';
@@ -133,6 +134,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { BankPage } from './features/parameters/setup-finance/finance-bank';
 import PassBookPage from './features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from './features/parameters/setup-finance/finance-returned-check-reason';
+import { CashierRegisterPage } from './features/parameters/setup-finance/finance-cashier';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -209,6 +211,8 @@ function App() {
               <Route path="setup-finance/bank" element={<BankPage />} />
               <Route path="setup-finance/passbook" element={<PassBookPage />} />
               <Route path="setup-finance/returned-check-reasons" element={<ReturnedCheckReasonPage />} />
+              <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
+<Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
