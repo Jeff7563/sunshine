@@ -58,9 +58,9 @@ export const INITIAL_PRODUCT_TYPE_FORM = {
 };
 
 export const MOCK_STATUSES = [
-  { status_id: 1, status_name: 'พร้อมจำหน่าย', warehouse_id: 1, is_active: true },
-  { status_id: 2, status_name: 'ขายแล้ว', warehouse_id: 1, is_active: true },
-  { status_id: 3, status_name: 'จอง', warehouse_id: 1, is_active: true },
+  { id: 1, status_id: 1, status_name: 'พร้อมจำหน่าย', warehouse_id: 1, is_active: true },
+  { id: 2, status_id: 2, status_name: 'ขายแล้ว', warehouse_id: 1, is_active: true },
+  { id: 3, status_id: 3, status_name: 'จอง', warehouse_id: 1, is_active: true },
 ];
 
 export const INITIAL_STATUS_FORM = {
@@ -70,8 +70,8 @@ export const INITIAL_STATUS_FORM = {
 };
 
 export const MOCK_CONDITIONS = [
-  { cond_id: 1, cond_name: 'ใหม่', is_active: true },
-  { cond_id: 2, cond_name: 'มือสอง', is_active: true },
+  { id: 1, cond_id: 1, cond_name: 'ใหม่', is_active: true },
+  { id: 2, cond_id: 2, cond_name: 'มือสอง', is_active: true },
 ];
 
 export const INITIAL_CONDITION_FORM = {
@@ -94,9 +94,9 @@ export const INITIAL_STYLE_FORM = {
 };
 
 export const MOCK_SIZES = [
-  { size_id: 1, size_cc: '110', remark: 'รถจักรยานยนต์ขนาดเล็ก' },
-  { size_id: 2, size_cc: '125', remark: 'รถจักรยานยนต์ขนาดกลางเล็ก' },
-  { size_id: 3, size_cc: '150', remark: 'รถจักรยานยนต์ขนาดกลาง' },
+  { id: 1, size_id: 1, size_cc: '110', remark: 'รถจักรยานยนต์ขนาดเล็ก' },
+  { id: 2, size_id: 2, size_cc: '125', remark: 'รถจักรยานยนต์ขนาดกลางเล็ก' },
+  { id: 3, size_id: 3, size_cc: '150', remark: 'รถจักรยานยนต์ขนาดกลาง' },
 ];
 
 export const INITIAL_SIZE_FORM = {
@@ -198,26 +198,43 @@ export const INITIAL_NAME_PREFIX_FORM = {
 };
 
 export const MOCK_GRADES = [
-  { grade_id: 1, grade_name: 'เกรด A', remark: 'สภาพดีเยี่ยมเหมือนใหม่', is_active: true },
-  { grade_id: 2, grade_name: 'เกรด B', remark: 'สภาพดี มีรอยเล็กน้อย', is_active: true },
-  { grade_id: 3, grade_name: 'เกรด C', remark: 'สภาพใช้งานทั่วไป', is_active: true },
+  { id: 1, grade_id: 1, grade_name: 'เกรด A', grade_description: 'สภาพดีเยี่ยมเหมือนใหม่', is_active: true },
+  { id: 2, grade_id: 2, grade_name: 'เกรด B', grade_description: 'สภาพดี มีรอยเล็กน้อย', is_active: true },
+  { id: 3, grade_id: 3, grade_name: 'เกรด C', grade_description: 'สภาพใช้งานทั่วไป', is_active: true },
 ];
 
 export const INITIAL_GRADE_FORM = {
   grade_name: '',
-  remark: '',
+  grade_description: '',
   is_active: true,
 };
 
 export const MOCK_PRICES = [
-  { price_id: 1, brand_id: 1, model_id: 1, standard_price: 45000, remark: 'ราคากลาง Wave 110i', is_active: true },
-  { price_id: 2, brand_id: 1, model_id: 2, standard_price: 85000, remark: 'ราคากลาง PCX 160', is_active: true },
+  { 
+    id: 1, 
+    price_config_id: 1, 
+    cond_name: 'ใหม่', 
+    brand_id: 1, 
+    model_id: 1, 
+    design_id: 1, 
+    color_id: 1, 
+    size_id: 1, 
+    cost_exclude_vat: 45000, 
+    sale_include_vat: 50000, 
+    remark: 'ราคากลาง Wave 110i', 
+    is_active: true 
+  },
 ];
 
 export const INITIAL_PRICE_FORM = {
+  cond_name: '',
   brand_id: 0,
   model_id: 0,
-  standard_price: 0,
+  design_id: 0,
+  color_id: 0,
+  size_id: 0,
+  cost_exclude_vat: 0,
+  sale_include_vat: 0,
   remark: '',
   is_active: true,
 };

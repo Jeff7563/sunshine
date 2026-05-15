@@ -106,8 +106,8 @@ const ModelSetup = () => {
     },
     {
       header: 'Model Year',
-      key: 'modal_year',
-      render: (item) => item.modal_year || '-',
+      key: 'model_year',
+      render: (item) => item.model_year || '-',
     },
     {
       header: 'สถานะ',
