@@ -67,6 +67,7 @@ import { Administration } from './features/administration';
 import { AccountManagement } from './features/accounts';
 import DepartmentSetup from './features/parameters/setup-organization/departments/pages/department';
 import EmployeePage from './features/parameters/setup-organization/employees/pages/EmployeePage';
+import CompanyLicensePage from './features/parameters/setup-organization/company-license';
 import {
   StockLayout,
   StockReceivePage,
@@ -212,7 +213,8 @@ function App() {
               <Route path="setup-finance/passbook" element={<PassBookPage />} />
               <Route path="setup-finance/returned-check-reasons" element={<ReturnedCheckReasonPage />} />
               <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
-<Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
+              <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
+              <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />

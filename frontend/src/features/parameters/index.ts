@@ -20,6 +20,7 @@ export * from './setup-company/setup-company-profile';
 
 export * from './setup-organization/branch';
 export * from './setup-organization/warehouse';
+export * from './setup-organization/company-license';
 export * from './setup-organization/departments';
 export * from './setup-organization/employees';
 export * from './setup-finance/finance-types';
