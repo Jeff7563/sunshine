@@ -70,9 +70,9 @@ const CostLookupModals = ({
         open={employeeModalOpen}
         title="เลือกพนักงานรับสินค้า"
         columns={[
-          { key: 'emp_code', label: 'รหัสพนักงาน' },
-          { key: 'name', label: 'ชื่อ-นามสกุล' },
-          { key: 'position', label: 'ตำแหน่ง' },
+          { key: 'employee_code', label: 'รหัสพนักงาน' },
+          { key: 'display_name', label: 'ชื่อ-นามสกุล' },
+          { key: 'role', label: 'ตำแหน่ง' },
         ]}
         data={mockEmployees}
         onSelect={onSelectEmployee}

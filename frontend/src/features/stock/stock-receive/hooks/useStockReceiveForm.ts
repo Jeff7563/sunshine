@@ -4,7 +4,8 @@ import { useStockReceive } from '../hooks/useStockReceive';
 import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '../../../parameters/setup-warehouse/hooks/useSetupWarehouse';
 import type { BranchItem } from '../../types';
-import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
+import { useSetupProduct } from '@/features/parameters/setup-product';
+import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
@@ -52,12 +53,14 @@ export const useStockReceiveForm = () => {
   const { items, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
-  const { brands, models, colors } = useMotorcycleCategories();
+  const { brands, models, colors, productTypes } = useSetupProduct();
   const { account } = useAuth();
   
   const userName = account 
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
     : 'ไม่ระบุ';
+
+  const { generateDocumentNumber } = useDocumentGenerator();
 
   // === State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -98,35 +101,19 @@ export const useStockReceiveForm = () => {
   // ── Chassis Real-time Check State ──
   const [chassisStatus, setChassisStatus] = useState<'duplicate-unsold' | 'duplicate-sold' | null>(null);
 
-  // Logic: Auto Generate Receive ID if empty
+  // Logic: Auto Generate Receive ID if empty or branch changes
   useEffect(() => {
-    if (isFormOpen && !editingId && !formData.receive_id) {
-      const now = new Date();
-      const dd = String(now.getDate()).padStart(2, '0');
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const yyyy = String(now.getFullYear());
-      const prefix = `REC-${dd}${mm}${yyyy}-`;
+    if (isFormOpen && !editingId) {
+      const branchInfo = branches.find(b => b.id === formData.branch_id);
+      const branchCode = branchInfo?.branch_code || 'B01';
+      const newId = generateDocumentNumber('SR', branchCode);
       
-      // Find latest number for this prefix
-      const samePrefixItems = items.filter(i => i.receive_id.startsWith(prefix));
-      
-      let nextNum = 1;
-      if (samePrefixItems.length > 0) {
-        const nums = samePrefixItems.map(i => {
-          const parts = i.receive_id.split('-');
-          const lastPart = parts[parts.length - 1];
-          return lastPart ? parseInt(lastPart, 10) : 0;
-        }).filter(n => !isNaN(n));
-        
-        if (nums.length > 0) {
-          nextNum = Math.max(...nums) + 1;
-        }
+      // Update only if the branch code portion is different or it's empty
+      if (!formData.receive_id || !formData.receive_id.startsWith(`${branchCode}-`)) {
+        setFormData(prev => ({ ...prev, receive_id: newId }));
       }
-      
-      const newId = `${prefix}${String(nextNum).padStart(3, '0')}`;
-      setFormData(prev => ({ ...prev, receive_id: newId }));
     }
-  }, [isFormOpen, editingId, formData.receive_id, items]);
+  }, [isFormOpen, editingId, formData.branch_id, branches, generateDocumentNumber]);
 
   // === Effects ===
   useEffect(() => {

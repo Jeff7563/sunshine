@@ -5,7 +5,7 @@ import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
-import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
+import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
@@ -44,7 +44,7 @@ const ReportInventoryPage = () => {
   const [loading, setLoading] = useState(false);
   const { items } = useStockReceive();
   const { items: warehouses } = useSetupWarehouse();
-  const { brands, models, colors } = useMotorcycleCategories();
+  const { brands, models, colors } = useSetupProduct();
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';

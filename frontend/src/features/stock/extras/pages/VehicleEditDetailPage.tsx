@@ -8,7 +8,7 @@ import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings } from 'react-ic
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal, AuditLogTimeline } from '../../components';
 import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
-import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
+import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -58,7 +58,7 @@ const formatMetaDate = (dateStr?: string) => {
 const VehicleEditDetailPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
-  const { brands, models, colors } = useMotorcycleCategories();
+  const { brands, models, colors } = useSetupProduct();
   const { data: employees } = useEmployee();
   const auth = useAuth();
   const account = auth?.account as Account | null;

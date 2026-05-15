@@ -6,7 +6,7 @@ import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFo
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
-import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
+import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { stockReportApi } from '../services/reportApi';
@@ -42,7 +42,7 @@ const ReportReceiveSummaryPage = () => {
   const { items } = useStockReceive();
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
-  const { brands, models, colors } = useMotorcycleCategories();
+  const { brands, models, colors } = useSetupProduct();
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
