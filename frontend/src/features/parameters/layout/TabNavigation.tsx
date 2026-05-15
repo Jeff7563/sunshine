@@ -3,7 +3,6 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import {
   TbBox,
   TbBuildingFactory2,
-  TbBuildingWarehouse,
   TbPackage,
   TbChevronDown,
   TbMapPin,
@@ -103,6 +102,16 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-finance/cashier", label: "เครื่องเก็บเงิน แคชเชียร์" },
     ],
   },
+
+  {
+    id: "Organization-setup",
+    label: "Setup องค์กร",
+    icon: TbMapPin,
+    children: [
+      {path: "/parameters/setup-branch", label: "สาขา"},
+      {path: "/parameters/setup-warehouse", label: "คลังสินค้า"},
+    ],
+  },
   {
     id: "account-setup",
     label: "Setup Scoring",
@@ -132,18 +141,7 @@ const parametersMenuItems: NavMenuItem[] = [
       },
     ],
   },
-  {
-    id: "branch-setup",
-    label: "สาขา",
-    icon: TbMapPin,
-    path: "/parameters/setup-branch",
-  },
-  {
-    id: "warehouse-setup",
-    label: "คลังสินค้า",
-    icon: TbBuildingWarehouse,
-    path: "/parameters/setup-warehouse",
-  },
+  
   {
     id: "sell-setup",
     label: "Setup ขาย",
