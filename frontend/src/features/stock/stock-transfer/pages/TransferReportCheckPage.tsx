@@ -139,7 +139,7 @@ const TransferReportCheckPage = () => {
                 filteredItems.flatMap((item) =>
                   item.vehicles.map((v, idx) => (
                     <tr key={`${item.id}-${v.id}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                      <td className="px-10 py-5 font-bold text-orange-600 tracking-tight text-[15px]">{idx === 0 ? item.transfer_code || item.transfer_no : ''}</td>
+                      <td className="px-10 py-5 font-bold text-orange-600 tracking-tight text-[15px]">{idx === 0 ? item.transfer_no : ''}</td>
                       <td className="px-4 py-5 font-bold text-gray-400 text-xs text-center tabular-nums">{idx === 0 ? formatDate(item.transfer_date) : ''}</td>
                       <td className="px-4 py-5 text-center">
                          {idx === 0 && (

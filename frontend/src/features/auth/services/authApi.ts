@@ -70,7 +70,22 @@ export const authAPI = {
   },
 
   /**
-   * ดึงข้อมูลผู้ใช้ปัจจุบัน — ชี้ไปที่ /auth/profile
+   * ดึงข้อมูล Profile ของผู้ใช้ที่ล็อกอินอยู่
+   */
+  getProfile: async (): Promise<{ success: boolean; data?: Account; error?: string }> => {
+    try {
+      const response = await api.get('/auth/profile');
+      return { success: true, data: response.data };
+    } catch (error: any) {
+      return {
+        success: false,
+        error: error.message || 'Failed to fetch profile',
+      };
+    }
+  },
+
+  /**
+   * ดึงข้อมูลผู้ใช้ปัจจุบัน
    */
   getCurrentUser: async (): Promise<{ account: Account; menus: UserMenu[] } | null> => {
     try {

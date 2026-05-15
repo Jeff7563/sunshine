@@ -20,6 +20,7 @@ type Props = {
   onCancelEditVehicle: () => void;
   onChassisBlur?: () => void;
   chassisStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
+  isReadOnly?: boolean;
 };
 
 const VehicleTabContent = ({
@@ -68,6 +69,7 @@ const VehicleTabContent = ({
           onEditVehicle={!isReadOnly ? onEditVehicle : () => { }}
           onDeleteVehicle={!isReadOnly ? onDeleteVehicle : () => { }}
           isReadOnly={isReadOnly}
+          defaultCondition={receiveCondition}
         />
       </div>
     </div>

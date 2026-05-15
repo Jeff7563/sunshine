@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import {
-  FaPlus, FaTrash, FaPencil, FaListUl, FaCheck, FaXmark,
+  FaPlus, FaTrash, FaPencil, FaListUl,
 } from 'react-icons/fa6';
 import { TbBuildingStore } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { useStockBranch } from '../hooks/useStockBranch';
-import { PageHeader, SearchBar, Pagination, DashboardMainTable, ActionSpeedDial, ScrollToTop } from '../../components';
+import { SearchBar, DashboardMainTable, ActionSpeedDial, ScrollToTop } from '../../components';
 import type { BranchFormData } from '../types';
 
 const emptyForm: BranchFormData = {
@@ -13,7 +13,7 @@ const emptyForm: BranchFormData = {
 };
 
 const StockBranchPage = () => {
-  const { items, loading, error, addItem, updateItem, deleteItem } = useStockBranch();
+  const { items, error, addItem, updateItem, deleteItem } = useStockBranch();
   const [searchTerm, setSearchTerm] = useState('');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<BranchFormData>({ ...emptyForm });

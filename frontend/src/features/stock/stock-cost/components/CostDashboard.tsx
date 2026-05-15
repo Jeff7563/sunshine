@@ -1,8 +1,7 @@
 import { FaPlus, FaPencil } from 'react-icons/fa6';
 import { TbCurrencyBaht, TbFileDescription, TbSearch, TbBan } from 'react-icons/tb';
-import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, ActionSpeedDial } from '../../components';
+import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton } from '../../components';
 import { formatDate } from '../../utils/formatDate';
-import { Alert } from '@/utils/sweetalert';
 import type { StockCostItem } from '../types';
 import type { StockBranch } from '../../stock-branch/types';
 
@@ -21,7 +20,7 @@ interface CostDashboardProps {
   setPageSize: (s: number) => void;
   onNew: () => void;
   onEdit: (item: StockCostItem) => void;
-  onRequestCancel: (id: number, reason: string) => void;
+  onRequestCancel: (id: number) => void;
 }
 
 const statusBadge = (status: string) => {
@@ -83,7 +82,7 @@ const CostDashboard = ({
         onRowClick={onEdit}
         getRowStyle={(item) => 
           item.status === 'cancelled' 
-            ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' 
+            ? 'bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' 
             : ''
         }
         columns={[
@@ -130,7 +129,7 @@ const CostDashboard = ({
         ]}
         pagination={{ currentPage, totalItems: filteredItems.length, pageSize, onPageChange: setCurrentPage, onPageSizeChange: setPageSize }}
       />
-      <ActionSpeedDial actions={['receipt']} onAction={action => { if (action === 'receipt') Alert.info('กำลังเตรียมใบรับสินค้า...', 'ระบบกำลังประมวลผลเอกสารเพื่อดาวน์โหลด'); }} />
+
     </div>
   );
 };

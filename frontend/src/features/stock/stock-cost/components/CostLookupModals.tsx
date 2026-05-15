@@ -32,13 +32,22 @@ const CostLookupModals = ({
         open={receiveModalOpen}
         title="เลือกใบรับสินค้า"
         columns={[
-          { key: 'receive_id', label: 'เลขที่ใบรับ', width: '160px' },
-          { key: 'receive_date', label: 'วันที่รับ', width: '120px' },
-          { key: 'creditor_name', label: 'เจ้าหนี้ / ผู้จำหน่าย' },
-          { key: 'delivery_no', label: 'เลขใบส่งของ', width: '130px' },
-          { key: 'status', label: 'สถานะ', width: '110px' },
+          { key: 'receive_id', label: 'เลขที่ใบรับ', width: '180px' },
+          { key: 'receive_date', label: 'วันที่รับ', width: '140px' },
+          { key: 'creditor_name', label: 'เจ้าหนี้ / ผู้จำหน่าย', width: '280px' },
+          { key: 'delivery_no', label: 'เลขใบส่งของ', width: '160px' },
+          {
+            key: 'status',
+            label: 'สถานะ',
+            width: '160px',
+            render: (val) => {
+              if (val === 'received') return <span className="text-emerald-600 font-bold whitespace-nowrap">✓ รับสินค้าแล้ว</span>;
+              if (val === 'cancelled') return <span className="text-red-500 font-bold whitespace-nowrap">✕ ยกเลิกรายการ</span>;
+              return <span className="whitespace-nowrap">{val}</span>;
+            }
+          },
         ]}
-        data={receiveItems}
+        data={receiveItems.filter(i => i.status === 'received')}
         onSelect={onSelectReceive}
         onClose={onCloseReceive}
         selectOnRowClick

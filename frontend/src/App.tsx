@@ -1,5 +1,6 @@
 // Main Application Entry Point
 // Main App Component
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './features/auth';
 import { MainLayout } from './layouts';
@@ -122,13 +123,26 @@ import { CollectionZones } from './features/parameters/setup-sell/setup-collecti
 import { OtherWorkPage } from './features/parameters/setup-sell/setup-other-work';
 import { ExpenseEntryPage } from './features/parameters/setup-sell/setup-expense-entries';
 import { DocumentAttachmentPage } from './features/parameters/setup-sell/setup-document-attachments';
+import { RejectionReasonPage } from './features/parameters/setup-rejection-reasons';
+import { DepositTypesPage } from './features/parameters/setup-sell/setup-deposit-types';
+import { default as PaymentTypeSetup } from './features/parameters/setup-finance/finance-types';
+import { PaymentItemSetup } from './features/parameters/setup-finance/finance-payment';
+import { AdminRoute } from './features/auth';
+import { SystemStatusPage, ModuleHealthPage } from './features/system-monitor';
+import { AlertProvider } from './features/system-monitor/components/AlertProvider';
+import ErrorBoundary from './components/ErrorBoundary';
+import { BankPage } from './features/parameters/setup-finance/finance-bank';
+import PassBookPage from './features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
+import { ReturnedCheckReasonPage } from './features/parameters/setup-finance/finance-returned-check-reason';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <Routes>
+    <AlertProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <Router>
+          <Routes>
           {/* Public Routes */}
           <Route
             path="/login"
@@ -186,15 +200,41 @@ function App() {
               <Route path="setup-sell/campaigns" element={<CampaignsPage />} />
               <Route path="setup-sell/contract-statuses" element={<ContractStatuses />} />
               <Route path="setup-sell/collection-zones" element={<CollectionZones />} />
-              <Route path="setup-sell/setup-other-work" element={<OtherWorkPage/>} />
-              <Route path="setup-sell/setup-expense-entries" element={<ExpenseEntryPage/>} />
+              <Route path="setup-sell/setup-other-work" element={<OtherWorkPage />} />
+              <Route path="setup-sell/setup-expense-entries" element={<ExpenseEntryPage />} />
               <Route path="setup-sell/setup-document-attachments" element={<DocumentAttachmentPage />} />
+              <Route path="setup-sell/deposit-types" element={<DepositTypesPage />} />
+              <Route path="setup-rejection-reasons" element={<RejectionReasonPage />} />
+              <Route path="setup-finance/payment-type" element={<PaymentTypeSetup />} />
+              <Route path="setup-finance/payment-items" element={<PaymentItemSetup />} />
+              <Route path="setup-finance/bank" element={<BankPage />} />
+              <Route path="setup-finance/passbook" element={<PassBookPage />} />
+              <Route path="setup-finance/returned-check-reasons" element={<ReturnedCheckReasonPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
             <Route path="administration" element={<Administration />} />
             <Route path="accounts" element={<AccountManagement />} />
             <Route path="setup-product" element={<ParametersPage />} />
+            
+            {/* Developer / Admin Only */}
+            <Route
+              path="system-status"
+              element={
+                <AdminRoute>
+                  <SystemStatusPage />
+                </AdminRoute>
+              }
+            />
+            
+            <Route
+              path="system-status/modules"
+              element={
+                <AdminRoute>
+                  <ModuleHealthPage />
+                </AdminRoute>
+              }
+            />
 
             {/* Stock Management */}
             <Route path="stock" element={<StockLayout />}>
@@ -289,7 +329,9 @@ function App() {
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </Router>
-    </AuthProvider>
+        </AuthProvider>
+      </ErrorBoundary>
+    </AlertProvider>
   );
 }
 

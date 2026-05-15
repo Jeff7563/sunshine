@@ -79,9 +79,9 @@ const BranchTransferPage = () => {
 
     const [selectedItems, setSelectedItems] = useState<TransferVehicleItem[]>([]);
     const [availableItems] = useState<TransferVehicleItem[]>([
-        { id: 101, chassis_no: 'PRM-BK-001', engine_no: 'ENG-001', brand: 'HONDA', model: 'หมวกกันน็อก', color: 'ดำ', cc: 0, type: 'GIFT' },
-        { id: 102, chassis_no: 'PRM-BK-002', engine_no: 'ENG-002', brand: 'HONDA', model: 'หมวกกันน็อก', color: 'ขาว', cc: 0, type: 'GIFT' },
-        { id: 201, chassis_no: 'SPR-CH-102', engine_no: 'ENG-102', brand: 'DID', model: 'โซ่ขับเคลื่อน', color: 'ทอง', cc: 0, type: 'SPARE' },
+        { id: 101, chassis_no: 'PRM-BK-001', engine_no: 'ENG-001', brand: 'HONDA', model_name: 'หมวกกันน็อก', color: 'ดำ', engine_size: '0', type_code: 'GIFT', condition: 'ใหม่' },
+        { id: 102, chassis_no: 'PRM-BK-002', engine_no: 'ENG-002', brand: 'HONDA', model_name: 'หมวกกันน็อก', color: 'ขาว', engine_size: '0', type_code: 'GIFT', condition: 'ใหม่' },
+        { id: 201, chassis_no: 'SPR-CH-102', engine_no: 'ENG-102', brand: 'DID', model_name: 'โซ่ขับเคลื่อน', color: 'ทอง', engine_size: '0', type_code: 'SPARE', condition: 'ใหม่' },
     ]);
 
     const handleSelectVehicle = (v: TransferVehicleItem) => {
@@ -101,14 +101,15 @@ const BranchTransferPage = () => {
         }
 
         const newItem: TransferVehicleItem = {
-            id: Date.now(), // Generate a unique ID
+            id: Date.now(),
             chassis_no: manualEntry.code,
             engine_no: 'MANUAL-' + Date.now(),
             brand: 'MANUAL',
-            model: manualEntry.name,
+            model_name: manualEntry.name,
             color: '-',
-            cc: 0,
-            type: 'MANUAL'
+            engine_size: '0',
+            type_code: 'MANUAL',
+            condition: 'รถใหม่'
         };
 
         setSelectedItems([...selectedItems, newItem]);

@@ -1,11 +1,9 @@
-import React from 'react';
 import { TbShieldCheck } from 'react-icons/tb';
 
 import type { TransferApprovalItem } from '../types';
 
 interface ApprovalReviewHeaderProps {
   formData: TransferApprovalItem;
-  userName: string;
   branches: any[];
   warehouses: any[];
 }

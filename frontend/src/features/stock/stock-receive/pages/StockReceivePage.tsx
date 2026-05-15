@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Alert } from '@/utils/sweetalert';
 
-import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbCalendarSearch, TbBan } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax } from 'react-icons/tb';
 import { VoidInformationBanner } from '../../components';
-import { ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ActionSpeedDial } from '@/components';
+import { ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial } from '@/components';
 import { formatDate } from '../../utils/formatDate';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
@@ -17,14 +17,14 @@ const StockReceivePage = () => {
   const {
     items, filteredItems, branches, warehouses, brands, models, colors,
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
-    selectedReceiveId, setSelectedReceiveId, isFormOpen, setIsFormOpen,
+    selectedReceiveId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter,
     modals, setModalOpen,
     formData, setFormData, vehicleList, setVehicleList,
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
     receiveErrors, setReceiveErrors,
     resetForm, handleEdit: originalHandleEdit, handleDelete, handleCancelRequest, handleSave,
-    handleImportExcel, handleCancelImport, handleExportExcel,
+    handleImportExcel, handleCancelImport,
     handleChassisBlur,
     importedFile, chassisStatus,
     validateForm, userName
@@ -58,8 +58,8 @@ const StockReceivePage = () => {
   const [isRetroModalOpen, setIsRetroModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const retroRef = useRef<any>(null);
 
-  const productTypes = ['รถใหม่', 'รถมือสอง'];
   const activeBranches = branches.filter((b) => b.is_active);
   const activeWarehouses = warehouses.filter((w) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
 
@@ -70,11 +70,17 @@ const StockReceivePage = () => {
     brand_name: brands.find((b: any) => b.brand_id === m.brand_id)?.brand_name ?? '',
   }));
 
+  const MOCK_CREDITORS = [
+    { supplier_id: 'CRD-001', creditor_name: 'บริษัท ไทยฮอนด้า จำกัด' },
+    { supplier_id: 'CRD-002', creditor_name: 'บริษัท ไทยยามาฮ่ามอเตอร์ จำกัด' },
+    { supplier_id: 'CRD-003', creditor_name: 'บริษัท คาวาซากิ มอเตอร์ เอ็นเตอร์ไพรส์ (ประเทศไทย) จำกัด' },
+  ];
+
   const creditorOptions = Array.from(
     new Map(
-      filteredItems
-        .filter((i) => i.supplier_id || i.creditor_name)
-        .map((i) => [
+      [...MOCK_CREDITORS, ...filteredItems]
+        .filter((i: any) => i.supplier_id || i.creditor_name)
+        .map((i: any) => [
           `${i.supplier_id}-${i.creditor_name}`,
           { supplier_id: i.supplier_id, creditor_name: i.creditor_name },
         ])
@@ -105,20 +111,29 @@ const StockReceivePage = () => {
       source_from: vehicle.source_from ?? '',
       remark: vehicle.remark ?? '',
       created_by: vehicle.created_by ?? userName,
-      created_date: vehicle.created_date ?? ''
+      created_date: vehicle.created_date ?? '',
+      contract_no: vehicle.contract_no ?? '',
+      cost_before_vat: vehicle.cost_before_vat ?? 0,
+      cost_vat: vehicle.cost_vat ?? 0,
+      cost_total: vehicle.cost_total ?? 0,
+      repair_before_vat: vehicle.repair_before_vat ?? 0,
+      repair_vat: vehicle.repair_vat ?? 0,
+      repair_total: vehicle.repair_total ?? 0,
+      total_before_vat: vehicle.total_before_vat ?? 0,
+      total_vat: vehicle.total_vat ?? 0,
+      total_cost: vehicle.total_cost ?? 0,
+      tax_invoice_no: vehicle.tax_invoice_no ?? '',
+      tax_invoice_date: vehicle.tax_invoice_date ?? '',
+      transfer_no: vehicle.transfer_no ?? '',
+      transfer_date: vehicle.transfer_date ?? '',
+      credit_note_no: vehicle.credit_note_no ?? '',
+      credit_note_date: vehicle.credit_note_date ?? '',
+      product_type: vehicle.product_type ?? '',
     });
-    setModalOpen({ ...modals, vehicle: true });
+    setModalOpen('vehicle', true);
   };
 
-  const statusBadge = (status: string) => {
-    const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap";
-    switch (status) {
-      case 'received': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ รับสินค้าแล้ว</span>;
-      case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ รอดำเนินการ</span>;
-      case 'cancelled': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิกรายการ</span>;
-      default: return null;
-    }
-  };
+
 
   const inputClass = 'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-semibold';
   const labelClass = 'text-sm font-semibold text-gray-700 mb-1.5 block';
@@ -229,7 +244,7 @@ const StockReceivePage = () => {
                   <VoidInformationBanner
                     reason={formData.cancel_reason}
                     cancelledBy={formData.cancelled_by}
-                    createdDate={formData.cancelled_date}
+                    recordDate={formData.cancelled_date}
                   />
                 )}
 
@@ -250,7 +265,7 @@ const StockReceivePage = () => {
                       onCancelImport={handleCancelImport}
                       importedFile={importedFile}
                       isReadOnly={formData.status === 'cancelled'}
-                      existingItems={items.map(i => ({ id: i.id, invoice_no: i.invoice_no }))}
+                      existingItems={items.filter(i => i.status !== 'cancelled').map(i => ({ id: i.id, invoice_no: i.invoice_no }))}
                       editingItemId={editingId}
                       userName={userName}
                     />
@@ -294,7 +309,7 @@ const StockReceivePage = () => {
                 icon={TbReceiptTax}
                 breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Retroactive' }]}
                 onBack={() => setIsRetroModalOpen(false)}
-                onSave={() => { }}
+                onSave={() => retroRef.current?.handleSave()}
                 onExit={() => setIsRetroModalOpen(false)}
                 recorderName={userName}
                 recordDate={formatDate(new Date())}
@@ -303,7 +318,7 @@ const StockReceivePage = () => {
                 saveLabel="บันทึก"
               />
               <div className="p-8">
-                <RetroactiveTaxInvoiceContent />
+                <RetroactiveTaxInvoiceContent ref={retroRef} />
               </div>
             </div>
           </div>
@@ -320,7 +335,7 @@ const StockReceivePage = () => {
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
             statusFilter={statusFilter}
-            setStatusFilter={setStatusFilter}
+            setStatusFilter={setStatusFilter as any}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
             pageSize={pageSize}
@@ -350,7 +365,7 @@ const StockReceivePage = () => {
         brandModalOpen={modals.brand} onCloseBrand={() => setModalOpen('brand', false)} brands={brands}
         onSelectBrand={(row) => { setVehicleForm((p) => ({ ...p, brand: String(row.brand_name ?? row.brand_code ?? '') })); setModalOpen('brand', false); }}
         modelModalOpen={modals.model} onCloseModel={() => setModalOpen('model', false)} modelLookupData={modelLookupData}
-        selectedBrand={vehicleForm.brand} onSelectModel={(row) => { setVehicleForm((p) => ({ ...p, model_desc: String(row.model_name ?? row.model_code ?? '') })); setModalOpen('model', false); }}
+        selectedBrand={vehicleForm.brand} onSelectModel={(row) => { setVehicleForm((p) => ({ ...p, model_desc: String(row.model_name ?? row.model_code ?? ''), type_code: String(row.model_code ?? '') })); setModalOpen('model', false); }}
         colorModalOpen={modals.color} onCloseColor={() => setModalOpen('color', false)} colors={colors}
         onSelectColor={(row) => { setVehicleForm((p) => ({ ...p, color: String(row.color_name ?? row.color_code ?? '') })); setModalOpen('color', false); }}
         storageModalOpen={modals.storage} onCloseStorage={() => setModalOpen('storage', false)}
@@ -359,13 +374,13 @@ const StockReceivePage = () => {
       <ScrollToTop />
       <ActionSpeedDial 
         actions={['print_form']} 
-        onAction={(action: string) => {
+        onAction={(action: any) => {
           if (action === 'print_form') {
             Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
           }
         }} 
         onNew={handleNew} 
-        onImport={() => setModalOpen({ ...modals, import: true })} 
+        onImport={() => setModalOpen('import', true)} 
       />
     </div>
   );

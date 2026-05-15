@@ -1,20 +1,22 @@
 import { useState, useCallback } from 'react';
-import { useLocalStorage } from '../../../../hooks/useLocalStorage';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
-
-let nextVehicleId = 10;
-
-import { MOCK_RECEIVE_ITEMS } from '@/mocks/stockData';
+import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData } from '../types';
+import { stockReceiveApi } from '../services/receiveApi';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { Alert } from '@/utils/sweetalert';
+import { createAuditEntry } from '../../utils/auditLogger';
 
+/**
+ * 🎣 USE STOCK RECEIVE HOOK
+ * จัดการข้อมูลการรับรถเข้าสต็อก เชื่อมต่อกับ API Service
+ * พร้อมระบบบันทึก Audit Logging เพื่อความปลอดภัย (Phase 9)
+ */
 export const useStockReceive = () => {
   const { account } = useAuth()!;
-  const [storedItems, setStoredItems] = useLocalStorage<StockReceiveItem[]>('stock-receives-v3', MOCK_RECEIVE_ITEMS);
   
-  // 📑 Pagination State
+  // 📑 Main State
+  const [items, setItems] = useState<StockReceiveItem[]>([]);
   const [pagination, setPagination] = useState({
-    data: [] as StockReceiveItem[],
     total: 0,
     totalPages: 0,
     currentPage: 1,
@@ -23,152 +25,222 @@ export const useStockReceive = () => {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { upsertVehicle } = useVehicleMaster();
+  const { bulkUpsertVehicles } = useVehicleMaster(); // 🚀 ใช้ระบบบันทึกชุดใหญ่แทนครับ
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   /**
-   * 📡 Fetch Items (Simulated Server-side Pagination & Filtering)
+   * 📡 Fetch Items จาก API
    */
   const fetchItems = useCallback(async (status?: string, page = 1, limit = 10) => {
     setLoading(true);
     setError(null);
     try {
-      await new Promise(resolve => setTimeout(resolve, 600));
-
-      let filtered = [...storedItems];
+      const allData = await stockReceiveApi.getAll();
+      
+      let filtered = [...allData];
       if (status && status !== 'all') {
         filtered = filtered.filter(i => i.status === status);
       }
 
+      // ✂️ Simulate Pagination
       const startIndex = (page - 1) * limit;
       const paginatedData = filtered.slice(startIndex, startIndex + limit);
 
+      setItems(paginatedData);
       setPagination({
-        data: paginatedData,
         total: filtered.length,
         totalPages: Math.ceil(filtered.length / limit),
         currentPage: page,
         pageSize: limit
       });
-    } catch (err) {
-      setError('ไม่สามารถโหลดข้อมูลได้');
+    } catch (err: any) {
+      setError(err.message || 'ไม่สามารถโหลดข้อมูลได้');
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถโหลดข้อมูลใบรับรถได้');
     } finally {
       setLoading(false);
     }
-  }, [storedItems]);
+  }, []);
 
   const clearError = useCallback(() => setError(null), []);
 
+  /**
+   * ➕ บันทึกรายการรับรถใหม่
+   */
   const addItem = useCallback(async (data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 800));
-      const now = new Date().toISOString();
-      const vehicles: ReceiveVehicleItem[] = vehicleList.map((v) => ({
-        ...v,
-        id: nextVehicleId++,
-        created_by: account?.acc_user || 'system',
-        created_date: now,
-      }));
+      const payload = { ...data, vehicles: vehicleList };
+      const newItem = await stockReceiveApi.create(payload);
 
-      // 🔗 Sync with Master Vehicle
-      vehicles.forEach(v => {
-        upsertVehicle({
-          chassis_no: v.chassis_no,
-          engine_no: v.engine_no,
-          brand_name: v.brand,
-          model_name: v.model_desc,
-          sub_model: v.sub_model,
-          color_name: v.color,
-          engine_size: v.engine_size,
-          manufacture_year: v.manufacture_year,
-          license_plate: v.license_plate,
-          branch_id: data.branch_id,
-          stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
-          receive_id: data.receive_id,
-          receive_date: data.receive_date,
-          sale_price_vat: v.sale_price_vat,
-        });
+      // 🛡️ SECURITY: บันทึก Audit Log เมื่อมีการรับรถใหม่เข้าสต็อก
+      createAuditEntry({
+        action_type: 'CREATE',
+        module_name: 'stock-receive',
+        ref_no: data.receive_id,
+        performed_by: userName,
+        reason: `รับรถเข้าสต็อกใหม่จากผู้ขาย รหัสใบรับ: ${data.receive_id} จำนวน ${vehicleList.length} รายการ`,
       });
 
-      const newItem = {
-        ...data,
-        id: Math.max(...storedItems.map((i) => i.id), 0) + 1,
-        created_by: account?.acc_user || 'system',
-        created_date: now,
-        vehicles,
-      };
+      // 🔗 Sync with Master Vehicle (Bulk Upsert for stability and performance)
+      const masterVehicles = newItem.vehicles.map(v => ({
+        chassis_no: v.chassis_no,
+        engine_no: v.engine_no,
+        brand_name: v.brand,
+        model_name: v.model_desc,
+        sub_model: v.sub_model,
+        color_name: v.color,
+        engine_size: Number(v.engine_size),
+        manufacture_year: v.manufacture_year,
+        license_plate: v.license_plate,
+        condition: v.condition, 
+        type_code: v.type_code,
+        branch_id: data.branch_id,
+        warehouse_id: data.warehouse_id,
+        stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
+        receive_id: data.receive_id,
+        receive_date: data.receive_date,
+        sale_price_vat: v.sale_price_vat,
+        created_by: userName,
+      }));
 
-      setStoredItems((prev) => [...prev, newItem]);
+      await bulkUpsertVehicles(masterVehicles as any);
+
+      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
       Alert.success('บันทึกการรับรถสำเร็จ');
       return newItem;
-    } catch (err) {
-      Alert.error('ไม่สามารถบันทึกได้');
+    } catch (err: any) {
+      Alert.error('ไม่สามารถบันทึกได้', err.message);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, [storedItems, setStoredItems, account, upsertVehicle]);
+  }, [fetchItems, pagination.currentPage, pagination.pageSize, bulkUpsertVehicles, userName]);
 
-  const updateItem = useCallback(async (id: number, data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
+  /**
+   * 📝 อัปเดตข้อมูลใบรับรถ
+   */
+  const updateItem = useCallback(async (id: number | string, data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 800));
-      setStoredItems((prev) =>
-        prev.map((item) =>
-          item.id === id ? { ...item, ...data, vehicles: vehicleList.map(v => ({ ...v, id: nextVehicleId++ })) } : item
-        )
-      );
-      Alert.success('แก้ไขข้อมูลสำเร็จ');
-    } catch (err) {
-      Alert.error('ไม่สามารถอัปเดตได้');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [setStoredItems]);
+      const payload = { ...data, vehicles: vehicleList };
+      const updated = await stockReceiveApi.update(id, payload);
 
-  const requestCancel = useCallback(async (id: number, reason: string) => {
-    setLoading(true);
-    try {
-      await new Promise(resolve => setTimeout(resolve, 600));
-      setStoredItems((prev) => prev.map((item) => {
-        if (item.id !== id) return item;
-        return { 
-          ...item, 
-          status: 'cancelled', 
-          cancel_reason: reason, 
-          cancelled_by: account?.acc_user || 'system',
-          cancelled_date: new Date().toISOString()
-        };
+      // 🛡️ SECURITY: บันทึก Audit Log เมื่อมีการแก้ไขข้อมูลใบรับรถ
+      createAuditEntry({
+        action_type: 'UPDATE',
+        module_name: 'stock-receive',
+        ref_no: data.receive_id,
+        performed_by: userName,
+        reason: `แก้ไขข้อมูลใบรับรถ เลขที่: ${data.receive_id}`,
+      });
+      
+      // 🔗 Sync with Master Vehicle (Bulk Upsert for stability and performance)
+      const masterVehicles = updated.vehicles.map(v => ({
+        chassis_no: v.chassis_no,
+        engine_no: v.engine_no,
+        brand_name: v.brand,
+        model_name: v.model_desc,
+        sub_model: v.sub_model,
+        color_name: v.color,
+        engine_size: Number(v.engine_size),
+        manufacture_year: v.manufacture_year,
+        license_plate: v.license_plate,
+        condition: v.condition, 
+        type_code: v.type_code,
+        branch_id: data.branch_id,
+        warehouse_id: data.warehouse_id,
+        stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
+        receive_id: data.receive_id,
+        receive_date: data.receive_date,
+        sale_price_vat: v.sale_price_vat,
       }));
-      Alert.success('ยกเลิกเอกสารเรียบร้อย');
-    } catch (err) {
-      Alert.error('ไม่สามารถยกเลิกได้');
+
+      await bulkUpsertVehicles(masterVehicles as any);
+
+      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
+      Alert.success('แก้ไขข้อมูลสำเร็จ');
+      return updated;
+    } catch (err: any) {
+      Alert.error('ไม่สามารถอัปเดตได้', err.message);
+      throw err;
     } finally {
       setLoading(false);
     }
-  }, [setStoredItems, account]);
+  }, [fetchItems, pagination.currentPage, pagination.pageSize, bulkUpsertVehicles, userName]);
 
-  const updateInvoices = useCallback((receiveId: string, vehiclesWithInvoices: any[]) => {
-    setStoredItems((prev) => prev.map((item) => {
-      if (item.receive_id !== receiveId) return item;
-      const updatedVehicles = item.vehicles.map((v) => {
-        const update = vehiclesWithInvoices.find((uv) => uv.id === v.id);
+  /**
+   * 🚫 ยกเลิกใบรับรถ
+   */
+  const requestCancel = useCallback(async (id: number | string, reason: string) => {
+    setLoading(true);
+    try {
+      const current = await stockReceiveApi.getById(id);
+      const payload = {
+        ...current,
+        status: 'cancelled',
+        cancel_reason: reason,
+        cancelled_by: account?.acc_user || 'system',
+        cancelled_date: new Date().toISOString()
+      };
+
+      await stockReceiveApi.update(id, payload as any);
+
+      // 🛡️ SECURITY: บันทึก Audit Log เมื่อมีการยกเลิกใบรับรถ
+      createAuditEntry({
+        action_type: 'CANCEL',
+        module_name: 'stock-receive',
+        ref_no: String(id),
+        performed_by: userName,
+        reason: `ยกเลิกใบรับรถ เนื่องจาก: ${reason}`,
+      });
+
+      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
+      Alert.success('ยกเลิกเอกสารเรียบร้อย');
+    } catch (err: any) {
+      Alert.error('ไม่สามารถยกเลิกได้', err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [account, fetchItems, pagination.currentPage, pagination.pageSize, userName]);
+
+  /**
+   * 🧾 อัปเดตข้อมูลใบกำกับภาษีรถ
+   */
+  const updateInvoices = useCallback(async (receiveId: string, vehiclesWithInvoices: any[]) => {
+    setLoading(true);
+    try {
+      const current = await stockReceiveApi.getById(receiveId);
+      const updatedVehicles = current.vehicles.map((v) => {
+        const update = vehiclesWithInvoices.find((uv) => uv.id === v.id || uv.chassis_no === v.chassis_no);
         if (!update) return v;
         return { ...v, ...update, invoice_updated_by: account?.acc_user || 'system', invoice_updated_date: new Date().toISOString() };
       });
-      return { ...item, vehicles: updatedVehicles };
-    }));
-  }, [setStoredItems, account]);
 
-  const deleteItem = useCallback((id: number) => {
-    setStoredItems((prev) => prev.filter((item) => item.id !== id));
-    Alert.success('ลบรายการสำเร็จ');
-  }, [setStoredItems]);
+      await stockReceiveApi.update(receiveId, { ...current, vehicles: updatedVehicles } as any);
+      await fetchItems();
+    } catch (err: any) {
+      Alert.error('ไม่สามารถอัปเดตข้อมูลภาษีได้', err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [account, fetchItems]);
+
+  /**
+   * 🗑️ ลบรายการใบรับรถ
+   */
+  const deleteItem = useCallback(async (id: number | string) => {
+    try {
+      await stockReceiveApi.delete(id);
+      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
+      Alert.success('ลบรายการสำเร็จ');
+    } catch (err: any) {
+      Alert.error('ไม่สามารถลบได้', err.message);
+    }
+  }, [fetchItems, pagination.currentPage, pagination.pageSize]);
 
   return { 
-    items: pagination.data, 
-    allItems: storedItems,
+    items, 
+    allItems: items, 
     pagination, 
     loading, 
     error, 

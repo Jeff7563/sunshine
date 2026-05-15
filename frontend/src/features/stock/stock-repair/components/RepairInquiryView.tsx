@@ -8,6 +8,8 @@ import { TbHistory, TbSearch, TbFileDescription, TbTools, TbUserCircle, TbReceip
 import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import { MOCK_VEHICLES } from '@/mocks/stockData';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { useStockRepair } from '../hooks/useStockRepair';
 
 interface RepairInquiryViewProps {
   onBack: () => void;
@@ -36,9 +38,24 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
 
   const [vehicleInfo, setVehicleInfo] = useState<any>(null);
   const [repairHistory, setRepairHistory] = useState<RepairInquiryItem[]>([]);
-  const [selectedJob, setSelectedJob] = useState<any>(null);
+  const [selectedJob, setSelectedJob] = useState<RepairInquiryItem | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { vehicles, isLoading: isVehiclesLoading } = useVehicleMaster();
+  const { items: allRepairItems } = useStockRepair();
+
+
+  const totals = useMemo(() => {
+    return repairHistory.reduce((acc, curr) => ({
+      cost: acc.cost + curr.cost_net,
+      tax: acc.tax + curr.tax_amount,
+      total: acc.total + curr.total_amount
+    }), { cost: 0, tax: 0, total: 0 });
+  }, [repairHistory]);
+
+  const handleImportExcel = () => {
+    fileInputRef.current?.click();
+  };
 
   const handleSearch = (value?: string) => {
     const q = (value || searchValue).toUpperCase();
@@ -50,37 +67,77 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
     }
 
     setIsSearching(true);
-    // Simulate API call using Centralized Mocks
+    // 1. ค้นหาจาก Vehicle Master (MOCK_VEHICLES) ก่อน
+    // 2. ถ้าไม่เจอ ให้ค้นหาจากประวัติงานซ่อมที่บันทึกไว้ (allRepairItems)
+
     setTimeout(() => {
       setIsSearching(false);
       
-      const found = MOCK_VEHICLES.find(v => 
-        v.chassis_no.includes(q) || v.contract_no?.includes(q)
+      // ลองหาใน Vehicle Master
+      const foundInMaster = MOCK_VEHICLES.find(v => 
+        v.chassis_no.toUpperCase() === q || v.contract_no?.toUpperCase() === q
       );
 
-      if (found) {
+      // ลองหาในประวัติงานซ่อม (ข้อมูลที่นายเพิ่งคีย์เข้า)
+      const foundInHistory = allRepairItems.find(v => 
+        v.chassis_no.toUpperCase() === q
+      );
+
+      if (foundInMaster || foundInHistory) {
         setHasResult(true);
-        setVehicleInfo(found);
-        // Simulate a history entry based on found vehicle
-        setRepairHistory([{
-          id: Date.now(),
-          job_no: `JOB-${new Date().toISOString().slice(2,10).replace(/-/g,'')}-001`,
-          record_date: new Date().toISOString().split('T')[0],
-          branch_id: 'B01',
-          chassis_no: found.chassis_no,
-          cost_net: 1500.00,
-          tax_amount: 105.00,
-          total_amount: 1605.00,
-          created_by: 'S001',
-          mechanic_id: 'M001',
-          cancelled_by: '-'
-        }]);
-        Alert.toast('ค้นหาข้อมูลสำเร็จ', 'success');
+        
+        if (foundInMaster) {
+          setVehicleInfo(foundInMaster);
+        } else if (foundInHistory) {
+          // ถ้าเจอในประวัติงานซ่อมแต่ไม่มีใน Master ให้สร้างข้อมูลรถจำลองจากใบงานซ่อม
+          setVehicleInfo({
+            id: foundInHistory.id,
+            chassis_no: foundInHistory.chassis_no,
+            brand_name: foundInHistory.brand || '-',
+            model_name: foundInHistory.model_name || foundInHistory.model_desc || '-',
+            color_name: foundInHistory.color || '-',
+            engine_no: '-',
+            license_plate: foundInHistory.license_plate || '-',
+            warehouse_name: '-',
+            aging_days: 0,
+            stock_status: 'Repairing',
+            condition: foundInHistory.condition || '-',
+            status_date: foundInHistory.record_date,
+            warehouse_id: 'N/A'
+          });
+        }
+
+        // ดึงประวัติงานซ่อมทั้งหมดของรถคันนี้ (เฉพาะที่ยังไม่ยกเลิก)
+        const historyForThisCar = allRepairItems.filter(item => 
+          item.chassis_no.toUpperCase() === q && item.current_status !== 'cancelled'
+        ).map(item => ({
+          id: item.id,
+          job_no: item.job_no,
+          record_date: item.record_date,
+          branch_id: String(item.branch_id),
+          chassis_no: item.chassis_no,
+          cost_net: (item.repair_items || []).reduce((s, l) => s + (l.quantity * l.unit_cost), 0),
+          tax_amount: (item.repair_items || []).reduce((s, l) => s + (l.quantity * l.unit_cost), 0) * (item.vat_rate / 100),
+          total_amount: (item.repair_items || []).reduce((s, l) => s + (l.quantity * l.unit_cost), 0) * (1 + (item.vat_rate / 100)),
+          created_by: item.created_by || 'Admin',
+          mechanic_id: item.mechanic_id || '-',
+          cancelled_by: item.cancelled_by || '-',
+          repair_items: item.repair_items // เก็บรายการอะไหล่ไว้โชว์ใน Modal
+        }));
+
+        setRepairHistory(historyForThisCar);
+        
+        if (historyForThisCar.length > 0) {
+          Alert.toast(`พบประวัติการซ่อม ${historyForThisCar.length} รายการ`, 'success');
+        } else {
+          Alert.toast('พบข้อมูลรถ แต่ยังไม่มีประวัติการซ่อม', 'info');
+        }
+
       } else {
         setHasResult(false);
-        Alert.error('ไม่พบข้อมูล', 'ไม่พบหมายเลขตัวถังหรือเลขที่สัญญาที่ระบุ');
+        Alert.error('ไม่พบข้อมูล', `ไม่พบหมายเลขตัวถัง [${q}] ในระบบ`);
       }
-    }, 500);
+    }, 600);
   };
 
   // Real-time search effect
@@ -107,8 +164,8 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
           try {
             const { importFromExcel } = await import('../../utils/excelUtils');
             const items = await importFromExcel(file);
-            if (items.length > 0) {
-              const firstChassis = items[0].chassis_no;
+            if (items && items.length > 0) {
+              const firstChassis = (items[0] as any).chassis_no;
               if (firstChassis) {
                 setSearchValue(firstChassis);
                 handleSearch(firstChassis);
@@ -385,12 +442,9 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                       <div className="w-16 h-16 bg-white/5 rounded-[1.5rem] flex items-center justify-center text-orange-500 mb-6 border border-white/10 shadow-inner">
                         <TbTools size={32} />
                       </div>
-                      <p className="text-xs font-black text-white/40 uppercase tracking-[0.3em] mb-2">{vehicleInfo.brand}</p>
-                      <h2 className="text-4xl font-black text-white tracking-tighter mb-2">{vehicleInfo.model}</h2>
-                      <div className="w-10 h-1 bg-orange-500 rounded-full mb-6" />
-                      <span className={`inline-flex px-5 py-2 rounded-xl text-xs font-semibold uppercase tracking-widest border ${vehicleInfo.status === 'ขายแล้ว' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30' : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'}`}>
-                        {vehicleInfo.status}
-                      </span>
+                      <p className="text-base font-semibold text-white/60 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</p>
+                      <h2 className="text-4xl font-black text-white tracking-tighter mb-2">{vehicleInfo.model_name}</h2>
+                      <div className="w-10 h-1 bg-orange-500 rounded-full" />
                     </div>
 
                     <div className="h-px bg-white/10 w-full" />
@@ -439,8 +493,9 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
       <LookupModal
         open={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
+        onSelect={() => {}}
         title={`รายละเอียดการซ่อม: ${selectedJob?.job_no}`}
-        data={mockRepairItems}
+        data={(selectedJob as any)?.repair_items || []}
         columns={[
           { label: 'รายการอะไหล่ / ค่าแรง', key: 'item_name', width: '400px' },
           { label: 'จำนวน', key: 'quantity', width: '80px', align: 'center' },
@@ -454,6 +509,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
       <LookupModal
         open={isLookupOpen}
         onClose={() => setIsLookupOpen(false)}
+        isLoading={isVehiclesLoading}
         onSelect={(item: any) => {
           const val = searchType === 'chassis_no' ? item.chassis_no : item.contract_no;
           setSearchValue(val);
@@ -461,10 +517,14 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
           handleSearch(val);
         }}
         title={searchType === 'chassis_no' ? "เลือกหมายเลขตัวถัง" : "เลือกเลขที่สัญญา"}
-        data={MOCK_VEHICLES.map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }))}
-        columns={[
+        data={vehicles.map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }))}
+        columns={searchType === 'chassis_no' ? [
           { label: 'เลขตัวถัง', key: 'chassis_no' },
           { label: 'เลขที่สัญญา', key: 'contract_no' },
+          { label: 'ยี่ห้อ/รุ่น', key: 'brand' }
+        ] : [
+          { label: 'เลขที่สัญญา', key: 'contract_no' },
+          { label: 'เลขตัวถัง', key: 'chassis_no' },
           { label: 'ยี่ห้อ/รุ่น', key: 'brand' }
         ]}
       />

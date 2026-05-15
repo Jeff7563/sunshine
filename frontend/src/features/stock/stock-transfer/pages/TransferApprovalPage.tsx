@@ -7,19 +7,19 @@ import { StickyFormHeader, ActionSpeedDial, ScrollToTop, VoidModal } from '../..
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import type { TransferApprovalVehicle, TransferApprovalItem } from '../types';
+import type { TransferApprovalItem } from '../types';
 
 import ApprovalReviewHeader from '../components/ApprovalReviewHeader';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
-const emptyForm: TransferApprovalItem = {
+const emptyForm = {
   id: 0,
   approval_no: '', transfer_date: '', receive_date: '', transfer_no: '',
-  dispatch_branch_id: 0, receiving_branch_id: 0, to_warehouse_id: 0,
+  from_branch_id: 0, to_branch_id: 0, to_warehouse_id: 0,
   sender_staff_id: '', from_warehouse_id: 0,
   vehicles: [], created_by: '', created_date: today
-};
+} as unknown as TransferApprovalItem;
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
@@ -74,7 +74,7 @@ const TransferApprovalPage = () => {
     if (result.isConfirmed) {
       try {
         Alert.info('กำลังดำเนินการ...', 'กรุณารอสักครู่ขณะระบบกำลังบันทึกข้อมูล');
-        await approveItem(formData.id, userName || 'ADMIN', vehicles);
+        await approveItem(formData.id, vehicles);
         Alert.success('ดำเนินการอนุมัติสำเร็จ');
         setViewMode('list');
       } catch (err: any) {
@@ -201,7 +201,7 @@ const TransferApprovalPage = () => {
         title="อนุมัติการโอนย้ายรถ" icon={TbShieldCheck}
         breadcrumbs={[{ label: 'ระบบโอนย้าย' }, { label: 'รายการรออนุมัติ', onClick: () => setViewMode('list') }, { label: 'ตรวจสอบรายละเอียด', active: true }]}
         onBack={() => setViewMode('list')} 
-        onSave={isPending ? handleApprove : undefined} 
+        onSave={isPending ? () => handleApprove() : undefined} 
         onExit={() => setViewMode('list')}
         recorderName={formData.created_by || userName || '-'}
         recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -217,7 +217,7 @@ const TransferApprovalPage = () => {
       />
 
       <div className="flex-1 min-h-0 p-8 space-y-10">
-        <ApprovalReviewHeader formData={formData} userName={userName} branches={branches} warehouses={warehouses} />
+        <ApprovalReviewHeader formData={formData} branches={branches} warehouses={warehouses} />
 
         <div className="bg-white rounded-[3rem] border border-gray-100 shadow-sm overflow-hidden max-w-[1600px] mx-auto group/table">
           <div className="bg-gray-950 px-10 py-6 flex items-center justify-between border-b-2 border-orange-500">

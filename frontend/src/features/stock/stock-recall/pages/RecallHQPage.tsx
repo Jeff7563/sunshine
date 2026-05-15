@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaXmark, FaPlus, FaPencil, FaTrash } from 'react-icons/fa6';
-import { TbArrowBackUp, TbCalendarSearch, TbUserCircle, TbSearch, TbBan } from 'react-icons/tb';
+import { TbArrowBackUp, TbSearch, TbCalendarSearch, TbUserCircle, TbBan } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { createAuditEntry } from '../../utils/auditLogger';
 import { LookupModal, VoidModal, ScrollToTop, SearchBar, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial, VoidInformationBanner } from '../../components';
@@ -12,8 +12,9 @@ import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types'
 
 import RecallFormHeader from '../components/RecallFormHeader';
 import RecallStockTable from '../components/RecallStockTable';
-import { MOCK_STAFF } from '@/mocks/stockData';
+
 import { useStockRecall } from '../hooks/useStockRecall';
+import { MOCK_STAFF } from '@/mocks/stockData';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 const today = new Date().toISOString().split('T')[0] ?? '';
@@ -244,7 +245,7 @@ const RecallHQPage = () => {
                   </div>
                   <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิดใบเรียกกลับรถจากทุกสาขา เข้าสู่สต็อกส่วนกลาง HQ</p>
                 </button>
-                <button onClick={() => { Alert.confirm('ล้างข้อมูลทั้งหมด?', 'คุณต้องการลบประวัติการเรียกเก็บรถทั้งหมดใช่หรือไม่?').then(r => { if (r.isConfirmed) { clearHistory(); createAuditEntry({ action_type: 'DELETE', module_name: 'stock-recall', ref_no: 'ALL', performed_by: userName, reason: 'ล้างข้อมูลทดสอบ' }); Alert.success('ล้างข้อมูลเรียบร้อย'); } }); }} className="text-left rounded-xl border border-red-500/10 bg-gradient-to-br from-red-50/30 to-white px-6 py-6 hover:border-red-500/40 hover:shadow-md transition-all group shadow-sm">
+                <button onClick={clearHistory} className="text-left rounded-xl border border-red-500/10 bg-gradient-to-br from-red-50/30 to-white px-6 py-6 hover:border-red-500/40 hover:shadow-md transition-all group shadow-sm">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="p-2.5 bg-red-100 text-red-600 rounded-lg group-hover:bg-red-500 group-hover:text-white transition-colors shadow-inner border border-red-200 group-hover:border-red-600"><FaTrash size={16} /></div>
                     <p className="font-semibold text-gray-800 text-base group-hover:text-red-700 transition-colors">ล้างประวัติทั้งหมด</p>
@@ -280,7 +281,7 @@ const RecallHQPage = () => {
                 header: 'เครื่องมือ', align: 'center', width: '12%',
                 render: (item: RecallHistoryItem) => (
                   <div className="flex justify-center gap-2 transition-all">
-                    <button onClick={e => { e.stopPropagation(); setForm({ recall_no: item.recall_no, recall_date: item.recall_date, from_branch_id: String(item.from_branch_id || ''), created_by: item.created_by, remark: item.remark || '', status: item.status || 'completed', cancelled_by: item.cancelled_by, cancelled_date: item.cancelled_date }); setVehicles(item.vehicles || []); setIsNew(false); setEditingId(item.id); setViewMode('form'); }} className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${item.status === 'cancelled' ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md' : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'}`} title={item.status === 'cancelled' ? 'ดูรายละเอียด (ยกเลิกแล้ว)' : 'แก้ไข/ดูข้อมูล'}>
+                    <button onClick={e => { e.stopPropagation(); setForm({ recall_no: item.recall_no || '', recall_date: item.recall_date || '', from_branch_id: String(item.from_branch_id || ''), created_by: item.created_by || '', remark: item.remark || '', status: item.status || 'completed', cancelled_by: item.cancelled_by || '', cancelled_date: item.cancelled_date || '' }); setVehicles((item.vehicles || []).map(v => ({ ...v, vehicle_id: v.vehicle_id || '', chassis_no: v.chassis_no || '', engine_no: v.engine_no || '' }))); setIsNew(false); setEditingId(item.id); setViewMode('form'); }} className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${item.status === 'cancelled' ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md' : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'}`} title={item.status === 'cancelled' ? 'ดูรายละเอียด (ยกเลิกแล้ว)' : 'แก้ไข/ดูข้อมูล'}>
                       {item.status === 'cancelled' ? <TbSearch className="w-5 h-5 group-hover/btn:scale-110 transition-transform" /> : <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />}
                     </button>
                     {item.status !== 'cancelled' && (
@@ -319,7 +320,7 @@ const RecallHQPage = () => {
       />
 
       <div ref={scrollRef} className="flex-1 p-8 space-y-8 overflow-y-auto bg-gray-50/50">
-        {isCancelled && <VoidInformationBanner reason={form.remark} cancelledBy={form.cancelled_by || 'System'} createdDate={form.cancelled_date} />}
+        {isCancelled && <VoidInformationBanner reason={form.remark} cancelledBy={form.cancelled_by || 'System'} recordDate={form.cancelled_date} />}
         <RecallFormHeader form={form} setForm={setForm} branches={branches} selectedIdsSize={selectedIds.size} isReadOnly={isCancelled} onOpenBranchModal={() => setModal('branch', true)} onOpenStaffModal={() => setModal('staff', true)} />
         <RecallStockTable vehicles={vehicles} filteredVehicles={filteredVehicles} paginatedVehicles={paginatedVehicles} selectedIds={selectedIds} setSelectedIds={setSelectedIds} selectionSummary={selectionSummary} whFilter={whFilter} setWhFilter={setWhFilter} vehicleSearch={vehicleSearch} setVehicleSearch={setVehicleSearch} agingSort={agingSort} setAgingSort={setAgingSort} dateSort={dateSort} setDateSort={setDateSort} vehiclePage={vehiclePage} setVehiclePage={setVehiclePage} vehiclePageSize={vehiclePageSize} setVehiclePageSize={setVehiclePageSize} isReadOnly={isCancelled} onSelectDeadStock={handleSelectDeadStock} onConfirmSelection={handleSave} />
       </div>

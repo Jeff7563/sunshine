@@ -1,11 +1,4 @@
-import { ActionOption } from '@/components/types';
-import { 
-  TbPrinter, 
-  TbFileInvoice, 
-  TbFileExport, 
-  TbArrowsLeftRight, 
-  TbPlus 
-} from 'react-icons/tb';
+
 
 /**
  * ─── STAFF MOCKS ────────────────────────────────────────────────────────────
@@ -45,6 +38,16 @@ export interface MockVehicle {
   condition: string;
   status_date: string;
   contract_no?: string;
+  transfer_no?: string;
+  transfer_date?: string;
+  ref_no?: string;
+  sale_type?: string;
+  grade_in?: string;
+  grade_out?: string;
+  mileage?: number;
+  key_no?: string;
+  vin_no?: string;
+  vehicle_registration?: string;
 }
 
 export const MOCK_VEHICLES: MockVehicle[] = [

@@ -28,10 +28,13 @@ export interface StockRepairItem extends MotorcycleBase {
   job_no: string;         // เลขที่ JOB (Auto-run)
   license_plate?: string;
   sub_model?: string;
+  contract_no?: string;
   
   branch_id: number;
   staff_id: string;
+  staff_name?: string;
   mechanic_id: string;
+  mechanic_name?: string;
   record_date: string;
   
   vat_rate: number;

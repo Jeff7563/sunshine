@@ -166,7 +166,10 @@ const RecallStockTable = ({
             ) : paginatedVehicles.map(v => {
               const isSelected = selectedIds.has(v.id);
               return (
-                <tr key={v.id} className={`transition-all border-b border-slate-50 last:border-0 ${isSelected ? 'bg-orange-50/40' : 'bg-white'} ${isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-orange-50/20'}`}
+                <tr key={v.id} className={`transition-all border-b border-slate-50 last:border-0 
+                  ${v.stock_status === 'รถคืน' ? 'bg-red-50/10 opacity-70 grayscale-[0.2]' : ''}
+                  ${isSelected ? 'bg-orange-50/40' : 'bg-white'} 
+                  ${isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-orange-50/20'}`}
                   onClick={() => { 
                     if (isReadOnly) return;
                     const n = new Set(selectedIds); 

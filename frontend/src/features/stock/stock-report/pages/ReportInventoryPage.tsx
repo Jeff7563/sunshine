@@ -4,7 +4,6 @@ import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -12,14 +11,10 @@ import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/comp
 import { usePagination } from '../../hooks/usePagination';
 import { StockReceiveItem } from '../../stock-receive/types';
 import type { Account } from '@/features/auth/types';
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
-import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
+import { stockReportApi } from '../services/reportApi';
 
-interface CreditorItem {
-  supplier_id: string;
-  creditor_name: string;
-}
+
+
 
 type SortOrder = 'by_model_type_color' | 'by_chassis' | 'by_receive_date' | 'by_product_group';
 type StockStatusFilter = 'all' | 'new' | 'used';
@@ -46,8 +41,8 @@ const ReportInventoryPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const [processedData, setProcessedData] = useState<InventoryVehicle[]>([]);
+  const [loading, setLoading] = useState(false);
   const { items } = useStockReceive();
-  const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
@@ -66,7 +61,6 @@ const ReportInventoryPage = () => {
     product_type: '', product_type_name: '',
     creditor_code: '', creditor_name: '',
   });
-
 
   const [sortOrder, setSortOrder] = useState<SortOrder>('by_model_type_color');
   const [stockStatus, setStockStatus] = useState<StockStatusFilter>('all');
@@ -121,10 +115,22 @@ const ReportInventoryPage = () => {
       });
   }, [items, filters.date_as_of, filters.brand, filters.model, filters.color, filters.creditor_code, filters.warehouse_id, sortOrder]);
 
-  const {
-    currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
-    setCurrentPage, setPageSize,
-  } = usePagination(processedData);
+  const handleProcess = async () => {
+    setLoading(true);
+    try {
+      const apiData = await stockReportApi.getInventory(filters);
+      if (apiData && apiData.length > 0) {
+        setProcessedData(apiData);
+      } else {
+        setProcessedData(allVehicles);
+      }
+      setShouldScroll(true);
+    } catch (error) {
+      console.error('Report processing failed:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
@@ -163,8 +169,21 @@ const ReportInventoryPage = () => {
     return <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">{days} วัน</span>;
   };
 
+  const {
+    currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
+    setCurrentPage, setPageSize,
+  } = usePagination(processedData);
+
   return (
-    <div className="flex flex-col h-full bg-white overflow-hidden">
+    <div className="flex flex-col h-full bg-white overflow-hidden relative">
+      {/* Loading Overlay */}
+      {loading && (
+        <div className="absolute inset-0 z-[100] bg-white/60 backdrop-blur-sm flex flex-col items-center justify-center gap-4 animate-in fade-in duration-300">
+          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
+          <p className="text-orange-600 font-bold animate-pulse">กำลังประมวลผลข้อมูลรายงาน...</p>
+        </div>
+      )}
+
       {/* Top Bar */}
       <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
         <div className="flex-1 flex items-center gap-3">
@@ -184,11 +203,9 @@ const ReportInventoryPage = () => {
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
           <button 
-            onClick={() => {
-              setProcessedData(allVehicles);
-              setShouldScroll(true);
-            }} 
-            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
+            disabled={loading}
+            onClick={handleProcess} 
+            className={`flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all shadow-xl shadow-orange-200/50 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>

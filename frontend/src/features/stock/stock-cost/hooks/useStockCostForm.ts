@@ -32,10 +32,16 @@ const emptyCostForm: StockCostFormData = {
 };
 
 export const useStockCostForm = () => {
-  const { items, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
+  const { items, fetchItems, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
   const { items: branches } = useStockBranch();
-  const { items: receiveItems } = useStockReceive();
+  const { items: receiveItems, fetchItems: fetchReceiveItems } = useStockReceive();
   const { account } = useAuth();
+
+  // 🔄 Auto-fetch receive items for lookup
+  useEffect(() => {
+    fetchReceiveItems();
+    fetchItems();
+  }, [fetchReceiveItems, fetchItems]);
   
   const userName = account 
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
@@ -90,7 +96,7 @@ export const useStockCostForm = () => {
       if (sameYearItems.length > 0) {
         const nums = sameYearItems.map(i => {
           const parts = i.cost_code.split('-');
-          return parseInt(parts[parts.length - 1], 10);
+          return parseInt(parts[parts.length - 1] ?? '0', 10);
         }).filter(n => !isNaN(n));
         
         if (nums.length > 0) {
@@ -121,6 +127,9 @@ export const useStockCostForm = () => {
       creditor_name: found.creditor_name,
       delivery_no: found.delivery_no || '',
       delivery_date: found.delivery_date || '',
+      tax_invoice_no: found.invoice_no || '',
+      tax_invoice_date: found.invoice_date || '',
+      invoice_issuer_name: found.invoice_issuer_name || found.creditor_name,
     }));
 
     setVehicleList(
@@ -129,7 +138,7 @@ export const useStockCostForm = () => {
         chassis_no: v.chassis_no,
         engine_no: v.engine_no,
         brand: v.brand,
-        model: (v as Record<string, any>).model || v.model_desc || '',
+        model_desc: (v as any).model_desc || (v as any).model || '',
         variant: (v as Record<string, any>).variant ?? '',
         product_type: (v as Record<string, any>).product_type ?? '',
         color: v.color,
@@ -162,6 +171,7 @@ export const useStockCostForm = () => {
       tax_invoice_no: item.tax_invoice_no || '',
       tax_invoice_date: item.tax_invoice_date || '',
       tax_received_date: item.tax_received_date || '',
+      invoice_issuer_name: item.invoice_issuer_name || '',
       vat_rate: item.vat_rate || 7,
       status: item.status,
       note: item.note ?? '',
@@ -196,14 +206,14 @@ export const useStockCostForm = () => {
     }
 
     const vehicleFormList: CostVehicleFormData[] = vehicleList.map(v => ({
-      chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model: v.model,
+      chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model_desc: v.model_desc,
       variant: v.variant, product_type: v.product_type, color: v.color, cc: v.cc,
       quantity: v.quantity, cost_price: v.cost_price, sell_price_vat: v.sell_price_vat,
     }));
 
     const finalData = {
       ...formData,
-      due_date: dueDate,
+      due_date: dueDate as string,
       amount_before_tax: amountBeforeTaxValue,
       vat_amount: vatAmountValue,
       total_amount_inc_tax: totalAmountIncTaxValue,
@@ -260,7 +270,7 @@ export const useStockCostForm = () => {
       amount_before_tax: amountBeforeTaxValue,
       vat_amount: vatAmountValue,
       total_amount_inc_tax: totalAmountIncTaxValue,
-      due_date: dueDate
+      due_date: dueDate as string
     }));
   }, [amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue, dueDate]);
 

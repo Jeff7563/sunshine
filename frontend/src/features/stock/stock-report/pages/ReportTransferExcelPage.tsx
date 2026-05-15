@@ -9,8 +9,6 @@ import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop } from '@/components';
 import type { Account } from '@/features/auth/types';
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
 import { StockTransferItem } from '../../stock-transfer/types';
 
 const ReportTransferExcelPage = () => {
@@ -21,7 +19,7 @@ const ReportTransferExcelPage = () => {
   const { items: warehouses } = useStockWarehouse();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     transfer_no: '', transfer_no_name: '',
