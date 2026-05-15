@@ -294,7 +294,7 @@ const PassBookPage = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="Setup Deposit Accounts"
+        title="สมุดบัญชีนำฝาก"
         subtitle="Setup รหัสบัญชีนำฝาก - จัดการข้อมูลบัญชีนำฝากเงิน"
         icon={FaBuildingColumns}
       />
