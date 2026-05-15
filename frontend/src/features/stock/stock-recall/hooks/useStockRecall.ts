@@ -154,7 +154,10 @@ export const useStockRecall = () => {
   }, [items]);
 
   const clearHistory = useCallback(async () => {
-    const result = await Alert.confirm('ล้างประวัติทั้งหมด?', 'ข้อมูลทั้งหมดจะถูกลบออกจากระบบอย่างถาวร (รวมถึงในเครื่องของท่าน)');
+    const result = await Alert.confirm(
+      'ล้างระบบสต็อกทั้งหมด?', 
+      '⚠️ ข้อมูลรถและการทำรายการทั้งหมดในระบบ (รับเข้า, โอนย้าย, ต้นทุน, ซ่อม, เรียกคืน) จะถูกลบออกจากระบบอย่างถาวร ยกเว้นข้อมูลคลังและสาขา'
+    );
     if (result.isConfirmed) {
       setLoading(true);
       try {

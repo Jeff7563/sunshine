@@ -2,12 +2,13 @@ import { TbFileDescription, TbSearch } from 'react-icons/tb';
 import { FaPencil } from 'react-icons/fa6';
 import { SearchBar, DashboardMainTable } from '../../components';
 
+import type { BranchItem, WarehouseItem } from '../../types';
 import type { StockTransferItem } from '../types';
 
 interface TransferHistoryTableProps {
   items: StockTransferItem[];
-  branches?: any[];
-  warehouses?: any[];
+  branches?: BranchItem[];
+  warehouses?: WarehouseItem[];
   searchTerm: string;
   setSearchTerm: (v: string) => void;
   currentPage: number;
@@ -77,8 +78,8 @@ const TransferHistoryTable = ({
           header: 'สาขาต้นทาง', 
           key: 'from_branch_id',
           render: (item) => {
-            const branch = branches?.find(b => b.branch_id === item.from_branch_id || b.id === item.from_branch_id);
-            const wh = warehouses?.find(w => w.id === item.from_warehouse_id);
+            const branch = branches?.find((b: BranchItem) => b.branch_id === item.from_branch_id || b.id === item.from_branch_id);
+            const wh = warehouses?.find((w: WarehouseItem) => w.id === item.from_warehouse_id);
             return (
               <div className="flex flex-col">
                 <span className="text-sm font-semibold text-gray-950">{branch?.branch_name || '-'}</span>
@@ -91,8 +92,8 @@ const TransferHistoryTable = ({
           header: 'สาขาปลายทาง', 
           key: 'to_branch_id',
           render: (item) => {
-            const branch = branches?.find(b => b.branch_id === item.to_branch_id || b.id === item.to_branch_id);
-            const wh = warehouses?.find(w => w.id === item.to_warehouse_id);
+            const branch = branches?.find((b: BranchItem) => b.branch_id === item.to_branch_id || b.id === item.to_branch_id);
+            const wh = warehouses?.find((w: WarehouseItem) => w.id === item.to_warehouse_id);
             return (
               <div className="flex flex-col">
                 <span className="text-sm font-semibold text-gray-950">{branch?.branch_name || '-'}</span>

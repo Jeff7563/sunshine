@@ -4,7 +4,7 @@ import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import type { Account } from '@/features/auth/types';
@@ -31,7 +31,7 @@ const ReportInTransitPage = () => {
   const [processedData, setProcessedData] = useState<InTransitVehicle[]>([]);
   const [loading, setLoading] = useState(false);
   const { items } = useStockTransfer();
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';

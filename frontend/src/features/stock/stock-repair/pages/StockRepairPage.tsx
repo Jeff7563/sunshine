@@ -2,11 +2,11 @@ import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTools } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
 import { VoidModal, VoidInformationBanner } from '../../components';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
-import type { StockBranch } from '../../stock-branch/types';
+import type { BranchItem } from '@/features/stock/types';
 import { Alert } from '@/utils/sweetalert';
 import RepairInfoForm from '../components/RepairInfoForm';
 import RepairPartsTable from '../components/RepairPartsTable';
@@ -42,7 +42,7 @@ const StockRepairPage = () => {
   const [pageSize, setPageSize] = useState(10);
 
   const { items, pagination, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
 
   // Handle vehicle master error
@@ -260,7 +260,7 @@ const StockRepairPage = () => {
   return (
     <div className="relative min-h-0">
       {renderContent()}
-      <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({ ...formData, branch_id: b.branch_id || 0 }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
+      <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: BranchItem) => { setFormData({ ...formData, branch_id: b.id || 0 }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
       <LookupModal 
         open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy 
         isLoading={isVehiclesLoading}
