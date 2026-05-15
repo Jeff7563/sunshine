@@ -4,13 +4,14 @@ import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
 import type { Account } from '@/features/auth/types';
-import { StockTransferItem } from '../../stock-transfer/types';
+import type { StockTransferItem } from '../../stock-transfer/types';
+import type { WarehouseItem } from '../../types';
 
 type SortOrder = 'by_branch' | 'by_date' | 'by_brand_product' | 'by_type';
 type PrintType = 'horizontal' | 'vertical';
@@ -45,8 +46,8 @@ const ReportTransferWarehousePage = () => {
     setCurrentPage, setPageSize,
   } = usePagination(processedData);
   const { items } = useStockTransfer();
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
@@ -401,7 +402,7 @@ const ReportTransferWarehousePage = () => {
 
       {/* Lookup Modals */}
       <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
-      <LookupModal open={modals.from_warehouse} title="เลือกคลังต้นทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses.filter(w => !filters.from_branch_id || w.branch_id === Number(filters.from_branch_id))} onClose={() => setModal('from_warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, from_warehouse_id: String(w.warehouse_id), from_warehouse_name: String(w.warehouse_name) })); setModal('from_warehouse', false); }} />
+      <LookupModal open={modals.from_warehouse} title="เลือกคลังต้นทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses.filter((w: WarehouseItem) => !filters.from_branch_id || w.branch_id === Number(filters.from_branch_id))} onClose={() => setModal('from_warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, from_warehouse_id: String(w.warehouse_id), from_warehouse_name: String(w.warehouse_name) })); setModal('from_warehouse', false); }} />
       <LookupModal open={modals.to_warehouse} title="เลือกคลังปลายทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('to_warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, to_warehouse_id: String(w.warehouse_id), to_warehouse_name: String(w.warehouse_name) })); setModal('to_warehouse', false); }} />
       <ScrollToTop containerRef={scrollRef} />
     </div>

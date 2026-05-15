@@ -32,8 +32,8 @@ const CostInformationForm = ({
   // Helper to find employee name
   const getEmployeeDisplay = (id?: string) => {
     if (!id) return '';
-    const emp = mockEmployees?.find(e => e.emp_code === id);
-    return emp ? `${id} - ${emp.name}` : id;
+    const emp = mockEmployees?.find(e => e.employee_code === id);
+    return emp ? `${id} - ${emp.display_name || emp.first_name + ' ' + emp.last_name}` : id;
   };
   // Helper to format date to DD/MM/YYYY
   const formatDisplayDate = (dateStr: string) => {

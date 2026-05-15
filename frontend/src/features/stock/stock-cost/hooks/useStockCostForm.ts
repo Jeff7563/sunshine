@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { MOCK_STAFF } from '@/mocks/stockData';
 import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
 const emptyCostForm: StockCostFormData = {
@@ -33,8 +34,9 @@ const emptyCostForm: StockCostFormData = {
 
 export const useStockCostForm = () => {
   const { items, fetchItems, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const { items: receiveItems, fetchItems: fetchReceiveItems } = useStockReceive();
+  const { data: employees } = useEmployee();
   const { account } = useAuth();
 
   // 🔄 Auto-fetch receive items for lookup
@@ -46,6 +48,8 @@ export const useStockCostForm = () => {
   const userName = account 
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
     : 'system';
+
+  const { generateDocumentNumber } = useDocumentGenerator();
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -81,33 +85,19 @@ export const useStockCostForm = () => {
     setActiveTab('cost');
   };
 
-  // Logic: Auto Generate Cost ID if empty
+  // Logic: Auto Generate Cost ID if empty or branch changes
   useEffect(() => {
-    if (isFormOpen && !editingId && !formData.cost_code) {
-      const now = new Date();
-      const prefix = 'CST';
-      const year = now.getFullYear();
+    if (isFormOpen && !editingId) {
+      const branchInfo = branches.find(b => b.id === formData.branch_id);
+      const branchCode = branchInfo?.branch_code || 'B01';
+      const newId = generateDocumentNumber('SA', branchCode);
       
-      // Find latest number for this year
-      const yearPrefix = `${prefix}-${year}-`;
-      const sameYearItems = items.filter(i => i.cost_code.startsWith(yearPrefix));
-      
-      let nextNum = 1;
-      if (sameYearItems.length > 0) {
-        const nums = sameYearItems.map(i => {
-          const parts = i.cost_code.split('-');
-          return parseInt(parts[parts.length - 1] ?? '0', 10);
-        }).filter(n => !isNaN(n));
-        
-        if (nums.length > 0) {
-          nextNum = Math.max(...nums) + 1;
-        }
+      // Update only if the branch code portion is different or it's empty
+      if (!formData.cost_code || !formData.cost_code.startsWith(`${branchCode}-`)) {
+        setFormData(prev => ({ ...prev, cost_code: newId }));
       }
-      
-      const newId = `${yearPrefix}${String(nextNum).padStart(4, '0')}`;
-      setFormData(prev => ({ ...prev, cost_code: newId }));
     }
-  }, [isFormOpen, editingId, formData.cost_code, items]);
+  }, [isFormOpen, editingId, formData.branch_id, branches, generateDocumentNumber]);
 
   const handleLookupReceive = (code?: string | any) => {
     const searchCode = typeof code === 'string' ? code : formData.receive_ref_no.trim();
@@ -247,9 +237,7 @@ export const useStockCostForm = () => {
         ])
     ).values()
   );
-
-  const mockEmployees = MOCK_STAFF;
-
+  const mockEmployees = employees || [];
   const amountBeforeTaxValue = vehicleList.reduce((sum, v) => sum + (Number(v.cost_price || 0) * Number(v.quantity || 1)), 0);
   const vatAmountValue = (amountBeforeTaxValue * (formData.vat_rate || 0)) / 100;
   const totalAmountIncTaxValue = amountBeforeTaxValue + vatAmountValue;

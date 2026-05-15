@@ -1,11 +1,11 @@
 import { TbReceiptTax, TbTools, TbUserCircle, TbUpload } from 'react-icons/tb';
 import { FormInput, LookupInput } from '../../components/FormElements';
-import type { StockRepairFormData, StockBranch, VehicleGrade } from '../types';
+import type { StockRepairFormData, BranchItem, VehicleGrade } from '../types';
 
 interface RepairInfoFormProps {
   formData: StockRepairFormData;
   setFormData: (data: StockRepairFormData) => void;
-  branches: StockBranch[];
+  branches: BranchItem[];
   setBranchModalOpen: (open: boolean) => void;
   setStaffModalOpen: (open: boolean) => void;
   setMechanicModalOpen: (open: boolean) => void;
@@ -91,7 +91,7 @@ const RepairInfoForm = ({
 
             <LookupInput
               label="สาขาที่รับงาน"
-              value={branches.find(b => b.id === formData.branch_id)?.branch_name ?? ''}
+              value={branches.find((b: BranchItem) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
               onClick={() => setBranchModalOpen(true)}
               required
               placeholder="เลือกสาขาที่รับงาน..."

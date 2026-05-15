@@ -11,6 +11,7 @@ import ReceiveLookupModals from '../components/ReceiveLookupModals';
 import RetroactiveTaxInvoiceContent from '../components/RetroactiveTaxInvoiceContent';
 import ReceiveDashboard from '../components/ReceiveDashboard';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
+import type { BranchItem, WarehouseItem } from '../../types';
 import type { ReceiveVehicleItem, StockReceiveItem } from '../types';
 
 const StockReceivePage = () => {
@@ -60,8 +61,8 @@ const StockReceivePage = () => {
   const [pageSize, setPageSize] = useState(10);
   const retroRef = useRef<any>(null);
 
-  const activeBranches = branches.filter((b) => b.is_active);
-  const activeWarehouses = warehouses.filter((w) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
+  const activeBranches = branches.filter((b: BranchItem) => b.is_active);
+  const activeWarehouses = warehouses.filter((w: WarehouseItem) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
 
   const modelLookupData = models.map((m: any) => ({
     model_id: m.model_id,

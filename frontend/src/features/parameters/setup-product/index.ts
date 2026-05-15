@@ -25,6 +25,7 @@ export { default as SetupTableSection } from './shared/components/SetupTableSect
 
 // Export shared hook
 export { useSetupCrud } from './shared/hooks/useSetupCrud';
+export { useSetupProduct } from './shared/hooks/useSetupProduct';
 
 // NOTE: TabNavigation is owned by parameters/layout — import it directly from there,
 // not via this feature barrel, to avoid cross-feature coupling.

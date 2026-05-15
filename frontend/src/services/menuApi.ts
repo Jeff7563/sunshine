@@ -181,6 +181,7 @@ export const menuApi = {
         ? structureRes.data.data
         : accessibleMenus.map((item, index) => ({
             ac_menu_id: index + 1,
+            ac_module_id: null,
             ac_menu_code: item.menu_code,
             ac_menu_name: item.menu_name,
             ac_parent_menu_id: null,

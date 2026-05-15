@@ -4,9 +4,10 @@ import { TbPackageImport, TbFileDescription, TbTrash } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
 import { LookupModal, ScrollToTop, InquiryButton, StickyFormHeader, ActionSpeedDial } from '../../components';
+import type { BranchItem, WarehouseItem } from '../../types';
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useStockTransfer } from '../hooks/useStockTransfer';
@@ -42,8 +43,8 @@ const TransferReceivingPage = () => {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User'
     : 'User';
 
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, receiveItem } = useStockTransfer();
 
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
@@ -82,15 +83,15 @@ const TransferReceivingPage = () => {
     navigate('/stock/transfer');
   };
 
-  const activeBranches = branches.filter(b => b.is_active);
-  const activeWarehouses = warehouses.filter(w => w.is_active);
-  const filteredWarehouses = activeWarehouses.filter(w => w.branch_id === formData.to_branch_id);
+  const activeBranches = branches.filter((b: BranchItem) => b.is_active);
+  const activeWarehouses = warehouses.filter((w: WarehouseItem) => w.is_active);
+  const filteredWarehouses = activeWarehouses.filter((w: WarehouseItem) => w.branch_id === formData.to_branch_id);
 
   const inquiryData = useMemo(() => {
     return savedItems.filter(i => i.status === 'approved').map(item => ({
       ...item,
-      from_branch_name: branches.find(b => b.branch_id === item.from_branch_id || b.id === item.from_branch_id)?.branch_name || '-',
-      to_branch_name: branches.find(b => b.branch_id === item.to_branch_id || b.id === item.to_branch_id)?.branch_name || '-'
+      from_branch_name: branches.find((b: BranchItem) => b.branch_id === item.from_branch_id || b.id === item.from_branch_id)?.branch_name || '-',
+      to_branch_name: branches.find((b: BranchItem) => b.branch_id === item.to_branch_id || b.id === item.to_branch_id)?.branch_name || '-'
     }));
   }, [savedItems, branches]);
 

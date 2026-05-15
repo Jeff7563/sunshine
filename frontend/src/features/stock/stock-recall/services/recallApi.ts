@@ -95,16 +95,28 @@ export const stockRecallApi = {
   },
 
   /**
-   * ล้างประวัติทั้งหมด (HQ Only)
+   * ล้างประวัติทั้งหมด (System-Wide Stock Factory Reset)
+   * ⚠️ ลบข้อมูล Transaction ของระบบสต็อกทั้งหมด (Master, Receive, Transfer, Cost, Repair, Recall)
    */
   clearAll: async (): Promise<void> => {
     if (USE_MOCK_DATA) {
       await mockDelay(1000);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+      const stockKeys = [
+        'sunshine_master_vehicles',
+        'STOCK_RECEIVE_V4',
+        'sunshine_stock_transfers_persistent_v1',
+        'STOCK_COST_V4',
+        'STOCK_REPAIR_V4',
+        STORAGE_KEY // sunshine_stock_recalls_persistent_v1
+      ];
+      
+      stockKeys.forEach(key => {
+        localStorage.setItem(key, JSON.stringify([]));
+      });
       return;
     }
-    // API endpoint for clearing history if exists
-    await api.post('/stock/recalls/clear-all');
+    // API endpoint for clearing all stock history if exists
+    await api.post('/stock/clear-all-transactions');
   }
 };
 
