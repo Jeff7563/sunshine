@@ -1,3 +1,11 @@
+/**
+ * หน้า "บันทึกตัดค่าเสื่อมสินค้า" (Inventory Depreciation Page) - V4 Standard (Split View)
+ * ทำหน้าที่บันทึกและสอบถามรายการตัดค่าเสื่อมสินค้าพรีเมียม / อะไหล่
+ * คุณสมบัติหลัก:
+ * 1. แสดงประวัติการตัดค่าเสื่อม (List View) พร้อมค้นหาและสอบถาม (Inquiry)
+ * 2. ฟอร์มบันทึก (Entry Form) แยก Tab ข้อมูลทั่วไปและรายการสินค้า
+ * 3. เลือกสินค้าจาก Mock แล้วคำนวณมูลค่าตัดค่าเสื่อมอัตโนมัติ
+ */
 import { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
 import { 
@@ -5,9 +13,9 @@ import {
     TbFileText,
     TbBox
 } from 'react-icons/tb';
-import { ScrollToTop, StickyFormHeader } from '@/features/stock/components';
+import { ScrollToTop, StickyFormHeader } from '@/features/premiums/components';
 
-// Import Mock Data & Types
+// นำเข้าข้อมูลจำลอง (Mockup Data)
 import { 
     MOCK_RECORDS, MOCK_PRODUCTS 
 } from './mockData';

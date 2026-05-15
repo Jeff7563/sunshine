@@ -1,0 +1,25 @@
+/**
+ * ═══ Standardized UI V4 (Global Components) ═══
+ * คอมโพเนนต์มาตรฐานที่ดึงมาจากส่วนกลาง (@/components) เพื่อคุมธีม V4 ให้เหมือนกันทั้งระบบ
+ * (รูปแบบเดียวกับ @/features/stock/components — ใช้ import จากไฟล์นี้แทนการอ้าง @/components โดยตรง)
+ */
+export {
+    PageHeader,           // ส่วนหัวหน้าจอ (Icon, Title, Breadcrumbs)
+    DashboardMainTable,   // ตารางหลักสำหรับหน้า Dashboard/Inquiry
+    SummaryCard,          // การ์ดสรุปตัวเลขสถิติ (Total, Success, Pending)
+    LookupModal,          // ป๊อปอัพค้นหาข้อมูลมาตรฐาน (ใช้คู่กับตาราง)
+    LookupField,          // ช่องกรอกข้อมูลที่คลิกแล้วเปิด LookupModal (แบบต่อท้าย)
+    LookupInput,          // อินพุตสำหรับการค้นหาข้อมูล Lookup
+    Pagination,           // แถบเลขหน้าสำหรับตาราง (Next, Prev, Page numbers)
+    ScrollToTop,          // ปุ่มลอยสำหรับกดกลับขึ้นไปด้านบนหน้าจอ
+    EmptyState,           // หน้าจอแสดงเมื่อไม่พบข้อมูล (มีรูปภาพและข้อความประกอบ)
+    LoadingSkeleton,      // ตัว Loading พื้นฐาน
+    DashboardSkeleton,    // โครงร่าง Loading สำหรับหน้า Dashboard ทั้งหน้า
+    Skeleton,             // บล็อก Loading พื้นฐานสำหรับสร้าง Skeleton เอง
+    TableSkeleton,        // โครงร่าง Loading สำหรับตาราง
+    CardSkeleton,         // โครงร่าง Loading สำหรับการ์ด
+    StickyFormHeader,     // ส่วนหัวของฟอร์มที่ติดหนึบ (Sticky) อยู่ด้านบนเสมอ
+    InquiryButton,        // ปุ่มกดสำหรับ "สอบถามข้อมูล" (Inquiry)
+    SearchBar,            // แถบค้นหาข้อมูล (Input + Search Icon)
+    ActionSpeedDial       // ปุ่มแอ็กชันลอยที่กดแล้วมีเมนูย่อยบานออกมา
+} from '@/components';
