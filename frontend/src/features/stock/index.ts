@@ -19,8 +19,6 @@ export {
   StockReportHubPage
 } from './stock-report';
 export { StockInquiryPage } from './stock-inquiry';
-export { StockBranchPage } from './stock-branch';
-export { StockWarehousePage } from './stock-warehouse';
 export { RecallHQPage } from './stock-recall';
 
 // Shared types re-exported for cross-module use

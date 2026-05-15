@@ -58,7 +58,7 @@ const formatMetaDate = (dateStr?: string) => {
 const VehicleEditDetailPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
-  const { brands, models, colors } = useMotorcycleCategories();
+  const { brands, models, colors } = useSetupProduct();
   const { data: employees } = useEmployee();
   const auth = useAuth();
   const account = auth?.account as Account | null;

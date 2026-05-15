@@ -4,9 +4,9 @@ import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
+import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
+import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
@@ -45,9 +45,9 @@ const ReportReceiveCostPage = () => {
     setCurrentPage, setPageSize,
   } = usePagination(processedData);
   const { items } = useStockReceive();
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
-  const { models, colors } = useMotorcycleCategories();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
+  const { models, colors } = useSetupProduct();
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';

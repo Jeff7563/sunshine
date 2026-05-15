@@ -2,8 +2,7 @@ import { TbBuildingWarehouse, TbShieldCheck, TbFileDescription } from 'react-ico
 import { FormInput, LookupInput } from '../../components/FormElements';
 
 
-import type { BranchItem } from '../../stock-branch/types';
-import type { WarehouseItem } from '../../stock-warehouse/types';
+import type { BranchItem, WarehouseItem } from '../../types';
 
 interface TransferHeaderFormProps {
   formData: any; // Using any to bridge transition between Omit types and full StockTransferItem

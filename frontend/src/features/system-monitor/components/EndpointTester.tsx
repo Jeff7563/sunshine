@@ -104,7 +104,7 @@ const EndpointTester: React.FC<EndpointTesterProps> = ({
                       {ep.method !== 'GET' ? (
                         <textarea
                           value={testResults[epId]?.requestBody ?? (getLatestRequestData(ep.url) || JSON.stringify(ep.sampleData || {}, null, 2))}
-                          onChange={(e) => setTestResults(prev => ({ ...prev, [epId]: { ...prev[epId], requestBody: e.target.value } }))}
+                          onChange={(e) => setTestResults((prev: any) => ({ ...prev, [epId]: { ...prev[epId], requestBody: e.target.value } }))}
                           rows={Math.max(8, (testResults[epId]?.requestBody ?? (getLatestRequestData(ep.url) || JSON.stringify(ep.sampleData || {}, null, 2))).split('\n').length)}
                           className="w-full bg-white p-4 rounded-xl border border-gray-200 font-mono text-xs font-bold outline-none focus:ring-2 focus:ring-orange-100 focus:border-orange-300 resize-none"
                         />

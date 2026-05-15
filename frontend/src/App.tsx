@@ -8,25 +8,25 @@ import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
 import { ProductsBasicInfoMockupPage } from './features/mockups';
-import ProductSalesPage from './features/premiums/components/sales/ProductSalesPage';
-import SalesPromotionPage from './features/premiums/components/sales/SalesPromotionPage';
-import GiftSpareStockPage from './features/premiums/components/gift-spare/pages/GiftSpareStock';
-import PremiumsLayout from './features/premiums/components/PremiumsLayout';
-import PremiumsReceivePage from './features/premiums/components/gift-spare/pages/PremiumsReceivePage';
-import WarehouseTransferPage from './features/premiums/components/transfer/warehouse/WarehouseTransferPage';
-import InTransitItemsPage from './features/premiums/components/transfer/in-transit/InTransitItemsPage';
-import PremiumsReturnPage from './features/premiums/components/gift-spare/pages/PremiumsReturnPage';
-import WarehouseStatusPage from './features/premiums/components/gift-spare/pages/WarehouseStatusPage';
-import PremiumsAdjustmentPage from './features/premiums/components/gift-spare/pages/PremiumsAdjustmentPage';
-import PremiumsWithdrawalPage from './features/premiums/components/gift-spare/pages/PremiumsWithdrawalPage';
-import PremiumsBacklogPage from './features/premiums/components/gift-spare/pages/PremiumsBacklogPage';
-import PremiumsPriceUpdatePage from './features/premiums/components/gift-spare/pages/PremiumsPriceUpdatePage';
-import InventoryDepreciationPage from './features/premiums/components/gift-spare/pages/InventoryDepreciationPage';
-import PremiumsReturnVendorPage from './features/premiums/components/gift-spare/pages/PremiumsReturnVendorPage';
-import PremiumsReceivedCostPage from './features/premiums/components/gift-spare/pages/PremiumsReceivedCostPage';
-import PremiumsRepairCostPage from './features/premiums/components/gift-spare/pages/PremiumsRepairCostPage';
-import PremiumsRetroactiveTaxPage from './features/premiums/components/gift-spare/pages/PremiumsRetroactiveTaxPage';
-import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from './features/premiums/components/setup';
+import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
+import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
+import GiftSpareStockPage from '@/features/premiums/gift-spare/pages/GiftSpareStock';
+import PremiumsLayout from '@/features/premiums/PremiumsLayout';
+import PremiumsReceivePage from '@/features/premiums/gift-spare/pages/PremiumsReceivePage';
+import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
+import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
+import PremiumsReturnPage from '@/features/premiums/gift-spare/pages/PremiumsReturnPage';
+import WarehouseStatusPage from '@/features/premiums/gift-spare/pages/WarehouseStatusPage';
+import PremiumsAdjustmentPage from '@/features/premiums/gift-spare/pages/PremiumsAdjustmentPage';
+import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/pages/PremiumsWithdrawalPage';
+import PremiumsBacklogPage from '@/features/premiums/gift-spare/pages/PremiumsBacklogPage';
+import PremiumsPriceUpdatePage from '@/features/premiums/gift-spare/pages/PremiumsPriceUpdatePage';
+import InventoryDepreciationPage from '@/features/premiums/gift-spare/pages/InventoryDepreciationPage';
+import PremiumsReturnVendorPage from '@/features/premiums/gift-spare/pages/PremiumsReturnVendorPage';
+import PremiumsReceivedCostPage from '@/features/premiums/gift-spare/pages/PremiumsReceivedCostPage';
+import PremiumsRepairCostPage from '@/features/premiums/gift-spare/pages/PremiumsRepairCostPage';
+import PremiumsRetroactiveTaxPage from '@/features/premiums/gift-spare/pages/PremiumsRetroactiveTaxPage';
+import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from '@/features/premiums/setup';
 import {
   ReceiveReportPage,
   StockBalanceReportPage,
@@ -38,8 +38,8 @@ import {
   NonMovingReportPage,
   GiveawayTradeReportPage,
   PromotionPerformanceReportPage
-} from './features/premiums/components/reports/PremiumReports';
-import PremiumReportsOverview from './features/premiums/components/reports/PremiumReportsOverview';
+} from '@/features/premiums/reports/PremiumReports';
+import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOverview';
 import { PermissionManagement } from './features/permissions';
 import ParametersPage from './features/parameters/pages/ParametersPage';
 import ProductSetup from './features/parameters/setup-product/product-type/pages/ProductSetup';

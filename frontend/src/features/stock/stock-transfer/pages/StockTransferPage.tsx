@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
+import type { BranchItem, WarehouseItem } from '../../types';
 import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial, VoidInformationBanner } from '../../components';
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
@@ -41,8 +42,8 @@ const StockTransferPage = () => {
   const account = auth?.account;
   const userName = account ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User' : 'User';
 
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, addItem, updateItem } = useStockTransfer();
   const { vehicles } = useVehicleMaster();
 
@@ -165,9 +166,9 @@ const StockTransferPage = () => {
     Alert.success('บันทึกสำเร็จ'); setViewMode('dashboard');
   };
 
-  const activeBranches = branches.filter(b => b.is_active);
-  const fromWarehouses = warehouses.filter(w => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
-  const toWarehouses = warehouses.filter(w => w.is_active && (formData.to_branch_id === 0 || w.branch_id === formData.to_branch_id));
+  const activeBranches = branches.filter((b: BranchItem) => b.is_active);
+  const fromWarehouses = warehouses.filter((w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
+  const toWarehouses = warehouses.filter((w: WarehouseItem) => w.is_active && (formData.to_branch_id === 0 || w.branch_id === formData.to_branch_id));
 
   const renderContent = () => {
     if (viewMode === 'inquiry') return <TransferInquiryView onBack={() => setViewMode('dashboard')} />;

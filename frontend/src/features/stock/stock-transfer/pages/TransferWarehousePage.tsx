@@ -4,8 +4,9 @@ import { TbBuildingWarehouse, TbFileDescription } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
+import type { BranchItem, WarehouseItem } from '../../types';
 import { InquiryButton, LookupModal, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '../../components';
 
 import { useTransferForm } from '../hooks/useTransferForm';
@@ -52,8 +53,8 @@ const TransferWarehousePage = () => {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User'
     : 'User';
 
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, addItem } = useStockTransfer();
 
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
@@ -167,14 +168,14 @@ const TransferWarehousePage = () => {
     navigate('/stock/transfer');
   };
 
-  const activeBranches = branches.filter(b => b.is_active);
-  const branchWarehouses = warehouses.filter(w => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
+  const activeBranches = branches.filter((b: BranchItem) => b.is_active);
+  const branchWarehouses = warehouses.filter((w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
 
   const inquiryData = useMemo(() => {
     return savedItems.filter(i => i.transfer_type === 'warehouse').map(item => ({
       ...item,
-      from_warehouse_name: warehouses.find(w => w.id === item.from_warehouse_id)?.warehouse_name || '-',
-      to_warehouse_name: warehouses.find(w => w.id === item.to_warehouse_id)?.warehouse_name || '-'
+      from_warehouse_name: warehouses.find((w: WarehouseItem) => w.id === item.from_warehouse_id)?.warehouse_name || '-',
+      to_warehouse_name: warehouses.find((w: WarehouseItem) => w.id === item.to_warehouse_id)?.warehouse_name || '-'
     }));
   }, [savedItems, warehouses]);
 
@@ -229,8 +230,8 @@ const TransferWarehousePage = () => {
               onToggleSource={toggleSource} onToggleTarget={toggleTarget}
               onMoveToTarget={moveToTarget} onMoveToSource={moveToSource}
               warehouses={warehouses}
-              fromWarehouseName={warehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name}
-              toWarehouseName={warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name}
+              fromWarehouseName={warehouses.find((w: WarehouseItem) => w.id === formData.from_warehouse_id)?.warehouse_name}
+              toWarehouseName={warehouses.find((w: WarehouseItem) => w.id === formData.to_warehouse_id)?.warehouse_name}
             />
           )}
         </div>

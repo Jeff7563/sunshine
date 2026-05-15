@@ -1,5 +1,5 @@
 import type { MotorcycleBase } from '../stock-transfer/types';
-import type { StockBranch } from '../stock-branch/types';
+import type { BranchItem } from '../types';
 
 /**
  * 🛠️ REPAIR TYPES
@@ -69,5 +69,5 @@ export interface AuthAccount {
   branch_id?: number;
 }
 
-export { type StockBranch };
+export { type BranchItem };
 
