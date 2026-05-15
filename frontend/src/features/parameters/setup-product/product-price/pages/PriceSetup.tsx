@@ -12,43 +12,21 @@ import LookupInput from '../../../../../components/LookupInput';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import StatusBadge from '../../shared/components/StatusBadge';
 import type { PriceItem, PriceFormData } from '../types';
-import { PRICE_MOCK_DATA, PRICE_INITIAL_FORM } from '../mocks/price.mocks';
+import { 
+  MOCK_PRICES, 
+  INITIAL_PRICE_FORM, 
+  MOCK_BRANDS as BRAND_LOOKUP_DATA, 
+  MOCK_MODELS as MODEL_LOOKUP_DATA,
+  MOCK_COLORS as COLOR_LOOKUP_DATA,
+  MOCK_SIZES as SIZE_LOOKUP_DATA
+} from '@/mocks/parameters';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const formatPrice = (price: number) => new Intl.NumberFormat('th-TH').format(price);
 
-const BRAND_LOOKUP_DATA = [
-  { brand_id: 1, brand_name: 'HONDA' },
-  { brand_id: 2, brand_name: 'YAMAHA' },
-  { brand_id: 3, brand_name: 'SUZUKI' },
-  { brand_id: 4, brand_name: 'KAWASAKI' },
-];
-
-const MODEL_LOOKUP_DATA = [
-  { model_id: 1, model_name: 'WAVE' },
-  { model_id: 2, model_name: 'FINO' },
-  { model_id: 3, model_name: 'NMAX' },
-  { model_id: 4, model_name: 'NINJA' },
-  { model_id: 5, model_name: 'PCX' },
-];
-
 const DESIGN_LOOKUP_DATA = [
   { design_id: 1, design_name: 'STANDARD' },
   { design_id: 2, design_name: 'SPORT' },
-];
-
-const COLOR_LOOKUP_DATA = [
-  { color_id: 1, color_name: 'ดำ' },
-  { color_id: 2, color_name: 'แดง' },
-  { color_id: 3, color_name: 'ขาว' },
-  { color_id: 4, color_name: 'เทา' },
-  { color_id: 7, color_name: 'น้ำเงิน' },
-];
-
-const SIZE_LOOKUP_DATA = [
-  { size_id: 3, size_name: '110 CC' },
-  { size_id: 4, size_name: '125 CC' },
-  { size_id: 5, size_name: '150 CC' },
 ];
 
 const toInputValue = (value: number) => (value ? String(value) : '');
@@ -83,8 +61,8 @@ const PriceSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<PriceItem, PriceFormData>({
-    initialData: PRICE_MOCK_DATA,
-    initialForm: PRICE_INITIAL_FORM,
+    initialData: MOCK_PRICES,
+    initialForm: INITIAL_PRICE_FORM,
     idField: 'price_config_id',
     searchFields: ['price_config_id', 'cond_name', 'brand_id', 'model_id', 'design_id', 'color_id', 'size_id', 'remark'],
     toFormData: (item) => ({
@@ -248,12 +226,12 @@ const PriceSetup = () => {
               label="ขนาด (ซีซี)"
               placeholder="เลือกขนาด"
               value={toInputValue(formData.size_id)}
-              displayValue={getDisplayValue(formData.size_id, SIZE_LOOKUP_DATA, 'size_id', 'size_name')}
+              displayValue={getDisplayValue(formData.size_id, SIZE_LOOKUP_DATA, 'size_id', 'size_cc')}
               onChange={(value) => updateField('size_id', toNumberOrZero(value))}
               onSelect={(item) => updateField('size_id', Number(item.size_id ?? 0))}
               lookupColumns={[
                 { key: 'size_id', label: 'รหัสขนาด', width: '120px' },
-                { key: 'size_name', label: 'ขนาด' },
+                { key: 'size_cc', label: 'ขนาด (CC)' },
               ]}
               lookupData={SIZE_LOOKUP_DATA}
               lookupTitle="ค้นหาขนาด"

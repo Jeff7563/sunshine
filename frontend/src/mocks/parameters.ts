@@ -164,6 +164,20 @@ export const MOCK_MODELS = [
   { id: 4, model_id: 4, brand_id: 3, model_name: 'NINJA 400', secondary_model_name: 'สปอร์ต',      model_code: 'M04', model_year: 2024, is_active: true },
 ];
 
+export const MOCK_SUB_MODELS = [
+  { sub_model_id: 1, sub_model_name: 'WAVE 110i Spoke Wheel', model_id: 1, remark: 'ล้อซี่ลวด', is_active: true },
+  { sub_model_id: 2, sub_model_name: 'WAVE 110i Cast Wheel',  model_id: 1, remark: 'ล้อแม็ก',  is_active: true },
+  { sub_model_id: 3, sub_model_name: 'PCX 160 Standard',     model_id: 2, remark: 'ตัวธรรมดา', is_active: true },
+  { sub_model_id: 4, sub_model_name: 'PCX 160 ABS',          model_id: 2, remark: 'ตัวท็อป',   is_active: true },
+];
+
+export const INITIAL_SUB_MODEL_FORM = {
+  sub_model_name: '',
+  model_id: 0,
+  remark: '',
+  is_active: true,
+};
+
 export const MOCK_COLORS = [
   { id: 1, color_id: 1, color_name: 'สีแดง',   remark: 'สีแดงเข้ม',   is_active: true },
   { id: 2, color_id: 2, color_name: 'สีดำ',    remark: 'สีดำด้าน',    is_active: true },
@@ -172,7 +186,38 @@ export const MOCK_COLORS = [
   { id: 5, color_id: 5, color_name: 'สีทอง',    remark: 'สีทองพรีเมียม', is_active: true },
 ];
 
+export const INITIAL_COLOR_FORM = {
+  color_name: '',
+  remark: '',
+  is_active: true,
+};
+
 export const INITIAL_NAME_PREFIX_FORM = {
   prefixCode: '',
   prefixName: '',
+};
+
+export const MOCK_GRADES = [
+  { grade_id: 1, grade_name: 'เกรด A', remark: 'สภาพดีเยี่ยมเหมือนใหม่', is_active: true },
+  { grade_id: 2, grade_name: 'เกรด B', remark: 'สภาพดี มีรอยเล็กน้อย', is_active: true },
+  { grade_id: 3, grade_name: 'เกรด C', remark: 'สภาพใช้งานทั่วไป', is_active: true },
+];
+
+export const INITIAL_GRADE_FORM = {
+  grade_name: '',
+  remark: '',
+  is_active: true,
+};
+
+export const MOCK_PRICES = [
+  { price_id: 1, brand_id: 1, model_id: 1, standard_price: 45000, remark: 'ราคากลาง Wave 110i', is_active: true },
+  { price_id: 2, brand_id: 1, model_id: 2, standard_price: 85000, remark: 'ราคากลาง PCX 160', is_active: true },
+];
+
+export const INITIAL_PRICE_FORM = {
+  brand_id: 0,
+  model_id: 0,
+  standard_price: 0,
+  remark: '',
+  is_active: true,
 };
