@@ -158,10 +158,10 @@ export const INITIAL_CASHIER_FORM = {
 
 
 export const MOCK_MODELS = [
-  { id: 1, model_id: 1, brand_id: 1, model_name: 'WAVE 110i', model_code: 'M01', is_active: true },
-  { id: 2, model_id: 2, brand_id: 1, model_name: 'PCX 160',   model_code: 'M02', is_active: true },
-  { id: 3, model_id: 3, brand_id: 2, model_name: 'NMAX 155',  model_code: 'M03', is_active: true },
-  { id: 4, model_id: 4, brand_id: 3, model_name: 'NINJA 400', model_code: 'M04', is_active: true },
+  { id: 1, model_id: 1, brand_id: 1, model_name: 'WAVE 110i', secondary_model_name: 'รุ่นยอดนิยม', model_code: 'M01', model_year: 2024, is_active: true },
+  { id: 2, model_id: 2, brand_id: 1, model_name: 'PCX 160',   secondary_model_name: 'เอบีเอส',      model_code: 'M02', model_year: 2024, is_active: true },
+  { id: 3, model_id: 3, brand_id: 2, model_name: 'NMAX 155',  secondary_model_name: 'เทอร์โบ',      model_code: 'M03', model_year: 2024, is_active: true },
+  { id: 4, model_id: 4, brand_id: 3, model_name: 'NINJA 400', secondary_model_name: 'สปอร์ต',      model_code: 'M04', model_year: 2024, is_active: true },
 ];
 
 export const MOCK_COLORS = [

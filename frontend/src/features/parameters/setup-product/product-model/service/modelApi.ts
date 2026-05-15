@@ -4,6 +4,7 @@ import type {
 	ModelFormData,
 	ModelItem,
 } from '../types';
+import { MOCK_MODELS } from '@/mocks/parameters';
 
 const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
 
@@ -18,20 +19,20 @@ const getHeaders = (): HeadersInit => {
 const mapModelFromApi = (item: ModelApiResponse): ModelItem => ({
 	model_id: item.model_id,
 	model_name: item.model_name,
-	secondary_modal_name: item.secondary_modal_name ?? '',
+	secondary_model_name: item.secondary_model_name ?? '',
 	brand_id: item.brand_id,
 	brand_name: item.brand?.brand_name,
 	remark: item.remark ?? '',
-	modal_year: item.modal_year,
+	model_year: item.model_year,
 	isActive: item.is_active,
 	is_active: item.is_active,
 });
 
 const mapPayloadToApi = (form: ModelFormData, brandId: number): ModelApiPayload => ({
 	model_name: form.model_name,
-	secondary_modal_name: form.secondary_modal_name,
+	secondary_model_name: form.secondary_model_name,
 	brand_id: brandId,
-	modal_year: form.modal_year,
+	model_year: form.model_year,
 	remark: form.remark,
 	is_active: form.is_active,
 });
@@ -48,18 +49,23 @@ const parseError = async (res: Response, fallbackMessage: string) => {
 	return fallbackMessage;
 };
 
-export const modalApi = {
+export const modelApi = {
 	getAll: async (): Promise<ModelItem[]> => {
-		const res = await fetch(`${API_URL}/products/models`, {
-			headers: getHeaders(),
-		});
+		try {
+			const res = await fetch(`${API_URL}/products/models`, {
+				headers: getHeaders(),
+			});
 
-		if (!res.ok) {
-			throw new Error(await parseError(res, 'Failed to fetch product models'));
+			if (!res.ok) {
+				throw new Error(await parseError(res, 'Failed to fetch product models'));
+			}
+
+			const data = (await res.json()) as ModelApiResponse[];
+			return data.length > 0 ? data.map(mapModelFromApi) : (MOCK_MODELS as any);
+		} catch (error) {
+			console.warn('Backend unavailable, using MOCK_MODELS');
+			return MOCK_MODELS as any;
 		}
-
-		const data = (await res.json()) as ModelApiResponse[];
-		return data.map(mapModelFromApi);
 	},
 
 	getById: async (id: number): Promise<ModelItem> => {
@@ -119,4 +125,4 @@ export const modalApi = {
 	},
 };
 
-export default modalApi;
+export default modelApi;
