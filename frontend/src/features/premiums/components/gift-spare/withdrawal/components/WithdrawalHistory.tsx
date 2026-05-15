@@ -35,13 +35,13 @@ const WithdrawalHistory: React.FC<WithdrawalHistoryProps> = ({
                 <div className="flex items-center gap-3 w-full md:w-auto">
                     <button 
                         onClick={onNew} 
-                        className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
+                        className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95"
                     >
                         <TbPlus size={20} /> เบิกสินค้าใหม่
                     </button>
                     <button 
                         onClick={onExport} 
-                        className="p-3.5 bg-white border border-slate-200 text-slate-400 hover:text-emerald-600 hover:border-emerald-200 rounded-2xl transition-all shadow-sm hover:shadow-emerald-50 active:scale-95"
+                        className="p-2.5 bg-white border border-gray-200 text-gray-400 hover:text-emerald-600 hover:border-emerald-200 rounded-xl transition-all shadow-sm active:scale-95"
                         title="Export History"
                     >
                         <TbDownload size={22} />
@@ -52,7 +52,7 @@ const WithdrawalHistory: React.FC<WithdrawalHistoryProps> = ({
             {/* History Table Standard V4 */}
             <DashboardMainTable 
                 title="รายการใบเบิกล่าสุด"
-                subtitle="Recent Picking Slips History"
+                subtitle="RECENT PICKING SLIPS HISTORY"
                 icon={TbClipboardList}
                 data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.customer.toLowerCase().includes(search.toLowerCase()))}
                 columns={[

@@ -208,7 +208,7 @@ const PremiumsWithdrawalPage = () => {
 
     if (view === 'list') {
         return (
-            <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
+            <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
                 <WithdrawalHistory 
                     records={records}
                     search={search}
@@ -223,7 +223,7 @@ const PremiumsWithdrawalPage = () => {
     }
 
     return (
-        <div className="bg-[#f8fafc] min-h-screen font-sans">
+        <div className="bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
             <StickyFormHeader 
                 title="บันทึกใบเบิกสินค้า (Picking Slip)"
                 icon={TbClipboardList}
@@ -247,7 +247,7 @@ const PremiumsWithdrawalPage = () => {
                 <div className="flex bg-white p-1.5 rounded-3xl border border-slate-200 shadow-sm w-fit">
                     <button 
                         onClick={() => { setTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                        className={`px-10 py-3 rounded-[20px] text-xs font-black uppercase tracking-widest transition-all ${tab === 'info' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
+                        className={`px-10 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all ${tab === 'info' ? 'bg-gray-950 text-white shadow-lg shadow-orange-500/20' : 'text-gray-400 hover:text-gray-600'}`}
                     >
                         ข้อมูลการเบิกสินค้า
                     </button>
@@ -258,7 +258,7 @@ const PremiumsWithdrawalPage = () => {
                                 itemsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             }, 50);
                         }}
-                        className={`px-10 py-3 rounded-[20px] text-xs font-black uppercase tracking-widest transition-all ${tab === 'items' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
+                        className={`px-10 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all ${tab === 'items' ? 'bg-gray-950 text-white shadow-lg shadow-orange-500/20' : 'text-gray-400 hover:text-gray-600'}`}
                     >
                         รายการสินค้า ({withdrawalItems.length})
                     </button>

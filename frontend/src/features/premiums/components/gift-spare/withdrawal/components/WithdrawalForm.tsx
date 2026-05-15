@@ -3,7 +3,7 @@
  * ทำหน้าที่รับข้อมูลเอกสารการเบิกสินค้าพรีเมียม รวมถึงข้อมูลผู้เบิกและลูกค้า
  */
 import React from 'react';
-import { TbFileText, TbSearch, TbInfoCircle, TbFolder } from 'react-icons/tb';
+import { TbFileText, TbInfoCircle, TbFolder } from 'react-icons/tb';
 import { FormRow } from '../../shared/components/FormRow';
 
 interface WithdrawalFormProps {

@@ -47,7 +47,7 @@ const BrandSetupPage = () => {
 
     if (view === 'list') {
         return (
-            <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
+            <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
                 <BrandHistory 
                     brands={brands}
                     search={search}
@@ -69,7 +69,7 @@ const BrandSetupPage = () => {
     }
 
     return (
-        <div className="bg-[#f8fafc] min-h-screen font-sans">
+        <div className="bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
             <StickyFormHeader 
                 title="Setup ยี่ห้อสินค้า"
                 icon={TbBookmark}

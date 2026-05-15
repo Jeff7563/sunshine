@@ -27,17 +27,17 @@ const BrandHistory: React.FC<BrandHistoryProps> = ({
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-center gap-6 bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
                 <div className="flex items-center gap-5">
-                    <div className="w-16 h-16 bg-orange-600 text-white rounded-2xl flex items-center justify-center shadow-xl shadow-orange-200">
+                    <div className="w-16 h-16 bg-orange-50 text-orange-600 border border-orange-100 rounded-2xl flex items-center justify-center shadow-sm">
                         <TbBookmark size={32} />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-black text-slate-800 tracking-tight">Setup ยี่ห้อสินค้า</h1>
-                        <p className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-widest italic">Product Brand Configuration</p>
+                        <h1 className="text-2xl font-bold text-gray-950 tracking-tight">Setup ยี่ห้อสินค้า</h1>
+                        <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-widest opacity-80">PRODUCT BRAND CONFIGURATION</p>
                     </div>
                 </div>
                 <button 
                     onClick={onNew}
-                    className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-orange-600 transition-all shadow-xl active:scale-95"
+                    className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95"
                 >
                     <TbPlus size={20} /> เพิ่มยี่ห้อใหม่
                 </button>

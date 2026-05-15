@@ -28,7 +28,7 @@ export const ReturnVendorSummary: React.FC<ReturnVendorSummaryProps> = ({
     setSearch
 }) => {
     return (
-        <div className="p-8 bg-[#f8fafc] min-h-screen font-sans space-y-8">
+        <div className="p-8 bg-slate-50/50 min-h-screen font-sans space-y-8 animate-in fade-in duration-700">
             <div className="max-w-[1600px] mx-auto space-y-8">
                 
                 {/* ส่วนหัวหน้าจอ (Header) พร้อมปุ่มสร้างใหม่ */}
@@ -45,7 +45,7 @@ export const ReturnVendorSummary: React.FC<ReturnVendorSummaryProps> = ({
                     <div className="flex items-center gap-3 w-full md:w-auto">
                         <button 
                             onClick={onNew}
-                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 group"
+                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95 group"
                         >
                             <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
                             บันทึกส่งคืนใหม่
@@ -63,7 +63,7 @@ export const ReturnVendorSummary: React.FC<ReturnVendorSummaryProps> = ({
                 {/* ตารางแสดงรายการประวัติ (History Table) */}
                 <DashboardMainTable 
                     title="รายการส่งคืนผู้จำหน่ายล่าสุด"
-                    subtitle="Recent Return to Vendor History"
+                    subtitle="RECENT RETURN TO VENDOR HISTORY"
                     icon={TbTruckReturn}
                     data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.vendor.toLowerCase().includes(search.toLowerCase()))}
                     columns={[

@@ -90,11 +90,11 @@ const PremiumsReceivedCostPage: React.FC<PremiumsReceivedCostPageProps> = ({ onB
                             {/* Left Panel: Header Information & Vendor Data */}
                             <div className="col-span-12 lg:col-span-8 space-y-6">
                                 <ReceivingHeaderInfo 
-                                    onLookupBranch={() => openLookup('branch', 'เลือกสาขา', MOCK_BRANCHES, [{header: 'รหัส', key: 'code'}, {header: 'สาขา', key: 'name'}], (item) => { setLookupConfig({...lookupConfig, show: false}); })}
-                                    onLookupEmployee={() => openLookup('employee', 'เลือกพนักงานรับ', MOCK_EMPLOYEES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อพนักงาน', key: 'name'}], (item) => { setLookupConfig({...lookupConfig, show: false}); })}
-                                    onLookupSupplier={() => openLookup('supplier', 'เลือกผู้จำหน่าย', MOCK_SUPPLIERS, [{header: 'รหัสเจ้าหนี้', key: 'code'}, {header: 'ชื่อผู้จำหน่าย', key: 'name'}, {header: 'เบอร์โทรศัพท์', key: 'tel'}], (item) => { setLookupConfig({...lookupConfig, show: false}); })}
-                                    onLookupWarehouse={() => openLookup('warehouse', 'เลือกคลัง', MOCK_WAREHOUSES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อคลัง', key: 'name'}], (item) => { setLookupConfig({...lookupConfig, show: false}); })}
-                                    onLookupPO={() => openLookup('po', 'เลือกใบสั่งซื้อ (P/O)', [{ poNo: 'PO-2605-001', date: '2026-05-10', total: 15000 }], [{header: 'เลขที่ P/O', key: 'poNo'}, {header: 'วันที่', key: 'date'}, {header: 'ยอดรวม', key: 'total'}], (item) => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupBranch={() => openLookup('branch', 'เลือกสาขา', MOCK_BRANCHES, [{header: 'รหัส', key: 'code'}, {header: 'สาขา', key: 'name'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupEmployee={() => openLookup('employee', 'เลือกพนักงานรับ', MOCK_EMPLOYEES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อพนักงาน', key: 'name'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupSupplier={() => openLookup('supplier', 'เลือกผู้จำหน่าย', MOCK_SUPPLIERS, [{header: 'รหัสเจ้าหนี้', key: 'code'}, {header: 'ชื่อผู้จำหน่าย', key: 'name'}, {header: 'เบอร์โทรศัพท์', key: 'tel'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupWarehouse={() => openLookup('warehouse', 'เลือกคลัง', MOCK_WAREHOUSES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อคลัง', key: 'name'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
+                                    onLookupPO={() => openLookup('po', 'เลือกใบสั่งซื้อ (P/O)', [{ poNo: 'PO-2605-001', date: '2026-05-10', total: 15000 }], [{header: 'เลขที่ P/O', key: 'poNo'}, {header: 'วันที่', key: 'date'}, {header: 'ยอดรวม', key: 'total'}], () => { setLookupConfig({...lookupConfig, show: false}); })}
                                 />
                             </div>
 

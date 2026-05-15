@@ -51,7 +51,7 @@ const ProductMasterPage = () => {
 
     if (view === 'list') {
         return (
-            <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
+            <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
                 <ProductMasterHistory 
                     products={products}
                     search={search}
@@ -73,7 +73,7 @@ const ProductMasterPage = () => {
     }
 
     return (
-        <div className="bg-[#f8fafc] min-h-screen font-sans">
+        <div className="bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
             <StickyFormHeader 
                 title="แฟ้มสินค้าหลัก"
                 icon={TbBox}
@@ -104,12 +104,11 @@ const ProductMasterPage = () => {
                      <p className="text-sm font-black text-amber-700 italic">** การสร้างรหัสสินค้าในหน้านี้ จะมีการสร้างรหัสใหม่ให้ทุกสาขาโดยอัตโนมัติ **</p>
                 </div>
 
-                {/* Additional Actions */}
                 <div className="flex justify-start gap-4">
-                     <button className="flex items-center gap-3 px-8 py-4 bg-white border border-slate-200 text-slate-800 rounded-2xl font-bold text-sm hover:shadow-lg transition-all active:scale-95">
+                     <button className="flex items-center gap-3 px-8 py-2.5 bg-white border border-gray-200 text-gray-800 rounded-xl font-bold text-sm hover:shadow-lg transition-all active:scale-95 shadow-sm">
                         <TbBuildingWarehouse size={20} className="text-orange-500" /> ดูสต็อกสาขา
                      </button>
-                     <button className="flex items-center gap-3 px-8 py-4 bg-white border border-slate-200 text-slate-800 rounded-2xl font-bold text-sm hover:shadow-lg transition-all active:scale-95">
+                     <button className="flex items-center gap-3 px-8 py-2.5 bg-white border border-gray-200 text-gray-800 rounded-xl font-bold text-sm hover:shadow-lg transition-all active:scale-95 shadow-sm">
                         <TbSettings size={20} className="text-blue-500" /> ตั้งค่ารหัสบัญชีแยกประเภท
                      </button>
                 </div>
