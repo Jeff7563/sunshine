@@ -4,7 +4,7 @@ import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
-import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
+import { useSetupWarehouse } from '../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';

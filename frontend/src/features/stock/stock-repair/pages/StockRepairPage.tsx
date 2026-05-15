@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTools } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
-import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
 import { VoidModal, VoidInformationBanner } from '../../components';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
