@@ -1,0 +1,162 @@
+/**
+ * ─── PRODUCT PARAMETERS ──────────────────────────────────────────────────────
+ * Common lookups for Brands, Models, Colors, etc.
+ */
+
+// Simple Strings (Shared)
+export const MOCK_BRANDS_STR = [
+  'Honda', 'Yamaha', 'Kawasaki', 'Suzuki', 'Ducati', 'BMW', 'KTM', 'Royal Enfield'
+];
+
+export const MOCK_MODELS_STR = [
+  'CB150R', 'NMAX', 'Ninja 300', 'GSX-R150', 'R15', 'V-Strom', 'Monster', 'Duke', 'PCX', 'Beat', 'Click', 'Scoopy'
+];
+
+export const MOCK_STYLES_STR = [
+  'Sport', 'Scooter', 'Touring', 'Commuter', 'Cruiser', 'Adventure', 'Naked', 'Supermoto'
+];
+
+export const MOCK_COLORS_STR = [
+  'Red', 'Black', 'White', 'Blue', 'Grey', 'Yellow', 'Green', 'Orange', 'Silver', 'Gold'
+];
+
+export const MOCK_SIZES_STR = [
+  '110', '125', '150', '250', '300', '500', '600', '1000', '1200', '1500'
+];
+
+export const MOCK_CONDITIONS_STR = [
+  'ยานยนต์ใหม่', 'สภาพดีมาก', 'สภาพดี', 'สภาพปานกลาง', 'ต้องซ่อมแซม'
+];
+
+export const MOCK_GRADES_STR = [
+  'เกรด A', 'เกรด B', 'เกรด C', 'เกรด D', 'เกรด E'
+];
+
+export const MOCK_STATUS_STR = [
+  'พร้อมจำหน่าย', 'อยู่ระหว่างซ่อมแซม', 'อยู่ระหว่างตรวจสอบ', 'ขายแล้ว', 'ตัดออก'
+];
+
+// Structured Objects (For tables and forms)
+export const MOCK_BRANDS = [
+  { id: 1, brand_id: 1, brand_name: 'Honda',    remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: true  },
+  { id: 2, brand_id: 2, brand_name: 'Yamaha',   remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: true  },
+  { id: 3, brand_id: 3, brand_name: 'Kawasaki', remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: true  },
+  { id: 4, brand_id: 4, brand_name: 'Suzuki',   remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: false },
+  { id: 5, brand_id: 5, brand_name: 'Ducati',   remark: 'ยี่ห้อรถจักรยานยนต์จากอิตาลี',  is_active: true  },
+];
+
+export const MOCK_PRODUCT_TYPES = [
+  { id: 1, category_id: 1, category_name: 'รถครอบครัว', is_active: true },
+  { id: 2, category_id: 2, category_name: 'รถสปอร์ต', is_active: true },
+  { id: 3, category_id: 3, category_name: 'บิ๊กไบค์', is_active: true },
+];
+
+export const INITIAL_PRODUCT_TYPE_FORM = {
+  category_name: '',
+  remark: '',
+  is_active: true,
+};
+
+export const MOCK_STATUSES = [
+  { status_id: 1, status_name: 'พร้อมจำหน่าย', is_active: true },
+  { status_id: 2, status_name: 'ขายแล้ว', is_active: true },
+  { status_id: 3, status_name: 'จอง', is_active: true },
+];
+
+export const INITIAL_STATUS_FORM = {
+  status_name: '',
+  remark: '',
+  is_active: true,
+};
+
+export const MOCK_CONDITIONS = [
+  { cond_id: 1, cond_name: 'ใหม่', is_active: true },
+  { cond_id: 2, cond_name: 'มือสอง', is_active: true },
+];
+
+export const INITIAL_CONDITION_FORM = {
+  cond_name: '',
+  remark: '',
+  is_active: true,
+};
+
+export const MOCK_STYLES = [
+  { design_id: 1, brand_name: 'Honda',  model_name: 'CB150R',   description: 'สไตล์สปอร์ตสีดำ',        is_active: true  },
+  { design_id: 2, brand_name: 'Honda',  model_name: 'PCX160',   description: 'สไตล์ซิตี้สีเงิน',       is_active: true  },
+  { design_id: 3, brand_name: 'Yamaha', model_name: 'NMAX 155', description: 'สไตล์เออร์แบนสีน้ำเงิน', is_active: true  },
+];
+
+export const INITIAL_STYLE_FORM = {
+  brand_name: '',
+  model_name: '',
+  description: '',
+  is_active: true,
+};
+
+export const MOCK_SIZES = [
+  { size_id: 1, size_cc: '110', remark: 'รถจักรยานยนต์ขนาดเล็ก' },
+  { size_id: 2, size_cc: '125', remark: 'รถจักรยานยนต์ขนาดกลางเล็ก' },
+  { size_id: 3, size_cc: '150', remark: 'รถจักรยานยนต์ขนาดกลาง' },
+];
+
+export const INITIAL_SIZE_FORM = {
+  size_cc: '',
+  remark: '',
+  is_active: true,
+};
+
+export const MOCK_REJECTION_REASONS = [
+  { id: 1, reason_code: 'R001', name: 'เอกสารไม่ครบถ้วน', description: 'ลูกค้าไม่สามารถจัดหาเอกสารประกอบการพิจารณาได้ครบตามกำหนด', is_active: true },
+  { id: 2, reason_code: 'R002', name: 'ติดประวัติเครดิต', description: 'ตรวจสอบพบประวัติการค้างชำระหรือมีภาระหนี้สูงเกินเกณฑ์', is_active: true },
+  { id: 3, reason_code: 'R003', name: 'รายได้ไม่เพียงพอ', description: 'ฐานเงินเดือนหรือที่มาของรายได้ไม่สัมพันธ์กับค่างวด', is_active: true },
+  { id: 4, reason_code: 'R004', name: 'ที่อยู่ไม่ชัดเจน', description: 'ไม่สามารถตรวจสอบที่อยู่ปัจจุบันหรือที่ทำงานได้', is_active: true },
+];
+
+export const INITIAL_REJECTION_REASON_FORM = {
+  reason_code: '',
+  name: '',
+  description: '',
+  is_active: true,
+};
+
+export const MOCK_NAME_PREFIXES = [
+  { id: 1, prefixCode: '01', prefixName: 'นาย'    },
+  { id: 2, prefixCode: '02', prefixName: 'นาง'    },
+  { id: 3, prefixCode: '03', prefixName: 'นางสาว' },
+  { id: 4, prefixCode: '04', prefixName: 'ดร.'    },
+  { id: 5, prefixCode: '05', prefixName: 'ผศ.'    },
+  { id: 6, prefixCode: '06', prefixName: 'รศ.'    },
+  { id: 7, prefixCode: '07', prefixName: 'ศ.'     },
+];
+
+export const MOCK_BANKS = [
+  { id: 1, bank_id: 1, bank_code: 'KBANK', bank_name: 'ธนาคารกสิกรไทย', bank_description: 'Kasikornbank', is_active: true },
+  { id: 2, bank_id: 2, bank_code: 'SCB',   bank_name: 'ธนาคารไทยพาณิชย์', bank_description: 'Siam Commercial Bank', is_active: true },
+  { id: 3, bank_id: 3, bank_code: 'BBL',   bank_name: 'ธนาคารกรุงเทพ', bank_description: 'Bangkok Bank', is_active: true },
+  { id: 4, bank_id: 4, bank_code: 'KTB',   bank_name: 'ธนาคารกรุงไทย', bank_description: 'Krungthai Bank', is_active: true },
+];
+
+export const INITIAL_BANK_FORM = {
+  bank_code: '',
+  bank_name: '',
+  bank_description: '',
+  is_active: true,
+};
+
+export const MOCK_CASHIERS = [
+  { id: 1, cashier_id: 1, cashier_code: 'CS01', cashier_name: 'จุดรับชำระ 01 (หน้าเคาน์เตอร์)', branch_id: 1, branch_name: 'สาขาสำนักงานใหญ่ (HQ)', is_active: true },
+  { id: 2, cashier_id: 2, cashier_code: 'CS02', cashier_name: 'จุดรับชำระ 02 (ชั้น 2)', branch_id: 1, branch_name: 'สาขาสำนักงานใหญ่ (HQ)', is_active: true },
+  { id: 3, cashier_id: 3, cashier_code: 'CS-CM01', cashier_name: 'จุดรับชำระเชียงใหม่', branch_id: 2, branch_name: 'สาขาเชียงใหม่', is_active: true },
+];
+
+export const INITIAL_CASHIER_FORM = {
+  cashier_code: '',
+  cashier_name: '',
+  branch_id: '',
+  is_active: true,
+};
+
+export const INITIAL_NAME_PREFIX_FORM = {
+  prefixCode: '',
+  prefixName: '',
+};

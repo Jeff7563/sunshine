@@ -9,13 +9,13 @@ import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio
 import TransferButton from '../../shared/components/TransferButton';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { MOCK_CREDITORS, INITIAL_CREDITOR_FORM } from '@/mocks';
 import type { CreditorProfile, CreditorProfileFormData } from '../types';
-import { CREDITOR_PROFILE_MOCK_DATA, CREDITOR_PROFILE_INITIAL_FORM } from '../mocks/creditorProfile.mocks';
 
 const CreditorProfileSetup = () => {
-  const [items, setItems] = useState<CreditorProfile[]>(CREDITOR_PROFILE_MOCK_DATA);
+  const [items, setItems] = useState<CreditorProfile[]>(MOCK_CREDITORS as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CreditorProfileFormData>(CREDITOR_PROFILE_INITIAL_FORM);
+  const [formData, setFormData] = useState<CreditorProfileFormData>(INITIAL_CREDITOR_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -76,7 +76,7 @@ const CreditorProfileSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(CREDITOR_PROFILE_INITIAL_FORM);
+    setFormData(INITIAL_CREDITOR_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };

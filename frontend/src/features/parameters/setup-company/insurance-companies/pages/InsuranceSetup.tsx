@@ -8,31 +8,17 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { MOCK_INSURANCE_COMPANIES_DETAIL, INITIAL_INSURANCE_COMPANY_FORM } from '@/mocks';
 import type { InsuranceCompany, InsuranceCompanyFormData } from '../types';
-// import { INSURANCE_COMPANY_MOCK_DATA } from '../components/';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import IsActive from '@/features/parameters/shared/components/IsActive';
 
-const initialFormData: InsuranceCompanyFormData = {
-  companyCode: '',
-  companyName: '',
-  address1: '',
-  address2: '',
-  phone: '',
-  taxId: '',
-  organizationType: 'head-office',
-  insuranceCommission: 5.0,
-  compulsoryInsuranceCommission: 3.0,
-  salesStaffCommission: 2.0,
-  compulsoryInsuranceSalesStaffCommission: 1.5,
-  is_active: true,
-};
 
 const InsuranceSetup = () => {
-  const [items, setItems] = useState<InsuranceCompany[]>([]);
+  const [items, setItems] = useState<InsuranceCompany[]>(MOCK_INSURANCE_COMPANIES_DETAIL as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<InsuranceCompanyFormData>(initialFormData);
+  const [formData, setFormData] = useState<InsuranceCompanyFormData>(INITIAL_INSURANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const formSectionRef = useRef<HTMLDivElement>(null);
@@ -189,7 +175,7 @@ const InsuranceSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(initialFormData);
+    setFormData(INITIAL_INSURANCE_COMPANY_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };

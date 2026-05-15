@@ -1,4 +1,4 @@
-﻿import { FaSwatchbook } from 'react-icons/fa6';
+import { FaSwatchbook } from 'react-icons/fa6';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
@@ -9,7 +9,7 @@ import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../shared/components/ActionButtons';
 import type { StyleItem, StyleFormData } from '../types';
-import { STYLE_MOCK_DATA, STYLE_INITIAL_FORM } from '../mocks/style.mocks';
+import { MOCK_STYLES, INITIAL_STYLE_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import SearchFilter from '../../../shared/components/SearchFilter';
 
@@ -22,8 +22,8 @@ const StyleSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StyleItem, StyleFormData>({
-    initialData: STYLE_MOCK_DATA,
-    initialForm: STYLE_INITIAL_FORM,
+    initialData: MOCK_STYLES as any,
+    initialForm: INITIAL_STYLE_FORM as any,
     searchFields: ['brand_name', 'model_name', 'description'],
     idField: 'design_id',
     toFormData: (item) => ({

@@ -11,9 +11,9 @@ import {
     MOCK_PROMOTIONS, 
     MOCK_SALE_RECORDS, 
     MOCK_INQUIRY_PRODUCTS, 
-    INITIAL_PROMOTION_FORM, 
-    PromotionConfig 
-} from './mockPromotionData';
+    INITIAL_PROMOTION_FORM,
+} from '@/mocks';
+import type { PromotionConfig } from './mockPromotionData';
 import PromotionHistory from './components/PromotionHistory';
 import PromotionUsageHistory from './components/PromotionUsageHistory';
 import PromotionForm from './components/PromotionForm';
@@ -29,10 +29,10 @@ const SalesPromotionPage = () => {
     const [inquiryType, setInquiryType] = useState<'promotion' | 'product'>('promotion');
     
     // Data State
-    const [promotions, setPromotions] = useState<PromotionConfig[]>(MOCK_PROMOTIONS);
+    const [promotions, setPromotions] = useState<PromotionConfig[]>(MOCK_PROMOTIONS as any);
     const [saleRecords] = useState(MOCK_SALE_RECORDS);
     const [selectedPromo, setSelectedPromo] = useState<PromotionConfig | null>(null);
-    const [form, setForm] = useState(INITIAL_PROMOTION_FORM);
+    const [form, setForm] = useState(INITIAL_PROMOTION_FORM as any);
 
     const submitPromotion = () => {
         if (!form.name || form.products.length === 0) {
@@ -79,7 +79,7 @@ const SalesPromotionPage = () => {
                     search={search}
                     setSearch={setSearch}
                     onNew={() => {
-                        setForm(INITIAL_PROMOTION_FORM);
+                        setForm(INITIAL_PROMOTION_FORM as any);
                         setSelectedPromo(null);
                         setView('entry');
                     }}
@@ -87,7 +87,7 @@ const SalesPromotionPage = () => {
                     onSelect={(p) => {
                         setSelectedPromo(p);
                         setForm({
-                            ...INITIAL_PROMOTION_FORM,
+                            ...INITIAL_PROMOTION_FORM as any,
                             ...p
                         });
                         setView('entry');
@@ -131,7 +131,7 @@ const SalesPromotionPage = () => {
                 getStatus={getStatus}
                 onSelectPromotion={(p) => {
                     setSelectedPromo(p);
-                    setForm({ ...INITIAL_PROMOTION_FORM, ...p });
+                    setForm({ ...INITIAL_PROMOTION_FORM as any, ...p });
                     setView('entry');
                     setShowInquiryModal(false);
                 }}

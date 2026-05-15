@@ -1,6 +1,6 @@
 import api, { USE_MOCK_DATA, mockDelay } from '../../services/stockApiBase';
 import type { StockRepairItem, RepairStatus } from '../types';
-import { STOCK_REPAIR_MOCK_DATA } from '../mocks/repair.mocks';
+import { MOCK_REPAIR_JOBS } from '@/mocks';
 
 const STORAGE_KEY = 'STOCK_REPAIR_V4';
 
@@ -11,10 +11,10 @@ const getStoredItems = (): StockRepairItem[] => {
     try {
       return JSON.parse(stored);
     } catch (e) {
-      return STOCK_REPAIR_MOCK_DATA;
+      return MOCK_REPAIR_JOBS as any;
     }
   }
-  return STOCK_REPAIR_MOCK_DATA; // 🏷️ ถ้าไม่มีในเครื่อง ให้เอาข้อมูลตั้งต้นมาโชว์ครับนาย
+  return MOCK_REPAIR_JOBS as any; // 🏷️ ถ้าไม่มีในเครื่อง ให้เอาข้อมูลตั้งต้นมาโชว์ครับนาย
 };
 
 // Helper to save items to local storage

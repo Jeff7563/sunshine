@@ -8,62 +8,16 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { MOCK_FINANCE_COMPANIES_DETAIL, INITIAL_FINANCE_COMPANY_FORM } from '@/mocks';
 import type { FinanceCompany, FinanceCompanyFormData } from '../types';
-import { FINANCE_COMPANY_MOCK_DATA } from '../mocks/financeCompany.mocks';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
-const initialData: FinanceCompany[] = [
-  {
-    id: 1,
-    financeCode: "FIN001",
-    financeName: "บริษัท ไฟแนนซ์ กรุงเทพ จำกัด",
-    address1: "789 ถนนสาทรแขวงสามเสนใน",
-    address2: "กรุงเทพมหานคร 10500",
-    phone: "02-555-1234",
-    taxId: "4567890123456",
-    organizationType: "head-office",
-    insuranceCommission: 5.0,
-    compulsoryInsuranceCommission: 3.0,
-    salesStaffCommission: 2.0,
-    compulsoryInsuranceSalesStaffCommission: 1.5,
-  },
-  {
-    id: 2,
-    financeCode: "FIN002",
-    financeName: "บริษัท ไฟแนนซ์ กรุงเทพ จำกัด",
-    address1: "321 ถนนสาทรแขวงสามเสนใน",
-    address2: "อำเภอเมือง จังหวัดชลบุรี 20000",
-    phone: "03-877-6543",
-    taxId: "6543210987654",
-    organizationType: "branch",
-    branch: "สาขาใต้",
-    insuranceCommission: 4.0,
-    compulsoryInsuranceCommission: 2.5,
-    salesStaffCommission: 2.0,
-    compulsoryInsuranceSalesStaffCommission: 1.5,
-  },
-];
-
-const defaultFormData: FinanceCompanyFormData = {
-  financeCode: "",
-  financeName: "",
-  address1: "",
-  address2: "",
-  phone: "",
-  financeCommission: 0,
-  debtorAccountCode: "",
-  taxId: "",
-  organizationType: "head-office",
-  branch: "",
-  commissionCalculationMethod: "installment-years",
-  fixYears: undefined,
-};
 
 const FinanceSetup = () => {
-  const [items, setItems] = useState<FinanceCompany[]>(initialData);
+  const [items, setItems] = useState<FinanceCompany[]>(MOCK_FINANCE_COMPANIES_DETAIL as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<FinanceCompanyFormData>(defaultFormData);
+  const [formData, setFormData] = useState<FinanceCompanyFormData>(INITIAL_FINANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -203,7 +157,7 @@ const FinanceSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(INITIAL_FINANCE_COMPANY_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };

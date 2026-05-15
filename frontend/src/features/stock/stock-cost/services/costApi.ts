@@ -1,6 +1,6 @@
 import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
 import type { StockCostFormData, CostVehicleFormData, StockCostItem } from '../types';
-import { STOCK_COST_MOCK_DATA } from '../mocks/cost.mocks';
+import { MOCK_COST_ITEMS } from '@/mocks';
 
 /**
  * Mapping Layer: แปลงข้อมูลจาก Backend ให้เป็นรูปแบบที่ Frontend ต้องการ
@@ -42,10 +42,10 @@ const getStoredItems = (): StockCostItem[] => {
     try {
       return JSON.parse(stored);
     } catch (e) {
-      return STOCK_COST_MOCK_DATA as unknown as StockCostItem[];
+      return MOCK_COST_ITEMS as unknown as StockCostItem[];
     }
   }
-  return STOCK_COST_MOCK_DATA as unknown as StockCostItem[];
+  return MOCK_COST_ITEMS as unknown as StockCostItem[];
 };
 
 // Helper to save items to local storage

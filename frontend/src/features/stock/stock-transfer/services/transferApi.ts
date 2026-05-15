@@ -1,6 +1,6 @@
 import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
 import type { StockTransferItem, TransferStatus } from '../types';
-import { STOCK_TRANSFER_MOCK_DATA as INITIAL_MOCK_DATA } from '../mocks/transfer.mocks';
+import { MOCK_TRANSFER_ITEMS as INITIAL_MOCK_DATA } from '@/mocks';
 
 // 🧠 Persistence Helper: จัดการข้อมูล Mock ใน localStorage
 const STORAGE_KEY = 'sunshine_stock_transfers_persistent_v1';

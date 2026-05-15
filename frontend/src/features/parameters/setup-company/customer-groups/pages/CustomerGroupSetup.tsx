@@ -8,15 +8,15 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { MOCK_CUSTOMER_GROUPS, INITIAL_CUSTOMER_GROUP_FORM } from '@/mocks';
 import type { CustomerGroup, CustomerGroupFormData } from '../types';
-import { CUSTOMER_GROUP_MOCK_DATA, CUSTOMER_GROUP_INITIAL_FORM } from '../mocks/customerGroup.mocks';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const CustomerGroupSetup = () => {
-  const [items, setItems] = useState<CustomerGroup[]>(CUSTOMER_GROUP_MOCK_DATA);
+  const [items, setItems] = useState<CustomerGroup[]>(MOCK_CUSTOMER_GROUPS as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CustomerGroupFormData>(CUSTOMER_GROUP_INITIAL_FORM);
+  const [formData, setFormData] = useState<CustomerGroupFormData>(INITIAL_CUSTOMER_GROUP_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const formSectionRef = useRef<HTMLDivElement>(null);
@@ -118,7 +118,7 @@ const CustomerGroupSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(CUSTOMER_GROUP_INITIAL_FORM);
+    setFormData(INITIAL_CUSTOMER_GROUP_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };

@@ -8,15 +8,15 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { MOCK_NAME_PREFIXES, INITIAL_NAME_PREFIX_FORM } from '@/mocks';
 import type { NamePrefix, NamePrefixFormData } from '../types';
-import { NAME_PREFIX_MOCK_DATA, NAME_PREFIX_INITIAL_FORM } from '../mocks/namePrefix.mocks';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const NamePrefixSetup = () => {
-  const [items, setItems] = useState<NamePrefix[]>(NAME_PREFIX_MOCK_DATA);
+  const [items, setItems] = useState<NamePrefix[]>(MOCK_NAME_PREFIXES as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<NamePrefixFormData>(NAME_PREFIX_INITIAL_FORM);
+  const [formData, setFormData] = useState<NamePrefixFormData>(INITIAL_NAME_PREFIX_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const formSectionRef = useRef<HTMLDivElement>(null);
@@ -112,7 +112,7 @@ const NamePrefixSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(NAME_PREFIX_INITIAL_FORM);
+    setFormData(INITIAL_NAME_PREFIX_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };

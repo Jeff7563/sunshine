@@ -1,5 +1,9 @@
 import type { WarehouseFormData } from '../types';
 import type { BranchItem } from '../../setup-branch/types';
+import { MOCK_WAREHOUSES, MOCK_BRANCHES } from '@/mocks';
+
+const USE_MOCK_DATA = true;
+const mockDelay = () => new Promise(resolve => setTimeout(resolve, 300));
 
 const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
 
@@ -13,6 +17,10 @@ const getHeaders = () => {
 
 export const warehouseApi = {
   getAll: async () => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      return MOCK_WAREHOUSES;
+    }
     const res = await fetch(`${API_URL}/stock/warehouses`, { headers: getHeaders() });
     if (!res.ok) throw new Error('Failed to fetch warehouses');
     return res.json();
@@ -33,6 +41,10 @@ export const warehouseApi = {
     return res.json();
   },
   getBranches: async (): Promise<BranchItem[]> => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      return MOCK_BRANCHES as any;
+    }
     const res = await fetch(`${API_URL}/stock/branches`, { headers: getHeaders() });
     if (!res.ok) throw new Error('Failed to fetch branches');
     return res.json();

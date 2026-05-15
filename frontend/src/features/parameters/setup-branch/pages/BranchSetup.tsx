@@ -1,53 +1,63 @@
-import { useState, useMemo, useRef } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbBuilding } from 'react-icons/tb';
+import { TbBuilding } from 'react-icons/tb';
 import { FaBuilding } from 'react-icons/fa6';
-import { Alert } from '../../../../utils/sweetalert';
-
 import FormInput from '../../shared/components/FormInput';
 import FormSection from '../../shared/components/FormSection';
 import SearchFilter from '../../shared/components/SearchFilter';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import { filterItems } from '../../shared/utils/filterUtils';
-import { useSetupBranch } from '../hooks/useSetupBranch';
-import type { BranchFormData } from '../types';
 import IsActive from '../../shared/components/IsActive';
 import DashboardMainTable from '../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../components/DashboardMainTable';
-
-const emptyForm: BranchFormData = {
-  branch_code: '',
-  branch_name: '',
-  address: '',
-  org_type: '',
-  company_name: '',
-  branch_order: '',
-  branch_code_short: '',
-  province: '',
-  phone_number: '',
-  email: '',
-  is_active: true,
-};
+import { useSetupCrud } from '../../setup-product/shared/hooks/useSetupCrud';
+import SetupAddButton from '../../setup-product/shared/components/SetupAddButton';
+import SetupFormActions from '../../setup-product/shared/components/SetupFormActions';
+import ActionButtons from '../../setup-product/shared/components/ActionButtons';
+import type { BranchItem, BranchFormData } from '../types';
+import { MOCK_BRANCHES, INITIAL_BRANCH_FORM } from '../../../../mocks';
 
 const BranchSetup = () => {
-  const { items, loading, error, addItem, updateItem, deleteItem } = useSetupBranch();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<BranchFormData>({ ...emptyForm });
-  const [showForm, setShowForm] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const formSectionRef = useRef<HTMLDivElement>(null);
+  const {
+    editingId,
+    showForm,
+    setShowForm,
+    searchTerm,
+    setSearchTerm,
+    formData,
+    updateField,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+  } = useSetupCrud<BranchItem, BranchFormData>({
+    initialData: MOCK_BRANCHES as any,
+    initialForm: INITIAL_BRANCH_FORM as any,
+    idField: 'branch_id',
+    searchFields: ['branch_code', 'branch_name', 'province'],
+    toFormData: (item: BranchItem) => ({
+      branch_code: item.branch_code,
+      branch_name: item.branch_name,
+      address: item.address ?? '',
+      org_type: item.org_type ?? '',
+      company_name: item.company_name ?? '',
+      branch_order: item.branch_order ?? '',
+      branch_code_short: item.branch_code_short ?? '',
+      province: item.province ?? '',
+      phone_number: item.phone_number ?? '',
+      email: item.email ?? '',
+      is_active: item.is_active ?? true,
+    }),
+    toItem: (form: BranchFormData, id: number) => ({
+      id,
+      branch_id: id,
+      ...form,
+      branch_order: Number(form.branch_order) || 0,
+    }),
+    validate: (form: BranchFormData) => (!form.branch_code || !form.branch_name ? 'กรุณากรอกรหัสและชื่อสาขา' : null),
+    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสาขานี้?',
+    entityLabel: 'สาขา',
+  });
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ['branch_code', 'branch_name'],
-      }),
-    [items, searchTerm]
-  );
-
-  const columns: ColumnDefinition<typeof items[0]>[] = [
+  const columns: ColumnDefinition<BranchItem>[] = [
     {
       header: 'รหัสสาขา',
       key: 'branch_code',
@@ -71,290 +81,149 @@ const BranchSetup = () => {
       render: (item) => item.org_type || '-',
     },
     {
-      header: 'ชื่อบริษัท',
-      key: 'company_name',
-      width: '12%',
-      render: (item) => item.company_name || '-',
-    },
-    {
-      header: 'ลำดับ',
-      key: 'branch_order',
-      width: '8%',
-      align: 'center',
-      render: (item) => item.branch_order ?? '-',
-    },
-    {
-      header: 'รหัสย่อ',
-      key: 'branch_code_short',
-      width: '10%',
-      render: (item) => item.branch_code_short || '-',
-    },
-    {
       header: 'จังหวัด',
       key: 'province',
       width: '10%',
       render: (item) => item.province || '-',
     },
     {
-      header: 'เบอร์โทร',
-      key: 'phone_number',
-      width: '10%',
-      render: (item) => item.phone_number || '-',
-    },
-    {
-      header: 'E-mail',
-      key: 'email',
-      width: '10%',
-      render: (item) => item.email || '-',
-    },
-    {
       header: 'สถานะ',
       align: 'center',
-      width: '8%',
+      width: '120px',
       render: (item) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-          {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
-        </span>
+        <IsActive value={!!item.is_active} onChange={() => {}} />
       ),
     },
     {
       header: 'จัดการ',
       align: 'center',
-      width: '10%',
+      width: '120px',
       render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.branch_id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.branch_id)}
+        />
       ),
     },
   ];
 
-  const handleSubmit = async () => {
-    if (!formData.branch_code || !formData.branch_name) {
-      await Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด');
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const success = editingId
-        ? await updateItem(editingId, formData)
-        : await addItem(formData);
-      if (success) {
-        await Alert.success(
-          editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-          editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-        );
-        resetForm();
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
-    if (!result.isConfirmed) return;
-    const success = await deleteItem(id);
-    if (success) {
-      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
-    }
-  };
-
-  const handleEdit = (item: typeof items[0]) => {
-    setEditingId(item.branch_id);
-    setFormData({
-      branch_code: item.branch_code,
-      branch_name: item.branch_name,
-      address: item.address,
-      org_type: item.org_type ?? '',
-      company_name: item.company_name ?? '',
-      branch_order: item.branch_order ?? '',
-      branch_code_short: item.branch_code_short ?? '',
-      province: item.province ?? '',
-      phone_number: item.phone_number ?? '',
-      email: item.email ?? '',
-      is_active: item.is_active,
-    });
-    setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const resetForm = () => {
-    setFormData({ ...emptyForm });
-    setEditingId(null);
-    setShowForm(false);
-  };
-
-  const headerActions = (
-    <>
-      {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
-      )}
-      <div className="w-80">
-        <SearchFilter
-          value={searchTerm}
-          onChange={setSearchTerm}
-          placeholder="ค้นหารหัสสาขา, ชื่อสาขา..."
-        />
-      </div>
-    </>
-  );
-
   return (
     <div className="space-y-6">
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
-          {error}
-        </div>
-      )}
+      <SetupPageHeader
+        title="จัดการข้อมูลสาขา"
+        subtitle="จัดการข้อมูลสาขาและโครงสร้างองค์กรในระบบ"
+        icon={FaBuilding}
+      />
 
-      <SetupPageHeader title="รหัสสาขา" subtitle="Setup Branch Codes - จัดการข้อมูลสาขา" icon={TbBuilding} />
-
-      {/* Form Section */}
       {(showForm || editingId !== null) && (
-      <FormSection
-        ref={formSectionRef}
-        title={editingId ? 'แก้ไขข้อมูลสาขา' : 'เพิ่มสาขาใหม่'}
-        className="transition-all"
-      >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <FormInput
-            label="ชื่อสาขา"
-            placeholder="ชื่อสาขา"
-            value={formData.branch_name}
-            onChange={(value) => setFormData({ ...formData, branch_name: String(value) })}
-            required
-          />
-          <div className="lg:row-span-2">
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? 'แก้ไขข้อมูลสาขา' : 'เพิ่มข้อมูลสาขาใหม่'}
+          icon={TbBuilding}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
-              label="ที่อยู่สาขา"
-              placeholder="ที่อยู่สาขา"
-              type="textarea"
-              rows={5}
-              value={formData.address}
-              onChange={(value) => setFormData({ ...formData, address: String(value) })}
+              label="รหัสสาขา"
+              placeholder="เช่น BR001"
+              required
+              value={formData.branch_code}
+              onChange={(v) => updateField('branch_code', v as string)}
+            />
+            <FormInput
+              label="ชื่อสาขา"
+              placeholder="เช่น สาขาสำนักงานใหญ่"
+              required
+              value={formData.branch_name}
+              onChange={(v) => updateField('branch_name', v as string)}
+            />
+             <FormInput
+              label="รหัสย่อ"
+              placeholder="เช่น HQ"
+              value={formData.branch_code_short}
+              onChange={(v) => updateField('branch_code_short', v as string)}
+            />
+            <FormInput
+              label="ประเภทองค์กร"
+              placeholder="เช่น สำนักงานใหญ่ / สาขา"
+              value={formData.org_type}
+              onChange={(v) => updateField('org_type', v as string)}
+            />
+            <FormInput
+              label="ชื่อบริษัท"
+              placeholder="ระบุชื่อบริษัท"
+              value={formData.company_name}
+              onChange={(v) => updateField('company_name', v as string)}
+            />
+             <FormInput
+              label="จังหวัด"
+              placeholder="เช่น กรุงเทพมหานคร"
+              value={formData.province}
+              onChange={(v) => updateField('province', v as string)}
+            />
+            <div className="lg:col-span-2">
+              <FormInput
+                label="ที่อยู่"
+                placeholder="ระบุที่อยู่สาขาแบบละเอียด"
+                value={formData.address}
+                type="textarea"
+                rows={2}
+                onChange={(v) => updateField('address', v as string)}
+              />
+            </div>
+             <div className="grid grid-cols-2 gap-4">
+               <FormInput
+                label="เบอร์โทร"
+                placeholder="เช่น 02-xxx-xxxx"
+                value={formData.phone_number}
+                onChange={(v) => updateField('phone_number', v as string)}
+              />
+               <FormInput
+                label="อีเมล"
+                placeholder="example@mail.com"
+                value={formData.email}
+                onChange={(v) => updateField('email', v as string)}
+              />
+             </div>
+          </div>
+          <div className="mt-4">
+            <IsActive
+              value={!!formData.is_active}
+              onChange={(v) => updateField('is_active', v)}
             />
           </div>
-          <FormInput
-            label="ประเภทองค์กร"
-            placeholder="เช่น สำนักงานใหญ่ หรือ สาขา"
-            value={formData.org_type}
-            onChange={(value) => setFormData({ ...formData, org_type: String(value) })}
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
           />
-          <FormInput
-            label="ชื่อบริษัท"
-            placeholder="ชื่อบริษัท"
-            value={formData.company_name}
-            onChange={(value) => setFormData({ ...formData, company_name: String(value) })}
-          />
-          <FormInput
-            label="ลำดับการแสดงผลของสาขา"
-            placeholder="เช่น 1"
-            value={formData.branch_order}
-            onChange={(value) => setFormData({ ...formData, branch_order: value === '' ? '' : Number(value) })}
-            type="number"
-          />
-          <FormInput
-            label="รหัสย่อสาขา"
-            placeholder="เช่น BR-001"
-            value={formData.branch_code}
-            onChange={(value) => setFormData({ ...formData, branch_code: String(value) })}
-            required
-          />
-          <FormInput
-            label="รหัสเรียกภายใน"
-            placeholder="รหัสเรียกภายใน"
-            value={formData.branch_code_short}
-            onChange={(value) => setFormData({ ...formData, branch_code_short: String(value) })}
-          />
-          <FormInput
-            label="จังหวัด"
-            placeholder="จังหวัด"
-            value={formData.province}
-            onChange={(value) => setFormData({ ...formData, province: String(value) })}
-          />
-          <FormInput
-            label="เบอร์โทร"
-            placeholder="เบอร์โทร"
-            value={formData.phone_number}
-            onChange={(value) => setFormData({ ...formData, phone_number: String(value) })}
-            type="tel"
-          />
-          <FormInput
-            label="E-mail สาขา"
-            placeholder="name@company.com"
-            value={formData.email}
-            onChange={(value) => setFormData({ ...formData, email: String(value) })}
-            type="email"
-          />
-          <div>
-            <IsActive value={formData.is_active} onChange={(v) => setFormData({ ...formData, is_active: v })} />
-          </div>
-        </div>
-
-        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-          <button
-            onClick={handleSubmit}
-            disabled={submitting}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {submitting ? (
-              'กำลังบันทึก...'
-            ) : editingId ? (
-              <>
-                <TbEdit className="w-4 h-4" />
-                บันทึกการแก้ไข
-              </>
-            ) : (
-              <>
-                บันทึกข้อมูล
-              </>
-            )}
-          </button>
-          <button
-            onClick={resetForm}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-          >
-            <TbX className="w-4 h-4" />
-            ยกเลิก
-          </button>
-        </div>
-      </FormSection>
+        </FormSection>
       )}
 
-      <DashboardMainTable
+      <DashboardMainTable<BranchItem>
         title="รายการสาขา"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle="ข้อมูลโครงสร้างสาขาทั้งหมด"
         icon={FaBuilding}
         columns={columns}
-        data={filteredItems}
-        loading={loading}
-        headerActions={headerActions}
+        data={pagination.pagedItems}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        headerActions={
+          <>
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหารหัส, ชื่อสาขา, จังหวัด..."
+            />
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+          </>
+        }
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
       />
     </div>
   );

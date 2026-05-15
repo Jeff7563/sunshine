@@ -1,6 +1,6 @@
 import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
 import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData } from '../types';
-import { STOCK_RECEIVE_MOCK_DATA } from '../mocks/receive.mocks';
+import { MOCK_RECEIVE_ITEMS } from '@/mocks';
 
 /**
  * Mapping Layer: แปลงข้อมูลจาก Backend ให้เป็นรูปแบบที่ Frontend ต้องการ
@@ -35,7 +35,7 @@ const getStoredItems = (): StockReceiveItem[] => {
     try {
       return JSON.parse(stored);
     } catch (e) {
-      return STOCK_RECEIVE_MOCK_DATA;
+      return MOCK_RECEIVE_ITEMS as any;
     }
   }
   return [];

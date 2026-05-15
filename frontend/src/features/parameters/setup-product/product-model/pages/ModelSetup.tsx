@@ -12,11 +12,11 @@ import ActionButtons from '../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ModelItem, ModelFormData } from '../types';
 import { MAIN_MODEL_MOCK_DATA, MODEL_INITIAL_FORM } from '../mocks/model.mocks';
-import { MOCK_BRANDS } from '../../shared/mockData';
+import { MOCK_BRANDS_STR } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 
-const brandLookupData = MOCK_BRANDS.map((brand, index) => ({
+const brandLookupData = MOCK_BRANDS_STR.map((brand, index) => ({
   brand_id: index + 1,
   brand_name: brand,
 }));
