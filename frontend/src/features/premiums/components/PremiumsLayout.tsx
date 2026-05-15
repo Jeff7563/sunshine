@@ -2,7 +2,8 @@
  * หน้า Layout หลักของระบบจัดการของแถม
  * ทำหน้าที่จัดการแถบนำทางด้านบน (Top Navigation) และเป็นโครงสร้างหลักสำหรับหน้าย่อยอื่นๆ ในฟีเจอร์ Premiums
  */
-import { useRef, useEffect } from 'react';
+
+import ActionSpeedDial from '@/features/stock/components/ActionSpeedDial';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   TbGift,
@@ -20,7 +21,10 @@ import {
   TbArrowsRightLeft,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
-
+import WarehouseStatusPage from './gift-spare/pages/WarehouseStatusPage';
+import InTransitItemsPage from './transfer/in-transit/InTransitItemsPage';
+import { SummaryCard } from '@/features/stock/components';
+import { TbSum, TbActivity, TbAlertTriangle } from 'react-icons/tb';
 interface SubMenuItem {
   path: string;
   label: string;
@@ -113,7 +117,6 @@ const premiumMenuItems: NavMenuItem[] = [
 
 const PremiumsLayout = () => {
   const location = useLocation();
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isMenuActive = (item: NavMenuItem) => {
     if (item.path && location.pathname === item.path) return true;
@@ -124,14 +127,6 @@ const PremiumsLayout = () => {
   const activeItem = premiumMenuItems.find(item => isMenuActive(item));
   const activeChild = activeItem?.children?.find(child => location.pathname === child.path);
   const activeLabel = activeChild?.label || activeItem?.label || 'จัดการของแถม';
-
-  // ลบ logic การจัดการ dropdown เนื่องจากเราจะแสดงเมนูย่อยออกมาด้านนอกทั้งหมด
-
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, []);
 
   return (
     <div className="space-y-6">
@@ -171,47 +166,134 @@ const PremiumsLayout = () => {
         </div>
       </nav>
 
-      {/* Main Content Area (แสดงปุ่มในหน้าแทนเมนูย่อยตามรูปภาพ) */}
       <div className="min-w-0">
         {/* ตรวจสอบว่าเป็นหน้าหลักของหมวดหมู่หรือไม่ (Category Landing View) */}
         {activeItem && activeItem.children && (location.pathname === activeItem.path || location.pathname === '/premiums') ? (
-          <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 p-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex items-center gap-5 mb-10">
-              <div className="p-4 bg-orange-50 rounded-2xl border border-orange-100 shadow-inner">
-                <activeItem.icon className="w-8 h-8 text-orange-600" />
+          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            {/* Header Section (Icon, Title, Breadcrumbs) */}
+            <div className="flex items-center gap-4 px-4">
+              <div className="p-3.5 bg-orange-50 rounded-2xl border border-orange-100 shadow-inner">
+                <activeItem.icon className="w-6 h-6 text-orange-500" />
               </div>
-              <h1 className="text-2xl font-black text-gray-800 tracking-tight">{activeItem.label}</h1>
-            </div>
-
-            <div className="space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="w-1 h-5 bg-orange-500 rounded-full" />
-                <h3 className="text-xl font-bold text-gray-700">รายการบันทึกด่วน</h3>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {activeItem.children.map((child) => {
-                  const ChildIcon = child.icon || TbBox;
-                  return (
-                    <Link
-                      key={child.path}
-                      to={child.path}
-                      className="flex items-start gap-6 p-8 bg-orange-50/20 rounded-[2.5rem] border border-orange-100/50 hover:bg-orange-50 hover:border-orange-200 hover:shadow-xl hover:shadow-orange-900/5 transition-all duration-300 group"
-                    >
-                      <div className="p-4 bg-white rounded-2xl shadow-sm border border-orange-100 group-hover:scale-110 transition-transform">
-                        <ChildIcon className="w-6 h-6 text-orange-600" />
-                      </div>
-                      <div className="flex flex-col">
-                        <h4 className="text-lg font-black text-gray-800 mb-2 group-hover:text-orange-700 transition-colors">{child.label}</h4>
-                        <p className="text-sm font-bold text-gray-400 leading-relaxed">
-                          บันทึกข้อมูลและจัดการรายการ {child.label} เข้าสู่ระบบพรีเมียม
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })}
+              <div className="flex flex-col gap-1">
+                <h1 className="text-xl font-semibold text-gray-900 tracking-tight leading-none">
+                  {activeItem.id === 'dashboard' || activeItem.id === 'stock-mgmt-more' 
+                    ? 'จัดการสต็อกของแถม + อะไหล่' 
+                    : `จัดการสต็อก${activeItem.label}`}
+                </h1>
+                <nav className="flex items-center text-sm text-gray-400 font-bold uppercase tracking-[0.15em]">
+                  <span>พรีเมียม</span>
+                  <span className="mx-2 text-gray-300">/</span>
+                  <span>{activeItem.label.replace('จัดการ', '')}</span>
+                  <span className="mx-2 text-gray-300">/</span>
+                  <span className="text-orange-500 font-bold">แดชบอร์ดจัดการสต็อก</span>
+                </nav>
               </div>
             </div>
+
+            {/* Stats Summary Cards Section */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 px-2">
+              <SummaryCard 
+                icon={TbSum} 
+                label="จำนวนรายการทั้งหมด" 
+                value={5} 
+                unit="รายการ" 
+                color="blue" 
+              />
+              <SummaryCard 
+                icon={TbBox} 
+                label="ยอดคงเหลือรวม" 
+                value={59} 
+                unit="ชิ้น" 
+                color="orange" 
+              />
+              <SummaryCard 
+                icon={TbActivity} 
+                label="มูลค่าสต็อกรวม" 
+                value="50,150" 
+                unit="฿" 
+                color="emerald" 
+              />
+              <SummaryCard 
+                icon={TbAlertTriangle} 
+                label="สินค้าใกล้หมด" 
+                value={2} 
+                unit="รายการ" 
+                color="rose" 
+              />
+            </div>
+
+            {/* Quick Entry Section */}
+            <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 p-10">
+              <div className="space-y-8">
+                <div className="flex items-center gap-3 px-2">
+                  <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
+                  <h3 className="text-xl font-semibold text-gray-800">บันทึกด่วน</h3>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {activeItem.children.map((child) => {
+                    const ChildIcon = child.icon || TbBox;
+                    
+                    const isWarehouseStatus = child.path === '/premiums/warehouse-status';
+                    const isInTransit = child.path === '/premiums/in-transit';
+                    const isSectionOnPage = (isWarehouseStatus || isInTransit) && location.pathname === '/premiums/warehouse-status';
+                    const targetId = isWarehouseStatus ? 'warehouse-status-section' : 'in-transit-section';
+
+                    const handleClick = (e: React.MouseEvent) => {
+                      if (isSectionOnPage) {
+                        e.preventDefault();
+                        const element = document.getElementById(targetId);
+                        if (element) {
+                          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                      }
+                    };
+
+                    return (
+                      <Link
+                        key={child.path}
+                        to={child.path}
+                        onClick={handleClick}
+                        className="group flex flex-col p-8 bg-gradient-to-br from-orange-50/50 to-white border border-orange-100 rounded-[2.5rem] hover:border-orange-300 hover:shadow-2xl hover:shadow-orange-900/5 transition-all duration-300 relative overflow-hidden shadow-sm"
+                      >
+                        {/* Decorative background element */}
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        
+                        <div className="flex items-center gap-4 mb-6 relative z-10">
+                          <div className="p-3.5 bg-orange-100 text-orange-600 rounded-2xl shadow-inner border border-orange-200 group-hover:bg-orange-600 group-hover:text-white transition-all duration-300">
+                            <ChildIcon size={24} />
+                          </div>
+                          <div className="flex flex-col">
+                            <h4 className="text-lg font-black text-gray-800 leading-tight group-hover:text-orange-700 transition-colors">{child.label}</h4>
+                            <span className="text-[10px] font-black text-orange-600/60 uppercase tracking-[0.2em] mt-1 group-hover:text-orange-600 transition-colors">Quick Entry</span>
+                          </div>
+                        </div>
+                        
+                        <div className="relative z-10">
+                          <p className="text-[13px] font-bold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">
+                            {isSectionOnPage 
+                              ? 'คลิกเพื่อเลื่อนไปดูข้อมูลสถานะสต็อกในหน้านี้' 
+                              : `บันทึกข้อมูลและจัดการรายการ ${child.label} เข้าสู่ระบบพรีเมียม`}
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {location.pathname === '/premiums/warehouse-status' && (
+              <div className="space-y-12 pb-20">
+                <div id="warehouse-status-section" className="scroll-mt-24 animate-in fade-in slide-in-from-bottom-8 duration-700">
+                  <WarehouseStatusPage />
+                </div>
+                <div id="in-transit-section" className="scroll-mt-24 animate-in fade-in slide-in-from-bottom-8 duration-700">
+                  <InTransitItemsPage />
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <Outlet />

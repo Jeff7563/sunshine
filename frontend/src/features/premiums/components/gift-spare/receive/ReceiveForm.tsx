@@ -6,7 +6,7 @@ import React from 'react';
 import { 
     TbTruckDelivery, TbFileText, TbFolder, TbDownload, TbCalendar, TbUser, TbPlus, TbX 
 } from 'react-icons/tb';
-import { StickyFormHeader } from '../../../../stock/components';
+import { StickyFormHeader } from '@/features/stock/components';
 
 interface ReceiveFormProps {
     form: any;
@@ -20,6 +20,8 @@ interface ReceiveFormProps {
     onInquiry: () => void;
     onLookupSupplier: () => void;
     onLookupWarehouse: () => void;
+    onLookupBranch: () => void;
+    onLookupEmployee: () => void;
     onImportExcel: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onEditItem: (item: any) => void;
     onDeleteItem: (id: number) => void;
@@ -32,11 +34,11 @@ interface ReceiveFormProps {
 
 const ReceiveForm: React.FC<ReceiveFormProps> = ({
     form, setForm, receiveTab, setReceiveTab, items, onSave, onBack, onNew, onInquiry,
-    onLookupSupplier, onLookupWarehouse, onImportExcel, onEditItem, onDeleteItem,
+    onLookupSupplier, onLookupWarehouse, onLookupBranch, onLookupEmployee, onImportExcel, onEditItem, onDeleteItem,
     onAddNewItem, onLoadDemo, onDownloadSample, editingId, records
 }) => {
     return (
-        <div className="bg-[#f8fafc] min-h-screen pb-20 font-sans">
+        <div className="bg-slate-50/50 min-h-screen pb-20 font-sans animate-in fade-in duration-700">
             <StickyFormHeader 
                 title="บันทึกรับสินค้าเข้าสต็อก"
                 icon={TbTruckDelivery}
@@ -59,14 +61,16 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
 
             <div className="max-w-[1600px] mx-auto p-10 space-y-10">
                 {/* Navigation Tabs */}
-                <div className="flex gap-8 px-14 border-b border-slate-200 bg-white shadow-sm">
+                <div className="flex gap-8 px-14 border-b border-gray-100 bg-white shadow-sm rounded-t-[32px]">
                     <button 
+                        type="button"
                         onClick={() => { setReceiveTab('receive'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                         className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${receiveTab === 'receive' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                     >
                         <TbTruckDelivery size={20} /> รับสินค้าเข้าสต็อก
                     </button>
                     <button 
+                        type="button"
                         onClick={() => { setReceiveTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                         className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${receiveTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                     >
@@ -74,7 +78,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                     </button>
                 </div>
 
-                <div className="max-w-[1600px] mx-auto px-10 mt-10">
+                <div className="px-10 mt-10">
                     {receiveTab === 'receive' ? (
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
                             <div className="lg:col-span-8 bg-white border border-slate-200 shadow-sm rounded-[32px] p-12 relative overflow-hidden">
@@ -86,15 +90,15 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         <TbTruckDelivery size={32} />
                                     </div>
                                     <div>
-                                        <h2 className="text-2xl font-bold text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารรับสินค้า</h2>
-                                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Header Information & Vendor Data</p>
+                                        <h2 className="text-2xl font-bold text-gray-950 tracking-tight">บันทึกข้อมูลเอกสารรับสินค้า</h2>
+                                        <p className="text-sm font-semibold text-gray-400 uppercase tracking-widest mt-1 opacity-80">HEADER INFORMATION & VENDOR DATA</p>
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
                                     {[
-                                        { label: 'สาขาที่รับสินค้า', val: form.branch, key: 'branch', icon: TbFolder, readonly: false },
+                                        { label: 'สาขาที่รับสินค้า', val: form.branch, key: 'branch', icon: TbFolder, readonly: false, action: 'branch' },
                                         { label: 'เลขที่ P/O', val: form.poNo, key: 'poNo', icon: TbFolder, readonly: false },
-                                        { label: 'พนักงานรับ', val: form.employee, key: 'employee', icon: TbFolder, readonly: false },
+                                        { label: 'พนักงานรับ', val: form.employee, key: 'employee', icon: TbFolder, readonly: false, action: 'employee' },
                                         { label: 'รหัสคลัง', val: form.warehouseCode, key: 'warehouseCode', icon: TbFolder, readonly: false, action: 'warehouse' },
                                         { label: 'ชื่อคลังที่เก็บ', val: form.warehouseName, key: 'warehouseName', icon: null, readonly: true },
                                         { label: 'เลขที่ใบส่งของ', val: form.deliveryNote, key: 'deliveryNote', icon: null, readonly: false },
@@ -110,17 +114,21 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         { label: 'วันที่รับใบกำกับ', val: form.invoiceReceivedDate, key: 'invoiceReceivedDate', icon: null, readonly: false, type: 'date' },
                                         { label: 'วัน DUE', val: form.dueDate, key: 'dueDate', icon: null, readonly: false, type: 'date' },
                                         { label: 'อัตราภาษี (%)', val: form.vatRate, key: 'vatRate', options: [0, 3, 5, 7] },
-                                    ].map((field: any, i) => (
+                                    ].map((field: any, i) => {
+                                        const fieldId = `receive-field-${String(field.key)}`;
+                                        const labelId = `receive-label-${String(field.key)}`;
+                                        return (
                                         <div key={i} className="flex flex-col md:flex-row md:items-center gap-3 group">
-                                            <label className="text-sm font-bold text-slate-600 md:w-36 shrink-0">{field.label}</label>
+                                            <label id={labelId} htmlFor={field.options ? undefined : fieldId} className="text-sm font-bold text-slate-600 md:w-36 shrink-0">{field.label}</label>
                                             <div className="flex-1 flex gap-2">
                                                 {field.options ? (
-                                                    <div className="flex-1 grid grid-cols-4 gap-2">
+                                                    <div className="flex-1 grid grid-cols-4 gap-2" role="group" aria-labelledby={labelId}>
                                                         {field.options.map((opt: number) => (
                                                             <button
+                                                                type="button"
                                                                 key={opt}
                                                                 onClick={() => setForm({ ...form, [field.key]: opt })}
-                                                                className={`py-2.5 rounded-xl text-sm font-bold transition-all border ${form.vatRate === opt ? 'bg-orange-600 text-white border-orange-600 shadow-md shadow-orange-100' : 'bg-white text-slate-400 border-slate-200 hover:border-orange-300 hover:text-orange-500'}`}
+                                                                className={`py-2.5 rounded-xl text-sm font-bold transition-all border ${form.vatRate === opt ? 'bg-orange-500 text-white border-orange-500 shadow-lg shadow-orange-200/50' : 'bg-white text-gray-400 border-gray-200 hover:border-orange-300 hover:text-orange-500'}`}
                                                             >
                                                                 {opt}%
                                                             </button>
@@ -129,6 +137,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                                 ) : (
                                                     <>
                                                         <input 
+                                                            id={fieldId}
                                                             type={field.type || 'text'}
                                                             value={field.val} 
                                                             readOnly={field.readonly}
@@ -137,20 +146,25 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                                         />
                                                         {field.icon && (
                                                             <button 
+                                                                type="button"
                                                                 onClick={() => {
-                                                                    if (field.action === 'warehouse') onLookupWarehouse();
+                                                                if (field.action === 'warehouse') onLookupWarehouse();
                                                                     else if (field.action === 'supplier') onLookupSupplier();
+                                                                    else if (field.action === 'branch') onLookupBranch();
+                                                                    else if (field.action === 'employee') onLookupEmployee();
                                                                 }}
-                                                                className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0"
+                                                                className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-lg shadow-orange-200/30 active:scale-95 shrink-0"
+                                                                aria-label={field.action === 'warehouse' ? 'ค้นหาคลังสินค้า' : 'ค้นหาเจ้าหนี้'}
                                                             >
-                                                                <field.icon size={18} />
+                                                                <field.icon size={18} aria-hidden />
                                                             </button>
                                                         )}
                                                     </>
                                                 )}
                                             </div>
                                         </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             </div>
 
@@ -160,7 +174,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         <TbFileText size={100} />
                                     </div>
                                     <div className="space-y-2 pb-6 border-b border-orange-200/60 relative z-10">
-                                        <p className="text-[10px] font-bold text-orange-400 uppercase tracking-wider">เลขที่เอกสารรับ</p>
+                                        <p className="text-sm font-semibold text-orange-400 uppercase tracking-widest opacity-80">เลขที่เอกสารรับ</p>
                                         <p className="text-3xl font-bold text-orange-600 tracking-tight leading-none">{form.receiveNo}</p>
                                     </div>
                                     <div className="space-y-4 relative z-10">
@@ -169,12 +183,14 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         </p>
                                         <div className="grid grid-cols-2 gap-2 p-1.5 bg-orange-100/60 rounded-2xl border border-orange-200/60">
                                             <button 
+                                                type="button"
                                                 onClick={() => setForm({...form, paymentType: 'cash'})}
                                                 className={`py-3 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'cash' ? 'bg-orange-600 text-white shadow-lg shadow-orange-200' : 'text-orange-400 hover:text-orange-600'}`}
                                             >
                                                 เงินสด
                                             </button>
                                             <button 
+                                                type="button"
                                                 onClick={() => setForm({...form, paymentType: 'credit'})}
                                                 className={`py-3 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'credit' ? 'bg-orange-600 text-white shadow-lg shadow-orange-200' : 'text-orange-400 hover:text-orange-600'}`}
                                             >
@@ -188,12 +204,14 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         </p>
                                         <div className="grid grid-cols-2 gap-2 p-1.5 bg-orange-100/60 rounded-2xl border border-orange-200/60">
                                             <button 
+                                                type="button"
                                                 onClick={() => setForm({...form, vatType: 'include'})}
                                                 className={`py-3 rounded-xl text-[11px] font-bold transition-all ${form.vatType === 'include' ? 'bg-orange-600 text-white shadow-md shadow-orange-200' : 'text-orange-400 hover:text-orange-600'}`}
                                             >
                                                 รวม VAT
                                             </button>
                                             <button 
+                                                type="button"
                                                 onClick={() => setForm({...form, vatType: 'exclude'})}
                                                 className={`py-3 rounded-xl text-[11px] font-bold transition-all ${form.vatType === 'exclude' ? 'bg-orange-600 text-white shadow-md shadow-orange-200' : 'text-orange-400 hover:text-orange-600'}`}
                                             >
@@ -216,12 +234,12 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         <p className="text-[10px] font-bold text-orange-400 uppercase tracking-wider block flex items-center gap-2">
                                             <TbDownload size={14} /> ขั้นตอนด่วน
                                         </p>
-                                        <label className="w-full py-5 bg-orange-600 text-white rounded-2xl text-sm font-bold hover:bg-orange-700 transition-all shadow-xl shadow-orange-200 flex items-center justify-center gap-3 cursor-pointer active:scale-95 relative z-10">
+                                        <label className="w-full py-4 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 flex items-center justify-center gap-3 cursor-pointer active:scale-95 relative z-10">
                                             <TbDownload size={22} /> นำเข้าข้อมูลจาก Excel
                                             <input type="file" className="hidden" accept=".xlsx, .xls" onChange={onImportExcel} />
                                         </label>
                                     </div>
-                                    <button onClick={onLookupSupplier} className="w-full py-4 bg-orange-50 text-orange-600 border border-orange-200 rounded-2xl text-sm font-bold hover:bg-orange-100 transition-all shadow-sm flex items-center justify-center gap-3 active:scale-95 relative z-10">
+                                    <button type="button" onClick={onLookupSupplier} className="w-full py-4 bg-orange-50 text-orange-600 border-2 border-orange-200 rounded-xl text-sm font-bold hover:bg-orange-100 transition-all shadow-sm flex items-center justify-center gap-3 active:scale-95 relative z-10">
                                         <TbFolder size={20} /> ค้นหาเจ้าหนี้ / ผู้จำหน่าย
                                     </button>
                                 </div>
@@ -235,20 +253,21 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         <TbFileText size={24} />
                                     </div>
                                     <div>
-                                        <h3 className="text-xl font-bold text-slate-800 tracking-tight">รายการสินค้าในใบรับ</h3>
-                                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider italic">Items Management & Excel Import</p>
+                                        <h3 className="text-xl font-bold text-gray-950 tracking-tight">รายการสินค้าในใบรับ</h3>
+                                        <p className="text-sm font-semibold text-gray-400 uppercase tracking-widest mt-1 opacity-80">ITEMS MANAGEMENT & EXCEL IMPORT</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <label className="flex items-center gap-2 px-8 py-3 bg-orange-600 text-white rounded-2xl text-sm font-bold hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 cursor-pointer active:scale-95 group">
+                                    <label className="flex items-center gap-2 px-8 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 cursor-pointer active:scale-95 group">
                                         <TbDownload size={20} className="group-hover:bounce" />
                                         <span>Import Excel (แนะนำ)</span>
                                         <input type="file" className="hidden" accept=".xlsx, .xls" onChange={onImportExcel} />
                                     </label>
                                     <div className="h-8 w-[1px] bg-slate-200 mx-2" />
                                     <button 
+                                        type="button"
                                         onClick={onAddNewItem}
-                                        className="flex items-center gap-2 px-8 py-3 bg-white border border-slate-200 text-slate-600 rounded-2xl text-sm font-bold hover:bg-slate-50 transition-all shadow-sm active:scale-95"
+                                        className="flex items-center gap-2 px-8 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-bold hover:bg-gray-50 transition-all shadow-sm active:scale-95"
                                     >
                                         <TbPlus size={18} /> เพิ่มด้วยตนเอง
                                     </button>
@@ -257,7 +276,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
 
                             <div className="bg-white rounded-[2.5rem] border border-slate-200 overflow-hidden shadow-sm">
                                 <table className="w-full text-left">
-                                    <thead className="bg-slate-50 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                    <thead className="bg-gray-950 text-white text-[10px] font-bold uppercase tracking-wider border-b border-orange-500">
                                         <tr>
                                             <th className="px-8 py-6 w-20">ลำดับ</th>
                                             <th className="px-6 py-6">รหัสสินค้า</th>
@@ -287,8 +306,8 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                                             <input type="file" className="hidden" accept=".xlsx, .xls" onChange={onImportExcel} />
                                                         </label>
                                                         <div className="flex items-center gap-6">
-                                                            <button onClick={onLoadDemo} className="text-orange-500 text-xs font-bold uppercase tracking-widest hover:underline decoration-2 underline-offset-8">ใช้ข้อมูลตัวอย่าง (Demo)</button>
-                                                            <button onClick={onDownloadSample} className="text-slate-400 text-xs font-bold uppercase tracking-widest hover:text-slate-600 transition-colors">ดาวน์โหลดไฟล์ตัวอย่าง</button>
+                                                            <button type="button" onClick={onLoadDemo} className="text-orange-500 text-xs font-bold uppercase tracking-widest hover:underline decoration-2 underline-offset-8">ใช้ข้อมูลตัวอย่าง (Demo)</button>
+                                                            <button type="button" onClick={onDownloadSample} className="text-slate-400 text-xs font-bold uppercase tracking-widest hover:text-slate-600 transition-colors">ดาวน์โหลดไฟล์ตัวอย่าง</button>
                                                         </div>
                                                     </div>
                                                 </td>
@@ -307,8 +326,8 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                                     </td>
                                                     <td className="px-8 py-5 text-center">
                                                         <div className="flex items-center justify-center gap-2">
-                                                            <button onClick={() => onEditItem(item)} className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-orange-600 hover:border-orange-200 rounded-xl transition-all shadow-sm active:scale-90"><TbFileText size={18} /></button>
-                                                            <button onClick={() => onDeleteItem(item.id)} className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-xl transition-all shadow-sm active:scale-90"><TbX size={18} /></button>
+                                                            <button type="button" onClick={() => onEditItem(item)} className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-orange-600 hover:border-orange-200 rounded-xl transition-all shadow-sm active:scale-90" aria-label="แก้ไขรายการ"><TbFileText size={18} aria-hidden /></button>
+                                                            <button type="button" onClick={() => onDeleteItem(item.id)} className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-xl transition-all shadow-sm active:scale-90" aria-label="ลบรายการ"><TbX size={18} aria-hidden /></button>
                                                         </div>
                                                     </td>
                                                 </tr>

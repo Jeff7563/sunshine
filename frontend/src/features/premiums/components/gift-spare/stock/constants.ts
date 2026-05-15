@@ -1,3 +1,10 @@
+/**
+ * ไฟล์ "ค่าคงที่และประเภทข้อมูล" (Constants & Types)
+ * ทำหน้าที่เก็บข้อมูลที่ใช้งานร่วมกันในระบบจัดการสต๊อก ได้แก่:
+ * 1. Types/Interfaces (เช่น GiftStockItem, GiftCategory)
+ * 2. ค่าคงที่สำหรับการตั้งค่า UI (STATUS_CONFIG)
+ * 3. ข้อมูลจำลองตั้งต้น (INITIAL_ITEMS) สำหรับการแสดงผลและทดสอบ
+ */
 export type GiftCategory = 'ของแถม' | 'อะไหล่';
 
 export interface GiftStockItem {

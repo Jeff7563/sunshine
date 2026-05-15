@@ -1,3 +1,7 @@
+/**
+ * ข้อมูลการกำหนดค่ารายงาน (Report Definitions)
+ * สำหรับกำหนดรูปแบบและข้อมูลพื้นฐานของรายงานแต่ละประเภทในระบบพรีเมียม
+ */
 import type { IconType } from 'react-icons';
 import {
     TbTruckDelivery,

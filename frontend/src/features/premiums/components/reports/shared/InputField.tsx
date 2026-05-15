@@ -1,3 +1,7 @@
+/**
+ * คอมโพเนนต์ช่องกรอกข้อมูลส่วนกลาง (Shared Input Field)
+ * แบบฟอร์มกรอกข้อมูลแบบใช้ซ้ำได้พร้อมรองรับไอคอน
+ */
 import { type ComponentType } from 'react';
 import { TbFolder } from 'react-icons/tb';
 

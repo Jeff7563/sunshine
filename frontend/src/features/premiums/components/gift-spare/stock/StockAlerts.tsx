@@ -1,3 +1,10 @@
+/**
+ * Component "การแจ้งเตือน & วิเคราะห์สต๊อก" (Stock Alerts)
+ * ทำหน้าที่แสดงรายการแจ้งเตือนเกี่ยวกับคลังสินค้า ได้แก่:
+ * 1. สินค้าที่สต๊อกต่ำหรือถึงจุดสั่งซื้อ (Critical / Low Stock Alerts)
+ * 2. สินค้าที่ไม่เคลื่อนไหวเกิน 90 วัน (Inactive Items Alerts)
+ * 3. สรุปมูลค่าสินค้าที่เสื่อมสภาพหรือค้างสต๊อก
+ */
 import React from 'react';
 import { TbBox, TbTrendingDown } from 'react-icons/tb';
 import { GiftStockItem } from './constants';

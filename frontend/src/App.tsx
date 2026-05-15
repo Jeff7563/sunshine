@@ -1,5 +1,6 @@
 // Main Application Entry Point
 // Main App Component
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './features/auth';
 import { MainLayout } from './layouts';
@@ -9,22 +10,22 @@ import { MotorcycleList } from './features/motorcycles';
 import { ProductsBasicInfoMockupPage } from './features/mockups';
 import ProductSalesPage from './features/premiums/components/sales/ProductSalesPage';
 import SalesPromotionPage from './features/premiums/components/sales/SalesPromotionPage';
-import GiftSpareStockPage from './features/premiums/components/gift-spare/stock/GiftSpareStockPage';
+import GiftSpareStockPage from './features/premiums/components/gift-spare/pages/GiftSpareStock';
 import PremiumsLayout from './features/premiums/components/PremiumsLayout';
-import PremiumsReceivePage from './features/premiums/components/gift-spare/receive/PremiumsReceivePage';
+import PremiumsReceivePage from './features/premiums/components/gift-spare/pages/PremiumsReceivePage';
 import WarehouseTransferPage from './features/premiums/components/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from './features/premiums/components/transfer/in-transit/InTransitItemsPage';
-import PremiumsReturnPage from './features/premiums/components/gift-spare/return/PremiumsReturnPage';
-import WarehouseStatusPage from './features/premiums/components/gift-spare/warehouse-status/WarehouseStatusPage';
-import PremiumsAdjustmentPage from './features/premiums/components/gift-spare/adjustment/PremiumsAdjustmentPage';
-import PremiumsWithdrawalPage from './features/premiums/components/gift-spare/withdrawal/PremiumsWithdrawalPage';
-import PremiumsBacklogPage from './features/premiums/components/gift-spare/backlog/PremiumsBacklogPage';
-import PremiumsPriceUpdatePage from './features/premiums/components/gift-spare/price-update/PremiumsPriceUpdatePage';
-import InventoryDepreciationPage from './features/premiums/components/gift-spare/depreciation/InventoryDepreciationPage';
-import PremiumsReturnVendorPage from './features/premiums/components/gift-spare/return-vendor/PremiumsReturnVendorPage';
-import PremiumsReceivedCostPage from './features/premiums/components/gift-spare/received-cost/PremiumsReceivedCostPage';
-import PremiumsRepairCostPage from './features/premiums/components/gift-spare/repair-cost/PremiumsRepairCostPage';
-import PremiumsRetroactiveTaxPage from './features/premiums/components/gift-spare/retroactive-tax/PremiumsRetroactiveTaxPage';
+import PremiumsReturnPage from './features/premiums/components/gift-spare/pages/PremiumsReturnPage';
+import WarehouseStatusPage from './features/premiums/components/gift-spare/pages/WarehouseStatusPage';
+import PremiumsAdjustmentPage from './features/premiums/components/gift-spare/pages/PremiumsAdjustmentPage';
+import PremiumsWithdrawalPage from './features/premiums/components/gift-spare/pages/PremiumsWithdrawalPage';
+import PremiumsBacklogPage from './features/premiums/components/gift-spare/pages/PremiumsBacklogPage';
+import PremiumsPriceUpdatePage from './features/premiums/components/gift-spare/pages/PremiumsPriceUpdatePage';
+import InventoryDepreciationPage from './features/premiums/components/gift-spare/pages/InventoryDepreciationPage';
+import PremiumsReturnVendorPage from './features/premiums/components/gift-spare/pages/PremiumsReturnVendorPage';
+import PremiumsReceivedCostPage from './features/premiums/components/gift-spare/pages/PremiumsReceivedCostPage';
+import PremiumsRepairCostPage from './features/premiums/components/gift-spare/pages/PremiumsRepairCostPage';
+import PremiumsRetroactiveTaxPage from './features/premiums/components/gift-spare/pages/PremiumsRetroactiveTaxPage';
 import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from './features/premiums/components/setup';
 import {
   ReceiveReportPage,
@@ -127,7 +128,8 @@ import { DepositTypesPage } from './features/parameters/setup-sell/setup-deposit
 import { default as PaymentTypeSetup } from './features/parameters/setup-finance/finance-types';
 import { PaymentItemSetup } from './features/parameters/setup-finance/finance-payment';
 import { AdminRoute } from './features/auth';
-import { SystemStatusPage, StockStatusPage } from './features/system-monitor';
+import { SystemStatusPage, ModuleHealthPage } from './features/system-monitor';
+import { AlertProvider } from './features/system-monitor/components/AlertProvider';
 import ErrorBoundary from './components/ErrorBoundary';
 import { BankPage } from './features/parameters/setup-finance/finance-bank';
 import PassBookPage from './features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
@@ -137,10 +139,11 @@ import { CashierRegisterPage } from './features/parameters/setup-finance/finance
 
 function App() {
   return (
-    <ErrorBoundary>
-      <AuthProvider>
-        <Router>
-        <Routes>
+    <AlertProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <Router>
+          <Routes>
           {/* Public Routes */}
           <Route
             path="/login"
@@ -228,10 +231,10 @@ function App() {
             />
             
             <Route
-              path="system-status/stock"
+              path="system-status/modules"
               element={
                 <AdminRoute>
-                  <StockStatusPage />
+                  <ModuleHealthPage />
                 </AdminRoute>
               }
             />
@@ -329,8 +332,9 @@ function App() {
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </Router>
-      </AuthProvider>
-    </ErrorBoundary>
+        </AuthProvider>
+      </ErrorBoundary>
+    </AlertProvider>
   );
 }
 

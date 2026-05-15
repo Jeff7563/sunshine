@@ -16,34 +16,37 @@ interface ReceiveListProps {
     onExport: () => void;
     onEdit: (record: any) => void;
     onDelete: (id: number, e: React.MouseEvent) => void;
+    onBack?: () => void;
 }
 
 const ReceiveList: React.FC<ReceiveListProps> = ({ 
-    records, search, setSearch, setView, onExport, onEdit, onDelete 
+    records, search, setSearch, setView, onExport, onEdit, onDelete, onBack 
 }) => {
     return (
-        <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
+        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
             <div className="max-w-[1600px] mx-auto space-y-8">
                 {/* Header Section Standard V4 */}
                 <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
                     <PageHeader 
                         icon={TbTruckDelivery} 
                         title="บันทึกรับสินค้าเข้าสต็อก" 
+                        onBack={onBack}
                         breadcrumbs={[
                             { label: 'พรีเมียม / ของแถม' },
                             { label: 'รับสินค้าเข้าสต็อก', active: true }
                         ]} 
+                        className="text-2xl font-bold"
                     />
                     <div className="flex items-center gap-3 w-full md:w-auto">
                         <button 
                             onClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
-                            className="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3.5 bg-orange-600 text-white rounded-2xl text-sm font-bold hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
+                            className="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95"
                         >
                             <TbPlus size={20} /> รับสินค้าใหม่
                         </button>
                         <button 
                             onClick={onExport} 
-                            className="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3.5 bg-white border border-slate-200 text-slate-600 rounded-2xl text-sm font-bold hover:bg-slate-50 transition-all shadow-sm active:scale-95"
+                            className="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-bold hover:bg-gray-50 transition-all shadow-sm active:scale-95"
                         >
                             <TbDownload size={20} /> Export
                         </button>
@@ -53,7 +56,7 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                 {/* History Table Standard V4 */}
                 <DashboardMainTable 
                     title="รายการประวัติการรับสินค้า"
-                    subtitle="Recent Premiums Receiving History"
+                    subtitle="RECENT PREMIUMS RECEIVING HISTORY"
                     icon={TbFileText}
                     data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.supplier.toLowerCase().includes(search.toLowerCase()))}
                     columns={[

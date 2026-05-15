@@ -24,13 +24,15 @@ class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     // บันทึกข้อผิดพลาดลงในระบบ Logger กลางของเรา
-    logger.logGeneralError(
+    logger.error(
       `UI Crash: ${error.message}`,
       {
-        stack: error.stack,
-        componentStack: errorInfo.componentStack
-      },
-      'critical'
+        severity: 'critical',
+        details: {
+          stack: error.stack,
+          componentStack: errorInfo.componentStack
+        }
+      }
     );
   }
 
