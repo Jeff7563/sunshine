@@ -132,7 +132,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { BankPage } from './features/parameters/setup-finance/finance-bank';
 import PassBookPage from './features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from './features/parameters/setup-finance/finance-returned-check-reason';
-import { CashierRegisterPage } from './features/parameters/setup-finance/finance- cashier';
+import { CashierRegisterPage } from './features/parameters/setup-finance/finance-cashier';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {

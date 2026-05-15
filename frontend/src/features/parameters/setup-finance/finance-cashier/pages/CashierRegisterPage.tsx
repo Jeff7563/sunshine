@@ -66,7 +66,7 @@ const CashierRegisterPage = () => {
   const fetchItems = async () => {
     setLoading(true);
     try {
-      const data = await cashierRegisterApi.getAll();
+      const data = await cashierRegisterApi.getCashierRegisters();
       setItems(data);
     } catch (err) {
       console.error('Error fetching cashier registers:', err);
@@ -175,10 +175,10 @@ const CashierRegisterPage = () => {
     setIsSaving(true);
     try {
       if (editingId !== null) {
-        const updated = await cashierRegisterApi.update(editingId, formData);
+        const updated = await cashierRegisterApi.updateCashierRegister(editingId, formData);
         setItems((prev) => prev.map((item) => (item.id === editingId ? updated : item)));
       } else {
-        const created = await cashierRegisterApi.create(formData);
+        const created = await cashierRegisterApi.createCashierRegister(formData);
         setItems((prev) => [...prev, created]);
       }
 
@@ -216,7 +216,7 @@ const CashierRegisterPage = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await cashierRegisterApi.delete(id);
+      await cashierRegisterApi.deleteCashierRegister(id);
       setItems((prev) => prev.filter((item) => item.id !== id));
       await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
     } catch (err) {
