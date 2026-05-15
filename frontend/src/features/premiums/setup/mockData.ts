@@ -6,8 +6,8 @@ export interface ProductMaster {
     id: string;
     nameTh: string;
     nameEn: string;
-    group: string;
-    brand: string;
+    group: string | number;
+    brand: string | number;
     model: string;
     unitTh: string;
     unitEn: string;

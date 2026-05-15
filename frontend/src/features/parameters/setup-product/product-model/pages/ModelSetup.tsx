@@ -11,15 +11,19 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ModelItem, ModelFormData } from '../types';
-import { MAIN_MODEL_MOCK_DATA, MODEL_INITIAL_FORM } from '../mocks/model.mocks';
-import { MOCK_BRANDS_STR } from '../../../../../mocks';
+import { MOCK_MODELS as MAIN_MODEL_MOCK_DATA, MOCK_BRANDS } from '../../../../../mocks';
+const MODEL_INITIAL_FORM: ModelFormData = {
+  model_name: '',
+  secondary_modal_name: '',
+  brand_id: 0,
+  remark: '',
+  modal_year: new Date().getFullYear(),
+  is_active: true,
+};
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 
-const brandLookupData = MOCK_BRANDS_STR.map((brand, index) => ({
-  brand_id: index + 1,
-  brand_name: brand,
-}));
+const brandLookupData = MOCK_BRANDS;
 
 const getBrandDisplay = (brandId: number) => {
   if (!brandId) return '';

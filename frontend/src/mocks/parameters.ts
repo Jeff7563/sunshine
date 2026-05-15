@@ -38,11 +38,11 @@ export const MOCK_STATUS_STR = [
 
 // Structured Objects (For tables and forms)
 export const MOCK_BRANDS = [
-  { id: 1, brand_id: 1, brand_name: 'Honda',    remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: true  },
-  { id: 2, brand_id: 2, brand_name: 'Yamaha',   remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: true  },
-  { id: 3, brand_id: 3, brand_name: 'Kawasaki', remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: true  },
-  { id: 4, brand_id: 4, brand_name: 'Suzuki',   remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: false },
-  { id: 5, brand_id: 5, brand_name: 'Ducati',   remark: 'ยี่ห้อรถจักรยานยนต์จากอิตาลี',  is_active: true  },
+  { id: 1, brand_id: 1, brand_code: 'B01', brand_name: 'HONDA',    remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: true  },
+  { id: 2, brand_id: 2, brand_code: 'B02', brand_name: 'YAMAHA',   remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: true  },
+  { id: 3, brand_id: 3, brand_code: 'B03', brand_name: 'KAWASAKI', remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: true  },
+  { id: 4, brand_id: 4, brand_code: 'B04', brand_name: 'SUZUKI',   remark: 'ยี่ห้อรถจักรยานยนต์จากญี่ปุ่น', is_active: false },
+  { id: 5, brand_id: 5, brand_code: 'B05', brand_name: 'DUCATI',   remark: 'ยี่ห้อรถจักรยานยนต์จากอิตาลี',  is_active: true  },
 ];
 
 export const MOCK_PRODUCT_TYPES = [
@@ -58,9 +58,9 @@ export const INITIAL_PRODUCT_TYPE_FORM = {
 };
 
 export const MOCK_STATUSES = [
-  { status_id: 1, status_name: 'พร้อมจำหน่าย', is_active: true },
-  { status_id: 2, status_name: 'ขายแล้ว', is_active: true },
-  { status_id: 3, status_name: 'จอง', is_active: true },
+  { status_id: 1, status_name: 'พร้อมจำหน่าย', warehouse_id: 1, is_active: true },
+  { status_id: 2, status_name: 'ขายแล้ว', warehouse_id: 1, is_active: true },
+  { status_id: 3, status_name: 'จอง', warehouse_id: 1, is_active: true },
 ];
 
 export const INITIAL_STATUS_FORM = {
@@ -155,6 +155,22 @@ export const INITIAL_CASHIER_FORM = {
   branch_id: '',
   is_active: true,
 };
+
+
+export const MOCK_MODELS = [
+  { id: 1, model_id: 1, brand_id: 1, model_name: 'WAVE 110i', model_code: 'M01', is_active: true },
+  { id: 2, model_id: 2, brand_id: 1, model_name: 'PCX 160',   model_code: 'M02', is_active: true },
+  { id: 3, model_id: 3, brand_id: 2, model_name: 'NMAX 155',  model_code: 'M03', is_active: true },
+  { id: 4, model_id: 4, brand_id: 3, model_name: 'NINJA 400', model_code: 'M04', is_active: true },
+];
+
+export const MOCK_COLORS = [
+  { id: 1, color_id: 1, color_name: 'สีแดง',   remark: 'สีแดงเข้ม',   is_active: true },
+  { id: 2, color_id: 2, color_name: 'สีดำ',    remark: 'สีดำด้าน',    is_active: true },
+  { id: 3, color_id: 3, color_name: 'สีขาว',   remark: 'สีขาวมุก',    is_active: true },
+  { id: 4, color_id: 4, color_name: 'สีน้ำเงิน', remark: 'สีน้ำเงินสปอร์ต', is_active: true },
+  { id: 5, color_id: 5, color_name: 'สีทอง',    remark: 'สีทองพรีเมียม', is_active: true },
+];
 
 export const INITIAL_NAME_PREFIX_FORM = {
   prefixCode: '',

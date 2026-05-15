@@ -1,6 +1,6 @@
 import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from './stockApiBase';
 import type { MasterVehicle } from '../types';
-import { MASTER_VEHICLE_MOCK_DATA } from '../mocks/vehicle.mocks';
+import { MOCK_VEHICLES as MASTER_VEHICLE_MOCK_DATA } from '@/mocks/stock_mocks';
 
 /**
  * Mapping Layer

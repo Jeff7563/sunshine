@@ -7,8 +7,10 @@ export const MOCK_CREDITORS = [
   {
     id: 1,
     creditor_id: 'CRD-001',
+    creditor_code: 'CRD-001', // Added for compatibility
+    supplier_id: 'CRD-001',   // Added for compatibility
     creditor_name: 'บริษัท ดาวสว่าง จำกัด',
-    creditorName: 'บริษัท ดาวสว่าง จำกัด', // Unified field
+    creditorName: 'บริษัท ดาวสว่าง จำกัด',
     creditorType: 'legal-entity',
     address: 'เขตวัฒนา กรุงเทพมหานคร 10110',
     phone: '02-111-2222',
@@ -26,6 +28,8 @@ export const MOCK_CREDITORS = [
   {
     id: 2,
     creditor_id: 'CRD-002',
+    creditor_code: 'CRD-002',
+    supplier_id: 'CRD-002',
     creditor_name: 'สมชาย ใจดี',
     creditorName: 'สมชาย ใจดี',
     creditorType: 'individual',

@@ -81,10 +81,10 @@ export const INITIAL_WAREHOUSE_FORM = {
 };
 
 export const MOCK_STAFF = [
-  { id: '1', emp_code: 'S001', name: 'สมชาย สายซ่อม', role: 'Staff', position: 'พนักงานคลัง', is_active: true },
-  { id: '2', emp_code: 'S002', name: 'สมหญิง ยิ่งรวย', role: 'Manager', position: 'ผู้จัดการ', is_active: true },
-  { id: '3', emp_code: 'S003', name: 'กิตติศักดิ์ รักดี', role: 'Staff', position: 'พนักงานสต็อก', is_active: true },
-  { id: '4', emp_code: 'M001', name: 'ช่างหนู เรซซิ่ง', role: 'Mechanic', position: 'หัวหน้าช่าง', is_active: true },
+  { id: '1', emp_code: 'S001', employee_code: 'S001', name: 'สมชาย สายซ่อม', employee_name: 'สมชาย สายซ่อม', display_name: 'สมชาย สายซ่อม', role: 'Staff', position: 'พนักงานคลัง', is_active: true },
+  { id: '2', emp_code: 'S002', employee_code: 'S002', name: 'สมหญิง ยิ่งรวย', employee_name: 'สมหญิง ยิ่งรวย', display_name: 'สมหญิง ยิ่งรวย', role: 'Manager', position: 'ผู้จัดการ', is_active: true },
+  { id: '3', emp_code: 'S003', employee_code: 'S003', name: 'กิตติศักดิ์ รักดี', employee_name: 'กิตติศักดิ์ รักดี', display_name: 'กิตติศักดิ์ รักดี', role: 'Staff', position: 'พนักงานสต็อก', is_active: true },
+  { id: '4', emp_code: 'M001', employee_code: 'M001', name: 'ช่างหนู เรซซิ่ง', employee_name: 'ช่างหนู เรซซิ่ง', display_name: 'ช่างหนู เรซซิ่ง', role: 'Mechanic', position: 'หัวหน้าช่าง', is_active: true },
 ];
 
 export const MOCK_DEPARTMENTS = [

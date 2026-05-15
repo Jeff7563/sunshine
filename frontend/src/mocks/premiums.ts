@@ -8,8 +8,8 @@ export const MOCK_PREMIUM_PRODUCTS = [
     id: '010501200044', 
     nameTh: 'สายไมล์', 
     nameEn: 'Speedometer Cable', 
-    group: 'PZ', 
-    brand: 'H', 
+    group: 1, 
+    brand: 1, // HONDA
     model: 'WAVE 110i', 
     unitTh: 'เส้น', 
     buyPrice: 44, 
@@ -21,8 +21,8 @@ export const MOCK_PREMIUM_PRODUCTS = [
     id: 'GF-0001', 
     nameTh: 'หมวกกันน็อกเต็มใบ (RED)', 
     nameEn: 'Helmet Full Face (Red)', 
-    group: 'Gift', 
-    brand: 'Honda', 
+    group: 2, 
+    brand: 1, // HONDA
     unitTh: 'ใบ', 
     buyPrice: 650, 
     sellPrice1: 950, 
@@ -32,8 +32,8 @@ export const MOCK_PREMIUM_PRODUCTS = [
     id: 'GF-0002', 
     nameTh: 'เสื้อกันฝน (BLUE)', 
     nameEn: 'Raincoat (Blue)', 
-    group: 'Gift', 
-    brand: 'Yamaha', 
+    group: 2, 
+    brand: 2, // YAMAHA
     unitTh: 'ชุด', 
     buyPrice: 120, 
     sellPrice1: 180, 
@@ -104,9 +104,9 @@ export const INITIAL_PROMOTION_FORM = {
 
 
 export const MOCK_PREMIUM_BRANDS = [
-  { id: 'H', name: 'HONDA', updatedDate: '15 เม.ย. 2026', updatedUser: 'BA131' },
-  { id: 'Y', name: 'YAMAHA', updatedDate: '10 เม.ย. 2026', updatedUser: 'BA131' },
-  { id: 'S', name: 'SUZUKI', updatedDate: '05 เม.ย. 2026', updatedUser: 'SP137' },
+  { id: 1, name: 'HONDA', updatedDate: '15 เม.ย. 2026', updatedUser: 'BA131' },
+  { id: 2, name: 'YAMAHA', updatedDate: '10 เม.ย. 2026', updatedUser: 'BA131' },
+  { id: 3, name: 'SUZUKI', updatedDate: '05 เม.ย. 2026', updatedUser: 'SP137' },
 ];
 
 export const INITIAL_PREMIUM_BRAND_FORM = {
@@ -115,7 +115,7 @@ export const INITIAL_PREMIUM_BRAND_FORM = {
 };
 
 export const MOCK_BRANCH_PRODUCTS = [
-  { id: 1, branch: '001', code: 'PRD-1001', name: 'หมวกกันน็อก', stock: 10, buyPrice: 800, sellPrice: 1200 },
+  { id: 1, branchId: 1, branchName: 'สาขาสำนักงานใหญ่ (HQ)', code: 'PRD-1001', name: 'หมวกกันน็อก', stock: 10, buyPrice: 800, sellPrice: 1200 },
 ];
 
 export const INITIAL_BRANCH_PRODUCT_FORM = {

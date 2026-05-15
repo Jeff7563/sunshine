@@ -3,7 +3,7 @@
  */
 
 export interface BranchProduct {
-    branchId: string;
+    branchId: string | number;
     branchName: string;
     itemId: string;
     grade: string;
