@@ -1,0 +1,6 @@
+{
+  "artifactType":  "ARTIFACT_TYPE_IMPLEMENTATION_PLAN",
+  "summary":  "แผนการนำไปปฏิบัติ (Implementation Plan) สำหรับการ Refactor โครงสร้างโฟลเดอร์ Premiums พร้อมชุดคำสั่ง PowerShell ในการย้ายไฟล์",
+  "updatedAt":  "2026-05-15T06:22:56.915986500Z",
+  "requestFeedback":  true
+}
