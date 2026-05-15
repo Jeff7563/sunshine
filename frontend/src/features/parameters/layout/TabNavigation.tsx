@@ -125,26 +125,26 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup Scoring",
     icon: TbPackage,
     children: [
-      { path: "/parameters/setup-sell/careers", label: "อาชีพ" },
+      { path: "/parameters/setup-scoring/careers", label: "อาชีพ" },
       {
-        path: "/parameters/setup-sell/income-ranges",
+        path: "/parameters/setup-scoring/income-ranges",
         label: "แฟ้มช่วงรายได้และคะแนน",
       },
       {
-        path: "/parameters/setup-sell/age-ranges",
+        path: "/parameters/setup-scoring/age-ranges",
         label: "แฟ้มช่วงอายุและคะแนน",
       },
       {
-        path: "/parameters/setup-sell/marital-statuses",
+        path: "/parameters/setup-scoring/marital-statuses",
         label: "สถานภาพสมรสและคะแนน",
       },
       {
-        path: "/parameters/setup-sell/collaterals",
+        path: "/parameters/setup-scoring/collaterals",
         label: "หลักทรัพย์และคะแนน",
       },
-      { path: "/parameters/setup-sell/activities", label: "กิจกรรมและคะแนน" },
+      { path: "/parameters/setup-scoring/activities", label: "กิจกรรมและคะแนน" },
       {
-        path: "/parameters/setup-sell/residential-types",
+        path: "/parameters/setup-scoring/residential-types",
         label: "ลักษณะที่อยู่อาศัย",
       },
     ],

@@ -109,15 +109,15 @@ import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { CustomerProfilePage } from './features/parameters/setup-sell/customer-profile';
 import { NationalityPage } from './features/parameters/setup-sell/setup-nationality';
-import { CareersPage } from './features/parameters/setup-sell/setup-career';
-import { ResidentialTypesPage } from './features/parameters/setup-sell/setup-residential';
+import { CareersPage } from './features/parameters/setup-scoring/setup-career';
+import { ResidentialTypesPage } from './features/parameters/setup-scoring/setup-residential';
 import InquiryDashboard from './pages/InquiryDashboard';
 import { IdentificationCardsPage } from './features/parameters/setup-sell/setup-identification-cards';
-import { IncomeRangesPage } from './features/parameters/setup-sell/setup-income';
-import { AgeRangesPage } from './features/parameters/setup-sell/setup-age-ranges';
-import MaritalStatusesPage from './features/parameters/setup-sell/setup-marital-statuses/pages/maritalStatusesPage';
-import { CollateralsPage } from './features/parameters/setup-sell/setup-collateral';
-import { ActivitiesPage } from './features/parameters/setup-sell/setup-activity';
+import { IncomeRangesPage } from './features/parameters/setup-scoring/setup-income';
+import { AgeRangesPage } from './features/parameters/setup-scoring/setup-age-ranges';
+import MaritalStatusesPage from './features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage';
+import { CollateralsPage } from './features/parameters/setup-scoring/setup-collateral';
+import { ActivitiesPage } from './features/parameters/setup-scoring/setup-activity';
 import { CampaignsPage } from './features/parameters/setup-sell/setup-campaigns';
 import { ContractStatuses } from './features/parameters/setup-sell/setup-contract-statuses';
 import { CollectionZones } from './features/parameters/setup-sell/setup-collection-zones';
@@ -189,16 +189,16 @@ function App() {
               <Route path="setup-number" element={<NumberSetup />} />
               <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
               <Route path="setup-sell/nationality" element={<NationalityPage />} />
-              <Route path="setup-sell/careers" element={<CareersPage />} />
-              <Route path="setup-sell/residential-types" element={<ResidentialTypesPage />} />
+              <Route path="setup-scoring/careers" element={<CareersPage />} />
+              <Route path="setup-scoring/residential-types" element={<ResidentialTypesPage />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
               <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
               <Route path="setup-sell/identification-cards" element={<IdentificationCardsPage />} />
-              <Route path="setup-sell/income-ranges" element={<IncomeRangesPage />} />
-              <Route path="setup-sell/age-ranges" element={<AgeRangesPage />} />
-              <Route path="setup-sell/marital-statuses" element={<MaritalStatusesPage />} />
-              <Route path="setup-sell/collaterals" element={<CollateralsPage />} />
-              <Route path="setup-sell/activities" element={<ActivitiesPage />} />
+              <Route path="setup-scoring/income-ranges" element={<IncomeRangesPage />} />
+              <Route path="setup-scoring/age-ranges" element={<AgeRangesPage />} />
+              <Route path="setup-scoring/marital-statuses" element={<MaritalStatusesPage />} />
+              <Route path="setup-scoring/collaterals" element={<CollateralsPage />} />
+              <Route path="setup-scoring/activities" element={<ActivitiesPage />} />
               <Route path="setup-sell/campaigns" element={<CampaignsPage />} />
               <Route path="setup-sell/contract-statuses" element={<ContractStatuses />} />
               <Route path="setup-sell/collection-zones" element={<CollectionZones />} />
