@@ -1,7 +1,8 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
-  font-family: 'Kanit', sans-serif;
+	font-family: 'Kanit', sans-serif;
 }
+

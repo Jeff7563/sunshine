@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { TbChevronDown, TbChevronUp, TbLogout } from 'react-icons/tb';
 import { useMenu } from '../../hooks/useMenu';
@@ -31,13 +31,13 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
     };
 
     return (
-        <nav className="sticky top-0 z-50 border-b border-stone-200 bg-white/95 backdrop-blur">
+        <nav className="sticky top-0 z-50 border-b border-slate-200 bg-white shadow-[0_6px_20px_rgba(15,23,42,0.10)]">
             <div className="w-full px-4 sm:px-6 lg:px-8">
                 <div className="h-16 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-6 min-w-0">
                         <Link to="/" className="flex items-center gap-3 shrink-0">
-                            <div className="w-8 h-8 rounded-lg bg-stone-900 text-white text-[11px] font-semibold flex items-center justify-center">S</div>
-                            <span className="text-sm font-semibold tracking-[0.07em] text-stone-900 uppercase">Sunshine</span>
+                            <div className="w-8 h-8 rounded-lg bg-slate-800 text-white text-[11px] font-semibold flex items-center justify-center">S</div>
+                            <span className="text-sm font-semibold tracking-[0.07em] text-slate-900 uppercase">Sunshine</span>
                         </Link>
 
                         <div className="flex items-center gap-1 overflow-visible">
@@ -63,10 +63,10 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                                             <button
                                                 type="button"
                                                 onFocus={() => setActiveDropdown(menu.id)}
-                                                className={`h-9 px-3.5 border-b-2 bg-transparent text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+                                                className={`h-9 px-3.5 border-b-2 bg-transparent text-[13px] font-medium transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/45 focus-visible:ring-offset-1 ${
                                                     isActive
-                                                        ? 'text-stone-900 border-stone-900'
-                                                        : 'text-stone-600 border-transparent hover:text-stone-900 hover:border-stone-500'
+                                                        ? 'text-orange-700 border-orange-600'
+                                                        : 'text-slate-600 border-transparent hover:text-orange-700 hover:border-slate-300'
                                                 }`}
                                             >
                                                 {menu.name}
@@ -77,8 +77,8 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                                                 to={menu.path}
                                                 className={`h-9 px-3.5 border-b-2 bg-transparent text-[13px] font-medium transition-colors flex items-center ${
                                                     isActive
-                                                        ? 'text-stone-900 border-stone-900'
-                                                        : 'text-stone-600 border-transparent hover:text-stone-900 hover:border-stone-500'
+                                                        ? 'text-orange-700 border-orange-600'
+                                                        : 'text-slate-600 border-transparent hover:text-orange-700 hover:border-slate-300'
                                                 }`}
                                             >
                                                 {menu.name}
@@ -86,7 +86,7 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                                         )}
 
                                         {hasChildren && isDropdownOpen && (
-                                            <div className="absolute left-0 top-[calc(100%-1px)] z-50 min-w-[280px] rounded-none border border-stone-200 bg-white shadow-[0_14px_30px_rgba(28,25,23,0.14)] py-1.5">
+                                            <div className="absolute left-0 top-[calc(100%-1px)] z-50 min-w-[280px] rounded-xl border border-slate-200 bg-white shadow-[0_20px_40px_rgba(15,23,42,0.14)] py-1.5">
                                                 {menu.children?.map((child: any) => (
                                                     <Link
                                                         key={child.id}
@@ -94,8 +94,8 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                                                         onClick={() => setActiveDropdown(null)}
                                                         className={`flex items-center justify-between gap-2 px-3.5 py-2 border-b border-transparent text-[13px] transition-colors ${
                                                             location.pathname === child.path
-                                                                ? 'text-stone-900 font-medium border-stone-900'
-                                                                : 'text-stone-600 hover:text-stone-900 hover:border-stone-500'
+                                                                ? 'text-orange-700 font-medium border-orange-500'
+                                                                : 'text-slate-600 hover:text-orange-700 hover:border-slate-300'
                                                         }`}
                                                     >
                                                         <span>{child.name}</span>
@@ -103,7 +103,7 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                                                             {permissionLabels(child.permissions).map((label) => (
                                                                 <span
                                                                     key={`${child.id}-${label}`}
-                                                                    className="h-5 min-w-5 px-1 rounded border border-stone-300 text-[10px] leading-5 text-center text-stone-600"
+                                                                    className="h-5 min-w-5 px-1 rounded border border-slate-200 bg-slate-50 text-[10px] leading-5 text-center text-slate-700"
                                                                 >
                                                                     {label}
                                                                 </span>
@@ -120,15 +120,15 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                     </div>
 
                     <div className="flex items-center gap-2.5 shrink-0">
-                        <div className="h-9 px-3.5 rounded-lg border border-stone-200 bg-stone-50 flex items-center gap-2.5">
-                            <span className="text-[12px] font-semibold text-stone-800 max-w-[140px] truncate">{account?.acc_fname || 'User'}</span>
-                            <span className="text-[11px] text-stone-500">{account?.acc_user || '-'}</span>
+                        <div className="h-9 px-3.5 rounded-lg border border-slate-100 bg-slate-50/80 flex items-center gap-2.5">
+                            <span className="text-[12px] font-semibold text-slate-800 max-w-[140px] truncate">{account?.acc_fname || 'User'}</span>
+                            <span className="text-[11px] text-slate-500">{account?.acc_user || '-'}</span>
                         </div>
 
                         <button
                             type="button"
                             onClick={handleLogout}
-                            className="h-9 px-3.5 rounded-lg border border-stone-200 bg-white text-[13px] text-stone-600 hover:text-stone-900 hover:bg-stone-50 transition-colors items-center gap-1.5 flex"
+                            className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-[13px] text-slate-700 hover:text-white hover:bg-slate-600 transition-colors items-center gap-1.5 flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/45 focus-visible:ring-offset-1"
                         >
                             <TbLogout size={15} />
                             Sign Out
@@ -141,3 +141,4 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
 };
 
 export default Navbar;
+
