@@ -100,6 +100,7 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-finance/bank", label: "ธนาคาร" },
       { path: "/parameters/setup-finance/passbook", label: "สมุดบัญชีนำฝาก" },
       { path: "/parameters/setup-finance/returned-check-reasons", label: "รหัสการคืนเช็ค" },
+      { path: "/parameters/setup-finance/cashier", label: "เครื่องเก็บเงิน แคชเชียร์" },
     ],
   },
   {
