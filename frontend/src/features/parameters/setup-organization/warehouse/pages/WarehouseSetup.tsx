@@ -1,21 +1,21 @@
 ﻿import { useEffect, useState, useRef } from 'react';
 import { TbEdit, TbX, TbTrash, TbPlus, TbFolder } from 'react-icons/tb';
 import { FaWarehouse } from 'react-icons/fa6';
-import { Alert } from '../../../../utils/sweetalert';
-import LookupInput from '../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../components/LookupModal';
+import { Alert } from '../../../../../utils/sweetalert';
+import LookupInput from '../../../../../components/LookupInput';
+import type { LookupColumn } from '../../../../../components/LookupModal';
 
-import FormInput from '../../../../features/parameters/shared/components/FormInput';
-import IsActive from '../../../../features/parameters/shared/components/IsActive';
-import SetupPageHeader from '../../../../features/parameters/shared/components/SetupPageHeader';
-import FormSection from '../../../../features/parameters/shared/components/FormSection';
-import SearchFilter from '../../../../features/parameters/shared/components/SearchFilter';
-import DashboardMainTable from '../../../../components/DashboardMainTable';
+import FormInput from '../../../shared/components/FormInput';
+import IsActive from '../../../shared/components/IsActive';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
+import FormSection from '../../../shared/components/FormSection';
+import SearchFilter from '../../../shared/components/SearchFilter';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { warehouseApi } from '../services/warehouseApi';
 import type { WarehouseFormData, WarehouseItem, WarehouseType } from '../types';
-import type { BranchItem } from '../../setup-branch/types';
-import type { ColumnDefinition } from '../../../../components/DashboardMainTable';
-import { filterItems } from '../../shared/utils/filterUtils';
+import type { BranchItem } from '../branch/types';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import { filterItems } from '../../../shared/utils/filterUtils';
 
 const defaultFormData: WarehouseFormData = {
   warehouse_code: '',

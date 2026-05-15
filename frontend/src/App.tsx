@@ -60,13 +60,13 @@ import NamePrefixSetup from './features/parameters/setup-company/name-prefixes/p
 import CustomerGroupSetup from './features/parameters/setup-company/customer-groups/pages/CustomerGroupSetup';
 import CustomerGradeSetup from './features/parameters/setup-company/customer-grades/pages/CustomerGradeSetup';
 import { CompanySetupPage } from './features/parameters/setup-company';
-import BranchSetup from './features/parameters/setup-branch/pages/BranchSetup';
-import WarehouseSetup from './features/parameters/setup-warehouse/pages/WarehouseSetup';
+import BranchSetup from './features/parameters/setup-organization/branch/pages/BranchSetup';
+import WarehouseSetup from './features/parameters/setup-organization/warehouse/pages/WarehouseSetup';
 import { MenuManagement } from './features/menu';
 import { Administration } from './features/administration';
 import { AccountManagement } from './features/accounts';
-import DepartmentSetup from './features/parameters/setup-company/department/pages/department';
-import EmployeePage from './features/parameters/setup-company/employee/pages/EmployeePage';
+import DepartmentSetup from './features/parameters/setup-organization/departments/pages/department';
+import EmployeePage from './features/parameters/setup-organization/employees/pages/EmployeePage';
 import {
   StockLayout,
   StockReceivePage,
@@ -181,10 +181,10 @@ function App() {
               <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
               <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
               <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
-              <Route path="setup-company/departments" element={<DepartmentSetup />} />
-              <Route path="setup-company/employees" element={<EmployeePage />} />
-              <Route path="setup-branch" element={<BranchSetup />} />
-              <Route path="setup-warehouse" element={<WarehouseSetup />} />
+              <Route path="setup-organization/branch" element={<BranchSetup />} />
+              <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
+              <Route path="setup-organization/departments" element={<DepartmentSetup />} />
+              <Route path="setup-organization/employees" element={<EmployeePage />} />
               <Route path="setup-number" element={<NumberSetup />} />
               <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
               <Route path="setup-sell/nationality" element={<NationalityPage />} />

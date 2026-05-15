@@ -59,8 +59,7 @@ const parametersMenuItems: NavMenuItem[] = [
         path: "/parameters/setup-company/finance-companies",
         label: "บริษัทไฟแนนซ์",
       },
-      { path: "/parameters/setup-company/departments", label: "แผนก" },
-      { path: "/parameters/setup-company/employees", label: "พนักงาน" },
+
       // {
       //   path: "/parameters/setup-company/vendor-companies",
       //   label: "บริษัทเจ้าหนี้",
@@ -98,8 +97,14 @@ const parametersMenuItems: NavMenuItem[] = [
       },
       { path: "/parameters/setup-finance/bank", label: "ธนาคาร" },
       { path: "/parameters/setup-finance/passbook", label: "สมุดบัญชีนำฝาก" },
-      { path: "/parameters/setup-finance/returned-check-reasons", label: "รหัสการคืนเช็ค" },
-      { path: "/parameters/setup-finance/cashier", label: "เครื่องเก็บเงิน แคชเชียร์" },
+      {
+        path: "/parameters/setup-finance/returned-check-reasons",
+        label: "รหัสการคืนเช็ค",
+      },
+      {
+        path: "/parameters/setup-finance/cashier",
+        label: "เครื่องเก็บเงิน แคชเชียร์",
+      },
     ],
   },
 
@@ -108,8 +113,10 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup องค์กร",
     icon: TbMapPin,
     children: [
-      {path: "/parameters/setup-branch", label: "สาขา"},
-      {path: "/parameters/setup-warehouse", label: "คลังสินค้า"},
+      { path: "/parameters/setup-organization/branch", label: "สาขา" },
+      { path: "/parameters/setup-organization/warehouse", label: "คลังสินค้า" },
+      { path: "/parameters/setup-organization/departments", label: "แผนก" },
+      { path: "/parameters/setup-organization/employees", label: "พนักงาน" },
     ],
   },
   {
@@ -141,7 +148,7 @@ const parametersMenuItems: NavMenuItem[] = [
       },
     ],
   },
-  
+
   {
     id: "sell-setup",
     label: "Setup ขาย",
