@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbBox, TbPlus, TbTrendingDown, TbFileText, TbInfoCircle } from 'react-icons/tb';
-import { LookupField } from '@/features/stock/components';
+import { LookupField } from '@/features/premiums/components';
 import { DepreciationProduct } from '../mockData';
 
 interface DepreciationFormProps {

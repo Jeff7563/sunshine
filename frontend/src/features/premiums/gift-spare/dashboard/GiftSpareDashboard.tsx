@@ -13,7 +13,8 @@ import { GiftSpareDashboardAction } from './quickActions';
 import StockAlerts from '../stock/StockAlerts';
 import StockTable from '../stock/StockTable';
 import { GiftStockItem } from '../stock/constants';
-import { PageHeader } from '@/components';
+
+import { PremiumsPageHeader } from '@/features/premiums/components';
 
 interface GiftSpareDashboardProps {
     items: GiftStockItem[];
@@ -53,15 +54,16 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
     onManageItem
 }) => {
     return (
-        <div className="flex flex-col gap-10">
-            <PageHeader
-                icon={TbBox}
-                title="จัดการสต็อกของแถม + อะไหล่"
-                breadcrumbs={[
-                    { label: 'พรีเมียม / ของแถม' },
-                    { label: 'แดชบอร์ดจัดการสต็อก', active: true }
-                ]}
-            />
+        <div className="p-8 bg-[#f8fafc] min-h-screen font-sans space-y-8 -m-6">
+            <div className="max-w-[1600px] mx-auto space-y-8">
+                <PremiumsPageHeader
+                    icon={TbBox}
+                    title="จัดการสต็อกของแถม + อะไหล่"
+                    breadcrumbs={[
+                        { label: 'พรีเมียม / ของแถม' },
+                        { label: 'แดชบอร์ดจัดการสต็อก', active: true }
+                    ]}
+                />
 
             <section className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <GiftSpareSummaryCards items={items} />
@@ -102,6 +104,7 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
             </section>
 
             <div className="pb-10" />
+            </div>
         </div>
     );
 };

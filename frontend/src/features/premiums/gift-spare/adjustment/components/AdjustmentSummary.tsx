@@ -5,12 +5,12 @@
 import React from 'react';
 import { TbAdjustments, TbPlus, TbHistory, TbTrendingUp, TbClock } from 'react-icons/tb';
 import { 
-    PageHeader, 
     DashboardMainTable, 
     ScrollToTop, 
     SearchBar, 
-    SummaryCard 
-} from '@/features/stock/components';
+    SummaryCard,
+    PremiumsPageHeader
+} from '@/features/premiums/components';
 
 interface AdjustmentSummaryProps {
     onNew: () => void;           // ฟังก์ชันเมื่อกดสร้างใบปรับปรุงใหม่
@@ -32,26 +32,23 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
             <div className="max-w-[1600px] mx-auto space-y-8">
                 
                 {/* ส่วนหัวหน้าจอ (Header) พร้อมปุ่มสร้างใหม่ */}
-                <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
-                    <PageHeader 
-                        icon={TbAdjustments} 
-                        title="บันทึกปรับปรุงยอดสินค้า" 
-                        onBack={() => window.history.back()}
-                        breadcrumbs={[
-                            { label: 'พรีเมียม / ของแถม' },
-                            { label: 'ปรับปรุงสต๊อกสินค้า', active: true }
-                        ]} 
-                    />
-                    <div className="flex items-center gap-3 w-full md:w-auto">
-                        <button 
-                            onClick={onNew}
-                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 group"
-                        >
-                            <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
-                            สร้างใบปรับปรุงใหม่
-                        </button>
-                    </div>
-                </div>
+                <PremiumsPageHeader 
+                    icon={TbAdjustments} 
+                    title="บันทึกปรับปรุงยอดสินค้า" 
+                    onBack={() => window.history.back()}
+                    breadcrumbs={[
+                        { label: 'พรีเมียม / ของแถม' },
+                        { label: 'ปรับปรุงสต๊อกสินค้า', active: true }
+                    ]} 
+                >
+                    <button 
+                        onClick={onNew}
+                        className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 group"
+                    >
+                        <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
+                        สร้างใบปรับปรุงใหม่
+                    </button>
+                </PremiumsPageHeader>
 
                 {/* ส่วนสรุปสถิติการปรับปรุง (Summary Cards) */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">

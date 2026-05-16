@@ -23,7 +23,7 @@ import {
 import type { IconType } from 'react-icons';
 import WarehouseStatusPage from './gift-spare/pages/WarehouseStatusPage';
 import InTransitItemsPage from './transfer/in-transit/InTransitItemsPage';
-import { SummaryCard } from '@/features/stock/components';
+import { SummaryCard } from '@/features/premiums/components';
 import { TbSum, TbActivity, TbAlertTriangle } from 'react-icons/tb';
 interface SubMenuItem {
   path: string;

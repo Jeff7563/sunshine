@@ -7,7 +7,8 @@ import {
     MOCK_WAREHOUSES, 
     MOCK_BRANCHES, 
     MOCK_EMPLOYEES, 
-    MOCK_PO_NUMBERS 
+    MOCK_PO_NUMBERS,
+    MOCK_PRODUCTS
 } from '@/features/premiums/mockData';
 
 export { 
@@ -15,17 +16,9 @@ export {
     MOCK_WAREHOUSES, 
     MOCK_BRANCHES, 
     MOCK_EMPLOYEES, 
-    MOCK_PO_NUMBERS 
+    MOCK_PO_NUMBERS,
+    MOCK_PRODUCTS
 };
-
-export const MOCK_PRODUCTS = [
-    { code: '61100-K2J-TH0ZB', name: 'บังโคลนหน้า (Front Fender)', unit: 'ชิ้น' },
-    { code: '64330-K58-TC0ZD', name: 'ฝาครอบตัวล่าง (Lower Cover)', unit: 'ชิ้น' },
-    { code: '81131-K0G-900ZC', name: 'ฝาครอบถังน้ำมัน (Fuel Tank Cover)', unit: 'ชิ้น' },
-    { code: '53205-K2J-T10ZE', name: 'ฝาครอบแฮนด์ตัวบน (Upper Handle Cover)', unit: 'ชิ้น' },
-    { code: 'GIFT-001', name: 'หมวกกันน็อค Sunshine V.1', unit: 'ใบ' },
-    { code: 'GIFT-002', name: 'เสื้อแจ็คเก็ต Sunshine Racing', unit: 'ตัว' },
-];
 
 export const INITIAL_FORM = {
     branch: 'RT',

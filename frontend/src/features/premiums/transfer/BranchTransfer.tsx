@@ -15,7 +15,7 @@ import {
     TbCalendar, TbBox, TbTruckDelivery, 
     TbInfoCircle, TbTrash, TbDownload, TbArrowLeftRight
 } from 'react-icons/tb';
-import { StickyFormHeader, PageHeader, DashboardMainTable, SearchBar, LookupField } from '@/features/stock/components';
+import { StickyFormHeader, PageHeader, DashboardMainTable, SearchBar, LookupField } from '@/features/premiums/components';
 import type { TransferVehicleItem } from '@/features/stock/stock-transfer/types';
 import { MOCK_BRANCHES, MOCK_EMPLOYEES } from '@/features/premiums/mockData';
 

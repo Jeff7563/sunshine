@@ -12,7 +12,7 @@ import {
     TbCheck
 } from 'react-icons/tb';
 import { WarehouseStock } from '../types';
-import { StickyFormHeader } from '@/features/stock/components';
+import { StickyFormHeader } from '@/features/premiums/components';
 
 interface WarehouseAddViewProps {
     warehousesLength: number;

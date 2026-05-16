@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbPlus, TbHistory, TbCurrencyDollar, TbPackage, TbTrendingUp } from 'react-icons/tb';
-import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '@/features/stock/components';
+import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '@/features/premiums/components';
 import { PriceUpdateRecord } from '../mockData';
 
 interface PriceUpdateHistoryProps {

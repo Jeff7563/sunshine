@@ -38,3 +38,12 @@ export const MOCK_PO_NUMBERS = [
     { no: 'PO2604003', date: '27/04/2026', supplier: 'บริษัท ไทยซูซูกิ มอเตอร์ จำกัด', amount: 89000, status: 'รับบางส่วน' },
     { no: 'PO2604004', date: '28/04/2026', supplier: 'ห้างหุ้นส่วนจำกัด พีเอส อะไหล่ยนต์', amount: 15000, status: 'รอรับสินค้า' },
 ];
+
+export const MOCK_PRODUCTS = [
+    { code: '61100-K2J-TH0ZB', name: 'บังโคลนหน้า (Front Fender)', unit: 'ชิ้น' },
+    { code: '64330-K58-TC0ZD', name: 'ฝาครอบตัวล่าง (Lower Cover)', unit: 'ชิ้น' },
+    { code: '81131-K0G-900ZC', name: 'ฝาครอบถังน้ำมัน (Fuel Tank Cover)', unit: 'ชิ้น' },
+    { code: '53205-K2J-T10ZE', name: 'ฝาครอบแฮนด์ตัวบน (Upper Handle Cover)', unit: 'ชิ้น' },
+    { code: 'GIFT-001', name: 'หมวกกันน็อค Sunshine V.1', unit: 'ใบ' },
+    { code: 'GIFT-002', name: 'เสื้อแจ็คเก็ต Sunshine Racing', unit: 'ตัว' },
+];

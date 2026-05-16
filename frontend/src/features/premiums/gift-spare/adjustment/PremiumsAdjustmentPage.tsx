@@ -87,7 +87,6 @@ const PremiumsAdjustmentPage = () => {
                 <AdjustmentEntry 
                     onBack={() => setView('list')}
                     onSave={submitAdjustment}
-                    onInquiry={() => setShowInquiryModal(true)}
                     items={items}
                 />
             )}

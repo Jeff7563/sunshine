@@ -1,3 +1,5 @@
+export * from './PremiumsPageHeader';
+
 /**
  * ═══ Standardized UI V4 (Global Components) ═══
  * คอมโพเนนต์มาตรฐานที่ดึงมาจากส่วนกลาง (@/components) เพื่อคุมธีม V4 ให้เหมือนกันทั้งระบบ

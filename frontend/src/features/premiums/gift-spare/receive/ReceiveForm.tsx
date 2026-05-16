@@ -6,7 +6,7 @@ import React from 'react';
 import { 
     TbTruckDelivery, TbFileText, TbFolder, TbDownload, TbCalendar, TbUser, TbPlus, TbX 
 } from 'react-icons/tb';
-import { StickyFormHeader } from '@/features/stock/components';
+import { StickyFormHeader } from '@/features/premiums/components';
 
 interface ReceiveFormProps {
     form: any;

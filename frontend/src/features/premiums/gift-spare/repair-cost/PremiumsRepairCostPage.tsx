@@ -8,39 +8,72 @@
  * 4. ฟังก์ชันสรุปค่าใช้จ่ายแยกตามประเภทงานซ่อม
  * 5. (หมายเหตุ: ปัจจุบันระบบอยู่ระหว่างการพัฒนา UI/UX เพิ่มเติม)
  */
-import React from 'react';
-import { TbArrowLeft, TbTools } from 'react-icons/tb';
+import React, { useState } from 'react';
+import Swal from 'sweetalert2';
+import { RepairCostSummary } from './components/RepairCostSummary';
+import { RepairCostEntry } from './components/RepairCostEntry';
+import { MOCK_REPAIR_RECORDS } from './mockData';
 
-interface PremiumsRepairCostPageProps {
-    onBack?: () => void;
-}
+const PremiumsRepairCostPage: React.FC = () => {
+    const [view, setView] = useState<'list' | 'entry'>('list');
+    const [search, setSearch] = useState('');
+    const [selectedRecord, setSelectedRecord] = useState<any>(null);
 
-const PremiumsRepairCostPage: React.FC<PremiumsRepairCostPageProps> = ({ onBack }) => {
+    const handleNew = () => {
+        setSelectedRecord(null);
+        setView('entry');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleEdit = (record: any) => {
+        setSelectedRecord(record);
+        setView('entry');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleSave = () => {
+        void Swal.fire({
+            title: 'ยืนยันการบันทึก?',
+            text: 'คุณต้องการบันทึกข้อมูลต้นทุนค่าซ่อมใช่หรือไม่?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#f97316',
+            cancelButtonColor: '#94a3b8',
+            confirmButtonText: 'ยืนยันการบันทึก',
+            cancelButtonText: 'ยกเลิก',
+            customClass: {
+                popup: 'rounded-[2rem]',
+                confirmButton: 'rounded-xl px-8 py-3 font-bold',
+                cancelButton: 'rounded-xl px-8 py-3 font-bold'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                void Swal.fire('สำเร็จ', 'บันทึกข้อมูลต้นทุนเรียบร้อยแล้ว', 'success');
+                setView('list');
+            }
+        });
+    };
+
     return (
-        <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex items-center justify-between bg-white p-6 border border-gray-200 rounded-3xl shadow-sm">
-                <div className="flex items-center gap-5">
-                    <button 
-                        onClick={() => onBack ? onBack() : window.history.back()} 
-                        className="p-3 hover:bg-orange-50 rounded-2xl text-gray-400 hover:text-orange-600 transition-all border border-transparent hover:border-orange-100"
-                    >
-                        <TbArrowLeft size={24} />
-                    </button>
-                    <div>
-                        <h2 className="text-2xl font-bold text-gray-800">ต้นทุนการซ่อมแซม</h2>
-                        <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-wider">Premium Repair Cost Management</p>
-                    </div>
-                </div>
-            </div>
-
-            <div className="bg-white border border-dashed border-gray-300 rounded-[32px] p-20 flex flex-col items-center justify-center text-center">
-                <div className="w-24 h-24 rounded-full bg-orange-50 flex items-center justify-center text-orange-200 mb-6 shadow-sm border border-orange-100">
-                    <TbTools size={48} />
-                </div>
-                <h4 className="text-xl font-bold text-gray-400">อยู่ระหว่างการพัฒนา</h4>
-                <p className="text-sm font-semibold text-gray-400 mt-2 max-w-xs">หน้านี้กำลังอยู่ระหว่างการปรับปรุงระบบต้นทุนการซ่อมแซมสินค้าพรีเมียม</p>
-            </div>
-        </div>
+        <>
+            {view === 'list' ? (
+                <RepairCostSummary 
+                    onNew={handleNew}
+                    onEdit={handleEdit}
+                    records={MOCK_REPAIR_RECORDS}
+                    search={search}
+                    setSearch={setSearch}
+                />
+            ) : (
+                <RepairCostEntry 
+                    onBack={() => setView('list')}
+                    onSave={handleSave}
+                    onNew={handleNew}
+                    onInquiry={() => setView('list')}
+                    record={selectedRecord}
+                />
+            )}
+        </>
     );
 };
 

@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbTruckDelivery, TbDownload, TbFileText } from 'react-icons/tb';
-import { SearchBar } from '@/features/stock/components';
+import { SearchBar } from '@/features/premiums/components';
 
 interface TrackingInTransitProps {
     rows: any[];

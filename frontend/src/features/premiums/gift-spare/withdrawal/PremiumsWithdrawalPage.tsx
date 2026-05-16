@@ -5,7 +5,7 @@
 import { useState, useRef } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
-import { ScrollToTop, StickyFormHeader } from '@/features/stock/components';
+import { ScrollToTop, StickyFormHeader } from '@/features/premiums/components';
 import { TbClipboardList } from 'react-icons/tb';
 
 // Import Mock Data & Constants

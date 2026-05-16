@@ -1,10 +1,10 @@
 /**
  * ส่วนหน้าจอสำหรับบันทึกข้อมูล (Entry/Form View) - หน้าบันทึกส่งของคืนผู้จำหน่าย
- * ใช้ LookupField จาก stock/components เพื่อให้ได้รูปแบบเดียวกันกับระบบหลัก
+ * ใช้คอมโพเนนต์มาตรฐานจาก @/features/premiums/components
  */
 import React, { useState } from 'react';
 import { TbTruckReturn, TbFileText, TbPackage, TbReceipt, TbPlus } from 'react-icons/tb';
-import { StickyFormHeader, ScrollToTop, LookupField } from '@/components';
+import { StickyFormHeader, ScrollToTop, LookupField } from '@/features/premiums/components';
 
 // ─── ชนิดข้อมูล Props ───────────────────────────────────────────────────────
 interface ReturnVendorEntryProps {

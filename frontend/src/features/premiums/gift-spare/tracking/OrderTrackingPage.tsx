@@ -7,7 +7,7 @@ import { TbTruckDelivery } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 
 // Standard Components
-import { PageHeader } from '@/features/stock/components';
+import { PageHeader } from '@/features/premiums/components';
 
 // Sub-components
 import TrackingSearch from './TrackingSearch';

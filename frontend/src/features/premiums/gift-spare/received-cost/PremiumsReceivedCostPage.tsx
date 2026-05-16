@@ -7,7 +7,7 @@ import {
     TbBox, 
     TbTruck
 } from 'react-icons/tb';
-import { StickyFormHeader } from '@/features/stock/components';
+import { StickyFormHeader } from '@/features/premiums/components';
 
 // Import Modular Components
 import ReceivingHeaderInfo from './components/ReceivingHeaderInfo';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { LookupModal } from '@/features/stock/components';
+import { LookupModal } from '@/features/premiums/components';
 
 interface SelectionModalProps {
     isOpen: boolean;

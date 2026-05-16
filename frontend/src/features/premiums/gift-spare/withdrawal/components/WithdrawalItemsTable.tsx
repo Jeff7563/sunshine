@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbLayoutGrid, TbPlus, TbX, TbCheck, TbSearch } from 'react-icons/tb';
-import { DashboardMainTable } from '@/features/stock/components';
+import { DashboardMainTable } from '@/features/premiums/components';
 import { WithdrawalItem } from '../mockData';
 
 interface WithdrawalItemsTableProps {

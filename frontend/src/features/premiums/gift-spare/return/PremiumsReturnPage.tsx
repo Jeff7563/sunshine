@@ -14,7 +14,7 @@ import {
 import { 
     ScrollToTop, 
     StickyFormHeader
-} from '@/features/stock/components';
+} from '@/features/premiums/components';
 
 // Import Mock Data & Components
 import { 

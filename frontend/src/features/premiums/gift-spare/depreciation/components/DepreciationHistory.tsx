@@ -1,6 +1,7 @@
 import React from 'react';
 import { TbPlus, TbHistory, TbTrendingDown, TbFileText, TbCalendar } from 'react-icons/tb';
-import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '../../../../stock/components';
+import { DashboardMainTable, SearchBar, SummaryCard } from '../../../../stock/components';
+import { PremiumsPageHeader } from '@/features/premiums/components';
 import { DepreciationRecord } from '../mockData';
 
 interface DepreciationHistoryProps {
@@ -21,22 +22,21 @@ const DepreciationHistory: React.FC<DepreciationHistoryProps> = ({
     return (
         <div className="max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-700">
             {/* Header Standard V4 */}
-            <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
-                <PageHeader 
-                    icon={TbTrendingDown} 
-                    title="บันทึกตัดค่าเสื่อมสินค้า" 
-                    breadcrumbs={[
-                        { label: 'พรีเมียม / ของแถม' },
-                        { label: 'ตัดค่าเสื่อมสินค้า', active: true }
-                    ]} 
-                />
+            <PremiumsPageHeader 
+                icon={TbTrendingDown} 
+                title="บันทึกตัดค่าเสื่อมสินค้า" 
+                breadcrumbs={[
+                    { label: 'พรีเมียม / ของแถม' },
+                    { label: 'ตัดค่าเสื่อมสินค้า', active: true }
+                ]} 
+            >
                 <button 
                     onClick={onNewEntry}
                     className="flex items-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
                 >
                     <TbPlus size={22} /> บันทึกตัดค่าเสื่อมใหม่
                 </button>
-            </div>
+            </PremiumsPageHeader>
 
             {/* Stats Grid Standard V4 */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

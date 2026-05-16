@@ -15,7 +15,7 @@ import {
     TbCheck, TbInfoCircle, TbSearch, TbTrash,
     TbShoppingCart, TbArrowRight
 } from 'react-icons/tb';
-import { StickyFormHeader, PageHeader, DashboardMainTable, SearchBar, LookupField } from '@/features/stock/components';
+import { StickyFormHeader, PageHeader, DashboardMainTable, SearchBar, LookupField } from '@/features/premiums/components';
 import { MOCK_BRANCHES, MOCK_WAREHOUSES, MOCK_EMPLOYEES } from '@/features/premiums/mockData';
 
 // Import New Modular Components

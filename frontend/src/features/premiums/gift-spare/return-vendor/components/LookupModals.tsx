@@ -1,5 +1,6 @@
 import React from 'react';
 import { TbBuildingStore, TbSearch, TbX } from 'react-icons/tb';
+import { MOCK_BRANCH_EMPLOYEES, MOCK_VENDORS } from '../mockData';
 
 export const SimpleLookupModal: React.FC<{ 
     title: string; 
@@ -14,7 +15,7 @@ export const SimpleLookupModal: React.FC<{
                 <button onClick={onClose}><TbX size={24} /></button>
             </div>
             <div className="p-10 space-y-4">
-                {['01 - สำนักงานใหญ่', '02 - สาขาบางแค', '03 - สาขารังสิต', 'SP137 - สมพร ใจดี', 'SP138 - สมชาย รักดี'].map(item => (
+                {MOCK_BRANCH_EMPLOYEES.map(item => (
                     <button 
                         key={item}
                         onClick={() => onSelect(item)}
@@ -61,11 +62,7 @@ export const SupplierLookupModal: React.FC<{
                             </tr>
                         </thead>
                         <tbody className="text-sm font-bold text-slate-700">
-                            {[
-                                { id: 'V001', name: 'บริษัท ไทยฮอนด้า จำกัด', tel: '02-123-4567' },
-                                { id: 'V002', name: 'หจก. เอส.พี. อะไหล่ยนต์', tel: '02-987-6543' },
-                                { id: 'V003', name: 'บริษัท อะไหล่ดีดี จำกัด', tel: '081-111-2222' }
-                            ].map(vendor => (
+                            {MOCK_VENDORS.map(vendor => (
                                 <tr key={vendor.id} className="border-t border-slate-50 hover:bg-orange-50/50 transition-colors group">
                                     <td className="px-6 py-5 text-orange-600">{vendor.id}</td>
                                     <td className="px-6 py-5">{vendor.name}</td>

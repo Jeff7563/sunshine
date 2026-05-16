@@ -10,7 +10,7 @@ import {
     ScrollToTop, 
     SearchBar, 
     SummaryCard
-} from '@/features/stock/components';
+} from '@/features/premiums/components';
 
 interface ReturnVendorSummaryProps {
     onNew: () => void;           // ฟังก์ชันเมื่อกดสร้างรายการใหม่

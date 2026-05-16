@@ -7,39 +7,72 @@
  * 3. ฟังก์ชันสรุปยอดภาษีที่ต้องชำระเพิ่มเติมหรือขอคืนตามระเบียบกรมสรรพากร
  * 4. (หมายเหตุ: ปัจจุบันระบบอยู่ระหว่างการพัฒนาโครงสร้างข้อมูลและ UI/UX)
  */
-import React from 'react';
-import { TbArrowLeft, TbFileInvoice } from 'react-icons/tb';
+import React, { useState } from 'react';
+import Swal from 'sweetalert2';
+import { RetroactiveTaxSummary } from './components/RetroactiveTaxSummary';
+import { RetroactiveTaxEntry } from './components/RetroactiveTaxEntry';
+import { MOCK_TAX_RECORDS } from './mockData';
 
-interface PremiumsRetroactiveTaxPageProps {
-    onBack?: () => void;
-}
+const PremiumsRetroactiveTaxPage: React.FC = () => {
+    const [view, setView] = useState<'list' | 'entry'>('list');
+    const [search, setSearch] = useState('');
+    const [selectedRecord, setSelectedRecord] = useState<any>(null);
 
-const PremiumsRetroactiveTaxPage: React.FC<PremiumsRetroactiveTaxPageProps> = ({ onBack }) => {
+    const handleNew = () => {
+        setSelectedRecord(null);
+        setView('entry');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleEdit = (record: any) => {
+        setSelectedRecord(record);
+        setView('entry');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleSave = () => {
+        void Swal.fire({
+            title: 'ยืนยันการบันทึกปรับปรุง?',
+            text: 'คุณต้องการบันทึกข้อมูลการปรับปรุงภาษีย้อนหลังใช่หรือไม่?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#f97316',
+            cancelButtonColor: '#94a3b8',
+            confirmButtonText: 'ยืนยันการบันทึก',
+            cancelButtonText: 'ยกเลิก',
+            customClass: {
+                popup: 'rounded-[2rem]',
+                confirmButton: 'rounded-xl px-8 py-3 font-bold',
+                cancelButton: 'rounded-xl px-8 py-3 font-bold'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                void Swal.fire('สำเร็จ', 'บันทึกข้อมูลปรับปรุงภาษีเรียบร้อยแล้ว', 'success');
+                setView('list');
+            }
+        });
+    };
+
     return (
-        <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex items-center justify-between bg-white p-6 border border-gray-200 rounded-3xl shadow-sm">
-                <div className="flex items-center gap-5">
-                    <button 
-                        onClick={() => onBack ? onBack() : window.history.back()} 
-                        className="p-3 hover:bg-orange-50 rounded-2xl text-gray-400 hover:text-orange-600 transition-all border border-transparent hover:border-orange-100"
-                    >
-                        <TbArrowLeft size={24} />
-                    </button>
-                    <div>
-                        <h2 className="text-2xl font-bold text-gray-800">ภาษีย้อนหลัง</h2>
-                        <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-wider">Premium Retroactive Tax Management</p>
-                    </div>
-                </div>
-            </div>
-
-            <div className="bg-white border border-dashed border-gray-300 rounded-[32px] p-20 flex flex-col items-center justify-center text-center">
-                <div className="w-24 h-24 rounded-full bg-orange-50 flex items-center justify-center text-orange-200 mb-6 shadow-sm border border-orange-100">
-                    <TbFileInvoice size={48} />
-                </div>
-                <h4 className="text-xl font-bold text-gray-400">อยู่ระหว่างการพัฒนา</h4>
-                <p className="text-sm font-semibold text-gray-400 mt-2 max-w-xs">หน้านี้กำลังอยู่ระหว่างการปรับปรุงระบบจัดการภาษีย้อนหลังสินค้าพรีเมียม</p>
-            </div>
-        </div>
+        <>
+            {view === 'list' ? (
+                <RetroactiveTaxSummary 
+                    onNew={handleNew}
+                    onEdit={handleEdit}
+                    records={MOCK_TAX_RECORDS}
+                    search={search}
+                    setSearch={setSearch}
+                />
+            ) : (
+                <RetroactiveTaxEntry 
+                    onBack={() => setView('list')}
+                    onSave={handleSave}
+                    onNew={handleNew}
+                    onInquiry={() => setView('list')}
+                    record={selectedRecord}
+                />
+            )}
+        </>
     );
 };
 
