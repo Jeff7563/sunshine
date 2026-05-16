@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { TbEdit, TbTrash, TbPlus, TbX, TbReceipt } from 'react-icons/tb';
 import { FaPiggyBank } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -50,6 +50,8 @@ const emptyFormData: PaymentTypeFormData = {
   is_active: true,
 };
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const PaymentTypeSetup = () => {
   const [items, setItems] = useState<PaymentTypeItem[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -57,6 +59,8 @@ const PaymentTypeSetup = () => {
   const [formData, setFormData] = useState<PaymentTypeFormData>({ ...emptyFormData });
   const [searchTerm] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const paymentCodeLookupColumns: LookupColumn[] = [
@@ -88,6 +92,18 @@ const PaymentTypeSetup = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<PaymentTypeItem>[] = [
     {
@@ -483,9 +499,20 @@ const PaymentTypeSetup = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={TbReceipt}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={false}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );
