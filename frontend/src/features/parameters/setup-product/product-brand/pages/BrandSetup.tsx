@@ -10,7 +10,8 @@ import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import ActionButtons from "../../shared/components/ActionButtons";
 import type { BrandItem, BrandFormData } from "../types";
-import { BRAND_MOCK_DATA, BRAND_INITIAL_FORM } from "../mocks/brand.mocks";
+import { MOCK_BRANDS } from "../../../../../mocks";
+const BRAND_INITIAL_FORM = { brand_name: "", remark: "", is_active: true };
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -30,7 +31,7 @@ const BrandSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<BrandItem, BrandFormData>({
-    initialData: BRAND_MOCK_DATA,
+    initialData: MOCK_BRANDS as any,
     initialForm: BRAND_INITIAL_FORM,
     searchFields: ["brand_id", "brand_name", "remark"],
     toFormData: (item) => ({

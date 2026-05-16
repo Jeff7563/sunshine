@@ -1,7 +1,7 @@
+import { MOCK_CUSTOMER_GROUPS } from '@/mocks';
 import type { CustomerGroup, CustomerGroupFormData } from '../types';
-import { CUSTOMER_GROUP_MOCK_DATA } from '../mocks/customerGroup.mocks';
 
-let mockCustomerGroups: CustomerGroup[] = [...CUSTOMER_GROUP_MOCK_DATA];
+let mockCustomerGroups: CustomerGroup[] = [...MOCK_CUSTOMER_GROUPS] as any;
 
 const getNextId = () => mockCustomerGroups.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 

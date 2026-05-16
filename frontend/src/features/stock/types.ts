@@ -1,7 +1,7 @@
 // === Global Types สำหรับระบบสต็อกรถ ===
 
 // สถานะสต็อกรถ
-export type StockStatus = 'พร้อมขาย' | 'จองแล้ว' | 'รับเทิร์น' | 'ประมูล' | 'รับซื้อ' | 'รถคืน' | 'In Stock' | 'Ready for Sale';
+export type StockStatus = 'พร้อมขาย' | 'จองแล้ว' | 'ขายแล้ว' | 'รับเทิร์น' | 'ประมูล' | 'รับซื้อ' | 'รถคืน' | 'In Stock' | 'Ready for Sale';
 
 // สภาพสินค้า
 export type VehicleCondition = 'ใหม่' | 'มือสอง';
@@ -141,6 +141,6 @@ export interface MasterVehicle {
   updated_at: string;
 }
 
-// Shared types re-exported from sub-features for cross-module use
-export type { BranchItem, BranchFormData } from './stock-branch/types';
-export type { WarehouseItem, WarehouseFormData } from './stock-warehouse/types';
+// Shared types re-exported from parameters for cross-module use
+export type { BranchItem, BranchFormData } from '../parameters/setup-organization/branch/types';
+export type { WarehouseItem, WarehouseFormData } from '../parameters/setup-organization/warehouse/types';

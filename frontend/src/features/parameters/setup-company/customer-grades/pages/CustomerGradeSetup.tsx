@@ -7,13 +7,15 @@ import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { MOCK_CUSTOMER_GRADES, INITIAL_CUSTOMER_GRADE_FORM } from '@/mocks';
 import type { CustomerGrade, CustomerGradeFormData } from '../types';
-import { CUSTOMER_GRADE_MOCK_DATA, CUSTOMER_GRADE_INITIAL_FORM } from '../mocks/customerGrade.mocks';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const CustomerGradeSetup = () => {
-  const [items, setItems] = useState<CustomerGrade[]>(CUSTOMER_GRADE_MOCK_DATA);
+  const [items, setItems] = useState<CustomerGrade[]>(MOCK_CUSTOMER_GRADES as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CustomerGradeFormData>(CUSTOMER_GRADE_INITIAL_FORM);
+  const [formData, setFormData] = useState<CustomerGradeFormData>(INITIAL_CUSTOMER_GRADE_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -89,7 +91,7 @@ const CustomerGradeSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(CUSTOMER_GRADE_INITIAL_FORM);
+    setFormData(INITIAL_CUSTOMER_GRADE_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };

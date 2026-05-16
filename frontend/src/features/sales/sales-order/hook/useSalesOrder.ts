@@ -1,0 +1,383 @@
+import { useMemo, useState } from 'react';
+import type {
+  SalesAccessoryItem,
+  SalesOrderFormData,
+  SalesOrderGiftItem,
+  SalesOrderSummary,
+} from '../types';
+
+// ─── Types ─────────────────────────────────────────────────────────────────────
+
+export type SalesOrderStatus = 'pending' | 'completed' | 'cancelled';
+
+export type SalesOrderListItem = SalesOrderFormData & {
+  id: number;
+  status: SalesOrderStatus;
+  netVehiclePrice: number;
+  accessoryTotal: number;
+  grand_total: number;
+  balance: number;
+  created_at: string;
+  updated_at?: string;
+};
+
+// ─── Constants ─────────────────────────────────────────────────────────────────
+
+import { MOCK_PREMIUM_PRODUCTS as ALL_GIFT_ITEMS } from '@/mocks';
+
+const MOCK_GIFTS: SalesOrderGiftItem[] = ALL_GIFT_ITEMS
+  .filter(item => item.group === 2)
+  .map(item => ({
+    id: Number(item.id.replace('GF-', '')),
+    name: item.nameTh,
+    quantity: 1,
+    unitPrice: 0
+  }));
+
+const INITIAL_FORM: SalesOrderFormData = {
+  // ── เอกสาร ──
+  saleDocumentNo: '',
+  contractDate: new Date().toISOString().split('T')[0] ?? '',
+  salesDate: new Date().toISOString().split('T')[0] ?? '',
+  bookingNo: '',
+  quotationNo: '',
+  creditApprovalNo: '',
+  approvalNo: '',
+  invoiceNumber: '',
+  invoiceDate: '',
+  taxInvoiceNo: '',
+  
+  taxInvoiceDate: '',
+  releaseDocumentNo: '',
+  releaseNo: '',
+  releaseDate: '',
+  debitNoteNo: '',
+  debitNoteAmount: 0,
+  debitNoteDate: '',
+  creditNoteAmount: 0,
+  prorateDocumentNo: '',
+  proratePolicyNo: '',
+  insuranceDocumentNo: '',
+  insurancePolicyNo: '',
+
+  // ── สาขา / พนักงาน ──
+  branch_id: 0,
+  salesPersonId: '',
+  salesPersonName: '',
+  salespersonId: '',
+  salespersonName: '',
+  salespersonCommission: 0,
+  externalCommission: 0,
+  commission: 0,
+
+  // ── ลูกค้า ──
+  customerId: '',
+  customerCode: '',
+  customerName: '',
+  customerPhone: '',
+  prefix: '',
+  firstName: '',
+  lastName: '',
+
+  // ── สินค้า ──
+  productCode: '',
+  productName: '',
+  chassisNo: '',
+  licensePlate: '',
+  color: '',
+
+  // ── ราคา ──
+  vehiclePrice: 0,
+  discount: 0,
+  cashDiscount: 0,
+  downPayment: 0,
+  vatRate: 7,
+  paidAmount: 0,
+  creditTerm: 0,
+  dueDate: '',
+
+  // ── ประเภทการขาย ──
+  saleType: 'cash',
+  vatType: 'include',
+  paymentMethod: '',
+  printAddress: '1',
+
+  // ── ประกัน / พ.ร.บ ──
+  hasInsurance: false,
+  insurancePremium: 0,
+  insuranceAmount: 0,
+  insuranceCost: 0,
+  hasCompulsory: false,
+  compulsoryPremium: 0,
+  prorateAmount: 0,
+  prorateCost: 0,
+
+  // ── กิจกรรม / เอกสาร ──
+  salesActivity: '',
+  referrer: '',
+  referrerId: '',
+  referrerName: '',
+  referrerCommission: 0,
+  giftValue: 0,
+  otherExpenses: 0,
+  remark: '',
+  otherNotes: '',
+
+  // ── เอกสารรับ ──
+  idCardReceived: false,
+  contractSigned: false,
+
+  // ── รายการ ──
+  accessories: [],
+  gifts: MOCK_GIFTS,
+  paymentItems: [],
+
+  // ── อื่นๆ ──
+  order_type: '',
+  order_code: '',
+  order_date: '',
+  first_name: '',
+  last_name: '',
+  brand: '',
+  model: '',
+  variant: '',
+  color_name: '',
+  size: '',
+  grand_total: 0,
+  salesperson_code: '',
+
+    // ── เพิ่มใหม่ ──
+  booking_code: '',
+  booking_date: '',
+
+  
+  
+};
+
+// ─── Helpers ───────────────────────────────────────────────────────────────────
+
+const calcAccessoryTotal = (accessories: SalesAccessoryItem[]): number =>
+  (accessories ?? []).reduce(
+    (sum, a) => sum + (a.unit_price * a.quantity - a.discount),
+    0,
+  );
+
+const calcPaymentTotal = (paymentItems: any[]): number =>
+  (paymentItems ?? []).reduce(
+    (sum, item) => sum + ((item.amount ?? 0) - (item.discount ?? 0)),
+    0,
+  );
+
+const mapToListItem = (
+  payload: SalesOrderFormData,
+  id: number,
+  status: SalesOrderStatus,
+  existingCreatedAt?: string,
+): SalesOrderListItem => {
+  const accessoryTotal = calcAccessoryTotal(payload.accessories);
+  const netVehiclePrice = (payload.vehiclePrice ?? 0) + accessoryTotal - (payload.cashDiscount ?? 0);
+  const grand_total = netVehiclePrice;
+  const paidFromItems = calcPaymentTotal(payload.paymentItems);
+  const balance = Math.max(grand_total - paidFromItems, 0);
+
+  return {
+    ...payload,
+    id,
+    status,
+    accessoryTotal,
+    netVehiclePrice,
+    grand_total,
+    balance,
+    created_at: existingCreatedAt ?? new Date().toISOString(),
+    updated_at: existingCreatedAt ? new Date().toISOString() : undefined,
+  };
+};
+
+const makeEmptyPaymentItem = () => ({
+  id: Date.now(),
+  paidBy: '',
+  label: '',
+  hasTax: false,
+  amount: 0,
+  discount: 0,
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// HOOK
+// ══════════════════════════════════════════════════════════════════════════════
+
+export const useSalesOrder = () => {
+  const [formData, setFormData] = useState<SalesOrderFormData>({
+    ...INITIAL_FORM,
+    paymentItems: [makeEmptyPaymentItem()],
+  });
+
+  const [items, setItems] = useState<SalesOrderListItem[]>([]);
+
+  // ── Summary (derived) ────────────────────────────────────────────────────────
+
+  const summary = useMemo<SalesOrderSummary>(() => {
+    const giftTotal = (formData.gifts ?? []).reduce(
+      (sum, item) => sum + item.quantity * item.unitPrice,
+      0,
+    );
+    const accessoryTotal = calcAccessoryTotal(formData.accessories);
+    const netVehiclePrice =
+      (formData.vehiclePrice ?? 0) + accessoryTotal - (formData.cashDiscount ?? 0) - (formData.discount ?? 0);
+    const insuranceTotal =
+      (formData.hasInsurance ? (formData.insurancePremium ?? 0) : 0) +
+      (formData.hasCompulsory ? (formData.compulsoryPremium ?? 0) : 0);
+    const totalDue = netVehiclePrice + giftTotal + insuranceTotal;
+    const paidFromItems = calcPaymentTotal(formData.paymentItems);
+    const balance = Math.max(totalDue - paidFromItems, 0);
+
+    return { giftTotal, netVehiclePrice, insuranceTotal, totalDue, balance };
+  }, [formData]);
+
+  // ── Form Field Setter ────────────────────────────────────────────────────────
+
+  const setField = <K extends keyof SalesOrderFormData>(
+    key: K,
+    value: SalesOrderFormData[K],
+  ) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  // ── Gift Items ───────────────────────────────────────────────────────────────
+
+  const addGiftItem = () => {
+    setFormData((prev) => ({
+      ...prev,
+      gifts: [...(prev.gifts ?? []), { id: Date.now(), name: '', quantity: 1, unitPrice: 0 }],
+    }));
+  };
+
+  const setGiftItem = (id: number, patch: Partial<Omit<SalesOrderGiftItem, 'id'>>) => {
+    setFormData((prev) => ({
+      ...prev,
+      gifts: (prev.gifts ?? []).map((g) => (g.id === id ? { ...g, ...patch } : g)),
+    }));
+  };
+
+  const removeGiftItem = (id: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      gifts: (prev.gifts ?? []).filter((g) => g.id !== id),
+    }));
+  };
+
+  // ── Accessories ──────────────────────────────────────────────────────────────
+
+  const addAccessory = (item: Omit<SalesAccessoryItem, 'id'>) => {
+    setFormData((prev) => ({
+      ...prev,
+      accessories: [...(prev.accessories ?? []), { ...item, id: Date.now() }],
+    }));
+  };
+
+  const removeAccessory = (id: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      accessories: (prev.accessories ?? []).filter((a) => a.id !== id),
+    }));
+  };
+
+  // ── Payment Items ────────────────────────────────────────────────────────────
+
+  const addPaymentItem = () => {
+    setFormData((prev) => ({
+      ...prev,
+      paymentItems: [...(prev.paymentItems ?? []), makeEmptyPaymentItem()],
+    }));
+  };
+
+  const updatePaymentItem = (idx: number, patch: Partial<(typeof formData.paymentItems)[number]>) => {
+    setFormData((prev) => ({
+      ...prev,
+      paymentItems: (prev.paymentItems ?? []).map((item, i) =>
+        i === idx ? { ...item, ...patch } : item,
+      ),
+    }));
+  };
+
+  const removePaymentItem = (idx: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      paymentItems: (prev.paymentItems ?? []).filter((_, i) => i !== idx),
+    }));
+  };
+
+  // ── Form Actions ─────────────────────────────────────────────────────────────
+
+  const resetForm = () => {
+    setFormData({ ...INITIAL_FORM, paymentItems: [makeEmptyPaymentItem()] });
+  };
+
+  const submitOrder = (): SalesOrderFormData => ({ ...formData });
+
+  // ── List CRUD ────────────────────────────────────────────────────────────────
+
+  const addItem = (payload: SalesOrderFormData) => {
+    setItems((prev) => [...prev, mapToListItem(payload, Date.now(), 'pending')]);
+  };
+
+  const updateItem = (id: number, payload: SalesOrderFormData) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? mapToListItem(payload, id, item.status, item.created_at)
+          : item,
+      ),
+    );
+  };
+
+  const deleteItem = (id: number) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const completeItem = (id: number) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, status: 'completed', updated_at: new Date().toISOString() } : item,
+      ),
+    );
+  };
+
+  const cancelItem = (id: number) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, status: 'cancelled', updated_at: new Date().toISOString() } : item,
+      ),
+    );
+  };
+
+  // ── Return ───────────────────────────────────────────────────────────────────
+
+  return {
+    // state
+    formData,
+    summary,
+    items,
+    // form
+    setField,
+    resetForm,
+    submitOrder,
+    // gifts
+    addGiftItem,
+    setGiftItem,
+    removeGiftItem,
+    // accessories
+    addAccessory,
+    removeAccessory,
+    // payment items
+    addPaymentItem,
+    updatePaymentItem,
+    removePaymentItem,
+    // list CRUD
+    addItem,
+    updateItem,
+    deleteItem,
+    completeItem,
+    cancelItem,
+  };
+};

@@ -5,9 +5,9 @@ import { TbShieldCheck, TbX, TbFolder, TbArrowLeft } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, ActionSpeedDial, ScrollToTop, VoidModal } from '../../components';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import type { TransferApprovalVehicle, TransferApprovalItem } from '../types';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import type { TransferApprovalItem } from '../types';
 
 import ApprovalReviewHeader from '../components/ApprovalReviewHeader';
 

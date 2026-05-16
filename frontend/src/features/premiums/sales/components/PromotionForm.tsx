@@ -1,7 +1,7 @@
 import React from 'react';
-import { TbAdjustments, TbPlus, TbCheck, TbReceipt, TbDiscount, TbPackage } from 'react-icons/tb';
-import { PromotionConfig, PromotionType, PRODUCT_OPTIONS } from '../mockPromotionData';
-import { StickyFormHeader, LookupField } from '@/features/premiums/components';
+import { TbX, TbPrinter, TbChartBar, TbHistory, TbPlus, TbTrash, TbSearch, TbCheck } from 'react-icons/tb';
+import { PromotionConfig, PromotionType } from '../types';
+import { PRODUCT_OPTIONS } from '@/mocks';
 
 interface PromotionFormProps {
     form: any;

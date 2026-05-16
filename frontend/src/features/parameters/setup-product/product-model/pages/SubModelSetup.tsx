@@ -11,12 +11,12 @@ import ActionButtons from '../../shared/components/ActionButtons';
 import LookupInput from '../../../../../components/LookupInput';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { SubModelItem, SubModelFormData } from '../types';
-import { MAIN_MODEL_MOCK_DATA, SUB_MODEL_MOCK_DATA, SUB_MODEL_INITIAL_FORM } from '../mocks/model.mocks';
+import { MOCK_MODELS, MOCK_SUB_MODELS, INITIAL_SUB_MODEL_FORM } from '@/mocks/parameters';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const getModelDisplay = (modelId: number) => {
   if (!modelId) return '';
-  const selected = MAIN_MODEL_MOCK_DATA.find((item) => item.model_id === modelId);
+  const selected = MOCK_MODELS.find((item) => item.model_id === modelId);
   if (!selected) return String(modelId);
   return `${selected.model_id} - ${selected.model_name}`;
 };
@@ -36,8 +36,8 @@ const SubModelSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<SubModelItem, SubModelFormData>({
-    initialData: SUB_MODEL_MOCK_DATA,
-    initialForm: SUB_MODEL_INITIAL_FORM,
+    initialData: MOCK_SUB_MODELS,
+    initialForm: INITIAL_SUB_MODEL_FORM,
     idField: 'sub_model_id',
     searchFields: ['sub_model_id', 'sub_model_name', 'model_id', 'remark'],
     toFormData: (item) => ({
@@ -50,7 +50,7 @@ const SubModelSetup = () => {
       sub_model_id: id,
       sub_model_name: form.sub_model_name,
       model_id: form.model_id,
-      model_name: MAIN_MODEL_MOCK_DATA.find((m) => m.model_id === form.model_id)?.model_name,
+      model_name: MOCK_MODELS.find((m) => m.model_id === form.model_id)?.model_name,
       remark: form.remark,
       isActive: form.is_active,
       is_active: form.is_active,
@@ -121,7 +121,7 @@ const SubModelSetup = () => {
                 { key: 'model_id', label: 'Model ID', width: '25%' },
                 { key: 'model_name', label: 'Model Name', width: '45%' },
               ]}
-              lookupData={MAIN_MODEL_MOCK_DATA as unknown as Record<string, unknown>[]}
+              lookupData={MOCK_MODELS as unknown as Record<string, unknown>[]}
               lookupTitle="เลือกรุ่นสินค้าหลัก"
             />
 

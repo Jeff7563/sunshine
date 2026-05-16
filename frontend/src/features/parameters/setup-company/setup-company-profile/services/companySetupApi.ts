@@ -1,6 +1,7 @@
 import type { CompanySetupFormData, CompanySetupResult } from '../types';
 import api from '../../../../../services/api';
 
+
 interface ApiResponse<T> {
   status?: string;
   data?: T;

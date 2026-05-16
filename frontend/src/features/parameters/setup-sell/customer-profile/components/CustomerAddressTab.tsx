@@ -223,7 +223,7 @@ const CustomerAddressTab = ({ addressForm, variant = 'page' }: CustomerAddressTa
                                             type="text"
                                             value={String(isCreatingNew ? addresses.length + 1 : idx + 1)}
                                             readOnly
-                                            className={`${numCls} w-auto bg-gray-50`}
+                                            className={`${numCls} w-[50px] bg-gray-50`}
                                         />
                                     </div>
 
@@ -281,7 +281,7 @@ const CustomerAddressTab = ({ addressForm, variant = 'page' }: CustomerAddressTa
                                         placeholder="ระบุหมู่บ้าน"
                                     />
 
-                                    {/* ตำบล — กรองตามอำเภอที่เลือก */}
+                                   
                                     <div className="sm:col-span-2 xl:col-span-3">
                                         <CustomerProfileLookupField
                                             label="ตำบล"
@@ -298,7 +298,7 @@ const CustomerAddressTab = ({ addressForm, variant = 'page' }: CustomerAddressTa
                                         />
                                     </div>
 
-                                    {/* อำเภอ — กรองตามตำบล (forward) หรือจังหวัด (reverse) */}
+                               
                                     <div className="sm:col-span-2 xl:col-span-3">
                                         <CustomerProfileLookupField
                                             label="อำเภอ"
@@ -315,7 +315,7 @@ const CustomerAddressTab = ({ addressForm, variant = 'page' }: CustomerAddressTa
                                         />
                                     </div>
 
-                                    {/* จังหวัด — กรองตามอำเภอที่เลือก */}
+                                    
                                     <div className="sm:col-span-2 xl:col-span-3">
                                         <CustomerProfileLookupField
                                             label="จังหวัด"

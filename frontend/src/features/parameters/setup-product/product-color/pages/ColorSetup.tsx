@@ -1,4 +1,4 @@
-﻿import { FaPalette } from "react-icons/fa6";
+import { FaPalette } from "react-icons/fa6";
 import FormSection from "../../shared/components/FormSection";
 import FormInput from "../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
@@ -10,7 +10,7 @@ import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { ColorItem, ColorFormData } from "../types";
-import { COLOR_MOCK_DATA, COLOR_INITIAL_FORM } from "../mocks/color.mocks";
+import { MOCK_COLORS, INITIAL_COLOR_FORM } from "@/mocks/parameters";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 const ColorSetup = () => {
@@ -28,8 +28,8 @@ const ColorSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<ColorItem, ColorFormData>({
-    initialData: COLOR_MOCK_DATA,
-    initialForm: COLOR_INITIAL_FORM,
+    initialData: MOCK_COLORS,
+    initialForm: INITIAL_COLOR_FORM,
     searchFields: ["color_id", "color_name", "remark"],
     toFormData: (item) => ({
       id: item.id,

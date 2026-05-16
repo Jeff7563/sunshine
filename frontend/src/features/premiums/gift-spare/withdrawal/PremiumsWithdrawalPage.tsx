@@ -10,21 +10,40 @@ import { TbClipboardList } from 'react-icons/tb';
 
 // Import Mock Data & Constants
 import { 
-    MOCK_CONTRACTS, 
-    MOCK_SALE_TYPES, 
+    MOCK_GIFT_CONTRACTS as MOCK_CONTRACTS, 
     MOCK_BRANCHES, 
-    MOCK_EMPLOYEES, 
+    MOCK_STAFF as MOCK_EMPLOYEES, 
     MOCK_CUSTOMERS, 
     MOCK_VEHICLES, 
-    MOCK_CAMPAIGNS, 
-    MOCK_LOCATIONS 
-} from './withdrawalConstants';
-import { 
-    WithdrawalItem, 
-    MOCK_INQUIRY_RECORDS, 
-    MOCK_RECORDS, 
-    INITIAL_WITHDRAWAL_ITEMS 
-} from './mockData';
+    MOCK_CAMPAIGNS,
+    MOCK_WITHDRAWAL_RECORDS as MOCK_RECORDS,
+    MOCK_INQUIRY_RECORDS,
+} from '@/mocks';
+
+const MOCK_SALE_TYPES = [
+    { code: '01', name: 'ขายสด' },
+    { code: '02', name: 'ขายผ่อน' },
+];
+
+const MOCK_LOCATIONS = [
+    { location: 'คลังสินค้ารัชดา (WH1)' },
+    { location: 'ส่งที่บ้านลูกค้า' },
+];
+
+interface WithdrawalItem {
+  code: string;
+  name: string;
+  orderQty: number;
+  receiveQty: number;
+  net: number;
+  bo: string;
+  free: string;
+  unitPrice: number;
+  total: number;
+  stock: number;
+}
+
+const INITIAL_WITHDRAWAL_ITEMS: WithdrawalItem[] = [];
 
 // Import Modular Components
 import WithdrawalHistory from './components/WithdrawalHistory';

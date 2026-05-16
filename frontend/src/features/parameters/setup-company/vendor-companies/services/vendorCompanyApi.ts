@@ -1,5 +1,5 @@
 import type { VendorCompany, VendorCompanyFormData } from '../types';
-import { VENDOR_COMPANY_MOCK_DATA } from '../mocks/vendorCompany.mock';
+import { MOCK_VENDORS } from '@/mocks';
 
 const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
 
@@ -12,7 +12,7 @@ const getHeaders = () => {
 };
 
 // Keep imported mock data available for local development fallback when needed.
-void VENDOR_COMPANY_MOCK_DATA;
+void MOCK_VENDORS;
 
 export const vendorCompanyApi = {
   getAll: async (): Promise<VendorCompany[]> => {

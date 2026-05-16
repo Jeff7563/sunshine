@@ -1,4 +1,4 @@
-﻿import { FaLayerGroup } from "react-icons/fa6";
+import { FaLayerGroup } from "react-icons/fa6";
 import FormSection from "../../shared/components/FormSection";
 import FormInput from "../../shared/components/FormInput";
 import StatusBadge from "../../shared/components/StatusBadge";
@@ -10,7 +10,7 @@ import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../shared/components/ActionButtons";
 import type { GradeItem, GradeFormData } from "../types";
-import { GRADE_MOCK_DATA, GRADE_INITIAL_FORM } from "../mocks/grades.mocks";
+import { MOCK_GRADES, INITIAL_GRADE_FORM } from "@/mocks/parameters";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 const GradesSetup = () => {
@@ -29,8 +29,8 @@ const GradesSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<GradeItem, GradeFormData>({
-    initialData: GRADE_MOCK_DATA,
-    initialForm: GRADE_INITIAL_FORM,
+    initialData: MOCK_GRADES,
+    initialForm: INITIAL_GRADE_FORM,
     searchFields: ["grade_name", "grade_description"],
     idField: "grade_id",
     toFormData: (item) => ({

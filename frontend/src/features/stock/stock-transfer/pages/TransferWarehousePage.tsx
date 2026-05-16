@@ -4,8 +4,10 @@ import { TbBuildingWarehouse, TbFileDescription } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
+import type { BranchItem, WarehouseItem } from '../../types';
 import { InquiryButton, LookupModal, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '../../components';
 
 import { useTransferForm } from '../hooks/useTransferForm';
@@ -54,6 +56,7 @@ const TransferWarehousePage = () => {
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { items: savedItems, addItem } = useStockTransfer();
+  const { generateDocumentNumber } = useDocumentGenerator();
 
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
 
@@ -100,31 +103,15 @@ const TransferWarehousePage = () => {
     }
   }, [formData.from_warehouse_id, savedItems, setSourceVehicles, setTargetVehicles]);
 
-  // Sequential ID logic
+  // Sequential ID logic — ใช้ระบบกลาง useDocumentGenerator
   useEffect(() => {
     if (!formData.transfer_no) {
-      const now = new Date();
-      const year = now.getFullYear();
-      const prefix = 'TRW';
-      const yearPrefix = `${prefix}-${year}-`;
-      const sameYearItems = savedItems.filter(i => i.transfer_no.startsWith(yearPrefix));
-      
-      let nextNum = 1;
-      if (sameYearItems.length > 0) {
-        const nums = sameYearItems.map(i => {
-          const parts = i.transfer_no.split('-');
-          return parseInt(parts[parts.length - 1], 10);
-        }).filter(n => !isNaN(n));
-        
-        if (nums.length > 0) {
-          nextNum = Math.max(...nums) + 1;
-        }
-      }
-      
-      const newId = `${yearPrefix}${String(nextNum).padStart(4, '0')}`;
+      const fromBranch = branches.find(b => b.id === formData.from_branch_id);
+      const branchCode = fromBranch?.branch_code || 'B01';
+      const newId = generateDocumentNumber('TRW', branchCode);
       handleInputChange('transfer_no', newId);
     }
-  }, [formData.transfer_no, savedItems, handleInputChange]);
+  }, [formData.transfer_no, formData.from_branch_id, branches, generateDocumentNumber, handleInputChange]);
 
   const handleNew = (isQuickAction = false) => {
     const reset = () => {

@@ -2,9 +2,12 @@ import { useState, useEffect } from 'react';
 import { MOCK_STAFF } from '@/mocks/stockData';
 import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
+import { MOCK_CREDITORS, MOCK_STAFF } from '@/mocks';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
 const emptyCostForm: StockCostFormData = {
@@ -229,17 +232,15 @@ export const useStockCostForm = () => {
 
   const creditorOptions = Array.from(
     new Map(
-      receiveItems
-        .filter((i) => i.supplier_id || i.creditor_name)
-        .map((i) => [
-          `${i.supplier_id}-${i.creditor_name}`,
-          { creditor_code: i.supplier_id, creditor_name: i.creditor_name },
-        ])
+      [
+        ...MOCK_CREDITORS.map((c: any) => ({ creditor_code: c.creditor_id, creditor_name: c.creditor_name })),
+        ...receiveItems
+          .filter((i) => i.supplier_id || i.creditor_name)
+          .map((i) => ({ creditor_code: i.supplier_id, creditor_name: i.creditor_name }))
+      ].map((i) => [`${i.creditor_code}-${i.creditor_name}`, i])
     ).values()
   );
-
-  const mockEmployees = MOCK_STAFF;
-
+  const mockEmployees = employees?.length ? employees : MOCK_STAFF;
   const amountBeforeTaxValue = vehicleList.reduce((sum, v) => sum + (Number(v.cost_price || 0) * Number(v.quantity || 1)), 0);
   const vatAmountValue = (amountBeforeTaxValue * (formData.vat_rate || 0)) / 100;
   const totalAmountIncTaxValue = amountBeforeTaxValue + vatAmountValue;

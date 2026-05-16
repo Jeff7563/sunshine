@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { TbTable } from 'react-icons/tb';
 
 // Import Mock Data & Components
-import { MOCK_INVENTORY_BALANCE, INITIAL_INVENTORY_FILTERS } from './mockInventoryReportData';
+import { REPORT_STOCK_BALANCE as MOCK_INVENTORY_BALANCE, INITIAL_INVENTORY_FILTERS } from '@/mocks';
 import InventoryReportHeader from './components/InventoryReportHeader';
 import InventoryReportFilters from './components/InventoryReportFilters';
 import InventoryReportTable from './components/InventoryReportTable';

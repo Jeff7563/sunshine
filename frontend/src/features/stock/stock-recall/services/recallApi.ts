@@ -1,6 +1,6 @@
 import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
 import type { RecallHistoryItem } from '../types';
-import { MOCK_RECALL_HISTORY as INITIAL_MOCK_DATA } from '@/mocks/stockData';
+import { MOCK_RECALL_HISTORY as INITIAL_MOCK_DATA } from '@/mocks';
 
 // 🧠 Persistence Helper: จัดการข้อมูล Recall ใน localStorage
 const STORAGE_KEY = 'sunshine_stock_recalls_persistent_v1';

@@ -9,9 +9,15 @@ import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import type { VendorCompany, VendorCompanyFormData, VendorType, PaymentMethod } from '../types';
-import { VENDOR_COMPANY_MOCK_DATA } from '../mocks/vendorCompany.mock';
+import { MOCK_VENDORS as VENDOR_COMPANY_MOCK_DATA } from '@/mocks';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
+import FormSection from '../../../shared/components/FormSection';
+import FormInput from '../../../shared/components/FormInput';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import IsActive from '@/features/parameters/shared/components/IsActive';
 
-const VENDOR_TYPE_OPTIONS: { value: VendorType; label: string }[] = [
+const VENDOR_TYPE_OPTIONS = [
   { value: 'goods', label: 'ผู้ขายสินค้า' },
   { value: 'service', label: 'ผู้ให้บริการ' },
   { value: 'goods-service', label: 'ผู้ขายสินค้าและบริการ' },

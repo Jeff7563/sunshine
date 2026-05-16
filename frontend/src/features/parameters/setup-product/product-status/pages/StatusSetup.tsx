@@ -1,4 +1,4 @@
-﻿import { FaFlag } from 'react-icons/fa6';
+import { FaFlag } from 'react-icons/fa6';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
@@ -10,7 +10,7 @@ import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../shared/components/ActionButtons';
 import type { StatusItem, StatusFormData } from '../types';
-import { STATUS_MOCK_DATA, STATUS_INITIAL_FORM } from '../mocks/status.mocks';
+import { MOCK_STATUSES, INITIAL_STATUS_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const StatusSetup = () => {
@@ -21,8 +21,8 @@ const StatusSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StatusItem, StatusFormData>({
-    initialData: STATUS_MOCK_DATA,
-    initialForm: STATUS_INITIAL_FORM,
+    initialData: MOCK_STATUSES as any,
+    initialForm: INITIAL_STATUS_FORM as any,
     idField: 'status_id',
     searchFields: ['status_id', 'status_name', 'warehouse_id'],
     toFormData: (item) => ({

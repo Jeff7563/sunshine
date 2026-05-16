@@ -4,6 +4,7 @@ import type {
 	StatusFormData,
 	StatusItem,
 } from '../types';
+import { MOCK_STATUSES } from '@/mocks/parameters';
 
 const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
 
@@ -43,15 +44,20 @@ const parseError = async (res: Response, fallbackMessage: string) => {
 
 export const statusApi = {
 	getAll: async (): Promise<StatusItem[]> => {
-		const res = await fetch(`${API_URL}/products/statuses`, {
-			headers: getHeaders(),
-		});
-		if (!res.ok) {
-			throw new Error(await parseError(res, 'Failed to fetch product statuses'));
-		}
+		try {
+			const res = await fetch(`${API_URL}/products/statuses`, {
+				headers: getHeaders(),
+			});
+			if (!res.ok) {
+				throw new Error(await parseError(res, 'Failed to fetch product statuses'));
+			}
 
-		const data = (await res.json()) as StatusApiResponse[];
-		return data.map(mapStatusFromApi);
+			const data = (await res.json()) as StatusApiResponse[];
+			return data.length > 0 ? data.map(mapStatusFromApi) : (MOCK_STATUSES as any);
+		} catch (error) {
+			console.warn('Backend unavailable, using MOCK_STATUSES');
+			return MOCK_STATUSES as any;
+		}
 	},
 
 	getById: async (id: number): Promise<StatusItem> => {

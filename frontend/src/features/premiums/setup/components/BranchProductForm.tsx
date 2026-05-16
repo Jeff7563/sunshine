@@ -4,7 +4,9 @@
  */
 import React from 'react';
 import { TbBuildingWarehouse, TbMapPin, TbTag, TbNotes, TbLayoutGrid, TbTruckDelivery, TbArchive, TbHistory } from 'react-icons/tb';
-import { BranchProduct } from '../mockBranchData';
+import { BranchProduct } from '../types';
+import LookupInput from '../../../../components/LookupInput';
+import { MOCK_BRANCHES } from '@/mocks';
 
 interface BranchProductFormProps {
     form: BranchProduct;
@@ -41,12 +43,22 @@ const BranchProductForm: React.FC<BranchProductFormProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-8 relative z-10 items-end">
-                    <div className="md:col-span-3">
-                        <FormField label="รหัสสาขา" icon={TbMapPin}>
-                            <div className="flex gap-2">
-                                <InputV4 value={form.branchId} onChange={(e) => setForm({...form, branchId: e.target.value})} className="w-24 font-black" />
-                                <InputV4 value={form.branchName} readOnly className="bg-slate-50 border-dashed" />
-                            </div>
+                    <div className="md:col-span-4">
+                        <FormField label="เลือกสาขา" icon={TbMapPin}>
+                            <LookupInput 
+                                label="" 
+                                placeholder="เลือกสาขาที่บันทึก..." 
+                                value={String(form.branchId)} 
+                                displayValue={MOCK_BRANCHES.find(b => b.id === form.branchId || b.branch_id === form.branchId)?.branch_name}
+                                onChange={() => {}} 
+                                onSelect={(item) => setForm({...form, branchId: item.id as number, branchName: item.branch_name as string})}
+                                lookupTitle="เลือกสาขา"
+                                lookupData={MOCK_BRANCHES as any}
+                                lookupColumns={[
+                                    { key: 'branch_code', label: 'Code', width: '100px' },
+                                    { key: 'branch_name', label: 'ชื่อสาขา' }
+                                ]}
+                            />
                         </FormField>
                     </div>
                     <div className="md:col-span-3">

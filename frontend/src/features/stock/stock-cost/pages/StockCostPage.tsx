@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { TbCurrencyBaht, TbReceiptTax, TbArrowLeft, TbFileDescription } from 'react-icons/tb';
 import {
   LookupModal,
@@ -45,6 +46,8 @@ const StockCostPage = () => {
     amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue,
   } = useStockCostForm();
 
+  const { generateDocumentNumber } = useDocumentGenerator();
+
   const handleNew = (isQuickAction = false) => {
     const reset = () => { resetForm(); setActiveTab('cost'); setIsFormOpen(true); setReportView(false); setReportFilters(null); };
     if (isQuickAction) { reset(); return; }
@@ -86,12 +89,12 @@ const StockCostPage = () => {
 
   useEffect(() => {
     if (isFormOpen && !editingId && !formData.cost_code) {
-      const now = new Date();
-      const prefix = `CST-${String(now.getDate()).padStart(2,'0')}${String(now.getMonth()+1).padStart(2,'0')}${now.getFullYear()}-`;
-      const nums = items.filter(i => i.cost_code.startsWith(prefix)).map(i => parseInt(i.cost_code.split('-').pop()!, 10)).filter(n => !isNaN(n));
-      setFormData(prev => ({ ...prev, cost_code: `${prefix}${String((nums.length > 0 ? Math.max(...nums) : 0) + 1).padStart(3,'0')}` }));
+      const branchInfo = branches.find(b => b.id === formData.branch_id);
+      const branchCode = branchInfo?.branch_code || 'B01';
+      const newCode = generateDocumentNumber('CST', branchCode);
+      setFormData(prev => ({ ...prev, cost_code: newCode }));
     }
-  }, [isFormOpen, editingId, formData.cost_code, items, setFormData]);
+  }, [isFormOpen, editingId, formData.cost_code, formData.branch_id, branches, generateDocumentNumber, setFormData]);
 
   useEffect(() => {
     const handleNavClick = () => { setIsFormOpen(false); setReportView(false); setReportFilters(null); };

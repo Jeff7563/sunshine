@@ -10,7 +10,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ProductTypeItem, ProductTypeFormData } from '../types';
-import { PRODUCT_TYPE_MOCK_DATA, PRODUCT_TYPE_INITIAL_FORM } from '../mocks/productType.mocks';
+import { MOCK_PRODUCT_TYPES, INITIAL_PRODUCT_TYPE_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const ProductSetup = () => {
@@ -28,8 +28,8 @@ const ProductSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<ProductTypeItem, ProductTypeFormData>({
-    initialData: PRODUCT_TYPE_MOCK_DATA,
-    initialForm: PRODUCT_TYPE_INITIAL_FORM,
+    initialData: MOCK_PRODUCT_TYPES as any,
+    initialForm: INITIAL_PRODUCT_TYPE_FORM,
     idField: 'category_id',
     searchFields: ['category_name', 'remark'],
     toFormData: (item) => ({

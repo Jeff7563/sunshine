@@ -15,7 +15,7 @@ import { useOtherWork } from '../hooks/useOtherWork';
 import { otherWorkApi } from '../services/otherWorkApi';
 import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { BRANCH_LOOKUP_DATA, PAYMENT_LOOKUP_DATA } from '../mocks/lookupData';
+import { MOCK_BRANCHES as BRANCH_LOOKUP_DATA, MOCK_PAYMENT_TYPES as PAYMENT_LOOKUP_DATA } from '@/mocks';
 
 const OPTION_CHOICES: OptionChoice[] = [
   { value: 'Y', label: 'Y', description: 'ของแถม' },

@@ -7,7 +7,8 @@ import {
 import { TbHistory, TbSearch, TbFileDescription, TbTools, TbUserCircle, TbReceiptTax } from 'react-icons/tb';
 import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
 import { Alert } from '@/utils/sweetalert';
-import { MOCK_VEHICLES } from '@/mocks/stockData';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { useStockRepair } from '../hooks/useStockRepair';
 
 interface RepairInquiryViewProps {
   onBack: () => void;
@@ -50,12 +51,20 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
     }
 
     setIsSearching(true);
-    // Simulate API call using Centralized Mocks
+    // 1. ค้นหาจาก Vehicle Master (useVehicleMaster) ก่อน
+    // 2. ถ้าไม่เจอ ให้ค้นหาจากประวัติงานซ่อมที่บันทึกไว้ (allRepairItems)
+
     setTimeout(() => {
       setIsSearching(false);
       
-      const found = MOCK_VEHICLES.find(v => 
-        v.chassis_no.includes(q) || v.contract_no?.includes(q)
+      // ลองหาใน Vehicle Master (useVehicleMaster)
+      const foundInMaster = vehicles.find(v => 
+        v.chassis_no.toUpperCase() === q || v.contract_no?.toUpperCase() === q
+      );
+
+      // ลองหาในประวัติงานซ่อม (ข้อมูลที่นายเพิ่งคีย์เข้า)
+      const foundInHistory = allRepairItems.find(v => 
+        v.chassis_no.toUpperCase() === q
       );
 
       if (found) {

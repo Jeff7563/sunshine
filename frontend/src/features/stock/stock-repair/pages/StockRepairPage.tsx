@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTools } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
 import { VoidModal, VoidInformationBanner } from '../../components';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
@@ -13,6 +13,8 @@ import RepairPartsTable from '../components/RepairPartsTable';
 import RepairInquiryView from '../components/RepairInquiryView';
 import RepairDashboard from '../components/RepairDashboard';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
+import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 
 const emptyForm: StockRepairFormData = {
   record_no: '', job_no: '', chassis_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
@@ -40,9 +42,18 @@ const StockRepairPage = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const { items, pagination, loading, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
-  const { items: branches } = useStockBranch();
-  const { vehicles } = useVehicleMaster();
+  const { items, pagination, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
+  const { items: branches } = useSetupBranch();
+  const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
+  const { generateDocumentNumber } = useDocumentGenerator();
+  const { data: employees } = useEmployee();
+
+  // Handle vehicle master error
+  useEffect(() => {
+    if (vehiclesError) {
+      Alert.error('ข้อผิดพลาดข้อมูลรถ', vehiclesError);
+    }
+  }, [vehiclesError]);
 
   // 🔄 Fetch data when filters or pagination change
   useEffect(() => {
@@ -91,10 +102,10 @@ const StockRepairPage = () => {
   const handleNew = (isQuickAction = false) => {
     const reset = () => {
       resetForm();
-      const today = new Date();
-      const prefix = `JOB-${String(today.getDate()).padStart(2,'0')}${String(today.getMonth()+1).padStart(2,'0')}${today.getFullYear()}-`;
-      const nums = items.filter(i => i.job_no?.startsWith(prefix)).map(i => parseInt((i.job_no?.split('-').pop() || '0'), 10));
-      setFormData({ ...emptyForm, job_no: `${prefix}${String((Math.max(0, ...nums) + 1)).padStart(3, '0')}` });
+      const branchInfo = branches.find(b => b.id === formData.branch_id);
+      const branchCode = branchInfo?.branch_code || 'B01';
+      const newJobNo = generateDocumentNumber('JOB', branchCode);
+      setFormData({ ...emptyForm, job_no: newJobNo });
       setViewMode('repair_form'); setActiveTab('info');
     };
     if (isQuickAction) reset();
@@ -231,9 +242,10 @@ const StockRepairPage = () => {
   return (
     <div className="relative min-h-0">
       {renderContent()}
-      <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" lazy data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({ ...formData, branch_id: b.branch_id }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
+      <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: BranchItem) => { setFormData({ ...formData, branch_id: b.id || 0 }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
       <LookupModal 
-        open={modals.chassis} title="ค้นหาข้อมูลรถ" lazy 
+        open={modals.chassis} title="ค้นหาข้อมูลรถ" 
+        isLoading={isVehiclesLoading}
         data={vehicles.map(v => ({ 
           ...v, 
           brand: v.brand_name, 
@@ -262,8 +274,8 @@ const StockRepairPage = () => {
         }} 
         onClose={() => setModalOpen('chassis', false)} 
       />
-      <LookupModal open={modals.staff} title="เลือกพนักงาน" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.employee_code }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
-      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" lazy data={[]} columns={[{ key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.employee_code }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
+      <LookupModal open={modals.staff} title="เลือกพนักงาน" data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: `${s.first_name} ${s.last_name}` }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.emp_code, staff_name: s.name }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
+      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: `${s.first_name} ${s.last_name}` }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.emp_code, mechanic_name: m.name }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
       
       <VoidModal 
         open={modals.void} 

@@ -9,60 +9,17 @@ import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio
 import TransferButton from '../../shared/components/TransferButton';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { MOCK_INSURANCE_COMPANIES_DETAIL, INITIAL_INSURANCE_COMPANY_FORM } from '@/mocks';
 import type { InsuranceCompany, InsuranceCompanyFormData } from '../types';
-import { BiUser } from 'react-icons/bi';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import IsActive from '@/features/parameters/shared/components/IsActive';
 
-const initialData: InsuranceCompany[] = [
-  {
-    id: 1,
-    companyCode: 'INS001',
-    companyName: 'บริษัท ประกันภัย แห่งประเทศไทย จำกัด',
-    address1: '123 ถนนสาทร แขวงสีลม เขตบางรัก',
-    address2: 'กรุงเทพมหานคร 10500',
-    phone: '02-123-4567',
-    taxId: '1234567890123',
-    organizationType: 'head-office',
-    insuranceCommission: 5.0,
-    compulsoryInsuranceCommission: 3.0,
-    salesStaffCommission: 2.0,
-    compulsoryInsuranceSalesStaffCommission: 1.5,
-  },
-  {
-    id: 2,
-    companyCode: 'INS002',
-    companyName: 'บริษัท ประกันภัย เจนเนอรัล จำกัด',
-    address1: '456 ถนนพระราม 4 แขวงคลองเตย',
-    address2: 'กรุงเทพมหานคร 10110',
-    phone: '02-987-6543',
-    taxId: '9876543210987',
-    organizationType: 'branch',
-    branch: 'สาขาหลักสี่',
-    insuranceCommission: 4.5,
-    compulsoryInsuranceCommission: 2.5,
-    salesStaffCommission: 1.8,
-    compulsoryInsuranceSalesStaffCommission: 1.2,
-  },
-];
-
-const defaultFormData: InsuranceCompanyFormData = {
-  companyCode: '',
-  companyName: '',
-  address1: '',
-  address2: '',
-  phone: '',
-  taxId: '',
-  organizationType: 'head-office',
-  branch: '',
-  insuranceCommission: 0,
-  compulsoryInsuranceCommission: 0,
-  salesStaffCommission: 0,
-  compulsoryInsuranceSalesStaffCommission: 0,
-};
 
 const InsuranceSetup = () => {
-  const [items, setItems] = useState<InsuranceCompany[]>(initialData);
+  const [items, setItems] = useState<InsuranceCompany[]>(MOCK_INSURANCE_COMPANIES_DETAIL as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<InsuranceCompanyFormData>(defaultFormData);
+  const [formData, setFormData] = useState<InsuranceCompanyFormData>(INITIAL_INSURANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -138,7 +95,7 @@ const InsuranceSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(INITIAL_INSURANCE_COMPANY_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };

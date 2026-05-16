@@ -3,67 +3,21 @@ import { TbEdit, TbTrash, TbX } from "react-icons/tb";
 import { FaPlus, FaFloppyDisk, FaListUl } from "react-icons/fa6";
 import Swal from "sweetalert2";
 
-import FormInput from "../../../shared/components/FormInput";
-import FormSection from "../../../shared/components/FormSection";
-import OrganizationTypeRadio from "../../shared/components/OrganizationTypeRadio";
-import TransferButton from "../../shared/components/TransferButton";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import { filterItems } from "../../../shared/utils/filterUtils";
-import type { FinanceCompany, FinanceCompanyFormData } from "../types";
-import { BiUser } from "react-icons/bi";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormInput from '../../../shared/components/FormInput';
+import FormSection from '../../../shared/components/FormSection';
+import SearchFilter from '../../../shared/components/SearchFilter';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
+import { filterItems } from '../../../shared/utils/filterUtils';
+import { MOCK_FINANCE_COMPANIES_DETAIL, INITIAL_FINANCE_COMPANY_FORM } from '@/mocks';
+import type { FinanceCompany, FinanceCompanyFormData } from '../types';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
-const initialData: FinanceCompany[] = [
-  {
-    id: 1,
-    financeCode: "FIN001",
-    financeName: "บริษัท ไฟแนนซ์ กรุงเทพ จำกัด",
-    address1: "789 ถนนพหลโยธิน แขวงสามเสนใน",
-    address2: "กรุงเทพมหานคร 10400",
-    phone: "02-555-1234",
-    financeCommission: 3.5,
-    debtorAccountCode: "ACCT-FIN-001",
-    taxId: "4567890123456",
-    organizationType: "head-office",
-    commissionCalculationMethod: "installment-years",
-  },
-  {
-    id: 2,
-    financeCode: "FIN002",
-    financeName: "บริษัท ไฟแนนซ์ ชลบุรี จำกัด",
-    address1: "321 ถนนเจ้าฟ้า ตำบลบางปลาสร้อย",
-    address2: "อำเภอเมือง จังหวัดชลบุรี 20000",
-    phone: "038-123-456",
-    financeCommission: 4.0,
-    debtorAccountCode: "ACCT-FIN-002",
-    taxId: "6543210987654",
-    organizationType: "branch",
-    branch: "สาขาศรีราชา",
-    commissionCalculationMethod: "fix-years",
-    fixYears: 3,
-  },
-];
-
-const defaultFormData: FinanceCompanyFormData = {
-  financeCode: "",
-  financeName: "",
-  address1: "",
-  address2: "",
-  phone: "",
-  financeCommission: 0,
-  debtorAccountCode: "",
-  taxId: "",
-  organizationType: "head-office",
-  branch: "",
-  commissionCalculationMethod: "installment-years",
-  fixYears: undefined,
-};
 
 const FinanceSetup = () => {
-  const [items, setItems] = useState<FinanceCompany[]>(initialData);
+  const [items, setItems] = useState<FinanceCompany[]>(MOCK_FINANCE_COMPANIES_DETAIL as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<FinanceCompanyFormData>(defaultFormData);
+  const [formData, setFormData] = useState<FinanceCompanyFormData>(INITIAL_FINANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -158,7 +112,7 @@ const FinanceSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(INITIAL_FINANCE_COMPANY_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };

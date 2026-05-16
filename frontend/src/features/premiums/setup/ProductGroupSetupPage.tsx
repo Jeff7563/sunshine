@@ -10,7 +10,8 @@ import Swal from 'sweetalert2';
 import { StickyFormHeader, ScrollToTop } from '@/components';
 
 // Import Mock Data & Components
-import { MOCK_GROUPS, INITIAL_GROUP_FORM_STATE, ProductGroup } from './mockGroupData';
+import { MOCK_PREMIUM_GROUPS, INITIAL_PREMIUM_GROUP_FORM } from '@/mocks';
+import type { ProductGroup } from './types';
 import ProductGroupHistory from './components/ProductGroupHistory';
 import ProductGroupForm from './components/ProductGroupForm';
 
@@ -20,8 +21,8 @@ const ProductGroupSetupPage = () => {
     const [search, setSearch] = useState('');
 
     // Data State
-    const [groups] = useState<ProductGroup[]>(MOCK_GROUPS);
-    const [form, setForm] = useState<ProductGroup>(INITIAL_GROUP_FORM_STATE);
+    const [groups] = useState<ProductGroup[]>(MOCK_PREMIUM_GROUPS as any);
+    const [form, setForm] = useState<ProductGroup>(INITIAL_PREMIUM_GROUP_FORM as any);
 
     const handleSave = () => {
         void Swal.fire({
@@ -53,7 +54,7 @@ const ProductGroupSetupPage = () => {
                     search={search}
                     setSearch={setSearch}
                     onNew={() => {
-                        setForm(INITIAL_GROUP_FORM_STATE);
+                        setForm(INITIAL_PREMIUM_GROUP_FORM as any);
                         setView('entry');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
@@ -81,7 +82,7 @@ const ProductGroupSetupPage = () => {
                 onBack={() => setView('list')}
                 onSave={handleSave}
                 onExit={() => setView('list')}
-                onNew={() => setForm(INITIAL_GROUP_FORM_STATE)}
+                onNew={() => setForm(INITIAL_PREMIUM_GROUP_FORM as any)}
                 onInquiry={() => setView('list')}
                 topOffset="top-[64px]"
             />

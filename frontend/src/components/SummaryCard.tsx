@@ -130,8 +130,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       className={`
         relative overflow-hidden
         ${isTransparent ? 'bg-transparent' : (isDark ? 'bg-gray-950' : 'bg-white')}
-        rounded-3xl p-8
-        flex items-center gap-6
+        rounded-2xl px-6 py-4
+        flex items-center gap-5
         border-2 transition-all duration-200
         ${isActive && !isDark && !isTransparent 
           ? `${colors.activeBorder} shadow-md z-20` 
@@ -147,10 +147,10 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
 
       {/* Icon Section */}
       <div className={`
-        relative z-10 p-4 rounded-2xl shrink-0
+        relative z-10 p-3 rounded-xl shrink-0
         ${isDark ? 'bg-white/5 border border-white/10' : colors.iconBg} ${colors.iconText}
       `}>
-        <Icon size={30} />
+        <Icon size={26} />
       </div>
 
       {/* Content Section */}
@@ -160,7 +160,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         </p>
         <div className="flex items-baseline gap-2">
           {isLoading ? (
-            <div className={`h-8 w-24 ${isDark ? 'bg-white/5' : 'bg-gray-100'} rounded-lg mt-1`} />
+            <div className={`h-7 w-24 ${isDark ? 'bg-white/5' : 'bg-gray-100'} rounded-lg mt-1`} />
           ) : (
             <>
               <span className={`text-2xl font-bold tabular-nums tracking-tighter leading-none ${isDark ? 'text-white' : 'text-gray-950'}`}>

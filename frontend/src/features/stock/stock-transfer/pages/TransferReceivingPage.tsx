@@ -4,8 +4,8 @@ import { TbPackageImport, TbFileDescription, TbTrash } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import { LookupModal, ScrollToTop, InquiryButton, StickyFormHeader, ActionSpeedDial } from '../../components';
 
 import { useTransferForm } from '../hooks/useTransferForm';

@@ -1,4 +1,5 @@
 import type { SizeApiPayload, SizeApiResponse, SizeFormData, SizeItem } from '../types';
+import { MOCK_SIZES } from '@/mocks/parameters';
 
 const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
 
@@ -35,13 +36,18 @@ const parseError = async (res: Response, fallbackMessage: string) => {
 
 export const sizeApi = {
 	getAll: async (): Promise<SizeItem[]> => {
-		const res = await fetch(`${API_URL}/products/sizes`, { headers: getHeaders() });
-		if (!res.ok) {
-			throw new Error(await parseError(res, 'Failed to fetch engine sizes'));
-		}
+		try {
+			const res = await fetch(`${API_URL}/products/sizes`, { headers: getHeaders() });
+			if (!res.ok) {
+				throw new Error(await parseError(res, 'Failed to fetch engine sizes'));
+			}
 
-		const data = (await res.json()) as SizeApiResponse[];
-		return data.map(mapSizeFromApi);
+			const data = (await res.json()) as SizeApiResponse[];
+			return data.length > 0 ? data.map(mapSizeFromApi) : (MOCK_SIZES as any);
+		} catch (error) {
+			console.warn('Backend unavailable, using MOCK_SIZES');
+			return MOCK_SIZES as any;
+		}
 	},
 
 	getById: async (id: number): Promise<SizeItem> => {

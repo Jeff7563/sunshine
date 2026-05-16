@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbTable, TbChevronDown } from 'react-icons/tb';
-import { InventoryBalanceItem } from '../mockInventoryReportData';
+import { InventoryBalanceItem } from '../types';
 
 interface InventoryReportTableProps {
     data: InventoryBalanceItem[];

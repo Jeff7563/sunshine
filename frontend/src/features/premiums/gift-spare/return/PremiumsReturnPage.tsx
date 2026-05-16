@@ -18,13 +18,37 @@ import {
 
 // Import Mock Data & Components
 import { 
-    MOCK_RECORDS, 
-    INITIAL_FORM_STATE, 
-    ReturnRecord,
+    MOCK_RETURN_RECORDS as MOCK_RECORDS, 
     MOCK_WAREHOUSES,
     MOCK_CUSTOMERS,
     MOCK_INVOICES
-} from './mockData';
+} from '@/mocks';
+
+const INITIAL_FORM_STATE = {
+    docNo: '',
+    date: new Date().toISOString().split('T')[0],
+    time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+    customerName: '',
+    invoiceRef: '',
+    reason: '',
+    warehouse: '01 (สำนักงานใหญ่)',
+    returnType: 'normal',
+    status: 'รอดำเนินการ'
+};
+
+interface ReturnRecord {
+    id: number;
+    docNo: string;
+    date: string;
+    time: string;
+    itemCode: string;
+    itemName: string;
+    invoiceNo: string;
+    returnQty: number;
+    amount: number;
+    status: string;
+    customerName?: string;
+}
 import ReturnHistory from './components/ReturnHistory';
 import ReturnForm from './components/ReturnForm';
 import ReturnSidebar from './components/ReturnSidebar';
