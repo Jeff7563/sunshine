@@ -14,7 +14,7 @@ import RepairInquiryView from '../components/RepairInquiryView';
 import RepairDashboard from '../components/RepairDashboard';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
-import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
+import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 
 const emptyForm: StockRepairFormData = {
   record_no: '', job_no: '', chassis_no: '', contract_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
@@ -296,8 +296,8 @@ const StockRepairPage = () => {
         }} 
         onClose={() => setModalOpen('chassis', false)} 
       />
-      <LookupModal open={modals.staff} title="เลือกพนักงาน" data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: s.display_name }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.emp_code, staff_name: s.name }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
-      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: s.display_name }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.emp_code, mechanic_name: m.name }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
+      <LookupModal open={modals.staff} title="เลือกพนักงาน" data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: `${s.first_name} ${s.last_name}` }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.emp_code, staff_name: s.name }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
+      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: `${s.first_name} ${s.last_name}` }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.emp_code, mechanic_name: m.name }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
       
       <VoidModal 
         open={modals.void} 

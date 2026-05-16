@@ -5,15 +5,15 @@ import {
   FaCircleCheck, FaChevronDown,
   FaArrowLeft, FaFloppyDisk,
 } from 'react-icons/fa6';
-import { FaSearch, FaTimes } from 'react-icons/fa';
-import { TbReceipt, TbUser, TbTool, TbCar, TbGift, TbCalendarSearch, TbUserCircle, TbFolder } from 'react-icons/tb';
+import { FaTimes } from 'react-icons/fa';
+import { TbReceipt, TbUser, TbTool, TbCar, TbGift, TbCalendarSearch, TbUserCircle } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 import { useSalesBooking } from '../hooks/useSalesBooking';
-import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
 import { InquiryButton, SearchBar, PageHeader, ScrollToTop } from '../../../stock/components';
-import { Pagination, LookupModal, LookupField } from '../../../stock/components';
+import { LookupModal, LookupField } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { DashboardMainTable, ActionSpeedDial } from '@/components';
@@ -111,6 +111,9 @@ const emptyForm: SalesBookingFormData = {
   total_price_vat: 0,
   standard_price: 0,
   booking_date_succeed: '',
+  sale_code: '',
+  vehicle: '',
+  salesperson: '',
   
 
   
@@ -268,7 +271,7 @@ const SalesBookingPage = () => {
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
   const [customerDetailOpen, setCustomerDetailOpen] = useState(false);
   const [customerDetail, setCustomerDetail] = useState<CustomerDetailMockup>({ ...emptyCustomerDetailMockup });
-  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
+  // const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
   // ── Modals state (lookup modals only — no form modal) ──
   const [modals, setModals] = useState({
     branch: false, customer: false, quotation: false, creditApproval: false,
@@ -289,12 +292,11 @@ const SalesBookingPage = () => {
         item.last_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.salesperson_code.toLowerCase().includes(searchTerm.toLowerCase());
 
-      const matchStatus =
-        statusFilter === 'all' || item.status === statusFilter;
+      const matchStatus = true; // statusFilter === 'all' || item.status === statusFilter;
 
       return matchSearch && matchStatus;
     }),
-    [items, searchTerm, statusFilter],
+    [items, searchTerm],
   );
   const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } =
     usePagination(filteredItems);

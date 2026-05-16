@@ -156,5 +156,5 @@ export interface MasterVehicle {
 }
 
 // Shared types re-exported from parameters for cross-module use
-export type { BranchItem, BranchFormData } from '../parameters/setup-branch/types';
-export type { WarehouseItem, WarehouseFormData } from '../parameters/setup-warehouse/types';
+export type { BranchItem, BranchFormData } from '../parameters/setup-organization/branch/types';
+export type { WarehouseItem, WarehouseFormData } from '../parameters/setup-organization/warehouse/types';

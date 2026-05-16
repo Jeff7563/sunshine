@@ -1,11 +1,11 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
   FaPlus, FaTrash, FaPencil, FaCircleCheck, FaChevronDown, FaArrowLeft, FaFloppyDisk,
 } from 'react-icons/fa6';
-import { FaTimes } from 'react-icons/fa';
+
 import {
-  TbReceipt2, TbUser, TbCar, TbFileText, TbTools, TbGift,
-  TbCreditCard, TbBuildingBank,
+  TbReceipt2, TbUser, TbCar, TbFileText, TbGift,
+  TbBuildingBank,
   TbFile,
   TbFile3D,
   TbReportMoney,
@@ -16,9 +16,9 @@ import { MdOutlinePostAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 
 import { useSalesInstallmentContract } from '../hook/useSalesInstallmentContract';
-import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { InquiryButton, SearchBar } from '../../../stock/components';
-import { Pagination, LookupModal, LookupField, PageHeader, ScrollToTop } from '../../../stock/components';
+import { LookupModal, LookupField, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { DashboardMainTable } from '@/components';
@@ -312,7 +312,7 @@ const SalesInstallmentContractPage = () => {
   const [leaseTermModalOpen, setLeaseTermModalOpen] = useState(false);
   const [productTypeModalOpen, setProductTypeModalOpen] = useState(false);
   const [vehicleStatusModalOpen, setVehicleStatusModalOpen] = useState(false);
-  const [salesActivityModalOpen, setSalesActivityModalOpen] = useState(false);
+  // const [salesActivityModalOpen, setSalesActivityModalOpen] = useState(false);
 
   const activeBranches = branches.filter((b) => b.is_active);
 
@@ -347,12 +347,14 @@ const SalesInstallmentContractPage = () => {
   );
   const vehicleNet = formData.vehicle_price - formData.vehicle_discount;
   const grandTotal = vehicleNet + accessoryTotal;
-  const remainingAfterDown = grandTotal - formData.down_payment;
-  const totalInterest = remainingAfterDown * (formData.interest_rate / 100) * (formData.lease_term_months / 12);
-  const totalWithInterest = remainingAfterDown + totalInterest;
+  // const remainingAfterDown = grandTotal - formData.down_payment;
+  // const totalInterest = remainingAfterDown * (formData.interest_rate / 100) * (formData.lease_term_months / 12);
+  // const totalWithInterest = remainingAfterDown + totalInterest;
+  /*
   const computedMonthly = formData.lease_term_months > 0
     ? totalWithInterest / formData.lease_term_months
     : 0;
+  */
 
   // ── Helpers ──────────────────────────────────────────────────────────────────
   const resetForm = () => {
@@ -951,7 +953,7 @@ const SalesInstallmentContractPage = () => {
                           <input type="text" value={formData.salesperson_name} onChange={(e) => set({ salesperson_name: e.target.value })} className={inputCls} placeholder="ชื่อพนักงานขาย" />
                         </Field>
                         <Field label="รหัสกิจกรรมการขาย">
-                          <LookupField label="" value={formData.sales_activity_code} placeholder="เลือกกิจกรรมการขาย" onClick={() => setSalesActivityModalOpen(true)} />
+                          <LookupField label="" value={formData.sales_activity_code} placeholder="เลือกกิจกรรมการขาย" onClick={() => {}} />
                         </Field>
                         <Field label="ชื่อกิจกรรมการขาย">
                           <input type="text" value={formData.sales_activity_name} onChange={(e) => set({ sales_activity_name: e.target.value })} className={inputCls} placeholder="ชื่อกิจกรรมการขาย" />

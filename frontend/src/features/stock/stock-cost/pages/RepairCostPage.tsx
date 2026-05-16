@@ -1,10 +1,10 @@
 import { useState, useMemo } from 'react';
-import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
+import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
-import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, StickyFormHeader, SummaryCard } from '../../components';
 import { FormInput, LookupInput, FormSelect } from '../../components/FormElements';
 import type { RepairCostFormData, RepairPartItem, RepairCostItem } from '../repair-types';
@@ -69,7 +69,7 @@ const RepairCostPage = () => {
     model: v.model_name,
     sub_model: (v as any).model_desc || 'Standard'
   }));
-  const mockStaff = (employees || []).map(e => ({ emp_code: e.employee_code, name: e.display_name }));
+  const mockStaff = (employees || []).map(e => ({ emp_code: e.employee_code, name: `${e.first_name} ${e.last_name}` }));
   const mockMechanics = mockStaff; // ถ้าในอนาคตมีฟิลด์ role ก็สามารถ filter ได้
 
   const filteredItems = useMemo(() => {

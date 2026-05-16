@@ -15,7 +15,7 @@ import RecallStockTable from '../components/RecallStockTable';
 
 import { useStockRecall } from '../hooks/useStockRecall';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
-import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
+import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 const today = new Date().toISOString().split('T')[0] ?? '';
@@ -326,7 +326,7 @@ const RecallHQPage = () => {
       </div>
 
       <LookupModal open={modals.branch} title="เลือกสาขา" data={branches.map((b: BranchItem) => ({ ...b, label: `${b.branch_code} - ${b.branch_name}` }))} columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: BranchItem) => { setForm(p => ({ ...p, from_branch_id: String(b.branch_id) })); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
-      <LookupModal open={modals.staff} title="เลือกพนักงาน" data={(employees || []).map(s => ({ ...s, label: `${s.employee_code} - ${s.display_name}` }))} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(s: any) => { setForm(p => ({ ...p, created_by: `${s.employee_code} - ${s.display_name}` })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
+      <LookupModal open={modals.staff} title="เลือกพนักงาน" data={(employees || []).map(s => ({ ...s, display_name: `${s.first_name} ${s.last_name}`, label: `${s.employee_code} - ${s.first_name} ${s.last_name}` }))} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(s: any) => { setForm(p => ({ ...p, created_by: `${s.employee_code} - ${s.display_name}` })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
       <VoidModal open={modals.void} onClose={() => { setModal('void', false); setItemToVoid(null); }} onConfirm={handleVoid} docNo={itemToVoid || form.recall_no} docType="ใบเรียกเก็บรถ" title="ปิดใบเรียกเก็บ" requestedBy={userName} voidDate={today} />
       <ScrollToTop containerRef={scrollRef} />
       <ActionSpeedDial onAction={action => Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์')} />
