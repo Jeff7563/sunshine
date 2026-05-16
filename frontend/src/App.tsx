@@ -153,6 +153,10 @@ import CheckInstallmentReport from './features/sales/sales-report/pages/ReportSa
 import CheckFinanceReport from './features/sales/sales-report/pages/ReportSaleCheck/CheckFinanceReport';
 import ChackAgentReport from './features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport';
 import CheckGuarantorReport from './features/sales/sales-report/pages/ReportSaleCheck/CheckGuarantorReport';
+import AuditOrderReport from './features/sales/sales-report/pages/ReportSaleAudit/AuditOrderReport';
+import AuditInstallmentReport from './features/sales/sales-report/pages/ReportSaleAudit/AuditInstallmentReport';
+import AuditFinanceReport from './features/sales/sales-report/pages/ReportSaleAudit/AuditFunanceReport';
+import AuditAgentReport from './features/sales/sales-report/pages/ReportSaleAudit/AuditAgenReport';
 
 import { SalesFinancePage } from './features/sales/sales-finance';
 import { SalesAgentPage } from './features/sales/sales-agent';
@@ -165,6 +169,7 @@ import {
 } from './features/sales/sales-installment';
 
 import { FinanceLayout, FinancePaymentPage } from './features/finance';
+
 
 function App() {
   return (
@@ -335,8 +340,10 @@ function App() {
              <Route path="sales-report/sale-check/finance" element={<CheckFinanceReport />} />
              <Route path="sales-report/sale-check/agent" element={<ChackAgentReport />} />
              <Route path="sales-report/sale-check/guarantor" element={<CheckGuarantorReport />} />
-
-
+             <Route path="sales-report/sale-audit" element={<AuditOrderReport />} />
+             <Route path="sales-report/sale-audit/installment" element={<AuditInstallmentReport />} />
+             <Route path="sales-report/sale-audit/finance" element={<AuditFinanceReport />} />
+             <Route path="sales-report/sale-audit/agent" element={<AuditAgentReport />} />
 
             </Route>
 
