@@ -32,12 +32,15 @@ type Props = {
   onChassisBlur?: () => void;
   /** สถานะเลขถังจาก hook: null | 'duplicate-unsold' | 'duplicate-sold' */
   chassisStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
+  onEngineBlur?: () => void;
+  engineStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
 };
 
 const VehicleFormSections = ({
   condition, vehicleForm, setVehicleForm, editingVehicleId,
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal,
   onAddVehicle, onCancelEditVehicle, onChassisBlur, chassisStatus,
+  onEngineBlur, engineStatus,
 }: Props) => {
 
   return (
@@ -89,14 +92,35 @@ const VehicleFormSections = ({
               </div>
             )}
           </div>
-          <FormInput
-            label="เลขเครื่อง"
-            value={vehicleForm.engine_no}
-            onChange={(e) => setVehicleForm(p => ({ ...p, engine_no: e.target.value.toUpperCase() }))}
-            placeholder="ระบุเลขเครื่อง..."
-            required
-            className="uppercase tracking-widest font-semibold !bg-white"
-          />
+          <div className="space-y-1">
+            <FormInput
+              label="เลขเครื่อง"
+              value={vehicleForm.engine_no}
+              onChange={(e) => setVehicleForm(p => ({ ...p, engine_no: e.target.value.toUpperCase() }))}
+              onBlur={onEngineBlur}
+              placeholder="ระบุเลขเครื่อง..."
+              required
+              className={`uppercase tracking-widest font-bold !bg-white ${
+                engineStatus === 'duplicate-unsold'
+                  ? '!border-red-400 focus:!ring-red-400/20'
+                  : engineStatus === 'duplicate-sold'
+                  ? '!border-amber-400 focus:!ring-amber-400/20'
+                  : 'text-accent-600'
+              }`}
+            />
+            {engineStatus === 'duplicate-unsold' && (
+              <div className="flex items-center gap-2 text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2 animate-in fade-in duration-200">
+                <TbInfoCircle size={15} className="shrink-0" />
+                <p className="text-sm font-semibold">⚠️ เลขเครื่องนี้มีอยู่ในสต็อกแล้ว — ไม่สามารถบันทึกซ้ำได้</p>
+              </div>
+            )}
+            {engineStatus === 'duplicate-sold' && (
+              <div className="flex items-center gap-2 text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 animate-in fade-in duration-200">
+                <TbInfoCircle size={15} className="shrink-0" />
+                <p className="text-sm font-semibold">ℹ️ เลขเครื่องนี้เคยขายไปแล้ว — สามารถรับเข้าใหม่ได้</p>
+              </div>
+            )}
+          </div>
           <FormInput
             label="ทะเบียนรถ (ถ้ามี)"
             value={vehicleForm.license_plate}
@@ -262,7 +286,7 @@ const VehicleFormSections = ({
             ยกเลิกการแก้ไข
           </button>
         )}
-        <button type="button" onClick={onAddVehicle} disabled={!vehicleForm.chassis_no || !vehicleForm.engine_no}
+        <button type="button" onClick={onAddVehicle} disabled={!vehicleForm.chassis_no || !vehicleForm.engine_no || chassisStatus === 'duplicate-unsold' || engineStatus === 'duplicate-unsold'}
           className="px-20 py-5 bg-accent-600 text-white rounded-[2rem] hover:bg-accent-700 text-lg font-bold flex items-center gap-4 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed shadow-2xl shadow-accent-500/30 active:scale-95">
           <FaPlus size={16} /> {editingVehicleId ? 'บันทึกการแก้ไขข้อมูล' : 'เพิ่มรถลงในรายการรับเข้า'}
         </button>

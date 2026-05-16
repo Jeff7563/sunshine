@@ -3,8 +3,9 @@ import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import type { BranchItem } from '../../types';
+import type { BranchItem, MasterVehicle } from '../../types';
 import { useSetupProduct } from '@/features/parameters/setup-product';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
@@ -30,7 +31,7 @@ const emptyVehicleForm: ReceiveVehicleFormData = {
   type_code: '', engine_size: 0, manufacture_year: currentYear, mileage: 0,
   Tax_Expire_Dat: '', location: '',
   sale_price_vat: 0, receive_condition: '', current_status: '', source_from: 'พร้อมขาย', remark: '',
-  stock_status: 'In Stock',
+  stock_status: 'พร้อมขาย',
   aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString(),
   // New cost & reference fields
   cost_before_vat: 0, cost_vat: 0, cost_total: 0,
@@ -53,7 +54,7 @@ export const useStockReceiveForm = () => {
   const { items, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
-  const { brands, models, colors, productTypes } = useSetupProduct();
+  const { brands, models, colors } = useSetupProduct();
   const { account } = useAuth();
   
   const userName = account 
@@ -98,8 +99,10 @@ export const useStockReceiveForm = () => {
   // ── Excel Import State ──
   const [importedFile, setImportedFile] = useState<ImportedFileInfo | null>(null);
 
-  // ── Chassis Real-time Check State ──
+  // ── Chassis & Engine Real-time Check State ──
+  const { vehicles: masterVehicles } = useVehicleMaster();
   const [chassisStatus, setChassisStatus] = useState<'duplicate-unsold' | 'duplicate-sold' | null>(null);
+  const [engineStatus, setEngineStatus] = useState<'duplicate-unsold' | 'duplicate-sold' | null>(null);
 
   // Logic: Auto Generate Receive ID if empty or branch changes
   useEffect(() => {
@@ -108,8 +111,8 @@ export const useStockReceiveForm = () => {
       const branchCode = branchInfo?.branch_code || 'B01';
       const newId = generateDocumentNumber('SR', branchCode);
       
-      // Update only if the branch code portion is different or it's empty
-      if (!formData.receive_id || !formData.receive_id.startsWith(`${branchCode}-`)) {
+      // Update only if it's empty or the branch/month changed (ensures running number can update)
+      if (!formData.receive_id || !formData.receive_id.startsWith(newId.substring(0, newId.length - 5))) {
         setFormData(prev => ({ ...prev, receive_id: newId }));
       }
     }
@@ -423,34 +426,65 @@ export const useStockReceiveForm = () => {
     });
   };
 
-  /** onBlur เลขตัวถัง: ตรวจกับ DB ว่าซ้ำไหม และขายแล้วหรือยังไม่ */
+  /** onBlur เลขตัวถัง: ตรวจกับ DB ว่าซ้ำไหม และตรวจใน List ปัจจุบันด้วย */
   const handleChassisBlur = () => {
-    const chassis = vehicleForm.chassis_no.trim();
+    const chassis = vehicleForm.chassis_no.trim().toUpperCase();
     if (!chassis) { setChassisStatus(null); return; }
 
-    // หารถที่มีเลขถังนี้ใน items (ทุกใบยกเว้นใบที่กำลังแก้ไขอยู่)
-    const matchingItems = items.filter(i =>
-      i.id !== editingId &&
-      i.status !== 'cancelled' &&
-      i.vehicles.some(v => v.chassis_no === chassis)
-    );
+    // 1. ตรวจใน List ปัจจุบัน (ที่กำลังคีย์ในหน้านี้แต่ยังไม่บันทึก)
+    const inCurrentList = vehicleList.some(v => v.id !== editingVehicleId && v.chassis_no.toUpperCase() === chassis);
+    if (inCurrentList) {
+      setChassisStatus('duplicate-unsold');
+      return;
+    }
 
-    if (matchingItems.length === 0) {
-      // ไม่ซ้ำ
+    // 2. ค้นหารถใน Master (ที่บันทึกไปแล้วในบิลอื่น)
+    const existing = masterVehicles.find((v: MasterVehicle) => v.chassis_no.toUpperCase() === chassis);
+
+    if (!existing) {
       setChassisStatus(null);
     } else {
-      // ตรวจว่าใบไหนบ้างที่มีเลขถังนี้ มีสถานะ 'received' (ขายแล้ว)
-      const hasSold = matchingItems.some(i => i.status === 'received');
-      const hasUnsold = matchingItems.some(i => i.status === 'pending');
-
-      if (hasUnsold) {
-        // ยังไม่ได้ขาย — บล็อก
+      const isSold = !!existing.contract_no;
+      if (!isSold) {
         setChassisStatus('duplicate-unsold');
-      } else if (hasSold) {
-        // ขายแล้ว — อนุญาตให้รับเข้าใหม่
-        setChassisStatus('duplicate-sold');
       } else {
-        setChassisStatus(null);
+        setChassisStatus('duplicate-sold');
+        // Auto-fill...
+        setVehicleForm(prev => ({
+          ...prev,
+          brand: existing.brand_name || prev.brand,
+          model_desc: existing.model_name || prev.model_desc,
+          sub_model: existing.sub_model || prev.sub_model,
+          color: existing.color_name || prev.color,
+          engine_no: existing.engine_no || prev.engine_no,
+        }));
+      }
+    }
+  };
+
+  /** onBlur เลขเครื่อง: ตรวจสอบความซ้ำซ้อนทั้งใน List และ Master */
+  const handleEngineBlur = () => {
+    const engine = vehicleForm.engine_no.trim().toUpperCase();
+    if (!engine) { setEngineStatus(null); return; }
+
+    // 1. ตรวจใน List ปัจจุบัน
+    const inCurrentList = vehicleList.some(v => v.id !== editingVehicleId && v.engine_no.toUpperCase() === engine);
+    if (inCurrentList) {
+      setEngineStatus('duplicate-unsold');
+      return;
+    }
+
+    // 2. ตรวจใน Master
+    const existing = masterVehicles.find((v: MasterVehicle) => v.engine_no?.toUpperCase() === engine);
+
+    if (!existing) {
+      setEngineStatus(null);
+    } else {
+      const isSold = !!existing.contract_no;
+      if (!isSold) {
+        setEngineStatus('duplicate-unsold');
+      } else {
+        setEngineStatus('duplicate-sold');
       }
     }
   };
@@ -517,12 +551,13 @@ export const useStockReceiveForm = () => {
     formData, setFormData, vehicleList, setVehicleList,
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
     receiveErrors, setReceiveErrors,
-    importedFile,
+    importedFile, setImportedFile,
     chassisStatus, setChassisStatus,
+    engineStatus, setEngineStatus,
     // Handlers
     resetForm, handleEdit, handleDelete, handleCancelRequest, handleSave,
     handleImportExcel, handleCancelImport, handleExportExcel,
-    handleChassisBlur,
+    handleChassisBlur, handleEngineBlur,
     validateForm, onAddVehicle
   };
 };

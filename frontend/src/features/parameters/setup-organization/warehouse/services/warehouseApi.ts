@@ -1,6 +1,6 @@
 import api from '../../../../../services/api';
 import type { WarehouseFormData, WarehouseItem } from '../types';
-import type { BranchItem } from '../branch/types';
+import type { BranchItem } from '../../branch/types';
 
 interface ApiResponse<T> {
   status?: string;

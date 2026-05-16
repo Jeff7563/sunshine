@@ -26,8 +26,8 @@ const StockReceivePage = () => {
     receiveErrors, setReceiveErrors,
     resetForm, handleEdit: originalHandleEdit, handleDelete, handleCancelRequest, handleSave,
     handleImportExcel, handleCancelImport,
-    handleChassisBlur,
-    importedFile, chassisStatus,
+    handleChassisBlur, handleEngineBlur,
+    importedFile, chassisStatus, engineStatus,
     validateForm, userName
   } = useStockReceiveForm();
 
@@ -286,6 +286,8 @@ const StockReceivePage = () => {
                       onOpenColorModal={() => setModalOpen('color', true)} onOpenStorageModal={() => setModalOpen('storage', true)}
                       onChassisBlur={handleChassisBlur}
                       chassisStatus={chassisStatus}
+                      onEngineBlur={handleEngineBlur}
+                      engineStatus={engineStatus}
                       onAddVehicle={() => {
                         if (!vehicleForm.chassis_no || !vehicleForm.engine_no) return;
                         if (editingVehicleId !== null) {
