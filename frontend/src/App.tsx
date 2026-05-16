@@ -152,7 +152,7 @@ function App() {
           />
 
           {/* Protected Routes - ทุกหน้าที่อยู่ในนี้ต้อง Login ก่อน */}
-          <Route
+        <Route
             path="/"
             element={
               // <ProtectedRoute>
@@ -260,6 +260,7 @@ function App() {
               <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
               <Route path="recall" element={<RecallHQPage />} />
               <Route path="report" element={<StockReportHubPage />} />
+              <Route path="recall" element={<RecallHQPage />} />
               <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
               <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
               <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />
@@ -279,6 +280,39 @@ function App() {
               <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
             </Route>
 
+            {/* Sales Management */}
+            <Route path="sales" element={<SalesLayout />}>
+              <Route index element={<Navigate to="/sales/booking" replace />} />
+              <Route path="booking" element={<SalesBookingPage />} />
+              <Route path="order" element={<SalesOrderPage />} />
+              <Route path="finance" element={<SalesFinancePage />} />
+              <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
+              <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
+              <Route path="installment/contract" element={<SalesInstallmentContractPage />} />
+              <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
+              <Route path="agents" element={<SalesAgentPage />} />
+              <Route path="customers/new" element={<CustomerPage />} />
+              <Route path="mrr" element={<Mrr/>} />
+              <Route path="calculate" element={<SalesCalculatePage />} />
+              <Route path="history" element={<SalesHistoryPage />} />
+              <Route path="report" element={<SalesReport />} />
+
+              {/* Sales Report */}
+             <Route path="sales-report/booking/received" element={<BookingReservationReport />} />
+             <Route path="sales-report/booking/no-chassis" element={<BookingNoChassisReport />} />
+             <Route path="sales-report/booking/reserved" element={<BookingReservedReport />} />
+             <Route path="sales-report/booking/unsold" element={<BookingUnsoldReport />} />
+             <Route path="sales-report/sale-check" element={<ChackOrderRepoer />} />
+
+
+            </Route>
+
+            {/* Finance Management */}
+<Route path="finance" element={<FinanceLayout />}>
+  <Route index element={<Navigate to="/finance/payment" replace />} />
+  <Route path="payment" element={<FinancePaymentPage />} />
+</Route>
+
             {/* Inquiry */}
             <Route path="inquiry-dashboard" element={<InquiryDashboard />} />
             <Route path="inquiry" element={<TabNavigation />}>
@@ -291,11 +325,12 @@ function App() {
             </Route>
 
             {/* Mockup routes */}
+
+            {/* Premiums Section */}
             <Route path="premiums" element={<PremiumsLayout />}>
               <Route index element={<GiftSpareStockPage />} />
-              <Route path="sales" element={<ProductSalesPage />} />
+              {/* <Route path="sales" element={<ProductSalesPage />} /> */}
               <Route path="receive" element={<PremiumsReceivePage />} />
-              <Route path="warehouse-status" element={<WarehouseStatusPage />} />
               <Route path="transfer" element={<WarehouseTransferPage />} />
               <Route path="in-transit" element={<InTransitItemsPage />} />
               <Route path="return-exchange" element={<PremiumsReturnPage />} />
@@ -329,6 +364,7 @@ function App() {
             </Route>
             <Route path="products" element={<ProductsBasicInfoMockupPage />} />
           </Route>
+
 
           {/* 404 Route */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
