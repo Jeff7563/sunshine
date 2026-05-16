@@ -8,6 +8,7 @@ const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: currentYear - 1970 + 2 }, (_, i) => 1970 + i).reverse().map(y => ({ value: y.toString(), label: y.toString() }));
 
 const sourceOptions = [
+  { value: '', label: '-- โปรดเลือกประเภท --' },
   { value: 'พร้อมขาย', label: 'พร้อมขาย' },
   { value: 'รับเทิร์น', label: 'รับเทิร์น' },
   { value: 'ประมูล', label: 'ประมูล' },
@@ -71,13 +72,12 @@ const VehicleFormSections = ({
               onBlur={onChassisBlur}
               placeholder="ระบุเลขตัวถัง..."
               required
-              className={`uppercase tracking-widest font-bold !bg-white ${
-                chassisStatus === 'duplicate-unsold'
+              className={`uppercase tracking-widest font-bold !bg-white ${chassisStatus === 'duplicate-unsold'
                   ? '!border-red-400 focus:!ring-red-400/20'
                   : chassisStatus === 'duplicate-sold'
-                  ? '!border-amber-400 focus:!ring-amber-400/20'
-                  : 'text-accent-600'
-              }`}
+                    ? '!border-amber-400 focus:!ring-amber-400/20'
+                    : 'text-accent-600'
+                }`}
             />
             {chassisStatus === 'duplicate-unsold' && (
               <div className="flex items-center gap-2 text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2 animate-in fade-in duration-200">
@@ -100,13 +100,12 @@ const VehicleFormSections = ({
               onBlur={onEngineBlur}
               placeholder="ระบุเลขเครื่อง..."
               required
-              className={`uppercase tracking-widest font-bold !bg-white ${
-                engineStatus === 'duplicate-unsold'
+              className={`uppercase tracking-widest font-bold !bg-white ${engineStatus === 'duplicate-unsold'
                   ? '!border-red-400 focus:!ring-red-400/20'
                   : engineStatus === 'duplicate-sold'
-                  ? '!border-amber-400 focus:!ring-amber-400/20'
-                  : 'text-accent-600'
-              }`}
+                    ? '!border-amber-400 focus:!ring-amber-400/20'
+                    : 'text-accent-600'
+                }`}
             />
             {engineStatus === 'duplicate-unsold' && (
               <div className="flex items-center gap-2 text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2 animate-in fade-in duration-200">

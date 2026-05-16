@@ -44,15 +44,22 @@ export const useVehicleMaster = () => {
   /**
    * 🆙 Upsert (Update or Insert) ข้อมูลรถผ่าน API
    */
-  const upsertVehicle = useCallback(async (vehicleData: Partial<MasterVehicle> & { chassis_no: string }) => {
+  const upsertVehicle = useCallback(async (vehicleData: Partial<MasterVehicle> & { chassis_no: string, vehicle_id?: string }) => {
     setIsLoading(true);
     try {
-      const existing = vehicles.find(v => v.chassis_no === vehicleData.chassis_no);
+      // 🔍 ค้นหาคันเดิม: หาจาก id ก่อน ถ้าไม่มีค่อยหาจากเลขตัวถัง
+      const existing = vehicles.find(v => 
+        (vehicleData.vehicle_id && v.vehicle_id === vehicleData.vehicle_id) || 
+        v.chassis_no === vehicleData.chassis_no
+      );
+
       let updated;
       if (existing) {
         updated = await vehicleApi.update(existing.vehicle_id, vehicleData);
       } else {
-        updated = await vehicleApi.update(`VEH-NEW-${Date.now()}`, vehicleData);
+        // กรณีสร้างใหม่จริงๆ
+        const newId = vehicleData.vehicle_id || `VEH-NEW-${Date.now()}`;
+        updated = await vehicleApi.update(newId, vehicleData);
       }
       
       await fetchVehicles();
@@ -124,9 +131,16 @@ export const useVehicleMaster = () => {
    * ❌ ลบข้อมูลรถ
    */
   const deleteVehicle = useCallback(async (chassisNo: string) => {
-    // ในที่นี้สมมติว่า delete ผ่าน API ถ้ามี (ในตัวอย่างเดิมมีแค่ local)
-    setVehicles(prev => prev.filter(v => v.chassis_no !== chassisNo));
-  }, []);
+    setIsLoading(true);
+    try {
+      await vehicleApi.delete(chassisNo);
+      await fetchVehicles();
+    } catch (err: any) {
+      setError('ลบข้อมูลรถไม่สำเร็จ');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchVehicles]);
 
   return {
     vehicles,

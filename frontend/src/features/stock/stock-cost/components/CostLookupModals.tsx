@@ -47,7 +47,7 @@ const CostLookupModals = ({
             }
           },
         ]}
-        data={receiveItems.filter(i => i.status === 'received')}
+        data={receiveItems.filter(i => i.status === 'received' || i.status === 'pending')}
         onSelect={onSelectReceive}
         onClose={onCloseReceive}
         selectOnRowClick

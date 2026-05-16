@@ -17,10 +17,9 @@ const currentYear = new Date().getFullYear();
 const emptyReceiveForm: StockReceiveFormData = {
   receive_id: '', receive_date: new Date().toISOString().split('T')[0] ?? '',
   branch_id: 0, supplier_id: '', creditor_name: '',
-  delivery_no: '', delivery_date: '', warehouse_id: 0,
   invoice_no: '', invoice_date: '', invoice_issuer_name: '',
   condition: 'รถใหม่',
-  source_from: 'พร้อมขาย',
+  source_from: '',
   status: 'pending', remark: '',
   created_by: 'ผู้ดูแลระบบ',
   created_date: new Date().toISOString(),
@@ -30,7 +29,7 @@ const emptyVehicleForm: ReceiveVehicleFormData = {
   chassis_no: '', engine_no: '', license_plate: '', brand: '', model_desc: '', sub_model: '', color: '',
   type_code: '', engine_size: 0, manufacture_year: currentYear, mileage: 0,
   Tax_Expire_Dat: '', location: '',
-  sale_price_vat: 0, receive_condition: '', current_status: '', source_from: 'พร้อมขาย', remark: '',
+  sale_price_vat: 0, receive_condition: '', current_status: '', source_from: '', remark: '',
   stock_status: 'พร้อมขาย',
   aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString(),
   // New cost & reference fields
@@ -150,6 +149,35 @@ export const useStockReceiveForm = () => {
     }
   }, [formData.source_from, editingVehicleId]);
 
+  // 🔄 SYNC: คัดลอกเลขใบกำกับจากหัวบิล ลงไปที่รายการรถทุกคันอัตโนมัติ
+  useEffect(() => {
+    const invNo = (formData.invoice_no || '').trim();
+    const invDate = formData.invoice_date || '';
+    const invIssuer = formData.invoice_issuer_name || '';
+
+    // 1. อัปเดตรถทุกคันในตาราง (ถ้ามีเลขที่หัวบิล)
+    if (vehicleList.length > 0 && !editingVehicleId) {
+      setVehicleList(prev => prev.map(v => ({
+        ...v,
+        invoice_no: invNo || v.invoice_no,
+        invoice_date: invDate || v.invoice_date,
+        invoice_issuer_name: invIssuer || v.invoice_issuer_name,
+        tax_invoice_no: invNo || v.tax_invoice_no,
+        tax_invoice_date: invDate || v.tax_invoice_date,
+      })));
+    }
+
+    // 2. อัปเดตเตรียมไว้ในฟอร์มเพิ่มรถคันถัดไปด้วยครับ
+    setVehicleForm(prev => ({
+      ...prev,
+      invoice_no: invNo || prev.invoice_no,
+      invoice_date: invDate || prev.invoice_date,
+      invoice_issuer_name: invIssuer || prev.invoice_issuer_name,
+      tax_invoice_no: invNo || prev.tax_invoice_no,
+      tax_invoice_date: invDate || prev.tax_invoice_date,
+    }));
+  }, [formData.invoice_no, formData.invoice_date, formData.invoice_issuer_name, editingVehicleId, vehicleList.length]);
+
   // Logic: "เมื่อกรอกเกรดขาออก หรือ ประเภทที่มาเปลี่ยน เปลี่ยนสถานะออโต้"
   useEffect(() => {
     // 🚩 กฎใหม่: ถ้าประเภทที่มาเป็น "พร้อมขาย" ให้ตั้งสถานะเป็น "พร้อมขาย" เลยครับนาย
@@ -198,6 +226,7 @@ export const useStockReceiveForm = () => {
     }
 
     if (!formData.receive_id.trim()) errors.receive_id = 'กรุณาระบุเลขรับ';
+    if (!formData.source_from) errors.source_from = 'กรุณาเลือกประเภทที่มา';
     setReceiveErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -342,7 +371,8 @@ export const useStockReceiveForm = () => {
       });
       console.log('[CREATE AUDIT LOG]:', auditLog);
       
-      addItem(formData, vehicleData);
+      const finalData = { ...formData, status: 'received' as const };
+      addItem(finalData, vehicleData);
     }
     
     resetForm();
@@ -350,38 +380,77 @@ export const useStockReceiveForm = () => {
   };
 
   const onAddVehicle = () => {
-    // 0. Block if chassis is duplicate-unsold
+    const chassis = vehicleForm.chassis_no.trim().toUpperCase();
+    const engine = vehicleForm.engine_no.trim().toUpperCase();
+
+    // 0. 🛡️ Block if there is a known duplicate in the master DB (unsold)
     if (chassisStatus === 'duplicate-unsold') {
-      Alert.error('เลขตัวถังซ้ำ', `เลขตัวถัง ${vehicleForm.chassis_no} ยังไม่ได้ขาย ไม่สามารถบันทึกซ้ำได้`);
+      Alert.error('เลขตัวถังซ้ำ', `เลขตัวถัง ${chassis} ยังไม่ได้ขาย มีอยู่ในระบบแล้ว ไม่สามารถบันทึกซ้ำได้`);
       return;
     }
-    // 1. Duplicate Chassis Check
-    const isDuplicate = vehicleList.some((v, idx) => 
-      v.chassis_no === vehicleForm.chassis_no && (editingVehicleId !== null ? idx !== editingVehicleId : true)
+    if (engineStatus === 'duplicate-unsold') {
+      Alert.error('เลขเครื่องซ้ำ', `เลขเครื่อง ${engine} ยังไม่ได้ขาย มีอยู่ในระบบแล้ว ไม่สามารถบันทึกซ้ำได้`);
+      return;
+    }
+
+    // 1. 🔍 Duplicate Check in the CURRENT FORM LIST (Table below)
+    const isChassisDup = vehicleList.some((v) => 
+      v.chassis_no.toUpperCase() === chassis && (editingVehicleId !== null ? v.id !== editingVehicleId : true)
+    );
+    const isEngineDup = vehicleList.some((v) => 
+      v.engine_no.toUpperCase() === engine && (editingVehicleId !== null ? v.id !== editingVehicleId : true)
     );
     
-    if (isDuplicate) {
-      Alert.error('เลขตัวถังซ้ำ', `มีเลขตัวถัง ${vehicleForm.chassis_no} อยู่ในรายการแล้ว กรุณาตรวจสอบอีกครั้ง`);
+    if (isChassisDup) {
+      Alert.error('เลขตัวถังซ้ำ', `มีเลขตัวถัง ${chassis} อยู่ในรายการรับเข้าหน้านี้แล้ว`);
+      return;
+    }
+    if (isEngineDup) {
+      Alert.error('เลขเครื่องซ้ำ', `มีเลขเครื่อง ${engine} อยู่ในรายการรับเข้าหน้านี้แล้ว`);
       return;
     }
 
-    // 2. Also check against global database (mock check)
-    const existsInDB = items.some(i => i.vehicles.some(v => v.chassis_no === vehicleForm.chassis_no));
-    if (existsInDB && !editingId) {
-       Alert.error('เลขตัวถังมีในระบบแล้ว', `เลขตัวถัง ${vehicleForm.chassis_no} เคยถูกรับเข้าสต็อกไปแล้ว`);
-      return;
+    // 2. 🔍 Also check against global Master Database (Safety Check)
+    const existsInMaster = masterVehicles.find(v => 
+      v.chassis_no.toUpperCase() === chassis || v.engine_no?.toUpperCase() === engine
+    );
+
+    if (existsInMaster && !editingId) {
+       const isSold = !!existsInMaster.contract_no;
+       if (!isSold) {
+          const type = existsInMaster.chassis_no.toUpperCase() === chassis ? 'เลขตัวถัง' : 'เลขเครื่อง';
+          const val = existsInMaster.chassis_no.toUpperCase() === chassis ? chassis : engine;
+          Alert.error(`${type}มีในระบบแล้ว`, `${type} ${val} มีอยู่ในสต็อกหลักแล้วและยังไม่ได้ขาย`);
+          return;
+       }
     }
 
-    if (editingVehicleId !== null && vehicleList[editingVehicleId]) {
+    // ✅ Everything OK -> Add or Update the row
+    if (editingVehicleId !== null) {
       const newList = [...vehicleList];
-      newList[editingVehicleId] = { ...vehicleForm, condition: formData.condition, id: vehicleList[editingVehicleId].id };
-      setVehicleList(newList);
+      const idx = newList.findIndex(v => v.id === editingVehicleId);
+      if (idx !== -1) {
+        newList[idx] = { ...vehicleForm, condition: formData.condition, id: editingVehicleId };
+        setVehicleList(newList);
+      }
       setEditingVehicleId(null);
     } else {
-      setVehicleList(prev => [...prev, { ...vehicleForm, condition: formData.condition, id: Date.now() }]);
+      setVehicleList(prev => [...prev, { ...vehicleForm, id: Date.now(), condition: formData.condition }]);
     }
-    setVehicleForm({ ...emptyVehicleForm, created_by: userName, source_from: formData.source_from || 'พร้อมขาย' });
+
+    // ✨ Reset form for next car (Keep invoice info from header)
+    setVehicleForm({ 
+      ...emptyVehicleForm, 
+      created_by: userName, 
+      source_from: formData.source_from || 'พร้อมขาย',
+      invoice_no: (formData.invoice_no || '').trim(),
+      invoice_date: formData.invoice_date || '',
+      invoice_issuer_name: formData.invoice_issuer_name || '',
+      tax_invoice_no: (formData.invoice_no || '').trim(),
+      tax_invoice_date: formData.invoice_date || '',
+    });
     setChassisStatus(null);
+    setEngineStatus(null);
   };
 
   const handleImportExcel = (importedItems: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => {

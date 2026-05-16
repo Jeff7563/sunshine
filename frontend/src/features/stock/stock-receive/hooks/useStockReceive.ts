@@ -210,20 +210,49 @@ export const useStockReceive = () => {
     setLoading(true);
     try {
       const current = await stockReceiveApi.getById(receiveId);
+      
+      // 1. อัปเดตข้อมูลรถรายคัน
       const updatedVehicles = current.vehicles.map((v) => {
         const update = vehiclesWithInvoices.find((uv) => uv.id === v.id || uv.chassis_no === v.chassis_no);
         if (!update) return v;
         return { ...v, ...update, invoice_updated_by: account?.acc_user || 'system', invoice_updated_date: new Date().toISOString() };
       });
 
-      await stockReceiveApi.update(receiveId, { ...current, vehicles: updatedVehicles } as any);
+      // 2. 🛡️ อัปเดต "หัวบิล" (Header) ด้วยเลขใบกำกับล่าสุด (ถ้ามีและยังว่างอยู่)
+      const sampleUpdate = vehiclesWithInvoices.find(uv => uv.invoice_no);
+      const updatedHeader = {
+        ...current,
+        invoice_no: current.invoice_no || sampleUpdate?.invoice_no || '',
+        invoice_date: current.invoice_date || sampleUpdate?.invoice_date || '',
+        invoice_issuer_name: current.invoice_issuer_name || sampleUpdate?.invoice_issuer_name || '',
+        vehicles: updatedVehicles
+      };
+
+      await stockReceiveApi.update(receiveId, updatedHeader as any);
+
+      // 3. 🚀 🔑 สำคัญ: ซิงค์ข้อมูลเข้า Master Vehicle เพื่อให้โมดูลอื่น (เช่น ต้นทุน) เห็นข้อมูลด้วย
+      const masterSyncData = updatedVehicles
+        .filter(v => vehiclesWithInvoices.some(uv => uv.chassis_no === v.chassis_no))
+        .map(v => ({
+          chassis_no: v.chassis_no,
+          invoice_no: v.invoice_no,
+          tax_invoice_no: v.invoice_no, // mapping field
+          invoice_date: v.invoice_date,
+          invoice_issuer_name: v.invoice_issuer_name,
+          updated_at: new Date().toISOString()
+        }));
+
+      if (masterSyncData.length > 0) {
+        await bulkUpsertVehicles(masterSyncData as any);
+      }
+
       await fetchItems();
     } catch (err: any) {
       Alert.error('ไม่สามารถอัปเดตข้อมูลภาษีได้', err.message);
     } finally {
       setLoading(false);
     }
-  }, [account, fetchItems]);
+  }, [account, fetchItems, bulkUpsertVehicles]);
 
   /**
    * 🗑️ ลบรายการใบรับรถ

@@ -165,10 +165,13 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
 
     const trimmedNo = invoiceNo.trim().toUpperCase();
 
-    // Check with global items
+    // Check with global items (both header and vehicle level)
     const isDuplicateInDb = items.some(item => 
       item.receive_id !== receiveDoc?.receive_id && // ไม่เช็คกับบิลตัวเอง
-      item.vehicles.some(v => v.invoice_no?.toUpperCase() === trimmedNo)
+      (
+        (item.invoice_no?.toUpperCase() === trimmedNo) || 
+        item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === trimmedNo)
+      )
     );
 
     if (isDuplicateInDb) {
@@ -182,7 +185,10 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
     const newInvoiceNo = batchForm.invoice_no.trim();
     const isDuplicateInDb = newInvoiceNo ? items.some(item => 
       item.receive_id !== receiveDoc?.receive_id &&
-      item.vehicles.some(v => v.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase())
+      (
+        (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) ||
+        item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase())
+      )
     ) : false;
 
     setVehicles(prev => prev.map(v => {
@@ -205,7 +211,10 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
     const newInvoiceNo = batchForm.invoice_no.trim();
     const isDuplicateInDb = newInvoiceNo ? items.some(item => 
       item.receive_id !== receiveDoc?.receive_id &&
-      item.vehicles.some(v => v.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase())
+      (
+        (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) ||
+        item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase())
+      )
     ) : false;
 
     setVehicles(prev => prev.map(v => {

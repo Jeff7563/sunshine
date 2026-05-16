@@ -144,6 +144,24 @@ export const vehicleApi = {
     const res = await api.post<ApiResponse<any[]>>('/stock/vehicles/bulk', { vehicles: vehiclesData });
     const rows = res.data?.data || [];
     return rows.map(mapFromBackend);
+  },
+
+  /**
+   * ❌ ลบข้อมูลรถ
+   */
+  delete: async (chassisNo: string): Promise<void> => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      const stored = localStorage.getItem('sunshine_master_vehicles');
+      if (stored) {
+        let vehicles = JSON.parse(stored);
+        vehicles = vehicles.filter((v: any) => v.chassis_no !== chassisNo);
+        localStorage.setItem('sunshine_master_vehicles', JSON.stringify(vehicles));
+      }
+      return;
+    }
+
+    await api.delete(`/stock/vehicles/chassis/${chassisNo}`);
   }
 };
 
