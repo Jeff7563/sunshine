@@ -33,7 +33,7 @@ const getProvinceDisplay = (code: string, provinces: ProvinceItem[]): string => 
   if (!code) return '';
   const selected = provinces.find((item) => item.province_code === code);
   if (!selected) return code;
-  return `${selected.province_code} - ${selected.province_name}`;
+  return `${selected.province_code}`;
 };
 
 const ProvincesPage = () => {
@@ -88,18 +88,15 @@ const ProvincesPage = () => {
       key: 'province_name',
       width: '25%',
     },
-   
+
     {
       header: 'สถานะ',
       align: 'center',
-      width: '15%',
+      width: '150px',
       render: (item) => (
-        <div className="flex justify-center">
-          <IsActive
-            value={Boolean(item.is_active ?? true)}
-            onChange={(v) => handleToggleActive(item.id, v)}
-          />
-        </div>
+        <span className={Boolean(item.is_active ?? true) ? 'text-green-600' : 'text-red-600'}>
+          {Boolean(item.is_active ?? true) ? 'เปิด' : 'ปิด'}
+        </span>
       ),
     },
     {
@@ -183,26 +180,6 @@ const ProvincesPage = () => {
     });
     setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleToggleActive = async (id: number, value: boolean) => {
-    const item = items.find((i) => i.id === id);
-    if (!item) return;
-
-    const payload: ProvinceFormData = {
-      province_code: item.province_code,
-      province_name: item.province_name,
-      is_active: value,
-    };
-
-    try {
-      const updated = await provinceApi.update(item.province_id, payload);
-      setItems((prev) => prev.map((it) => (it.id === id ? { ...updated, id: updated.province_id } : it)));
-      await Alert.success('อัพเดตสถานะ', 'สถานะถูกอัพเดตเรียบร้อยแล้ว');
-    } catch (err) {
-      console.error('Error toggling active:', err);
-      await Alert.error('อัพเดตสถานะไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถอัพเดตสถานะได้');
-    }
   };
 
   const handleDelete = async (id: number) => {

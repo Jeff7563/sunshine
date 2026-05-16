@@ -346,3 +346,49 @@ export const MOCK_CANCEL_LOGS = [
     doc_type: 'STOCK_RECEIVE'
   },
 ];
+
+
+// จังหวัด
+
+export const MOCK_PROVINCES = [
+  {
+    province_code: '10',
+    province_name: 'กรุงเทพมหานคร',
+    is_active: true,
+  },
+  {
+    province_code: '50',
+    province_name: 'เชียงใหม่',
+    is_active: true,
+  },
+  {
+    province_code: '20',
+    province_name: 'ชลบุรี',
+    is_active: true,
+  },
+  {
+    province_code: '83',
+    province_name: 'ภูเก็ต',
+    is_active: true,
+  },
+  {
+    province_code: '40',
+    province_name: 'ขอนแก่น',
+    is_active: true,
+  },
+  {
+    province_code: '30',
+    province_name: 'นครราชสีมา',
+    is_active: true,
+  },
+  {
+    province_code: '71',
+    province_name: 'กาญจนบุรี',
+    is_active: true,
+  },
+  {
+    province_code: '90',
+    province_name: 'สงขลา',
+    is_active: true,
+  },
+];

@@ -1,45 +1,36 @@
-import type { ProvinceFormData } from '../types';
+import { MOCK_PROVINCES } from '../../../../../mocks/stockData';
+import type { ProvinceFormData, ProvinceItem } from '../types';
 
-const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
-
-const getHeaders = () => {
-  const token = localStorage.getItem('token');
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-};
+// Generate unique IDs for mock data
+let nextId = 100;
+let mockProvinces: ProvinceItem[] = MOCK_PROVINCES.map((p: any, idx: number) => ({
+  ...p,
+  province_id: idx + 1,
+  id: idx + 1,
+}));
 
 export const provinceApi = {
   getAll: async () => {
-    const res = await fetch(`${API_URL}/parameters/provinces`, { headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch provinces');
-    return res.json();
+    return mockProvinces;
   },
   create: async (data: ProvinceFormData) => {
-    const res = await fetch(`${API_URL}/parameters/provinces`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error('Failed to create province');
-    return res.json();
+    const newProvince: ProvinceItem = {
+      ...data,
+      province_id: nextId++,
+      id: nextId++,
+    };
+    mockProvinces = [...mockProvinces, newProvince];
+    return newProvince;
   },
   update: async (id: number, data: ProvinceFormData) => {
-    const res = await fetch(`${API_URL}/parameters/provinces/${id}`, {
-      method: 'PUT',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error('Failed to update province');
-    return res.json();
+    const index = mockProvinces.findIndex((p) => p.id === id);
+    if (index === -1) throw new Error('Province not found');
+    const updated: ProvinceItem = { ...mockProvinces[index], ...data };
+    mockProvinces = mockProvinces.map((p) => (p.id === id ? updated : p));
+    return updated;
   },
   delete: async (id: number) => {
-    const res = await fetch(`${API_URL}/parameters/provinces/${id}`, {
-      method: 'DELETE',
-      headers: getHeaders(),
-    });
-    if (!res.ok) throw new Error('Failed to delete province');
-    return res.json();
+    mockProvinces = mockProvinces.filter((p) => p.id !== id);
+    return { success: true };
   },
 };

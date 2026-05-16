@@ -3,7 +3,7 @@ export interface ProvinceItem {
   id: number;
   province_code: string;
   province_name: string;
-  is_active: boolean;
+  is_active?: boolean;
 }
 
 export interface ProvinceFormData {
