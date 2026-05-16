@@ -161,6 +161,10 @@ import CustomerHistoryReport from './features/sales/sales-report/pages/ReportCus
 import CustomerPassReport from './features/sales/sales-report/pages/ReportCustomer/CustomerPassReport';
 import SumBankReport from './features/sales/sales-report/pages/ReportSummarize/SumBankReport';
 import SumIncomeReport from './features/sales/sales-report/pages/ReportSummarize/SumIncomeReport';
+import OtherStatusReport from './features/sales/sales-report/pages/ReportOther/OtherStatusReport';
+import OtherEquipmentReport from './features/sales/sales-report/pages/ReportOther/OtherEquipmentReport';
+import OtherApproveReport from './features/sales/sales-report/pages/ReportOther/OtherApproveReport';
+import OtherLogoutReport from './features/sales/sales-report/pages/ReportOther/OtherLogoutReport';
 
 import { SalesFinancePage } from './features/sales/sales-finance';
 import { SalesAgentPage } from './features/sales/sales-agent';
@@ -351,7 +355,12 @@ function App() {
              <Route path="sales-report/customer/history" element={<CustomerHistoryReport />} />
              <Route path="sales-report/customer/change-pass" element={<CustomerPassReport />} />
              <Route path="sales-report/contract/sum-bank" element={<SumBankReport />} />
-              <Route path="sales-report/contract/sum-income" element={<SumIncomeReport />} />
+             <Route path="sales-report/contract/sum-income" element={<SumIncomeReport />} />
+             <Route path="sales-report/other/contract-status" element={<OtherStatusReport />} />
+             <Route path="sales-report/other/equipment" element={<OtherEquipmentReport />} />
+             <Route path="sales-report/other/approve" element={<OtherApproveReport />} />
+             <Route path="sales-report/other/logout" element={<OtherLogoutReport />} />
+
 
             </Route>
 

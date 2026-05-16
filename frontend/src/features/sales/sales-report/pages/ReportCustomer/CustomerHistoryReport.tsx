@@ -384,9 +384,11 @@ const CustomerHistoryReport = () => {
                 <LookupInput label="อำเภอ" value={filters.district_name} onClick={() => setModal('district', true)} />
                 <LookupInput label="ตำบล" value={filters.subdistrict_name} onClick={() => setModal('subdistrict', true)} />
                 <LookupInput label="จังหวัด" value={filters.province_name} onClick={() => setModal('province', true)} />
+               
                 <div className="col-span-2">
                   <CheckboxGroup label="สถานะลูกค้า" options={customerStatusOptions} value={customerStatus} onChange={setCustomerStatus} />
                 </div>
+             
               </div>
 
               <div className="grid grid-cols-2 gap-5">
