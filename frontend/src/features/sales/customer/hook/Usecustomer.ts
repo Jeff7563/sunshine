@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { CustomerFormData, CustomerItem } from '../type';
 
 import { MOCK_SALES_CUSTOMERS as MOCK_CUSTOMERS } from '@/mocks';
@@ -7,8 +7,23 @@ import { MOCK_SALES_CUSTOMERS as MOCK_CUSTOMERS } from '@/mocks';
 
 export const useCustomer = () => {
   const [items, setItems] = useState<CustomerItem[]>(MOCK_CUSTOMERS as any);
+  const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const filteredItems = useMemo(() => {
+    const lower = searchTerm.toLowerCase();
+    return items.filter((item) => {
+      const matchSearch =
+        item.first_name.toLowerCase().includes(lower) ||
+        item.last_name.toLowerCase().includes(lower) ||
+        item.id_card_no?.toLowerCase().includes(lower) ||
+        item.phone?.toLowerCase().includes(lower) ||
+        item.customer_code?.toLowerCase().includes(lower);
+      
+      return matchSearch;
+    });
+  }, [items, searchTerm]);
 
   const addItem = (form: CustomerFormData) => {
     try {
@@ -52,5 +67,15 @@ export const useCustomer = () => {
     );
   };
 
-  return { items, loading, error, addItem, updateItem, deleteItem };
+  return { 
+    items, 
+    filteredItems, 
+    searchTerm, 
+    setSearchTerm, 
+    loading, 
+    error, 
+    addItem, 
+    updateItem, 
+    deleteItem 
+  };
 };

@@ -256,47 +256,47 @@ export const MOCK_PAYMENT_TYPES = [
 ];
 
 export const MOCK_COLLECTION_ZONES = [
-  { id: 1, code: 'Z001', zone_name: '??????????? ??????????', is_active: true },
-  { id: 2, code: 'Z002', zone_name: '??????????????', is_active: true },
+  { id: 1, code: 'Z001', zone_name: 'กรุงเทพฯ และปริมณฑล', is_active: true },
+  { id: 2, code: 'Z002', zone_name: 'ภาคกลางตะวันตก', is_active: true },
 ];
 
 export const MOCK_TAMBONS = [
-  { tambonCode: '100302', tambonName: '???????' },
-  { tambonCode: '100401', tambonName: '??????' },
-  { tambonCode: '500101', tambonName: '???????' },
+  { tambonCode: '100302', tambonName: 'บางพลัด' },
+  { tambonCode: '100401', tambonName: 'ดินแดง' },
+  { tambonCode: '500101', tambonName: 'ศรีภูมิ' },
 ];
 
 export const MOCK_AMPHOES = [
-  { amphurCode: '1003', amphurName: '???????' },
-  { amphurCode: '1004', amphurName: '??????' },
-  { amphurCode: '5001', amphurName: '??????????????' },
+  { amphurCode: '1003', amphurName: 'บางพลัด' },
+  { amphurCode: '1004', amphurName: 'ดินแดง' },
+  { amphurCode: '5001', amphurName: 'เมืองเชียงใหม่' },
 ];
 
 export const MOCK_PROVINCES = [
-  { provinceCode: '10', provinceName: '?????????????' },
-  { provinceCode: '50', provinceName: '?????????' },
-  { provinceCode: '40', provinceName: '???????' },
+  { provinceCode: '10', provinceName: 'กรุงเทพมหานคร' },
+  { provinceCode: '50', provinceName: 'เชียงใหม่' },
+  { provinceCode: '40', provinceName: 'ขอนแก่น' },
 ];
 
 export const MOCK_DOCUMENT_TYPES = [
-  { id: 1, code: 'DOC01', document_name: '????????????????', is_active: true },
-  { id: 2, code: 'DOC02', document_name: '????????????????', is_active: true },
-  { id: 3, code: 'DOC03', document_name: '?????????????', is_active: true },
+  { id: 1, code: 'DOC01', document_name: 'ใบกํากับภาษีเต็มรูป', is_active: true },
+  { id: 2, code: 'DOC02', document_name: 'ใบกํากับภาษีอย่างย่อ', is_active: true },
+  { id: 3, code: 'DOC03', document_name: 'ใบเสร็จรับเงิน', is_active: true },
 ];
 
 export const MOCK_CHART_OF_ACCOUNTS = [
-  { account_code: '1001', account_name: '??????', account_type: 'Inbound', account_group: '??????????????????' },
-  { account_code: '1002', account_name: '????????????????????', account_type: 'Inbound', account_group: '??????????????????' },
-  { account_code: '2001', account_name: '????????', account_type: 'Outbound', account_group: '??????' },
+  { account_code: '1001', account_name: 'เงินสด', account_type: 'Inbound', account_group: 'สินทรัพย์หมุนเวียน' },
+  { account_code: '1002', account_name: 'เงินฝากกระแสรายวัน', account_type: 'Inbound', account_group: 'สินทรัพย์หมุนเวียน' },
+  { account_code: '2001', account_name: 'เจ้าหนี้', account_type: 'Outbound', account_group: 'หนี้สิน' },
 ];
 
 export const MOCK_PAYMENT_CODES = [
-  { code: 'CASH', name: '??????', description: '?????????????????????' },
-  { code: 'CRD', name: '??????????', description: '?????????????????????????' },
-  { code: 'TRF', name: '???????', description: '????????????????????' },
+  { code: 'CASH', name: 'เงินสด', description: 'ชำระด้วยเงินสดหน้าเคาน์เตอร์' },
+  { code: 'CRD', name: 'บัตรเครดิต', description: 'ชำระด้วยบัตรเครดิต/เดบิต' },
+  { code: 'TRF', name: 'เงินโอน', description: 'ชำระด้วยการโอนเงินผ่านธนาคาร' },
 ];
 
 export const MOCK_RETURNED_CHECK_REASONS = [
-  { id: 1, returned_check_code: 'BNC01', description: '?????????????', is_active: true },
-  { id: 2, returned_check_code: 'INSIG01', description: '??????????', is_active: true },
+  { id: 1, returned_check_code: 'BNC01', description: 'เงินในบัญชีไม่พอจ่าย', is_active: true },
+  { id: 2, returned_check_code: 'INSIG01', description: 'ลายเซ็นไม่ถูกต้อง', is_active: true },
 ];

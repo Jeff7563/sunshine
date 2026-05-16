@@ -186,8 +186,8 @@ export const INITIAL_INVENTORY_FILTERS = {
 export const PRODUCT_OPTIONS = ['สายไมล์', 'หมวกกันน็อก', 'เสื้อกันฝน', 'น้ำมันเครื่อง', 'ยางนอก'];
 
 export const MOCK_RETURN_RECORDS = [
-  { id: 1, docNo: 'RTN-26040001', date: '2026-04-24', time: '10:30', itemCode: '61100-K2J-TH0ZB', itemName: '??????????? ???', invoiceNo: 'INV-00123', returnQty: 1, amount: 280.15, status: '??????' },
-  { id: 2, docNo: 'RTN-26040002', date: '2026-04-23', time: '14:45', itemCode: '64330-K58-TC0ZD', itemName: '?????????????', invoiceNo: 'INV-00124', returnQty: 2, amount: 251.50, status: '??????' },
+  { id: 1, docNo: 'RTN-26040001', date: '2026-04-24', time: '10:30', itemCode: '61100-K2J-TH0ZB', itemName: 'หน้ากากหน้าตัวบน', invoiceNo: 'INV-00123', returnQty: 1, amount: 280.15, status: 'เรียบร้อย' },
+  { id: 2, docNo: 'RTN-26040002', date: '2026-04-23', time: '14:45', itemCode: '64330-K58-TC0ZD', itemName: 'บังลมด้านหน้า', invoiceNo: 'INV-00124', returnQty: 2, amount: 251.50, status: 'เรียบร้อย' },
 ];
 
 export const MOCK_INVOICES = [
@@ -196,6 +196,17 @@ export const MOCK_INVOICES = [
 ];
 
 export const MOCK_PREMIUM_PRODUCTS_EXTENDED = [
-  { id: 1, name: '????????????????? (Premium)', sku: 'HEL-99-BL', category: '??????', description: '????????????????? ??????? DOT', stock: 120, retailPrice: 1200, specialPrice: 950, couponDiscount: 50, isFlashSale: true, bundlePromotion: '??????????????? 10%', color: 'Black', size: 'XL', orderStatus: 'processing' },
-  { id: 2, name: '??????????????????????????? 0.8L', sku: 'OIL-4T-08', category: '??????', description: '???????????????????????', stock: 500, retailPrice: 220, specialPrice: 180, couponDiscount: 0, isFlashSale: false, bundlePromotion: '-', color: 'None', size: '0.8L', orderStatus: 'none' }
+  { id: 1, name: 'หมวกกันน็อกเต็มใบ (Premium)', sku: 'HEL-99-BL', category: 'ของแถม', description: 'หมวกกันน็อกมาตรฐาน DOT', stock: 120, retailPrice: 1200, specialPrice: 950, couponDiscount: 50, isFlashSale: true, bundlePromotion: 'ลดเพิ่ม 10%', color: 'Black', size: 'XL', orderStatus: 'processing' },
+  { id: 2, name: 'น้ำมันเครื่องรถสายพาน 0.8L', sku: 'OIL-4T-08', category: 'อะไหล่', description: 'น้ำมันเครื่องกึ่งสังเคราะห์', stock: 500, retailPrice: 220, specialPrice: 180, couponDiscount: 0, isFlashSale: false, bundlePromotion: '-', color: 'None', size: '0.8L', orderStatus: 'none' }
+];
+
+export const MOCK_TRANSFER_RECORDS = [
+  { id: 1, docNo: 'TRF-26040001', date: '2024-04-24', from: 'สำนักงานใหญ่', to: 'สาขาย่อย A', items: 5, approver: 'สมชาย', status: 'เรียบร้อย' },
+  { id: 2, docNo: 'TRF-26040002', date: '2024-04-23', from: 'สาขาย่อย B', to: 'สำนักงานใหญ่', items: 2, approver: 'สมชาย', status: 'รอดำเนินการ' },
+];
+
+export const MOCK_PREMIUM_STOCK = [
+  { id: 101, chassis_no: 'PRM-BK-001', engine_no: 'ENG-001', brand: 'HONDA', model_name: 'หมวกกันน็อก', color: 'ดำ', engine_size: '0', type_code: 'GIFT', condition: 'ใหม่' },
+  { id: 102, chassis_no: 'PRM-BK-002', engine_no: 'ENG-002', brand: 'HONDA', model_name: 'หมวกกันน็อก', color: 'ขาว', engine_size: '0', type_code: 'GIFT', condition: 'ใหม่' },
+  { id: 201, chassis_no: 'SPR-CH-102', engine_no: 'ENG-102', brand: 'DID', model_name: 'โซ่ขับเคลื่อน', color: 'ทอง', engine_size: '0', type_code: 'SPARE', condition: 'ใหม่' },
 ];

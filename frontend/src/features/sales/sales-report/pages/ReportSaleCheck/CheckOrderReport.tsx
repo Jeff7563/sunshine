@@ -96,7 +96,29 @@ const CheckOrderReportRow = () => {
   // ─── Derived / computed data ───────────────────────────────────────────────
   // NOTE: Replace this mock logic with real hook (e.g. useCarReservation) when available.
   const summaryRows = useMemo<CarReservationRow[]>(() => {
-    return MOCK_CAR_RESERVATIONS as CarReservationRow[];
+    return (MOCK_CAR_RESERVATIONS as CarReservationRow[]).filter((row) => {
+      // 1. Branch filter
+      if (filters.branch_id && row.branch_name !== filters.branch_name) return false;
+
+      // 2. Salesperson filter
+      if (filters.sales_code && !row.sales_code.toLowerCase().includes(filters.sales_code.toLowerCase())) return false;
+
+      // 3. Date range filter
+      if (filters.date_from && row.booking_date < filters.date_from) return false;
+      if (filters.date_to && row.booking_date > filters.date_to) return false;
+
+      // 4. Product Category filters
+      if (filters.brand && row.brand_name !== filters.brand_name) return false;
+      if (filters.model && row.model_name !== filters.model_name) return false;
+      if (filters.type_code && row.type_name !== filters.type_code_name) return false;
+      if (filters.color && row.color_name !== filters.color_name) return false;
+
+      // 5. Payment & Product Type filters
+      if (filters.product_type && row.product_type !== filters.product_type_name) return false;
+      if (filters.payment_type && row.payment_type !== filters.payment_type_name) return false;
+
+      return true;
+    });
   }, [filters]);
 
   const grandDeposit = processedData.reduce((s, r) => s + r.deposit_amount, 0);

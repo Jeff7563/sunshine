@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import {
   FaPlus, FaTrash, FaPencil, FaCircleCheck, FaChevronDown, FaArrowLeft, FaFloppyDisk,
 } from 'react-icons/fa6';
@@ -282,14 +282,13 @@ const StatusBadge = ({ status }: { status: string }) => {
 // ─── Main Component ────────────────────────────────────────────────────────────
 
 const SalesInstallmentContractPage = () => {
-  const { items, addItem, updateItem, deleteItem, completeItem } = useSalesInstallmentContract();
+  const { items, filteredItems, searchTerm, setSearchTerm, addItem, updateItem, deleteItem, completeItem } = useSalesInstallmentContract();
   const { items: branches } = useSetupBranch();
 
   // ── View mode (dashboard | contract_form) ──────────────────────────────────
   const [viewMode, setViewMode] = useState<ViewMode>('dashboard');
   const [activeTab, setActiveTab] = useState<ActiveTab>('customer');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesInstallmentContractFormData>({ ...emptyForm });
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
@@ -316,13 +315,7 @@ const SalesInstallmentContractPage = () => {
 
   const activeBranches = branches.filter((b) => b.is_active);
 
-  const filteredItems = useMemo(() => items.filter(
-    (item) =>
-      item.contract_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.first_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.last_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.salesperson_code.toLowerCase().includes(searchTerm.toLowerCase()),
-  ), [items, searchTerm]);
+  // Using filteredItems directly from useSalesInstallmentContract hook
 
   const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } =
     usePagination(filteredItems);

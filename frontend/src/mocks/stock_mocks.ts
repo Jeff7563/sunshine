@@ -43,7 +43,7 @@ export const MOCK_VEHICLES: MockVehicle[] = [
     warehouse_id: 'W01', 
     warehouse_name: 'คลังกลาง', 
     aging_days: 45, 
-    stock_status: 'พร้อมขาย', 
+    stock_status: 'จองแล้ว', 
     condition: 'รถใหม่',
     status_date: '2026-03-01',
     contract_no: 'C-690501-001'
@@ -59,7 +59,7 @@ export const MOCK_VEHICLES: MockVehicle[] = [
     warehouse_id: 'W02', 
     warehouse_name: 'คลังหน้าร้าน', 
     aging_days: 12, 
-    stock_status: 'พร้อมขาย', 
+    stock_status: 'จองแล้ว', 
     condition: 'รถใหม่',
     status_date: '2026-04-15',
   },

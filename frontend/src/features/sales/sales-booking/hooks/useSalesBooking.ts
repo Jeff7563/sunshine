@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { SalesBookingFormData, SalesBookingItem } from '../../types';
 
 // ─── Mock seed data ────────────────────────────────────────────────────────────
@@ -24,6 +24,22 @@ const calcTotals = (form: SalesBookingFormData) => {
 
 export const useSalesBooking = () => {
   const [items, setItems] = useState<SalesBookingItem[]>(MOCK_ITEMS as any);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredItems = useMemo(() => {
+    const lower = searchTerm.toLowerCase();
+    return items.filter((item) => {
+      const matchSearch =
+        item.booking_code.toLowerCase().includes(lower) ||
+        item.first_name.toLowerCase().includes(lower) ||
+        item.last_name.toLowerCase().includes(lower) ||
+        item.salesperson_code?.toLowerCase().includes(lower) ||
+        item.vehicle?.chassis_no?.toLowerCase().includes(lower) ||
+        item.sale_code?.toLowerCase().includes(lower);
+      
+      return matchSearch;
+    });
+  }, [items, searchTerm]);
 
   const addItem = (form: SalesBookingFormData) => {
     const totals = calcTotals(form);
@@ -64,5 +80,14 @@ export const useSalesBooking = () => {
     );
   };
 
-  return { items, addItem, updateItem, deleteItem, completeItem };
-};
+  return { 
+    items, 
+    filteredItems, 
+    searchTerm, 
+    setSearchTerm, 
+    addItem, 
+    updateItem, 
+    deleteItem, 
+    completeItem 
+  };
+};

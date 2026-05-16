@@ -16,6 +16,7 @@ import {
     TbBuildingWarehouse, TbInfoCircle, TbArrowLeft,
     TbShoppingCart
 } from 'react-icons/tb';
+import { MOCK_TRANSFER_RECORDS, MOCK_PREMIUM_STOCK } from '@/mocks';
 
 interface BranchOption {
     id: number;
@@ -73,11 +74,7 @@ const WarehouseTransferPage = () => {
         { id: 4, warehouse_name: 'คลังอะไหล่' },
     ];
 
-    const availableVehicles: TransferVehicleItem[] = [
-        { id: 101, chassis_no: 'PRM-BK-0001', brand: 'HONDA', model: 'หมวกกันน็อก (Premium)', color: 'ดำ' },
-        { id: 102, chassis_no: 'PRM-BK-0002', brand: 'HONDA', model: 'เสื้อกันฝน (Reflective)', color: 'น้ำเงิน' },
-        { id: 103, chassis_no: 'SPR-CH-1002', brand: 'DID', model: 'โซ่ขับเคลื่อน 428', color: 'ทอง' },
-    ];
+    const availableVehicles: TransferVehicleItem[] = MOCK_PREMIUM_STOCK as any;
 
     const handleSelect = (v: TransferVehicleItem) => {
         if (!selectedVehicles.find(item => item.id === v.id)) {
@@ -163,7 +160,7 @@ const WarehouseTransferPage = () => {
                         <div className="flex items-center gap-8">
                             <div className="flex flex-col items-end gap-1">
                                 <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">รายการโอนวันนี้</span>
-                                <span className="text-xl font-black text-orange-600">8 <span className="text-[10px] text-gray-300">ใบ</span></span>
+                                <span className="text-xl font-black text-orange-600">{MOCK_TRANSFER_RECORDS.length} <span className="text-[10px] text-gray-300">ใบ</span></span>
                             </div>
                             <div className="w-px h-8 bg-gray-100" />
                             <div className="flex flex-col items-end gap-1">
@@ -187,30 +184,32 @@ const WarehouseTransferPage = () => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 text-sm">
-                                {[1, 2, 3].map((i) => (
-                                    <tr key={i} className="hover:bg-orange-50/50 transition-all group border-b border-gray-50 last:border-0">
+                                {MOCK_TRANSFER_RECORDS.map((record) => (
+                                    <tr key={record.id} className="hover:bg-orange-50/50 transition-all group border-b border-gray-50 last:border-0">
                                         <td className="px-8 py-6">
                                             <div className="flex flex-col">
-                                                <span className="font-black text-gray-800 text-base tracking-tight leading-none mb-1.5 group-hover:text-orange-600 transition-colors">TR-2904000{i}</span>
+                                                <span className="font-black text-gray-800 text-base tracking-tight leading-none mb-1.5 group-hover:text-orange-600 transition-colors">{record.docNo}</span>
                                                 <div className="flex items-center gap-2 text-gray-400">
                                                     <TbCalendar size={12} />
-                                                    <span className="text-[10px] font-bold uppercase tracking-tight">29/04/2026</span>
+                                                    <span className="text-[10px] font-bold uppercase tracking-tight">{record.date}</span>
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="px-8 py-6">
                                             <div className="flex items-center gap-3">
-                                                <span className="font-black text-gray-800">คลังสินค้าหลัก</span>
+                                                <span className="font-black text-gray-800">{record.from}</span>
                                                 <TbArrowsLeftRight size={14} className="text-gray-300" />
-                                                <span className="font-black text-blue-600">คลังหน้าร้าน</span>
+                                                <span className="font-black text-blue-600">{record.to}</span>
                                             </div>
                                         </td>
                                         <td className="px-8 py-6 text-right">
-                                            <span className="text-base font-black text-gray-900">{i * 5} รายการ</span>
+                                            <span className="text-base font-black text-gray-900">{record.items} รายการ</span>
                                         </td>
                                         <td className="px-8 py-6 text-center">
-                                            <span className="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm">
-                                                สมบูรณ์
+                                            <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border shadow-sm ${
+                                                record.status === 'เรียบร้อย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-orange-50 text-orange-600 border-orange-100'
+                                            }`}>
+                                                {record.status}
                                             </span>
                                         </td>
                                         <td className="px-8 py-6 text-center">

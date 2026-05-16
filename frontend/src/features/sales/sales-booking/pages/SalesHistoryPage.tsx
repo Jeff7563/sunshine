@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { TbHistory, TbReceipt } from 'react-icons/tb';
 import { useSalesBooking } from '../hooks/useSalesBooking';
 import { PageHeader, Pagination, SearchBar } from '../../../stock/components';
@@ -6,17 +7,13 @@ import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 
 const SalesHistoryPage = () => {
-  const { items } = useSalesBooking();
-  const [searchTerm, setSearchTerm] = useState('');
+  const navigate = useNavigate();
+  const { filteredItems, searchTerm, setSearchTerm } = useSalesBooking();
 
   // Filter only completed sales
-  const completedSales = items.filter((item) => item.status === 'completed');
-
-  const filteredItems = completedSales.filter(
-    (item) =>
-      item.sale_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.vehicle.chassis_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.salesperson.toLowerCase().includes(searchTerm.toLowerCase())
+  const completedSales = useMemo(
+    () => filteredItems.filter((item) => item.status === 'completed'),
+    [filteredItems]
   );
 
   const {
@@ -26,14 +23,14 @@ const SalesHistoryPage = () => {
     totalItems,
     setCurrentPage,
     setPageSize,
-  } = usePagination(filteredItems);
+  } = usePagination(completedSales);
 
   return (
     <div className="space-y-6">
       <PageHeader
         icon={TbHistory}
         title="ประวัติการขาย"
-        breadcrumbs={[{ label: 'การขาย', path: '/sales/history' }, { label: 'ประวัติการขาย' }]}
+        breadcrumbs={[{ label: 'การขาย', onClick: () => navigate('/sales') }, { label: 'ประวัติการขาย' }]}
       />
 
       {/* Search */}

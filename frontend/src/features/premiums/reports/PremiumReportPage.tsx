@@ -6,12 +6,12 @@ import { useMemo, useState } from 'react';
 
 // Import Mock Data & Components
 import { 
-    MOCK_STOCK_BALANCE, 
-    MOCK_NON_MOVING, 
-    MOCK_SALES_AUDIT, 
-    MOCK_GENERAL_AUDIT, 
-    AuditRecord 
-} from './mockReportData';
+    REPORT_STOCK_BALANCE as MOCK_STOCK_BALANCE, 
+    REPORT_NON_MOVING as MOCK_NON_MOVING, 
+    REPORT_SALES_AUDIT as MOCK_SALES_AUDIT, 
+    REPORT_GENERAL_AUDIT as MOCK_GENERAL_AUDIT 
+} from '@/mocks';
+import type { AuditRecord } from './types';
 import ReportHeader from './components/ReportHeader';
 import ReportFilters from './components/ReportFilters';
 import ReportTable from './components/ReportTable';

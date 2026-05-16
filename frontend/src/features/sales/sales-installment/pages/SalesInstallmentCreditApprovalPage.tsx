@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { MdCreditScore } from 'react-icons/md';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import {
   createEmptySalesInstallmentCreditRequestForm,
@@ -98,7 +97,33 @@ export default function SalesInstallmentCreditApprovalPage() {
   }, [selectedRow]);
 
   const handleSearch = () => {
-    setRows(MOCK_ROWS);
+    let filtered = MOCK_ROWS;
+
+    // 1. Credit Request Number filter
+    if (filterCreditNo) {
+      filtered = filtered.filter((r) =>
+        r.creditRequestNo.toLowerCase().includes(filterCreditNo.toLowerCase())
+      );
+    }
+
+    // 2. Customer Name filter
+    if (filterCustomerName) {
+      filtered = filtered.filter((r) =>
+        r.customerName.toLowerCase().includes(filterCustomerName.toLowerCase())
+      );
+    }
+
+    // 3. Status filter
+    if (filterStatus === 'WLP') {
+      filtered = filtered.filter((r) => ['W', 'L', 'P'].includes(r.status as string));
+    } else if (filterStatus) {
+      filtered = filtered.filter((r) => r.status === filterStatus);
+    }
+
+    // 4. Date filter (optional - depends on format, currently mock is dd/mm/yyyy)
+    // For now we prioritize string fields as they are most common for interactive testing
+
+    setRows(filtered as any);
     setSearched(true);
     setSelectedId(null);
   };

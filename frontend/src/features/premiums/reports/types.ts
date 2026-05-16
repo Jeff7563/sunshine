@@ -42,5 +42,5 @@ export interface AuditRecord {
   target: string;
   details: string;
   location: string;
-  amount: number;
+  amount?: number;
 }

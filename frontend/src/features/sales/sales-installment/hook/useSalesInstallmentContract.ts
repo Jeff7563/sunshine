@@ -1,35 +1,48 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type {
   SalesInstallmentContractFormData,
   SalesInstallmentContractItem,
-  SalesAccessoryItem,
 } from '../type';
+import { MOCK_SALES_CONTRACTS } from '@/mocks';
 
-let nextId = 1;
+let nextId = 100;
 
 const computeGrandTotal = (data: SalesInstallmentContractFormData): number => {
-  const accTotal = data.accessories.reduce(
+  const accTotal = (data.accessories || []).reduce(
     (sum, a) => sum + (a.unit_price * a.quantity - a.discount),
     0,
   );
-  return data.vehicle_price - data.vehicle_discount + accTotal;
+  return (data.vehicle_price || 0) - (data.vehicle_discount || 0) + accTotal;
 };
-import { MOCK_SALES_CONTRACTS } from '@/mocks';
-
 
 export const useSalesInstallmentContract = () => {
   const [items, setItems] = useState<SalesInstallmentContractItem[]>(MOCK_SALES_CONTRACTS as any);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredItems = useMemo(() => {
+    const lower = searchTerm.toLowerCase();
+    return items.filter((item) => {
+      const matchSearch =
+        item.contract_no?.toLowerCase().includes(lower) ||
+        item.first_name?.toLowerCase().includes(lower) ||
+        item.last_name?.toLowerCase().includes(lower) ||
+        item.id_card_no?.toLowerCase().includes(lower) ||
+        item.chassis_no?.toLowerCase().includes(lower);
+      
+      return matchSearch;
+    });
+  }, [items, searchTerm]);
 
   const addItem = (data: SalesInstallmentContractFormData) => {
     const grand_total = computeGrandTotal(data);
     setItems((prev) => [
-      ...prev,
       {
         ...data,
         id: nextId++,
         status: 'pending',
         grand_total,
       },
+      ...prev,
     ]);
   };
 
@@ -54,5 +67,14 @@ export const useSalesInstallmentContract = () => {
     );
   };
 
-  return { items, addItem, updateItem, deleteItem, completeItem };
+  return { 
+    items, 
+    filteredItems, 
+    searchTerm, 
+    setSearchTerm, 
+    addItem, 
+    updateItem, 
+    deleteItem, 
+    completeItem 
+  };
 };
