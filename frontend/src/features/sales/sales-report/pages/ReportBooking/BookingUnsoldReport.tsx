@@ -51,7 +51,7 @@ const BookingUnsoldReport = () => {
     setCurrentPage, setPageSize,
   } = usePagination(processedData);
 
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
   const account = auth?.account as Account | null;
