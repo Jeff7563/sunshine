@@ -161,6 +161,7 @@ import {
 
 import { FinanceLayout, FinancePaymentPage } from './features/finance';
 import {ProvincesPage} from './features/parameters/setup-system/setup-provinces';
+import DistrictPage from './features/parameters/setup-system/setup-district';
 
 function App() {
   return (
@@ -240,6 +241,7 @@ function App() {
               <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
               <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
               <Route path="setup-system/provinces" element={<ProvincesPage />} />
+              <Route path="setup-system/districts" element={<DistrictPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />

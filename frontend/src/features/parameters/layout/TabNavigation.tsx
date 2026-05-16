@@ -126,7 +126,8 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup ทั่วไป",
     icon: TbMapPin,
     children: [
-      { path: "/parameters/setup-system/provinces", label: "จังหวัด" }
+      { path: "/parameters/setup-system/provinces", label: "จังหวัด" },
+      { path: "/parameters/setup-system/districts", label: "อำเภอ" }
     ],
   },
 

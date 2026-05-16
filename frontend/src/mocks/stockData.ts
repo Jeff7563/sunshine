@@ -349,7 +349,6 @@ export const MOCK_CANCEL_LOGS = [
 
 
 // จังหวัด
-
 export const MOCK_PROVINCES = [
   {
     province_code: '10',
@@ -391,4 +390,31 @@ export const MOCK_PROVINCES = [
     province_name: 'สงขลา',
     is_active: true,
   },
+];
+
+// อำเภอ (Districts)
+export const MOCK_DISTRICTS = [
+  { province_code: '10', district_code: '1001', district_name: 'พระนคร', is_active: true },
+  { province_code: '10', district_code: '1002', district_name: 'ดุสิต', is_active: true },
+  { province_code: '10', district_code: '1003', district_name: 'หนองจอก', is_active: true },
+  { province_code: '10', district_code: '1004', district_name: 'บางรัก', is_active: true },
+  { province_code: '10', district_code: '1005', district_name: 'บางเขน', is_active: true },
+  { province_code: '10', district_code: '1006', district_name: 'บางกอกน้อย', is_active: true },
+  { province_code: '10', district_code: '1007', district_name: 'ปทุมวัน', is_active: true },
+  { province_code: '50', district_code: '5001', district_name: 'เมืองเชียงใหม่', is_active: true },
+  { province_code: '50', district_code: '5002', district_name: 'สันทราย', is_active: true },
+  { province_code: '50', district_code: '5003', district_name: 'สันกำแพง', is_active: true },
+  { province_code: '50', district_code: '5004', district_name: 'หางดง', is_active: true },
+  { province_code: '50', district_code: '5005', district_name: 'แม่แตง', is_active: true },
+  { province_code: '50', district_code: '5006', district_name: 'แม่ริม', is_active: true },
+  { province_code: '20', district_code: '2001', district_name: 'เมืองชลบุรี', is_active: true },
+  { province_code: '20', district_code: '2002', district_name: 'บ้านบึง', is_active: true },
+  { province_code: '20', district_code: '2003', district_name: 'เมืองพัทยา', is_active: true },
+  { province_code: '20', district_code: '2004', district_name: 'ศรีราชา', is_active: true },
+  { province_code: '40', district_code: '4001', district_name: 'เมืองขอนแก่น', is_active: true },
+  { province_code: '40', district_code: '4002', district_name: 'บ้านฝาง', is_active: true },
+  { province_code: '40', district_code: '4003', district_name: 'น้ำพอง', is_active: true },
+  { province_code: '30', district_code: '3001', district_name: 'เมืองนครราชสีมา', is_active: true },
+  { province_code: '30', district_code: '3002', district_name: 'โชคชัย', is_active: true },
+  { province_code: '30', district_code: '3003', district_name: 'ปากช่อง', is_active: true },
 ];
