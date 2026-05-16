@@ -1,320 +1,372 @@
-import { useEffect, useMemo, useState } from 'react';
-import { permissionColumns, emptyPermissionFlags } from '../constants';
+﻿import { useState, useEffect, useCallback } from 'react';
 import { permissionsApi } from '../services/permissionsApi';
-import type { AccountPermission, MenuTreeItem, PermissionAccount, PermissionFlags, PermissionMenu } from '../types';
+import type {
+  MgmtUser,
+  UserEffectivePermission,
+  UserMenuVisibilityItem,
+  UserMenuActionPermissionItem,
+  PermissionCatalogItem,
+  AcRole,
+  AcDepartment,
+  AcRoleTemplate,
+  RolePermissionDetail,
+  RoleTemplatePermissionDetail,
+} from '../types/permission.types';
 
-/**
- * Custom Hook สำหรับจัดการ State และ Logic ของหน้า Permission Management
- * 
- * หน้าที่หลัก:
- * - โหลดข้อมูลเมนู, รายชื่อผู้ใช้, สิทธิ์ของผู้ใช้
- * - จัดการ State การเลือกผู้ใช้, การแก้ไขสิทธิ์
- * - บันทึกสิทธิ์, คัดลอกสิทธิ์, เลือก/ยกเลิกทั้งหมด
- * - ตรวจสอบสิทธิ์ในการเข้าถึงหน้านี้
- */
-export const usePermissionManagement = () => {
-  // States หลัก
-  const [menus, setMenus] = useState<PermissionMenu[]>([]); // รายการเมนูทั้งหมด
-  const [accounts, setAccounts] = useState<PermissionAccount[]>([]); // รายชื่อผู้ใช้ทั้งหมด
-  const [selectedAccUser, setSelectedAccUser] = useState(''); // Username ที่เลือก
-  const [permissions, setPermissions] = useState<Record<number, PermissionFlags>>({}); // สิทธิ์ของผู้ใช้ที่เลือก
-  
-  // States สำหรับ UI
-  const [loading, setLoading] = useState(true); // กำลังโหลดข้อมูลหรือไม่
-  const [saving, setSaving] = useState(false); // กำลังบันทึกหรือไม่
-  const [search, setSearch] = useState(''); // คำค้นหา (กรองรายชื่อผู้ใช้)
-  const [error, setError] = useState<string | null>(null); // ข้อความ Error
-  const [notice, setNotice] = useState<string | null>(null); // ข้อความแจ้งเตือน/สำเร็จ
-  
-  // States อื่นๆ
-  const [canManagePermissions, setCanManagePermissions] = useState(true); // มีสิทธิ์เข้าถึงหน้านี้หรือไม่
-  const [reloadVersion, setReloadVersion] = useState(0); // ใช้สำหรับ trigger reload
+type UsePermissionManagementOptions = {
+  includeUserDirectory?: boolean;
+  includeDepartmentTemplates?: boolean;
+};
 
-  // Effect: โหลดข้อมูลเริ่มต้น (เมนู + รายชื่อผู้ใช้)
+export const usePermissionManagement = ({
+  includeUserDirectory = true,
+  includeDepartmentTemplates = false,
+}: UsePermissionManagementOptions = {}) => {
+  const [users, setUsers] = useState<MgmtUser[]>([]);
+  const [roles, setRoles] = useState<AcRole[]>([]);
+  const [permissionCatalog, setPermissionCatalog] = useState<PermissionCatalogItem[]>([]);
+  const [selectedUkhId, setSelectedUkhId] = useState<number | null>(null);
+  const [permissions, setPermissions] = useState<UserEffectivePermission[]>([]);
+  const [menuVisibility, setMenuVisibility] = useState<UserMenuVisibilityItem[]>([]);
+  const [menuActionPermissions, setMenuActionPermissions] = useState<UserMenuActionPermissionItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingPerms, setLoadingPerms] = useState(false);
+  const [loadingMenuVisibility, setLoadingMenuVisibility] = useState(false);
+  const [loadingMenuActionPermissions, setLoadingMenuActionPermissions] = useState(false);
+  const [rolePermissionDetail, setRolePermissionDetail] = useState<RolePermissionDetail | null>(null);
+  const [loadingRolePerms, setLoadingRolePerms] = useState(false);
+  const [departments, setDepartments] = useState<AcDepartment[]>([]);
+  const [roleTemplates, setRoleTemplates] = useState<AcRoleTemplate[]>([]);
+  const [departmentPermissionDetail, setDepartmentPermissionDetail] = useState<RoleTemplatePermissionDetail | null>(null);
+  const [loadingDepartmentPerms, setLoadingDepartmentPerms] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+
+  const flash = (msg: string) => {
+    setNotice(msg);
+    setTimeout(() => setNotice(null), 3000);
+  };
+
   useEffect(() => {
-    const loadInitialData = async () => {
+    const init = async () => {
       setLoading(true);
       setError(null);
-
       try {
-        // ตรวจสอบสิทธิ์ก่อน
-        const allowed = await permissionsApi.canManagePermissions();
-        setCanManagePermissions(allowed);
+        const tasks: Promise<void>[] = [];
 
-        if (!allowed) {
-          setMenus([]);
-          setAccounts([]);
-          setSelectedAccUser('');
-          setPermissions({});
-          setError('คุณไม่มีสิทธิ์จัดการหน้าสิทธิ์การใช้งาน');
-          return;
+        if (includeUserDirectory) {
+          tasks.push((async () => {
+            const [u, r, p] = await Promise.all([
+              permissionsApi.getUsers(),
+              permissionsApi.getRoles(),
+              permissionsApi.getPermissionsCatalog(),
+            ]);
+            setUsers(u);
+            setRoles(r);
+            setPermissionCatalog(p);
+          })());
         }
 
-        const [allMenus, accounts] = await Promise.all([
-          permissionsApi.getMenus(),
-          permissionsApi.getAccounts(),
-        ]);
-
-        setMenus(allMenus);
-        setAccounts(accounts);
-
-        const firstAccount = accounts[0];
-        if (firstAccount) {
-          setSelectedAccUser((current) => current || firstAccount.acc_user);
+        if (includeDepartmentTemplates) {
+          tasks.push((async () => {
+            const [d, t] = await Promise.all([
+              permissionsApi.getDepartments(),
+              permissionsApi.getRoleTemplates(),
+            ]);
+            setDepartments(d);
+            setRoleTemplates(t);
+          })());
         }
-      } catch (requestError: any) {
-        setError(requestError.message || 'โหลดข้อมูลสิทธิ์ไม่สำเร็จ');
+
+        await Promise.all(tasks);
+      } catch (e: any) {
+        setError(e.message || 'โหลดข้อมูลไม่สำเร็จ');
       } finally {
         setLoading(false);
       }
     };
+    init();
+  }, [includeDepartmentTemplates, includeUserDirectory]);
 
-    loadInitialData();
-  }, []);
-
-  // Effect: โหลดสิทธิ์ของผู้ใช้ที่เลือก
-  // Trigger เมื่อ: เปลี่ยนผู้ใช้, หรือกด reload
   useEffect(() => {
-    if (!canManagePermissions || !selectedAccUser) {
-      setPermissions({});
+    if (!includeUserDirectory || selectedUkhId == null) {
+      setPermissions([]);
+      setMenuVisibility([]);
+      setMenuActionPermissions([]);
       return;
     }
-
-    const loadAccountPermissions = async () => {
-      setError(null);
-      setNotice(null);
-
+    const load = async () => {
+      setLoadingPerms(true);
+      setLoadingMenuVisibility(true);
+      setLoadingMenuActionPermissions(true);
       try {
-        // ดึงสิทธิ์ของผู้ใช้จาก API
-        const accountPermissions = await permissionsApi.getAccountPermissions(selectedAccUser);
-        const safePermissions = Array.isArray(accountPermissions) ? accountPermissions : [];
-        
-        // แปลง Array เป็น Object { menu_id: PermissionFlags }
-        const nextPermissions = safePermissions.reduce<Record<number, PermissionFlags>>((acc, item: AccountPermission) => {
-          acc[item.menu_id] = {
-            can_view: item.can_view,
-            can_create: item.can_create,
-            can_update: item.can_update,
-            can_cancel: (item as any).can_cancel || (item as any).can_delete, // Fallback สำหรับช่วงเปลี่ยนถ่าย
-            can_export: item.can_export,
-            can_print: item.can_print,
-          };
-          return acc;
-        }, {});
-
-        setPermissions(nextPermissions);
-      } catch (requestError: any) {
-        setError(requestError.message || 'โหลดสิทธิ์ของผู้ใช้ไม่สำเร็จ');
+        const [perms, visibility, actionPermissions] = await Promise.all([
+          permissionsApi.getUserPermissions(selectedUkhId),
+          permissionsApi.getUserMenuVisibility(selectedUkhId),
+          permissionsApi.getUserMenuActionPermissions(selectedUkhId),
+        ]);
+        setPermissions(perms);
+        setMenuVisibility(visibility);
+        setMenuActionPermissions(actionPermissions);
+      } catch (e: any) {
+        setError(e.message || 'โหลดสิทธิ์ไม่สำเร็จ');
+      } finally {
+        setLoadingPerms(false);
+        setLoadingMenuVisibility(false);
+        setLoadingMenuActionPermissions(false);
       }
     };
+    load();
+  }, [includeUserDirectory, selectedUkhId]);
 
-    loadAccountPermissions();
-  }, [canManagePermissions, selectedAccUser, reloadVersion]);
-
-  // Computed: รายชื่อผู้ใช้หลังกรองตามคำค้นหา
-  const filteredAccounts = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-    if (!keyword) {
-      return accounts;
+  const refreshUsers = async () => {
+    try {
+      const u = await permissionsApi.getUsers();
+      setUsers(u);
+    } catch (e: any) {
+      setError(e.message || 'รีเฟรชไม่สำเร็จ');
     }
-
-    return accounts.filter((account) => {
-      const fullName = `${account.acc_fname} ${account.acc_lname}`.toLowerCase();
-      return fullName.includes(keyword) || account.acc_user.toLowerCase().includes(keyword);
-    });
-  }, [search, accounts]);
-
-  // Computed: โครงสร้างเมนูแบบ Tree (Parent + Children)
-  const menuTree = useMemo<MenuTreeItem[]>(() => {
-    if (!menus || menus.length === 0) return [];
-
-    // กรองเอาเฉพาะ Parent Menus (parent_id เป็น null, 0 หรือ undefined)
-    const parents = menus
-      .filter((menu) => !menu.parent_id)
-      .sort((left, right) => left.order_num - right.order_num);
-
-    // สร้าง Tree โดยเพิ่ม children ให้แต่ละ parent
-    return parents.map((parent) => {
-      const children = menus
-        .filter((menu) => menu.parent_id === parent.id)
-        .sort((left, right) => left.order_num - right.order_num);
-
-      // ถ้าไม่มี children ให้ใส่ตัวเองเป็น child (เพื่อให้แสดงใน table)
-      return {
-        ...parent,
-        children: children.length > 0 ? children : [parent],
-      };
-    });
-  }, [menus]);
-
-  // ข้อมูลผู้ใช้ที่เลือก (Object เต็ม)
-  const selectedAccount = accounts.find((account) => account.acc_user === selectedAccUser) ?? null;
-
-  /**
-   * ฟังก์ชันอัปเดตสิทธิ์เดียว (checkbox เดียว)
-   * @param menuId - รหัสเมนู
-   * @param key - ประเภทสิทธิ์ (can_view, can_create, ฯลฯ)
-   * @param checked - เลือกหรือไม่ (true/false)
-   */
-  const updatePermission = (menuId: number, key: keyof PermissionFlags, checked: boolean) => {
-    setPermissions((current) => ({
-      ...current,
-      [menuId]: {
-        ...(current[menuId] || emptyPermissionFlags()),
-        [key]: checked,
-      },
-    }));
-    setNotice(null);
   };
 
-  /**
-   * ฟังก์ชันเลือก/ยกเลิกสิทธิ์ทั้งหมดของเมนูหนึ่ง
-   * @param menuId - รหัสเมนู
-   * @param checked - เลือกหรือไม่ (true = เลือกทั้งหมด, false = ยกเลิกทั้งหมด)
-   */
-  const toggleAllForMenu = (menuId: number, checked: boolean) => {
-    setPermissions((current) => ({
-      ...current,
-      [menuId]: permissionColumns.reduce<PermissionFlags>((acc, item) => {
-        acc[item.key] = checked;
-        return acc;
-      }, emptyPermissionFlags()),
-    }));
-    setNotice(null);
-  };
-
-  /**
-   * ฟังก์ชันบันทึกสิทธิ์ไปยัง Backend
-   */
-  const handleSave = async () => {
-    if (!selectedAccUser) {
-      return;
-    }
-
-    if (!canManagePermissions) {
-      setError('คุณไม่มีสิทธิ์จัดการหน้าสิทธิ์การใช้งาน');
-      return;
-    }
-
-    setSaving(true);
+  const assignRole = useCallback(async (ukh_id: number, role_id: number) => {
     setError(null);
-
     try {
-      // ส่งข้อมูลสิทธิ์ทั้งหมด (ทุกเมนู)
-      await permissionsApi.saveAccountPermissions({
-        acc_user: selectedAccUser,
-        permissions: menus.map((menu) => ({
-          menu_id: menu.id,
-          ...(permissions[menu.id] || emptyPermissionFlags()),
-        })),
-      });
-      setNotice('บันทึกสิทธิ์เรียบร้อยแล้ว');
-    } catch (requestError: any) {
-      setError(requestError.message || 'บันทึกสิทธิ์ไม่สำเร็จ');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  /**
-   * ฟังก์ชัน Reload ข้อมูลสิทธิ์ใหม่
-   * (เพิ่ม reloadVersion เพื่อ trigger useEffect)
-   */
-  const reloadPermissions = () => {
-    setReloadVersion((current) => current + 1);
-  };
-
-  /**
-   * ฟังก์ชันเลือกสิทธิ์ทั้งหมด (ทุกเมนู, ทุกประเภทสิทธิ์)
-   */
-  const selectAllPermissions = () => {
-    const nextPermissions: Record<number, PermissionFlags> = {};
-    // วนเฉพาะเมนูย่อย (parent_id !== null)
-    menus.forEach((menu) => {
-      if (menu.parent_id !== null) {
-        nextPermissions[menu.id] = {
-          can_view: true,
-          can_create: true,
-          can_update: true,
-          can_cancel: true,
-          can_export: true,
-          can_print: true,
-        };
+      await permissionsApi.assignRole(ukh_id, role_id);
+      await refreshUsers();
+      if (selectedUkhId === ukh_id) {
+        const perms = await permissionsApi.getUserPermissions(ukh_id);
+        setPermissions(perms);
       }
-    });
-    setPermissions(nextPermissions);
-    setNotice('เลือกสิทธิ์ทั้งหมดแล้ว');
-  };
+      flash('เพิ่ม role เรียบร้อย');
+    } catch (e: any) {
+      setError(e?.response?.data?.message || e.message || 'เพิ่ม role ไม่สำเร็จ');
+    }
+  }, [selectedUkhId]);
 
-  /**
-   * ฟังก์ชันยกเลิกสิทธิ์ทั้งหมด
-   */
-  const clearAllPermissions = () => {
-    setPermissions({});
-    setNotice('ยกเลิกสิทธิ์ทั้งหมดแล้ว');
-  };
+  const removeRole = useCallback(async (ukh_id: number, role_id: number) => {
+    setError(null);
+    try {
+      await permissionsApi.removeRole(ukh_id, role_id);
+      await refreshUsers();
+      if (selectedUkhId === ukh_id) {
+        const perms = await permissionsApi.getUserPermissions(ukh_id);
+        setPermissions(perms);
+      }
+      flash('ลบ role เรียบร้อย');
+    } catch (e: any) {
+      setError(e?.response?.data?.message || e.message || 'ลบ role ไม่สำเร็จ');
+    }
+  }, [selectedUkhId]);
 
-  /**
-   * ฟังก์ชันคัดลอกสิทธิ์จากผู้ใช้อื่น
-   * @param sourceAccUser - Username ของผู้ใช้ต้นทาง (ที่จะคัดลอกมา)
-   */
-  const copyPermissionsFrom = async (sourceAccUser: string) => {
-    if (!sourceAccUser) return;
+  const refreshSelectedUserAccess = useCallback(async (ukh_id: number) => {
+    if (selectedUkhId !== ukh_id) return;
+    try {
+      const [perms, visibility, actionPermissions] = await Promise.all([
+        permissionsApi.getUserPermissions(ukh_id),
+        permissionsApi.getUserMenuVisibility(ukh_id),
+        permissionsApi.getUserMenuActionPermissions(ukh_id),
+      ]);
+      setPermissions(perms);
+      setMenuVisibility(visibility);
+      setMenuActionPermissions(actionPermissions);
+    } catch (e: any) {
+      setError(e?.response?.data?.message || e.message || 'รีเฟรชสิทธิ์ไม่สำเร็จ');
+      throw e;
+    }
+  }, [selectedUkhId]);
+
+  const setUserMenuVisibility = useCallback(async (
+    ukh_id: number,
+    menu_id: number,
+    permission_id: number,
+    is_allow: boolean,
+    options?: { skipReload?: boolean; skipFlash?: boolean },
+  ) => {
+    setError(null);
+    try {
+      await permissionsApi.setUserMenuVisibility(ukh_id, menu_id, permission_id, is_allow);
+
+      if (!options?.skipReload && selectedUkhId === ukh_id) {
+        await refreshSelectedUserAccess(ukh_id);
+      }
+
+      if (!options?.skipFlash) {
+        flash(is_allow ? 'เปิดสิทธิ์มองเห็นเมนูสำเร็จ' : 'ปิดสิทธิ์มองเห็นเมนูสำเร็จ');
+      }
+    } catch (e: any) {
+      setError(e?.response?.data?.message || e.message || 'อัปเดตสิทธิ์มองเห็นเมนูไม่สำเร็จ');
+      throw e;
+    }
+  }, [refreshSelectedUserAccess, selectedUkhId]);
+
+  const setUserMenuActionPermission = useCallback(async (
+    ukh_id: number,
+    menu_id: number,
+    permission_id: number,
+    is_allow: boolean,
+    options?: { skipReload?: boolean; skipFlash?: boolean },
+  ) => {
+    setError(null);
+    try {
+      await permissionsApi.setUserMenuPermission(ukh_id, menu_id, permission_id, is_allow);
+
+      if (!options?.skipReload && selectedUkhId === ukh_id) {
+        await refreshSelectedUserAccess(ukh_id);
+      }
+
+      if (!options?.skipFlash) {
+        flash(is_allow ? 'เปิดสิทธิ์การใช้งาน API สำเร็จ' : 'ปิดสิทธิ์การใช้งาน API สำเร็จ');
+      }
+    } catch (e: any) {
+      setError(e?.response?.data?.message || e.message || 'อัปเดตสิทธิ์การใช้งาน API ไม่สำเร็จ');
+      throw e;
+    }
+  }, [refreshSelectedUserAccess, selectedUkhId]);
+
+  const loadRolePermissionDetail = useCallback(async (role_id: number) => {
+    setLoadingRolePerms(true);
+    setError(null);
+    try {
+      const detail = await permissionsApi.getRolePermissionsDetail(role_id);
+      setRolePermissionDetail(detail);
+    } catch (e: any) {
+      const status = Number(e?.status ?? e?.response?.status ?? 0);
+      if (status === 403) {
+        setError('ไม่มีสิทธิ์ดูรายละเอียดสิทธิ์ของ Role นี้ (403)');
+      } else {
+        setError(e?.response?.data?.message || e.message || 'โหลดสิทธิ์ role ไม่สำเร็จ');
+      }
+      throw e;
+    } finally {
+      setLoadingRolePerms(false);
+    }
+  }, []);
+
+  const toggleRolePermission = useCallback(async (
+    role_id: number,
+    menu_id: number,
+    permission_id: number,
+    is_allow: boolean,
+    ukh_id?: number
+  ) => {
+    setError(null);
+    try {
+      await permissionsApi.grantPermission(role_id, menu_id, permission_id, is_allow);
+      const detail = await permissionsApi.getRolePermissionsDetail(role_id);
+      setRolePermissionDetail(detail);
+
+      if (ukh_id) {
+        const perms = await permissionsApi.getUserPermissions(ukh_id);
+        setPermissions(perms);
+      }
+
+      flash('อัปเดตสิทธิ์เรียบร้อย');
+    } catch (e: any) {
+      setError(e?.response?.data?.message || e.message || 'อัปเดตสิทธิ์ไม่สำเร็จ');
+    }
+  }, []);
+
+  const loadDepartmentPermissionDetail = useCallback(async (role_template_id: number) => {
+    setLoadingDepartmentPerms(true);
+    setError(null);
+    try {
+      const detail = await permissionsApi.getRoleTemplatePermissionsDetail(role_template_id);
+      setDepartmentPermissionDetail(detail);
+    } catch (e: any) {
+      setError(e?.response?.data?.message || e.message || 'โหลดสิทธิ์แผนกไม่สำเร็จ');
+    } finally {
+      setLoadingDepartmentPerms(false);
+    }
+  }, []);
+
+  const ensureDepartmentTemplate = useCallback(async (department_id: number) => {
+    const existing = roleTemplates.find((t) => t.department_id === department_id);
+    if (existing) return existing;
 
     try {
-      setError(null);
-      // ดึงสิทธิ์ของผู้ใช้ต้นทาง
-      const sourcePermissions = await permissionsApi.getAccountPermissions(sourceAccUser);
-      const safePermissions = Array.isArray(sourcePermissions) ? sourcePermissions : [];
-      
-      // แปลงเป็น Object format เดียวกับ state
-      const nextPermissions = safePermissions.reduce<Record<number, PermissionFlags>>((acc, item: AccountPermission) => {
-        acc[item.menu_id] = {
-          can_view: item.can_view,
-          can_create: item.can_create,
-          can_update: item.can_update,
-          can_cancel: item.can_cancel,
-          can_export: item.can_export,
-          can_print: item.can_print,
-        };
-        return acc;
-      }, {});
-
-      // อัปเดต state
-      setPermissions(nextPermissions);
-      
-      // แสดงชื่อผู้ใช้ต้นทางใน notice
-      const sourceAccount = accounts.find((acc) => acc.acc_user === sourceAccUser);
-      const sourceName = sourceAccount ? `${sourceAccount.acc_fname} ${sourceAccount.acc_lname}` : sourceAccUser;
-      setNotice(`คัดลอกสิทธิ์จาก ${sourceName} เรียบร้อยแล้ว`);
-    } catch (requestError: any) {
-      setError(requestError.message || 'คัดลอกสิทธิ์ไม่สำเร็จ');
+      const created = await permissionsApi.createRoleTemplate(department_id);
+      setRoleTemplates((prev) => {
+        const has = prev.some((x) => x.role_template_id === created.role_template_id);
+        return has ? prev : [...prev, created];
+      });
+      return created;
+    } catch (e: any) {
+      const status = Number(e?.status ?? e?.response?.status ?? 0);
+      if (status === 403) {
+        setError('ไม่มีสิทธิ์สร้าง Role Template ของแผนก (403)');
+      } else {
+        setError(e?.response?.data?.message || e.message || 'สร้าง Role Template ไม่สำเร็จ');
+      }
+      throw e;
     }
-  };
+  }, [roleTemplates]);
+
+  const toggleDepartmentPermission = useCallback(async (
+    role_template_id: number,
+    menu_id: number,
+    permission_id: number,
+    is_allow: boolean
+  ) => {
+    setError(null);
+    try {
+      await permissionsApi.grantTemplatePermission(role_template_id, menu_id, permission_id, is_allow);
+      const detail = await permissionsApi.getRoleTemplatePermissionsDetail(role_template_id);
+      setDepartmentPermissionDetail(detail);
+      flash('อัปเดตสิทธิ์แผนกเรียบร้อย');
+    } catch (e: any) {
+      setError(e?.response?.data?.message || e.message || 'อัปเดตสิทธิ์แผนกไม่สำเร็จ');
+    }
+  }, []);
+
+  const filteredUsers = users.filter((u) => {
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return (
+      u.acc_user.toLowerCase().includes(q) ||
+      u.acc_fname.toLowerCase().includes(q) ||
+      u.acc_lname.toLowerCase().includes(q) ||
+      (u.nickname ?? '').toLowerCase().includes(q) ||
+      u.roles.some((role) => role.toLowerCase().includes(q))
+    );
+  });
+
+  const selectedUser = users.find((u) => u.ukh_id === selectedUkhId) ?? null;
 
   return {
-    menus,
-    accounts,
-    selectedAccUser,
+    users,
+    roles,
+    permissionCatalog,
+    departments,
+    roleTemplates,
+    filteredUsers,
+    selectedUkhId,
+    selectedUser,
     permissions,
+    menuVisibility,
+    menuActionPermissions,
     loading,
-    saving,
-    search,
+    loadingPerms,
+    loadingMenuVisibility,
+    loadingMenuActionPermissions,
+    rolePermissionDetail,
+    loadingRolePerms,
+    departmentPermissionDetail,
+    loadingDepartmentPerms,
     error,
     notice,
-    filteredAccounts,
-    menuTree,
-    selectedAccount,
-    setSelectedAccUser,
+    search,
     setSearch,
-    updatePermission,
-    toggleAllForMenu,
-    handleSave,
-    reloadPermissions,
-    selectAllPermissions,
-    clearAllPermissions,
-    copyPermissionsFrom,
+    setSelectedUkhId,
+    assignRole,
+    removeRole,
+    setUserMenuVisibility,
+    setUserMenuActionPermission,
+    refreshSelectedUserAccess,
+    loadRolePermissionDetail,
+    toggleRolePermission,
+    loadDepartmentPermissionDetail,
+    ensureDepartmentTemplate,
+    toggleDepartmentPermission,
   };
 };
-
-export default usePermissionManagement;

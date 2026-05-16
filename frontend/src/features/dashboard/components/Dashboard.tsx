@@ -14,6 +14,10 @@ interface DashboardStats {
   pendingOrders: number;
 }
 
+const isProductsApiEnabled = (): boolean => {
+  return String((import.meta as any).env.VITE_ENABLE_PRODUCTS_API || '').toLowerCase() === 'true';
+};
+
 const Dashboard = () => {
   const { account } = useAuth();
   const navigate = useNavigate();
@@ -32,6 +36,17 @@ const Dashboard = () => {
 
   const fetchStats = async () => {
     try {
+      if (!isProductsApiEnabled()) {
+        setStats({
+          totalMotorcycles: 0,
+          totalSales: 0,
+          totalStock: 0,
+          totalPremiums: 52,
+          pendingOrders: 0,
+        });
+        return;
+      }
+
       const motorcycles = await motorcyclesAPI.getAll();
       setStats({
         totalMotorcycles: motorcycles.length,

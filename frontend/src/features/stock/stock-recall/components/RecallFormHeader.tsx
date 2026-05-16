@@ -1,11 +1,11 @@
 import { TbArrowBackUp, TbFolder, TbChecklist, TbSearch, TbUserCircle } from 'react-icons/tb';
 import type { RecallFormData } from '../types';
-import type { BranchItem } from '../../types';
+import type { StockBranch } from '../../stock-branch/types';
 
 interface RecallFormHeaderProps {
   form: RecallFormData;
   setForm: React.Dispatch<React.SetStateAction<RecallFormData>>;
-  branches: BranchItem[];
+  branches: StockBranch[];
   selectedIdsSize: number;
   onOpenBranchModal: () => void;
   onOpenStaffModal: () => void;
@@ -66,7 +66,7 @@ const RecallFormHeader = ({
                 <input
                   readOnly
                   value={(() => {
-                    const b = branches.find((x: BranchItem) => String(x.branch_id) === form.from_branch_id);
+                    const b = branches.find(x => String(x.branch_id) === form.from_branch_id);
                     return b ? `${b.branch_code} - ${b.branch_name}` : '';
                   })()}
                   placeholder="คลิกเลือกสาขาที่ต้องการเรียกเก็บรถ..."

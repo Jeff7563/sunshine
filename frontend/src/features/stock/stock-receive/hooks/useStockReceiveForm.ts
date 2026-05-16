@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
-import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '../../../parameters/setup-warehouse/hooks/useSetupWarehouse';
-import type { BranchItem } from '../../types';
-import { useSetupProduct } from '@/features/parameters/setup-product';
-import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
@@ -22,7 +20,7 @@ const emptyReceiveForm: StockReceiveFormData = {
   source_from: 'พร้อมขาย',
   status: 'pending', remark: '',
   created_by: 'ผู้ดูแลระบบ',
-  created_date: new Date().toISOString(),
+  created_date: new Date().toISOString().split('T')[0],
 };
 
 const emptyVehicleForm: ReceiveVehicleFormData = {
@@ -31,16 +29,7 @@ const emptyVehicleForm: ReceiveVehicleFormData = {
   Tax_Expire_Dat: '', location: '',
   sale_price_vat: 0, receive_condition: '', current_status: '', source_from: 'พร้อมขาย', remark: '',
   stock_status: 'In Stock',
-  aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString(),
-  // New cost & reference fields
-  cost_before_vat: 0, cost_vat: 0, cost_total: 0,
-  repair_before_vat: 0, repair_vat: 0, repair_total: 0,
-  total_before_vat: 0, total_vat: 0, total_cost: 0,
-  tax_invoice_no: '', tax_invoice_date: '',
-  transfer_no: '', transfer_date: '',
-  credit_note_no: '', credit_note_date: '',
-  product_type: '',
-  contract_no: ''
+  aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString().split('T')[0],
 };
 
 export type ReceiveFormErrors = {
@@ -51,16 +40,14 @@ export type ReceiveFormErrors = {
 
 export const useStockReceiveForm = () => {
   const { items, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
-  const { items: branches } = useSetupBranch();
-  const { items: warehouses } = useSetupWarehouse();
-  const { brands, models, colors, productTypes } = useSetupProduct();
+  const { items: branches } = useStockBranch();
+  const { items: warehouses } = useStockWarehouse();
+  const { brands, models, colors } = useMotorcycleCategories();
   const { account } = useAuth();
   
   const userName = account 
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
     : 'ไม่ระบุ';
-
-  const { generateDocumentNumber } = useDocumentGenerator();
 
   // === State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -80,8 +67,6 @@ export const useStockReceiveForm = () => {
     model: false,
     color: false,
     storage: false,
-    vehicle: false,
-    import: false,
   });
 
   const setModalOpen = (key: keyof typeof modals, isOpen: boolean) => {
@@ -101,19 +86,35 @@ export const useStockReceiveForm = () => {
   // ── Chassis Real-time Check State ──
   const [chassisStatus, setChassisStatus] = useState<'duplicate-unsold' | 'duplicate-sold' | null>(null);
 
-  // Logic: Auto Generate Receive ID if empty or branch changes
+  // Logic: Auto Generate Receive ID if empty
   useEffect(() => {
-    if (isFormOpen && !editingId) {
-      const branchInfo = branches.find(b => b.id === formData.branch_id);
-      const branchCode = branchInfo?.branch_code || 'B01';
-      const newId = generateDocumentNumber('SR', branchCode);
+    if (isFormOpen && !editingId && !formData.receive_id) {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(now.getFullYear());
+      const prefix = `REC-${dd}${mm}${yyyy}-`;
       
-      // Update only if the branch code portion is different or it's empty
-      if (!formData.receive_id || !formData.receive_id.startsWith(`${branchCode}-`)) {
-        setFormData(prev => ({ ...prev, receive_id: newId }));
+      // Find latest number for this prefix
+      const samePrefixItems = items.filter(i => i.receive_id.startsWith(prefix));
+      
+      let nextNum = 1;
+      if (samePrefixItems.length > 0) {
+        const nums = samePrefixItems.map(i => {
+          const parts = i.receive_id.split('-');
+          const lastPart = parts[parts.length - 1];
+          return lastPart ? parseInt(lastPart, 10) : 0;
+        }).filter(n => !isNaN(n));
+        
+        if (nums.length > 0) {
+          nextNum = Math.max(...nums) + 1;
+        }
       }
+      
+      const newId = `${prefix}${String(nextNum).padStart(3, '0')}`;
+      setFormData(prev => ({ ...prev, receive_id: newId }));
     }
-  }, [isFormOpen, editingId, formData.branch_id, branches, generateDocumentNumber]);
+  }, [isFormOpen, editingId, formData.receive_id, items]);
 
   // === Effects ===
   useEffect(() => {
@@ -147,27 +148,18 @@ export const useStockReceiveForm = () => {
     }
   }, [formData.source_from, editingVehicleId]);
 
-  // Logic: "เมื่อกรอกเกรดขาออก หรือ ประเภทที่มาเปลี่ยน เปลี่ยนสถานะออโต้"
+  // Logic: "เมื่อกรอกเกรดขาออก เปลี่ยนสถานะออโต้"
   useEffect(() => {
-    // 🚩 กฎใหม่: ถ้าประเภทที่มาเป็น "พร้อมขาย" ให้ตั้งสถานะเป็น "พร้อมขาย" เลยครับนาย
-    if (formData.source_from === 'พร้อมขาย') {
-      if (vehicleForm.stock_status !== 'พร้อมขาย') {
-        setVehicleForm(prev => ({ ...prev, stock_status: 'พร้อมขาย' }));
-      }
-      return;
-    }
-
-    // กฎเดิม: ถ้าไม่ใช่พร้อมขาย ให้ดูที่เกรดขาออก
     if (vehicleForm.current_status && vehicleForm.current_status !== '') {
-      if (vehicleForm.stock_status !== 'พร้อมขาย') {
-        setVehicleForm(prev => ({ ...prev, stock_status: 'พร้อมขาย' }));
+      if (vehicleForm.stock_status !== 'Ready for Sale') {
+        setVehicleForm(prev => ({ ...prev, stock_status: 'Ready for Sale' }));
       }
     } else {
       if (vehicleForm.stock_status !== 'In Stock') {
         setVehicleForm(prev => ({ ...prev, stock_status: 'In Stock' }));
       }
     }
-  }, [vehicleForm.current_status, formData.source_from]);
+  }, [vehicleForm.current_status]);
 
   // === Handlers ===
   const validateForm = () => {
@@ -200,11 +192,10 @@ export const useStockReceiveForm = () => {
   };
 
   const resetForm = () => {
-    const now = new Date().toISOString();
-    setFormData({ ...emptyReceiveForm, created_by: userName, created_date: now });
+    setFormData({ ...emptyReceiveForm, created_by: userName });
     setOriginalData(null);
     setVehicleList([]);
-    setVehicleForm({ ...emptyVehicleForm, created_by: userName, created_date: now });
+    setVehicleForm({ ...emptyVehicleForm, created_by: userName });
     setEditingId(null);
     setEditingVehicleId(null);
     setReceiveErrors({});
@@ -293,23 +284,6 @@ export const useStockReceiveForm = () => {
       aging_days: v.aging_days ?? 0,
       created_by: v.created_by ?? formData.created_by,
       created_date: v.created_date ?? formData.created_date,
-      // Cost & Reference fallbacks
-      cost_before_vat: v.cost_before_vat ?? 0,
-      cost_vat: v.cost_vat ?? 0,
-      cost_total: v.cost_total ?? 0,
-      repair_before_vat: v.repair_before_vat ?? 0,
-      repair_vat: v.repair_vat ?? 0,
-      repair_total: v.repair_total ?? 0,
-      total_before_vat: v.total_before_vat ?? 0,
-      total_vat: v.total_vat ?? 0,
-      total_cost: v.total_cost ?? 0,
-      tax_invoice_no: v.tax_invoice_no ?? '',
-      tax_invoice_date: v.tax_invoice_date ?? '',
-      transfer_no: v.transfer_no ?? '',
-      transfer_date: v.transfer_date ?? '',
-      credit_note_no: v.credit_note_no ?? '',
-      credit_note_date: v.credit_note_date ?? '',
-      product_type: v.product_type ?? ''
     }));
 
     if (editingId) {
@@ -371,11 +345,11 @@ export const useStockReceiveForm = () => {
 
     if (editingVehicleId !== null && vehicleList[editingVehicleId]) {
       const newList = [...vehicleList];
-      newList[editingVehicleId] = { ...vehicleForm, condition: formData.condition, id: vehicleList[editingVehicleId].id };
+      newList[editingVehicleId] = { ...vehicleForm, id: vehicleList[editingVehicleId].id };
       setVehicleList(newList);
       setEditingVehicleId(null);
     } else {
-      setVehicleList(prev => [...prev, { ...vehicleForm, condition: formData.condition, id: Date.now() }]);
+      setVehicleList(prev => [...prev, { ...vehicleForm, id: Date.now() }]);
     }
     setVehicleForm({ ...emptyVehicleForm, created_by: userName, source_from: formData.source_from || 'พร้อมขาย' });
     setChassisStatus(null);
@@ -466,7 +440,7 @@ export const useStockReceiveForm = () => {
         ...v,
         receive_id: formData.receive_id,
         receive_date: formData.receive_date,
-        branch_name: branches.find((b: BranchItem) => b.branch_id === formData.branch_id)?.branch_name || '',
+        branch_name: branches.find(b => b.id === formData.branch_id)?.branch_name || '',
         condition: formData.condition || 'รถใหม่',
       }));
       exportToExcel(dataToExport, `stock_receive_${formData.receive_id || 'new'}.xlsx`);

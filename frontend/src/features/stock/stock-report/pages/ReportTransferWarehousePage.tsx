@@ -4,14 +4,15 @@ import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
-import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
 import type { Account } from '@/features/auth/types';
-import type { StockTransferItem } from '../../stock-transfer/types';
-import type { WarehouseItem } from '../../types';
+import type { StockBranch } from '../../stock-branch/types';
+import type { StockWarehouse } from '../../stock-warehouse/types';
+import { StockTransferItem } from '../../stock-transfer/types';
 
 type SortOrder = 'by_branch' | 'by_date' | 'by_brand_product' | 'by_type';
 type PrintType = 'horizontal' | 'vertical';
@@ -29,28 +30,23 @@ interface WarehouseTransferVehicle {
   chassis_no: string;
   status: string;
 }
-import { stockReportApi } from '../services/reportApi';
-import { createAuditEntry } from '../../utils/auditLogger';
-
-// ... (other types)
 
 const ReportTransferWarehousePage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const [processedData, setProcessedData] = useState<WarehouseTransferVehicle[]>([]);
-  const [loading, setLoading] = useState(false);
 
   const {
     currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
     setCurrentPage, setPageSize,
   } = usePagination(processedData);
   const { items } = useStockTransfer();
-  const { items: branches } = useSetupBranch();
-  const { items: warehouses } = useSetupWarehouse();
+  const { items: branches } = useStockBranch();
+  const { items: warehouses } = useStockWarehouse();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     from_branch_id: '', from_branch_name: '',
@@ -109,6 +105,10 @@ const ReportTransferWarehousePage = () => {
       });
   }, [items, filters, transferStatus, sortOrder]);
 
+  useEffect(() => {
+    setProcessedData(memoizedData);
+  }, [memoizedData]);
+
   const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
@@ -133,70 +133,30 @@ const ReportTransferWarehousePage = () => {
     </div>
   );
 
-  const handleProcess = async () => {
-    setLoading(true);
-    try {
-      // 📡 เรียกใช้ API Service สำหรับรายงานการโอนย้าย
-      const apiData = await stockReportApi.getTransferSummary(filters);
-      
-      if (apiData && apiData.length > 0) {
-        setProcessedData(apiData);
-      } else {
-        // Fallback: ใช้ Logic เดิมในหน้าจอ (memoizedData)
-        setProcessedData(memoizedData);
-      }
-      setShowResults(true);
-      setShouldScroll(true);
-    } catch (error) {
-      console.error('Report processing failed:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleExportExcel = () => {
-    exportRawToExcel(processedData, 'TransferWarehouseReport.xlsx');
-    
-    // 🛡️ SECURITY: บันทึก Audit Log เมื่อมีการส่งออกข้อมูลรายงานการโอนย้าย
-    const auditLog = createAuditEntry({
-      action_type: 'EXPORT',
-      module_name: 'report-transfer-warehouse',
-      ref_no: `FROM-${filters.from_warehouse_name || 'ALL'}-TO-${filters.to_warehouse_name || 'ALL'}`,
-      performed_by: userName,
-      reason: 'ส่งออกรายงานการโอนย้ายระหว่างคลัง (Excel)',
-      changes: [{ field_name: 'record_count', field_label: 'จำนวนรายการที่ส่งออก', old_value: '-', new_value: String(processedData.length) }]
-    });
-    console.log('[SECURITY AUDIT]: Transfer Report Exported', auditLog);
-  };
-
   return (
-    <div className="flex flex-col h-full bg-white overflow-hidden relative">
-      {/* Loading Overlay */}
-      {loading && (
-        <div className="absolute inset-0 z-[100] bg-white/60 backdrop-blur-sm flex flex-col items-center justify-center gap-4 animate-in fade-in duration-300">
-          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-orange-600 font-bold animate-pulse">กำลังประมวลผลข้อมูลการโอนย้ายระหว่างคลัง...</p>
-        </div>
-      )}
-
+    <div className="flex flex-col h-full bg-white overflow-hidden">
       <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
         <div className="flex-1 flex items-center gap-3">
           <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
           <div className="flex items-baseline gap-4">
             <PageHeader icon={TbChartBar} title="รายงานการโอนย้ายระหว่างคลัง" />
+            <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
+            </div>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={handleExportExcel} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm">
+          <button onClick={() => exportRawToExcel(processedData, 'TransferWarehouseReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm">
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
           <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm">
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
           <button 
-            disabled={loading}
-            onClick={handleProcess} 
-            className={`flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 shadow-lg shadow-orange-200/50 transition-all ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            onClick={() => {
+              setShowResults(true);
+              setShouldScroll(true);
+            }} 
+            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 shadow-lg shadow-orange-200/50 transition-all"
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>
@@ -402,7 +362,7 @@ const ReportTransferWarehousePage = () => {
 
       {/* Lookup Modals */}
       <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
-      <LookupModal open={modals.from_warehouse} title="เลือกคลังต้นทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses.filter((w: WarehouseItem) => !filters.from_branch_id || w.branch_id === Number(filters.from_branch_id))} onClose={() => setModal('from_warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, from_warehouse_id: String(w.warehouse_id), from_warehouse_name: String(w.warehouse_name) })); setModal('from_warehouse', false); }} />
+      <LookupModal open={modals.from_warehouse} title="เลือกคลังต้นทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses.filter(w => !filters.from_branch_id || w.branch_id === Number(filters.from_branch_id))} onClose={() => setModal('from_warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, from_warehouse_id: String(w.warehouse_id), from_warehouse_name: String(w.warehouse_name) })); setModal('from_warehouse', false); }} />
       <LookupModal open={modals.to_warehouse} title="เลือกคลังปลายทาง" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('to_warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, to_warehouse_id: String(w.warehouse_id), to_warehouse_name: String(w.warehouse_name) })); setModal('to_warehouse', false); }} />
       <ScrollToTop containerRef={scrollRef} />
     </div>

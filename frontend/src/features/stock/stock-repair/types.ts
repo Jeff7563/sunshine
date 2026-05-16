@@ -1,5 +1,5 @@
 import type { MotorcycleBase } from '../stock-transfer/types';
-import type { BranchItem } from '../types';
+import type { StockBranch } from '../stock-branch/types';
 
 /**
  * 🛠️ REPAIR TYPES
@@ -28,13 +28,10 @@ export interface StockRepairItem extends MotorcycleBase {
   job_no: string;         // เลขที่ JOB (Auto-run)
   license_plate?: string;
   sub_model?: string;
-  contract_no?: string;
   
   branch_id: number;
   staff_id: string;
-  staff_name?: string;
   mechanic_id: string;
-  mechanic_name?: string;
   record_date: string;
   
   vat_rate: number;
@@ -69,5 +66,5 @@ export interface AuthAccount {
   branch_id?: number;
 }
 
-export { type BranchItem };
+export { type StockBranch };
 

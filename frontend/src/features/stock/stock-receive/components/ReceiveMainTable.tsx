@@ -1,4 +1,5 @@
-import { FaListUl, FaPencil, FaTrash } from 'react-icons/fa6';
+import { FaListUl, FaPencil, FaTrash, FaBan, FaCheck } from 'react-icons/fa6';
+import { TbAlertCircle } from 'react-icons/tb';
 import { Pagination } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
@@ -10,6 +11,7 @@ interface ReceiveMainTableProps {
   selectedReceiveId: number | null;
   setSelectedReceiveId: (id: number | null) => void;
   onEdit: (item: StockReceiveItem) => void;
+  onDelete: (id: number) => void;
   onCancelRequest: (id: number, reason: string) => void;
   statusBadge: (status: string) => React.ReactNode;
   branches: { id: number; branch_name: string }[];
@@ -27,6 +29,7 @@ const ReceiveMainTable = ({
   selectedReceiveId,
   setSelectedReceiveId,
   onEdit,
+  onDelete,
   onCancelRequest,
   statusBadge,
   branches,
@@ -98,9 +101,9 @@ const ReceiveMainTable = ({
                     onClick={() => setSelectedReceiveId(item.id)}
                     className={`group transition-all cursor-pointer ${
                       selectedReceiveId === item.id ? 'bg-accent-50' : 'bg-white hover:bg-gray-50'
-                    } ${isCancelled ? 'border-l-[6px] border-red-500 opacity-60 bg-red-50/10 grayscale-[0.2]' : ''}`}
+                    } ${isCancelled ? 'opacity-60' : ''}`}
                   >
-                    <td className="px-6 py-4">
+                    <td className={`px-6 py-4 ${isCancelled ? 'border-l-4 border-red-400' : 'border-l-4 border-transparent'}`}>
                       <div className="flex flex-col">
                         <span className="font-semibold text-gray-800">{item.receive_id}</span>
                         <div className="flex gap-1.5 mt-1">

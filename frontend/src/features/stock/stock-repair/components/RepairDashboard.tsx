@@ -1,8 +1,8 @@
-import { FaPlus, FaMagnifyingGlass } from 'react-icons/fa6';
-import { TbTools } from 'react-icons/tb';
-import { SummaryCard, SearchBar } from '@/components';
-import type { StockRepairItem } from '../types';
-import RepairMainTable from './RepairMainTable';
+import { FaPlus, FaPencil, FaMagnifyingGlass } from 'react-icons/fa6';
+import { TbTools, TbSearch, TbBan } from 'react-icons/tb';
+import { SummaryCard, SearchBar, DashboardMainTable, ActionSpeedDial } from '@/components';
+import { Alert } from '@/utils/sweetalert';
+import type { StockRepairItem, RepairLineFormData } from '../types';
 
 interface RepairDashboardProps {
   items: StockRepairItem[];
@@ -58,59 +58,86 @@ const RepairDashboard = ({
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        <SummaryCard icon={TbTools} label="จำนวนงานซ่อมทั้งหมด" value={(items || []).length} unit="รายการ" color="orange" isActive={statusFilter === 'all'} onClick={() => setStatusFilter('all')} />
-        <SummaryCard icon={TbTools} label="งานซ่อมที่เสร็จสิ้น" value={(items || []).filter(i => i.current_status === 'completed').length} unit="รายการ" color="emerald" isActive={statusFilter === 'recorded'} onClick={() => setStatusFilter('recorded')} />
-        <SummaryCard icon={TbTools} label="งานซ่อมรอดำเนินการ" value={(items || []).filter(i => i.current_status === 'pending').length} unit="รายการ" color="amber" isActive={statusFilter === 'pending'} onClick={() => setStatusFilter('pending')} />
-        <SummaryCard icon={TbTools} label="รายการที่ยกเลิก" value={(items || []).filter(i => i.current_status === 'cancelled').length} unit="รายการ" color="rose" isActive={statusFilter === 'cancelled'} onClick={() => setStatusFilter('cancelled')} />
+        <SummaryCard icon={TbTools} label="จำนวนงานซ่อมทั้งหมด" value={items.length} unit="รายการ" color="orange" isActive={statusFilter === 'all'} onClick={() => setStatusFilter('all')} />
+        <SummaryCard icon={TbTools} label="งานซ่อมที่เสร็จสิ้น" value={items.filter(i => i.current_status === 'completed').length} unit="รายการ" color="emerald" isActive={statusFilter === 'recorded'} onClick={() => setStatusFilter('recorded')} />
+        <SummaryCard icon={TbTools} label="งานซ่อมรอดำเนินการ" value={items.filter(i => i.current_status === 'pending').length} unit="รายการ" color="amber" isActive={statusFilter === 'pending'} onClick={() => setStatusFilter('pending')} />
+        <SummaryCard icon={TbTools} label="รายการที่ยกเลิก" value={items.filter(i => i.current_status === 'cancelled').length} unit="รายการ" color="rose" isActive={statusFilter === 'cancelled'} onClick={() => setStatusFilter('cancelled')} />
       </section>
 
-      <RepairMainTable
-        title="ประวัติงานซ่อมและเบิกอะไหล่"
-        subtitle="ประวัติการบันทึกรายการรายวัน"
+      <DashboardMainTable
+        title="รายการงานซ่อมและต้นทุนสะสม"
         icon={TbTools}
         headerActions={
-          <div className="flex items-center gap-6">
-            <div className="w-80">
-              <SearchBar 
-                value={searchTerm} 
-                onChange={setSearchTerm} 
-                placeholder="ค้นหาเลข JOB, เลขตัวถัง..." 
-                isTransparent 
-              />
+          <>
+            <div className="flex items-center gap-1.5 p-1 bg-gray-900 border border-gray-800 rounded-xl shadow-inner">
+              <button onClick={() => setStatusFilter('pending')} className={`px-4 py-1.5 rounded-lg text-[11px] font-bold transition-all ${statusFilter === 'pending' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>รอดำเนินการ</button>
+              <button onClick={() => setStatusFilter('recorded')} className={`px-4 py-1.5 rounded-lg text-[11px] font-bold transition-all ${statusFilter === 'recorded' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>เสร็จสิ้น</button>
+              <button onClick={() => setStatusFilter('all')} className={`px-4 py-1.5 rounded-lg text-[11px] font-bold transition-all ${statusFilter === 'all' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>ทั้งหมด</button>
             </div>
-            <div className="h-8 w-px bg-gray-800" /> {/* Divider */}
-            <div className="flex items-center gap-1.5 p-1 bg-gray-900 border border-gray-800 rounded-xl shadow-inner shrink-0">
-              <button 
-                onClick={() => setStatusFilter('pending')} 
-                className={`px-4 py-1.5 rounded-lg text-[10px] font-bold transition-all ${statusFilter === 'pending' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
-              >
-                รอดำเนินการ
-              </button>
-              <button 
-                onClick={() => setStatusFilter('recorded')} 
-                className={`px-4 py-1.5 rounded-lg text-[10px] font-bold transition-all ${statusFilter === 'recorded' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
-              >
-                เสร็จสิ้น
-              </button>
-              <button 
-                onClick={() => setStatusFilter('all')} 
-                className={`px-4 py-1.5 rounded-lg text-[10px] font-bold transition-all ${statusFilter === 'all' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
-              >
-                ทั้งหมด
-              </button>
-            </div>
-          </div>
+            <div className="w-[1px] h-8 bg-gray-800 mx-1" />
+            <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลข JOB, เลขตัวถัง..." />
+          </>
         }
-        paginatedItems={paginatedItems}
-        onEdit={onEdit}
-        onCancelRequest={(id: number, _reason?: string) => onRequestCancel(id)}
-        currentPage={currentPage}
-        totalItems={totalItems}
-        pageSize={pageSize}
-        onPageChange={setCurrentPage}
-        onPageSizeChange={setPageSize}
+        data={paginatedItems}
+        onRowClick={onEdit}
+        rowClassName={(item) => 
+          item.current_status === 'cancelled' 
+            ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' 
+            : ''
+        }
+        columns={[
+          { header: 'เลขที่ JOB', key: 'job_no', width: '10%', render: (item) => <span className={`text-sm font-semibold tracking-tight uppercase whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-700' : 'text-gray-950'}`}>{item.job_no}</span> },
+          { header: 'วันที่', key: 'record_date', width: '8%', render: (item) => <span className={`text-sm font-semibold tabular-nums whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.record_date}</span> },
+          { header: 'เลขตัวถัง', key: 'chassis_no', width: '15%', render: (item) => <span className={`text-sm font-semibold tracking-tight whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-gray-700' : 'text-gray-950'}`}>{item.chassis_no}</span> },
+          { header: 'รถ / ทะเบียน', width: '12%', render: (item) => <span className={`text-sm font-semibold truncate max-w-[150px] ${item.current_status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.brand} {item.model_desc}</span> },
+          { header: 'ผู้รับผิดชอบ', width: '10%', render: (item) => <span className={`text-sm font-semibold truncate ${item.current_status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.mechanic_id || '-'}</span> },
+          { header: 'ยอดสุทธิ', align: 'right', width: '10%', render: (item) => <span className={`text-sm font-bold tabular-nums whitespace-nowrap pr-4 ${item.current_status === 'cancelled' ? 'text-gray-700' : 'text-gray-950'}`}>{(item.repair_items || []).reduce((ls: number, li: RepairLineFormData) => ls + ((li.quantity || 1) * li.unit_cost), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
+          { header: 'ยอดรวม', align: 'right', width: '10%', render: (item) => <span className={`text-sm font-bold tabular-nums whitespace-nowrap pr-4 ${item.current_status === 'cancelled' ? 'text-gray-700' : 'text-gray-950'}`}>{(item.repair_items || []).reduce((s: number, i: RepairLineFormData) => s + ((i.quantity || 1) * i.unit_cost * (1 + (item.vat_rate / 100))), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
+          {
+            header: 'สถานะ', align: 'center', width: '10%',
+            render: (item) => {
+              const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap inline-flex items-center justify-center gap-1.5";
+              switch (item.current_status) {
+                case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ รอดำเนินการ</span>;
+                case 'completed': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ เสร็จสิ้น</span>;
+                case 'cancelled': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิกรายการ</span>;
+                default: return null;
+              }
+            }
+          },
+          {
+            header: 'เครื่องมือ', align: 'center', width: '9%',
+            render: (item) => (
+              <div className="flex justify-center gap-1.5">
+                <button 
+                  onClick={e => { e.stopPropagation(); onEdit(item); }} 
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all shadow-sm ${
+                    item.current_status === 'cancelled'
+                      ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600'
+                      : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50'
+                  }`}
+                  title={item.current_status === 'cancelled' ? 'ดูรายละเอียด (ยกเลิกแล้ว)' : 'แก้ไขรายการ'}
+                >
+                  {item.current_status === 'cancelled' ? (
+                    <TbSearch size={14} />
+                  ) : (
+                    <FaPencil size={12} />
+                  )}
+                </button>
+                
+                {item.current_status !== 'cancelled' && (
+                  <button onClick={e => { e.stopPropagation(); onRequestCancel(item.id); }} className="w-8 h-8 rounded-lg flex items-center justify-center bg-white border border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 transition-all shadow-sm" title="ยกเลิกรายการ"><TbBan size={16} /></button>
+                )}
+              </div>
+            )
+          }
+        ]}
+        pagination={{ currentPage, totalItems, pageSize, onPageChange: setCurrentPage, onPageSizeChange: setPageSize }}
       />
-
+      <ActionSpeedDial actions={['export_excel', 'print_form']} onAction={action => {
+        if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
+        if (action === 'export_excel') Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel');
+      }} />
     </div>
   );
 };

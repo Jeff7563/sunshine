@@ -93,9 +93,8 @@ export const importFromExcel = (file: File): Promise<ReceiveVehicleItem[]> => {
         const data = e.target?.result;
         const workbook = XLSX.read(data, { type: 'binary' });
         const sheetName = workbook.SheetNames[0];
-        if (!sheetName) throw new Error('Excel file must have at least one sheet');
         const worksheet = workbook.Sheets[sheetName];
-        const jsonData = XLSX.utils.sheet_to_json(worksheet as any);
+        const jsonData = XLSX.utils.sheet_to_json(worksheet);
 
         // Map Thai headers back to keys
         const importedItems: ReceiveVehicleItem[] = jsonData.map((row: any, idx) => {

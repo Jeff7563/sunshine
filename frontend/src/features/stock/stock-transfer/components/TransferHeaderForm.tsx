@@ -1,8 +1,9 @@
 import { TbBuildingWarehouse, TbShieldCheck, TbFileDescription } from 'react-icons/tb';
 import { FormInput, LookupInput } from '../../components/FormElements';
+import type { TransferBranchFormData } from '../types';
 
-
-import type { BranchItem, WarehouseItem } from '../../types';
+import type { BranchItem } from '../../stock-branch/types';
+import type { WarehouseItem } from '../../stock-warehouse/types';
 
 interface TransferHeaderFormProps {
   formData: any; // Using any to bridge transition between Omit types and full StockTransferItem
@@ -12,7 +13,6 @@ interface TransferHeaderFormProps {
   fromWarehouses: WarehouseItem[];
   toWarehouses: WarehouseItem[];
   userName?: string;
-  isReadOnly?: boolean;
 }
 
 const TransferHeaderForm = ({
@@ -22,7 +22,6 @@ const TransferHeaderForm = ({
   activeBranches,
   fromWarehouses,
   toWarehouses,
-  isReadOnly,
 }: TransferHeaderFormProps) => {
 
   return (
@@ -62,7 +61,6 @@ const TransferHeaderForm = ({
               value={formData.transfer_date}
               onChange={e => handleInputChange('transfer_date', e.target.value)}
               required
-              disabled={isReadOnly}
             />
 
             <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-10 bg-slate-50/30 p-8 rounded-[2rem] border border-slate-100/50 my-2">
@@ -78,7 +76,6 @@ const TransferHeaderForm = ({
                   required
                   placeholder="เลือกสาขาต้นทาง..."
                   className="!bg-white"
-                  disabled={isReadOnly}
                 />
                 <LookupInput
                   label="คลังที่ส่งออก"
@@ -86,7 +83,6 @@ const TransferHeaderForm = ({
                   onClick={() => setModal('fromWarehouse', true)}
                   placeholder="เลือกคลังสินค้า..."
                   className="!bg-white"
-                  disabled={isReadOnly}
                 />
               </div>
 
@@ -121,9 +117,8 @@ const TransferHeaderForm = ({
               <textarea
                 value={formData.remark}
                 onChange={e => handleInputChange('remark', e.target.value)}
-                className="w-full px-6 py-5 bg-white border border-slate-200 rounded-[2rem] text-base font-semibold text-slate-800 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all min-h-[120px] shadow-sm disabled:bg-gray-50 disabled:text-gray-400"
+                className="w-full px-6 py-5 bg-white border border-slate-200 rounded-[2rem] text-base font-semibold text-slate-800 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all min-h-[120px] shadow-sm"
                 placeholder="ระบุรายละเอียดเพิ่มเติม หรือเหตุผลในการโอนย้ายรถ..."
-                disabled={isReadOnly}
               />
             </div>
 

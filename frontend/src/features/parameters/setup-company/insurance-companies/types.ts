@@ -8,13 +8,12 @@ export interface InsuranceCompany {
   address2: string;
   phone: string;
   taxId: string;
-  organizationType: string;
+  organizationType: OrganizationType;
   branch?: string;
   insuranceCommission: number;
   compulsoryInsuranceCommission: number;
   salesStaffCommission: number;
   compulsoryInsuranceSalesStaffCommission: number;
-  is_active: boolean;
 }
 
 export interface InsuranceCompanyFormData {
@@ -24,11 +23,10 @@ export interface InsuranceCompanyFormData {
   address2: string;
   phone: string;
   taxId: string;
-  organizationType: string;
+  organizationType: OrganizationType;
   branch?: string;
   insuranceCommission: number;
   compulsoryInsuranceCommission: number;
   salesStaffCommission: number;
   compulsoryInsuranceSalesStaffCommission: number;
-  is_active: boolean;
 }

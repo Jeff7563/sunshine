@@ -1,7 +1,7 @@
 interface FormInputProps {
   label: string;
   placeholder?: string;
-  value: string | number | '';
+  value: string | number;
   onChange: (value: string | number) => void;
   required?: boolean;
   type?: 'text' | 'number' | 'email' | 'tel' | 'textarea' | 'date' | 'time';

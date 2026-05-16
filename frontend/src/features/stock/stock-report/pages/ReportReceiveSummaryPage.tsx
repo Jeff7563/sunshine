@@ -4,18 +4,21 @@ import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
-import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '@/features/parameters/setup-warehouse/hooks/useSetupWarehouse';
-import { useSetupProduct } from '@/features/parameters/setup-product';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
-import { stockReportApi } from '../services/reportApi';
-import { createAuditEntry } from '../../utils/auditLogger';
 import { usePagination } from '../../hooks/usePagination';
 import type { Account } from '@/features/auth/types';
+import type { StockBranch } from '../../stock-branch/types';
+import type { StockWarehouse } from '../../stock-warehouse/types';
+import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
 
-
-
+interface CreditorItem {
+  supplier_id: string;
+  creditor_name: string;
+}
 
 type StockStatusFilter = 'all' | 'new' | 'used';
 type PrintType = 'horizontal' | 'vertical';
@@ -33,19 +36,18 @@ const ReportReceiveSummaryPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const [processedData, setProcessedData] = useState<ReceiveSummaryRow[]>([]);
-  const [loading, setLoading] = useState(false);
 
   const {
     currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
     setCurrentPage, setPageSize,
   } = usePagination(processedData);
   const { items } = useStockReceive();
-  const { items: branches } = useSetupBranch();
-  const { items: warehouses } = useSetupWarehouse();
-  const { brands, models, colors } = useSetupProduct();
+  const { items: branches } = useStockBranch();
+  const { items: warehouses } = useStockWarehouse();
+  const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     date_from: '', date_to: '',
@@ -120,41 +122,6 @@ const ReportReceiveSummaryPage = () => {
     }));
   }, [items, filters.date_from, filters.date_to, filters.creditor_code, filters.brand, filters.model, filters.color]);
 
-  const handleProcess = async () => {
-    setLoading(true);
-    try {
-      // 📡 เรียกใช้ API Service สำหรับรายงานสรุปการรับรถ
-      const apiData = await stockReportApi.getReceiveSummary(filters);
-      
-      if (apiData && apiData.length > 0) {
-        setProcessedData(apiData);
-      } else {
-        // Fallback: ใช้ Logic เดิมในหน้าจอ (summaryRows)
-        setProcessedData(summaryRows);
-      }
-      setShouldScroll(true);
-    } catch (error) {
-      console.error('Report processing failed:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleExportExcel = () => {
-    exportRawToExcel(summaryRows, 'ReceiveSummaryReport.xlsx');
-    
-    // 🛡️ SECURITY: บันทึก Audit Log เมื่อมีการส่งออกข้อมูลรายงาน
-    const auditLog = createAuditEntry({
-      action_type: 'EXPORT',
-      module_name: 'report-receive-summary',
-      ref_no: `RANGE-${filters.date_from || 'START'}-TO-${filters.date_to || 'END'}`,
-      performed_by: userName,
-      reason: 'ส่งออกรายงานสรุปการรับสินค้า (Excel)',
-      changes: [{ field_name: 'record_count', field_label: 'จำนวนรายการที่ส่งออก', old_value: '-', new_value: String(summaryRows.length) }]
-    });
-    console.log('[SECURITY AUDIT]: Data Exported', auditLog);
-  };
-
   const grandTotal = summaryRows.reduce((s, r) => s + r.total, 0);
   const grandCount = summaryRows.reduce((s, r) => s + r.count, 0);
 
@@ -189,15 +156,7 @@ const ReportReceiveSummaryPage = () => {
   ];
 
   return (
-    <div className="flex flex-col h-full bg-white overflow-hidden relative">
-      {/* Loading Overlay */}
-      {loading && (
-        <div className="absolute inset-0 z-[100] bg-white/60 backdrop-blur-sm flex flex-col items-center justify-center gap-4 animate-in fade-in duration-300">
-          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-orange-600 font-bold animate-pulse">กำลังดึงข้อมูลสรุปการรับสินค้า...</p>
-        </div>
-      )}
-
+    <div className="flex flex-col h-full bg-white overflow-hidden">
       {/* Top Bar */}
       <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
         <div className="flex-1 flex items-center gap-3">
@@ -212,20 +171,24 @@ const ReportReceiveSummaryPage = () => {
                 { label: 'รายงานสรุปการรับสินค้า', active: true }
               ]}
             />
+            <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
+            </div>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={handleExportExcel} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
+          <button onClick={() => exportRawToExcel(summaryRows, 'ReceiveSummaryReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
           <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
           <button
-            disabled={loading}
-            onClick={handleProcess}
-            className={`flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all shadow-xl shadow-orange-200/50 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            onClick={() => {
+              setProcessedData(summaryRows);
+              setShouldScroll(true);
+            }}
+            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>
@@ -398,12 +361,12 @@ const ReportReceiveSummaryPage = () => {
                 <div className="w-full h-px bg-gray-100" />
                 <div className="flex justify-between items-center">
                   <span className="text-[12px] font-bold text-gray-400">จำนวนรถรวม</span>
-                  <span className="text-[14px] font-bold text-orange-600">{grandCount} คัน</span>
+                  <span className="text-[14px] font-bold text-indigo-600">{grandCount} คัน</span>
                 </div>
                 <div className="w-full h-px bg-gray-100" />
                 <div className="flex justify-between items-center">
                   <span className="text-[12px] font-bold text-gray-400">รวมราคาทุน</span>
-                  <span className="text-[13px] font-bold text-orange-700 tabular-nums">
+                  <span className="text-[13px] font-bold text-indigo-700 tabular-nums">
                     {grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </span>
                 </div>

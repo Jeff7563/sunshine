@@ -4,7 +4,7 @@
 export type StockStatus = 'พร้อมขาย' | 'จองแล้ว' | 'รับเทิร์น' | 'ประมูล' | 'รับซื้อ' | 'รถคืน' | 'In Stock' | 'Ready for Sale';
 
 // สภาพสินค้า
-export type VehicleCondition = 'ใหม่' | 'มือสอง' | 'รถใหม่' | 'รถมือสอง';
+export type VehicleCondition = 'ใหม่' | 'มือสอง';
 
 /**
  * Requirement #51: ประเภทใบกำกับภาษี (Tax Invoice Types)
@@ -27,7 +27,7 @@ export interface AuditFieldChange {
  */
 export interface AuditActionLog {
   log_id: string;
-  action_type: 'CREATE' | 'UPDATE' | 'DELETE' | 'CANCEL' | 'VOID' | 'RECEIVE' | 'TRANSFER_INT' | 'TRANSFER_EXT' | 'EXPORT';
+  action_type: 'CREATE' | 'UPDATE' | 'DELETE' | 'CANCEL' | 'VOID';
   module_name: string;     // เช่น 'stock-receive', 'vehicle-edit'
   ref_no: string;          // เลขที่เอกสารหรือเลขตัวถังที่อ้างอิง
   vehicle_id?: string;     // Requirement #52: Single Source of Truth
@@ -76,17 +76,14 @@ export interface TransferApprovalItem {
   transfer_date: string;
   receive_date: string;
   transfer_no: string;
-  from_branch_id: number | string;
-  from_branch_name: string;
-  from_warehouse_id: number | string;
-  from_warehouse_name: string;
-  to_branch_id: number | string;
-  to_branch_name: string;
-  to_warehouse_id: number | string;
+  dispatch_branch_id: string;
+  dispatch_branch_name: string;
+  receiving_branch_id: string;
+  receiving_branch_name: string;
+  to_warehouse_id: string;
   to_warehouse_name: string;
   sender_staff_id: string;
   sender_staff_name: string;
-  status: 'pending' | 'approved' | 'rejected' | 'completed' | 'received' | 'cancelled';
   approved_status: 'pending' | 'approved' | 'rejected';
   approved_by?: string;
   approved_date?: string;
@@ -117,7 +114,6 @@ export interface MasterVehicle {
   engine_size: number;
   manufacture_year: number;
   license_plate?: string;
-  type_code?: string; // 🏷️ เพิ่มแบบ (TH) เข้าไปในเล่มทะเบียนหลักครับนาย
   
   // Stock Status
   branch_id: number;
@@ -136,16 +132,6 @@ export interface MasterVehicle {
   sale_price_vat?: number;
   contract_no?: string;
   sale_date?: string;
-  sale_type?: string;
-  grade_in?: string;
-  grade_out?: string;
-  mileage?: number;
-  key_no?: string;
-  transfer_no?: string;
-  transfer_date?: string;
-  ref_no?: string;
-  vehicle_registration?: string;
-  edit_reason?: string;
   
   // Metadata
   receive_id?: string;     // อ้างอิงใบรับรถล่าสุด
@@ -155,6 +141,6 @@ export interface MasterVehicle {
   updated_at: string;
 }
 
-// Shared types re-exported from parameters for cross-module use
-export type { BranchItem, BranchFormData } from '../parameters/setup-branch/types';
-export type { WarehouseItem, WarehouseFormData } from '../parameters/setup-warehouse/types';
+// Shared types re-exported from sub-features for cross-module use
+export type { BranchItem, BranchFormData } from './stock-branch/types';
+export type { WarehouseItem, WarehouseFormData } from './stock-warehouse/types';

@@ -1,47 +1,46 @@
-import { useState, useMemo } from 'react';
-import { TbEdit, TbTrash, TbX, TbBuildingBank } from 'react-icons/tb';
-import { FaBuildingColumns } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
+import { useState, useMemo } from "react";
+import { TbEdit, TbTrash, TbX } from "react-icons/tb";
+import { FaPlus, FaFloppyDisk, FaListUl } from "react-icons/fa6";
+import Swal from "sweetalert2";
 
-import FormInput from '../../../shared/components/FormInput';
-import FormSection from '../../../shared/components/FormSection';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import type { FinanceCompany, FinanceCompanyFormData } from '../types';
-import { FINANCE_COMPANY_MOCK_DATA } from '../mocks/financeCompany.mocks';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import FormInput from "../../../shared/components/FormInput";
+import FormSection from "../../../shared/components/FormSection";
+import OrganizationTypeRadio from "../../shared/components/OrganizationTypeRadio";
+import TransferButton from "../../shared/components/TransferButton";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import { filterItems } from "../../../shared/utils/filterUtils";
+import type { FinanceCompany, FinanceCompanyFormData } from "../types";
+import { BiUser } from "react-icons/bi";
+import IsActive from "@/features/parameters/shared/components/IsActive";
 
 const initialData: FinanceCompany[] = [
   {
     id: 1,
     financeCode: "FIN001",
     financeName: "บริษัท ไฟแนนซ์ กรุงเทพ จำกัด",
-    address1: "789 ถนนสาทรแขวงสามเสนใน",
-    address2: "กรุงเทพมหานคร 10500",
+    address1: "789 ถนนพหลโยธิน แขวงสามเสนใน",
+    address2: "กรุงเทพมหานคร 10400",
     phone: "02-555-1234",
+    financeCommission: 3.5,
+    debtorAccountCode: "ACCT-FIN-001",
     taxId: "4567890123456",
     organizationType: "head-office",
-    insuranceCommission: 5.0,
-    compulsoryInsuranceCommission: 3.0,
-    salesStaffCommission: 2.0,
-    compulsoryInsuranceSalesStaffCommission: 1.5,
+    commissionCalculationMethod: "installment-years",
   },
   {
     id: 2,
     financeCode: "FIN002",
-    financeName: "บริษัท ไฟแนนซ์ กรุงเทพ จำกัด",
-    address1: "321 ถนนสาทรแขวงสามเสนใน",
+    financeName: "บริษัท ไฟแนนซ์ ชลบุรี จำกัด",
+    address1: "321 ถนนเจ้าฟ้า ตำบลบางปลาสร้อย",
     address2: "อำเภอเมือง จังหวัดชลบุรี 20000",
-    phone: "03-877-6543",
+    phone: "038-123-456",
+    financeCommission: 4.0,
+    debtorAccountCode: "ACCT-FIN-002",
     taxId: "6543210987654",
     organizationType: "branch",
-    branch: "สาขาใต้",
-    insuranceCommission: 4.0,
-    compulsoryInsuranceCommission: 2.5,
-    salesStaffCommission: 2.0,
-    compulsoryInsuranceSalesStaffCommission: 1.5,
+    branch: "สาขาศรีราชา",
+    commissionCalculationMethod: "fix-years",
+    fixYears: 3,
   },
 ];
 
@@ -63,7 +62,8 @@ const defaultFormData: FinanceCompanyFormData = {
 const FinanceSetup = () => {
   const [items, setItems] = useState<FinanceCompany[]>(initialData);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<FinanceCompanyFormData>(defaultFormData);
+  const [formData, setFormData] =
+    useState<FinanceCompanyFormData>(defaultFormData);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -74,91 +74,38 @@ const FinanceSetup = () => {
         searchTerm,
         searchFields: ["financeCode", "financeName", "phone", "taxId"],
       }),
-    [items, searchTerm]
+    [items, searchTerm],
   );
 
-  const columns: ColumnDefinition<FinanceCompany>[] = [
-    {
-      header: "รหัสบริษัท",
-      key: "financeCode",
-      width: "15%",
-    },
-    {
-      header: "ชื่อบริษัท",
-      key: "financeName",
-      width: "30%",
-    },
-    {
-      header: "เบอร์โทร",
-      key: "phone",
-      width: "15%",
-      render: (item: FinanceCompany) => item.phone || "-",
-    },
-    {
-      header: "เลขประจำตัวภาษี",
-      key: "taxId",
-      width: "12%",
-      render: (item: FinanceCompany) => item.taxId || "-",
-    },
-    {
-      header: "ประเภทองค์กร",
-      key: "organizationType",
-      width: "12%",
-      render: (item: FinanceCompany) => {
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-          item.organizationType === "head-office"
-            ? "bg-orange-50 text-orange-700"
-            : "bg-blue-50 text-blue-700"
-        }`}>
-          {item.organizationType === "head-office" ? "สำนักงาน" : "สาขา"}
-        </span>
-      },
-    },
-    {
-      header: "จัดการ",
-      align: "center",
-      width: "10%",
-      render: (item: FinanceCompany) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
-      ),
-    },
-  ];
-
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!formData.financeCode || !formData.financeName || !formData.phone) {
-      await Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกข้อมูลที่จำเป็นทั้งหมด");
+      Swal.fire({
+        icon: "warning",
+        title: "ข้อมูลไม่ครบถ้วน",
+        text: "กรุณากรอกข้อมูลที่จำเป็นทั้งหมด",
+        confirmButtonColor: "#f97316",
+      });
       return;
     }
 
-    if (formData.commissionCalculationMethod === "fix-years" && !formData.fixYears) {
-      await Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาระบุจำนวนปีที่จะซืน");
+    if (
+      formData.commissionCalculationMethod === "fix-years" &&
+      !formData.fixYears
+    ) {
+      Swal.fire({
+        icon: "warning",
+        title: "ข้อมูลไม่ครบถ้วน",
+        text: "กรุณาระบุจำนวนปี",
+        confirmButtonColor: "#f97316",
+      });
       return;
     }
 
     if (editingId) {
       setItems((prev) =>
-        prev.map((item) => (item.id === editingId ? { ...item, ...formData } : item))
+        prev.map((item) =>
+          item.id === editingId ? { ...item, ...formData } : item,
+        ),
       );
       setEditingId(null);
     } else {
@@ -166,40 +113,48 @@ const FinanceSetup = () => {
       setItems((prev) => [...prev, newItem]);
     }
 
-    await Alert.success(
-      editingId ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-      editingId ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว" : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-    );
+    Swal.fire({
+      icon: "success",
+      title: editingId ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
+      text: editingId
+        ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
+        : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
+      confirmButtonColor: "#f97316",
+    });
 
     resetForm();
   };
 
   const handleEdit = (item: FinanceCompany) => {
     setEditingId(item.id);
-    setFormData({
-      financeCode: item.financeCode,
-      financeName: item.financeName,
-      address1: item.address1,
-      address2: item.address2,
-      phone: item.phone,
-      taxId: item.taxId,
-      organizationType: item.organizationType,
-      branch: item.branch || "",
-      financeCommission: item.financeCommission,
-      compulsoryInsuranceCommission: item.compulsoryInsuranceCommission,
-      salesStaffCommission: item.salesStaffCommission,
-      compulsoryInsuranceSalesStaffCommission: item.compulsoryInsuranceSalesStaffCommission,
-      fixYears: item.fixYears,
-    });
+    setFormData({ ...item });
     setShowForm(true);
-    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?", "ยืนยันการลบ");
-    if (!result.isConfirmed) return;
-    setItems((prev) => prev.filter((item) => item.id !== id));
-    await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
+  const handleDelete = (id: number) => {
+    Swal.fire({
+      title: "ยืนยันการลบ",
+      text: "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#ef4444",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: "ลบ",
+      cancelButtonText: "ยกเลิก",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        setItems((prev) => prev.filter((item) => item.id !== id));
+        Swal.fire({
+          icon: "success",
+          title: "ลบสำเร็จ",
+          text: "ข้อมูลถูกลบเรียบร้อยแล้ว",
+          confirmButtonColor: "#f97316",
+        });
+      }
+    });
   };
 
   const resetForm = () => {
@@ -208,150 +163,262 @@ const FinanceSetup = () => {
     setShowForm(false);
   };
 
-  const headerActions = (
-    <>
-      {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
-      )}
-      <div className="w-80">
-        <SearchFilter
-          value={searchTerm}
-          onChange={setSearchTerm}
-          placeholder="ค้นหารหัสบริษัท, ชื่อบริษัท, เบอร์โทร..."
-        />
-      </div>
-    </>
-  );
+  const handleTransfer = () => {
+    Swal.fire({
+      icon: "info",
+      title: "ฟังก์ชันโอนข้อมูล",
+      text: "ฟังก์ชันโอนข้อมูล (ยังไม่ทำงาน)",
+      confirmButtonColor: "#f97316",
+    });
+  };
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="บริษัท ไฟแนนซ์" subtitle="Setup Finance Companies - จัดการข้อมูลบริษัท ไฟแนนซ์" icon={TbBuildingBank} />
+      {!showForm && !editingId && (
+        <div className="flex justify-end">
+          <button
+            onClick={() => setShowForm(true)}
+            className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95"
+          >
+            <FaPlus size={12} />
+            เพิ่มข้อมูล
+          </button>
+        </div>
+      )}
 
+      {/* Form Section */}
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId ? "แก้ไขข้อมูลบริษัท" : "เพิ่มข้อมูลบริษัท"}
+          title={
+            editingId ? "แก้ไขข้อมูลบริษัทไฟแนนซ์" : "เพิ่มบริษัทไฟแนนซ์ใหม่"
+          }
           className="transition-all"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <FormInput
-              label="รหัสบริษัท"
-              placeholder="เช่น FIN001, FIN002"
+              label="รหัสไฟแนนซ์"
+              placeholder="ระบุรหัสไฟแนนซ์"
               value={formData.financeCode}
-              onChange={(value) => setFormData({ ...formData, financeCode: String(value) })}
+              onChange={(value) =>
+                setFormData({ ...formData, financeCode: String(value) })
+              }
               required
             />
             <FormInput
-              label="ชื่อบริษัท"
-              placeholder="ระบุชื่อบริษัท"
+              label="ชื่อไฟแนนซ์"
+              placeholder="ระบุชื่อบริษัทไฟแนนซ์"
               value={formData.financeName}
-              onChange={(value) => setFormData({ ...formData, financeName: String(value) })}
+              onChange={(value) =>
+                setFormData({ ...formData, financeName: String(value) })
+              }
               required
             />
             <FormInput
-              label="ที่อยู่ 1"
-              placeholder="ที่อยู่ 1"
-              value={formData.address1}
-              onChange={(value) => setFormData({ ...formData, address1: String(value) })}
-            />
-            <FormInput
-              label="ที่อยู่ 2"
-              placeholder="ที่อยู่ 2"
-              value={formData.address2}
-              onChange={(value) => setFormData({ ...formData, address2: String(value) })}
-            />
-            <FormInput
-              label="เบอร์โทร"
-              placeholder="เบอร์โทร"
+              label="เบอร์โทรศัพท์"
+              placeholder="ระบุเบอร์โทรศัพท์"
+              type="tel"
               value={formData.phone}
-              onChange={(value) => setFormData({ ...formData, phone: String(value) })}
+              onChange={(value) =>
+                setFormData({ ...formData, phone: String(value) })
+              }
               required
             />
+            <div className="lg:col-span-2">
+              <FormInput
+                label="ที่อยู่ 1"
+                placeholder="ระบุที่อยู่บรรทัดที่ 1"
+                value={formData.address1}
+                onChange={(value) =>
+                  setFormData({ ...formData, address1: String(value) })
+                }
+              />
+            </div>
+            <div className="lg:col-span-2 lg:col-start-1">
+              <FormInput
+                label="ที่อยู่ 2"
+                placeholder="ระบุที่อยู่บรรทัดที่ 2"
+                value={formData.address2}
+                onChange={(value) =>
+                  setFormData({ ...formData, address2: String(value) })
+                }
+              />
+            </div>
+
             <FormInput
-              label="เลขประจำตัวภาษี"
-              placeholder="เลขประจำตัวภาษี"
-              value={formData.taxId}
-              onChange={(value) => setFormData({ ...formData, taxId: String(value) })}
+              label="รหัสบัญชีลูกหนี้ไฟแนนซ์"
+              placeholder="ระบุรหัสบัญชี"
+              value={formData.debtorAccountCode}
+              onChange={(value) =>
+                setFormData({ ...formData, debtorAccountCode: String(value) })
+              }
             />
-
-            <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">ประเภทองค์กร</span>
-              <select
+            <FormInput
+              label="เลขประจำตัวผู้เสียภาษี"
+              placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
+              value={formData.taxId}
+              onChange={(value) =>
+                setFormData({ ...formData, taxId: String(value) })
+              }
+            />
+            <div className="lg:col-span-3">
+              <OrganizationTypeRadio
                 value={formData.organizationType}
-                onChange={(e) => setFormData({ ...formData, organizationType: e.target.value, branch: "" })}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                <option value="head-office">สำนักงาน</option>
-                <option value="branch">สาขา</option>
-              </select>
-            </div>
-
-            <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">สาขา</span>
-              <FormInput
-                label="สาขา"
-                placeholder="สาขาใต้"
-                value={formData.branch}
-                onChange={(value) => setFormData({ ...formData, branch: String(value) })}
+                onChange={(value) =>
+                  setFormData({ ...formData, organizationType: value })
+                }
+                branchValue={formData.branch}
+                onBranchChange={(value) =>
+                  setFormData({ ...formData, branch: value })
+                }
               />
             </div>
 
-            <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">วิธีคำนวน</span>
-              <select
-                value={formData.commissionCalculationMethod}
-                onChange={(e) => setFormData({ ...formData, commissionCalculationMethod: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                <option value="installment-years">วิธีปี</option>
-                <option value="fix-years">วิธีคงาย</option>
-              </select>
-            </div>
-
-            {formData.commissionCalculationMethod === "fix-years" && (
-              <FormInput
-                label="จำนวนปี"
-                placeholder="ระบุจำนวนปี"
-                type="number"
-                value={formData.fixYears}
-                onChange={(value) => setFormData({ ...formData, fixYears: Number(value) })}
+            <div>
+              <IsActive
+                value={formData.isActive || false}
+                onChange={(value) =>
+                  setFormData({ ...formData, isActive: value })
+                }
               />
-            )}
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
             >
-              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+              {editingId ? (
+                <>
+                  <FaFloppyDisk className="w-4 h-4" />
+                  อัพเดตข้อมูล
+                </>
+              ) : (
+                <>
+                  <FaFloppyDisk className="w-4 h-4" />
+                  บันทึกข้อมูล
+                </>
+              )}
             </button>
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
+            {editingId && (
+              <button
+                onClick={resetForm}
+                className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
+              >
+                <TbX className="w-4 h-4" />
+                ยกเลิก
+              </button>
+            )}
+            <div className="ml-auto">
+              <TransferButton onClick={handleTransfer} />
+            </div>
+            <div>
+              <button
+                onClick={handleTransfer}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 bg-white border border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400 active:scale-95"
+              >
+                <BiUser className="w-4 h-4" />
+                สร้างประวัติลูกหนี้
+              </button>
+            </div>
           </div>
         </FormSection>
       )}
 
-      <DashboardMainTable
-        title="รายการบริษัท"
-        subtitle={`${filteredItems.length} รายการ`}
-        icon={FaBuildingColumns}
-        columns={columns}
-        data={filteredItems}
-        loading={false}
-        headerActions={headerActions}
-      />
+      {/* Data Table Section */}
+      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
+            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+              <FaListUl className="text-orange-400 w-3.5 h-3.5" />
+              รายการบริษัทไฟแนนซ์
+            </h3>
+          </div>
+          <span className="text-white text-xs font-bold">
+            {filteredItems.length} รายการ
+          </span>
+        </div>
+        <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
+          <div className="w-72">
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหารหัส, ชื่อบริษัท, เบอร์โทร..."
+            />
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-gray-50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
+              <tr>
+                <th className="px-4 py-4 text-left">รหัสไฟแนนซ์</th>
+                <th className="px-4 py-4 text-left">ชื่อบริษัทไฟแนนซ์</th>
+                <th className="px-4 py-4 text-left">ประเภทองค์กร</th>
+                <th className="px-4 py-4 text-left">โทรศัพท์</th>
+                <th className="px-4 py-4 text-left">% ค่าคอมไฟแนนซ์</th>
+                <th className="px-4 py-4 text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {filteredItems.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-6 py-12 text-center text-gray-400 font-medium"
+                  >
+                    {searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+                  </td>
+                </tr>
+              ) : (
+                filteredItems.map((item) => (
+                  <tr
+                    key={item.id}
+                    className="hover:bg-orange-50/40 transition-all"
+                  >
+                    <td className="px-4 py-4 text-sm font-semibold text-gray-700">
+                      {item.financeCode}
+                    </td>
+                    <td className="px-4 py-4 text-sm font-medium text-gray-600">
+                      {item.financeName}
+                    </td>
+                    <td className="px-4 py-4 text-sm font-medium text-gray-500">
+                      {item.organizationType === "head-office"
+                        ? "สำนักงานใหญ่"
+                        : `สาขาที่ ${item.branch || "-"}`}
+                    </td>
+                    <td className="px-4 py-4 text-sm font-medium text-gray-500">
+                      {item.phone}
+                    </td>
+                    <td className="px-4 py-4 text-sm font-medium text-gray-500">
+                      {item.financeCommission}%
+                    </td>
+                    <td className="px-4 py-4 text-center">
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          onClick={() => handleEdit(item)}
+                          className="p-2 rounded-lg text-primary-600 hover:bg-primary-50 hover:text-primary-700 transition-colors"
+                          title="แก้ไข"
+                        >
+                          <TbEdit className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(item.id)}
+                          className="p-2 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
+                          title="ลบ"
+                        >
+                          <TbTrash className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 };

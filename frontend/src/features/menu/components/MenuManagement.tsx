@@ -1,48 +1,67 @@
-import { useState, useEffect } from 'react';
-import { TbPlus, TbPencil, TbTrash, TbList, TbChevronDown, TbChevronRight } from 'react-icons/tb';
+﻿import { useState, useEffect } from 'react';
+import { TbPlus, TbPencil, TbTrash, TbList, TbChevronDown, TbChevronRight, TbReload, TbX } from 'react-icons/tb';
 import { menuManagementApi } from '../services/menuManagementApi';
-import { IconPicker } from './IconPicker';
 import { getIconComponent } from '../../../utils/iconMapper';
-import type { Menu, CreateMenuRequest } from '../types';
+import type { Menu } from '../types';
+import type { MenuModule } from '../services/menuManagementApi';
+
+type MenuFormData = {
+  module_id: string;
+  code: string;
+  name: string;
+  parent_id: string;
+  order_num: string;
+};
+
+type ModuleFormData = {
+  code: string;
+  name: string;
+  sort_order: string;
+};
+
+const emptyFormData: MenuFormData = {
+  module_id: '',
+  code: '',
+  name: '',
+  parent_id: '',
+  order_num: '10',
+};
+
+const emptyModuleFormData: ModuleFormData = {
+  code: '',
+  name: '',
+  sort_order: '10',
+};
 
 const MenuManagement = () => {
   const [menus, setMenus] = useState<Menu[]>([]);
+  const [modules, setModules] = useState<MenuModule[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [editingMenu, setEditingMenu] = useState<Menu | null>(null);
   const [expandedSections, setExpandedSections] = useState<Set<number>>(new Set());
-
-  // Form state
-  const [formData, setFormData] = useState<CreateMenuRequest>({
-    code: '',
-    name: '',
-    path: '',
-    icon: 'TbLayoutDashboard',
-    parent_id: null,
-    order_num: 1,
-    menu_level: 1,
-    show_in_navbar: true,
-    description: '',
-  });
+  const [showModal, setShowModal] = useState(false);
+  const [showModuleModal, setShowModuleModal] = useState(false);
+  const [editingMenu, setEditingMenu] = useState<Menu | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [formData, setFormData] = useState<MenuFormData>(emptyFormData);
+  const [moduleFormError, setModuleFormError] = useState('');
+  const [moduleFormData, setModuleFormData] = useState<ModuleFormData>(emptyModuleFormData);
+  const [moduleSubmitting, setModuleSubmitting] = useState(false);
 
   // โหลดเมนูทั้งหมด
   const loadMenus = async () => {
     try {
       setLoading(true);
-      const data = await menuManagementApi.getAllMenus();
-      console.log(' All Menus from API:', data);
-      console.table(data.map(m => ({
-        id: m.id,
-        name: m.name,
-        code: m.code,
-        menu_level: m.menu_level,
-        show_in_navbar: m.show_in_navbar,
-        is_active: m.is_active,
-        parent_id: m.parent_id,
-      })));
-      setMenus(data.sort((a, b) => a.order_num - b.order_num));
+      const [menuRows, moduleRows] = await Promise.all([
+        menuManagementApi.getAllMenus(),
+        menuManagementApi.getModules(),
+      ]);
+      setMenus(menuRows.sort((a, b) => a.order_num - b.order_num));
+      setModules(moduleRows);
     } catch (error: any) {
-      // Silent error
+      console.error('Failed to load menu-management data:', error);
+      setMenus([]);
+      setModules([]);
     } finally {
       setLoading(false);
     }
@@ -60,84 +79,8 @@ const MenuManagement = () => {
     }
   }, [menus.length]);
 
-  // เปิด Modal สำหรับเพิ่มเมนูใหม่
-  const handleAdd = () => {
-    setEditingMenu(null);
-    setFormData({
-      code: '',
-      name: '',
-      path: '',
-      icon: 'TbLayoutDashboard',
-      parent_id: null,
-      order_num: menus.length + 1,
-      menu_level: 1,
-      show_in_navbar: true,
-      description: '',
-    });
-    setShowModal(true);
-  };
-
-  // เปิด Modal สำหรับแก้ไขเมนู
-  const handleEdit = (menu: Menu) => {
-    setEditingMenu(menu);
-    setFormData({
-      code: menu.code,
-      name: menu.name,
-      path: menu.path,
-      icon: menu.icon,
-      parent_id: menu.parent_id,
-      order_num: menu.order_num,
-      menu_level: menu.menu_level,
-      show_in_navbar: menu.show_in_navbar,
-      description: menu.description || '',
-    });
-    setShowModal(true);
-  };
-
-  // บันทึกเมนู (เพิ่มหรือแก้ไข)
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    try {
-      if (editingMenu) {
-        // แก้ไข
-        await menuManagementApi.updateMenu(editingMenu.id, {
-          ...formData,
-          is_active: true,
-        });
-      } else {
-        // เพิ่มใหม่
-        await menuManagementApi.createMenu({
-          ...formData,
-          is_active: true,
-        });
-      }
-      setShowModal(false);
-      loadMenus();
-      // แจ้ง Sidebar ให้ reload เมนู
-      window.dispatchEvent(new Event('menuUpdated'));
-    } catch (error: any) {
-      // Silent error
-    }
-  };
-
-  // ลบเมนู
-  const handleDelete = async (menu: Menu) => {
-    const confirmed = window.confirm(`ต้องการลบเมนู "${menu.name}" ใช่หรือไม่?`);
-
-    if (confirmed) {
-      try {
-        await menuManagementApi.deleteMenu(menu.id);
-        loadMenus();
-        // แจ้ง Sidebar ให้ reload เมนู
-        window.dispatchEvent(new Event('menuUpdated'));
-      } catch (error: any) {
-        // Silent error
-      }
-    }
-  };
-
   const parentMenus = menus.filter((m) => m.parent_id === null);
+  const subMenuCount = menus.filter((m) => m.parent_id !== null).length;
 
   // Toggle expand/collapse section
   const toggleSection = (menuId: number) => {
@@ -157,43 +100,216 @@ const MenuManagement = () => {
     return menus.filter((m) => m.parent_id === parentId).sort((a, b) => a.order_num - b.order_num);
   };
 
-  // เพิ่มเมนูย่อยภายใต้เมนูหลัก
-  const handleAddSubMenu = (parentMenu: Menu) => {
+  const openCreateModal = () => {
+    const firstModule = modules.length > 0 ? modules[0] : null;
     setEditingMenu(null);
+    setFormError('');
     setFormData({
-      code: '',
-      name: '',
-      path: '',
-      icon: 'TbLayoutDashboard',
-      parent_id: parentMenu.id,
-      order_num: menus.length + 1,
-      menu_level: 2,
-      show_in_navbar: true,
-      description: '',
+      ...emptyFormData,
+      module_id: firstModule ? String(firstModule.id) : '',
+      order_num: String(menus.length + 1),
     });
     setShowModal(true);
   };
 
+  const openCreateSubMenuModal = (parentMenu: Menu) => {
+    setEditingMenu(null);
+    setFormError('');
+    setFormData({
+      module_id: String(parentMenu.module_id || ''),
+      code: '',
+      name: '',
+      parent_id: String(parentMenu.id),
+      order_num: String(getSubMenus(parentMenu.id).length + 1),
+    });
+    setShowModal(true);
+  };
+
+  const openEditModal = (menu: Menu) => {
+    setEditingMenu(menu);
+    setFormError('');
+    setFormData({
+      module_id: String(menu.module_id || ''),
+      code: menu.code,
+      name: menu.name,
+      parent_id: menu.parent_id === null ? '' : String(menu.parent_id),
+      order_num: String(menu.order_num || 0),
+    });
+    setShowModal(true);
+  };
+
+  const closeModal = () => {
+    setShowModal(false);
+    setEditingMenu(null);
+    setFormError('');
+    setFormData(emptyFormData);
+  };
+
+  const closeModuleModal = () => {
+    setShowModuleModal(false);
+    setModuleFormError('');
+    setModuleFormData(emptyModuleFormData);
+  };
+
+  const openCreateModuleModal = () => {
+    setModuleFormError('');
+    setModuleFormData({
+      ...emptyModuleFormData,
+      sort_order: String(modules.length + 1),
+    });
+    setShowModuleModal(true);
+  };
+
+  const handleCreateModule = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    
+    const code = moduleFormData.code.trim();
+    const name = moduleFormData.name.trim();
+    const sortOrder = Number(moduleFormData.sort_order);
+
+    if (!code) {
+      setModuleFormError('กรุณาระบุรหัส Module');
+      return;
+    }
+    if (!name) {
+      setModuleFormError('กรุณาระบุชื่อ Module');
+      return;
+    }
+    if (!Number.isFinite(sortOrder)) {
+      setModuleFormError('กรุณาระบุลำดับให้ถูกต้อง');
+      return;
+    }
+
+    setModuleFormError('');
+    setModuleSubmitting(true);
+    try {
+      await menuManagementApi.createModule({
+        module_code: code,
+        module_name: name,
+        sort_order: sortOrder,
+      });
+      
+      await loadMenus();
+      closeModuleModal();
+    } catch (error: any) {
+      setModuleFormError(error?.message || 'สร้าง Module ไม่สำเร็จ');
+    } finally {
+      setModuleSubmitting(false);
+    }
+  };
+
+  const handleDelete = async (menu: Menu) => {
+    const confirmed = window.confirm(`ต้องการลบเมนู \"${menu.name}\" ใช่หรือไม่?`);
+    if (!confirmed) return;
+
+    try {
+      await menuManagementApi.deleteMenu(menu.id);
+      await loadMenus();
+      window.dispatchEvent(new Event('menuUpdated'));
+    } catch (error: any) {
+      const message = error?.message || 'ลบเมนูไม่สำเร็จ';
+      alert(message);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const moduleId = Number(formData.module_id);
+    const orderNum = Number(formData.order_num);
+    const parentId = formData.parent_id === '' ? null : Number(formData.parent_id);
+    const code = formData.code.trim();
+    const name = formData.name.trim();
+
+    if (!Number.isInteger(moduleId) || moduleId <= 0) {
+      setFormError('กรุณาเลือก Module ให้ถูกต้อง');
+      return;
+    }
+    if (!modules.some((m) => m.id === moduleId)) {
+      setFormError('Module ที่เลือกไม่มีในระบบ');
+      return;
+    }
+    if (!code) {
+      setFormError('กรุณาระบุรหัสเมนู');
+      return;
+    }
+    if (!name) {
+      setFormError('กรุณาระบุชื่อเมนู');
+      return;
+    }
+    if (!Number.isFinite(orderNum)) {
+      setFormError('กรุณาระบุลำดับเมนูให้ถูกต้อง');
+      return;
+    }
+
+    setFormError('');
+    setSubmitting(true);
+    try {
+      if (editingMenu) {
+        await menuManagementApi.updateMenu(editingMenu.id, {
+          ac_module_id: moduleId,
+          ac_menu_code: code,
+          ac_menu_name: name,
+          ac_parent_menu_id: parentId,
+          ac_sort_order: orderNum,
+        });
+      } else {
+        await menuManagementApi.createMenu({
+          ac_module_id: moduleId,
+          ac_menu_code: code,
+          ac_menu_name: name,
+          ac_parent_menu_id: parentId,
+          ac_sort_order: orderNum,
+        });
+      }
+
+      await loadMenus();
+      window.dispatchEvent(new Event('menuUpdated'));
+      closeModal();
+    } catch (error: any) {
+      setFormError(error?.message || 'บันทึกเมนูไม่สำเร็จ');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6 text-slate-950">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <p className="text-xs text-slate-500">เมนูทั้งหมด</p>
+            <p className="text-xl font-bold text-slate-800">{menus.length}</p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <p className="text-xs text-slate-500">เมนูหลัก</p>
+            <p className="text-xl font-bold text-slate-800">{parentMenus.length}</p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <p className="text-xs text-slate-500">เมนูย่อย</p>
+            <p className="text-xl font-bold text-slate-800">{subMenuCount}</p>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="bg-orange-500 p-3">
-            <TbList className="text-white" size={24} />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 ring-1 ring-slate-200">
+            <TbList className="text-slate-700" size={24} />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-800">จัดการเมนู</h1>
-            <p className="text-sm text-gray-500">เพิ่ม แก้ไข และลบเมนูในระบบ</p>
+            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl text-slate-900">จัดการเมนู</h1>
+            <p className="text-sm text-slate-600">เพิ่ม แก้ไข และลบเมนูในระบบ</p>
           </div>
         </div>
         <button
-          onClick={handleAdd}
-          className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white hover:bg-orange-600 transition-colors"
+          onClick={openCreateModal}
+          className="flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-white transition-colors hover:bg-orange-600"
         >
           <TbPlus size={20} />
           เพิ่มเมนู
         </button>
+      </div>
       </div>
 
       {/* Grouped Menu List */}
@@ -202,8 +318,18 @@ const MenuManagement = () => {
           <div className="h-12 w-12 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
         </div>
       ) : menus.length === 0 ? (
-        <div className="bg-white border border-gray-200 py-12 text-center text-gray-500">
-          ไม่มีข้อมูลเมนู
+        <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center shadow-sm">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
+            <TbList className="text-slate-500" size={22} />
+          </div>
+          <p className="font-medium text-slate-700">ไม่พบข้อมูลเมนู</p>
+          <p className="mt-1 text-sm text-slate-500">ลองรีโหลดข้อมูลใหม่อีกครั้ง</p>
+          <button
+            onClick={loadMenus}
+            className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-slate-50"
+          >
+            <TbReload size={16} /> รีโหลด
+          </button>
         </div>
       ) : (
         <div className="space-y-4">
@@ -213,9 +339,9 @@ const MenuManagement = () => {
             const isExpanded = expandedSections.has(parentMenu.id);
 
             return (
-              <div key={parentMenu.id} className="bg-white border border-gray-200">
+              <div key={parentMenu.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 {/* Parent Menu Header */}
-                <div className="bg-gradient-to-r from-gray-50 to-white border-b border-gray-200">
+                <div className="border-b border-slate-200 bg-slate-50">
                   <div className="flex items-center justify-between p-4">
                     <div className="flex items-center gap-4 flex-1">
                       {/* Toggle Button */}
@@ -224,20 +350,20 @@ const MenuManagement = () => {
                         className="p-1 hover:bg-gray-100 transition-colors"
                       >
                         {isExpanded ? (
-                          <TbChevronDown size={20} className="text-gray-600" />
+                          <TbChevronDown size={20} className="text-slate-600" />
                         ) : (
-                          <TbChevronRight size={20} className="text-gray-600" />
+                          <TbChevronRight size={20} className="text-slate-600" />
                         )}
                       </button>
 
                       {/* Icon & Name */}
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-gray-100">
-                          <ParentIcon size={24} className="text-gray-700" />
+                        <div className="rounded-lg bg-slate-100 p-2">
+                          <ParentIcon size={24} className="text-slate-700" />
                         </div>
                         <div>
-                          <h3 className="text-lg font-bold text-gray-800">{parentMenu.name}</h3>
-                          <p className="text-xs text-gray-500">
+                          <h3 className="text-lg font-bold text-slate-800">{parentMenu.name}</h3>
+                          <p className="text-xs text-slate-500">
                             {parentMenu.code} | ลำดับ {parentMenu.order_num} | {subMenus.length} เมนูย่อย
                           </p>
                         </div>
@@ -245,16 +371,16 @@ const MenuManagement = () => {
 
                       {/* Badges */}
                       <div className="flex items-center gap-2 ml-auto">
-                        <span className="inline-flex px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700">
+                        <span className="inline-flex rounded-full bg-slate-200 px-2 py-1 text-xs font-medium text-slate-700">
                           หลัก
                         </span>
                         {parentMenu.show_in_navbar && (
-                          <span className="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
+                          <span className="inline-flex rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-700">
                             Sidebar
                           </span>
                         )}
                         {parentMenu.is_active && (
-                          <span className="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
+                          <span className="inline-flex rounded-full bg-orange-100 px-2 py-1 text-xs font-medium text-orange-700">
                             Active
                           </span>
                         )}
@@ -264,23 +390,23 @@ const MenuManagement = () => {
                     {/* Actions */}
                     <div className="flex items-center gap-2 ml-4">
                       <button
-                        onClick={() => handleAddSubMenu(parentMenu)}
-                        className="flex items-center gap-1 px-3 py-1.5 text-xs bg-orange-500 text-white hover:bg-orange-600 transition-colors"
+                        onClick={() => openCreateSubMenuModal(parentMenu)}
+                        className="flex items-center gap-1 rounded-lg bg-orange-500 px-3 py-1.5 text-xs text-white transition-colors hover:bg-orange-600"
                         title="เพิ่มเมนูย่อย"
                       >
                         <TbPlus size={16} />
                         เมนูย่อย
                       </button>
                       <button
-                        onClick={() => handleEdit(parentMenu)}
-                        className="p-2 text-blue-600 hover:bg-blue-50 transition-colors"
+                        onClick={() => openEditModal(parentMenu)}
+                        className="p-2 text-slate-700 transition-colors hover:bg-slate-100"
                         title="แก้ไข"
                       >
                         <TbPencil size={18} />
                       </button>
                       <button
                         onClick={() => handleDelete(parentMenu)}
-                        className="p-2 text-red-600 hover:bg-red-50 transition-colors"
+                        className="p-2 text-orange-700 transition-colors hover:bg-orange-50"
                         title="ลบ"
                       >
                         <TbTrash size={18} />
@@ -291,26 +417,26 @@ const MenuManagement = () => {
 
                 {/* Sub Menus */}
                 {isExpanded && subMenus.length > 0 && (
-                  <div className="divide-y divide-gray-100">
+                  <div className="divide-y divide-slate-100">
                     {subMenus.map((subMenu, idx) => {
                       const SubIcon = getIconComponent(subMenu.icon);
                       return (
                         <div
                           key={subMenu.id}
-                          className="flex items-center justify-between p-4 pl-16 hover:bg-gray-50 transition-colors"
+                          className="flex items-center justify-between p-4 pl-16 transition-colors hover:bg-slate-50"
                         >
                           <div className="flex items-center gap-4 flex-1">
                             {/* Sub Menu Info */}
                             <div className="flex items-center gap-3">
-                              <div className="w-8 text-center text-xs text-gray-400">
+                              <div className="w-8 text-center text-xs text-slate-400">
                                 {idx + 1}
                               </div>
                               <SubIcon size={20} className="text-orange-500" />
                               <div>
-                                <h4 className="text-sm font-semibold text-gray-800">
+                                <h4 className="text-sm font-semibold text-slate-800">
                                   {subMenu.name}
                                 </h4>
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-slate-500">
                                   {subMenu.code} | {subMenu.path}
                                 </p>
                               </div>
@@ -318,20 +444,20 @@ const MenuManagement = () => {
 
                             {/* Sub Menu Badges */}
                             <div className="flex items-center gap-2 ml-auto">
-                              <span className="inline-flex px-2 py-1 text-xs font-medium bg-purple-100 text-purple-700">
+                              <span className="inline-flex rounded-full bg-slate-200 px-2 py-1 text-xs font-medium text-slate-700">
                                 ย่อย
                               </span>
                               {subMenu.show_in_navbar && (
-                                <span className="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
+                                <span className="inline-flex rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-700">
                                   Sidebar
                                 </span>
                               )}
                               {subMenu.is_active ? (
-                                <span className="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-700">
+                                <span className="inline-flex rounded-full bg-orange-100 px-2 py-1 text-xs font-medium text-orange-700">
                                   Active
                                 </span>
                               ) : (
-                                <span className="inline-flex px-2 py-1 text-xs font-medium bg-red-100 text-red-700">
+                                <span className="inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
                                   Inactive
                                 </span>
                               )}
@@ -341,15 +467,15 @@ const MenuManagement = () => {
                           {/* Sub Menu Actions */}
                           <div className="flex items-center gap-2 ml-4">
                             <button
-                              onClick={() => handleEdit(subMenu)}
-                              className="p-2 text-blue-600 hover:bg-blue-50 transition-colors"
+                              onClick={() => openEditModal(subMenu)}
+                              className="p-2 text-slate-700 transition-colors hover:bg-slate-100"
                               title="แก้ไข"
                             >
                               <TbPencil size={16} />
                             </button>
                             <button
                               onClick={() => handleDelete(subMenu)}
-                              className="p-2 text-red-600 hover:bg-red-50 transition-colors"
+                              className="p-2 text-orange-700 transition-colors hover:bg-orange-50"
                               title="ลบ"
                             >
                               <TbTrash size={16} />
@@ -363,7 +489,7 @@ const MenuManagement = () => {
 
                 {/* No Sub Menus */}
                 {isExpanded && subMenus.length === 0 && (
-                  <div className="p-6 text-center text-gray-400 text-sm">
+                  <div className="p-6 text-center text-sm text-slate-500">
                     ไม่มีเมนูย่อย
                   </div>
                 )}
@@ -373,195 +499,229 @@ const MenuManagement = () => {
         </div>
       )}
 
-      {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4">
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
             <form onSubmit={handleSubmit}>
-              {/* Header */}
-              <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
-                <h2 className="text-xl font-bold text-gray-800">
-                  {editingMenu ? 'แก้ไขเมนู' : 'เพิ่มเมนูใหม่'}
+              <div className="border-b border-slate-200 px-5 py-4">
+                <h2 className="text-lg font-semibold text-slate-800">
+                  {editingMenu ? 'แก้ไขเมนู' : 'เพิ่มเมนู'}
                 </h2>
               </div>
 
-              {/* Body */}
-              <div className="p-6 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  {/* Code */}
+              <div className="space-y-4 p-5">
+                {formError && (
+                  <div className="rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-700">
+                    {formError}
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Module</label>
+                  <div className="flex gap-2">
+                    <select
+                      required
+                      value={formData.module_id}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, module_id: e.target.value }))}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      disabled={formData.parent_id !== ''}
+                    >
+                      <option value="">เลือก Module</option>
+                      {modules.map((module) => (
+                        <option key={module.id} value={module.id}>
+                          {module.name} ({module.code})
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={openCreateModuleModal}
+                      className="px-3 py-2 bg-orange-100 text-orange-700 hover:bg-orange-200 rounded-md text-sm font-medium transition-colors"
+                      title="สร้าง Module ใหม่"
+                    >
+                      <TbPlus size={18} />
+                    </button>
+                  </div>
+                  {formData.parent_id !== '' && (
+                    <p className="text-xs text-gray-500 mt-1">เมนูย่อยจะใช้ Module เดียวกับเมนูแม่อัตโนมัติ</p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      รหัสเมนู <span className="text-red-500">*</span>
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">รหัสเมนู</label>
                     <input
                       type="text"
                       required
                       value={formData.code}
-                      onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                      placeholder="dashboard"
+                      onChange={(e) => setFormData((prev) => ({ ...prev, code: e.target.value }))}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      placeholder="ACC_SAMPLE_MENU"
                     />
                   </div>
 
-                  {/* Name */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      ชื่อเมนู <span className="text-red-500">*</span>
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">ชื่อเมนู</label>
                     <input
                       type="text"
                       required
                       value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                      placeholder="Dashboard"
+                      onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      placeholder="Sample Menu"
                     />
                   </div>
+                </div>
 
-                  {/* Path */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Path <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.path}
-                      onChange={(e) => setFormData({ ...formData, path: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                      placeholder="/dashboard"
-                    />
-                  </div>
-
-                  {/* Icon */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Icon <span className="text-red-500">*</span>
-                    </label>
-                    <IconPicker
-                      value={formData.icon}
-                      onChange={(icon) => setFormData({ ...formData, icon })}
-                    />
-                  </div>
-
-                  {/* Parent */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      เมนูแม่
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">เมนูแม่</label>
                     <select
-                      value={formData.parent_id || ''}
+                      value={formData.parent_id}
                       onChange={(e) => {
-                        const parentId = e.target.value ? Number(e.target.value) : null;
-                        setFormData({
-                          ...formData,
-                          parent_id: parentId,
-                          menu_level: parentId ? 2 : 1,
-                        });
+                        const nextParentId = e.target.value;
+                        const parentMenu = nextParentId === ''
+                          ? null
+                          : parentMenus.find((menu) => String(menu.id) === nextParentId) || null;
+
+                        setFormData((prev) => ({
+                          ...prev,
+                          parent_id: nextParentId,
+                          module_id:
+                            parentMenu && parentMenu.module_id
+                              ? String(parentMenu.module_id)
+                              : prev.module_id,
+                        }));
                       }}
-                      className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
                     >
-                      <option value="">-- ไม่มี (เมนูหลัก) --</option>
-                      {parentMenus.map((menu) => (
-                        <option key={menu.id} value={menu.id}>
-                          {menu.name}
-                        </option>
-                      ))}
+                      <option value="">ไม่มี (เมนูหลัก)</option>
+                      {parentMenus
+                        .filter((m) => !editingMenu || m.id !== editingMenu.id)
+                        .map((menu) => (
+                          <option key={menu.id} value={menu.id}>
+                            {menu.name} ({menu.code})
+                          </option>
+                        ))}
                     </select>
                   </div>
 
-                  {/* Menu Level */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      ระดับเมนู <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      value={formData.menu_level || 1}
-                      onChange={(e) =>
-                        setFormData({ ...formData, menu_level: Number(e.target.value) })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                      disabled={formData.parent_id !== null}
-                    >
-                      <option value={1}>หลัก (Level 1)</option>
-                      <option value={2}>ย่อย (Level 2)</option>
-                    </select>
-                    {formData.parent_id && (
-                      <p className="text-xs text-gray-500 mt-1">
-                        * ถูกตั้งค่าเป็น "ย่อย" อัตโนมัติเมื่อเลือกเมนูแม่
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Order */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      ลำดับ <span className="text-red-500">*</span>
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">ลำดับ</label>
                     <input
                       type="number"
                       required
-                      min="1"
                       value={formData.order_num}
-                      onChange={(e) =>
-                        setFormData({ ...formData, order_num: Number(e.target.value) })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      onChange={(e) => setFormData((prev) => ({ ...prev, order_num: e.target.value }))}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
-
-                  {/* Show in Navbar */}
-                  <div className="flex items-center gap-2 pt-7">
-                    <input
-                      type="checkbox"
-                      id="show_in_navbar"
-                      checked={formData.show_in_navbar || false}
-                      onChange={(e) =>
-                        setFormData({ ...formData, show_in_navbar: e.target.checked })
-                      }
-                      className="w-4 h-4 text-orange-500 border-gray-300 focus:ring-orange-500"
-                    />
-                    <label htmlFor="show_in_navbar" className="text-sm font-medium text-gray-700">
-                      แสดงใน Navbar
-                    </label>
-                  </div>
-                </div>
-
-                {/* Description */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    คำอธิบาย
-                  </label>
-                  <textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    rows={3}
-                    placeholder="คำอธิบายเกี่ยวกับเมนูนี้"
-                  />
                 </div>
               </div>
 
-              {/* Footer */}
-              <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex items-center justify-end gap-3">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-5 py-4">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors"
+                  onClick={closeModal}
+                  disabled={submitting}
+                  className="rounded-md border border-slate-300 px-4 py-2 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-orange-500 text-white hover:bg-orange-600 transition-colors"
+                  disabled={submitting}
+                  className="rounded-md bg-orange-500 px-4 py-2 text-white hover:bg-orange-600 disabled:opacity-50"
                 >
-                  {editingMenu ? 'บันทึก' : 'เพิ่มเมนู'}
+                  {submitting ? 'กำลังบันทึก...' : editingMenu ? 'บันทึก' : 'สร้างเมนู'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      {/* Create Module Modal */}
+      {showModuleModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+          <div className="w-full max-w-md overflow-hidden rounded-lg bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4">
+              <h2 className="text-lg font-semibold text-slate-900">สร้าง Module ใหม่</h2>
+              <button
+                type="button"
+                onClick={closeModuleModal}
+                className="p-1 text-slate-500 hover:text-slate-700"
+              >
+                <TbX size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateModule} className="space-y-4 p-5">
+              {moduleFormError && (
+                <div className="rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-700">
+                  {moduleFormError}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">รหัส Module</label>
+                <input
+                  type="text"
+                  required
+                  value={moduleFormData.code}
+                  onChange={(e) => setModuleFormData((prev) => ({ ...prev, code: e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  placeholder="ADMIN"
+                  disabled={moduleSubmitting}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">ชื่อ Module</label>
+                <input
+                  type="text"
+                  required
+                  value={moduleFormData.name}
+                  onChange={(e) => setModuleFormData((prev) => ({ ...prev, name: e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  placeholder="Administration"
+                  disabled={moduleSubmitting}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">ลำดับ</label>
+                <input
+                  type="number"
+                  value={moduleFormData.sort_order}
+                  onChange={(e) => setModuleFormData((prev) => ({ ...prev, sort_order: e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  disabled={moduleSubmitting}
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
+                <button
+                  type="button"
+                  onClick={closeModuleModal}
+                  disabled={moduleSubmitting}
+                  className="rounded-md border border-slate-300 px-4 py-2 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  ยกเลิก
+                </button>
+                <button
+                  type="submit"
+                  disabled={moduleSubmitting}
+                  className="rounded-md bg-orange-500 px-4 py-2 text-white hover:bg-orange-600 disabled:opacity-50"
+                >
+                  {moduleSubmitting ? 'กำลังสร้าง...' : 'สร้าง Module'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };

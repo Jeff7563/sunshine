@@ -1,10 +1,12 @@
 import { FaPlus } from 'react-icons/fa6';
-import { TbArrowsTransferDown, TbShieldCheck, TbBuildingWarehouse, TbPackageImport, TbHistory } from 'react-icons/tb';
-import { ScrollToTop } from '../../components';
+import { TbArrowsTransferDown, TbShieldCheck, TbBuildingWarehouse, TbPackageImport } from 'react-icons/tb';
+import { ScrollToTop, ActionSpeedDial } from '../../components';
+import { Alert } from '@/utils/sweetalert';
 import TransferSummaryCards from './TransferSummaryCards';
 import TransferHistoryTable from './TransferHistoryTable';
 import type { StockTransferItem } from '../types';
-import type { BranchItem, WarehouseItem } from '../../types';
+import type { StockBranch } from '../../stock-branch/types';
+import type { StockWarehouse } from '../../stock-warehouse/types';
 
 interface QuickActionCardProps {
   icon: React.ElementType;
@@ -26,8 +28,9 @@ const QuickActionCard = ({ icon: Icon, title, desc, onClick }: QuickActionCardPr
 interface TransferDashboardProps {
   savedItems: StockTransferItem[];
   paginatedHistory: StockTransferItem[];
-  branches: BranchItem[];
-  warehouses: WarehouseItem[];
+  filteredHistory: StockTransferItem[];
+  branches: StockBranch[];
+  warehouses: StockWarehouse[];
   statusFilter: string;
   setStatusFilter: (v: string) => void;
   historySearchTerm: string;
@@ -36,21 +39,21 @@ interface TransferDashboardProps {
   setCurrentPage: (p: number) => void;
   pageSize: number;
   setPageSize: (s: number) => void;
+  userName: string;
   onNew: () => void;
   onRowClick: (item: StockTransferItem) => void;
   onNavigateWarehouse: () => void;
   onNavigateApproval: () => void;
   onNavigateReceiving: () => void;
-  onOpenInquiry: () => void;
 }
 
 const TransferDashboard = ({
-  savedItems, paginatedHistory,
+  savedItems, paginatedHistory, filteredHistory,
   branches, warehouses, statusFilter, setStatusFilter,
   historySearchTerm, setHistorySearchTerm,
   currentPage, setCurrentPage, pageSize, setPageSize,
-  onNew, onRowClick,
-  onNavigateWarehouse, onNavigateApproval, onNavigateReceiving, onOpenInquiry,
+  userName, onNew, onRowClick,
+  onNavigateWarehouse, onNavigateApproval, onNavigateReceiving,
 }: TransferDashboardProps) => {
   return (
     <div className="space-y-6 p-8">
@@ -67,22 +70,21 @@ const TransferDashboard = ({
             <QuickActionCard icon={TbBuildingWarehouse} title="โอนย้ายคลัง" desc="โอนย้ายรถระหว่างคลังภายในสาขาเดียวกัน" onClick={onNavigateWarehouse} />
             <QuickActionCard icon={TbShieldCheck} title="อนุมัติโอนย้าย" desc="ตรวจสอบและอนุมัติเอกสารโอนย้ายทั้งหมด" onClick={onNavigateApproval} />
             <QuickActionCard icon={TbPackageImport} title="รับรถโอนย้าย" desc="บันทึกรับรถที่โอนย้ายมาจากสาขาอื่นเข้าคลัง" onClick={onNavigateReceiving} />
-            <QuickActionCard icon={TbHistory} title="สอบถามรายคัน" desc="ค้นหาประวัติการเคลื่อนย้ายรถด้วยเลขตัวถัง" onClick={onOpenInquiry} />
           </div>
         </div>
       </section>
 
-      <TransferSummaryCards items={savedItems} statusFilter={statusFilter} setStatusFilter={setStatusFilter} />
+      <TransferSummaryCards items={savedItems} statusFilter={statusFilter} setStatusFilter={setStatusFilter} userName={userName} />
 
       <TransferHistoryTable
         items={paginatedHistory} searchTerm={historySearchTerm} setSearchTerm={setHistorySearchTerm}
         branches={branches} warehouses={warehouses}
         currentPage={currentPage} pageSize={pageSize}
         onPageChange={setCurrentPage} onPageSizeChange={s => { setPageSize(s); setCurrentPage(1); }}
-        onRowClick={onRowClick}
+        userName={userName} onRowClick={onRowClick}
       />
       <ScrollToTop />
-
+      <ActionSpeedDial actions={['transfer_form']} onAction={action => { if (action === 'transfer_form') Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'); }} />
     </div>
   );
 };

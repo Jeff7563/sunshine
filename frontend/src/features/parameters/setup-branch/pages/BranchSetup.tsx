@@ -1,19 +1,14 @@
-import { useState, useMemo, useRef } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbBuilding } from 'react-icons/tb';
-import { FaBuilding } from 'react-icons/fa6';
-import { Alert } from '../../../../utils/sweetalert';
+import { useState, useMemo } from 'react';
+import { TbEdit, TbTrash, TbPlus, TbX } from 'react-icons/tb';
+import Swal from 'sweetalert2';
 
 import FormInput from '../../shared/components/FormInput';
 import FormSection from '../../shared/components/FormSection';
 import SearchFilter from '../../shared/components/SearchFilter';
-import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import { filterItems } from '../../shared/utils/filterUtils';
 import { useSetupBranch } from '../hooks/useSetupBranch';
 import type { BranchFormData } from '../types';
 import IsActive from '../../shared/components/IsActive';
-import DashboardMainTable from '../../../../components/DashboardMainTable';
-import type { ColumnDefinition } from '../../../../components/DashboardMainTable';
-
 const emptyForm: BranchFormData = {
   branch_code: '',
   branch_name: '',
@@ -35,7 +30,6 @@ const BranchSetup = () => {
   const [formData, setFormData] = useState<BranchFormData>({ ...emptyForm });
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
     () =>
@@ -47,110 +41,14 @@ const BranchSetup = () => {
     [items, searchTerm]
   );
 
-  const columns: ColumnDefinition<typeof items[0]>[] = [
-    {
-      header: 'รหัสสาขา',
-      key: 'branch_code',
-      width: '12%',
-    },
-    {
-      header: 'ชื่อสาขา',
-      key: 'branch_name',
-      width: '15%',
-    },
-    {
-      header: 'ที่อยู่สาขา',
-      key: 'address',
-      width: '18%',
-      render: (item) => item.address || '-',
-    },
-    {
-      header: 'ประเภทองค์กร',
-      key: 'org_type',
-      width: '10%',
-      render: (item) => item.org_type || '-',
-    },
-    {
-      header: 'ชื่อบริษัท',
-      key: 'company_name',
-      width: '12%',
-      render: (item) => item.company_name || '-',
-    },
-    {
-      header: 'ลำดับ',
-      key: 'branch_order',
-      width: '8%',
-      align: 'center',
-      render: (item) => item.branch_order ?? '-',
-    },
-    {
-      header: 'รหัสย่อ',
-      key: 'branch_code_short',
-      width: '10%',
-      render: (item) => item.branch_code_short || '-',
-    },
-    {
-      header: 'จังหวัด',
-      key: 'province',
-      width: '10%',
-      render: (item) => item.province || '-',
-    },
-    {
-      header: 'เบอร์โทร',
-      key: 'phone_number',
-      width: '10%',
-      render: (item) => item.phone_number || '-',
-    },
-    {
-      header: 'E-mail',
-      key: 'email',
-      width: '10%',
-      render: (item) => item.email || '-',
-    },
-    {
-      header: 'สถานะ',
-      align: 'center',
-      width: '8%',
-      render: (item) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-          {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
-        </span>
-      ),
-    },
-    {
-      header: 'จัดการ',
-      align: 'center',
-      width: '10%',
-      render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.branch_id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
-      ),
-    },
-  ];
-
   const handleSubmit = async () => {
     if (!formData.branch_code || !formData.branch_name) {
-      await Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด');
+      Swal.fire({
+        icon: 'warning',
+        title: 'ข้อมูลไม่ครบถ้วน',
+        text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
+        confirmButtonColor: '#f97316',
+      });
       return;
     }
     setSubmitting(true);
@@ -159,10 +57,12 @@ const BranchSetup = () => {
         ? await updateItem(editingId, formData)
         : await addItem(formData);
       if (success) {
-        await Alert.success(
-          editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-          editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-        );
+        Swal.fire({
+          icon: 'success',
+          title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+          text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+          confirmButtonColor: '#f97316',
+        });
         resetForm();
       }
     } finally {
@@ -171,11 +71,25 @@ const BranchSetup = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
+    const result = await Swal.fire({
+      title: 'ยืนยันการลบ',
+      text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'ลบ',
+      cancelButtonText: 'ยกเลิก',
+    });
     if (!result.isConfirmed) return;
     const success = await deleteItem(id);
     if (success) {
-      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+      Swal.fire({
+        icon: 'success',
+        title: 'ลบสำเร็จ',
+        text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
+        confirmButtonColor: '#f97316',
+      });
     }
   };
 
@@ -195,7 +109,7 @@ const BranchSetup = () => {
       is_active: item.is_active,
     });
     setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const resetForm = () => {
@@ -203,27 +117,6 @@ const BranchSetup = () => {
     setEditingId(null);
     setShowForm(false);
   };
-
-  const headerActions = (
-    <>
-      {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
-      )}
-      <div className="w-80">
-        <SearchFilter
-          value={searchTerm}
-          onChange={setSearchTerm}
-          placeholder="ค้นหารหัสสาขา, ชื่อสาขา..."
-        />
-      </div>
-    </>
-  );
 
   return (
     <div className="space-y-6">
@@ -233,12 +126,22 @@ const BranchSetup = () => {
         </div>
       )}
 
-      <SetupPageHeader title="รหัสสาขา" subtitle="Setup Branch Codes - จัดการข้อมูลสาขา" icon={TbBuilding} />
+      {!showForm && !editingId && (
+        <div className="flex justify-end">
+          <button
+            onClick={() => setShowForm(true)}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            <TbPlus className="w-4 h-4" />
+            เพิ่มข้อมูล
+          </button>
+        </div>
+      )}
 
       {/* Form Section */}
       {(showForm || editingId !== null) && (
       <FormSection
-        ref={formSectionRef}
+        id="form-section"
         title={editingId ? 'แก้ไขข้อมูลสาขา' : 'เพิ่มสาขาใหม่'}
         className="transition-all"
       >
@@ -347,15 +250,117 @@ const BranchSetup = () => {
       </FormSection>
       )}
 
-      <DashboardMainTable
+      {/* Data Table Section */}
+      <FormSection
         title="รายการสาขา"
-        subtitle={`${filteredItems.length} รายการ`}
-        icon={FaBuilding}
-        columns={columns}
-        data={filteredItems}
-        loading={loading}
-        headerActions={headerActions}
-      />
+        rightContent={
+          <div className="w-80">
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหารหัสสาขา, ชื่อสาขา..."
+            />
+          </div>
+        }
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-gray-50 border-b border-gray-200">
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  รหัสสาขา
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  ชื่อสาขา
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  ที่อยู่สาขา
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  ประเภทองค์กร
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  ชื่อบริษัท
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  ลำดับ
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  รหัสย่อสาขา
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  จังหวัด
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  เบอร์โทร
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  E-mail สาขา
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  สถานะ
+                </th>
+                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  จัดการ
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {loading ? (
+                <tr>
+                  <td colSpan={12} className="px-6 py-8 text-center text-gray-400">
+                    กำลังโหลดข้อมูล...
+                  </td>
+                </tr>
+              ) : filteredItems.length === 0 ? (
+                <tr>
+                  <td colSpan={12} className="px-6 py-8 text-center text-gray-400">
+                    {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+                  </td>
+                </tr>
+              ) : (
+                filteredItems.map((item) => (
+                <tr key={item.branch_id} className="hover:bg-gray-50/50 transition-colors">
+                  <td className="px-4 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{item.branch_code}</td>
+                  <td className="px-4 py-4 text-sm text-gray-700 whitespace-nowrap">{item.branch_name}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 max-w-[12rem] truncate">{item.address || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.org_type || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.company_name || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 text-center whitespace-nowrap">{item.branch_order ?? '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.branch_code_short || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.province || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.phone_number || '-'}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">{item.email || '-'}</td>
+                  <td className="px-4 py-4 text-sm whitespace-nowrap">
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                      {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-4 text-center whitespace-nowrap">
+                    <div className="flex items-center justify-center gap-2">
+                      <button
+                        onClick={() => handleEdit(item)}
+                        className="p-2 rounded-lg text-primary-600 hover:bg-primary-50 hover:text-primary-700 transition-colors"
+                        title="แก้ไข"
+                      >
+                        <TbEdit className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(item.branch_id)}
+                        className="p-2 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
+                        title="ลบ"
+                      >
+                        <TbTrash className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+            </tbody>
+          </table>
+        </div>
+      </FormSection>
     </div>
   );
 };

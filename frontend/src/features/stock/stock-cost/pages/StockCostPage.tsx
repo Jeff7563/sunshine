@@ -3,6 +3,7 @@ import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbCurrencyBaht, TbReceiptTax, TbArrowLeft, TbFileDescription } from 'react-icons/tb';
 import {
+  LookupModal,
   ScrollToTop,
   StickyFormHeader,
   InquiryButton,
@@ -11,16 +12,16 @@ import {
   VoidModal,
   VoidInformationBanner
 } from '../../components';
-import { useStockCostForm } from '../hooks/useStockCostForm';
+import { formatDate } from '../../utils/formatDate';
 import CostInformationForm from '../components/CostInformationForm';
 import CostVehicleForm from '../components/CostVehicleForm';
 import CostLookupModals from '../components/CostLookupModals';
 import PurchaseTaxReportSetup from '../components/PurchaseTaxReportSetup';
 import PurchaseTaxReportView from '../components/PurchaseTaxReportView';
 import CostDashboard from '../components/CostDashboard';
+import { useStockCostForm } from '../hooks/useStockCostForm';
 import type { PurchaseTaxReportFilter } from '../types';
 import type { Account } from '@/features/auth/types';
-import type { BranchItem } from '../../types';
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
@@ -39,7 +40,7 @@ const StockCostPage = () => {
     items, formData, setFormData, vehicleList, setVehicleList,
     branches, mockEmployees, isFormOpen, setIsFormOpen,
     activeTab, setActiveTab, modals, setModalOpen, editingId,
-    handleEdit, requestCancel, handleSave, resetForm,
+    handleEdit, handleDelete, requestCancel, handleSave, resetForm,
     handleLookupReceive, creditorOptions, receiveItems, dueDate,
     amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue,
   } = useStockCostForm();
@@ -110,7 +111,7 @@ const StockCostPage = () => {
               title="บันทึกต้นทุนมอเตอร์ไซค์" icon={TbCurrencyBaht}
               breadcrumbs={[{ label: 'Stock' }, { label: 'Cost' }, { label: 'Form', active: true }]}
               onBack={() => { resetForm(); setIsFormOpen(false); }} 
-              onSave={isCancelled ? () => {} : handleSave}
+              onSave={isCancelled ? undefined : handleSave}
               onExit={() => setIsFormOpen(false)} 
               onNew={() => handleNew(false)}
               onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
@@ -145,7 +146,7 @@ const StockCostPage = () => {
           <VoidInformationBanner 
             reason={formData.cancel_reason} 
             cancelledBy={formData.cancelled_by || 'System'} 
-            recordDate={formData.cancelled_date} 
+            createdDate={formData.cancelled_date} 
           />
         )}
 
@@ -167,7 +168,7 @@ const StockCostPage = () => {
         return (
           <PurchaseTaxReportView
             filters={reportFilters!} onBack={() => { setReportView(false); setReportFilters(null); }}
-            branchName={branches.find((b: BranchItem) => b.branch_id === reportFilters?.branch_id)?.branch_name || 'ทุกสาขา'}
+            branchName={branches.find(b => b.id === reportFilters?.branch_id)?.branch_name || 'ทุกสาขา'}
             data={items.filter(item => {
               if (!reportFilters) return false;
               const itemDate = item.tax_invoice_date || item.record_date;
@@ -216,9 +217,9 @@ const StockCostPage = () => {
       {renderContent()}
       <CostLookupModals
         branchModalOpen={modals.branch} onCloseBranch={() => setModalOpen('branch', false)}
-        activeBranches={branches.filter((b: BranchItem) => b.is_active)} onSelectBranch={(b: any) => { setFormData(p => ({ ...p, branch_id: Number(b.branch_id) })); setModalOpen('branch', false); }}
+        activeBranches={branches.filter(b => b.is_active)} onSelectBranch={(b: any) => { setFormData(p => ({ ...p, branch_id: Number(b.branch_id) })); setModalOpen('branch', false); }}
         employeeModalOpen={modals.employee} onCloseEmployee={() => setModalOpen('employee', false)}
-        mockEmployees={mockEmployees} onSelectEmployee={(row: any) => { setFormData(p => ({ ...p, receiver_id: row.employee_code })); setModalOpen('employee', false); }}
+        mockEmployees={mockEmployees} onSelectEmployee={(row: any) => { setFormData(p => ({ ...p, receiver_id: row.emp_code })); setModalOpen('employee', false); }}
         creditorModalOpen={modals.creditor} onCloseCreditor={() => setModalOpen('creditor', false)}
         creditorOptions={creditorOptions} onSelectCreditor={(row: any) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), supplier_id: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
         receiveModalOpen={modals.receive} onCloseReceive={() => setModalOpen('receive', false)}

@@ -1,139 +1,34 @@
-import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
-import type { StockCostFormData, CostVehicleFormData, StockCostItem } from '../types';
-import { STOCK_COST_MOCK_DATA } from '../mocks/cost.mocks';
+import type { StockCostFormData, CostVehicleFormData } from '../types';
 
-/**
- * Mapping Layer: แปลงข้อมูลจาก Backend ให้เป็นรูปแบบที่ Frontend ต้องการ
- */
-const mapFromBackend = (item: any): StockCostItem => ({
-  id: item.id || item.CostId,
-  cost_code: item.cost_code || item.CostCode,
-  receive_ref_no: item.receive_ref_no || item.ReceiveRefNo,
-  cost_type: item.cost_type,
-  record_date: item.record_date || item.RecordDate,
-  branch_id: item.branch_id || item.BranchId,
-  branch_name: item.branch_name || item.BranchName,
-  supplier_id: item.supplier_id || item.SupplierId,
-  creditor_name: item.creditor_name || item.CreditorName,
-  receiver_id: item.receiver_id || item.ReceiverId,
-  delivery_no: item.delivery_no,
-  delivery_date: item.delivery_date,
-  payment_type: item.payment_type || 1,
-  credit_days: item.credit_days || 0,
-  due_date: item.due_date,
-  tax_invoice_no: item.tax_invoice_no,
-  tax_invoice_date: item.tax_invoice_date,
-  tax_received_date: item.tax_received_date,
-  amount_before_tax: item.amount_before_tax || 0,
-  vat_rate: item.vat_rate || 7,
-  vat_amount: item.vat_amount || 0,
-  total_amount_inc_tax: item.total_amount_inc_tax || 0,
-  status: item.status || 'pending',
-  note: item.note || '',
-  vehicles: Array.isArray(item.vehicles) ? item.vehicles : [],
-});
+const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
 
-const STORAGE_KEY = 'STOCK_COST_V4';
-
-// Helper to get items from local storage with mock data as fallback
-const getStoredItems = (): StockCostItem[] => {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored) {
-    try {
-      return JSON.parse(stored);
-    } catch (e) {
-      return STOCK_COST_MOCK_DATA as unknown as StockCostItem[];
-    }
-  }
-  return STOCK_COST_MOCK_DATA as unknown as StockCostItem[];
-};
-
-// Helper to save items to local storage
-const saveItems = (items: StockCostItem[]) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+const getHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
 };
 
 export const stockCostApi = {
-  /**
-   * ดึงรายการต้นทุนทั้งหมด
-   */
-  getAll: async (): Promise<StockCostItem[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      return getStoredItems();
-    }
-
-    const res = await api.get<ApiResponse<any[]>>('/stock/costs');
-    const rows = res.data?.data || [];
-    return rows.map(mapFromBackend);
+  getAll: async () => {
+    const res = await fetch(`${API_URL}/stock/costs`, { headers: getHeaders() });
+    if (!res.ok) throw new Error('Failed to fetch cost items');
+    return res.json();
   },
-
-  /**
-   * สร้างรายการต้นทุนใหม่
-   */
-  create: async (data: StockCostFormData & { vehicles: CostVehicleFormData[] }): Promise<StockCostItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const items = getStoredItems();
-      const newItem = {
-        ...data,
-        id: Date.now(),
-        branch_name: 'สาขาเมืองเชียงใหม่',
-        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 1 }))
-      } as StockCostItem;
-      saveItems([newItem, ...items]);
-      return newItem;
-    }
-
-    const res = await api.post<ApiResponse<any>>('/stock/costs', data);
-    const row = res.data?.data;
-    if (!row) throw new Error('ไม่สามารถสร้างรายการต้นทุนได้');
-    return mapFromBackend(row);
+  create: async (data: StockCostFormData & { vehicles: CostVehicleFormData[] }) => {
+    const res = await fetch(`${API_URL}/stock/costs`, { method: 'POST', headers: getHeaders(), body: JSON.stringify(data) });
+    if (!res.ok) throw new Error('Failed to create cost item');
+    return res.json();
   },
-
-  /**
-   * อัปเดตรายการต้นทุน
-   */
-  update: async (id: number, data: StockCostFormData & { vehicles: CostVehicleFormData[] }): Promise<StockCostItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const items = getStoredItems();
-      const index = items.findIndex(i => i.id === id);
-      if (index === -1) throw new Error('ไม่พบรายการที่ต้องการแก้ไข');
-
-      const updatedItem = { 
-        ...items[index],
-        ...data, 
-        id, 
-        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: (v as any).id || idx + 1 })) 
-      } as StockCostItem;
-      
-      const newItems = [...items];
-      newItems[index] = updatedItem;
-      saveItems(newItems);
-      return updatedItem;
-    }
-
-    const res = await api.put<ApiResponse<any>>(`/stock/costs/${id}`, data);
-    const row = res.data?.data;
-    if (!row) throw new Error('ไม่สามารถอัปเดตข้อมูลได้');
-    return mapFromBackend(row);
+  update: async (id: number, data: StockCostFormData & { vehicles: CostVehicleFormData[] }) => {
+    const res = await fetch(`${API_URL}/stock/costs/${id}`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify(data) });
+    if (!res.ok) throw new Error('Failed to update cost item');
+    return res.json();
   },
-
-  /**
-   * ลบรายการต้นทุน
-   */
-  delete: async (id: number): Promise<void> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const items = getStoredItems();
-      const newItems = items.filter(i => i.id !== id);
-      saveItems(newItems);
-      return;
-    }
-
-    await api.delete(`/stock/costs/${id}`);
+  delete: async (id: number) => {
+    const res = await fetch(`${API_URL}/stock/costs/${id}`, { method: 'DELETE', headers: getHeaders() });
+    if (!res.ok) throw new Error('Failed to delete cost item');
+    return res.json();
   },
 };
-
-export default stockCostApi;

@@ -6,8 +6,7 @@ interface LookupInputProps {
   label: string;
   placeholder: string;
   value: string;
-  displayValue?: string;
-  displayKey?: string;
+  displayValue: string;
   onChange: (value: string) => void;
   onSelect: (item: Record<string, unknown>) => void;
   lookupColumns: LookupColumn[];
@@ -21,7 +20,6 @@ const LookupInput = ({
   placeholder,
   value,
   displayValue,
-  displayKey,
   onChange,
   onSelect,
   lookupColumns,
@@ -30,17 +28,11 @@ const LookupInput = ({
   required = false,
 }: LookupInputProps) => {
   const [showModal, setShowModal] = useState(false);
-  const [internalDisplayValue, setInternalDisplayValue] = useState('');
 
   const handleLookupSelect = (item: Record<string, unknown>) => {
     onSelect(item);
-    if (displayKey) {
-      setInternalDisplayValue(String(item[displayKey] ?? ''));
-    }
     setShowModal(false);
   };
-
-  const inputDisplayValue = displayValue ?? internalDisplayValue ?? value;
 
   return (
     <div>
@@ -52,7 +44,7 @@ const LookupInput = ({
         <input
           type="text"
           placeholder={placeholder}
-          value={inputDisplayValue}
+          value={displayValue || value}
           onChange={(e) => onChange(e.target.value)}
           className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all"
         />

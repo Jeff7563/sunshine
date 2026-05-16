@@ -1,6 +1,5 @@
+import { FaFloppyDisk } from 'react-icons/fa6';
 
-import { DateInput } from '../../components/FormElements';
- 
 export interface InvoiceVehicle {
   id: number;
   chassis_no: string;
@@ -19,6 +18,7 @@ interface RetroactiveVehicleTableProps {
   onToggleSelectAll: (checked: boolean) => void;
   onUpdateField: (id: number, field: keyof InvoiceVehicle, value: string) => void;
   onCheckDuplicate?: (id: number, invoiceNo: string) => void;
+  onSave: () => void;
   allSelected: boolean;
 }
 
@@ -28,6 +28,7 @@ const RetroactiveVehicleTable = ({
   onToggleSelectAll,
   onUpdateField,
   onCheckDuplicate,
+  onSave,
   allSelected
 }: RetroactiveVehicleTableProps) => {
   return (
@@ -95,9 +96,11 @@ const RetroactiveVehicleTable = ({
                   {v.error && <p className="text-xs text-red-500 font-bold mt-1.5 tracking-widest uppercase">{v.error}</p>}
                 </td>
                 <td className="px-6 py-4 align-top">
-                  <DateInput
+                  <input
+                    type="date"
                     value={v.invoice_date}
                     onChange={(e) => onUpdateField(v.id, 'invoice_date', e.target.value)}
+                    className="w-full rounded-xl border border-gray-100 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed"
                     disabled={v.isSold}
                   />
                 </td>

@@ -52,50 +52,16 @@ export const trackChanges = (
   return changes;
 };
 
-const AUDIT_STORAGE_KEY = 'SYSTEM_AUDIT_LOGS';
-
 /**
- * สร้าง Object และบันทึก Audit Action Log ลง Storage
+ * สร้าง Object สำหรับ Audit Action Log
  */
 export const createAuditEntry = (
   params: Omit<AuditActionLog, 'log_id' | 'performed_at'>
 ): AuditActionLog => {
-  const newEntry: AuditActionLog = {
+  return {
     ...params,
+    // ✅ [FIXED P0] เปลี่ยน substr() เป็น substring() เพราะ substr() ถูก deprecated ใน ES2015+
     log_id: `LOG-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
     performed_at: new Date().toISOString(),
   };
-
-  try {
-    const existingLogs = JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY) || '[]');
-    // เก็บไว้ 2000 รายการล่าสุด
-    const updatedLogs = [newEntry, ...existingLogs].slice(0, 2000);
-    localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(updatedLogs));
-    
-    // แจ้งเตือนระบบ Monitor ว่ามี Audit ใหม่ (เผื่อใช้ Real-time ในอนาคต)
-    window.dispatchEvent(new CustomEvent('system-audit-updated', { detail: newEntry }));
-  } catch (error) {
-    console.error('Failed to save Audit Log:', error);
-  }
-
-  return newEntry;
-};
-
-/**
- * ดึงข้อมูล Audit Logs ทั้งหมด
- */
-export const getAuditLogs = (): AuditActionLog[] => {
-  try {
-    return JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY) || '[]');
-  } catch {
-    return [];
-  }
-};
-
-/**
- * ล้างข้อมูล Audit Logs (Dev Utility)
- */
-export const clearAuditLogs = () => {
-  localStorage.removeItem(AUDIT_STORAGE_KEY);
-  window.dispatchEvent(new CustomEvent('system-audit-updated'));
 };

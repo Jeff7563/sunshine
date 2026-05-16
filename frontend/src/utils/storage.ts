@@ -26,6 +26,5 @@ export const clearStoredAuth = (): void => {
   }
 
   window.localStorage.removeItem('token');
-  window.localStorage.removeItem('currentAccount');
-  window.localStorage.removeItem('userMenus');
+  window.localStorage.removeItem('currentUser');
 };

@@ -30,20 +30,30 @@ export const authAPI = {
         return { success: false, error: 'No token received' };
       }
 
-      // ดึงข้อมูล profile ด้วย token ที่เพิ่งได้มา
+      // ดึง profile และ menus พร้อมกันด้วย token ที่เพิ่งได้มา
       let account: Account | null = null;
+      let menus: UserMenu[] = [];
+      const authHeader = { Authorization: `Bearer ${token}` };
+
       try {
-        const profileRes = await api.get('/auth/profile', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const profileRes = await api.get('/auth/profile', { headers: authHeader });
         account = profileRes.data?.data ?? profileRes.data ?? null;
       } catch {
         // profile ไม่ได้ก็ยังถือว่า login สำเร็จ
       }
 
+      try {
+        const { menuApi } = await import('../../../services/menuApi');
+        // set token to localStorage ก่อนเพื่อให้ interceptor ส่งได้
+        localStorage.setItem('token', JSON.stringify(token));
+        menus = await menuApi.getUserMenus();
+      } catch {
+        // menus ไม่ได้ก็ไม่เป็นไร
+      }
+
       return {
         success: true,
-        data: { token, account, menus: [] as UserMenu[] },
+        data: { token, account, menus },
       };
     } catch (error: any) {
       const backendError = error?.response?.data?.message ?? error?.response?.data?.error;
@@ -70,22 +80,7 @@ export const authAPI = {
   },
 
   /**
-   * ดึงข้อมูล Profile ของผู้ใช้ที่ล็อกอินอยู่
-   */
-  getProfile: async (): Promise<{ success: boolean; data?: Account; error?: string }> => {
-    try {
-      const response = await api.get('/auth/profile');
-      return { success: true, data: response.data };
-    } catch (error: any) {
-      return {
-        success: false,
-        error: error.message || 'Failed to fetch profile',
-      };
-    }
-  },
-
-  /**
-   * ดึงข้อมูลผู้ใช้ปัจจุบัน
+   * ดึงข้อมูลผู้ใช้ปัจจุบัน — ชี้ไปที่ /auth/profile
    */
   getCurrentUser: async (): Promise<{ account: Account; menus: UserMenu[] } | null> => {
     try {

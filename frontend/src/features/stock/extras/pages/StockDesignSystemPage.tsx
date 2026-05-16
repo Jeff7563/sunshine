@@ -7,13 +7,14 @@
 import { Alert } from '@/utils/sweetalert';
 import { PageHeader } from '../../components';
 import { 
-  TbPalette, TbTypography, TbHandClick, TbAlertCircle, TbTags, TbTable, TbIcons,
-  TbBuildingWarehouse, TbFileDescription, TbFolder, TbArrowBackUp, TbUserCircle, 
-  TbCircleCheckFilled, TbCalendarSearch, TbCurrencyBaht, TbArrowsTransferDown, 
-  TbSearch, TbReceiptTax,
+  TbPalette, TbTypography, TbHandClick, TbAlertCircle, TbTags, TbChecks, TbTable, TbIcons,
+  TbBuildingWarehouse, TbShieldCheck, TbFileDescription, TbFolder, TbArrowBackUp, TbUserCircle, 
+  TbCircleCheckFilled, TbCalendarSearch, TbCurrencyBaht, TbCircle, TbArrowsTransferDown, 
+  TbFileCheck, TbTools, TbClockHour4, TbSearch, TbReceiptTax,
+  TbTruckDelivery, TbTruckReturn
 } from 'react-icons/tb';
 import { 
-  FaFloppyDisk, FaArrowLeft, FaPlus, FaXmark, FaListUl
+  FaFloppyDisk, FaArrowLeft, FaBoxOpen, FaPlus, FaXmark, FaListUl
 } from 'react-icons/fa6';
 
 const StockDesignSystemPage = () => {

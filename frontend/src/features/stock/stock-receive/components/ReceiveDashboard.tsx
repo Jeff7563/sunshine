@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FaPencil } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbCalendarSearch, TbBan, TbReceiptTax, TbSearch } from 'react-icons/tb';
-import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton } from '@/components';
+import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, ActionSpeedDial } from '@/components';
 import { VoidModal } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
@@ -58,10 +58,10 @@ const ReceiveDashboard = ({
       return;
     }
     
-    // ป้องกันการยกเลิกถ้ารถถูกขายไปแล้วจริงๆ (เช็กจากเลขสัญญาในตัวรถ)
-    const hasSoldVehicle = (item.vehicles || []).some(v => !!v.contract_no);
-    if (hasSoldVehicle) {
-      Alert.error('ไม่สามารถยกเลิกได้', 'ใบรับรถนี้มีรถบางคันที่ถูกเปิดสัญญาขายไปแล้ว จึงไม่สามารถยกเลิกได้');
+    // ป้องกันการยกเลิกถ้ารถถูกขายแล้ว
+    // หมายเหตุ: item.status === 'received' คือสถานะขายแล้ว
+    if (item.status === 'received') {
+      Alert.error('ไม่สามารถยกเลิกได้', 'เอกสารนี้ถูกดำเนินการขายไปแล้ว ไม่สามารถยกเลิกได้');
       return;
     }
 
@@ -132,7 +132,7 @@ const ReceiveDashboard = ({
         }}
         rowClassName={(item: StockReceiveItem) => 
           item.status === 'cancelled' 
-            ? 'bg-red-50/10 opacity-70 grayscale-[0.2]' 
+            ? 'border-l-4 border-l-red-500 bg-red-50/10 opacity-70 grayscale-[0.2]' 
             : ''
         }
         columns={[
@@ -177,7 +177,7 @@ const ReceiveDashboard = ({
         ]}
         pagination={{ currentPage, totalItems: filteredItems.length, pageSize, onPageChange: setCurrentPage, onPageSizeChange: s => { setPageSize(s); setCurrentPage(1); } }}
       />
-
+      <ActionSpeedDial actions={['print_form']} onAction={action => { if (action === 'print_form') Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'); }} />
 
       <VoidModal
         open={voidModalOpen}

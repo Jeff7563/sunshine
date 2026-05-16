@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react';
+import { MOCK_STAFF } from '@/mocks/stockData';
 import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
-import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
-import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
 const emptyCostForm: StockCostFormData = {
@@ -33,23 +32,14 @@ const emptyCostForm: StockCostFormData = {
 };
 
 export const useStockCostForm = () => {
-  const { items, fetchItems, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
-  const { items: branches } = useSetupBranch();
-  const { items: receiveItems, fetchItems: fetchReceiveItems } = useStockReceive();
-  const { data: employees } = useEmployee();
+  const { items, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
+  const { items: branches } = useStockBranch();
+  const { items: receiveItems } = useStockReceive();
   const { account } = useAuth();
-
-  // 🔄 Auto-fetch receive items for lookup
-  useEffect(() => {
-    fetchReceiveItems();
-    fetchItems();
-  }, [fetchReceiveItems, fetchItems]);
   
   const userName = account 
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
     : 'system';
-
-  const { generateDocumentNumber } = useDocumentGenerator();
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -85,19 +75,33 @@ export const useStockCostForm = () => {
     setActiveTab('cost');
   };
 
-  // Logic: Auto Generate Cost ID if empty or branch changes
+  // Logic: Auto Generate Cost ID if empty
   useEffect(() => {
-    if (isFormOpen && !editingId) {
-      const branchInfo = branches.find(b => b.id === formData.branch_id);
-      const branchCode = branchInfo?.branch_code || 'B01';
-      const newId = generateDocumentNumber('SA', branchCode);
+    if (isFormOpen && !editingId && !formData.cost_code) {
+      const now = new Date();
+      const prefix = 'CST';
+      const year = now.getFullYear();
       
-      // Update only if the branch code portion is different or it's empty
-      if (!formData.cost_code || !formData.cost_code.startsWith(`${branchCode}-`)) {
-        setFormData(prev => ({ ...prev, cost_code: newId }));
+      // Find latest number for this year
+      const yearPrefix = `${prefix}-${year}-`;
+      const sameYearItems = items.filter(i => i.cost_code.startsWith(yearPrefix));
+      
+      let nextNum = 1;
+      if (sameYearItems.length > 0) {
+        const nums = sameYearItems.map(i => {
+          const parts = i.cost_code.split('-');
+          return parseInt(parts[parts.length - 1], 10);
+        }).filter(n => !isNaN(n));
+        
+        if (nums.length > 0) {
+          nextNum = Math.max(...nums) + 1;
+        }
       }
+      
+      const newId = `${yearPrefix}${String(nextNum).padStart(4, '0')}`;
+      setFormData(prev => ({ ...prev, cost_code: newId }));
     }
-  }, [isFormOpen, editingId, formData.branch_id, branches, generateDocumentNumber]);
+  }, [isFormOpen, editingId, formData.cost_code, items]);
 
   const handleLookupReceive = (code?: string | any) => {
     const searchCode = typeof code === 'string' ? code : formData.receive_ref_no.trim();
@@ -117,9 +121,6 @@ export const useStockCostForm = () => {
       creditor_name: found.creditor_name,
       delivery_no: found.delivery_no || '',
       delivery_date: found.delivery_date || '',
-      tax_invoice_no: found.invoice_no || '',
-      tax_invoice_date: found.invoice_date || '',
-      invoice_issuer_name: found.invoice_issuer_name || found.creditor_name,
     }));
 
     setVehicleList(
@@ -128,7 +129,7 @@ export const useStockCostForm = () => {
         chassis_no: v.chassis_no,
         engine_no: v.engine_no,
         brand: v.brand,
-        model_desc: (v as any).model_desc || (v as any).model || '',
+        model: (v as Record<string, any>).model || v.model_desc || '',
         variant: (v as Record<string, any>).variant ?? '',
         product_type: (v as Record<string, any>).product_type ?? '',
         color: v.color,
@@ -161,7 +162,6 @@ export const useStockCostForm = () => {
       tax_invoice_no: item.tax_invoice_no || '',
       tax_invoice_date: item.tax_invoice_date || '',
       tax_received_date: item.tax_received_date || '',
-      invoice_issuer_name: item.invoice_issuer_name || '',
       vat_rate: item.vat_rate || 7,
       status: item.status,
       note: item.note ?? '',
@@ -196,14 +196,14 @@ export const useStockCostForm = () => {
     }
 
     const vehicleFormList: CostVehicleFormData[] = vehicleList.map(v => ({
-      chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model_desc: v.model_desc,
+      chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model: v.model,
       variant: v.variant, product_type: v.product_type, color: v.color, cc: v.cc,
       quantity: v.quantity, cost_price: v.cost_price, sell_price_vat: v.sell_price_vat,
     }));
 
     const finalData = {
       ...formData,
-      due_date: dueDate as string,
+      due_date: dueDate,
       amount_before_tax: amountBeforeTaxValue,
       vat_amount: vatAmountValue,
       total_amount_inc_tax: totalAmountIncTaxValue,
@@ -237,7 +237,9 @@ export const useStockCostForm = () => {
         ])
     ).values()
   );
-  const mockEmployees = employees || [];
+
+  const mockEmployees = MOCK_STAFF;
+
   const amountBeforeTaxValue = vehicleList.reduce((sum, v) => sum + (Number(v.cost_price || 0) * Number(v.quantity || 1)), 0);
   const vatAmountValue = (amountBeforeTaxValue * (formData.vat_rate || 0)) / 100;
   const totalAmountIncTaxValue = amountBeforeTaxValue + vatAmountValue;
@@ -258,7 +260,7 @@ export const useStockCostForm = () => {
       amount_before_tax: amountBeforeTaxValue,
       vat_amount: vatAmountValue,
       total_amount_inc_tax: totalAmountIncTaxValue,
-      due_date: dueDate as string
+      due_date: dueDate
     }));
   }, [amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue, dueDate]);
 

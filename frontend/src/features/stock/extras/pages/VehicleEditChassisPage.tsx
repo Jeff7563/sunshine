@@ -1,12 +1,13 @@
 import { useState, useRef } from 'react';
-import { TbReplace, TbCar, TbFolder, TbFileText, TbNotes, TbArrowDown } from 'react-icons/tb';
+import { createPortal } from 'react-dom';
+import { FaFloppyDisk } from 'react-icons/fa6';
+import { TbReplace, TbPlus, TbFolder, TbFileText, TbNotes, TbCar, TbArrowRight, TbArrowDown } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal } from '../../components';
-import { FormInput, SidebarSection } from '../../components/FormElements';
-import { createAuditEntry } from '../../utils/auditLogger';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { Account } from '@/features/auth/types';
-import type { VehicleEditChassisFormData } from '../types';
+import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
+import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
+import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
+import type { VehicleEditChassisFormData, LookupVehicleItem } from '../types';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
 const emptyForm: VehicleEditChassisFormData = {
@@ -20,17 +21,15 @@ const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
    console.log(`[SYSTEM] Updating all related tables: ${oldVin} -> ${newVin}`);
 };
 
+
+
 const VehicleEditChassisPage = () => {
    const scrollRef = useRef<HTMLDivElement>(null);
-   const { vehicles, isLoading: isVehiclesLoading, upsertVehicle, deleteVehicle } = useVehicleMaster();
+   const { vehicles, upsertVehicle, deleteVehicle } = useVehicleMaster();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({ ...emptyForm });
    const [selectedVehicle, setSelectedVehicle] = useState<any | null>(null);
    const [modals, setModals] = useState({ chassis: false, contract: false });
    const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
-
-   const auth = useAuth();
-   const account = auth?.account as Account | null;
-   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
    const handleNew = () => {
       Alert.confirm('ล้างข้อมูล?', 'คุณต้องการเริ่มรายการใหม่และล้างข้อมูลที่กรอกไว้ทั้งหมดใช่หรือไม่?').then(r => {
@@ -86,7 +85,7 @@ const VehicleEditChassisPage = () => {
                module_name: 'vehicle-edit-chassis',
                ref_no: formData.chassis_no_old,
                vehicle_id: String(selectedVehicle?.vehicle_id || ''), // Requirement #52
-               performed_by: userName,
+               performed_by: 'ADMIN USER',
                reason: formData.audit_remark,
                changes: changes
             });
@@ -314,7 +313,6 @@ const VehicleEditChassisPage = () => {
             <LookupModal
                open={modals.chassis}
                title="ค้นหาเลขตัวถังที่ต้องการแก้ไข"
-               isLoading={isVehiclesLoading}
                data={vehicles.map(v => ({ ...v, brand: v.brand_name, model_desc: v.model_name, color: v.color_name, contract_no: v.contract_no || '-' }))}
                columns={[
                   { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },

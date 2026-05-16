@@ -194,9 +194,9 @@ const VehicleFormSections = ({
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-400 opacity-60 uppercase tracking-widest">THB</span>
             </div>
             {vehicleForm.sale_price_vat > 0 && (
-              <div className="flex justify-end gap-5 px-1 mt-2">
-                <span className="text-base font-semibold text-slate-500 uppercase tracking-tight">Net: {(vehicleForm.sale_price_vat / 1.07).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                <span className="text-base font-semibold text-emerald-600 uppercase tracking-tight">VAT: {(vehicleForm.sale_price_vat - (vehicleForm.sale_price_vat / 1.07)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              <div className="flex justify-end gap-3 px-1 mt-1">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-tighter">Net: {(vehicleForm.sale_price_vat / 1.07).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span className="text-xs font-bold text-emerald-500/60 uppercase tracking-tighter">VAT: {(vehicleForm.sale_price_vat - (vehicleForm.sale_price_vat / 1.07)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
             )}
           </div>
@@ -214,7 +214,7 @@ const VehicleFormSections = ({
               <label className="text-base font-semibold text-slate-500 uppercase tracking-widest ml-1">การประเมินสภาพ (Grade)</label>
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base font-semibold text-slate-400 uppercase tracking-tight pointer-events-none z-10">IN</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400 uppercase tracking-tighter pointer-events-none z-10">IN</span>
                   <select value={vehicleForm.receive_condition || ''} onChange={(e) => setVehicleForm(p => ({ ...p, receive_condition: e.target.value }))} className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-100 text-base focus:border-accent-500 outline-none bg-white font-bold text-slate-800 transition-all cursor-pointer appearance-none text-center shadow-sm">
                     <option value="">-</option>
                     <option value="A+">A+</option>
@@ -224,7 +224,7 @@ const VehicleFormSections = ({
                   </select>
                 </div>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base font-semibold text-indigo-400 uppercase tracking-tight pointer-events-none z-10">OUT</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-indigo-400 uppercase tracking-tighter pointer-events-none z-10">OUT</span>
                   <select value={vehicleForm.current_status || ''} onChange={(e) => setVehicleForm(p => ({ ...p, current_status: e.target.value }))} className="w-full pl-10 pr-4 py-3 rounded-xl border border-indigo-50 text-base focus:border-accent-500 outline-none bg-indigo-50/30 font-bold text-indigo-700 transition-all cursor-pointer appearance-none text-center shadow-sm">
                     <option value="">-</option>
                     <option value="A+">A+</option>

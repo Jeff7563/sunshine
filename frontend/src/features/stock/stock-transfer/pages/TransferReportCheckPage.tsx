@@ -2,15 +2,14 @@ import { useState } from 'react';
 import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
-import type { BranchItem } from '@/features/stock/types';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { LookupModal, LookupField, PageHeader, ActionSpeedDial, ScrollToTop } from '../../components';
 import { Alert } from '@/utils/sweetalert';
 import { formatDate } from '../../utils/formatDate';
 
 const TransferReportCheckPage = () => {
   const { items } = useStockTransfer();
-  const { items: branches } = useSetupBranch();
+  const { items: branches } = useStockBranch();
 
   const [filters, setFilters] = useState({
     from_branch_id: 0, to_branch_id: 0,
@@ -20,7 +19,7 @@ const TransferReportCheckPage = () => {
   const [fromBranchModalOpen, setFromBranchModalOpen] = useState(false);
   const [toBranchModalOpen, setToBranchModalOpen] = useState(false);
 
-  const activeBranches = branches.filter((b: BranchItem) => b.is_active);
+  const activeBranches = branches.filter((b) => b.is_active);
 
   const filteredItems = items.filter((item) => {
     if (filters.from_branch_id && item.from_branch_id !== filters.from_branch_id) return false;
@@ -63,10 +62,10 @@ const TransferReportCheckPage = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
           <div className="space-y-2">
-            <LookupField label="สาขาต้นทาง (Source Branch)" value={activeBranches.find((b: BranchItem) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setFromBranchModalOpen(true)} />
+            <LookupField label="สาขาต้นทาง (Source Branch)" value={activeBranches.find((b) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setFromBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <LookupField label="สาขาปลายทาง (Destination Branch)" value={activeBranches.find((b: BranchItem) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setToBranchModalOpen(true)} />
+            <LookupField label="สาขาปลายทาง (Destination Branch)" value={activeBranches.find((b) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setToBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
             <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">ประเภทข้อมูล (Data Type)</label>
@@ -140,7 +139,7 @@ const TransferReportCheckPage = () => {
                 filteredItems.flatMap((item) =>
                   item.vehicles.map((v, idx) => (
                     <tr key={`${item.id}-${v.id}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                      <td className="px-10 py-5 font-bold text-orange-600 tracking-tight text-[15px]">{idx === 0 ? item.transfer_no : ''}</td>
+                      <td className="px-10 py-5 font-bold text-orange-600 tracking-tight text-[15px]">{idx === 0 ? item.transfer_code || item.transfer_no : ''}</td>
                       <td className="px-4 py-5 font-bold text-gray-400 text-xs text-center tabular-nums">{idx === 0 ? formatDate(item.transfer_date) : ''}</td>
                       <td className="px-4 py-5 text-center">
                          {idx === 0 && (

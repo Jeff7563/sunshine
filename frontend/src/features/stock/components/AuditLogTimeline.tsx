@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbHistory, TbUserCircle, TbClock, TbEdit, TbPlus, TbTrash, TbBan, TbArrowsTransferDown, TbBuildingWarehouse } from 'react-icons/tb';
+import { TbHistory, TbUserCircle, TbClock, TbEdit, TbPlus, TbTrash, TbBan } from 'react-icons/tb';
 import type { AuditActionLog } from '../types';
 
 interface AuditLogTimelineProps {
@@ -13,9 +13,6 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
 }) => {
   const getActionIcon = (type: AuditActionLog['action_type']) => {
     switch (type) {
-      case 'RECEIVE': return <TbPlus className="text-emerald-500" />;
-      case 'TRANSFER_INT': return <TbBuildingWarehouse className="text-purple-500" />;
-      case 'TRANSFER_EXT': return <TbArrowsTransferDown className="text-orange-500" />;
       case 'CREATE': return <TbPlus className="text-emerald-500" />;
       case 'UPDATE': return <TbEdit className="text-blue-500" />;
       case 'DELETE': return <TbTrash className="text-red-500" />;
@@ -27,9 +24,6 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
 
   const getActionLabel = (type: AuditActionLog['action_type']) => {
     switch (type) {
-      case 'RECEIVE': return 'รับรถเข้าสต็อก';
-      case 'TRANSFER_INT': return 'โอนย้ายภายใน';
-      case 'TRANSFER_EXT': return 'ส่งออก / โอนต่างสาขา';
       case 'CREATE': return 'สร้างรายการใหม่';
       case 'UPDATE': return 'แก้ไขข้อมูล';
       case 'DELETE': return 'ลบรายการ';
@@ -73,9 +67,7 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
                     <span className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-widest border mb-2 inline-block ${
-                      log.action_type === 'RECEIVE' || log.action_type === 'CREATE' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
-                      log.action_type === 'TRANSFER_INT' ? 'bg-purple-50 text-purple-600 border-purple-100' :
-                      log.action_type === 'TRANSFER_EXT' ? 'bg-orange-50 text-orange-600 border-orange-100' :
+                      log.action_type === 'CREATE' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
                       log.action_type === 'UPDATE' ? 'bg-blue-50 text-blue-600 border-blue-100' :
                       'bg-rose-50 text-rose-600 border-rose-100'
                     }`}>
@@ -112,11 +104,11 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
                           {change.field_label}
                         </p>
                         <div className="flex items-center gap-3">
-                          <span className="text-sm font-semibold text-slate-400 line-through truncate max-w-[200px]">
+                          <span className="text-sm font-semibold text-slate-400 line-through truncate max-w-[80px]">
                             {change.old_value || '-'}
                           </span>
-                          <span className="text-blue-500 shrink-0">→</span>
-                          <span className="text-sm font-bold text-slate-800 break-words">
+                          <span className="text-blue-500">→</span>
+                          <span className="text-sm font-bold text-slate-800">
                             {change.new_value}
                           </span>
                         </div>

@@ -1,149 +1,49 @@
-import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
+import api from '@/services/api';
 import type { StockTransferItem, TransferStatus } from '../types';
-import { STOCK_TRANSFER_MOCK_DATA as INITIAL_MOCK_DATA } from '../mocks/transfer.mocks';
-
-// 🧠 Persistence Helper: จัดการข้อมูล Mock ใน localStorage
-const STORAGE_KEY = 'sunshine_stock_transfers_persistent_v1';
-
-const getPersistentMockData = (): StockTransferItem[] => {
-  if (typeof window === 'undefined') return INITIAL_MOCK_DATA;
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) return JSON.parse(saved);
-  // ถ้ายังไม่มี ให้ตั้งต้นด้วยข้อมูล Initial และเซฟลงเครื่องเลย
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_MOCK_DATA));
-  return INITIAL_MOCK_DATA;
-};
-
-const savePersistentMockData = (data: StockTransferItem[]) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-};
-
-/**
- * Mapping Layer: แปลงข้อมูลจาก Backend ให้เป็นรูปแบบที่ Frontend ต้องการ
- */
-const mapFromBackend = (item: any): StockTransferItem => ({
-  id: item.id || item.TransferId,
-  transfer_no: item.transfer_no || item.TransferNo,
-  transfer_date: item.transfer_date || item.TransferDate,
-  transfer_type: item.transfer_type || item.TransferType,
-  from_branch_id: item.from_branch_id,
-  from_branch_name: item.from_branch_name,
-  to_branch_id: item.to_branch_id,
-  to_branch_name: item.to_branch_name,
-  from_warehouse_id: item.from_warehouse_id,
-  from_warehouse_name: item.from_warehouse_name,
-  to_warehouse_id: item.to_warehouse_id,
-  to_warehouse_name: item.to_warehouse_name,
-  status: item.status,
-  transfer_staff_id: item.transfer_staff_id || item.TransferStaffId,
-  created_by: item.created_by,
-  created_date: item.created_date || item.CreatedDate,
-  vehicles: Array.isArray(item.vehicles) ? item.vehicles : [],
-});
 
 /**
  * 🏍️ STOCK TRANSFER API SERVICE
- * จัดการการโอนย้ายมอเตอร์ไซค์ทั้งหมด พร้อมระบบ Hybrid Mocking
+ * จัดการการโอนย้ายมอเตอร์ไซค์ทั้งหมดผ่าน Axios Instance กลาง
  */
 export const stockTransferApi = {
   /**
-   * ดึงรายการโอนย้ายทั้งหมด
+   * ดึงรายการโอนย้ายทั้งหมด (รองรับการ Filter ตามสถานะ)
    */
-  getAll: async (status?: TransferStatus): Promise<StockTransferItem[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      if (status) {
-        return mockData.filter(i => i.status === status);
-      }
-      return mockData;
-    }
-
-    const response = await api.get<ApiResponse<any[]>>('/stock/transfers', {
+  getAll: async (status?: TransferStatus) => {
+    const response = await api.get<StockTransferItem[]>('/stock/transfers', {
       params: { status }
     });
-    const rows = response.data?.data || [];
-    return rows.map(mapFromBackend);
+    return response.data;
   },
 
   /**
    * ดึงรายการที่รอการอนุมัติ (Pending Approvals)
    */
-  getPendingApprovals: async (): Promise<StockTransferItem[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      return mockData.filter(i => i.status === 'pending');
-    }
-
-    const response = await api.get<ApiResponse<any[]>>('/stock/transfers/pending-approvals');
-    const rows = response.data?.data || [];
-    return rows.map(mapFromBackend);
+  getPendingApprovals: async () => {
+    const response = await api.get<StockTransferItem[]>('/stock/transfers/pending-approvals');
+    return response.data;
   },
 
   /**
-   * สร้างใบโอนย้ายใหม่
+   * สร้างใบโอนย้ายใหม่ (ทั้งโอนข้ามสาขา และ โอนภายในคลัง)
    */
-  create: async (data: Partial<StockTransferItem>): Promise<StockTransferItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      const newItem: StockTransferItem = {
-        ...data as StockTransferItem,
-        id: Math.floor(Math.random() * 10000),
-        transfer_no: `TRF-${new Date().getFullYear()}-${String(mockData.length + 1).padStart(4, '0')}`
-      };
-      
-      const updatedData = [newItem, ...mockData];
-      savePersistentMockData(updatedData);
-      return newItem;
-    }
-
-    const response = await api.post<ApiResponse<any>>('/stock/transfers', data);
-    const row = response.data?.data;
-    if (!row) throw new Error('ไม่สามารถสร้างใบโอนย้ายได้');
-    return mapFromBackend(row);
+  create: async (data: Partial<StockTransferItem>) => {
+    const response = await api.post<StockTransferItem>('/stock/transfers', data);
+    return response.data;
   },
 
   /**
    * อัปเดตข้อมูลใบโอนย้าย
    */
-  update: async (id: number, data: Partial<StockTransferItem>): Promise<StockTransferItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      const index = mockData.findIndex(i => i.id === id);
-      if (index === -1) throw new Error('ไม่พบข้อมูลรายการ');
-      
-      const updatedItem = { ...mockData[index], ...data } as StockTransferItem;
-      mockData[index] = updatedItem;
-      savePersistentMockData(mockData);
-      return updatedItem;
-    }
-
-    const response = await api.put<ApiResponse<any>>(`/stock/transfers/${id}`, data);
-    const row = response.data?.data;
-    if (!row) throw new Error('ไม่สามารถอัปเดตข้อมูลได้');
-    return mapFromBackend(row);
+  update: async (id: number, data: Partial<StockTransferItem>) => {
+    const response = await api.put<StockTransferItem>(`/stock/transfers/${id}`, data);
+    return response.data;
   },
 
   /**
    * ยืนยันการอนุมัติใบโอนย้าย
    */
-  approve: async (id: number, approvalData: { approved_by: string, vehicles: any[] }): Promise<any> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      const index = mockData.findIndex(i => i.id === id);
-      const targetItem = mockData[index];
-      if (targetItem) {
-        targetItem.status = 'approved';
-        targetItem.vehicles = approvalData.vehicles;
-        savePersistentMockData(mockData);
-      }
-      return { success: true };
-    }
-
+  approve: async (id: number, approvalData: { approved_by: string, vehicles: any[] }) => {
     const response = await api.post(`/stock/transfers/${id}/approve`, approvalData);
     return response.data;
   },
@@ -151,20 +51,7 @@ export const stockTransferApi = {
   /**
    * ยืนยันการรับรถมอเตอร์ไซค์ (Receiving)
    */
-  receive: async (id: number, receivingData: { receiver_staff_id: string, receive_date: string }): Promise<any> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      const index = mockData.findIndex(i => i.id === id);
-      const targetItem = mockData[index];
-      if (targetItem) {
-        targetItem.status = 'completed';
-        targetItem.receive_date = receivingData.receive_date;
-        savePersistentMockData(mockData);
-      }
-      return { success: true };
-    }
-
+  receive: async (id: number, receivingData: { receiver_staff_id: string, receive_date: string }) => {
     const response = await api.post(`/stock/transfers/${id}/receive`, receivingData);
     return response.data;
   },
@@ -172,17 +59,8 @@ export const stockTransferApi = {
   /**
    * ยกเลิกใบโอนย้าย
    */
-  delete: async (id: number): Promise<void> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      const updatedData = mockData.filter(i => i.id !== id);
-      savePersistentMockData(updatedData);
-      return;
-    }
-
-    await api.delete(`/stock/transfers/${id}`);
+  delete: async (id: number) => {
+    const response = await api.delete(`/stock/transfers/${id}`);
+    return response.data;
   },
 };
-
-export default stockTransferApi;
