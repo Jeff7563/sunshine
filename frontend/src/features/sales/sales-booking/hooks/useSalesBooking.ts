@@ -23,7 +23,7 @@ const calcTotals = (form: SalesBookingFormData) => {
 // ─── Hook ──────────────────────────────────────────────────────────────────────
 
 export const useSalesBooking = () => {
-  const [items, setItems] = useState<SalesBookingItem[]>(MOCK_ITEMS);
+  const [items, setItems] = useState<SalesBookingItem[]>(MOCK_ITEMS as any);
 
   const addItem = (form: SalesBookingFormData) => {
     const totals = calcTotals(form);

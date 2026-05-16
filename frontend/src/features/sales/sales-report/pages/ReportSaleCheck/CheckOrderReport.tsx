@@ -8,10 +8,8 @@ import {
 } from 'react-icons/tb';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
-import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { usePagination } from '@/features/stock/hooks/usePagination';
-import type { Account } from '@/features/auth/types';
 
 import { MOCK_CAR_RESERVATIONS } from '@/mocks';
 
@@ -98,7 +96,7 @@ const CheckOrderReportRow = () => {
   // ─── Derived / computed data ───────────────────────────────────────────────
   // NOTE: Replace this mock logic with real hook (e.g. useCarReservation) when available.
   const summaryRows = useMemo<CarReservationRow[]>(() => {
-    return MOCK_CAR_RESERVATIONS;
+    return MOCK_CAR_RESERVATIONS as CarReservationRow[];
   }, [filters]);
 
   const grandDeposit = processedData.reduce((s, r) => s + r.deposit_amount, 0);

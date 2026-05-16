@@ -14,11 +14,11 @@ const computeGrandTotal = (data: SalesInstallmentContractFormData): number => {
   );
   return data.vehicle_price - data.vehicle_discount + accTotal;
 };
-import { MOCK_SALES_CONTRACTS as MOCK_ITEMS } from '@/mocks';
+import { MOCK_SALES_CONTRACTS } from '@/mocks';
 
 
 export const useSalesInstallmentContract = () => {
-  const [items, setItems] = useState<SalesInstallmentContractItem[]>(MOCK_ITEMS);
+  const [items, setItems] = useState<SalesInstallmentContractItem[]>(MOCK_SALES_CONTRACTS as any);
 
   const addItem = (data: SalesInstallmentContractFormData) => {
     const grand_total = computeGrandTotal(data);

@@ -7,9 +7,40 @@ import {
 } from '../type';
 
 import { 
-  Card, CardHeader, Field, UnitInput, Divider, SectionLabel, StatusBadge,
-  inputCls, readonlyCls, searchBtn, primaryBtn, dangerBtn, ghostBtn, secondaryBtn, tableActionBtn 
+  Card, CardHeader, Field, UnitInput, Divider, StatusBadge,
+  inputCls, readonlyCls, searchBtn, primaryBtn, dangerBtn, tableActionBtn 
 } from '../../components/SalesUI';
+
+// ─── Table tokens ─────────────────────────────────────────────────────────────
+const thCls =
+  'py-3 px-5 text-left text-[11px] font-bold uppercase tracking-widest text-gray-400 border-b border-orange-100 bg-gray-50';
+const tdCls = 'py-2.5 px-5 text-sm text-gray-700 border-b border-gray-50';
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+type CreditStatus = 'W' | 'P' | 'C' | 'R' | 'U' | 'L' | 'WLP';
+
+interface CreditRequestRow {
+  id: number;
+  branchCode: string;
+  creditRequestNo: string;
+  requestDate: string;
+  customerName: string;
+  amount: number;
+  salespersonId: string;
+  lockBy: string;
+  lock: boolean;
+  status: CreditStatus;
+}
+
+const STATUS_CONFIG: Record<CreditStatus, { label: string; color: string }> = {
+  W: { label: 'รอพิจารณา',      color: 'bg-amber-50 text-amber-600 border-amber-200' },
+  P: { label: 'ผ่านอนุมัติ',    color: 'bg-emerald-50 text-emerald-600 border-emerald-200' },
+  C: { label: 'ทำสัญญาแล้ว',   color: 'bg-blue-50 text-blue-600 border-blue-200' },
+  R: { label: 'Reject',         color: 'bg-red-50 text-red-500 border-red-200' },
+  U: { label: 'ยกเลิก',         color: 'bg-gray-100 text-gray-500 border-gray-200' },
+  L: { label: 'Lock',           color: 'bg-purple-50 text-purple-600 border-purple-200' },
+  WLP: { label: 'W, L, P',      color: 'bg-purple-50 text-purple-600 border-purple-200' },
+};
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
 import { MOCK_CREDIT_APPROVALS as MOCK_ROWS } from '@/mocks';
@@ -266,7 +297,11 @@ export default function SalesInstallmentCreditApprovalPage() {
                       )}
                     </td>
                     <td className={tdCls + ' text-center'}>
-                      <StatusBadge status={row.status} />
+                      <StatusBadge 
+                        status={row.status} 
+                        label={STATUS_CONFIG[row.status]?.label || row.status} 
+                        color={STATUS_CONFIG[row.status]?.color || ''} 
+                      />
                     </td>
                   </tr>
                 ))}
@@ -672,7 +707,12 @@ export default function SalesInstallmentCreditApprovalPage() {
         {/* ── Footer Status Legend ──────────────────────────────────────── */}
         <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 bg-gray-50/60 px-6 py-3">
           {STATUS_OPTIONS.slice(0, 6).map(({ value }) => (
-            <StatusBadge key={value} status={value} />
+            <StatusBadge 
+              key={value} 
+              status={value} 
+              label={STATUS_CONFIG[value]?.label || value} 
+              color={STATUS_CONFIG[value]?.color || ''} 
+            />
           ))}
         </div>
       </Card>

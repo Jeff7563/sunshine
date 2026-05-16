@@ -227,7 +227,7 @@ export const MOCK_SALES_CONTRACTS = [
     sales_activity_code: 'ACT-002',
     sales_activity_name: 'โปรโมชั่นปีใหม่',
     referrer_name: 'สมศักดิ์ แนะนำดี',
-    interest_calculation_method: 'mrr_rateฟ',
+    interest_calculation_method: 'mrr_rate',
     discount_calculation_method: 'interest_discount',
     external_referrer_commission: 500,
     other_expenses: 0,
@@ -259,7 +259,6 @@ export const MOCK_SALES_CUSTOMERS = [
     occupation: 'พนักงานบริษัท',
     profile_image: '',
     id_card_type: '',
-    // address
     address_no: '123/45',
     moo: '5',
     village: 'หมู่บ้านสุขสันต์',
@@ -269,7 +268,6 @@ export const MOCK_SALES_CUSTOMERS = [
     district: 'วัฒนา',
     province: 'กรุงเทพมหานคร',
     postal_code: '10110',
-    // crm
     customer_type: 'บุคคลธรรมดา',
     customer_group: 'ลูกค้าทั่วไป',
     credit_limit: 100000,
@@ -278,7 +276,6 @@ export const MOCK_SALES_CUSTOMERS = [
     line_id: '@somchai',
     facebook: 'somchai.jaidee',
     remark: '',
-    // other
     debtor_code: '',
     id_card_number: '1234567890123',
     id_card_issued_by: '',
@@ -303,11 +300,11 @@ export const MOCK_SALES_CUSTOMERS = [
 ];
 
 export const MOCK_CREDIT_APPROVALS = [
-  { id: 1, branchCode: '01', creditRequestNo: 'IY-241100001', requestDate: '01/11/2567', customerName: '???????? ????',       amount: 350000, salespersonId: 'S001', lockBy: '',     lock: false, status: 'W' },
-  { id: 2, branchCode: '01', creditRequestNo: 'IY-241100002', requestDate: '05/11/2567', customerName: '?????????? ??????',   amount: 520000, salespersonId: 'S002', lockBy: '',     lock: false, status: 'P' },
-  { id: 3, branchCode: '01', creditRequestNo: 'IY-241100003', requestDate: '10/11/2567', customerName: '???????? ???????',    amount: 280000, salespersonId: 'S001', lockBy: 'S003', lock: true,  status: 'L' },
-  { id: 4, branchCode: '01', creditRequestNo: 'IY-241100004', requestDate: '15/11/2567', customerName: '???????? ????',       amount: 410000, salespersonId: 'S003', lockBy: '',     lock: false, status: 'C' },
-  { id: 5, branchCode: '01', creditRequestNo: 'IY-241100005', requestDate: '20/11/2567', customerName: '???????? ????????',   amount: 195000, salespersonId: 'S002', lockBy: '',     lock: false, status: 'R' },
+  { id: 1, branchCode: '01', creditRequestNo: 'IY-241100001', requestDate: '01/11/2567', customerName: 'นายสมชาย ใจดี',       amount: 350000, salespersonId: 'S001', lockBy: '',     lock: false, status: 'W' },
+  { id: 2, branchCode: '01', creditRequestNo: 'IY-241100002', requestDate: '05/11/2567', customerName: 'นางสาวมาลี สวยงาม',   amount: 520000, salespersonId: 'S002', lockBy: '',     lock: false, status: 'P' },
+  { id: 3, branchCode: '01', creditRequestNo: 'IY-241100003', requestDate: '10/11/2567', customerName: 'นายวิชัย เก่งกาจ',    amount: 280000, salespersonId: 'S001', lockBy: 'S003', lock: true,  status: 'L' },
+  { id: 4, branchCode: '01', creditRequestNo: 'IY-241100004', requestDate: '15/11/2567', customerName: 'นางประภา ดีใจ',       amount: 410000, salespersonId: 'S003', lockBy: '',     lock: false, status: 'C' },
+  { id: 5, branchCode: '01', creditRequestNo: 'IY-241100005', requestDate: '20/11/2567', customerName: 'นายณรงค์ สุขสันต์',   amount: 195000, salespersonId: 'S002', lockBy: '',     lock: false, status: 'R' },
 ];
 
 export const MOCK_MRR_DATA = {
@@ -324,36 +321,36 @@ export const MOCK_CAR_RESERVATIONS = [
     id: 1,
     booking_no: 'BK-26040001',
     booking_date: '2026-04-20',
-    branch_name: '????????????',
+    branch_name: 'สำนักงานใหญ่',
     sales_code: 'S001',
-    sales_name: '????? ?????',
-    customer_name: '?????? ?????? ??????????',
+    sales_name: 'สมชาย รักดี',
+    customer_name: 'นางสาว ดวงดาว ดาวค้างฟ้า',
     brand_name: 'HONDA',
     model_name: 'WAVE 110i',
     type_name: 'Standard',
-    color_name: '???-???',
-    product_type: '?????????????',
-    booking_source: 'ipad',
+    color_name: 'แดง-เทา',
+    product_type: 'รถจักรยานยนต์',
+    booking_source: 'ipad' as const,
     deposit_amount: 1000,
-    status: '????????',
-    payment_type: '??????'
+    status: 'รอส่งมอบ',
+    payment_type: 'เงินสด'
   },
   {
     id: 2,
     booking_no: 'BK-26040002',
     booking_date: '2026-04-21',
-    branch_name: '??????????????',
+    branch_name: 'สาขารัชดาภิเษก',
     sales_code: 'S002',
-    sales_name: '???? ????????',
-    customer_name: '??? ????? ??????',
+    sales_name: 'วิมล มุ่งมั่น',
+    customer_name: 'นาย สมชาย สายสมร',
     brand_name: 'YAMAHA',
     model_name: 'FINN',
-    type_name: '???????',
-    color_name: '???????',
-    product_type: '?????????????',
-    booking_source: 'general',
+    type_name: 'ล้อแม็ก',
+    color_name: 'น้ำเงิน',
+    product_type: 'รถจักรยานยนต์',
+    booking_source: 'general' as const,
     deposit_amount: 2000,
-    status: '??????????',
-    payment_type: '????????'
+    status: 'ส่งมอบแล้ว',
+    payment_type: 'เงินผ่อน'
   }
 ];

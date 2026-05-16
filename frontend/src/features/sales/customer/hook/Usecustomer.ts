@@ -2,13 +2,11 @@ import { useState } from 'react';
 import type { CustomerFormData, CustomerItem } from '../type';
 
 import { MOCK_SALES_CUSTOMERS as MOCK_CUSTOMERS } from '@/mocks';
-  
-];
 
 // ─── Hook ──────────────────────────────────────────────────────────────────────
 
 export const useCustomer = () => {
-  const [items, setItems] = useState<CustomerItem[]>(MOCK_CUSTOMERS);
+  const [items, setItems] = useState<CustomerItem[]>(MOCK_CUSTOMERS as any);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
