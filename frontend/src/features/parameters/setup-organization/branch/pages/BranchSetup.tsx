@@ -1,5 +1,6 @@
 import { TbBuilding } from 'react-icons/tb';
 import { FaBuilding } from 'react-icons/fa6';
+<<<<<<< HEAD:frontend/src/features/parameters/setup-branch/pages/BranchSetup.tsx
 import FormInput from '../../shared/components/FormInput';
 import FormSection from '../../shared/components/FormSection';
 import SearchFilter from '../../shared/components/SearchFilter';
@@ -13,6 +14,34 @@ import SetupFormActions from '../../setup-product/shared/components/SetupFormAct
 import ActionButtons from '../../setup-product/shared/components/ActionButtons';
 import type { BranchItem, BranchFormData } from '../types';
 import { MOCK_BRANCHES, INITIAL_BRANCH_FORM } from '../../../../mocks';
+=======
+import { Alert } from '../../../../../utils/sweetalert';
+
+import FormInput from '../../../shared/components/FormInput';
+import FormSection from '../../../shared/components/FormSection';
+import SearchFilter from '../../../shared/components/SearchFilter';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
+import IsActive from '../../../shared/components/IsActive';
+import { filterItems } from '../../../shared/utils/filterUtils';
+import { useSetupBranch } from '../hooks/useSetupBranch';
+import type { BranchFormData } from '../types';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+
+const emptyForm: BranchFormData = {
+  branch_code: '',
+  branch_name: '',
+  address: '',
+  org_type: '',
+  company_name: '',
+  branch_order: '',
+  branch_code_short: '',
+  province: '',
+  phone_number: '',
+  email: '',
+  is_active: true,
+};
+>>>>>>> 3771caa38b64d21df4592d9b0ba3dd05d31fdfc3:frontend/src/features/parameters/setup-organization/branch/pages/BranchSetup.tsx
 
 const BranchSetup = () => {
   const {

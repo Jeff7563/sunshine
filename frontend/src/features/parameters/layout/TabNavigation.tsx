@@ -59,8 +59,7 @@ const parametersMenuItems: NavMenuItem[] = [
         path: "/parameters/setup-company/finance-companies",
         label: "บริษัทไฟแนนซ์",
       },
-      { path: "/parameters/setup-company/departments", label: "แผนก" },
-      { path: "/parameters/setup-company/employees", label: "พนักงาน" },
+
       // {
       //   path: "/parameters/setup-company/vendor-companies",
       //   label: "บริษัทเจ้าหนี้",
@@ -98,8 +97,14 @@ const parametersMenuItems: NavMenuItem[] = [
       },
       { path: "/parameters/setup-finance/bank", label: "ธนาคาร" },
       { path: "/parameters/setup-finance/passbook", label: "สมุดบัญชีนำฝาก" },
-      { path: "/parameters/setup-finance/returned-check-reasons", label: "รหัสการคืนเช็ค" },
-      { path: "/parameters/setup-finance/cashier", label: "เครื่องเก็บเงิน แคชเชียร์" },
+      {
+        path: "/parameters/setup-finance/returned-check-reasons",
+        label: "รหัสการคืนเช็ค",
+      },
+      {
+        path: "/parameters/setup-finance/cashier",
+        label: "เครื่องเก็บเงิน แคชเชียร์",
+      },
     ],
   },
 
@@ -108,8 +113,11 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup องค์กร",
     icon: TbMapPin,
     children: [
-      {path: "/parameters/setup-branch", label: "สาขา"},
-      {path: "/parameters/setup-warehouse", label: "คลังสินค้า"},
+      { path: "/parameters/setup-organization/branch", label: "สาขา" },
+      { path: "/parameters/setup-organization/warehouse", label: "คลังสินค้า" },
+      { path: "/parameters/setup-organization/departments", label: "แผนก" },
+      { path: "/parameters/setup-organization/employees", label: "พนักงาน" },
+      {path: "/parameters/setup-organization/company-license", label: "บริษัทลิขสิทธิ์" },
     ],
   },
   {
@@ -117,31 +125,31 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup Scoring",
     icon: TbPackage,
     children: [
-      { path: "/parameters/setup-sell/careers", label: "อาชีพ" },
+      { path: "/parameters/setup-scoring/careers", label: "อาชีพ" },
       {
-        path: "/parameters/setup-sell/income-ranges",
+        path: "/parameters/setup-scoring/income-ranges",
         label: "แฟ้มช่วงรายได้และคะแนน",
       },
       {
-        path: "/parameters/setup-sell/age-ranges",
+        path: "/parameters/setup-scoring/age-ranges",
         label: "แฟ้มช่วงอายุและคะแนน",
       },
       {
-        path: "/parameters/setup-sell/marital-statuses",
+        path: "/parameters/setup-scoring/marital-statuses",
         label: "สถานภาพสมรสและคะแนน",
       },
       {
-        path: "/parameters/setup-sell/collaterals",
+        path: "/parameters/setup-scoring/collaterals",
         label: "หลักทรัพย์และคะแนน",
       },
-      { path: "/parameters/setup-sell/activities", label: "กิจกรรมและคะแนน" },
+      { path: "/parameters/setup-scoring/activities", label: "กิจกรรมและคะแนน" },
       {
-        path: "/parameters/setup-sell/residential-types",
+        path: "/parameters/setup-scoring/residential-types",
         label: "ลักษณะที่อยู่อาศัย",
       },
     ],
   },
-  
+
   {
     id: "sell-setup",
     label: "Setup ขาย",

@@ -1,5 +1,6 @@
 import { TbBuildingWarehouse } from 'react-icons/tb';
 import { FaWarehouse } from 'react-icons/fa6';
+<<<<<<< HEAD:frontend/src/features/parameters/setup-warehouse/pages/WarehouseSetup.tsx
 import FormInput from '../../shared/components/FormInput';
 import FormSection from '../../shared/components/FormSection';
 import SearchFilter from '../../shared/components/SearchFilter';
@@ -14,6 +15,57 @@ import SetupFormActions from '../../setup-product/shared/components/SetupFormAct
 import ActionButtons from '../../setup-product/shared/components/ActionButtons';
 import type { WarehouseItem, WarehouseFormData } from '../types';
 import { MOCK_WAREHOUSES, MOCK_BRANCHES, INITIAL_WAREHOUSE_FORM } from '../../../../mocks';
+=======
+import { Alert } from '../../../../../utils/sweetalert';
+import LookupInput from '../../../../../components/LookupInput';
+import type { LookupColumn } from '../../../../../components/LookupModal';
+
+import FormInput from '../../../shared/components/FormInput';
+import IsActive from '../../../shared/components/IsActive';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
+import FormSection from '../../../shared/components/FormSection';
+import SearchFilter from '../../../shared/components/SearchFilter';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { warehouseApi } from '../services/warehouseApi';
+import type { WarehouseFormData, WarehouseItem, WarehouseType } from '../types';
+import type { BranchItem } from '../branch/types';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import { filterItems } from '../../../shared/utils/filterUtils';
+
+const defaultFormData: WarehouseFormData = {
+  warehouse_code: '',
+  warehouse_name: '',
+  branch_id: 0,
+  branch_name: '',
+  warehouse_type: 'available_for_sale',
+  remarks: '',
+  is_active: true,
+};
+
+const WAREHOUSE_TYPE_LABELS: Record<WarehouseType, string> = {
+  available_for_sale: 'ขายสินค้าได้',
+  storage_only: 'โกดังเก็บของ',
+};
+
+const WAREHOUSE_TYPE_DESCRIPTIONS: Record<WarehouseType, string> = {
+  available_for_sale: 'สำหรับคลังสินค้าที่สามารถทำรายการขายได้โดยตรง',
+  storage_only: 'สำหรับคลังสินค้าที่ใช้เก็บสินค้าเท่านั้น (ไม่ใช้ขาย)',
+};
+
+// Branch lookup columns for LookupModal
+const branchLookupColumns: LookupColumn[] = [
+  { key: 'branch_code', label: 'รหัสสาขา' },
+  { key: 'branch_name', label: 'ชื่อสาขา' },
+];
+
+// Get display text for branch code
+const getBranchDisplay = (code: string, branches: BranchItem[]): string => {
+  if (!code) return '';
+  const selected = branches.find((item) => String(item.branch_id) === code);
+  if (!selected) return code;
+  return `${selected.branch_code} - ${selected.branch_name}`;
+};
+>>>>>>> 3771caa38b64d21df4592d9b0ba3dd05d31fdfc3:frontend/src/features/parameters/setup-organization/warehouse/pages/WarehouseSetup.tsx
 
 const WarehouseSetup = () => {
   const {

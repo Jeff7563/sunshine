@@ -8,6 +8,7 @@ import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
 import { ProductsBasicInfoMockupPage } from './features/mockups';
+import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
 import GiftSpareStockPage from '@/features/premiums/gift-spare/pages/GiftSpareStock';
 import PremiumsLayout from '@/features/premiums/PremiumsLayout';
@@ -57,11 +58,15 @@ import CreditorProfileSetup from './features/parameters/setup-company/creditor-p
 import NamePrefixSetup from './features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
 import CustomerGroupSetup from './features/parameters/setup-company/customer-groups/pages/CustomerGroupSetup';
 import CustomerGradeSetup from './features/parameters/setup-company/customer-grades/pages/CustomerGradeSetup';
-import BranchSetup from './features/parameters/setup-branch/pages/BranchSetup';
-import WarehouseSetup from './features/parameters/setup-warehouse/pages/WarehouseSetup';
+import { CompanySetupPage } from './features/parameters/setup-company';
+import BranchSetup from './features/parameters/setup-organization/branch/pages/BranchSetup';
+import WarehouseSetup from './features/parameters/setup-organization/warehouse/pages/WarehouseSetup';
 import { MenuManagement } from './features/menu';
 import { Administration } from './features/administration';
 import { AccountManagement } from './features/accounts';
+import DepartmentSetup from './features/parameters/setup-organization/departments/pages/department';
+import EmployeePage from './features/parameters/setup-organization/employees/pages/EmployeePage';
+import CompanyLicensePage from './features/parameters/setup-organization/company-license';
 import {
   StockLayout,
   StockReceivePage,
@@ -103,15 +108,15 @@ import NumberSetup from './features/parameters/setup-number/pages/numberSetup';
 import VendorCompanySetup from './features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { CustomerProfilePage } from './features/parameters/setup-sell/customer-profile';
 import { NationalityPage } from './features/parameters/setup-sell/setup-nationality';
-import { CareersPage } from './features/parameters/setup-sell/setup-career';
-import { ResidentialTypesPage } from './features/parameters/setup-sell/setup-residential';
+import { CareersPage } from './features/parameters/setup-scoring/setup-career';
+import { ResidentialTypesPage } from './features/parameters/setup-scoring/setup-residential';
 import InquiryDashboard from './pages/InquiryDashboard';
 import { IdentificationCardsPage } from './features/parameters/setup-sell/setup-identification-cards';
-import { IncomeRangesPage } from './features/parameters/setup-sell/setup-income';
-import { AgeRangesPage } from './features/parameters/setup-sell/setup-age-ranges';
-import MaritalStatusesPage from './features/parameters/setup-sell/setup-marital-statuses/pages/maritalStatusesPage';
-import { CollateralsPage } from './features/parameters/setup-sell/setup-collateral';
-import { ActivitiesPage } from './features/parameters/setup-sell/setup-activity';
+import { IncomeRangesPage } from './features/parameters/setup-scoring/setup-income';
+import { AgeRangesPage } from './features/parameters/setup-scoring/setup-age-ranges';
+import MaritalStatusesPage from './features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage';
+import { CollateralsPage } from './features/parameters/setup-scoring/setup-collateral';
+import { ActivitiesPage } from './features/parameters/setup-scoring/setup-activity';
 import { CampaignsPage } from './features/parameters/setup-sell/setup-campaigns';
 import { ContractStatuses } from './features/parameters/setup-sell/setup-contract-statuses';
 import { CollectionZones } from './features/parameters/setup-sell/setup-collection-zones';
@@ -130,10 +135,8 @@ import { BankPage } from './features/parameters/setup-finance/finance-bank';
 import PassBookPage from './features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from './features/parameters/setup-finance/finance-returned-check-reason';
 import { CashierRegisterPage } from './features/parameters/setup-finance/finance-cashier';
-import { SalesBookingPage, SalesHistoryPage, SalesLayout, SalesOrderPage } from './features/sales';
-import { SalesFinancePage } from './features/sales/sales-finance';
-import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage } from './features/sales/sales-installment';
-import { SalesAgentPage } from './features/sales/sales-agent';
+// import ProtectedRoute from './features/auth/components/ProtectedRoute';
+import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from './features/sales';
 import CustomerPage from './features/sales/customer/pages/Customerpage';
 import Mrr from './features/sales/components/mrr';
 import { SalesReport } from './features/sales/sales-report/pages/SalesReportPage';
@@ -189,21 +192,24 @@ function App() {
               <Route path="setup-company/name-prefixes" element={<NamePrefixSetup />} />
               <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
               <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
-              <Route path="setup-branch" element={<BranchSetup />} />
-              <Route path="setup-warehouse" element={<WarehouseSetup />} />
+              <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
+              <Route path="setup-organization/branch" element={<BranchSetup />} />
+              <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
+              <Route path="setup-organization/departments" element={<DepartmentSetup />} />
+              <Route path="setup-organization/employees" element={<EmployeePage />} />
               <Route path="setup-number" element={<NumberSetup />} />
               <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
               <Route path="setup-sell/nationality" element={<NationalityPage />} />
-              <Route path="setup-sell/careers" element={<CareersPage />} />
-              <Route path="setup-sell/residential-types" element={<ResidentialTypesPage />} />
+              <Route path="setup-scoring/careers" element={<CareersPage />} />
+              <Route path="setup-scoring/residential-types" element={<ResidentialTypesPage />} />
               <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
               <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
               <Route path="setup-sell/identification-cards" element={<IdentificationCardsPage />} />
-              <Route path="setup-sell/income-ranges" element={<IncomeRangesPage />} />
-              <Route path="setup-sell/age-ranges" element={<AgeRangesPage />} />
-              <Route path="setup-sell/marital-statuses" element={<MaritalStatusesPage />} />
-              <Route path="setup-sell/collaterals" element={<CollateralsPage />} />
-              <Route path="setup-sell/activities" element={<ActivitiesPage />} />
+              <Route path="setup-scoring/income-ranges" element={<IncomeRangesPage />} />
+              <Route path="setup-scoring/age-ranges" element={<AgeRangesPage />} />
+              <Route path="setup-scoring/marital-statuses" element={<MaritalStatusesPage />} />
+              <Route path="setup-scoring/collaterals" element={<CollateralsPage />} />
+              <Route path="setup-scoring/activities" element={<ActivitiesPage />} />
               <Route path="setup-sell/campaigns" element={<CampaignsPage />} />
               <Route path="setup-sell/contract-statuses" element={<ContractStatuses />} />
               <Route path="setup-sell/collection-zones" element={<CollectionZones />} />
@@ -218,7 +224,8 @@ function App() {
               <Route path="setup-finance/passbook" element={<PassBookPage />} />
               <Route path="setup-finance/returned-check-reasons" element={<ReturnedCheckReasonPage />} />
               <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
-<Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
+              <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
+              <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />

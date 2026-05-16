@@ -5,7 +5,7 @@ import { TbArrowBackUp, TbSearch, TbCalendarSearch, TbUserCircle, TbBan } from '
 import { Alert } from '@/utils/sweetalert';
 import { createAuditEntry } from '../../utils/auditLogger';
 import { LookupModal, VoidModal, ScrollToTop, SearchBar, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial, VoidInformationBanner } from '../../components';
-import { useSetupBranch } from '@/features/parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import type { BranchItem } from '../../types';
 import type { Account } from '@/features/auth/types';
 import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types';

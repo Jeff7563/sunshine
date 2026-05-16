@@ -23,8 +23,10 @@ const allTabConfigs: TabConfig[] = [
   { id: 'name-prefixes', label: 'คำนำหน้าชื่อ', icon: TbBuildingFactory2 },
   { id: 'customer-groups', label: 'กลุ่มลูกค้า', icon: TbBuildingFactory2 },
   { id: 'customer-grades', label: 'เกรดลูกค้า', icon: TbBuildingFactory2 },
-  { id: 'setup-branch', label: 'สาขา', icon: TbMapPin },
-  { id: 'setup-warehouse', label: 'คลังสินค้า', icon: TbBuildingWarehouse },
+  { id: 'branch', label: 'สาขา', icon: TbMapPin },
+  { id: 'warehouse', label: 'คลังสินค้า', icon: TbBuildingWarehouse },
+  { id: 'departments', label: 'แผนก', icon: TbBuildingFactory2 },
+  { id: 'employees', label: 'พนักงาน', icon: TbBuildingFactory2 },
 ];
 
 const SetupProductPage = () => {

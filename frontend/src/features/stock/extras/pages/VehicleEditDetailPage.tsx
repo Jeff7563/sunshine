@@ -8,8 +8,8 @@ import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings } from 'react-ic
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal, AuditLogTimeline } from '../../components';
 import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
-import { useSetupProduct } from '@/features/parameters/setup-product';
-import { useEmployee } from '@/features/parameters/setup-company/employee/hooks/useEmployee';
+// import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
+import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
@@ -22,6 +22,7 @@ import type {
   EmployeeItem
 } from '../types';
 import type { MasterVehicle } from '../../types';
+import { useSetupProduct } from '../../../parameters/setup-product/shared/hooks/useSetupProduct'
 
 const emptyForm: VehicleEditDetailFormData = {
   chassis_no: '', engine_no: '', brand: '', model: '', type_code: '',
