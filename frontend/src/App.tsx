@@ -137,6 +137,31 @@ import PassBookPage from './features/parameters/setup-finance/finance-passbook/p
 import { ReturnedCheckReasonPage } from './features/parameters/setup-finance/finance-returned-check-reason';
 import { CashierRegisterPage } from './features/parameters/setup-finance/finance-cashier';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
+import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from './features/sales';
+import CustomerPage from './features/sales/customer/pages/Customerpage';
+import Mrr from './features/sales/components/mrr';
+import SalesCalculatePage from './features/sales/components/salepricecalculator';
+import { SalesReport } from './features/sales/sales-report/pages/SalesReportPage';
+
+//import Report Sales
+import BookingReservationReport from './features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
+import BookingNoChassisReport from './features/sales/sales-report/pages/ReportBooking/BookingNoChassisReport';
+import BookingReservedReport from './features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
+import BookingUnsoldReport from './features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
+import ChackOrderRepoer from './features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
+
+
+import { SalesFinancePage } from './features/sales/sales-finance';
+import { SalesAgentPage } from './features/sales/sales-agent';
+import {
+  SalesInstallmentCreditRequestPage,
+  SalesInstallmentCreditApprovalPage,
+  SalesInstallmentContractPage,
+  SalesEditInstallmentPage,
+  
+} from './features/sales/sales-installment';
+
+import { FinanceLayout, FinancePaymentPage } from './features/finance';
 
 function App() {
   return (
