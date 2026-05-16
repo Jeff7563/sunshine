@@ -1,6 +1,9 @@
 import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from './stockApiBase';
 import type { MasterVehicle } from '../types';
-import { MOCK_VEHICLES as MASTER_VEHICLE_MOCK_DATA } from '@/mocks/stock_mocks';
+import { 
+  MOCK_VEHICLES as MASTER_VEHICLE_MOCK_DATA,
+  MOCK_SALES_BOOKINGS 
+} from '@/mocks';
 
 /**
  * Mapping Layer
@@ -33,15 +36,35 @@ const mapFromBackend = (item: any): MasterVehicle => ({
 export const vehicleApi = {
   /**
    * ดึงข้อมูลรถทั้งหมด (Master Vehicle Inquiry)
+   * 🔗 พิเศษ: ซิงค์สถานะกับการจองในฝั่ง Sales (Mock Mode)
    */
   getAll: async (): Promise<MasterVehicle[]> => {
     if (USE_MOCK_DATA) {
       await mockDelay();
       const stored = localStorage.getItem('sunshine_master_vehicles');
-      if (stored) return JSON.parse(stored);
-      // Initialize with mock data instead of empty array
-      localStorage.setItem('sunshine_master_vehicles', JSON.stringify(MASTER_VEHICLE_MOCK_DATA));
-      return MASTER_VEHICLE_MOCK_DATA;
+      let vehicles: MasterVehicle[] = stored ? JSON.parse(stored) : [...MASTER_VEHICLE_MOCK_DATA];
+      
+      // 🔄 Sync Status with Sales Bookings
+      // ถ้าพบว่ารถคันไหนถูกจองในหน้า Sale ให้ตั้งสถานะเป็น 'จองแล้ว' อัตโนมัติ
+      const bookedChassis = new Set(
+        MOCK_SALES_BOOKINGS
+          .filter(b => b.status === 'pending' && b.vehicle?.chassis_no)
+          .map(b => b.vehicle.chassis_no)
+      );
+
+      vehicles = vehicles.map(v => {
+        // 🔄 Sync Status with Sales Bookings
+        // ถ้าพบว่ารถคันไหนถูกจองในหน้า Sale ให้ตั้งสถานะเป็น 'จองแล้ว' อัตโนมัติ
+        if (bookedChassis.has(v.chassis_no) && (v.stock_status as string) !== 'ขายแล้ว') {
+          return { ...v, stock_status: 'จองแล้ว' };
+        }
+        return v;
+      });
+
+      if (!stored) {
+        localStorage.setItem('sunshine_master_vehicles', JSON.stringify(vehicles));
+      }
+      return vehicles;
     }
 
     const res = await api.get<ApiResponse<any[]>>('/stock/vehicles');

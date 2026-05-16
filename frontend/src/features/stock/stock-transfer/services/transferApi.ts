@@ -1,6 +1,10 @@
 import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
 import type { StockTransferItem, TransferStatus } from '../types';
-import { MOCK_TRANSFER_ITEMS as INITIAL_MOCK_DATA } from '@/mocks';
+import { 
+  MOCK_TRANSFER_ITEMS as INITIAL_MOCK_DATA,
+  MOCK_BRANCHES,
+  MOCK_WAREHOUSES 
+} from '@/mocks';
 
 // 🧠 Persistence Helper: จัดการข้อมูล Mock ใน localStorage
 const STORAGE_KEY = 'sunshine_stock_transfers_persistent_v1';
@@ -88,10 +92,21 @@ export const stockTransferApi = {
     if (USE_MOCK_DATA) {
       await mockDelay();
       const mockData = getPersistentMockData();
+      
+      // 🏷️ Look up names from Parameters mocks to ensure consistency
+      const fromBranch = MOCK_BRANCHES.find(b => b.branch_id === data.from_branch_id);
+      const toBranch = MOCK_BRANCHES.find(b => b.branch_id === data.to_branch_id);
+      const fromWarehouse = MOCK_WAREHOUSES.find(w => w.id === data.from_warehouse_id);
+      const toWarehouse = MOCK_WAREHOUSES.find(w => w.id === data.to_warehouse_id);
+
       const newItem: StockTransferItem = {
         ...data as StockTransferItem,
         id: Math.floor(Math.random() * 10000),
-        transfer_no: `TRF-${new Date().getFullYear()}-${String(mockData.length + 1).padStart(4, '0')}`
+        transfer_no: `TRF-${new Date().getFullYear()}-${String(mockData.length + 1).padStart(4, '0')}`,
+        from_branch_name: fromBranch?.branch_name || data.from_branch_name || 'ไม่ระบุ',
+        to_branch_name: toBranch?.branch_name || data.to_branch_name || 'ไม่ระบุ',
+        from_warehouse_name: fromWarehouse?.warehouse_name || data.from_warehouse_name || 'ไม่ระบุ',
+        to_warehouse_name: toWarehouse?.warehouse_name || data.to_warehouse_name || 'ไม่ระบุ',
       };
       
       const updatedData = [newItem, ...mockData];

@@ -244,7 +244,9 @@ export const MOCK_REPAIR_JOBS = [
   }
 ];
 
-export const MOCK_TRANSFER_ITEMS = [
+import type { StockTransferItem } from '../features/stock/stock-transfer/types';
+
+export const MOCK_TRANSFER_ITEMS: StockTransferItem[] = [
   {
     id: 1,
     transfer_no: 'TRF-2024-0001',
