@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { TbEdit, TbX, TbBuilding, TbTrash, TbPlus } from 'react-icons/tb';
 import { FaListUl } from 'react-icons/fa6';
-import Swal from 'sweetalert2';
+import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import { useCompanySetup } from '../hooks/useCompanySetup';
 import { companySetupApi } from '../services/companySetupApi';
-import type { CompanyProfileItem, CompanySetupFormData } from '../types';
+import type { CompanySetupFormData, CompanyProfileItem } from '../types';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const defaultFormData: CompanySetupFormData = {
   license_key: '',
@@ -20,18 +22,16 @@ const defaultFormData: CompanySetupFormData = {
   email: '',
 };
 
-const getItemIdentity = (item: CompanyProfileItem, index?: number) =>
-  item.id ?? `${item.license_key || 'company'}-${index ?? 'pending'}`;
-
 const SetupCompanyPage = () => {
-  const { data, loading, error } = useCompanySetup();
   const [items, setItems] = useState<CompanyProfileItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editingDbId, setEditingDbId] = useState<number | undefined>(undefined);
-  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CompanySetupFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
     () =>
@@ -44,67 +44,139 @@ const SetupCompanyPage = () => {
   );
 
   useEffect(() => {
-    setItems(data);
-  }, [data]);
+    fetchItems();
+  }, []);
+
+  const fetchItems = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await companySetupApi.getCompanySetup();
+      const mappedData = data.map((item: any) => ({
+        ...item,
+        id: item.id,
+      }));
+      setItems(mappedData);
+    } catch (err) {
+      console.error('Error fetching company setups:', err);
+      setError('ไม่สามารถโหลดข้อมูลได้');
+      await Alert.error('ไม่สามารถโหลดข้อมูลได้', err instanceof Error ? err.message : 'ไม่สามารถดึงข้อมูลบริษัทได้');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const columns: ColumnDefinition<CompanyProfileItem>[] = [
+    {
+      header: 'License Key',
+      key: 'license_key',
+      width: '15%',
+    },
+    {
+      header: 'ชื่อบริษัท',
+      key: 'company_name',
+      width: '25%',
+    },
+    {
+      header: 'เบอร์โทรศัพท์',
+      key: 'phone_number',
+      width: '15%',
+    },
+    {
+      header: 'เลขภาษี',
+      key: 'tax_id',
+      width: '15%',
+      render: (item) => item.tax_id || '-',
+    },
+    {
+      header: 'E-mail',
+      key: 'email',
+      width: '15%',
+      render: (item) => item.email || '-',
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '15%',
+      render: (item) => (
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEdit(item);
+            }}
+            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+            title="แก้ไข"
+          >
+            <TbEdit className="w-4 h-4" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              if (item.id !== undefined) {
+                handleDelete(item.id);
+              }
+            }}
+            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+            title="ลบ"
+          >
+            <TbTrash className="w-4 h-4" />
+          </button>
+        </div>
+      ),
+    },
+  ];
 
   const validateForm = () => {
-    if (!formData.license_key || !formData.company_name || !formData.phone_number || !formData.email) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอก License Key, ชื่อบริษัท, เบอร์โทรศัพท์ และ E-mail',
-        confirmButtonColor: '#f97316',
-      });
+    if (!formData.license_key.trim() || !formData.company_name.trim() || !formData.phone_number.trim() || !formData.email.trim()) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอก License Key, ชื่อบริษัท, เบอร์โทรศัพท์ และ E-mail');
       return false;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'E-mail ไม่ถูกต้อง',
-        text: 'กรุณากรอกอีเมลให้ถูกต้อง เช่น example@company.com',
-        confirmButtonColor: '#f97316',
-      });
+      Alert.warning('E-mail ไม่ถูกต้อง', 'กรุณากรอกอีเมลให้ถูกต้อง เช่น example@company.com');
       return false;
     }
 
     return true;
   };
 
+  const resetForm = () => {
+    setFormData(defaultFormData);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
   const handleSubmit = async () => {
     if (!validateForm()) return;
-    setSaving(true);
+
+    setIsSaving(true);
     try {
-      if (editingId !== null && editingDbId !== undefined) {
-        const updated = await companySetupApi.updateCompanySetup(editingDbId, formData);
-        setItems((prev) =>
-          prev.map((item) =>
-            item.id === editingDbId ? { ...item, ...formData, id: updated.id ?? item.id } : item
-          )
-        );
+      if (editingId !== null) {
+        const updated = await companySetupApi.updateCompanySetup(editingId, formData);
+        setItems((prev) => prev.map((item) => (item.id === editingId ? { ...updated, id: updated.id } : item)));
       } else {
         const created = await companySetupApi.createCompanySetup(formData);
-        setItems((prev) => [...prev, { ...formData, id: created.id }]);
+        setItems((prev) => [...prev, { ...created, id: created.id }]);
       }
 
-      Swal.fire({
-        icon: 'success',
-        title: editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-        text: editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-        confirmButtonColor: '#f97316',
-      });
+      await Alert.success(
+        editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+        editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+      );
+
       resetForm();
-    } catch {
-      Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: 'ไม่สามารถบันทึกข้อมูลได้', confirmButtonColor: '#f97316' });
+    } catch (err) {
+      console.error('Error saving company setup:', err);
+      await Alert.error('บันทึกไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลบริษัทได้');
     } finally {
-      setSaving(false);
+      setIsSaving(false);
     }
   };
 
   const handleEdit = (item: CompanyProfileItem) => {
-    setEditingId(item.license_key);
-    setEditingDbId(item.id);
+    setEditingId(item.id ?? null);
     setFormData({
       license_key: item.license_key,
       company_name: item.company_name,
@@ -114,235 +186,135 @@ const SetupCompanyPage = () => {
       email: item.email,
     });
     setShowForm(true);
-    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleDelete = (item: CompanyProfileItem) => {
-    Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          if (item.id !== undefined) {
-            await companySetupApi.deleteCompanySetup(item.id);
-          }
-          setItems((prev) =>
-            prev.filter((currentItem, index) => {
-              if (item.id !== undefined) {
-                return currentItem.id !== item.id;
-              }
+  const handleDelete = async (id: number) => {
+    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?');
 
-              return getItemIdentity(currentItem, index) !== getItemIdentity(item);
-            })
-          );
-          Swal.fire({ icon: 'success', title: 'ลบสำเร็จ', text: 'ข้อมูลถูกลบเรียบร้อยแล้ว', confirmButtonColor: '#f97316' });
-        } catch {
-          Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: 'ไม่สามารถลบข้อมูลได้', confirmButtonColor: '#f97316' });
-        }
-      }
-    });
+    if (!result.isConfirmed) return;
+
+    try {
+      await companySetupApi.deleteCompanySetup(id);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+    } catch (err) {
+      console.error('Error deleting company setup:', err);
+      await Alert.error('ลบไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถลบข้อมูลบริษัทได้');
+    }
   };
 
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-    setEditingDbId(undefined);
-    setShowForm(false);
-  };
+  const headerActions = (
+    <>
+      {!showForm && editingId === null && (
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+        >
+          <TbPlus className="w-4 h-4" />
+          เพิ่มข้อมูล
+        </button>
+      )}
+      <div className="w-80">
+        <SearchFilter
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="ค้นหา License, ชื่อบริษัท, เบอร์โทร, เลขภาษี..."
+        />
+      </div>
+    </>
+  );
 
   return (
     <div className="space-y-6">
-      {!showForm && editingId === null && (
-        <div className="flex justify-end">
-          <button
-            onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-          >
-            <TbPlus className="w-4 h-4" />
-            เพิ่มข้อมูล
-          </button>
-        </div>
-      )}
+      <SetupPageHeader title="ข้อมูลบริษัท" subtitle="Setup Company Profile - จัดการข้อมูลบริษัท" icon={TbBuilding} />
 
       {(showForm || editingId !== null) && (
         <FormSection
-          id="form-section"
+          ref={formSectionRef}
           title={editingId !== null ? 'แก้ไขข้อมูลบริษัท' : 'เพิ่มข้อมูลบริษัทใหม่'}
           icon={TbBuilding}
         >
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <FormInput
+              label="License Key"
+              placeholder="ระบุ License Key"
+              value={formData.license_key}
+              onChange={(value) => setFormData({ ...formData, license_key: String(value) })}
+              required
+            />
+            <FormInput
+              label="ชื่อบริษัท"
+              placeholder="ระบุชื่อบริษัท"
+              value={formData.company_name}
+              onChange={(value) => setFormData({ ...formData, company_name: String(value) })}
+              required
+            />
+            <FormInput
+              label="เบอร์โทรศัพท์"
+              placeholder="ระบุเบอร์โทรศัพท์"
+              type="tel"
+              value={formData.phone_number}
+              onChange={(value) => setFormData({ ...formData, phone_number: String(value) })}
+              required
+            />
+            <div className="md:col-span-2 lg:col-span-3">
               <FormInput
-                label="License Key"
-                placeholder="ระบุ License Key"
-                value={formData.license_key}
-                onChange={(value) => setFormData({ ...formData, license_key: String(value) })}
-                required
-              />
-              <FormInput
-                label="ชื่อบริษัท"
-                placeholder="ระบุชื่อบริษัท"
-                value={formData.company_name}
-                onChange={(value) => setFormData({ ...formData, company_name: String(value) })}
-                required
-              />
-              <FormInput
-                label="เบอร์โทรศัพท์"
-                placeholder="ระบุเบอร์โทรศัพท์"
-                type="tel"
-                value={formData.phone_number}
-                onChange={(value) => setFormData({ ...formData, phone_number: String(value) })}
-                required
-              />
-              <div className="md:col-span-2 lg:col-span-3">
-                <FormInput
-                  label="ที่อยู่"
-                  placeholder="ระบุที่อยู่บริษัท"
-                  type="textarea"
-                  rows={3}
-                  value={formData.address_line}
-                  onChange={(value) => setFormData({ ...formData, address_line: String(value) })}
-                />
-              </div>
-              <FormInput
-                label="เลขประจำตัวผู้เสียภาษี"
-                placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
-                value={formData.tax_id}
-                onChange={(value) => setFormData({ ...formData, tax_id: String(value) })}
-              />
-              <FormInput
-                label="E-mail"
-                placeholder="example@company.com"
-                type="email"
-                value={formData.email}
-                onChange={(value) => setFormData({ ...formData, email: String(value) })}
+                label="ที่อยู่"
+                placeholder="ระบุที่อยู่บริษัท"
+                type="textarea"
+                rows={3}
+                value={formData.address_line}
+                onChange={(value) => setFormData({ ...formData, address_line: String(value) })}
               />
             </div>
+            <FormInput
+              label="เลขประจำตัวผู้เสียภาษี"
+              placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
+              value={formData.tax_id}
+              onChange={(value) => setFormData({ ...formData, tax_id: String(value) })}
+            />
+            <FormInput
+              label="E-mail"
+              placeholder="example@company.com"
+              type="email"
+              value={formData.email}
+              onChange={(value) => setFormData({ ...formData, email: String(value) })}
+              required
+            />
+          </div>
 
-            <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-              <button
-                onClick={handleSubmit}
-                disabled={saving}
-                className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {saving ? 'กำลังบันทึก...' : editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล'}
-              </button>
-              <button
-                onClick={resetForm}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-              >
-                <TbX className="w-4 h-4" />
-                ยกเลิก
-              </button>
-            </div>
+          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+            <button
+              onClick={handleSubmit}
+              disabled={isSaving}
+              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSaving ? 'กำลังบันทึก...' : (editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล')}
+            </button>
+            <button
+              onClick={resetForm}
+              disabled={isSaving}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <TbX className="w-4 h-4" />
+              ยกเลิก
+            </button>
+          </div>
         </FormSection>
       )}
 
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
-            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
-              <FaListUl className="text-orange-400 w-3.5 h-3.5" />
-              รายการข้อมูลบริษัท
-            </h3>
-          </div>
-          <span className="text-white text-xs font-bold">{filteredItems.length} รายการ</span>
-        </div>
-        <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
-          <div className="w-72">
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา License, ชื่อบริษัท, เบอร์โทร, เลขภาษี..."
-            />
-          </div>
-        </div>
-        {loading && (
-          <div className="flex items-center justify-center py-12">
-            <div className="w-6 h-6 border-2 border-primary-400 border-t-transparent rounded-full animate-spin" />
-            <span className="ml-3 text-sm text-gray-500">กำลังโหลดข้อมูล...</span>
-          </div>
-        )}
-
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-600">
-            {error}
-          </div>
-        )}
-
-        {!loading && !error && (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    License Key
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    ชื่อบริษัท
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    เบอร์โทรศัพท์
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    เลขภาษี
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    E-mail
-                  </th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    จัดการ
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filteredItems.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-gray-400">
-                      {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredItems.map((item, index) => (
-                    <tr key={getItemIdentity(item, index)} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.license_key}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.company_name}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.phone_number}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.tax_id || '-'}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.email || '-'}</td>
-                      <td className="px-4 py-4">
-                        <div className="flex items-center justify-center gap-2">
-                          <button
-                            onClick={() => handleEdit(item)}
-                            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-                            title="แก้ไข"
-                          >
-                            <TbEdit className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(item)}
-                            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-                            title="ลบ"
-                          >
-                            <TbTrash className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      <DashboardMainTable
+        title="รายการข้อมูลบริษัท"
+        subtitle={`${filteredItems.length} รายการ`}
+        icon={FaListUl}
+        columns={columns}
+        data={filteredItems}
+        loading={loading}
+        error={error}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        headerActions={headerActions}
+      />
     </div>
   );
 };
