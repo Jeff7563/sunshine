@@ -1,47 +1,21 @@
 import { TbBuilding } from 'react-icons/tb';
 import { FaBuilding } from 'react-icons/fa6';
-<<<<<<< HEAD:frontend/src/features/parameters/setup-branch/pages/BranchSetup.tsx
-import FormInput from '../../shared/components/FormInput';
-import FormSection from '../../shared/components/FormSection';
-import SearchFilter from '../../shared/components/SearchFilter';
-import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import IsActive from '../../shared/components/IsActive';
-import DashboardMainTable from '../../../../components/DashboardMainTable';
-import type { ColumnDefinition } from '../../../../components/DashboardMainTable';
-import { useSetupCrud } from '../../setup-product/shared/hooks/useSetupCrud';
-import SetupAddButton from '../../setup-product/shared/components/SetupAddButton';
-import SetupFormActions from '../../setup-product/shared/components/SetupFormActions';
-import ActionButtons from '../../setup-product/shared/components/ActionButtons';
-import type { BranchItem, BranchFormData } from '../types';
-import { MOCK_BRANCHES, INITIAL_BRANCH_FORM } from '../../../../mocks';
-=======
-import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import IsActive from '../../../shared/components/IsActive';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { useSetupBranch } from '../hooks/useSetupBranch';
-import type { BranchFormData } from '../types';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import DashboardMainTable from '@/components/DashboardMainTable';
+import type { ColumnDefinition } from '@/components/DashboardMainTable';
 
-const emptyForm: BranchFormData = {
-  branch_code: '',
-  branch_name: '',
-  address: '',
-  org_type: '',
-  company_name: '',
-  branch_order: '',
-  branch_code_short: '',
-  province: '',
-  phone_number: '',
-  email: '',
-  is_active: true,
-};
->>>>>>> 3771caa38b64d21df4592d9b0ba3dd05d31fdfc3:frontend/src/features/parameters/setup-organization/branch/pages/BranchSetup.tsx
+import { useSetupCrud } from '@/features/parameters/setup-product/shared/hooks/useSetupCrud';
+import SetupAddButton from '@/features/parameters/setup-product/shared/components/SetupAddButton';
+import SetupFormActions from '@/features/parameters/setup-product/shared/components/SetupFormActions';
+import ActionButtons from '@/features/parameters/setup-product/shared/components/ActionButtons';
+
+import type { BranchItem, BranchFormData } from '../types';
+import { MOCK_BRANCHES, INITIAL_BRANCH_FORM } from '@/mocks';
 
 const BranchSetup = () => {
   const {
@@ -101,25 +75,25 @@ const BranchSetup = () => {
       header: 'ที่อยู่สาขา',
       key: 'address',
       width: '18%',
-      render: (item) => item.address || '-',
+      render: (item: BranchItem) => item.address || '-',
     },
     {
       header: 'ประเภทองค์กร',
       key: 'org_type',
       width: '10%',
-      render: (item) => item.org_type || '-',
+      render: (item: BranchItem) => item.org_type || '-',
     },
     {
       header: 'จังหวัด',
       key: 'province',
       width: '10%',
-      render: (item) => item.province || '-',
+      render: (item: BranchItem) => item.province || '-',
     },
     {
       header: 'สถานะ',
       align: 'center',
       width: '120px',
-      render: (item) => (
+      render: (item: BranchItem) => (
         <IsActive value={!!item.is_active} onChange={() => {}} />
       ),
     },
@@ -127,7 +101,7 @@ const BranchSetup = () => {
       header: 'จัดการ',
       align: 'center',
       width: '120px',
-      render: (item) => (
+      render: (item: BranchItem) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
           onDelete={() => handleDelete(item.branch_id)}
@@ -156,38 +130,38 @@ const BranchSetup = () => {
               placeholder="เช่น BR001"
               required
               value={formData.branch_code}
-              onChange={(v) => updateField('branch_code', v as string)}
+              onChange={(v: string | number | boolean) => updateField('branch_code', v as string)}
             />
             <FormInput
               label="ชื่อสาขา"
               placeholder="เช่น สาขาสำนักงานใหญ่"
               required
               value={formData.branch_name}
-              onChange={(v) => updateField('branch_name', v as string)}
+              onChange={(v: string | number | boolean) => updateField('branch_name', v as string)}
             />
              <FormInput
               label="รหัสย่อ"
               placeholder="เช่น HQ"
               value={formData.branch_code_short}
-              onChange={(v) => updateField('branch_code_short', v as string)}
+              onChange={(v: string | number | boolean) => updateField('branch_code_short', v as string)}
             />
             <FormInput
               label="ประเภทองค์กร"
               placeholder="เช่น สำนักงานใหญ่ / สาขา"
               value={formData.org_type}
-              onChange={(v) => updateField('org_type', v as string)}
+              onChange={(v: string | number | boolean) => updateField('org_type', v as string)}
             />
             <FormInput
               label="ชื่อบริษัท"
               placeholder="ระบุชื่อบริษัท"
               value={formData.company_name}
-              onChange={(v) => updateField('company_name', v as string)}
+              onChange={(v: string | number | boolean) => updateField('company_name', v as string)}
             />
              <FormInput
               label="จังหวัด"
               placeholder="เช่น กรุงเทพมหานคร"
               value={formData.province}
-              onChange={(v) => updateField('province', v as string)}
+              onChange={(v: string | number | boolean) => updateField('province', v as string)}
             />
             <div className="lg:col-span-2">
               <FormInput
@@ -196,7 +170,7 @@ const BranchSetup = () => {
                 value={formData.address}
                 type="textarea"
                 rows={2}
-                onChange={(v) => updateField('address', v as string)}
+                onChange={(v: string | number | boolean) => updateField('address', v as string)}
               />
             </div>
              <div className="grid grid-cols-2 gap-4">
@@ -204,20 +178,20 @@ const BranchSetup = () => {
                 label="เบอร์โทร"
                 placeholder="เช่น 02-xxx-xxxx"
                 value={formData.phone_number}
-                onChange={(v) => updateField('phone_number', v as string)}
+                onChange={(v: string | number | boolean) => updateField('phone_number', v as string)}
               />
                <FormInput
                 label="อีเมล"
                 placeholder="example@mail.com"
                 value={formData.email}
-                onChange={(v) => updateField('email', v as string)}
+                onChange={(v: string | number | boolean) => updateField('email', v as string)}
               />
              </div>
           </div>
           <div className="mt-4">
             <IsActive
               value={!!formData.is_active}
-              onChange={(v) => updateField('is_active', v)}
+              onChange={(v: boolean) => updateField('is_active', v)}
             />
           </div>
           <SetupFormActions

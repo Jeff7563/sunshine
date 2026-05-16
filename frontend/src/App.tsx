@@ -8,7 +8,7 @@ import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
 import { ProductsBasicInfoMockupPage } from './features/mockups';
-import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
+
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
 import GiftSpareStockPage from '@/features/premiums/gift-spare/pages/GiftSpareStock';
 import PremiumsLayout from '@/features/premiums/PremiumsLayout';
@@ -137,6 +137,9 @@ import { ReturnedCheckReasonPage } from './features/parameters/setup-finance/fin
 import { CashierRegisterPage } from './features/parameters/setup-finance/finance-cashier';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from './features/sales';
+import { SalesFinancePage } from './features/sales/sales-finance';
+import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage } from './features/sales/sales-installment';
+import { SalesAgentPage } from './features/sales/sales-agent';
 import CustomerPage from './features/sales/customer/pages/Customerpage';
 import Mrr from './features/sales/components/mrr';
 import { SalesReport } from './features/sales/sales-report/pages/SalesReportPage';

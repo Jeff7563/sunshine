@@ -5,7 +5,8 @@ import { useSetupBranch } from '../../../parameters/setup-organization/branch/ho
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useEmployee } from '../../../parameters/setup-organization/employees/hooks/useEmployee';
+import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
+import { MOCK_CREDITORS, MOCK_STAFF } from '@/mocks';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
 const emptyCostForm: StockCostFormData = {
@@ -230,7 +231,7 @@ export const useStockCostForm = () => {
   const creditorOptions = Array.from(
     new Map(
       [
-        ...MOCK_CREDITORS.map(c => ({ creditor_code: c.creditor_id, creditor_name: c.creditor_name })),
+        ...MOCK_CREDITORS.map((c: any) => ({ creditor_code: c.creditor_id, creditor_name: c.creditor_name })),
         ...receiveItems
           .filter((i) => i.supplier_id || i.creditor_name)
           .map((i) => ({ creditor_code: i.supplier_id, creditor_name: i.creditor_name }))

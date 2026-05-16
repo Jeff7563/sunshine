@@ -1,24 +1,23 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from "../../../../stock/utils/excelUtils";
+import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
 import { FaArrowLeft } from 'react-icons/fa6';
 import {
-  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay,
-  TbUser, TbDownload, TbFolder, TbBookmarkPlus,
-  TbSortAscending, TbDeviceIpad, TbDeviceDesktop,
+  TbFilter, TbPrinter, TbPlayerPlay,
+  TbDownload, TbFolder, TbBookmarkPlus,
 } from 'react-icons/tb';
-import { useStockBranch } from '../../../../stock/stock-branch/hooks/useStockBranch';
+import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
-import { usePagination } from '../../../../stock/hooks/usePagination';
+import { usePagination } from '@/features/stock/hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type PrinterType = 'laser' | 'dot_matrix';
-type SortType = 'booking_no' | 'model_color';
-type BookingSource = 'all' | 'ipad' | 'general';
+// type SortType = 'booking_no' | 'model_color';
+// type BookingSource = 'all' | 'ipad' | 'general';
 
 interface CarReservationRow {
   id: number;
@@ -54,9 +53,9 @@ const CheckOrderReportRow = () => {
 
   const { items: branches } = useStockBranch();
   const { brands, models, colors } = useMotorcycleCategories();
-  const auth = useAuth();
-  const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  // const auth = useAuth();
+  // const account = auth?.account as Account | null;
+  // const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   // ─── Filter state ──────────────────────────────────────────────────────────
   const [filters, setFilters] = useState({
@@ -73,8 +72,8 @@ const CheckOrderReportRow = () => {
   });
 
   const [printerType, setPrinterType] = useState<PrinterType>('laser');
-  const [sortType, setSortType] = useState<SortType>('booking_no');
-  const [bookingSource, setBookingSource] = useState<BookingSource>('all');
+  // const [sortType, setSortType] = useState<SortType>('booking_no');
+  // const [bookingSource, setBookingSource] = useState<BookingSource>('all');
   const [shouldScroll, setShouldScroll] = useState(false);
 
   // ─── Modals ────────────────────────────────────────────────────────────────
@@ -100,7 +99,7 @@ const CheckOrderReportRow = () => {
   const summaryRows = useMemo<CarReservationRow[]>(() => {
     // TODO: replace with real data source
     return [];
-  }, [filters, bookingSource]);
+  }, [filters]);
 
   const grandDeposit = processedData.reduce((s, r) => s + r.deposit_amount, 0);
 
@@ -139,16 +138,20 @@ const CheckOrderReportRow = () => {
     { val: 'dot_matrix', label: 'Dot Matrix' },
   ];
 
+  /* 
   const sortOptions: { val: SortType; label: string }[] = [
     { val: 'booking_no', label: 'เรียงตามใบจอง' },
     { val: 'model_color', label: 'เรียงตามรุ่น แบบ สี' },
   ];
+  */
 
+  /* 
   const bookingSourceOptions: { val: BookingSource; label: string; icon: any }[] = [
     { val: 'all', label: 'ทั้งหมด', icon: TbChartBar },
     { val: 'ipad', label: 'IPAD', icon: TbDeviceIpad },
     { val: 'general', label: 'ทั่วไป', icon: TbDeviceDesktop },
   ];
+  */
 
   // ─── Sidebar toggle button renderer ───────────────────────────────────────
   const SidebarToggle = <T extends string>({

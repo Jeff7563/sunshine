@@ -1,71 +1,25 @@
 import { TbBuildingWarehouse } from 'react-icons/tb';
 import { FaWarehouse } from 'react-icons/fa6';
-<<<<<<< HEAD:frontend/src/features/parameters/setup-warehouse/pages/WarehouseSetup.tsx
-import FormInput from '../../shared/components/FormInput';
-import FormSection from '../../shared/components/FormSection';
-import SearchFilter from '../../shared/components/SearchFilter';
-import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import IsActive from '../../shared/components/IsActive';
-import DashboardMainTable from '../../../../components/DashboardMainTable';
-import LookupInput from '../../../../components/LookupInput';
-import type { ColumnDefinition } from '../../../../components/DashboardMainTable';
-import { useSetupCrud } from '../../setup-product/shared/hooks/useSetupCrud';
-import SetupAddButton from '../../setup-product/shared/components/SetupAddButton';
-import SetupFormActions from '../../setup-product/shared/components/SetupFormActions';
-import ActionButtons from '../../setup-product/shared/components/ActionButtons';
-import type { WarehouseItem, WarehouseFormData } from '../types';
-import { MOCK_WAREHOUSES, MOCK_BRANCHES, INITIAL_WAREHOUSE_FORM } from '../../../../mocks';
-=======
-import { Alert } from '../../../../../utils/sweetalert';
-import LookupInput from '../../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../../components/LookupModal';
 
 import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import { warehouseApi } from '../services/warehouseApi';
-import type { WarehouseFormData, WarehouseItem, WarehouseType } from '../types';
-import type { BranchItem } from '../branch/types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { filterItems } from '../../../shared/utils/filterUtils';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
+import IsActive from '../../../shared/components/IsActive';
+import DashboardMainTable from '@/components/DashboardMainTable';
+import LookupInput from '@/components/LookupInput';
+import type { ColumnDefinition } from '@/components/DashboardMainTable';
 
-const defaultFormData: WarehouseFormData = {
-  warehouse_code: '',
-  warehouse_name: '',
-  branch_id: 0,
-  branch_name: '',
-  warehouse_type: 'available_for_sale',
-  remarks: '',
-  is_active: true,
-};
+import { useSetupCrud } from '@/features/parameters/setup-product/shared/hooks/useSetupCrud';
+import SetupAddButton from '@/features/parameters/setup-product/shared/components/SetupAddButton';
+import SetupFormActions from '@/features/parameters/setup-product/shared/components/SetupFormActions';
+import ActionButtons from '@/features/parameters/setup-product/shared/components/ActionButtons';
 
-const WAREHOUSE_TYPE_LABELS: Record<WarehouseType, string> = {
-  available_for_sale: 'ขายสินค้าได้',
-  storage_only: 'โกดังเก็บของ',
-};
+import type { WarehouseItem, WarehouseFormData } from '../types';
+import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
+import { MOCK_WAREHOUSES, MOCK_BRANCHES, INITIAL_WAREHOUSE_FORM } from '@/mocks';
 
-const WAREHOUSE_TYPE_DESCRIPTIONS: Record<WarehouseType, string> = {
-  available_for_sale: 'สำหรับคลังสินค้าที่สามารถทำรายการขายได้โดยตรง',
-  storage_only: 'สำหรับคลังสินค้าที่ใช้เก็บสินค้าเท่านั้น (ไม่ใช้ขาย)',
-};
 
-// Branch lookup columns for LookupModal
-const branchLookupColumns: LookupColumn[] = [
-  { key: 'branch_code', label: 'รหัสสาขา' },
-  { key: 'branch_name', label: 'ชื่อสาขา' },
-];
-
-// Get display text for branch code
-const getBranchDisplay = (code: string, branches: BranchItem[]): string => {
-  if (!code) return '';
-  const selected = branches.find((item) => String(item.branch_id) === code);
-  if (!selected) return code;
-  return `${selected.branch_code} - ${selected.branch_name}`;
-};
->>>>>>> 3771caa38b64d21df4592d9b0ba3dd05d31fdfc3:frontend/src/features/parameters/setup-organization/warehouse/pages/WarehouseSetup.tsx
 
 const WarehouseSetup = () => {
   const {
@@ -101,7 +55,7 @@ const WarehouseSetup = () => {
       warehouse_name: form.warehouse_name,
       warehouse_type: form.warehouse_type,
       is_active: form.is_active ?? true,
-      branch_name: MOCK_BRANCHES.find(b => b.branch_id === Number(form.branch_id))?.branch_name || 'ไม่ทราบสาขา',
+      branch_name: MOCK_BRANCHES.find((b: BranchItem) => b.branch_id === Number(form.branch_id))?.branch_name || 'ไม่ทราบสาขา',
     }),
     validate: (form: WarehouseFormData) => (!form.branch_id || !form.warehouse_code ? 'กรุณาเลือกสาขาและระบุรหัสคลัง' : null),
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบคลังสินค้านี้?',
@@ -123,19 +77,19 @@ const WarehouseSetup = () => {
       header: 'สาขาที่สังกัด',
       key: 'branch_name',
       width: '25%',
-      render: (item) => item.branch_name || '-',
+      render: (item: WarehouseItem) => item.branch_name || '-',
     },
     {
       header: 'ประเภทคลัง',
       key: 'warehouse_type',
       width: '15%',
-      render: (item) => (item.warehouse_type === 'available_for_sale' ? 'พร้อมขาย' : 'จัดเก็บเท่านั้น'),
+      render: (item: WarehouseItem) => (item.warehouse_type === 'available_for_sale' ? 'พร้อมขาย' : 'จัดเก็บเท่านั้น'),
     },
     {
       header: 'สถานะ',
       align: 'center',
       width: '120px',
-      render: (item) => (
+      render: (item: WarehouseItem) => (
         <IsActive value={!!item.is_active} onChange={() => {}} />
       ),
     },
@@ -143,7 +97,7 @@ const WarehouseSetup = () => {
       header: 'จัดการ',
       align: 'center',
       width: '120px',
-      render: (item) => (
+      render: (item: WarehouseItem) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
           onDelete={() => handleDelete(item.id)}
@@ -153,7 +107,7 @@ const WarehouseSetup = () => {
   ];
 
   const getBranchDisplay = (branchId: number | string) => {
-    const branch = MOCK_BRANCHES.find(b => b.branch_id === Number(branchId));
+    const branch = MOCK_BRANCHES.find((b: BranchItem) => b.branch_id === Number(branchId));
     return branch ? `${branch.branch_code} - ${branch.branch_name}` : '';
   };
 
@@ -178,7 +132,7 @@ const WarehouseSetup = () => {
               required
               value={String(formData.branch_id)}
               displayValue={getBranchDisplay(formData.branch_id)}
-              onSelect={(item) => updateField('branch_id', (item as any).branch_id)}
+              onSelect={(item: any) => updateField('branch_id', item.branch_id)}
               onChange={() => {}}
               lookupTitle="เลือกสาขา"
               lookupColumns={[
@@ -192,14 +146,14 @@ const WarehouseSetup = () => {
               placeholder="เช่น W01"
               required
               value={formData.warehouse_code}
-              onChange={(v) => updateField('warehouse_code', v as string)}
+              onChange={(v: string | number | boolean) => updateField('warehouse_code', v as string)}
             />
             <FormInput
               label="ชื่อคลังสินค้า"
               placeholder="เช่น คลังหลักฝ่ายขาย"
               required
               value={formData.warehouse_name}
-              onChange={(v) => updateField('warehouse_name', v as string)}
+              onChange={(v: string | number | boolean) => updateField('warehouse_name', v as string)}
             />
              <div className="flex flex-col gap-2">
               <label className="text-sm font-medium text-gray-700">ประเภทคลัง</label>
@@ -216,7 +170,7 @@ const WarehouseSetup = () => {
           <div className="mt-4">
             <IsActive
               value={!!formData.is_active}
-              onChange={(v) => updateField('is_active', v)}
+              onChange={(v: boolean) => updateField('is_active', v)}
             />
           </div>
           <SetupFormActions
