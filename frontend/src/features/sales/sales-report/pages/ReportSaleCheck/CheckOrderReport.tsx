@@ -19,6 +19,9 @@ import type { Account } from '@/features/auth/types';
 type PrinterType = 'laser' | 'dot_matrix';
 type SortType = 'booking_no' | 'model_color';
 type BookingSource = 'all' | 'ipad' | 'general';
+type StatusCar = 'รถเก่า' | 'รถใหม่' | 'ทั้งหมด' ;
+type Sort = 'เลขที่สัญญา' | 'พนักงานขาย' | 'สาขา' | 'วันที่ขาย';
+type ReportType = 'แบบเต็ม' | 'แบบย่อ' ;
 
 interface CarReservationRow {
   id: number;
@@ -37,6 +40,7 @@ interface CarReservationRow {
   deposit_amount: number;
   status: string;
   payment_type: string;
+  status_car: StatusCar;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -69,18 +73,28 @@ const CheckOrderReportRow = () => {
     type_code: '', type_code_name: '',
     color: '', color_name: '',
     payment_type: '', payment_type_name: '',
+     activities_type: '', activities_type_name: '', 
+    customer_group: '', customer_group_name: '', 
+    district: '', district_name: '',
+    seller: '', seller_name: '', 
+    subdistrict: '', subdistrict_name: '', 
+    province: '', province_name: '', 
 
   });
 
-  const [printerType, setPrinterType] = useState<PrinterType>('laser');
+  const [printerType, setPrinterType ] = useState<PrinterType>('dot_matrix');
   const [sortType, setSortType] = useState<SortType>('booking_no');
   const [bookingSource, setBookingSource] = useState<BookingSource>('all');
   const [shouldScroll, setShouldScroll] = useState(false);
+  const [statusCar, setStatusCar] = useState<StatusCar>('ทั้งหมด');
+  const [sort , setSort] = useState<Sort>('เลขที่สัญญา');
+  const [reportType, setReportType] = useState<ReportType>('แบบย่อ');
 
   // ─── Modals ────────────────────────────────────────────────────────────────
   const [modals, setModals] = useState({
     branch: false, sales: false, product_type: false, payment_type: false,
     brand: false, model: false, type_code: false, color: false,
+    activities_type: false, customer_group: false, district: false, seller: false, subdistrict: false, province: false,
   });
   const setModal = (key: keyof typeof modals, val: boolean) =>
     setModals((p) => ({ ...p, [key]: val }));
@@ -148,6 +162,21 @@ const CheckOrderReportRow = () => {
     { val: 'all', label: 'ทั้งหมด', icon: TbChartBar },
     { val: 'ipad', label: 'IPAD', icon: TbDeviceIpad },
     { val: 'general', label: 'ทั่วไป', icon: TbDeviceDesktop },
+  ];
+  const statusCarOptions: { val: StatusCar; label: string }[] = [
+    { val: 'ทั้งหมด', label: 'ทั้งหมด' },
+    { val: 'รถใหม่', label: 'รถใหม่' },
+    { val: 'รถเก่า', label: 'รถเก่า' },
+  ];
+  const sortOptionsdata: { val: Sort; label: string }[] = [
+    { val: 'เลขที่สัญญา', label: 'เลขที่สัญญา' },
+    { val: 'พนักงานขาย', label: 'พนักงานขาย' },
+    { val: 'สาขา', label: 'สาขา' },
+    { val: 'วันที่ขาย', label: 'วันที่ขาย' },
+  ];
+  const reportTypeOptions: { val: ReportType; label: string }[] = [
+    { val: 'แบบย่อ', label: 'แบบย่อ' },
+    { val: 'แบบเต็ม', label: 'แบบเต็ม' },
   ];
 
   // ─── Sidebar toggle button renderer ───────────────────────────────────────
@@ -289,28 +318,23 @@ const CheckOrderReportRow = () => {
               onClick={() => setModal('payment_type', true)}
             />
 
-              <LookupInput
-             label="กิจกรรมการขาย"
-              value={filters.payment_type_name} //คิดตัวแปร/
-              onClick={() => setModal('payment_type', true)}
-            />
           
               <LookupInput
              label="กิจกรรมการขาย"
-              value={filters.payment_type_name} //คิดตัวแปร/
-              onClick={() => setModal('payment_type', true)}
+              value={filters. activities_type_name}
+              onClick={() => setModal('activities_type', true)}
             />
 
                   <LookupInput
              label="กลุ่มลูกค้า"
-              value={filters.payment_type_name} //คิดตัวแปร/
-              onClick={() => setModal('payment_type', true)}
+              value={filters.customer_group_name}
+              onClick={() => setModal('customer_group', true)}
             />
 
                 <LookupInput
              label="อำเภอ"
-              value={filters.payment_type_name} //คิดตัวแปร/
-              onClick={() => setModal('payment_type', true)}
+              value={filters.district_name} 
+              onClick={() => setModal('district', true)}
             />
 
             {/* Row 3 — Product type & Brand */}
@@ -346,20 +370,20 @@ const CheckOrderReportRow = () => {
 
               <LookupInput
               label="ผู้แนะนำการซื้อ"
-              value={filters.color_name} //คิดตัวแปร
-              onClick={() => setModal('color', true)}
+              value={filters.seller_name}
+              onClick={() => setModal('seller', true)}
             />
 
               <LookupInput
               label="ตำบล"
-              value={filters.color_name} //คิดตัวแปร
-              onClick={() => setModal('color', true)}
+              value={filters.subdistrict_name} 
+              onClick={() => setModal('subdistrict', true)}
             />
 
                <LookupInput
               label="จังหวัด"
-              value={filters.color_name} //คิดตัวแปร
-              onClick={() => setModal('color', true)}
+              value={filters.province_name} 
+              onClick={() => setModal('province', true)}
             />
 
 
@@ -490,34 +514,28 @@ const CheckOrderReportRow = () => {
             <TbFilter size={18} className="text-gray-400" />
             <h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3>
           </div>
-
-
-
-    {/* คิดตัวแปร*/}
           <div className="สถานะรถ">
             <label className="text-base font-semibold text-gray-700 ml-1">สถานะรถ</label>
             <SidebarToggle
-              value={printerType}
-              options={printerOptions} 
-              onChange={setPrinterType}
-            /> 
-          </div> 
-{/* คิดตัวแปร*/}
+              value={statusCar}
+              options={statusCarOptions}
+              onChange={setStatusCar}
+            />
+          </div>
             <div className="เรียงลำดับข้อมูล">
             <label className="text-base font-semibold text-gray-700 ml-1">เรียงลำดับข้อมูล</label>
             <SidebarToggle
-              value={printerType}
-              options={printerOptions}
-              onChange={setPrinterType}
+              value={sort}
+              options={sortOptionsdata}
+              onChange={setSort}
             />
           </div>
-{/* คิดตัวแปร*/}
                 <div className="รูปแบบรายงาน">
             <label className="text-base font-semibold text-gray-700 ml-1">รูปแบบรายงาน</label>
             <SidebarToggle
-              value={printerType}
-              options={printerOptions}
-              onChange={setPrinterType}
+              value={reportType}
+              options={reportTypeOptions}
+              onChange={setReportType}
             />
           </div>
           {/* Printer type */}
@@ -529,8 +547,6 @@ const CheckOrderReportRow = () => {
               onChange={setPrinterType}
             />
           </div>
-
-
           {/* Live summary (before running) */}
           {summaryRows.length > 0 && (
             <div className="space-y-2">
@@ -554,7 +570,6 @@ const CheckOrderReportRow = () => {
           )}
         </div>
       </div>
-
       {/* ── Lookup Modals ──────────────────────────────────────────────────── */}
       <LookupModal
         open={modals.branch}
@@ -637,10 +652,8 @@ const CheckOrderReportRow = () => {
           setModal('color', false);
         }}
       />
-
       <ScrollToTop containerRef={scrollRef} />
     </div>
   );
 };
-
 export default CheckOrderReportRow;

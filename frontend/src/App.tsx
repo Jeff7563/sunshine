@@ -149,7 +149,10 @@ import BookingNoChassisReport from './features/sales/sales-report/pages/ReportBo
 import BookingReservedReport from './features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
 import BookingUnsoldReport from './features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
 import ChackOrderRepoer from './features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
-
+import CheckInstallmentReport from './features/sales/sales-report/pages/ReportSaleCheck/CheckInstallmentReport';
+import CheckFinanceReport from './features/sales/sales-report/pages/ReportSaleCheck/CheckFinanceReport';
+import ChackAgentReport from './features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport';
+import CheckGuarantorReport from './features/sales/sales-report/pages/ReportSaleCheck/CheckGuarantorReport';
 
 import { SalesFinancePage } from './features/sales/sales-finance';
 import { SalesAgentPage } from './features/sales/sales-agent';
@@ -328,6 +331,11 @@ function App() {
              <Route path="sales-report/booking/reserved" element={<BookingReservedReport />} />
              <Route path="sales-report/booking/unsold" element={<BookingUnsoldReport />} />
              <Route path="sales-report/sale-check" element={<ChackOrderRepoer />} />
+             <Route path="sales-report/sale-check/installment" element={<CheckInstallmentReport />} />
+             <Route path="sales-report/sale-check/finance" element={<CheckFinanceReport />} />
+             <Route path="sales-report/sale-check/agent" element={<ChackAgentReport />} />
+             <Route path="sales-report/sale-check/guarantor" element={<CheckGuarantorReport />} />
+
 
 
             </Route>
