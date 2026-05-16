@@ -8,7 +8,6 @@ import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
 import { ProductsBasicInfoMockupPage } from './features/mockups';
-import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
 import GiftSpareStockPage from '@/features/premiums/gift-spare/pages/GiftSpareStock';
 import PremiumsLayout from '@/features/premiums/PremiumsLayout';
@@ -16,7 +15,6 @@ import PremiumsReceivePage from '@/features/premiums/gift-spare/pages/PremiumsRe
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
 import PremiumsReturnPage from '@/features/premiums/gift-spare/pages/PremiumsReturnPage';
-import WarehouseStatusPage from '@/features/premiums/gift-spare/pages/WarehouseStatusPage';
 import PremiumsAdjustmentPage from '@/features/premiums/gift-spare/pages/PremiumsAdjustmentPage';
 import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/pages/PremiumsWithdrawalPage';
 import PremiumsBacklogPage from '@/features/premiums/gift-spare/pages/PremiumsBacklogPage';
