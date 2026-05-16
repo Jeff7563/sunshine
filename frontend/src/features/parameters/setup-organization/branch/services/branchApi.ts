@@ -1,5 +1,10 @@
-import api from '../../../../services/api';
+import type { BranchFormData } from '../types';
+import api from '../../../../../services/api';
 import type { BranchItem, BranchFormData } from '../types';
+import { MOCK_BRANCHES } from '@/mocks';
+
+const USE_MOCK_DATA = true; // Temporary hardcode for dev, or use env
+const mockDelay = () => new Promise(resolve => setTimeout(resolve, 300));
 
 const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
 
@@ -12,7 +17,15 @@ const getHeaders = () => {
 };
 
 export const branchApi = {
+  getAll: async () => {
+    const res = await fetch(`${API_URL}/stock/branches`, { headers: getHeaders() });
+    if (!res.ok) throw new Error('Failed to fetch branches');
+    return res.json();
   getAll: async (): Promise<BranchItem[]> => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      return MOCK_BRANCHES as any;
+    }
     const res = await api.get<ApiResponse<BackendBranch[]>>('/parameters/branches');
     const rows = Array.isArray(res.data?.data) ? res.data.data : [];
     return rows.map(mapToBranchItem);
