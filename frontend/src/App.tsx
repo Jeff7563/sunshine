@@ -59,14 +59,11 @@ import CreditorProfileSetup from './features/parameters/setup-company/creditor-p
 import NamePrefixSetup from './features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
 import CustomerGroupSetup from './features/parameters/setup-company/customer-groups/pages/CustomerGroupSetup';
 import CustomerGradeSetup from './features/parameters/setup-company/customer-grades/pages/CustomerGradeSetup';
-import { CompanySetupPage } from './features/parameters/setup-company';
 import BranchSetup from './features/parameters/setup-branch/pages/BranchSetup';
 import WarehouseSetup from './features/parameters/setup-warehouse/pages/WarehouseSetup';
 import { MenuManagement } from './features/menu';
 import { Administration } from './features/administration';
 import { AccountManagement } from './features/accounts';
-import DepartmentSetup from './features/parameters/setup-company/department/pages/department';
-import EmployeePage from './features/parameters/setup-company/employee/pages/EmployeePage';
 import {
   StockLayout,
   StockReceivePage,
@@ -151,7 +148,7 @@ function App() {
           />
 
           {/* Protected Routes - ทุกหน้าที่อยู่ในนี้ต้อง Login ก่อน */}
-          <Route
+        <Route
             path="/"
             element={
               // <ProtectedRoute>
@@ -180,9 +177,6 @@ function App() {
               <Route path="setup-company/name-prefixes" element={<NamePrefixSetup />} />
               <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
               <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
-              <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
-              <Route path="setup-company/departments" element={<DepartmentSetup />} />
-              <Route path="setup-company/employees" element={<EmployeePage />} />
               <Route path="setup-branch" element={<BranchSetup />} />
               <Route path="setup-warehouse" element={<WarehouseSetup />} />
               <Route path="setup-number" element={<NumberSetup />} />
@@ -258,6 +252,7 @@ function App() {
               <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
               <Route path="recall" element={<RecallHQPage />} />
               <Route path="report" element={<StockReportHubPage />} />
+              <Route path="recall" element={<RecallHQPage />} />
               <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
               <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
               <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />
@@ -277,6 +272,39 @@ function App() {
               <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
             </Route>
 
+            {/* Sales Management */}
+            <Route path="sales" element={<SalesLayout />}>
+              <Route index element={<Navigate to="/sales/booking" replace />} />
+              <Route path="booking" element={<SalesBookingPage />} />
+              <Route path="order" element={<SalesOrderPage />} />
+              <Route path="finance" element={<SalesFinancePage />} />
+              <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
+              <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
+              <Route path="installment/contract" element={<SalesInstallmentContractPage />} />
+              <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
+              <Route path="agents" element={<SalesAgentPage />} />
+              <Route path="customers/new" element={<CustomerPage />} />
+              <Route path="mrr" element={<Mrr/>} />
+              <Route path="calculate" element={<SalesCalculatePage />} />
+              <Route path="history" element={<SalesHistoryPage />} />
+              <Route path="report" element={<SalesReport />} />
+
+              {/* Sales Report */}
+             <Route path="sales-report/booking/received" element={<BookingReservationReport />} />
+             <Route path="sales-report/booking/no-chassis" element={<BookingNoChassisReport />} />
+             <Route path="sales-report/booking/reserved" element={<BookingReservedReport />} />
+             <Route path="sales-report/booking/unsold" element={<BookingUnsoldReport />} />
+             <Route path="sales-report/sale-check" element={<ChackOrderRepoer />} />
+
+
+            </Route>
+
+            {/* Finance Management */}
+<Route path="finance" element={<FinanceLayout />}>
+  <Route index element={<Navigate to="/finance/payment" replace />} />
+  <Route path="payment" element={<FinancePaymentPage />} />
+</Route>
+
             {/* Inquiry */}
             <Route path="inquiry-dashboard" element={<InquiryDashboard />} />
             <Route path="inquiry" element={<TabNavigation />}>
@@ -289,11 +317,12 @@ function App() {
             </Route>
 
             {/* Mockup routes */}
+
+            {/* Premiums Section */}
             <Route path="premiums" element={<PremiumsLayout />}>
               <Route index element={<GiftSpareStockPage />} />
-              <Route path="sales" element={<ProductSalesPage />} />
+              {/* <Route path="sales" element={<ProductSalesPage />} /> */}
               <Route path="receive" element={<PremiumsReceivePage />} />
-              <Route path="warehouse-status" element={<WarehouseStatusPage />} />
               <Route path="transfer" element={<WarehouseTransferPage />} />
               <Route path="in-transit" element={<InTransitItemsPage />} />
               <Route path="return-exchange" element={<PremiumsReturnPage />} />
@@ -327,6 +356,7 @@ function App() {
             </Route>
             <Route path="products" element={<ProductsBasicInfoMockupPage />} />
           </Route>
+
 
           {/* 404 Route */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
