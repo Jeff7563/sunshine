@@ -7,7 +7,7 @@ import Swal, { SweetAlertOptions } from 'sweetalert2';
 
 // Colors based on Sunshine V3 Design System
 const COLORS = {
-  primary: '#4f46e5', // indigo-600
+  primary: '#f97316', // orange-500 (V4 theme)
   success: '#10b981', // emerald-500
   error: '#ef4444',   // red-500
   warning: '#f59e0b', // amber-500
@@ -96,25 +96,60 @@ export const Alert = {
   },
 
   /**
-   * Show a toast notification (top-end)
+   * Show a standard delete confirmation dialog
+   */
+  confirmDelete: (text = 'ต้องการลบข้อมูลนี้จริงใช่ไหม', title = 'ยืนยันการลบข้อมูล') => {
+    return Swal.fire({
+      ...DEFAULT_OPTIONS,
+      icon: 'warning',
+      title,
+      text,
+      showCancelButton: true,
+      confirmButtonText: 'ลบข้อมูล',
+      confirmButtonColor: COLORS.error,
+    });
+  },
+
+  /**
+   * Show a small toast notification
    */
   toast: (title: string, icon: 'success' | 'error' | 'warning' | 'info' = 'success') => {
-    const Toast = Swal.mixin({
+    return Swal.fire({
       toast: true,
       position: 'top-end',
       showConfirmButton: false,
       timer: 3000,
       timerProgressBar: true,
-      didOpen: (toast) => {
-        toast.addEventListener('mouseenter', Swal.stopTimer);
-        toast.addEventListener('mouseleave', Swal.resumeTimer);
-      },
-    });
-
-    return Toast.fire({
       icon,
       title,
+      customClass: {
+        popup: 'rounded-xl border-none shadow-lg font-sans',
+      },
     });
+  },
+
+  /**
+   * Show a loading alert (no buttons, cannot be dismissed by user)
+   */
+  loading: (title: string, text?: string) => {
+    return Swal.fire({
+      ...DEFAULT_OPTIONS,
+      title,
+      text,
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      showConfirmButton: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+  },
+
+  /**
+   * Close any open alert
+   */
+  close: () => {
+    Swal.close();
   },
 
   /**

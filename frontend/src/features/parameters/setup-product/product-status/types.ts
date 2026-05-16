@@ -1,4 +1,5 @@
 export interface StatusItem {
+  id: number;
   status_id: number;
   status_name: string;
   warehouse_id: number;
@@ -8,7 +9,7 @@ export interface StatusItem {
 
 export interface StatusFormData {
   status_name: string;
-  warehouse_id: number;
+  warehouse_id: string | number;
   is_active: boolean;
 }
 

@@ -2,11 +2,12 @@ import { FaPenToSquare } from 'react-icons/fa6';
 import { TbFileDescription, TbFileX } from 'react-icons/tb';
 import { Pagination } from '../../components';
 import { Alert } from '@/utils/sweetalert';
+import type { StockCostItem, CostVehicleItem } from '../types';
 
 interface CostMainTableProps {
-  items: any[];
-  paginatedItems: any[];
-  onEdit: (item: any) => void;
+  items: StockCostItem[];
+  paginatedItems: StockCostItem[];
+  onEdit: (item: StockCostItem) => void;
   onDelete: (id: number) => void;
   onCancelRequest: (id: number, reason: string) => void;
   statusBadge: (status: string) => React.ReactNode;
@@ -28,7 +29,7 @@ const CostMainTable = ({
   onPageChange,
   onPageSizeChange
 }: CostMainTableProps) => {
-  const handleCancelClick = (item: any) => {
+  const handleCancelClick = (item: StockCostItem) => {
     Alert.fire({
       title: 'ระบุเหตุผลการยกเลิกบันทึกต้นทุน',
       input: 'text',
@@ -44,7 +45,7 @@ const CostMainTable = ({
     }).then((result) => {
       if (result.isConfirmed) {
         onCancelRequest(item.id, result.value);
-        Alert.toast('ยกเลิกบันทึกต้นทุนเรียบร้อยแล้ว', 'success');
+        Alert.success('ยกเลิกบันทึกต้นทุนเรียบร้อยแล้ว');
       }
     });
   };
@@ -131,7 +132,7 @@ const CostMainTable = ({
                     </td>
                     <td className={`px-6 py-5 text-right font-semibold tabular-nums text-[15px] tracking-tight ${isCancelled ? 'text-gray-400 line-through' : 'text-gray-800'}`}>
                       {(
-                         item.total_amount_inc_tax || item.vehicles.reduce((s: number, v: any) => s + v.cost_price * (v.quantity || 1), 0) * (1 + (item.vat_rate || 7) / 100)
+                         item.total_amount_inc_tax || item.vehicles.reduce((s: number, v: CostVehicleItem) => s + v.cost_price * (v.quantity || 1), 0) * (1 + (item.vat_rate || 7) / 100)
                       ).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="px-6 py-5 text-center leading-none">{statusBadge(item.status)}</td>

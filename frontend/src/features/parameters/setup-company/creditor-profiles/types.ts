@@ -5,7 +5,6 @@ export type DefaultPaymentMethod = 'cash' | 'credit' | 'advance';
 export interface CreditorProfile {
   id: number;
   creditorType: CreditorType;
-  creditorCode: string;
   creditorName: string;
   address: string;
   phone: string;
@@ -22,13 +21,12 @@ export interface CreditorProfile {
 
 export interface CreditorProfileFormData {
   creditorType: CreditorType;
-  creditorCode: string;
   creditorName: string;
   address: string;
   phone: string;
   email: string;
-  creditDays: number;
-  discount: number;
+  creditDays: number | '';
+  discount: number | '';
   accountCode: string;
   debtorAccountCode: string;
   taxId: string;

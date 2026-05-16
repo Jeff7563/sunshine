@@ -17,47 +17,54 @@ export const useMenu = () => {
 
       try {
         const userMenus = await menuApi.getUserMenus();
+
+        const hasAnyPermission = (menu: UserMenu) => {
+          const perms = menu.permissions;
+          if (!perms) return false;
+          return perms.view || perms.create || perms.update || perms.cancel || perms.export || perms.print;
+        };
         
-        // กรองเมนูที่มีสิทธิ์ view
+        // กรองเมนูที่มีสิทธิ์อย่างน้อย 1 อย่าง
         const accessibleMenus = userMenus.filter(
-          (menu) => menu.permissions?.view === true && menu.is_active === true && menu.show_in_navbar === true
+          (menu) => hasAnyPermission(menu) && menu.is_active === true && menu.show_in_navbar === true
         );
         
-        // แยก Parent และ Child
-        const parents = accessibleMenus.filter(m => m.menu_level === 1).sort((a, b) => a.order_num - b.order_num);
-        const children = accessibleMenus.filter(m => m.menu_level === 2);
+        // จัดโครงสร้างหมวดใหญ่ -> เมนูย่อย โดยอิง module_name จาก backend
+        const menuByCode = new Map<number, UserMenu>();
+        for (const menu of accessibleMenus) {
+          menuByCode.set(menu.id, menu);
+        }
 
-        // จัดโครงสร้าง Tree
-        const menuTree = parents.map(parent => {
-          const itemChildren = children
-            .filter(child => child.parent_id === parent.id)
-            .sort((a, b) => a.order_num - b.order_num);
+        const groups = new Map<string, UserMenu[]>();
+        for (const menu of accessibleMenus) {
+          const groupName = menu.module_name || 'ทั่วไป';
+          const list = groups.get(groupName) || [];
+          list.push(menu);
+          groups.set(groupName, list);
+        }
 
-          // ฉีดเมนู "รับของแถมเข้า" เข้าไปใน "จัดการของแถม" (Premiums)
-          if (parent.path === '/premiums' || parent.name.includes('ของแถม')) {
-            const hasReceive = itemChildren.some(c => c.path === '/premiums/receive');
-            if (!hasReceive) {
-              itemChildren.push({
-                id: 999901,
-                name: 'รับของแถมเข้า',
-                code: 'PREMIUM_RECEIVE',
-                path: '/premiums/receive',
-                icon: 'TbTruckDelivery',
-                order_num: 1,
-                parent_id: parent.id,
-                menu_level: 2,
-                show_in_sidebar: true,
-                is_active: true,
-                permissions: { view: true, create: true, update: true, cancel: true, export: true, print: true }
-              } as any);
-            }
-          }
+        const menuTree: UserMenu[] = Array.from(groups.entries())
+          .sort((a, b) => a[0].localeCompare(b[0], 'th'))
+          .map(([groupName, items], groupIndex) => {
+            const groupChildren = items
+              .sort((a, b) => a.order_num - b.order_num)
+              .map((item) => ({ ...item, children: undefined }));
 
-          return {
-            ...parent,
-            children: itemChildren.sort((a, b) => a.order_num - b.order_num)
-          };
-        });
+            return {
+              id: 900000 + groupIndex,
+              name: groupName,
+              code: `GROUP_${groupName}`,
+              path: groupChildren[0]?.path || '/dashboard',
+              icon: 'TbCategory',
+              order_num: groupIndex,
+              parent_id: null,
+              menu_level: 1,
+              show_in_navbar: true,
+              is_active: true,
+              permissions: { view: true, create: false, update: false, cancel: false, export: false, print: false },
+              children: groupChildren,
+            } as UserMenu;
+          });
 
         setMenus(menuTree);
       } catch (err: any) {

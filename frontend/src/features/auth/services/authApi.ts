@@ -2,13 +2,18 @@ import type { LoginCredentials, Account } from '../types';
 import type { UserMenu } from '../../../services/menuApi';
 import api from '../../../services/api';
 
+const isUnauthorizedError = (error: any): boolean => {
+  const status = error?.status ?? error?.response?.status;
+  return status === 401 || status === 403;
+};
+
 /**
  * API Service สำหรับจัดการระบบ Authentication
  */
 export const authAPI = {
   /**
    * เข้าสู่ระบบด้วย username และ password
-   * Backend จะเป็นตัวเรียก Intranet API เพื่อตรวจสอบ
+   * Backend ส่งกลับ ApiResponse<{ token, uiukhtoken, ... }>
    */
   login: async (credentials: LoginCredentials) => {
     try {
@@ -17,12 +22,31 @@ export const authAPI = {
         password: credentials.password,
       });
 
+      // Backend ห่อด้วย ApiResponse: { status, data: { token, uiukhtoken, ... } }
+      const payload = response.data?.data ?? response.data;
+      const token: string = payload?.token ?? payload?.uiukhtoken;
+
+      if (!token) {
+        return { success: false, error: 'No token received' };
+      }
+
+      // ดึงข้อมูล profile ด้วย token ที่เพิ่งได้มา
+      let account: Account | null = null;
+      try {
+        const profileRes = await api.get('/auth/profile', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        account = profileRes.data?.data ?? profileRes.data ?? null;
+      } catch {
+        // profile ไม่ได้ก็ยังถือว่า login สำเร็จ
+      }
+
       return {
         success: true,
-        data: response.data,
+        data: { token, account, menus: [] as UserMenu[] },
       };
     } catch (error: any) {
-      const backendError = error?.response?.data?.error;
+      const backendError = error?.response?.data?.message ?? error?.response?.data?.error;
       return {
         success: false,
         error: backendError || error.message || 'Login failed',
@@ -46,14 +70,33 @@ export const authAPI = {
   },
 
   /**
+   * ดึงข้อมูล Profile ของผู้ใช้ที่ล็อกอินอยู่
+   */
+  getProfile: async (): Promise<{ success: boolean; data?: Account; error?: string }> => {
+    try {
+      const response = await api.get('/auth/profile');
+      return { success: true, data: response.data };
+    } catch (error: any) {
+      return {
+        success: false,
+        error: error.message || 'Failed to fetch profile',
+      };
+    }
+  },
+
+  /**
    * ดึงข้อมูลผู้ใช้ปัจจุบัน
    */
   getCurrentUser: async (): Promise<{ account: Account; menus: UserMenu[] } | null> => {
     try {
-      const response = await api.get('/me');
-      return response.data;
+      const response = await api.get('/auth/profile');
+      const account: Account = response.data?.data ?? response.data;
+      return { account, menus: [] };
     } catch (error) {
-      return null;
+      if (isUnauthorizedError(error)) {
+        return null;
+      }
+      throw error;
     }
   },
 
@@ -62,10 +105,14 @@ export const authAPI = {
    */
   refreshUser: async (): Promise<{ account: Account; menus: UserMenu[] } | null> => {
     try {
-      const response = await api.get('/me');
-      return response.data;
+      const response = await api.get('/auth/profile');
+      const account: Account = response.data?.data ?? response.data;
+      return { account, menus: [] };
     } catch (error) {
-      return null;
+      if (isUnauthorizedError(error)) {
+        return null;
+      }
+      throw error;
     }
   },
 };

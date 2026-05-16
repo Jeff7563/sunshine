@@ -1,4 +1,4 @@
-﻿import React, { useEffect } from 'react';
+﻿import React from 'react';
 import { createPortal } from 'react-dom';
 import { FaXmark } from 'react-icons/fa6';
 import { TbPackage } from 'react-icons/tb';
@@ -19,48 +19,58 @@ const Modal = ({
   onClose, 
   children, 
   maxWidth = 'max-w-2xl',
-  icon = <TbPackage className="text-accent-500 w-5 h-5" />,
+  icon = <TbPackage size={24} />,
   fullScreen = false
 }: ModalProps) => {
   if (!open) return null;
 
-  return (
-    <div className={`absolute inset-0 z-[60] flex items-center justify-center ${fullScreen ? '' : 'p-4'}`}>
-      {!fullScreen && (
-        <div 
-          className="absolute inset-0 bg-black/50 backdrop-blur-[3px] animate-in fade-in duration-300" 
-          onClick={onClose} 
-        />
-      )}
+  const content = (
+    <div className={`fixed inset-0 z-[9999] flex items-center justify-center ${fullScreen ? '' : 'p-4'}`}>
+      {/* Premium Backdrop */}
+      <div 
+        className="absolute inset-0 bg-gray-950/80 backdrop-blur-md animate-in fade-in duration-300" 
+        onClick={onClose} 
+      />
+
+      {/* Premium Modal Container */}
       <section 
-        className={`relative flex flex-col bg-white shadow-2xl animate-in fade-in zoom-in duration-200 ${
+        className={`relative z-10 flex flex-col bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 ${
           fullScreen 
             ? 'h-full w-full rounded-none' 
-            : `w-full ${maxWidth} rounded-2xl border border-gray-100 max-h-[90vh]`
+            : `w-full ${maxWidth} rounded-[2rem] border border-gray-100 max-h-[90vh]`
         }`}
       >
-        <header className={`px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 sticky top-0 z-[60] bg-white ${fullScreen ? '' : 'rounded-t-2xl bg-gray-50/50'}`}>
-          <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-xl ${fullScreen ? 'bg-accent-50 text-accent-600' : 'bg-white shadow-sm text-accent-500'}`}>
+        {/* Modal Header - Premium Dark Style */}
+        <header className="bg-gray-950 px-8 py-6 flex items-center justify-between shrink-0 relative overflow-hidden border-b-2 border-orange-500">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+          
+          <div className="relative z-10 flex items-center gap-5">
+            <div className="p-3 bg-gray-900 rounded-2xl text-orange-500 shadow-inner border border-gray-800">
               {icon}
             </div>
-            <h3 className="text-xl font-semibold text-gray-800 tracking-tight">
-              {title}
-            </h3>
+            <div>
+              <h3 className="text-xl font-bold text-white tracking-tight">{title}</h3>
+              <p className="text-[11px] font-bold text-gray-500 mt-1 uppercase tracking-[0.2em] opacity-80 leading-none">Sunshine Stock Management V4</p>
+            </div>
           </div>
+
           <button 
             onClick={onClose} 
-            className="w-10 h-10 rounded-xl hover:bg-rose-50 border border-transparent hover:border-gray-200 transition-all flex items-center justify-center text-gray-400 hover:text-rose-500 bg-gray-100/50"
+            className="relative z-10 p-2.5 bg-gray-900 hover:bg-gray-800 text-gray-500 hover:text-white rounded-xl transition-all border border-gray-800 shadow-lg active:scale-95"
           >
-            <FaXmark size={18} />
+            <FaXmark size={20} />
           </button>
         </header>
-        <div className="p-0 overflow-y-auto flex-1 custom-scrollbar">
+
+        {/* Content Area */}
+        <div className="p-0 overflow-y-auto flex-1 custom-scrollbar bg-white">
           {children}
         </div>
       </section>
     </div>
   );
+
+  return createPortal(content, document.body);
 };
 
 export default Modal;

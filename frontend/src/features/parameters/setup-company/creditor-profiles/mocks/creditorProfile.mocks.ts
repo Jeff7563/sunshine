@@ -4,7 +4,6 @@ export const CREDITOR_PROFILE_MOCK_DATA: CreditorProfile[] = [
   {
     id: 1,
     creditorType: 'legal-entity',
-    creditorCode: 'CRD001',
     creditorName: 'บริษัท ซัพพลายเออร์ ไทย จำกัด',
     address: 'เขตวัฒนา กรุงเทพมหานคร 10110',
     phone: '02-111-2222',
@@ -20,7 +19,6 @@ export const CREDITOR_PROFILE_MOCK_DATA: CreditorProfile[] = [
   {
     id: 2,
     creditorType: 'individual',
-    creditorCode: 'CRD002',
     creditorName: 'สมชาย ใจดี',
     address: '222 หมู่ 1 ตำบลหนองประ อำเภอเมือง จังหวัดนนทบุรี 11000',
     phone: '089-123-4567',
@@ -38,13 +36,12 @@ export const CREDITOR_PROFILE_MOCK_DATA: CreditorProfile[] = [
 
 export const CREDITOR_PROFILE_INITIAL_FORM: CreditorProfileFormData = {
   creditorType: 'individual',
-  creditorCode: '',
   creditorName: '',
   address: '',
   phone: '',
   email: '',
-  creditDays: 0,
-  discount: 0,
+  creditDays: '',
+  discount: '',
   accountCode: '',
   debtorAccountCode: '',
   taxId: '',

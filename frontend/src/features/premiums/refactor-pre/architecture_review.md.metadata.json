@@ -1,0 +1,6 @@
+{
+  "artifactType":  "ARTIFACT_TYPE_OTHER",
+  "summary":  "ตารางเปรียบเทียบและวิเคราะห์โครงสร้างโฟลเดอร์ของโมดูล Stock, Parameters และ Premiums รวมถึงแผนการปรับปรุงแก้ไข (Refactor)",
+  "updatedAt":  "2026-05-15T06:20:36.385331200Z",
+  "requestFeedback":  true
+}

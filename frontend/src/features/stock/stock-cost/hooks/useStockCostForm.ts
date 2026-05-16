@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
+import { useEmployee } from '../../../parameters/setup-organization/employees/hooks/useEmployee';
+import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
 const emptyCostForm: StockCostFormData = {
   cost_code: '',
@@ -31,14 +33,23 @@ const emptyCostForm: StockCostFormData = {
 };
 
 export const useStockCostForm = () => {
-  const { items, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
-  const { items: branches } = useStockBranch();
-  const { items: receiveItems } = useStockReceive();
+  const { items, fetchItems, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
+  const { items: branches } = useSetupBranch();
+  const { items: receiveItems, fetchItems: fetchReceiveItems } = useStockReceive();
+  const { data: employees } = useEmployee();
   const { account } = useAuth();
+
+  // 🔄 Auto-fetch receive items for lookup
+  useEffect(() => {
+    fetchReceiveItems();
+    fetchItems();
+  }, [fetchReceiveItems, fetchItems]);
   
   const userName = account 
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
     : 'system';
+
+  const { generateDocumentNumber } = useDocumentGenerator();
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -54,6 +65,8 @@ export const useStockCostForm = () => {
     creditor: false,
     employee: false,
     taxReport: false,
+    receive: false,
+    void: false,
   });
 
   const setModalOpen = (key: keyof typeof modals, isOpen: boolean) => {
@@ -61,22 +74,36 @@ export const useStockCostForm = () => {
   };
 
   // === Form State ===
-  const [formData, setFormData] = useState<StockCostFormData>(() => ({ ...emptyCostForm, created_by: userName } as any));
+  const [formData, setFormData] = useState<StockCostFormData>(() => ({ ...emptyCostForm, created_by: userName }));
   const [vehicleList, setVehicleList] = useState<CostVehicleItem[]>([]);
 
   // === Handlers ===
   const resetForm = () => {
-    setFormData({ ...emptyCostForm, created_by: userName } as any);
+    setFormData({ ...emptyCostForm, created_by: userName });
     setVehicleList([]);
     setEditingId(null);
     setActiveTab('cost');
   };
 
-  const handleLookupReceive = (code?: string) => {
-    const searchCode = code || formData.receive_ref_no.trim();
+  // Logic: Auto Generate Cost ID if empty or branch changes
+  useEffect(() => {
+    if (isFormOpen && !editingId) {
+      const branchInfo = branches.find(b => b.id === formData.branch_id);
+      const branchCode = branchInfo?.branch_code || 'B01';
+      const newId = generateDocumentNumber('SA', branchCode);
+      
+      // Update only if the branch code portion is different or it's empty
+      if (!formData.cost_code || !formData.cost_code.startsWith(`${branchCode}-`)) {
+        setFormData(prev => ({ ...prev, cost_code: newId }));
+      }
+    }
+  }, [isFormOpen, editingId, formData.branch_id, branches, generateDocumentNumber]);
+
+  const handleLookupReceive = (code?: string | any) => {
+    const searchCode = typeof code === 'string' ? code : formData.receive_ref_no.trim();
     if (!searchCode) return;
     
-    const found = receiveItems.find((r) => r.receive_code === searchCode);
+    const found = receiveItems.find((r) => r.receive_id === searchCode);
     if (!found) {
       Alert.error('ไม่พบข้อมูล', `ไม่พบใบรับรถเลขที่ ${searchCode}`);
       return;
@@ -84,12 +111,15 @@ export const useStockCostForm = () => {
 
     setFormData((p) => ({
       ...p,
-      receive_ref_no: found.receive_code,
+      receive_ref_no: found.receive_id,
       branch_id: found.branch_id,
-      supplier_id: found.creditor_code,
+      supplier_id: found.supplier_id,
       creditor_name: found.creditor_name,
       delivery_no: found.delivery_no || '',
       delivery_date: found.delivery_date || '',
+      tax_invoice_no: found.invoice_no || '',
+      tax_invoice_date: found.invoice_date || '',
+      invoice_issuer_name: found.invoice_issuer_name || found.creditor_name,
     }));
 
     setVehicleList(
@@ -98,21 +128,21 @@ export const useStockCostForm = () => {
         chassis_no: v.chassis_no,
         engine_no: v.engine_no,
         brand: v.brand,
-        model: v.model_desc,
-        variant: (v as any).variant ?? '',
-        product_type: (v as any).product_type ?? '',
+        model_desc: (v as any).model_desc || (v as any).model || '',
+        variant: (v as Record<string, any>).variant ?? '',
+        product_type: (v as Record<string, any>).product_type ?? '',
         color: v.color,
-        cc: v.cc,
+        cc: (v as Record<string, any>).cc || v.engine_size,
         quantity: 1,
-        cost_price: (v as any).cost_price || 0,
-        sell_price_vat: v.sell_price_vat,
+        cost_price: (v as Record<string, any>).cost_price || 0,
+        sell_price_vat: v.sale_price_vat,
       }))
     );
     
     setActiveTab('vehicles');
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: StockCostItem) => {
     setSelectedCostId(item.id);
     setEditingId(item.id);
     setFormData({
@@ -131,29 +161,32 @@ export const useStockCostForm = () => {
       tax_invoice_no: item.tax_invoice_no || '',
       tax_invoice_date: item.tax_invoice_date || '',
       tax_received_date: item.tax_received_date || '',
+      invoice_issuer_name: item.invoice_issuer_name || '',
       vat_rate: item.vat_rate || 7,
       status: item.status,
       note: item.note ?? '',
+      cancel_reason: item.cancel_reason,
+      cancelled_by: item.cancelled_by,
+      cancelled_date: item.cancelled_date,
       amount_before_tax: item.amount_before_tax || 0,
-      ...item,
+      vat_amount: item.vat_amount || 0,
+      total_amount_inc_tax: item.total_amount_inc_tax || 0,
       created_by: item.created_by || userName || 'SYSADMIN',
       created_date: item.created_date ? new Date(item.created_date).toISOString() : new Date().toISOString(),
-      updated_by: item.updated_by || userName || 'SYSADMIN',
-      updated_date: item.updated_date ? new Date(item.updated_date).toISOString() : new Date().toISOString(),
-    } as any);
+    });
     setVehicleList([...item.vehicles]);
     setIsFormOpen(true);
     setActiveTab('cost');
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirm('ยืนยันการลบ', 'คุณต้องการลบเอกสารต้นทุนนี้หรือไม่?', 'warning');
+    const result = await Alert.confirmDelete('คุณต้องการลบเอกสารต้นทุนนี้หรือไม่?');
     if (result.isConfirmed) deleteItem(id);
   };
 
   const handleSave = () => {
-    if (!formData.cost_code || !formData.receive_ref_no || !formData.branch_id) {
-      Alert.warning('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลหลักให้ครบถ้วน');
+    if (!formData.receive_ref_no || !formData.branch_id) {
+      Alert.warning('ข้อมูลไม่ครบ', 'กรุณาเลือกเลขใบรับสินค้าและสาขาให้ครบถ้วน');
       return;
     }
     if (vehicleList.length === 0) {
@@ -163,25 +196,25 @@ export const useStockCostForm = () => {
     }
 
     const vehicleFormList: CostVehicleFormData[] = vehicleList.map(v => ({
-      chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model: v.model,
+      chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model_desc: v.model_desc,
       variant: v.variant, product_type: v.product_type, color: v.color, cc: v.cc,
       quantity: v.quantity, cost_price: v.cost_price, sell_price_vat: v.sell_price_vat,
     }));
 
     const finalData = {
       ...formData,
-      due_date: dueDate,
+      due_date: dueDate as string,
       amount_before_tax: amountBeforeTaxValue,
       vat_amount: vatAmountValue,
       total_amount_inc_tax: totalAmountIncTaxValue,
     };
 
-    if (editingId) updateItem(editingId, finalData as any, vehicleFormList);
-    else addItem(finalData as any, vehicleFormList);
+    if (editingId) updateItem(editingId, finalData, vehicleFormList);
+    else addItem(finalData, vehicleFormList);
 
     resetForm();
     setIsFormOpen(false);
-    Alert.toast('บันทึกสำเร็จ', 'success');
+    Alert.success('บันทึกสำเร็จ');
   };
 
   const filteredItems = items.filter(i => {
@@ -197,20 +230,14 @@ export const useStockCostForm = () => {
   const creditorOptions = Array.from(
     new Map(
       receiveItems
-        .filter((i) => i.creditor_code || i.creditor_name)
+        .filter((i) => i.supplier_id || i.creditor_name)
         .map((i) => [
-          `${i.creditor_code}-${i.creditor_name}`,
-          { creditor_code: i.creditor_code, creditor_name: i.creditor_name },
+          `${i.supplier_id}-${i.creditor_name}`,
+          { creditor_code: i.supplier_id, creditor_name: i.creditor_name },
         ])
     ).values()
   );
-
-  const mockEmployees = [
-    { emp_code: 'EMP001', name: 'สมชาย สายตรวจ', position: 'ฝ่ายจัดซื้อ' },
-    { emp_code: 'EMP002', name: 'วิชัย ใจดี', position: 'ผู้จัดการคลัง' },
-    { emp_code: 'EMP003', name: 'กนกวรรณ ขยันเรียน', position: 'เจ้าหน้าที่บัญชี' },
-  ];
-
+  const mockEmployees = employees || [];
   const amountBeforeTaxValue = vehicleList.reduce((sum, v) => sum + (Number(v.cost_price || 0) * Number(v.quantity || 1)), 0);
   const vatAmountValue = (amountBeforeTaxValue * (formData.vat_rate || 0)) / 100;
   const totalAmountIncTaxValue = amountBeforeTaxValue + vatAmountValue;
@@ -231,7 +258,7 @@ export const useStockCostForm = () => {
       amount_before_tax: amountBeforeTaxValue,
       vat_amount: vatAmountValue,
       total_amount_inc_tax: totalAmountIncTaxValue,
-      due_date: dueDate
+      due_date: dueDate as string
     }));
   }, [amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue, dueDate]);
 

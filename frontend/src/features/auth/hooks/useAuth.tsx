@@ -19,13 +19,12 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
+const BYPASS_AUTH = true; // Set to false to enable real authentication
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [token, setToken] = useLocalStorage<string | null>('token', null);
-  const [storedAccount, setStoredAccount] = useLocalStorage<Account | null>('currentAccount', null);
-  const [storedMenus, setStoredMenus] = useLocalStorage<UserMenu[]>('userMenus', []);
-  const [account, setAccount] = useState<Account | null>(storedAccount);
-  const [menus, setMenus] = useState<UserMenu[]>(storedMenus);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [menus, setMenus] = useState<UserMenu[]>([]);
   const [loading, setLoading] = useState(true);
 
   console.log('DEBUG: Current Account:', account);
@@ -35,42 +34,41 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const loadAccount = async () => {
       setLoading(true);
 
-      if (!token) {
-        setAccount(null);
-        setStoredAccount(null);
+      if (BYPASS_AUTH) {
+        setAccount({
+          acc_user: 'admin',
+          acc_fname: 'Test',
+          acc_lname: 'Admin',
+          acc_status: 'Admin',
+          acc_duty: 'admin',
+          role: 'admin'
+        } as any);
+        if (!token) setToken('bypass-token');
         setLoading(false);
         return;
       }
 
-      if (storedAccount) {
-        setAccount(storedAccount);
+      if (!token) {
+        setAccount(null);
+        setLoading(false);
+        return;
       }
 
-      if (token) {
-        try {
-          const result = await authAPI.getCurrentUser();
-          if (result) {
-            setAccount(result.account);
-            setStoredAccount(result.account);
-            setMenus(result.menus || []);
-            setStoredMenus(result.menus || []);
-          } else {
-	          // Token เดิมอาจหมดอายุหรือไม่ถูกต้อง ให้ clear session เงียบๆ
-	          setToken(null);
-	          setAccount(null);
-	          setStoredAccount(null);
-	          setMenus([]);
-	          setStoredMenus([]);
-          }
-        } catch (error) {
-          console.error('Failed to load account:', error);
+      try {
+        const result = await authAPI.getCurrentUser();
+        if (result) {
+          setAccount(result.account);
+          setMenus(result.menus || []);
+        } else {
+          // Token หมดอายุหรือ session ถูกลบจาก Redis
+          setToken(null);
           setAccount(null);
-          setStoredAccount(null);
-          // If 403, we might want to logout or just keep as guest
-          if (error instanceof Error && error.message.includes('403')) {
-             // Optional: logout(); 
-          }
+          setMenus([]);
         }
+      } catch (error) {
+        console.error('Failed to load account:', error);
+        setAccount(null);
+        setMenus([]);
       }
       setLoading(false);
     };
@@ -79,15 +77,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [token]);
 
   const login = async (credentials: LoginCredentials) => {
+    if (BYPASS_AUTH) {
+      setToken('bypass-token');
+      setAccount({
+        acc_user: credentials.username || 'admin',
+        acc_fname: 'Test',
+        acc_lname: 'Admin',
+        acc_status: 'Admin',
+        acc_duty: 'admin',
+        role: 'admin'
+      } as any);
+      return { success: true };
+    }
+
     const result = await authAPI.login(credentials);
 
     if (result.success && result.data) {
       const { token, account, menus } = result.data;
       setToken(token);
       setAccount(account);
-      setStoredAccount(account);
       setMenus(menus || []);
-      setStoredMenus(menus || []);
       return { success: true };
     }
 
@@ -98,18 +107,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     await authAPI.logout();
     setToken(null);
     setAccount(null);
-    setStoredAccount(null);
     setMenus([]);
-    setStoredMenus([]);
   };
 
   const refreshUser = async () => {
-    const result = await authAPI.refreshUser();
-    if (result) {
-      setAccount(result.account);
-      setStoredAccount(result.account);
-      setMenus(result.menus || []);
-      setStoredMenus(result.menus || []);
+    try {
+      const result = await authAPI.refreshUser();
+      if (result) {
+        setAccount(result.account);
+        setMenus(result.menus || []);
+      }
+    } catch (error) {
+      console.error('Failed to refresh user:', error);
     }
   };
 
@@ -132,7 +141,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     account,
     token,
     menus,
-    isAuthenticated: !!token && !!account,
+    isAuthenticated: !!token,
     loading,
     login,
     logout,

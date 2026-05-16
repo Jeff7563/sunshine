@@ -1,0 +1,233 @@
+export type CreditApprovalStatus = 'W' | 'P' | 'C' | 'R' | 'U' | 'L';
+export type InterestRatePeriod = 'month' | 'year';
+export type RoundType = 'none' | '1' | '5' | '10';
+export type CarStatus = 'new' | 'old';
+
+// ─── Sales Installment Contract Types ───────────────────────────────────────
+
+export interface SalesAccessoryItem {
+  id: number;
+  code: string;
+  name: string;
+  is_gift: 'Y' | 'N' | 'A';
+  quantity: number;
+  unit_price: number;
+  discount: number;
+  source: 'internal' | 'external';
+}
+
+export interface SalesInstallmentContractFormData {
+  contract_no: string;
+  contract_date: string;
+  branch_id: number;
+  booking_no: string;
+  quotation_no: string;
+  credit_approval_no: string;
+  customer_id: string;
+  prefix: string;
+  first_name: string;
+  last_name: string;
+  id_card_no: string;
+  phone: string;
+  address: string;
+  salesperson_code: string;
+  finance_staff_code: string;
+  finance_company: string;
+  lease_term_months: number;
+  monthly_installment: number;
+  down_payment: number;
+  interest_rate: number;
+  tax_rate: number;
+  product_type: string;
+  brand: string;
+  model: string;
+  variant: string;
+  color: string;
+  size: string;
+  chassis_no: string;
+  engine_no: string;
+  vehicle_status: string;
+  vehicle_price: number;
+  vehicle_discount: number;
+  delivery_date: string;
+  actual_delivery_date: string;
+  accessories: SalesAccessoryItem[];
+  remark: string;
+  vatType: 'inclusive' | 'exclusive';
+  printAddress: string;
+  license_plate: string;
+  payment_method: string;
+  warehouse_code: string;
+  chassisNo: string;
+  down_payment_receipt :string;
+  down_payment_receipt_date: string;
+  first_monthly_payment : number;
+last_monthly_payment : number;
+next_monthly_payment :number;
+interest_amount :number;
+first_payment_date :string;
+last_payment_date :string;
+delivery_order_no :string;
+delivery_order_date :string;
+salesperson_name :string;
+sales_district :string;	 
+sales_region :string;
+late_payment_grace_period :number;
+late_payment_penalty_rate 	:number;
+effective_interest_rate :number;
+sales_commission :number;	 
+sales_activity_code :string;
+sales_activity_name :string;
+referrer_name :string;
+interest_calculation_method :string;
+discount_calculation_method :string;
+external_referrer_commission 	:number;
+other_expenses :number;
+remarks :string;
+paymentItems: { id: number; paidBy: string; label: string; hasTax: boolean; amount: number; discount: number; }[];
+  
+}
+
+export interface SalesInstallmentContractItem extends SalesInstallmentContractFormData {
+  id: number;
+  status: 'pending' | 'completed' | 'cancelled';
+  grand_total: number;
+}
+
+// ─── Credit Request Types ───────────────────────────────────────────────────
+
+export interface SalesInstallmentGuarantor {
+	id: number;
+	code: string;
+	name: string;
+	relation: string;
+}
+
+export interface SalesInstallmentCollateral {
+	id: number;
+	code: string;
+	detail: string;
+	note: string;
+}
+
+export interface SalesInstallmentCreditRequestFormData {
+	branch_id: number;
+	branchCode: string;
+	branchName: string;
+	requestDate: string;
+	creditRequestNo: string;
+	previousCreditRequestNo: string;
+	approvalStatus: CreditApprovalStatus;
+	customerId: string;
+	customerCode: string;
+	customerName: string;
+	firstName: string;
+	lastName: string;
+	salespersonId: string;
+	salespersonName: string;
+	productType: string;
+	brand: string;
+	model: string;
+	variant: string;
+	color: string;
+	size: string;
+	vehicleUser: string;
+	carStatus: CarStatus;
+	cashPriceWithVat: number;
+	downPaymentWithVat: number;
+	cashPriceBeforeVat: number;
+	downPaymentBeforeVat: number;
+	principalBeforeVat: number;
+	principalWithVat: number;
+	installmentMonths: number;
+	installmentTerms: number;
+	interestRate: number;
+	interestRatePeriod: InterestRatePeriod;
+	hirePurchaseInterestRate: number;
+	totalInterest: number;
+	installmentPriceBeforeVat: number;
+	installmentPerTermBeforeVat: number;
+	installmentPriceWithVat: number;
+	installmentPerTermWithVat: number;
+	vatRate: number;
+	lateFeeRate: number;
+	gracePeriodDays: number;
+	roundType: RoundType;
+	principalSummary: number;
+	vatSummary: number;
+	interestSummary: number;
+	contractTotal: number;
+    creditApproverId: string;
+    creditApproverName: string;
+    rejectionReason: string;
+    guarantors: SalesInstallmentGuarantor[];
+    collaterals: SalesInstallmentCollateral[];
+    remarks: string;
+    creditApprovalNo: string;
+    maxCreditScore: string;
+    creditScore: string;
+    approvalCreditScore: string;
+    
+
+}
+
+export const createEmptySalesInstallmentCreditRequestForm = (): SalesInstallmentCreditRequestFormData => ({
+	branch_id: 0,
+	branchCode: '',
+	branchName: '',
+	requestDate: new Date().toISOString().split('T')[0] ?? '',
+	creditRequestNo: '',
+	previousCreditRequestNo: '',
+    
+	approvalStatus: 'W',
+	customerId: '',
+	customerCode: '',
+	customerName: '',
+	firstName: '',
+	lastName: '',
+	salespersonId: '',
+	salespersonName: '',
+	productType: '',
+	brand: '',
+	model: '',
+	variant: '',
+	color: '',
+	size: '',
+	vehicleUser: '',
+	carStatus: 'new',
+	cashPriceWithVat: 0,
+	downPaymentWithVat: 0,
+	cashPriceBeforeVat: 0,
+	downPaymentBeforeVat: 0,
+	principalBeforeVat: 0,
+	principalWithVat: 0,
+	installmentMonths: 0,
+	installmentTerms: 0,
+	interestRate: 0,
+	interestRatePeriod: 'month',
+	hirePurchaseInterestRate: 0,
+	totalInterest: 0,
+	installmentPriceBeforeVat: 0,
+	installmentPerTermBeforeVat: 0,
+	installmentPriceWithVat: 0,
+	installmentPerTermWithVat: 0,
+	vatRate: 7,
+	lateFeeRate: 0,
+	gracePeriodDays: 0,
+	roundType: 'none',
+	principalSummary: 0,
+	vatSummary: 0,
+	interestSummary: 0,
+	contractTotal: 0,
+    creditApproverId: '',
+    creditApproverName: '',
+    rejectionReason: '',
+    guarantors: [],
+    collaterals: [],
+    remarks: '',
+    creditApprovalNo: '',
+    maxCreditScore: '',
+    creditScore: '',
+    approvalCreditScore: '',
+});
+

@@ -1,13 +1,17 @@
-import { useState, useMemo } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { useState, useMemo, useRef } from 'react';
+import { TbEdit, TbTrash, TbPlus, TbX, TbUser } from 'react-icons/tb';
+import { FaUser } from 'react-icons/fa6';
+import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import type { NamePrefix, NamePrefixFormData } from '../types';
 import { NAME_PREFIX_MOCK_DATA, NAME_PREFIX_INITIAL_FORM } from '../mocks/namePrefix.mocks';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const NamePrefixSetup = () => {
   const [items, setItems] = useState<NamePrefix[]>(NAME_PREFIX_MOCK_DATA);
@@ -15,6 +19,7 @@ const NamePrefixSetup = () => {
   const [formData, setFormData] = useState<NamePrefixFormData>(NAME_PREFIX_INITIAL_FORM);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
     () =>
@@ -26,14 +31,51 @@ const NamePrefixSetup = () => {
     [items, searchTerm]
   );
 
-  const handleSubmit = () => {
+  const columns: ColumnDefinition<NamePrefix>[] = [
+    {
+      header: 'รหัสคำนำหน้า',
+      key: 'prefixCode',
+      width: '20%',
+    },
+    {
+      header: 'คำนำหน้าชื่อ',
+      key: 'prefixName',
+      width: '50%',
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '15%',
+      render: (item: NamePrefix) => (
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEdit(item);
+            }}
+            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+            title="แก้ไข"
+          >
+            <TbEdit className="w-4 h-4" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete(item.id);
+            }}
+            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+            title="ลบ"
+          >
+            <TbTrash className="w-4 h-4" />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
+  const handleSubmit = async () => {
     if (!formData.prefixCode || !formData.prefixName) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
-        confirmButtonColor: '#f97316',
-      });
+      await Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด');
       return;
     }
 
@@ -47,12 +89,10 @@ const NamePrefixSetup = () => {
       setItems((prev) => [...prev, newItem]);
     }
 
-    Swal.fire({
-      icon: 'success',
-      title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-      confirmButtonColor: '#f97316',
-    });
+    await Alert.success(
+      editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+      editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+    );
 
     resetForm();
   };
@@ -61,30 +101,14 @@ const NamePrefixSetup = () => {
     setEditingId(item.id);
     setFormData({ ...item });
     setShowForm(true);
-    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleDelete = (id: number) => {
-    Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-    }).then((result) => {
-      if (result.isConfirmed) {
-        setItems((prev) => prev.filter((item) => item.id !== id));
-        Swal.fire({
-          icon: 'success',
-          title: 'ลบสำเร็จ',
-          text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-          confirmButtonColor: '#f97316',
-        });
-      }
-    });
+  const handleDelete = async (id: number) => {
+    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
+    if (!result.isConfirmed) return;
+    setItems((prev) => prev.filter((item) => item.id !== id));
+    await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
   };
 
   const resetForm = () => {
@@ -93,62 +117,61 @@ const NamePrefixSetup = () => {
     setShowForm(false);
   };
 
+  const headerActions = (
+    <>
+      {!showForm && editingId === null && (
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+        >
+          <TbPlus className="w-4 h-4" />
+          เพิ่มข้อมูล
+        </button>
+      )}
+      <div className="w-80">
+        <SearchFilter
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="ค้นหารหัส, คำนำหน้าชื่อ..."
+        />
+      </div>
+    </>
+  );
+
   return (
     <div className="space-y-6">
-      {!showForm && !editingId && (
-        <div className="flex justify-end">
-          <button
-            onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-          >
-            <TbPlus className="w-4 h-4" />
-            เพิ่มข้อมูล
-          </button>
-        </div>
-      )}
+      <SetupPageHeader title="คำนำหน้าชื่อ" subtitle="Setup Name Prefixes - จัดการข้อมูลคำนำหน้าชื่อ" icon={TbUser} />
 
-      {/* Form Section */}
       {(showForm || editingId !== null) && (
-      <FormSection
-        id="form-section"
-        title={editingId ? 'แก้ไขคำนำหน้าชื่อ' : 'เพิ่มคำนำหน้าชื่อใหม่'}
-        className="transition-all"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <FormInput
-            label="รหัสคำนำหน้าชื่อ"
-            placeholder="ระบุรหัสคำนำหน้าชื่อ"
-            value={formData.prefixCode}
-            onChange={(value) => setFormData({ ...formData, prefixCode: String(value) })}
-            required
-          />
-          <FormInput
-            label="คำนำหน้าชื่อ"
-            placeholder="ระบุคำนำหน้าชื่อ"
-            value={formData.prefixName}
-            onChange={(value) => setFormData({ ...formData, prefixName: String(value) })}
-            required
-          />
-        </div>
+        <FormSection
+          ref={formSectionRef}
+          title={editingId ? 'แก้ไขคำนำหน้าชื่อ' : 'เพิ่มคำนำหน้าชื่อใหม่'}
+          className="transition-all"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <FormInput
+              label="รหัสคำนำหน้า"
+              placeholder="เช่น Mr, Ms, Miss, Dr, ระบุชื่อคำนำหน้า"
+              value={formData.prefixCode}
+              onChange={(value) => setFormData({ ...formData, prefixCode: String(value) })}
+              required
+            />
+            <FormInput
+              label="คำนำหน้าชื่อ"
+              placeholder="ระบุคำนำหน้าชื่อ"
+              value={formData.prefixName}
+              onChange={(value) => setFormData({ ...formData, prefixName: String(value) })}
+              required
+            />
+          </div>
 
-        <div className="flex items-center gap-3 mt-6 pt-5 border-t border-gray-100">
-          <button
-            onClick={handleSubmit}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-          >
-            {editingId ? (
-              <>
-                <TbEdit className="w-4 h-4" />
-                บันทึกการแก้ไข
-              </>
-            ) : (
-              <>
-                <TbPlus className="w-4 h-4" />
-                เพิ่มข้อมูล
-              </>
-            )}
-          </button>
-          {editingId && (
+          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+            <button
+              onClick={handleSubmit}
+              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            >
+              {editingId ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล'}
+            </button>
             <button
               onClick={resetForm}
               className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
@@ -156,76 +179,19 @@ const NamePrefixSetup = () => {
               <TbX className="w-4 h-4" />
               ยกเลิก
             </button>
-          )}
-        </div>
-      </FormSection>
+          </div>
+        </FormSection>
       )}
 
-      {/* Data Table Section */}
-      <FormSection
+      <DashboardMainTable
         title="รายการคำนำหน้าชื่อ"
-        rightContent={
-          <div className="w-80">
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, คำนำหน้าชื่อ..."
-            />
-          </div>
-        }
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  รหัส
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  คำนำหน้าชื่อ
-                </th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  จัดการ
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {filteredItems.length === 0 ? (
-                <tr>
-                  <td colSpan={3} className="px-6 py-8 text-center text-gray-400">
-                    {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
-                  </td>
-                </tr>
-              ) : (
-                filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
-                  <td className="px-4 py-4 text-sm font-medium text-gray-900">{item.prefixCode}</td>
-                  <td className="px-4 py-4 text-sm text-gray-700">{item.prefixName}</td>
-                  <td className="px-4 py-4 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <button
-                        onClick={() => handleEdit(item)}
-                        className="p-2 rounded-lg text-primary-600 hover:bg-primary-50 hover:text-primary-700 transition-colors"
-                        title="แก้ไข"
-                      >
-                        <TbEdit className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(item.id)}
-                        className="p-2 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
-                        title="ลบ"
-                      >
-                        <TbTrash className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-            </tbody>
-          </table>
-        </div>
-      </FormSection>
+        subtitle={`${filteredItems.length} รายการ`}
+        icon={FaUser}
+        columns={columns}
+        data={filteredItems}
+        loading={false}
+        headerActions={headerActions}
+      />
     </div>
   );
 };

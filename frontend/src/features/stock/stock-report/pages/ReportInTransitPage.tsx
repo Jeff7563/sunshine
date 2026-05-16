@@ -1,24 +1,40 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbReportAnalytics, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbCopy, TbDownload } from 'react-icons/tb';
+import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop } from '../../components';
-import { Alert } from '@/utils/sweetalert';
+import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
+import type { Account } from '@/features/auth/types';
+import { StockTransferItem, TransferVehicle } from '../../stock-transfer/types';
 
 type PrintType = 'horizontal' | 'vertical';
+
+interface InTransitVehicle extends TransferVehicle {
+  transfer_no: string;
+  transfer_date: string;
+  from_branch_name: string;
+  to_branch_name: string;
+  status: string;
+}
+import { stockReportApi } from '../services/reportApi';
+import { createAuditEntry } from '../../utils/auditLogger';
+
+// ... (other types)
 
 const ReportInTransitPage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [processedData, setProcessedData] = useState<any[]>([]);
+  const tableRef = useRef<HTMLDivElement>(null);
+  const [processedData, setProcessedData] = useState<InTransitVehicle[]>([]);
+  const [loading, setLoading] = useState(false);
   const { items } = useStockTransfer();
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const auth = useAuth();
-  const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ (Administrator)';
+  const account = auth?.account as Account | null;
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     from_branch_id: '', from_branch_name: '',
@@ -28,61 +44,139 @@ const ReportInTransitPage = () => {
   });
 
   const [printType, setPrintType] = useState<PrintType>('horizontal');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [shouldScroll, setShouldScroll] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+
+  useEffect(() => {
+    if (shouldScroll) {
+      const timer = setTimeout(() => {
+        tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setShouldScroll(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldScroll]);
 
   const [modals, setModals] = useState({
     from_branch: false, to_branch: false,
   });
   const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
 
-  const inTransitVehicles = items
-    .flatMap((item) => item.vehicles.map((v) => ({
-      ...v,
-      transfer_no: item.transfer_code,
-      transfer_date: item.transfer_date,
-      from_branch_name: item.from_branch_name,
-      to_branch_name: item.to_branch_name,
-      status: item.status,
-    })))
-    .filter((v) => {
-      if (filters.date_from && v.transfer_date < filters.date_from) return false;
-      if (filters.date_to && v.transfer_date > filters.date_to) return false;
-      if (filters.from_branch_name && !v.from_branch_name.includes(filters.from_branch_name)) return false;
-      if (filters.to_branch_name && !v.to_branch_name.includes(filters.to_branch_name)) return false;
-      return true;
-    });
+  const inTransitVehicles: InTransitVehicle[] = useMemo(() => {
+    return items
+      .flatMap((item: StockTransferItem) => item.vehicles.map((v) => ({
+        ...v,
+        transfer_no: item.transfer_no,
+        transfer_date: item.transfer_date,
+        from_branch_name: item.from_branch_name || '-',
+        to_branch_name: item.to_branch_name || '-',
+        status: item.status,
+      })))
+      .filter((v: InTransitVehicle) => {
+        if (filters.date_from && v.transfer_date < filters.date_from) return false;
+        if (filters.date_to && v.transfer_date > filters.date_to) return false;
+        if (filters.from_branch_name && !v.from_branch_name.includes(filters.from_branch_name)) return false;
+        if (filters.to_branch_name && !v.to_branch_name.includes(filters.to_branch_name)) return false;
+        return true;
+      });
+  }, [items, filters]);
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-semibold text-gray-900 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-white transition-all';
-  const labelCls = 'text-[13px] font-semibold text-gray-700 leading-tight';
+  const handleProcess = async () => {
+    setLoading(true);
+    try {
+      // 📡 เรียกใช้ API Service สำหรับรายงานรถค้างส่ง
+      const apiData = await stockReportApi.getInTransit(filters);
+      
+      if (apiData && apiData.length > 0) {
+        setProcessedData(apiData);
+      } else {
+        // Fallback: ใช้ Logic เดิมในหน้าจอ
+        setProcessedData(inTransitVehicles);
+      }
+      setShowResults(true);
+      setShouldScroll(true);
+    } catch (error) {
+      console.error('Report processing failed:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleExportExcel = () => {
+    exportRawToExcel(processedData, 'InTransitReport.xlsx');
+    
+    // 🛡️ SECURITY: บันทึก Audit Log เมื่อมีการส่งออกข้อมูลรายงานรถค้างส่ง
+    const auditLog = createAuditEntry({
+      action_type: 'EXPORT',
+      module_name: 'report-in-transit',
+      ref_no: `FROM-${filters.from_branch_name || 'ALL'}-TO-${filters.to_branch_name || 'ALL'}`,
+      performed_by: userName,
+      reason: 'ส่งออกรายงานรถค้างส่ง (Excel)',
+      changes: [{ field_name: 'record_count', field_label: 'จำนวนรายการที่ส่งออก', old_value: '-', new_value: String(processedData.length) }]
+    });
+    console.log('[SECURITY AUDIT]: In-Transit Report Exported', auditLog);
+  };
+
+  const paginatedInTransit = processedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
+  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-    <div className="space-y-2">
+    <div className="flex flex-col group/field">
       <label className={labelCls}>{label}</label>
-      <div className="relative">
-        <input readOnly value={value} placeholder="-- ทั้งหมด --" onClick={onClick} className={`${inputCls} cursor-pointer pr-10`} />
-        <TbCopy size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300" />
+      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
+        <input 
+          readOnly 
+          value={value} 
+          placeholder="-- ทั้งหมด --" 
+          onClick={onClick} 
+          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
+        />
+        <button 
+          onClick={onClick}
+          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+        >
+          <TbFolder size={20} />
+        </button>
       </div>
     </div>
   );
 
   return (
-    <div className="animate-in fade-in duration-500 flex flex-col h-full bg-white overflow-hidden">
+    <div className="flex flex-col h-full bg-white overflow-hidden relative">
+      {/* Loading Overlay */}
+      {loading && (
+        <div className="absolute inset-0 z-[100] bg-white/60 backdrop-blur-sm flex flex-col items-center justify-center gap-4 animate-in fade-in duration-300">
+          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
+          <p className="text-orange-600 font-bold animate-pulse">กำลังดึงข้อมูลรายการรถค้างส่ง...</p>
+        </div>
+      )}
+
       {/* Top Bar */}
-      <div className="shrink-0 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 bg-white">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"><FaArrowLeft size={16} /></button>
-          <div className="flex items-center gap-3">
-            <PageHeader icon={TbReportAnalytics} title="รายงาน Stock Intransit" breadcrumbs={[{ label: 'Stock' }, { label: 'Report' }, { label: 'In-Transit', active: true }]} />
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
+        <div className="flex-1 flex items-center gap-3">
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
+          <div className="flex items-baseline gap-4">
+            <PageHeader icon={TbChartBar} title="รายงาน Stock Intransit" />
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => exportRawToExcel(inTransitVehicles, 'InTransitReport.xlsx')} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all active:scale-95">
-            <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-semibold text-[10px] text-gray-500 shadow-sm"><TbDownload size={14} /></div> Export
+
+        <div className="flex items-center gap-3">
+          <button onClick={handleExportExcel} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
+            <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
-          <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all active:scale-95">
-            <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-semibold text-[10px] text-gray-500 shadow-sm"><TbPrinter size={14} /></div> Print
+          <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
+            <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
-          <button onClick={() => setProcessedData(inTransitVehicles)} className="flex items-center gap-2 px-5 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 transition-all active:scale-95">
-            <div className="w-5 h-5 rounded-md bg-orange-400/50 flex items-center justify-center font-semibold text-[10px] text-white shadow-sm"><TbPlayerPlay size={14} /></div> ประมวลผลหน้าจอ
+          <button 
+            disabled={loading}
+            onClick={handleProcess} 
+            className={`flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all shadow-xl shadow-orange-200/50 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+          >
+            <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>
         </div>
       </div>
@@ -104,55 +198,76 @@ const ReportInTransitPage = () => {
 
           <p className="text-[11px] font-bold text-gray-400 italic">**การเลือก ค่าเริ่มต้นไม่ต้องมีวันที่</p>
 
-
-
-          {/* Result Table */}
-          {processedData.length > 0 && (
-            <section className="bg-white rounded-[24px] border border-gray-100 overflow-hidden mt-4 print-section shadow-sm">
-              <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/30">
-                <span className="text-[13px] font-bold text-gray-700">ผลลัพธ์รายการสินค้าระหว่างทาง</span>
-                <span className="px-3 py-1 bg-amber-50 text-amber-600 border border-amber-100 rounded-lg text-[12px] font-bold">{processedData.length} คันกำลังเดินทาง</span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead className="bg-gray-50/50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
-                    <tr>
-                      <th className="px-5 py-4">#</th>
-                      <th className="px-5 py-4">เลขที่โอน</th>
-                      <th className="px-5 py-4">วันที่โอน</th>
-                      <th className="px-5 py-4">ต้นทาง</th>
-                      <th className="px-5 py-4">ปลายทาง</th>
-                      <th className="px-5 py-4">ยี่ห้อ / รุ่น</th>
-                      <th className="px-5 py-4">สี</th>
-                      <th className="px-5 py-4">เลขตัวถัง</th>
-                      <th className="px-5 py-4 text-center">สถานะ</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {processedData.map((v, i) => (
-                      <tr key={`${v.transfer_no}-${v.chassis_no}-${i}`} className="hover:bg-amber-50/20 transition-colors">
-                        <td className="px-5 py-3.5 text-[11px] font-bold text-gray-300">{i + 1}</td>
-                        <td className="px-5 py-3.5 font-mono text-[12px] font-bold text-indigo-700">{v.transfer_no}</td>
-                        <td className="px-5 py-3.5 text-[13px] font-bold text-gray-600">{v.transfer_date}</td>
-                        <td className="px-5 py-3.5 text-[13px] font-bold text-gray-700">{v.from_branch_name}</td>
-                        <td className="px-5 py-3.5 text-[13px] font-bold text-gray-700">{v.to_branch_name}</td>
-                        <td className="px-5 py-3.5 text-[13px] font-bold text-gray-800">{v.brand} {v.model}</td>
-                        <td className="px-5 py-3.5 text-[11px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</td>
-                        <td className="px-5 py-3.5 font-mono text-[12px] font-bold text-gray-800">{v.chassis_no}</td>
-                        <td className="px-5 py-3.5 text-center">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-100 uppercase tracking-widest">In-Transit</span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot className="bg-gray-50 border-t border-gray-100">
-                    <tr>
-                      <td colSpan={9} className="px-5 py-3.5 text-right text-[13px] font-bold text-gray-500">รวมทั้งหมด {processedData.length} รายการ</td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            </section>
+          {/* Result Table Section */}
+          {showResults && (
+            <div ref={tableRef} className="mt-8 print-section">
+              {processedData.length > 0 ? (
+                <DashboardMainTable
+                  title="ผลลัพธ์สินค้าระหว่างทาง"
+                  subtitle={`สินค้าระหว่างทางรวม: ${processedData.length} คัน`}
+                  icon={TbChartBar}
+                  data={paginatedInTransit.map((v, i) => ({ ...v, id: i }))}
+                  columns={[
+                    {
+                      header: '#',
+                      width: '60px',
+                      align: 'center',
+                      render: (_, i) => <span className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</span>
+                    },
+                    {
+                      header: 'เลขที่ใบโอน',
+                      render: (v: any) => <span className="text-orange-600 font-bold tracking-tight">{(v as InTransitVehicle).transfer_no}</span>
+                    },
+                    {
+                      header: 'วันที่โอน',
+                      render: (v: any) => <span className="text-gray-600 font-bold tabular-nums">{(v as InTransitVehicle).transfer_date}</span>
+                    },
+                    {
+                      header: 'ต้นทาง (From)',
+                      render: (v: any) => <span className="text-gray-700 font-bold">{(v as InTransitVehicle).from_branch_name}</span>
+                    },
+                    {
+                      header: 'ปลายทาง (To)',
+                      render: (v: any) => <span className="text-gray-700 font-bold">{(v as InTransitVehicle).to_branch_name}</span>
+                    },
+                    {
+                      header: 'รถ (ยี่ห้อ/รุ่น)',
+                      render: (v: any) => <span className="text-gray-950 font-bold uppercase tracking-tight">{(v as InTransitVehicle).brand} {(v as InTransitVehicle).model}</span>
+                    },
+                    {
+                      header: 'เลขตัวถัง (VIN)',
+                      render: (v: any) => <span className="text-gray-950 font-bold tracking-tight">{(v as InTransitVehicle).chassis_no}</span>
+                    },
+                    {
+                      header: 'สถานะ',
+                      align: 'center',
+                      render: () => <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">In-Transit</span>
+                    }
+                  ]}
+                  pagination={{
+                    currentPage,
+                    totalItems: processedData.length,
+                    pageSize,
+                    onPageChange: setCurrentPage,
+                    onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
+                  }}
+                  footer={
+                    <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
+                      <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดระหว่างทางทั้งสิ้น:</span>
+                      <span className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{processedData.length} คัน</span>
+                    </div>
+                  }
+                />
+              ) : (
+                <div className="bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200 p-20 text-center">
+                  <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-400">
+                    <TbFilter size={40} />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">ไม่พบข้อมูลสินค้าระหว่างทาง</h3>
+                  <p className="text-gray-500 font-medium">กรุณาตรวจสอบการเลือกวันที่หรือสาขาอีกครั้ง</p>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -161,31 +276,47 @@ const ReportInTransitPage = () => {
           <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3></div>
           
           {/* การวางแนว */}
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">การวางแนวพิมพ์</label>
-            <div className="space-y-1.5">
+          <div className="space-y-3">
+            <label className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</label>
+            <div className="grid grid-cols-1 gap-2">
               {[
-                { val: 'horizontal', label: 'แนวนอน (Horizontal)' },
-                { val: 'vertical', label: 'แนวตั้ง (Vertical)' }
+                { val: 'horizontal', label: 'แนวนอน' },
+                { val: 'vertical', label: 'แนวตั้ง' }
               ].map(({ val, label }) => (
-                <button key={val} onClick={() => setPrintType(val as PrintType)} className={`w-full text-left px-4 py-3 rounded-xl text-[14px] font-bold transition-all ${printType === val ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200' : 'text-gray-600 hover:bg-gray-50'}`}>{label}</button>
+                <button 
+                  key={val} 
+                  onClick={() => setPrintType(val as PrintType)} 
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
+                    printType === val 
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                  }`}
+                >
+                  {printType === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {label}
+                </button>
               ))}
             </div>
           </div>
           
-          <div className="bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-emerald-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
-            <p className="text-[13px] font-bold text-emerald-800">{userName}</p>
+          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
+            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
           </div>
           
           {processedData.length > 0 && (
-            <div className="space-y-2">
-              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สรุปผล</label>
-              <div className="bg-amber-50 rounded-2xl border border-amber-100 p-4 space-y-3 shadow-inner">
+            <div className="space-y-3">
+              <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">สรุปข้อมูล</label>
+              <div className="bg-gray-950 rounded-2xl border border-gray-800 p-5 space-y-4 shadow-xl">
                 <div className="flex justify-between items-center">
-                  <span className="text-[12px] font-bold text-amber-700">จำนวนรถระหว่างทาง</span>
-                  <span className="text-[16px] font-bold text-amber-600">{processedData.length} คัน</span>
+                  <span className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">In-Transit</span>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-[24px] font-bold text-white tracking-tighter">{processedData.length}</span>
+                    <span className="text-[10px] font-bold text-orange-500 uppercase">คัน</span>
+                  </div>
                 </div>
+                <div className="w-full h-px bg-gray-800" />
+                <p className="text-[10px] font-medium text-gray-400 italic text-center">สินค้าทั้งหมดกำลังอยู่ระหว่างการขนส่ง</p>
               </div>
             </div>
           )}
@@ -193,8 +324,8 @@ const ReportInTransitPage = () => {
       </div>
 
       {/* Lookup Modals */}
-      <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
-      <LookupModal open={modals.to_branch} title="เลือกสาขาปลายทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('to_branch', false)} onSelect={(b) => { setFilters(p => ({ ...p, to_branch_id: String(b.branch_id), to_branch_name: String(b.branch_name) })); setModal('to_branch', false); }} />
+      <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
+      <LookupModal open={modals.to_branch} title="เลือกสาขาปลายทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('to_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, to_branch_id: String(b.branch_id), to_branch_name: String(b.branch_name) })); setModal('to_branch', false); }} />
       <ScrollToTop containerRef={scrollRef} />
     </div>
   );

@@ -2,15 +2,16 @@
 import FormSection from '../../shared/components/FormSection';
 import FormInput from '../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
+import SearchFilter from '../../../shared/components/SearchFilter';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import SetupTableSection from '../../shared/components/SetupTableSection';
-import StatusBadge from '../../shared/components/StatusBadge';
 import ActionButtons from '../../shared/components/ActionButtons';
 import type { ConditionItem, ConditionFormData } from '../types';
 import { CONDITION_MOCK_DATA, CONDITION_INITIAL_FORM } from '../mocks/conditions.mocks';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const ConditionsSetup = () => {
   const {
@@ -27,22 +28,50 @@ const ConditionsSetup = () => {
       cond_name: item.cond_name,
       is_active: item.is_active ?? item.isActive !== false,
     }),
-    toItem: (form, id) => ({ cond_id: id, cond_name: form.cond_name, isActive: form.is_active, is_active: form.is_active }),
+    toItem: (form, id) => ({ id, cond_id: id, cond_name: form.cond_name, isActive: form.is_active, is_active: form.is_active }),
     validate: (form) => (!form.cond_name ? 'กรุณากรอกชื่อสภาพพาหนะ' : null),
     idField: 'cond_id',
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสภาพพาหนะนี้?',
     entityLabel: 'สภาพพาหนะ',
   });
 
+  const columns: ColumnDefinition<ConditionItem>[] = [
+    {
+      header: 'Cond ID',
+      key: 'cond_id',
+      width: '30%',
+    },
+    {
+      header: 'ชื่อสภาพพาหนะ',
+      key: 'cond_name',
+    },
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '150px',
+      render: (item) => (
+        <span className={item.is_active ?? item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active ?? item.isActive !== false ? 'เปิด' : 'ปิด'}
+        </span>
+      ),
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '120px',
+      render: (item) => (
+        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.cond_id)} />
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <SetupPageHeader title="สภาพพาหนะ" subtitle="จัดการข้อมูลสภาพพาหนะที่ใช้ในระบบ" icon={FaShieldHalved} />
 
-      {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
-
       {(showForm || editingId !== null) && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
               label="ชื่อสภาพพาหนะ" placeholder="เช่น สภาพดีมาก" required
               value={formData.cond_name}
@@ -56,30 +85,28 @@ const ConditionsSetup = () => {
         </FormSection>
       )}
 
-      <SetupTableSection
-        searchTerm={searchTerm} onSearchChange={setSearchTerm}
-        searchPlaceholder="ค้นหา Cond ID, ชื่อสภาพพาหนะ..."
-        pagination={pagination} colSpan={4}
-        tableHeader={
-          <tr>
-            <th className="px-6 py-4 font-bold">Cond ID</th>
-            <th className="px-6 py-4 font-bold">ชื่อสภาพพาหนะ</th>
-            <th className="px-6 py-4 font-bold text-center">สถานะ</th>
-            <th className="px-4 py-3 text-center font-semibold">จัดการ</th>
-          </tr>
+      <DashboardMainTable<ConditionItem>
+        title="รายการข้อมูลที่บันทึกแล้ว"
+        subtitle="สภาพพาหนะ"
+        icon={FaShieldHalved}
+        columns={columns}
+        data={pagination.pagedItems}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        headerActions={
+          <>
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา Cond ID, ชื่อสภาพพาหนะ..." />
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+          </>
         }
-      >
-        {(pagination.pagedItems as ConditionItem[]).map((item) => (
-          <tr key={item.cond_id} className="hover:bg-orange-50/30 transition-all">
-            <td className="px-6 py-4 font-medium text-gray-900">{item.cond_id}</td>
-            <td className="px-6 py-4 text-gray-600 font-medium">{item.cond_name}</td>
-            <td className="px-6 py-4 text-center"><StatusBadge isActive={item.is_active} /></td>
-            <td className="px-4 py-4 text-center">
-              <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.cond_id)} />
-            </td>
-          </tr>
-        ))}
-      </SetupTableSection>
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
+      />
     </div>
   );
 };

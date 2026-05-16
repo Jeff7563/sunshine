@@ -3,10 +3,11 @@ import { FaMagnifyingGlass, FaRotateLeft, FaEye } from 'react-icons/fa6';
 import { useInquiry } from '../../hooks/useInquiry';
 import { inquiryApi } from '../services/inquiryApi';
 import type { InquiryResultItem } from '../../types';
-import type { LookupColumn } from '../../components/LookupModal';
-import LookupInput from '../../components/LookupInput';
-import Pagination from '../../components/Pagination';
+import type { LookupColumn } from '../../../../components/LookupModal';
+import LookupInput from '../../../../components/LookupInput';
+import Pagination from '../../../../components/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
+import { formatDateDMY } from '../../../../utils/format';
 
 const InquiryByConditionsPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiry();
@@ -248,6 +249,7 @@ const InquiryByConditionsPage = () => {
               placeholder="ระบุขนาด CC"
               value={ccMin || ''}
               onChange={(e) => setCcMin(e.target.value ? Number(e.target.value) : undefined)}
+              onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
               className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none transition-all"
             />
           </div>
@@ -485,7 +487,7 @@ const InquiryByConditionsPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่แจ้งย้าย</p>
-                  <p className="text-sm text-gray-700">{selectedResult.transferNotifyDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.transferNotifyDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สถานที่รับ</p>
@@ -497,7 +499,7 @@ const InquiryByConditionsPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่รับ</p>
-                  <p className="text-sm text-gray-700">{selectedResult.receivingDate || '-'}</p>
+                  <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.receivingDate)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเหตุ</p>

@@ -16,8 +16,6 @@ export { StatusSetup } from './product-status';
 // Export shared UI primitives (internal to setup-product)
 export { default as FormInput } from './shared/components/FormInput';
 export { default as FormSection } from './shared/components/FormSection';
-export { default as SearchableDropdown } from './shared/components/SearchableDropdown';
-export { default as ModelLookup } from './shared/components/ModelLookup';
 export { default as StatusBadge } from './shared/components/StatusBadge';
 export { default as ActionButtons } from './shared/components/ActionButtons';
 export { default as SetupPageHeader } from './shared/components/SetupPageHeader';
@@ -27,6 +25,7 @@ export { default as SetupTableSection } from './shared/components/SetupTableSect
 
 // Export shared hook
 export { useSetupCrud } from './shared/hooks/useSetupCrud';
+export { useSetupProduct } from './shared/hooks/useSetupProduct';
 
 // NOTE: TabNavigation is owned by parameters/layout — import it directly from there,
 // not via this feature barrel, to avoid cross-feature coupling.

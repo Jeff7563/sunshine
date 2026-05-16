@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { TbAlertTriangle, TbX } from 'react-icons/tb';
 
 interface VoidModalProps {
@@ -8,9 +9,11 @@ interface VoidModalProps {
   docNo: string;
   docType: string;
   title?: string;
+  requestedBy?: string;
+  voidDate?: string;
 }
 
-const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title }: VoidModalProps) => {
+const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedBy, voidDate }: VoidModalProps) => {
   const [remark, setRemark] = useState('');
 
   if (!open) return null;
@@ -21,64 +24,88 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title }: VoidModa
     setRemark('');
   };
 
-  return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg mx-4 overflow-hidden animate-in zoom-in-95 duration-300 border border-white/20">
-        {/* Header */}
-        <div className="px-8 py-6 border-b border-gray-100 flex items-center justify-between bg-white relative">
-          <div className="flex items-center gap-5">
-            <div className="p-3 bg-rose-50 text-rose-500 rounded-2xl border border-rose-100 shadow-inner">
-              <TbAlertTriangle size={24} />
+  return createPortal(
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-300">
+      {/* Premium Void Modal */}
+      <div className="bg-white rounded-[2.5rem] w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-300">
+
+        {/* Modal Header - Premium Dark Style (Red Fade for Void) */}
+        <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-rose-900 px-8 py-7 text-white relative">
+          <div className="absolute top-0 right-0 w-40 h-40 bg-rose-500/10 rounded-full -mr-20 -mt-20 blur-3xl" />
+
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-rose-500/20 rounded-2xl flex items-center justify-center border border-rose-400/30 text-rose-400">
+                <TbAlertTriangle size={26} />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold tracking-tight text-white">{title || 'ยกเลิกเอกสาร'}</h3>
+              </div>
             </div>
-            <div>
-              <h3 className="font-semibold text-gray-800 text-lg tracking-tight leading-none">{title || 'ยืนยันการยกเลิกเอกสาร'}</h3>
-              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mt-1.5">Action Authorization Required</p>
-            </div>
+
+            <button
+              onClick={onClose}
+              className="w-10 h-10 flex items-center justify-center rounded-2xl bg-white/5 hover:bg-white/10 transition-all text-white/50 hover:text-white"
+            >
+              <TbX size={20} />
+            </button>
           </div>
-          <button onClick={onClose} className="p-2.5 hover:bg-gray-100 rounded-xl transition-all active:scale-90 text-gray-300">
-            <TbX size={20} />
-          </button>
         </div>
 
-        {/* Body Content */}
-        <div className="px-8 py-8 space-y-6">
-          <div className="grid grid-cols-3 items-center gap-4">
-            <span className="text-[12px] font-semibold text-gray-400 uppercase tracking-widest text-right">Document Type</span>
-            <div className="col-span-2 px-5 py-2.5 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-semibold text-gray-700 shadow-inner">{docType}</div>
+        {/* Body Content - V4 Standard Typography */}
+        <div className="p-10 space-y-6 bg-white">
+          <div className="space-y-4">
+            {[
+              { label: 'Document Type', value: docType },
+              { label: 'Reference No.', value: docNo, highlight: true },
+              { label: 'ผู้ขอยกเลิก', value: requestedBy || 'ไม่ระบุ' },
+              { label: 'วันที่ยกเลิก', value: voidDate || '-' },
+            ].map((item, idx) => (
+              <div key={idx} className="flex items-center justify-between gap-6 border-b border-slate-50 pb-4 last:border-0 last:pb-0">
+                <span className="text-base font-semibold text-slate-500 shrink-0 uppercase tracking-tight">{item.label}</span>
+                <div className={`px-5 py-2.5 rounded-2xl text-base font-semibold flex-1 text-right max-w-[280px] ${item.highlight ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-slate-50/80 text-slate-800'}`}>
+                  {item.value}
+                </div>
+              </div>
+            ))}
           </div>
-          <div className="grid grid-cols-3 items-center gap-4">
-            <span className="text-[12px] font-semibold text-gray-400 uppercase tracking-widest text-right">Reference No.</span>
-            <div className="col-span-2 px-5 py-2.5 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-semibold text-indigo-600 font-mono tracking-tight shadow-inner">{docNo}</div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <label className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest ml-1">
-               เหตุผลการยกเลิก (REMARK) <span className="text-rose-500">*</span>
+
+          <div className="pt-2 flex flex-col gap-3">
+            <label className="text-base font-semibold text-slate-500 flex items-center gap-2">
+              ระบุเหตุผลการยกเลิก (REMARK) <span className="text-rose-500">*</span>
             </label>
             <textarea
+              autoFocus
               value={remark}
               onChange={(e) => setRemark(e.target.value)}
-              rows={3}
-              placeholder="ระบุเหตุผลอย่างชัดเจน..."
-              className="w-full px-5 py-3 rounded-2xl border border-gray-100 text-sm font-semibold text-gray-700 bg-gray-50/20 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10 outline-none resize-none transition-all shadow-sm group-hover:bg-white"
+              rows={4}
+              placeholder="กรุณาระบุเหตุผลที่ต้องการยกเลิกเอกสารนี้..."
+              className="w-full px-5 py-4 rounded-3xl border border-rose-100 text-base font-semibold text-slate-800 bg-rose-50/20 focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-500/5 outline-none resize-none transition-all shadow-inner placeholder:text-slate-300"
             />
           </div>
-        </div>
 
-        {/* Footer Actions */}
-        <div className="px-8 py-6 bg-gray-50/50 border-t border-gray-100 flex items-center justify-end gap-4">
-          <button onClick={onClose} className="px-8 py-3 rounded-xl text-[13px] font-semibold text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all active:scale-95">
-            Keep (เก็บไว้)
-          </button>
-          <button
-            onClick={handleConfirm}
-            disabled={!remark.trim()}
-            className="px-10 py-3.5 bg-rose-600 text-white rounded-2xl text-[13px] font-semibold hover:bg-rose-700 transition-all active:scale-95 disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed border border-rose-500 shadow-xl shadow-rose-500/20"
-          >
-            Void Document (ยืนยันยกเลิก)
-          </button>
+          {/* Footer Actions */}
+          <div className="pt-8 border-t border-slate-100 flex justify-between items-center">
+            <button
+              onClick={onClose}
+              className="text-base font-semibold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest"
+            >
+            </button>
+            <button
+              onClick={handleConfirm}
+              disabled={!remark.trim()}
+              className={`px-10 py-4 rounded-3xl text-sm font-semibold tracking-tight transition-all duration-300 flex items-center gap-3 ${remark.trim()
+                ? 'bg-gradient-to-r from-red-500 via-rose-600 to-red-600 text-white hover:scale-[1.05] active:scale-[0.95] cursor-pointer'
+                : 'bg-slate-100 text-slate-300 cursor-not-allowed grayscale'
+                }`}
+            >
+              ยืนยันการยกเลิกเอกสาร
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

@@ -15,9 +15,33 @@ export interface ReceiveVehicleItem {
   manufacture_year: number;
   mileage: number;
   Tax_Expire_Dat?: string;
+  registration_date?: string;
   location: string;
   sale_price_vat: number;
+  // Cost details
+  cost_before_vat?: number;
+  cost_vat?: number;
+  cost_total?: number;
+  repair_before_vat?: number;
+  repair_vat?: number;
+  repair_total?: number;
+  total_before_vat?: number;
+  total_vat?: number;
+  total_cost?: number;
+  // Reference details
+  tax_invoice_no?: string;
+  tax_invoice_date?: string;
+  transfer_no?: string;
+  transfer_date?: string;
+  credit_note_no?: string;
+  credit_note_date?: string;
+  product_type?: string;
+  receive_id?: string;
+  receive_date?: string;
+  branch_name?: string;
+  supplier_id?: string;
   stock_status?: StockStatus;
+  condition?: string;
   aging_days?: number;
   receive_condition?: string | null;
   current_status?: string | null;
@@ -28,6 +52,7 @@ export interface ReceiveVehicleItem {
   remark?: string;
   created_by?: string;
   created_date?: string;
+  contract_no?: string;
 }
 
 // === ใบรับรถเข้าสต็อก (Tab เลขที่รับรถ) ===
@@ -54,6 +79,7 @@ export interface StockReceiveItem {
   created_date?: string;
   cancel_reason?: string;
   cancelled_by?: string;
+  cancelled_date?: string;
   vehicles: ReceiveVehicleItem[];
 }
 
@@ -76,10 +102,14 @@ export interface StockReceiveFormData {
   remark: string;
   created_by?: string;
   created_date?: string;
+  cancel_reason?: string;
+  cancelled_by?: string;
+  cancelled_date?: string;
 }
 
 // === ฟอร์ม Tab รายการเลขถัง ===
 export interface ReceiveVehicleFormData {
+  id?: number;
   chassis_no: string;
   engine_no: string;
   license_plate: string;
@@ -92,8 +122,27 @@ export interface ReceiveVehicleFormData {
   manufacture_year: number;
   mileage: number;
   Tax_Expire_Dat: string;
+  registration_date?: string;
   location: string;
   sale_price_vat: number;
+  // Cost details
+  cost_before_vat: number;
+  cost_vat: number;
+  cost_total: number;
+  repair_before_vat: number;
+  repair_vat: number;
+  repair_total: number;
+  total_before_vat: number;
+  total_vat: number;
+  total_cost: number;
+  // Reference details
+  tax_invoice_no: string;
+  tax_invoice_date: string;
+  transfer_no: string;
+  transfer_date: string;
+  credit_note_no: string;
+  credit_note_date: string;
+  product_type: string;
   receive_condition: string;
   current_status: string;
   invoice_no?: string;
@@ -101,8 +150,9 @@ export interface ReceiveVehicleFormData {
   invoice_issuer_name?: string;
   source_from: string;
   remark: string;
-  stock_status?: string;
+  stock_status?: StockStatus;
   aging_days?: number;
   created_by?: string;
   created_date?: string;
+  contract_no?: string;
 }

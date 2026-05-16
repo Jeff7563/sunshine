@@ -1,4 +1,5 @@
 export interface PriceItem {
+  id?: number;
   price_config_id: number;
   cond_name: string;
   brand_id: number;
