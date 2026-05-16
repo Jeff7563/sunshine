@@ -276,46 +276,38 @@ const CustomerPassReport = () => {
           </button>
         </div>
       </div>
-
       {/* ── Main Content ───────────────────────────────────────────────────── */}
       <div className="flex-1 flex gap-0 overflow-hidden">
-
         {/* Left: Filter Form */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-gray-100">
-
-        
-
             {/* Row 1 — Branch & Sales code */}
             <LookupInput
               label="เลขที่สัญญา"
               value={filters.customer}
               onClick={() => setModal('customer_id', true)}
             />
-    
+            <div className="grid grid-cols-2 gap-5">
+                {/* วันที่ — จากวันที่ / ถึงวันที่ */}
+             <div className="flex flex-col group/field">
+          <label className={labelCls}>จากวันที่</label>
+          <input
+           type="date"
+              value={filters.date_from}
+                  onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
+              className={inputCls}
+                  />
+                </div>
 
-
- <div className="grid grid-cols-2 gap-5">
- {/* วันที่ — จากวันที่ / ถึงวันที่ */}
-  <div className="flex flex-col group/field">
-    <label className={labelCls}>จากวันที่</label>
-    <input
-      type="date"
-      value={filters.date_from}
-      onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
-      className={inputCls}
-    />
-  </div>
-
-  <div className="flex flex-col group/field">
-    <label className={labelCls}>ถึงวันที่</label>
-    <input
-      type="date"
-      value={filters.date_to}
-      onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
-      className={inputCls}
-    />
-  </div>
-          </div>
+                        <div className="flex flex-col group/field">
+                 <label className={labelCls}>ถึงวันที่</label>
+                 <input
+                  type="date"
+                  value={filters.date_to}
+              onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
+              className={inputCls}
+                  />
+              </div>
+                   </div>
           
 
           {/* ── Result Table ──────────────────────────────────────────────── */}
