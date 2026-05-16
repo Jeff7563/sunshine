@@ -160,6 +160,7 @@ import {
 } from './features/sales/sales-installment';
 
 import { FinanceLayout, FinancePaymentPage } from './features/finance';
+import {ProvincesPage} from './features/parameters/setup-system/setup-provinces';
 
 function App() {
   return (
@@ -238,6 +239,7 @@ function App() {
               <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
               <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
               <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
+              <Route path="setup-system/provinces" element={<ProvincesPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />

@@ -120,6 +120,16 @@ const parametersMenuItems: NavMenuItem[] = [
       {path: "/parameters/setup-organization/company-license", label: "บริษัทลิขสิทธิ์" },
     ],
   },
+
+  {
+    id: "System-setup",
+    label: "Setup ทั่วไป",
+    icon: TbMapPin,
+    children: [
+      { path: "/parameters/setup-system/provinces", label: "จังหวัด" }
+    ],
+  },
+
   {
     id: "account-setup",
     label: "Setup Scoring",
