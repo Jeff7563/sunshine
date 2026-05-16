@@ -8,14 +8,8 @@ import FormSection from '../../../shared/components/FormSection';
 import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { VendorCompany, VendorCompanyFormData, VendorType, PaymentMethod } from '../types';
+import type { VendorCompany, VendorCompanyFormData, PaymentMethod } from '../types';
 import { MOCK_VENDORS as VENDOR_COMPANY_MOCK_DATA } from '@/mocks';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import FormInput from '../../../shared/components/FormInput';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import IsActive from '@/features/parameters/shared/components/IsActive';
 
 const VENDOR_TYPE_OPTIONS = [
   { value: 'goods', label: 'ผู้ขายสินค้า' },
@@ -48,7 +42,7 @@ const defaultFormData: VendorCompanyFormData = {
 };
 
 const VendorPage = () => {
-  const [items, setItems] = useState<VendorCompany[]>(VENDOR_COMPANY_MOCK_DATA);
+  const [items, setItems] = useState<VendorCompany[]>(VENDOR_COMPANY_MOCK_DATA as unknown as VendorCompany[]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<VendorCompanyFormData>(defaultFormData);
   const [showForm, setShowForm] = useState(false);

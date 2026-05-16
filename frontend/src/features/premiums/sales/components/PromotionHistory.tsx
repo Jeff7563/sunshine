@@ -1,12 +1,12 @@
 import React from 'react';
 import { TbDiscount, TbPlus, TbHistory, TbTarget, TbClock, TbCheck, TbAlertCircle } from 'react-icons/tb';
-import { PromotionConfig } from '../mockPromotionData';
+import { PromotionConfig } from '../types';
 import { 
     DashboardMainTable, 
     SearchBar, 
     SummaryCard,
     PremiumsPageHeader
-} from '@/features/premiums/components';
+} from '../../components';
 
 interface PromotionHistoryProps {
     promotions: PromotionConfig[];

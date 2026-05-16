@@ -1,7 +1,9 @@
 import React from 'react';
-import { TbX, TbPrinter, TbChartBar, TbHistory, TbPlus, TbTrash, TbSearch, TbCheck } from 'react-icons/tb';
+import { TbPlus, TbCheck, TbDiscount, TbAdjustments, TbPackage, TbReceipt } from 'react-icons/tb';
+import { StickyFormHeader, LookupField } from '../../components';
 import { PromotionConfig, PromotionType } from '../types';
-import { PRODUCT_OPTIONS } from '@/mocks';
+import { PRODUCT_OPTIONS, MOCK_BRANCHES, MOCK_CUSTOMER_GROUPS } from '@/mocks';
+import { PromotionBranchModal, CustomerGroupModal } from './PromotionSelectionModals';
 
 interface PromotionFormProps {
     form: any;
@@ -24,6 +26,9 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
     onInquiry,
     onSubmit
 }) => {
+    const [showBranchModal, setShowBranchModal] = React.useState(false);
+    const [showGroupModal, setShowGroupModal] = React.useState(false);
+
     return (
         <div className="bg-[#f8fafc] min-h-screen font-sans -m-6">
             <StickyFormHeader 
@@ -89,12 +94,12 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                     <LookupField 
                                         label="สาขาที่ร่วม (Branch)" 
                                         value={form.branch || 'ทุกสาขา'} 
-                                        onClick={() => {}} 
+                                        onClick={() => setShowBranchModal(true)} 
                                     />
                                     <LookupField 
                                         label="กลุ่มลูกค้า (Customer Group)" 
                                         value={form.customerGroup || 'ลูกค้าทั่วไป'} 
-                                        onClick={() => {}} 
+                                        onClick={() => setShowGroupModal(true)} 
                                     />
 
                                     <div className="flex flex-col gap-2">
@@ -218,6 +223,26 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                     </div>
                 )}
             </main>
+
+            <PromotionBranchModal 
+                isOpen={showBranchModal}
+                onClose={() => setShowBranchModal(false)}
+                items={MOCK_BRANCHES}
+                onSelect={(val) => {
+                    setForm({...form, branch: val});
+                    setShowBranchModal(false);
+                }}
+            />
+
+            <CustomerGroupModal
+                isOpen={showGroupModal}
+                onClose={() => setShowGroupModal(false)}
+                items={MOCK_CUSTOMER_GROUPS}
+                onSelect={(val) => {
+                    setForm({...form, customerGroup: val});
+                    setShowGroupModal(false);
+                }}
+            />
         </div>
     );
 };

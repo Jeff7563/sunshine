@@ -65,3 +65,28 @@ export const createAuditEntry = (
     performed_at: new Date().toISOString(),
   };
 };
+
+/**
+ * ล้างข้อมูล Audit Logs ทั้งหมดจาก localStorage
+ */
+export const clearAuditLogs = (): void => {
+  try {
+    localStorage.removeItem('audit_logs');
+    console.log('[AuditLogger] Audit logs cleared successfully');
+  } catch (error) {
+    console.error('[AuditLogger] Failed to clear audit logs:', error);
+  }
+};
+
+/**
+ * ดึงข้อมูล Audit Logs ทั้งหมดจาก localStorage
+ */
+export const getAuditLogs = (): AuditActionLog[] => {
+  try {
+    const logs = localStorage.getItem('audit_logs');
+    return logs ? JSON.parse(logs) : [];
+  } catch (error) {
+    console.error('[AuditLogger] Failed to get audit logs:', error);
+    return [];
+  }
+};

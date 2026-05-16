@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbBox, TbBolt, TbTicket, TbTags, TbEdit, TbTrash } from 'react-icons/tb';
-import { Product } from '../mockData';
+import { Product } from '../types';
 
 interface ProductTableProps {
     products: Product[];

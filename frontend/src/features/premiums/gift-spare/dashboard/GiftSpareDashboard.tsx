@@ -14,7 +14,7 @@ import StockAlerts from '../stock/StockAlerts';
 import StockTable from '../stock/StockTable';
 import { GiftStockItem } from '../stock/constants';
 
-import { PremiumsPageHeader } from '@/features/premiums/components';
+import { PremiumsPageHeader } from '../../components';
 
 interface GiftSpareDashboardProps {
     items: GiftStockItem[];

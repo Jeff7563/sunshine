@@ -1,5 +1,5 @@
 import React from 'react';
-import { LookupModal } from '@/features/premiums/components';
+import { LookupModal } from '../../../components';
 
 interface SelectionModalProps {
     isOpen: boolean;
@@ -16,11 +16,11 @@ export const BranchSelectionModal: React.FC<SelectionModalProps> = ({
         onClose={onClose}
         title="เลือกสาขา"
         columns={[
-            { key: 'code', label: 'รหัสสาขา', width: '150px' },
-            { key: 'name', label: 'ชื่อสาขา' }
+            { key: 'branch_code', label: 'รหัสสาขา', width: '150px' },
+            { key: 'branch_name', label: 'ชื่อสาขา' }
         ]}
         data={items}
-        onSelect={(row) => onSelect({ code: row.code, name: row.name })}
+        onSelect={(row: any) => onSelect({ code: row.branch_code, name: row.branch_name })}
         selectOnRowClick
     />
 );
@@ -33,11 +33,11 @@ export const StaffSelectionModal: React.FC<SelectionModalProps> = ({
         onClose={onClose}
         title="เลือกพนักงาน"
         columns={[
-            { key: 'code', label: 'รหัสพนักงาน', width: '150px' },
-            { key: 'name', label: 'ชื่อพนักงาน' }
+            { key: 'employee_code', label: 'รหัสพนักงาน', width: '150px' },
+            { key: 'employee_name', label: 'ชื่อพนักงาน' }
         ]}
         data={items}
-        onSelect={(row) => onSelect({ code: row.code, name: row.name })}
+        onSelect={(row: any) => onSelect({ code: row.employee_code, name: row.employee_name })}
         selectOnRowClick
     />
 );
@@ -50,12 +50,12 @@ export const WarehouseSelectionModal: React.FC<SelectionModalProps & { title: st
         onClose={onClose}
         title={title}
         columns={[
-            { key: 'code', label: 'รหัสคลัง', width: '120px' },
-            { key: 'name', label: 'ชื่อคลังสินค้า' },
+            { key: 'warehouse_code', label: 'รหัสคลัง', width: '120px' },
+            { key: 'warehouse_name', label: 'ชื่อคลังสินค้า' },
             { key: 'location', label: 'สถานที่ตั้ง' }
         ]}
         data={items}
-        onSelect={(row) => onSelect({ code: row.code, name: row.name })}
+        onSelect={(row: any) => onSelect({ code: row.warehouse_code, name: row.warehouse_name })}
         selectOnRowClick
     />
 );

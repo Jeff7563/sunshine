@@ -4,8 +4,9 @@ import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/u
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import type { BranchItem, WarehouseItem } from '../../types';
 import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial, VoidInformationBanner } from '../../components';
 import { useTransferForm } from '../hooks/useTransferForm';

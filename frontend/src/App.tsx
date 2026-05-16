@@ -24,6 +24,7 @@ import PremiumsReturnVendorPage from '@/features/premiums/gift-spare/pages/Premi
 import PremiumsReceivedCostPage from '@/features/premiums/gift-spare/pages/PremiumsReceivedCostPage';
 import PremiumsRepairCostPage from '@/features/premiums/gift-spare/pages/PremiumsRepairCostPage';
 import PremiumsRetroactiveTaxPage from '@/features/premiums/gift-spare/pages/PremiumsRetroactiveTaxPage';
+import WarehouseStatusPage from '@/features/premiums/gift-spare/pages/WarehouseStatusPage';
 import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from '@/features/premiums/setup';
 import {
   ReceiveReportPage,
@@ -361,6 +362,7 @@ function App() {
               <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
               <Route path="received-cost" element={<PremiumsReceivedCostPage />} />
               <Route path="repair-cost" element={<PremiumsRepairCostPage />} />
+              <Route path="warehouse-status" element={<WarehouseStatusPage />} />
               <Route path="backdated-tax" element={<PremiumsRetroactiveTaxPage />} />
               <Route path="promotions" element={<SalesPromotionPage />} />
               <Route path="setup/brands" element={<BrandSetupPage />} />

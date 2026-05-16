@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbX, TbInfoCircle, TbTags, TbCheck } from 'react-icons/tb';
-import { Product } from '../mockData';
+import { Product } from '../types';
 
 interface ProductModalProps {
     isOpen: boolean;

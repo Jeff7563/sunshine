@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
-import { MOCK_STAFF } from '@/mocks/stockData';
 import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -38,6 +37,7 @@ export const useStockCostForm = () => {
   const { items, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
   const { items: branches } = useStockBranch();
   const { items: receiveItems } = useStockReceive();
+  const { items: employees } = useEmployee();
   const { account } = useAuth();
   
   const userName = account 

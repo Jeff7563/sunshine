@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTools } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
 import { VoidModal, VoidInformationBanner } from '../../components';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
@@ -43,7 +43,7 @@ const StockRepairPage = () => {
   const [pageSize, setPageSize] = useState(10);
 
   const { items, pagination, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
-  const { items: branches } = useSetupBranch();
+  const { items: branches } = useStockBranch();
   const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
   const { generateDocumentNumber } = useDocumentGenerator();
   const { data: employees } = useEmployee();

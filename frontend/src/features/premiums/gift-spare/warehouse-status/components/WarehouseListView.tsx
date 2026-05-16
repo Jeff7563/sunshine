@@ -17,7 +17,7 @@ import {
     TbPlus 
 } from 'react-icons/tb';
 import { SearchBar, ScrollToTop } from '../../../../stock/components';
-import { PremiumsPageHeader } from '@/features/premiums/components';
+import { PremiumsPageHeader } from '../../../components';
 import { WarehouseStock } from '../types';
 
 interface WarehouseListViewProps {

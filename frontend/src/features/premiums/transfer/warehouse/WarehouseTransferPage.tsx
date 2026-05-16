@@ -13,20 +13,22 @@ import {
     TbArrowsLeftRight, TbPlus, TbFileText, 
     TbCalendar,  TbBox, TbTruckDelivery, 
     TbCheck, TbInfoCircle, TbSearch, TbTrash,
-    TbShoppingCart, TbArrowRight
+    TbShoppingCart, TbArrowRight, TbPrinter
 } from 'react-icons/tb';
-import { MOCK_TRANSFER_RECORDS, MOCK_PREMIUM_STOCK } from '@/mocks';
+import { 
+    MOCK_TRANSFER_RECORDS, MOCK_PREMIUM_STOCK, 
+    MOCK_BRANCHES, MOCK_WAREHOUSES, MOCK_STAFF 
+} from '@/mocks';
+import { 
+    PageHeader, SearchBar, DashboardMainTable, 
+    StickyFormHeader, LookupField 
+} from '@/features/premiums/components';
+import { 
+    BranchSelectionModal, StaffSelectionModal, WarehouseSelectionModal 
+} from './components/SelectionModals';
+import InquiryModal from './components/InquiryModal';
 
-interface BranchOption {
-    code: string;
-    name: string;
-}
 
-interface WarehouseOption {
-    code: string;
-    name: string;
-    location?: string;
-}
 
 interface TransferVehicleItem {
     id: number;
@@ -69,8 +71,7 @@ const WarehouseTransferPage = () => {
     const [inquirySearch, setInquirySearch] = useState('');
 
     // Mock Options
-    const activeBranches: BranchOption[] = MOCK_BRANCHES;
-    const allWarehouses: WarehouseOption[] = MOCK_WAREHOUSES;
+    const allWarehouses = MOCK_WAREHOUSES;
 
     const fromWarehouses = allWarehouses; // In a real app, filter by branch
     const toWarehouses = allWarehouses;
@@ -126,9 +127,9 @@ const WarehouseTransferPage = () => {
             ...form,
             transfer_no: record.docNo,
             transfer_date: record.date,
-            from_warehouse_code: MOCK_WAREHOUSES.find(w => w.name === record.from)?.code || 'RT',
-            to_warehouse_code: MOCK_WAREHOUSES.find(w => w.name === record.to)?.code || 'WH1',
-            transfer_staff_code: MOCK_EMPLOYEES.find(e => e.name === record.staff)?.code || 'SP137',
+            from_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_name === record.from)?.warehouse_code || 'RT',
+            to_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_name === record.to)?.warehouse_code || 'WH1',
+            transfer_staff_code: MOCK_STAFF.find((e: any) => e.employee_name === record.staff)?.employee_code || 'SP137',
         });
         
         // Mock items for the selected record
@@ -180,7 +181,7 @@ const WarehouseTransferPage = () => {
                             </div>
                         </div>
                     </div>
-                </section>
+                </div>
 
                 <div className="mt-4 pb-12">
                     <div className="bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden">
@@ -281,7 +282,7 @@ const WarehouseTransferPage = () => {
                         columns={[
                             { 
                                 header: 'วันที่โอน / เลขที่ใบโอน', 
-                                render: (item) => (
+                                render: (item: any) => (
                                     <div className="py-2">
                                         <div className="font-black text-slate-800 text-base">TR-2904000{item.id}</div>
                                         <div className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">29/04/2026</div>
@@ -300,7 +301,7 @@ const WarehouseTransferPage = () => {
                             },
                             { 
                                 header: 'จำนวนรายการ', 
-                                render: (item) => <span className="font-black text-slate-900 text-lg">{item.id * 5} รายการ</span>,
+                                render: (item: any) => <span className="font-black text-slate-900 text-lg">{item.id * 5} รายการ</span>,
                                 align: 'center'
                             },
                             { 
@@ -405,26 +406,26 @@ const WarehouseTransferPage = () => {
 
                                 <LookupField 
                                     label="สาขาที่ดำเนินการ"
-                                    value={activeBranches.find(b => b.code === form.from_branch_code)?.name || ''}
+                                    value={MOCK_BRANCHES.find((b: any) => b.branch_code === form.from_branch_code)?.branch_name || ''}
                                     onClick={() => setIsBranchModalOpen(true)}
                                 />
 
                                 <LookupField 
                                     label="พนักงานผู้โอน"
-                                    value={MOCK_EMPLOYEES.find(e => e.code === form.transfer_staff_code)?.name || form.transfer_staff_code}
+                                    value={MOCK_STAFF.find((e: any) => e.employee_code === form.transfer_staff_code)?.employee_name || form.transfer_staff_code}
                                     onClick={() => setIsStaffModalOpen(true)}
                                 />
 
                                 <LookupField 
                                     label="คลังต้นทาง"
-                                    value={fromWarehouses.find(w => w.code === form.from_warehouse_code)?.name || ''}
+                                    value={fromWarehouses.find((w: any) => w.warehouse_code === form.from_warehouse_code)?.warehouse_name || ''}
                                     onClick={() => setIsFromWHModalOpen(true)}
                                     customClass="flex-1 px-5 py-3 rounded-l-2xl border border-r-0 border-orange-100 bg-orange-50/30 text-sm font-black text-slate-700 outline-none transition-all truncate shadow-sm"
                                 />
 
                                 <LookupField 
                                     label="คลังปลายทาง"
-                                    value={toWarehouses.find(w => w.code === form.to_warehouse_code)?.name || 'เลือกคลังปลายทาง...'}
+                                    value={toWarehouses.find((w: any) => w.warehouse_code === form.to_warehouse_code)?.warehouse_name || 'เลือกคลังปลายทาง...'}
                                     onClick={() => setIsToWHModalOpen(true)}
                                     customClass="flex-1 px-5 py-3 rounded-l-2xl border border-r-0 border-blue-100 bg-blue-50/30 text-sm font-black text-slate-700 outline-none transition-all truncate shadow-sm"
                                 />
@@ -591,14 +592,14 @@ const WarehouseTransferPage = () => {
                 isOpen={isBranchModalOpen}
                 onClose={() => setIsBranchModalOpen(false)}
                 items={MOCK_BRANCHES}
-                onSelect={(b) => setForm({ ...form, from_branch_code: b.code })}
+                onSelect={(b: any) => setForm({ ...form, from_branch_code: b.code })}
             />
 
             <StaffSelectionModal 
                 isOpen={isStaffModalOpen}
                 onClose={() => setIsStaffModalOpen(false)}
-                items={MOCK_EMPLOYEES}
-                onSelect={(s) => setForm({ ...form, transfer_staff_code: s.code })}
+                items={MOCK_STAFF}
+                onSelect={(s: any) => setForm({ ...form, transfer_staff_code: s.code })}
             />
 
             <WarehouseSelectionModal 
@@ -606,7 +607,7 @@ const WarehouseTransferPage = () => {
                 isOpen={isFromWHModalOpen}
                 onClose={() => setIsFromWHModalOpen(false)}
                 items={MOCK_WAREHOUSES}
-                onSelect={(w) => setForm({ ...form, from_warehouse_code: w.code })}
+                onSelect={(w: any) => setForm({ ...form, from_warehouse_code: w.code })}
             />
 
             <WarehouseSelectionModal 
@@ -614,7 +615,7 @@ const WarehouseTransferPage = () => {
                 isOpen={isToWHModalOpen}
                 onClose={() => setIsToWHModalOpen(false)}
                 items={MOCK_WAREHOUSES}
-                onSelect={(w) => setForm({ ...form, to_warehouse_code: w.code })}
+                onSelect={(w: any) => setForm({ ...form, to_warehouse_code: w.code })}
             />
         </div>
     );
