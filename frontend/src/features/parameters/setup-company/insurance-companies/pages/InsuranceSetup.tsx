@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { TbEdit, TbTrash, TbPlus, TbX, TbShieldCheck } from 'react-icons/tb';
 import { FaShield } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -15,12 +15,16 @@ import type { ColumnDefinition } from '../../../../../components/DashboardMainTa
 import IsActive from '@/features/parameters/shared/components/IsActive';
 
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const InsuranceSetup = () => {
   const [items, setItems] = useState<InsuranceCompany[]>(MOCK_INSURANCE_COMPANIES_DETAIL as any);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<InsuranceCompanyFormData>(INITIAL_INSURANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
@@ -32,6 +36,18 @@ const InsuranceSetup = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<InsuranceCompany>[] = [
     {
@@ -317,9 +333,20 @@ const InsuranceSetup = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaShield}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={false}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

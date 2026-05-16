@@ -61,6 +61,8 @@ const getDistrictDisplay = (code: string, districts: DistrictItem[]): string => 
   return `${selected.district_code}`;
 };
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const DistrictPage = () => {
   const [items, setItems] = useState<DistrictItem[]>([]);
   const [provinces, setProvinces] = useState<ProvinceItem[]>([]);
@@ -70,6 +72,8 @@ const DistrictPage = () => {
   const [formData, setFormData] = useState<DistrictFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   // Filter districts by selected province for table display
@@ -100,6 +104,18 @@ const DistrictPage = () => {
     if (!formData.province_code) return [];
     return items.filter((item) => item.province_code === formData.province_code);
   }, [items, formData.province_code]);
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, formData.province_code, showForm, editingId]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   useEffect(() => {
     fetchProvinces();
@@ -400,9 +416,20 @@ const DistrictPage = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaMapLocation}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={loading}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

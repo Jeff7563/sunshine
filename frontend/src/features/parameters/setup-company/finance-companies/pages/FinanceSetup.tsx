@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { TbPlus, TbEdit, TbTrash, TbX, TbBuildingBank } from 'react-icons/tb';
 import { FaBuildingColumns } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -15,12 +15,16 @@ import type { ColumnDefinition } from '../../../../../components/DashboardMainTa
 import type { CommissionCalculationMethod } from '../types';
 
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const FinanceSetup = () => {
   const [items, setItems] = useState<FinanceCompany[]>(MOCK_FINANCE_COMPANIES_DETAIL as any);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<FinanceCompanyFormData>(INITIAL_FINANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const filteredItems = useMemo(
     () =>
@@ -31,6 +35,18 @@ const FinanceSetup = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<FinanceCompany>[] = [
     {
@@ -305,9 +321,20 @@ const FinanceSetup = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaBuildingColumns}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={false}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

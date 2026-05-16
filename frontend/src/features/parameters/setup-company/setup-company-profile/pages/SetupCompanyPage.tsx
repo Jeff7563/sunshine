@@ -22,6 +22,8 @@ const defaultFormData: CompanySetupFormData = {
   email: '',
 };
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const SetupCompanyPage = () => {
   const [items, setItems] = useState<CompanyProfileItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -31,6 +33,8 @@ const SetupCompanyPage = () => {
   const [formData, setFormData] = useState<CompanySetupFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
@@ -42,6 +46,18 @@ const SetupCompanyPage = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   useEffect(() => {
     fetchItems();
@@ -309,11 +325,22 @@ const SetupCompanyPage = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaListUl}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={loading}
         error={error}
         emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

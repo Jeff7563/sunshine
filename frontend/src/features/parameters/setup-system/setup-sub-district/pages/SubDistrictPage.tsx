@@ -88,6 +88,8 @@ const getSubDistrictDisplay = (code: string, subDistricts: SubDistrictItem[]): s
   return `${selected.sub_district_code}`;
 };
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const SubDistrictPage = () => {
   const [items, setItems] = useState<SubDistrictItem[]>([]);
   const [provinces, setProvinces] = useState<ProvinceItem[]>([]);
@@ -98,6 +100,8 @@ const SubDistrictPage = () => {
   const [formData, setFormData] = useState<SubDistrictFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   // Filter districts by selected province for lookup and form
@@ -134,6 +138,18 @@ const SubDistrictPage = () => {
 
     return result;
   }, [items, searchTerm, formData.district_code, showForm, editingId]);
+
+  // Reset to page 1 when search term or filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, formData.district_code, showForm, editingId]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   useEffect(() => {
     fetchProvinces();
@@ -528,9 +544,20 @@ const SubDistrictPage = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaMapLocation}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={loading}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

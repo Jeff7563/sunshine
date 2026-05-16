@@ -36,6 +36,8 @@ const getProvinceDisplay = (code: string, provinces: ProvinceItem[]): string => 
   return `${selected.province_code}`;
 };
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const ProvincesPage = () => {
   const [items, setItems] = useState<ProvinceItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -44,6 +46,8 @@ const ProvincesPage = () => {
   const [formData, setFormData] = useState<ProvinceFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
@@ -55,6 +59,18 @@ const ProvincesPage = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   useEffect(() => {
     fetchItems();
@@ -289,9 +305,20 @@ const ProvincesPage = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaMapLocation}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={loading}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

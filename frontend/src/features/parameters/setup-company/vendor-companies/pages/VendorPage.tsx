@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { TbEdit, TbTrash, TbPlus, TbX, TbBuildingStore } from 'react-icons/tb';
 import { FaStore } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -45,12 +45,16 @@ const defaultFormData: VendorCompanyFormData = {
   is_active: true,
 };
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const VendorPage = () => {
   const [items, setItems] = useState<VendorCompany[]>(VENDOR_COMPANY_MOCK_DATA);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<VendorCompanyFormData>(defaultFormData);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const filteredItems = useMemo(
     () =>
@@ -61,6 +65,18 @@ const VendorPage = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<VendorCompany>[] = [
     {
@@ -323,9 +339,20 @@ const VendorPage = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaStore}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={false}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

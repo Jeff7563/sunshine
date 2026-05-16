@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { TbEdit, TbTrash, TbPlus, TbX, TbUser } from 'react-icons/tb';
 import { FaUser } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -13,12 +13,16 @@ import type { NamePrefix, NamePrefixFormData } from '../types';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const NamePrefixSetup = () => {
   const [items, setItems] = useState<NamePrefix[]>(MOCK_NAME_PREFIXES as any);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<NamePrefixFormData>(INITIAL_NAME_PREFIX_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
@@ -30,6 +34,18 @@ const NamePrefixSetup = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<NamePrefix>[] = [
     {
@@ -188,9 +204,20 @@ const NamePrefixSetup = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaUser}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={false}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );
