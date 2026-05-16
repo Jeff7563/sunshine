@@ -27,5 +27,5 @@ export * from './setup-finance/finance-types';
 export * from './setup-finance/finance-payment';
 export * from './setup-sell/customer-profile';
 export * from './setup-sell/setup-nationality';
-export * from './setup-sell/setup-career';
-export * from './setup-sell/setup-residential';
+export * from './setup-scoring/setup-career';
+export * from './setup-scoring/setup-residential';
