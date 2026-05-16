@@ -157,6 +157,8 @@ import AuditOrderReport from './features/sales/sales-report/pages/ReportSaleAudi
 import AuditInstallmentReport from './features/sales/sales-report/pages/ReportSaleAudit/AuditInstallmentReport';
 import AuditFinanceReport from './features/sales/sales-report/pages/ReportSaleAudit/AuditFunanceReport';
 import AuditAgentReport from './features/sales/sales-report/pages/ReportSaleAudit/AuditAgenReport';
+import CustomerHistoryReport from './features/sales/sales-report/pages/ReportCustomer/CustomerHistoryReport';
+import CustomerPassReport from './features/sales/sales-report/pages/ReportCustomer/CustomerPassReport';
 
 import { SalesFinancePage } from './features/sales/sales-finance';
 import { SalesAgentPage } from './features/sales/sales-agent';
@@ -344,6 +346,8 @@ function App() {
              <Route path="sales-report/sale-audit/installment" element={<AuditInstallmentReport />} />
              <Route path="sales-report/sale-audit/finance" element={<AuditFinanceReport />} />
              <Route path="sales-report/sale-audit/agent" element={<AuditAgentReport />} />
+             <Route path="sales-report/customer/history" element={<CustomerHistoryReport />} />
+             <Route path="sales-report/customer/change-pass" element={<CustomerPassReport />} />
 
             </Route>
 
