@@ -8,7 +8,6 @@ import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
 import { ProductsBasicInfoMockupPage } from './features/mockups';
-import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
 import GiftSpareStockPage from '@/features/premiums/gift-spare/pages/GiftSpareStock';
 import PremiumsLayout from '@/features/premiums/PremiumsLayout';
@@ -16,7 +15,6 @@ import PremiumsReceivePage from '@/features/premiums/gift-spare/pages/PremiumsRe
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
 import PremiumsReturnPage from '@/features/premiums/gift-spare/pages/PremiumsReturnPage';
-import WarehouseStatusPage from '@/features/premiums/gift-spare/pages/WarehouseStatusPage';
 import PremiumsAdjustmentPage from '@/features/premiums/gift-spare/pages/PremiumsAdjustmentPage';
 import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/pages/PremiumsWithdrawalPage';
 import PremiumsBacklogPage from '@/features/premiums/gift-spare/pages/PremiumsBacklogPage';
@@ -132,6 +130,20 @@ import { BankPage } from './features/parameters/setup-finance/finance-bank';
 import PassBookPage from './features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from './features/parameters/setup-finance/finance-returned-check-reason';
 import { CashierRegisterPage } from './features/parameters/setup-finance/finance-cashier';
+import { SalesBookingPage, SalesHistoryPage, SalesLayout, SalesOrderPage } from './features/sales';
+import { SalesFinancePage } from './features/sales/sales-finance';
+import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage } from './features/sales/sales-installment';
+import { SalesAgentPage } from './features/sales/sales-agent';
+import CustomerPage from './features/sales/customer/pages/Customerpage';
+import Mrr from './features/sales/components/mrr';
+import { SalesReport } from './features/sales/sales-report/pages/SalesReportPage';
+import BookingReservationReport from './features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
+import BookingNoChassisReport from './features/sales/sales-report/pages/ReportBooking/BookingNoChassisReport';
+import BookingReservedReport from './features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
+import BookingUnsoldReport from './features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
+import { FinanceLayout, FinancePaymentPage } from './features/finance';
+import SalesCalculatePage from './features/sales/components/salepricecalculator';
+import CheckOrderReport from './features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
 
 function App() {
@@ -294,7 +306,7 @@ function App() {
              <Route path="sales-report/booking/no-chassis" element={<BookingNoChassisReport />} />
              <Route path="sales-report/booking/reserved" element={<BookingReservedReport />} />
              <Route path="sales-report/booking/unsold" element={<BookingUnsoldReport />} />
-             <Route path="sales-report/sale-check" element={<ChackOrderRepoer />} />
+             <Route path="sales-report/sale-check" element={<CheckOrderReport />} />
 
 
             </Route>
