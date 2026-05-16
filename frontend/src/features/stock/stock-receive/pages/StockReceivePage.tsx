@@ -80,10 +80,15 @@ const StockReceivePage = () => {
   const creditorOptions = Array.from(
     new Map(
       [...MOCK_CREDITORS, ...filteredItems]
-        .filter((i: any) => i.supplier_id || i.creditor_name)
+        .filter((i: any) => i.supplier_id || i.creditor_code || i.creditor_name)
         .map((i: any) => [
-          `${i.supplier_id}-${i.creditor_name}`,
-          { supplier_id: i.supplier_id, creditor_name: i.creditor_name },
+          `${i.supplier_id || i.creditor_code}-${i.creditor_name}`,
+          { 
+            id: i.supplier_id || i.creditor_code,
+            supplier_id: i.supplier_id || i.creditor_code, 
+            creditor_code: i.supplier_id || i.creditor_code,
+            creditor_name: i.creditor_name 
+          },
         ])
     ).values()
   );
