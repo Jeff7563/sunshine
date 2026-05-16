@@ -14,7 +14,7 @@ import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { passbookApi } from '../services/passbookApi';
 import type { DepositAccountFormData, DepositAccount } from '../types';
-import { BANK_LOOKUP_DATA, CHART_OF_ACCOUNTS_DATA } from '../mocks/lookupData';
+import { MOCK_BANKS as BANK_LOOKUP_DATA, MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA } from '@/mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const defaultFormData: DepositAccountFormData = {

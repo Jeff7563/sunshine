@@ -13,7 +13,7 @@ import { StickyFormHeader, ScrollToTop } from '@/components';
 
 // Import Mock Data & Components
 import { MOCK_BRANCH_PRODUCTS, INITIAL_BRANCH_PRODUCT_FORM } from '@/mocks';
-import type { BranchProduct } from './mockBranchData';
+import type { BranchProduct } from './types';
 import BranchProductHistory from './components/BranchProductHistory';
 import BranchProductForm from './components/BranchProductForm';
 import BranchProductFinancial from './components/BranchProductFinancial';

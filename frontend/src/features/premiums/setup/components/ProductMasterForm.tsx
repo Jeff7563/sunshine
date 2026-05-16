@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbTag, TbLayoutGrid, TbBuildingWarehouse, TbNotes, TbArchive, TbHistory, TbBox } from 'react-icons/tb';
-import { ProductMaster } from '../mockData';
+import { ProductMaster } from '../types';
 import LookupInput from '../../../../components/LookupInput';
 import { MOCK_BRANDS, MOCK_PREMIUM_GROUPS } from '@/mocks';
 

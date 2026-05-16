@@ -23,10 +23,16 @@ export type SalesOrderListItem = SalesOrderFormData & {
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 
-const MOCK_GIFTS: SalesOrderGiftItem[] = [
-  { id: 1, name: 'หมวกกันน็อก', quantity: 1, unitPrice: 0 },
-  { id: 2, name: 'เสื้อกันฝน', quantity: 1, unitPrice: 0 },
-];
+import { MOCK_PREMIUM_PRODUCTS as ALL_GIFT_ITEMS } from '@/mocks';
+
+const MOCK_GIFTS: SalesOrderGiftItem[] = ALL_GIFT_ITEMS
+  .filter(item => item.group === 2)
+  .map(item => ({
+    id: Number(item.id.replace('GF-', '')),
+    name: item.nameTh,
+    quantity: 1,
+    unitPrice: 0
+  }));
 
 const INITIAL_FORM: SalesOrderFormData = {
   // ── เอกสาร ──

@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { TbTable } from 'react-icons/tb';
 
 // Import Mock Data & Components
-import { MOCK_MOVEMENT_DATA, INITIAL_MOVEMENT_FILTERS } from './mockMovementReportData';
+import { REPORT_NON_MOVING as MOCK_MOVEMENT_DATA } from '@/mocks';
+const INITIAL_MOVEMENT_FILTERS = { dateFrom: '', dateTo: '', branch: 'all', category: 'all' };
 import MovementReportHeader from './components/MovementReportHeader';
 import MovementReportFilters from './components/MovementReportFilters';
 import MovementReportTable from './components/MovementReportTable';

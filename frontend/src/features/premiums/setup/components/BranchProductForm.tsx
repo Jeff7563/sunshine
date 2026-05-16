@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbBuildingWarehouse, TbMapPin, TbTag, TbNotes, TbLayoutGrid, TbTruckDelivery, TbArchive, TbHistory } from 'react-icons/tb';
-import { BranchProduct } from '../mockBranchData';
+import { BranchProduct } from '../types';
 import LookupInput from '../../../../components/LookupInput';
 import { MOCK_BRANCHES } from '@/mocks';
 

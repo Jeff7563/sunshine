@@ -15,7 +15,7 @@ import { useCampaign } from '../hooks/useCampaign';
 import { campaignApi } from '../services/campaignApi';
 import type { CampaignFormData, CampaignItem } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { CAMPAIGN_LOOKUP_DATA } from '../mocks/lookupData';
+import { MOCK_CAMPAIGNS as CAMPAIGN_LOOKUP_DATA } from '@/mocks';
 
 const getCampaignDisplay = (code: string, campaignItems: CampaignItem[]): string => {
   if (!code) return '';

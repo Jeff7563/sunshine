@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { TbTable } from 'react-icons/tb';
 
 // Import Mock Data & Components
-import { MOCK_RECEIVING_DATA, INITIAL_RECEIVING_FILTERS } from './mockReceivingReportData';
+import { REPORT_GENERAL_AUDIT as MOCK_RECEIVING_DATA } from '@/mocks';
+const INITIAL_RECEIVING_FILTERS = { dateFrom: '', dateTo: '', branch: 'all', supplier: 'all' };
 import ReceivingReportHeader from './components/ReceivingReportHeader';
 import ReceivingReportFilters from './components/ReceivingReportFilters';
 import ReceivingReportTable from './components/ReceivingReportTable';

@@ -5,7 +5,7 @@
 import React from 'react';
 import { TbMapPin, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable, SearchBar } from '@/components';
-import { BranchProduct } from '../mockBranchData';
+import { BranchProduct } from '../types';
 
 interface BranchProductHistoryProps {
     products: BranchProduct[];

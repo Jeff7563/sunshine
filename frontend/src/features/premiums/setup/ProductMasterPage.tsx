@@ -13,8 +13,8 @@ import { StickyFormHeader, ScrollToTop } from '@/components';
 
 // Import Mock Data & Components
 import { MOCK_PREMIUM_PRODUCTS } from '@/mocks';
+import type { ProductMaster } from './types';
 const INITIAL_FORM_STATE = { id: '', nameTh: '', nameEn: '', group: '', brand: '', model: '', unitTh: '', unitEn: '', substituteId: '', buyPrice: 0, urgentBuyPrice: 0, oldPartNo: '', sellPrice1: 0, sellPrice2: 0, sellPrice3: 0, sellPrice4: 0, minStock: 0, maxStock: 0, supplier: '', manufacturer: '', maxDiscount: 0, isConsumable: false, isNetPrice: true, isDiscontinued: false };
-import type { ProductMaster } from './mockData';
 import ProductMasterHistory from './components/ProductMasterHistory';
 import ProductMasterForm from './components/ProductMasterForm';
 import ProductMasterPricing from './components/ProductMasterPricing';

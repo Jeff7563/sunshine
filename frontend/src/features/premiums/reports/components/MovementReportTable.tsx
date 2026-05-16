@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbTable, TbChevronDown } from 'react-icons/tb';
-import { MovementRecord } from '../mockMovementReportData';
+import { MovementRecord } from '../types';
 
 interface MovementReportTableProps {
     data: MovementRecord[];

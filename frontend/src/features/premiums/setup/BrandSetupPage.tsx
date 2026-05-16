@@ -11,8 +11,7 @@ import { StickyFormHeader, ScrollToTop } from '@/components';
 
 // Import Mock Data & Components
 import { MOCK_PREMIUM_BRANDS, INITIAL_PREMIUM_BRAND_FORM } from '@/mocks';
-// Use local types for now if needed, or import from central types if we move them
-import type { Brand } from './mockBrandData';
+import type { Brand } from './types';
 import BrandHistory from './components/BrandHistory';
 import BrandForm from './components/BrandForm';
 

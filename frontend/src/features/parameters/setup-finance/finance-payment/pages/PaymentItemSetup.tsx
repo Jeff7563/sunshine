@@ -13,10 +13,7 @@ import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { filterItems } from "../../../shared/utils/filterUtils";
 
 import type { PaymentItemFormData, PaymentItemItem } from "../types";
-import {
-  CHART_OF_ACCOUNTS_DATA,
-  PAYMENT_ITEM_CODE_LOOKUP_DATA,
-} from "../../finance-payment/mocks/lookupData";
+import { MOCK_PAYMENT_CODES as PAYMENT_ITEM_CODE_LOOKUP_DATA, MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA } from '@/mocks';
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 const getPaymentItemCodeDisplay = (code: string): string => {

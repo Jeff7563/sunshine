@@ -143,3 +143,59 @@ export const REPORT_SALES_AUDIT = [
 export const REPORT_GENERAL_AUDIT = [
     { id: 1, date: '2024-04-24 10:15', operator: 'สมชาย สายลม', action: 'add', target: 'GF-0001', details: 'เพิ่มสต๊อกสินค้าใหม่จากใบรับ #IN-9901', location: 'คลังหลัก', amount: 50 },
 ];
+
+export const MOCK_INQUIRY_RECORDS = [
+  { id: 1, docNo: 'INV-260400041', customer: 'สมชาย ใจดี', date: '2024-04-24', amount: 4500 },
+  { id: 2, docNo: 'INV-260400042', customer: 'สมหญิง รักดี', date: '2024-04-26', amount: 1250 },
+];
+
+export const MOCK_PRODUCTS = [
+  { code: '010501200044', name: 'สายไมล์', price: 85, category: 'อะไหล่', cost: 44, stock: 50 },
+  { code: 'GF-0001', name: 'หมวกกันน็อกเต็มใบ (RED)', price: 950, category: 'ของแถม', cost: 650, stock: 10 },
+];
+
+export const MOCK_GIFT_CONTRACTS = [
+  {
+    contractNo: 'CN-2604-1001',
+    freebies: [
+      { code: 'GF-0001', name: 'หมวกกันน็อกเต็มใบ', qty: 1 },
+      { code: 'GF-0002', name: 'เสื้อกันฝน', qty: 1 },
+    ],
+  },
+  {
+    contractNo: 'CN-2604-1002',
+    freebies: [{ code: 'GF-0002', name: 'เสื้อกันฝน', qty: 1 }],
+  },
+];
+
+export const MOCK_WITHDRAWAL_RECORDS = [
+  { docNo: '01PK-260400265', date: '2026-04-22', customer: 'นางสาว ดวงดาว ดาวค้างฟ้า', total: 0, status: 'ปกติ' },
+  { docNo: '01PK-260400266', date: '2026-04-23', customer: 'นาย สมชาย สายสมร', total: 1500, status: 'ปกติ' },
+];
+
+export const INITIAL_INVENTORY_FILTERS = {
+  branch: 'RT',
+  group: 'all',
+  brand: 'all',
+  model: '',
+  type: 'all',
+  location: 'all',
+  date: new Date().toISOString().split('T')[0],
+};
+
+export const PRODUCT_OPTIONS = ['สายไมล์', 'หมวกกันน็อก', 'เสื้อกันฝน', 'น้ำมันเครื่อง', 'ยางนอก'];
+
+export const MOCK_RETURN_RECORDS = [
+  { id: 1, docNo: 'RTN-26040001', date: '2026-04-24', time: '10:30', itemCode: '61100-K2J-TH0ZB', itemName: '??????????? ???', invoiceNo: 'INV-00123', returnQty: 1, amount: 280.15, status: '??????' },
+  { id: 2, docNo: 'RTN-26040002', date: '2026-04-23', time: '14:45', itemCode: '64330-K58-TC0ZD', itemName: '?????????????', invoiceNo: 'INV-00124', returnQty: 2, amount: 251.50, status: '??????' },
+];
+
+export const MOCK_INVOICES = [
+  { invoiceNo: 'INV-00123', date: '2026-04-20', total: 1500.00 },
+  { invoiceNo: 'INV-00124', date: '2026-04-21', total: 850.00 },
+];
+
+export const MOCK_PREMIUM_PRODUCTS_EXTENDED = [
+  { id: 1, name: '????????????????? (Premium)', sku: 'HEL-99-BL', category: '??????', description: '????????????????? ??????? DOT', stock: 120, retailPrice: 1200, specialPrice: 950, couponDiscount: 50, isFlashSale: true, bundlePromotion: '??????????????? 10%', color: 'Black', size: 'XL', orderStatus: 'processing' },
+  { id: 2, name: '??????????????????????????? 0.8L', sku: 'OIL-4T-08', category: '??????', description: '???????????????????????', stock: 500, retailPrice: 220, specialPrice: 180, couponDiscount: 0, isFlashSale: false, bundlePromotion: '-', color: 'None', size: '0.8L', orderStatus: 'none' }
+];

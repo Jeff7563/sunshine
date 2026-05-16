@@ -5,7 +5,7 @@ import { Alert } from '../../../../../utils/sweetalert';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import type { VendorCompany, VendorCompanyFormData, VendorType, PaymentMethod } from '../types';
-import { VENDOR_COMPANY_MOCK_DATA } from '../mocks/vendorCompany.mock';
+import { MOCK_VENDORS as VENDOR_COMPANY_MOCK_DATA } from '@/mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';

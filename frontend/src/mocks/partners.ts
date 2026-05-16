@@ -1,5 +1,5 @@
 /**
- * ─── PARTNER MOCKS ──────────────────────────────────────────────────────────
+ * ─── PARTNER MOCKS ─────────────────────────────────────────────────────────
  * External entities: Creditors, Finance, and Insurance companies.
  */
 
@@ -7,8 +7,8 @@ export const MOCK_CREDITORS = [
   {
     id: 1,
     creditor_id: 'CRD-001',
-    creditor_code: 'CRD-001', // Added for compatibility
-    supplier_id: 'CRD-001',   // Added for compatibility
+    creditor_code: 'CRD-001',
+    supplier_id: 'CRD-001',
     creditor_name: 'บริษัท ดาวสว่าง จำกัด',
     creditorName: 'บริษัท ดาวสว่าง จำกัด',
     creditorType: 'legal-entity',
@@ -33,7 +33,7 @@ export const MOCK_CREDITORS = [
     creditor_name: 'สมชาย ใจดี',
     creditorName: 'สมชาย ใจดี',
     creditorType: 'individual',
-    address: '222 หมู่ 1 ตำบลหนองประ อำเภอเมือง จังหวัดนนทบุรี 11000',
+    address: '222 หมู่ 1 ตำบลหนองปรือ อำเภอเมือง จังหวัดนนทบุรี 11000',
     phone: '089-123-4567',
     email: 'somchai@example.com',
     creditDays: 15,
@@ -77,8 +77,28 @@ export const MOCK_INSURANCE_COMPANIES = [
 ];
 
 export const MOCK_VENDORS = [
-  { id: 1, vendor_name: 'บริษัท ขายดี จำกัด', is_active: true },
-  { id: 2, vendor_name: 'หจก. บริการเยี่ยม', is_active: true },
+  { 
+    id: 1, 
+    vendor_id: 1, 
+    vendor_name: 'บริษัท ขายดี จำกัด', 
+    address: '99/1 ถนนลาดพร้าว แขวงจอมพล เขตจตุจักร กรุงเทพฯ 10900',
+    phone_no: '02-123-4567',
+    tax_id: '1234567890123',
+    vendor_type: 'goods',
+    default_payment_method: 'cash',
+    is_active: true 
+  },
+  { 
+    id: 2, 
+    vendor_id: 2, 
+    vendor_name: 'หจก. บริการเยี่ยม', 
+    address: '55 หมู่ 4 ตำบลท่าทราย อำเภอเมือง จังหวัดนนทบุรี 11000',
+    phone_no: '081-999-8888',
+    tax_id: '9876543210987',
+    vendor_type: 'service',
+    default_payment_method: 'transfer',
+    is_active: true 
+  },
 ];
 
 export const MOCK_CUSTOMER_GROUPS = [
@@ -189,3 +209,9 @@ export const INITIAL_INSURANCE_COMPANY_FORM = {
   compulsoryInsuranceSalesStaffCommission: 1.5,
   is_active: true,
 };
+
+export const MOCK_CUSTOMERS = [
+  { id: 'CUST-001', name: 'สมชาย ใจดี', phone: '081-111-2222', address: 'กรุงเทพฯ' },
+  { id: 'CUST-002', name: 'สมหญิง รักดี', phone: '082-222-3333', address: 'เชียงใหม่' },
+  { id: 'CUST-003', name: 'วิชัย ชนะภัย', phone: '083-333-4444', address: 'ขอนแก่น' },
+];

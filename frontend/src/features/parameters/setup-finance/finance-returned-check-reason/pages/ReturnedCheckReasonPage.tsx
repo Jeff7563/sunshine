@@ -17,8 +17,8 @@ import type {
   ReturnedCheckReason,
 } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-import { RETURNED_CHECK_REASON_LOOKUP_DATA } from "../mocks/lookupData";
-import { RETURNED_CHECK_REASON_MOCKS } from "../mocks/returnedCheckReason.mock";
+import { MOCK_RETURNED_CHECK_REASONS as RETURNED_CHECK_REASON_MOCKS } from '@/mocks';
+const RETURNED_CHECK_REASON_LOOKUP_DATA: any[] = [];
 
 const defaultFormData: ReturnedCheckReasonFormData = {
   returned_check_code: "",

@@ -9,93 +9,10 @@ import {
 } from '../type';
 import { LookupModal, LookupField } from '../../../stock/components';
 
-// ─── V4 Design Tokens ─────────────────────────────────────────────────────────
-// Accent : orange-500 / orange-600
-// Header bar : bg-gray-950 text-white (McLaren-inspired)
-// Typography : text-sm font-semibold label | text-base font-semibold section | text-2xl font-bold page
-// Input : h-10 rounded-xl border-gray-200 focus:border-orange-500 focus:ring-orange-500/20
-// Button Primary : bg-orange-500 shadow-lg shadow-orange-200/50
-// Button Secondary : border-2 border-orange-200 bg-orange-50 text-orange-600
-// Button Ghost : border border-gray-200 bg-white text-gray-600
-// Card : rounded-2xl border border-gray-200 shadow-sm
-// Table header row: bg-gray-50 border-b border-orange-100 text-gray-400 uppercase tracking-widest
-// Table row hover : hover:bg-orange-50/40
-
-const labelCls = 'block mb-1.5 text-sm font-semibold text-gray-700';
-const inputCls =
-  'h-10 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-800 outline-none transition-all focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 placeholder:text-gray-300 shadow-sm';
-const readonlyCls =
-  'h-10 w-full rounded-xl border border-gray-100 bg-gray-50 px-4 text-sm text-gray-500 outline-none cursor-not-allowed font-medium';
-
-const primaryBtn =
-  'inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-200/50 hover:bg-orange-600 transition-all active:scale-[0.98]';
-const secondaryBtn =
-  'inline-flex items-center gap-2 rounded-xl border-2 border-orange-200 bg-orange-50 px-5 py-2.5 text-sm font-bold text-orange-600 hover:bg-orange-100 transition-all active:scale-[0.98]';
-const ghostBtn =
-  'inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-bold text-gray-600 hover:bg-gray-50 transition-all active:scale-[0.98]';
-
-// ─── Shared sub-components ────────────────────────────────────────────────────
-const Field = ({
-  label,
-  required,
-  children,
-  className = '',
-}: {
-  label?: string;
-  required?: boolean;
-  children: React.ReactNode;
-  className?: string;
-}) => (
-  <div className={`flex flex-col ${className}`}>
-    {label !== undefined && (
-      <label className={labelCls}>
-        {required && <span className="mr-0.5 text-red-500">*</span>}
-        {label}
-      </label>
-    )}
-    {children}
-  </div>
-);
-
-const UnitInput = ({
-  unit,
-  readOnly,
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { unit: string; readOnly?: boolean }) => (
-  <div className="relative flex items-center group">
-    <input
-      {...props}
-      readOnly={readOnly}
-      className={readOnly ? readonlyCls : inputCls}
-      style={{ paddingRight: 46 }}
-    />
-    <span className="pointer-events-none absolute right-3 text-[11px] font-bold uppercase text-gray-400 group-focus-within:text-orange-500 transition-colors">
-      {unit}
-    </span>
-  </div>
-);
-
-// V4 Card: rounded-2xl border shadow-sm
-const Card = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <div className={`rounded-2xl border border-gray-200 bg-white shadow-sm ${className}`}>
-    {children}
-  </div>
-);
-
-// V4 Card Header: gray-950 bar with orange stripe accent (McLaren)
-const CardHeader = ({ title, count }: { title: string; count?: number }) => (
-  <div className="flex items-center justify-between rounded-t-2xl bg-gray-950 px-6 py-4">
-    <div className="flex items-center gap-3">
-      <div className="h-5 w-1 rounded-full bg-orange-500" />
-      <h3 className="text-sm font-bold uppercase tracking-widest text-white">{title}</h3>
-    </div>
-    {count !== undefined && (
-      <span className="text-xs font-bold text-gray-400">{count} รายการ</span>
-    )}
-  </div>
-);
-
-const Divider = () => <div className="my-4 h-px bg-gray-100" />;
+import { 
+  Card, CardHeader, Field, UnitInput, Divider, 
+  inputCls, readonlyCls, primaryBtn, secondaryBtn, ghostBtn, tableActionBtn 
+} from '../../components/SalesUI';
 
 // ─── Table tokens (V4) ────────────────────────────────────────────────────────
 const thCls =
@@ -103,8 +20,6 @@ const thCls =
 const tdCls = 'py-2 px-5 text-sm text-gray-700 border-b border-gray-50';
 const inlineInput =
   'h-8 w-full rounded-lg border border-transparent bg-transparent px-2 text-sm text-gray-700 outline-none focus:border-orange-200 focus:bg-orange-50/30 placeholder:text-gray-300 transition-all';
-const tableActionBtn =
-  'h-9 rounded-xl border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all active:scale-[0.98] whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed';
 
 let _gid = 1;
 let _cid = 1;

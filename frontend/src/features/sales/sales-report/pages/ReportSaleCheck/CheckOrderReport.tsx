@@ -6,18 +6,19 @@ import {
   TbFilter, TbPrinter, TbPlayerPlay,
   TbDownload, TbFolder, TbBookmarkPlus,
 } from 'react-icons/tb';
-import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { usePagination } from '@/features/stock/hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 
+import { MOCK_CAR_RESERVATIONS } from '@/mocks';
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type PrinterType = 'laser' | 'dot_matrix';
-// type SortType = 'booking_no' | 'model_color';
-// type BookingSource = 'all' | 'ipad' | 'general';
+type BookingSource = 'all' | 'ipad' | 'general';
 
 interface CarReservationRow {
   id: number;
@@ -97,8 +98,7 @@ const CheckOrderReportRow = () => {
   // ─── Derived / computed data ───────────────────────────────────────────────
   // NOTE: Replace this mock logic with real hook (e.g. useCarReservation) when available.
   const summaryRows = useMemo<CarReservationRow[]>(() => {
-    // TODO: replace with real data source
-    return [];
+    return MOCK_CAR_RESERVATIONS;
   }, [filters]);
 
   const grandDeposit = processedData.reduce((s, r) => s + r.deposit_amount, 0);
@@ -634,8 +634,8 @@ const CheckOrderReportRow = () => {
         onSelect={(c: any) => {
           setFilters((p) => ({
             ...p,
-            color: String(c.color_id || c.coler_id),
-            color_name: String(c.color_name || c.coler_name),
+            color: String(c.color_id),
+            color_name: String(c.color_name),
           }));
           setModal('color', false);
         }}

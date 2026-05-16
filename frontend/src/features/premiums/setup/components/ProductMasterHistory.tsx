@@ -5,7 +5,7 @@
 import React from 'react';
 import { TbBox, TbDownload, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable, SearchBar } from '@/components';
-import { ProductMaster } from '../mockData';
+import { ProductMaster } from '../types';
 import { MOCK_BRANDS, MOCK_PREMIUM_GROUPS } from '@/mocks';
 
 interface ProductMasterHistoryProps {

@@ -11,7 +11,7 @@ import { StickyFormHeader, ScrollToTop } from '@/components';
 
 // Import Mock Data & Components
 import { MOCK_PREMIUM_GROUPS, INITIAL_PREMIUM_GROUP_FORM } from '@/mocks';
-import type { ProductGroup } from './mockGroupData';
+import type { ProductGroup } from './types';
 import ProductGroupHistory from './components/ProductGroupHistory';
 import ProductGroupForm from './components/ProductGroupForm';
 

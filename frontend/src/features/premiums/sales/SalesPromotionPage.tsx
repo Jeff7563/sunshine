@@ -13,7 +13,7 @@ import {
     MOCK_INQUIRY_PRODUCTS, 
     INITIAL_PROMOTION_FORM,
 } from '@/mocks';
-import type { PromotionConfig } from './mockPromotionData';
+import type { PromotionConfig } from './types';
 import PromotionHistory from './components/PromotionHistory';
 import PromotionUsageHistory from './components/PromotionUsageHistory';
 import PromotionForm from './components/PromotionForm';

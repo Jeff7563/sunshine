@@ -5,7 +5,7 @@
 import React from 'react';
 import { TbBookmark, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable, SearchBar } from '@/components';
-import { Brand } from '../mockBrandData';
+import { Brand } from '../types';
 
 interface BrandHistoryProps {
     brands: Brand[];
