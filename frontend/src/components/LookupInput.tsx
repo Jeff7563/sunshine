@@ -14,6 +14,10 @@ interface LookupInputProps {
   lookupData: Record<string, unknown>[];
   lookupTitle: string;
   required?: boolean;
+  /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */
+  lazy?: boolean;
+  /** เลือกจากการคลิกแถวครั้งเดียวแล้วปิด modal ทันที */
+  selectOnRowClick?: boolean;
 }
 
 const LookupInput = ({
@@ -28,6 +32,8 @@ const LookupInput = ({
   lookupData,
   lookupTitle,
   required = false,
+  lazy = false,
+  selectOnRowClick = false,
 }: LookupInputProps) => {
   const [showModal, setShowModal] = useState(false);
   const [internalDisplayValue, setInternalDisplayValue] = useState('');
@@ -73,6 +79,8 @@ const LookupInput = ({
         data={lookupData}
         onSelect={handleLookupSelect}
         onClose={() => setShowModal(false)}
+        lazy={lazy}
+        selectOnRowClick={selectOnRowClick}
       />
     </div>
   );

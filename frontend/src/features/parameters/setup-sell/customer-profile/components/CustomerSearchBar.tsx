@@ -1,12 +1,10 @@
 import { TbSearch, TbRefresh } from 'react-icons/tb';
 import type { CompanySearchFields, PersonSearchFields } from '../types';
 import {
-    CUSTOMER_GRADE_LOOKUP_DATA,
-    CUSTOMER_GROUP_LOOKUP_DATA,
+  CUSTOMER_GRADE_LOOKUP_DATA,
+  CUSTOMER_GROUP_LOOKUP_DATA,
 } from '../mocks/lookupData';
-
-const inputCls =
-    'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all duration-200';
+import { INPUT_CLS } from '../constants';
 
 // ─── Person Search ───────────────────────────────────────────────────────────
 
@@ -27,7 +25,7 @@ export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: P
                     value={search.cardNumber}
                     onChange={(e) => onSearchChange('cardNumber', e.target.value)}
                     placeholder="ระบุเลขที่บัตร"
-                    className={inputCls}
+                    className={INPUT_CLS}
                     onKeyDown={(e) => e.key === 'Enter' && onSearch()}
                 />
             </div>
@@ -37,7 +35,7 @@ export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: P
                     value={search.firstName}
                     onChange={(e) => onSearchChange('firstName', e.target.value)}
                     placeholder="ระบุชื่อ"
-                    className={inputCls}
+                    className={INPUT_CLS}
                     onKeyDown={(e) => e.key === 'Enter' && onSearch()}
                 />
             </div>
@@ -47,7 +45,7 @@ export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: P
                     value={search.lastName}
                     onChange={(e) => onSearchChange('lastName', e.target.value)}
                     placeholder="ระบุนามสกุล"
-                    className={inputCls}
+                    className={INPUT_CLS}
                     onKeyDown={(e) => e.key === 'Enter' && onSearch()}
                 />
             </div>
@@ -56,7 +54,7 @@ export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: P
                 <select
                     value={search.customerGroup}
                     onChange={(e) => onSearchChange('customerGroup', e.target.value)}
-                    className={inputCls}
+                    className={INPUT_CLS}
                 >
                     <option value="">-- ทั้งหมด --</option>
                     {CUSTOMER_GROUP_LOOKUP_DATA.map((g) => (
@@ -71,7 +69,7 @@ export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: P
                 <select
                     value={search.customerGrade}
                     onChange={(e) => onSearchChange('customerGrade', e.target.value)}
-                    className={inputCls}
+                    className={INPUT_CLS}
                 >
                     <option value="">-- ทั้งหมด --</option>
                     {CUSTOMER_GRADE_LOOKUP_DATA.map((g) => (
@@ -118,7 +116,7 @@ export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: 
                     value={search.taxId}
                     onChange={(e) => onSearchChange('taxId', e.target.value)}
                     placeholder="ระบุเลขผู้เสียภาษี"
-                    className={inputCls}
+                    className={INPUT_CLS}
                     onKeyDown={(e) => e.key === 'Enter' && onSearch()}
                 />
             </div>
@@ -128,7 +126,7 @@ export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: 
                     value={search.companyName}
                     onChange={(e) => onSearchChange('companyName', e.target.value)}
                     placeholder="ระบุชื่อ"
-                    className={inputCls}
+                    className={INPUT_CLS}
                     onKeyDown={(e) => e.key === 'Enter' && onSearch()}
                 />
             </div>
@@ -138,7 +136,7 @@ export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: 
                     value={search.directorName}
                     onChange={(e) => onSearchChange('directorName', e.target.value)}
                     placeholder="ระบุชื่อกรรมการ"
-                    className={inputCls}
+                    className={INPUT_CLS}
                     onKeyDown={(e) => e.key === 'Enter' && onSearch()}
                 />
             </div>
@@ -147,7 +145,7 @@ export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: 
                 <select
                     value={search.customerGroup}
                     onChange={(e) => onSearchChange('customerGroup', e.target.value)}
-                    className={inputCls}
+                    className={INPUT_CLS}
                 >
                     <option value="">-- ทั้งหมด --</option>
                     {CUSTOMER_GROUP_LOOKUP_DATA.map((g) => (
@@ -162,7 +160,7 @@ export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: 
                 <select
                     value={search.customerGrade}
                     onChange={(e) => onSearchChange('customerGrade', e.target.value)}
-                    className={inputCls}
+                    className={INPUT_CLS}
                 >
                     <option value="">-- ทั้งหมด --</option>
                     {CUSTOMER_GRADE_LOOKUP_DATA.map((g) => (
