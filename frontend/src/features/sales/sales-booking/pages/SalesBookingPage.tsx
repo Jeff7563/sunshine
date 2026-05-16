@@ -10,7 +10,7 @@ import { TbReceipt, TbUser, TbTool, TbCar, TbGift, TbCalendarSearch, TbUserCircl
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 import { useSalesBooking } from '../hooks/useSalesBooking';
-import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
 import { InquiryButton, SearchBar, PageHeader, ScrollToTop } from '../../../stock/components';
 import { Pagination, LookupModal, LookupField } from '../../../stock/components';

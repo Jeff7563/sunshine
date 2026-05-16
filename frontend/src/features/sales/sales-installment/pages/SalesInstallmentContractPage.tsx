@@ -16,7 +16,7 @@ import { MdOutlinePostAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 
 import { useSalesInstallmentContract } from '../hook/useSalesInstallmentContract';
-import { useSetupBranch } from '../../../parameters/setup-branch/hooks/useSetupBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { InquiryButton, SearchBar } from '../../../stock/components';
 import { Pagination, LookupModal, LookupField, PageHeader, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';

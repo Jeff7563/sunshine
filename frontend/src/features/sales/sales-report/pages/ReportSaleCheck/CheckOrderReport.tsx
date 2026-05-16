@@ -7,7 +7,7 @@ import {
   TbUser, TbDownload, TbFolder, TbBookmarkPlus,
   TbSortAscending, TbDeviceIpad, TbDeviceDesktop,
 } from 'react-icons/tb';
-import { useStockBranch } from '../../../../stock/stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
@@ -52,7 +52,7 @@ const CheckOrderReportRow = () => {
     setCurrentPage, setPageSize,
   } = usePagination(processedData);
 
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
   const account = auth?.account as Account | null;
