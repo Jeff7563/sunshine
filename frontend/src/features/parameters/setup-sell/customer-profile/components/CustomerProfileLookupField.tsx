@@ -1,7 +1,4 @@
 
-// คอมโพเนนต์ lookup field แบบใช้ร่วมกันภายใน feature customer-profile
-// หน้าที่: ครอบ LookupInput เพื่อรวม logic ที่ใช้ซ้ำ เช่น การแสดงค่า, การตั้งค่า modal และการส่ง props ของ field ที่ค้นหาได้
-// ใช้งานใน: MainIdentitySection, PersonalDetailsSection และ CustomerAddressTab
 import LookupInput from '../../../../../components/LookupInput';
 import type { LookupColumn } from '../../../../../components/LookupModal';
 import { getLookupDisplay } from '../utils/customerProfileUtils';
@@ -20,6 +17,10 @@ interface CustomerProfileLookupFieldProps {
     title: string;
     onChange: (value: string) => void;
     onSelect: (item: LookupRecord) => void;
+    /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */
+    lazy?: boolean;
+    /** เลือกจากการคลิกแถวครั้งเดียวแล้วปิด modal ทันที */
+    selectOnRowClick?: boolean;
 }
 
 const CustomerProfileLookupField = ({
@@ -34,6 +35,8 @@ const CustomerProfileLookupField = ({
     title,
     onChange,
     onSelect,
+    lazy = false,
+    selectOnRowClick = false,
 }: CustomerProfileLookupFieldProps) => (
     <div className="space-y-1.5">
         <LookupInput
@@ -46,6 +49,8 @@ const CustomerProfileLookupField = ({
             lookupColumns={columns}
             lookupData={data}
             lookupTitle={title}
+            lazy={lazy}
+            selectOnRowClick={selectOnRowClick}
         />
     </div>
 );

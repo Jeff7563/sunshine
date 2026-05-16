@@ -1,16 +1,15 @@
-import { TbUserSquareRounded } from 'react-icons/tb';
+import { TbUserSquareRounded, TbAlertTriangle } from 'react-icons/tb';
+import { useState } from 'react';
 import {
-    CUSTOMER_GRADE_LOOKUP_DATA,
-    CUSTOMER_GROUP_LOOKUP_DATA,
-    CUSTOMER_LOOKUP_DATA,
+  CUSTOMER_GRADE_LOOKUP_DATA,
+  CUSTOMER_GROUP_LOOKUP_DATA,
+  CUSTOMER_LOOKUP_DATA,
 } from '../mocks/lookupData';
 import type { CustomerProfileForm } from '../types';
+import { INPUT_CLS } from '../constants';
 import FormInput from '../../../shared/components/FormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
-
-const inputCls =
-    'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all duration-200';
 
 interface PersonCustomerFormProps {
     form: CustomerProfileForm;
@@ -28,7 +27,17 @@ const PersonCustomerForm = ({
     onNameChange,
     onCustomerSelect,
     disabled,
-}: PersonCustomerFormProps) => (
+}: PersonCustomerFormProps) => {
+    const [selectedGradeItem, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
+
+    const handleGradeSelect = (item: Record<string, unknown>) => {
+        setSelectedGradeItem(item);
+        onFieldChange('customerGrade', String(item.grade_code ?? ''));
+    };
+
+    const isGradeRestricted = selectedGradeItem?.loan_restricted === true;
+
+    return (
     <section className={`rounded-2xl border border-gray-200 shadow-sm overflow-hidden ${disabled ? 'pointer-events-none opacity-80' : ''}`}>
         <SectionHeader title="ข้อมูลลูกค้า — บุคคล" sub="กรอกข้อมูลลูกค้าประเภทบุคคลธรรมดา" icon={TbUserSquareRounded} />
         <div className="bg-white p-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -63,7 +72,7 @@ const PersonCustomerForm = ({
                 <select
                     value={form.namePrefix}
                     onChange={(e) => onFieldChange('namePrefix', e.target.value)}
-                    className={inputCls}
+                    className={INPUT_CLS}
                 >
                     <option value="" disabled>-- เลือก --</option>
                     <option value="นาย">นาย</option>
@@ -108,21 +117,32 @@ const PersonCustomerForm = ({
             />
 
             {/* เกรดลูกค้า */}
-            <CustomerProfileLookupField
-                label="เกรดลูกค้า"
-                placeholder="เลือกเกรดลูกค้า"
-                value={form.customerGrade}
-                valueKey="grade_code"
-                labelKey="grade_name"
-                onChange={(value) => onFieldChange('customerGrade', value)}
-                onSelect={(item) => onFieldChange('customerGrade', String(item.grade_code ?? ''))}
-                columns={[
-                    { key: 'grade_code', label: 'รหัสเกรด', width: '150px' },
-                    { key: 'grade_name', label: 'ชื่อเกรดลูกค้า' },
-                ]}
-                data={CUSTOMER_GRADE_LOOKUP_DATA}
-                title="ค้นหาเกรดลูกค้า"
-            />
+            <div className="space-y-1.5">
+                <CustomerProfileLookupField
+                    label="เกรดลูกค้า"
+                    placeholder="เลือกเกรดลูกค้า"
+                    value={form.customerGrade}
+                    valueKey="grade_code"
+                    labelKey="grade_name"
+                    onChange={(value) => {
+                        onFieldChange('customerGrade', value);
+                        if (!value) setSelectedGradeItem(null);
+                    }}
+                    onSelect={handleGradeSelect}
+                    columns={[
+                        { key: 'grade_code', label: 'รหัสเกรด', width: '150px' },
+                        { key: 'grade_name', label: 'ชื่อเกรดลูกค้า' },
+                    ]}
+                    data={CUSTOMER_GRADE_LOOKUP_DATA}
+                    title="ค้นหาเกรดลูกค้า"
+                />
+                {isGradeRestricted && (
+                    <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-lg">
+                        <TbAlertTriangle className="w-4 h-4 flex-shrink-0" />
+                        <span>ไม่ควรปล่อยสินเชื่อ</span>
+                    </div>
+                )}
+            </div>
 
             <FormInput
                 label="วันเดือนปีเกิด"
@@ -167,10 +187,9 @@ const PersonCustomerForm = ({
                     placeholder="ระบุที่อยู่ตามบัตรประชาชน"
                 />
             </div>
-
-            
         </div>
     </section>
-);
+    );
+};
 
 export default PersonCustomerForm;

@@ -64,7 +64,7 @@ export interface CustomerFormData {
   address_remark  : string;
   marital_status : string;
   education_level  : string;
-  number_of_children : string;
+  number_of_children : number;
   email1  : string;
   email2  : string;
   driving_license_number : string;
@@ -93,14 +93,6 @@ interested_car_booking_date : string;
 interested_car_purchase_date : string;
 interested_car_accessories : string;
 interested_car_remark : string;
-  
-
-
-
-  
- 
- 
-  
 }
 
 export interface CustomerItem extends CustomerFormData {
