@@ -2,17 +2,15 @@ import { useEffect } from 'react';
 import { TbFileSad, TbList } from 'react-icons/tb';
 import FormInput from '../../shared/components/FormInput';
 import FormSection from '../../shared/components/FormSection';
-import SearchFilter from '../../shared/components/SearchFilter';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import IsActive from '../../shared/components/IsActive';
 import DashboardMainTable from '../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../setup-product/shared/hooks/useSetupCrud';
-import SetupAddButton from '../../setup-product/shared/components/SetupAddButton';
 import SetupFormActions from '../../setup-product/shared/components/SetupFormActions';
 import ActionButtons from '../../setup-product/shared/components/ActionButtons';
 import type { RejectionReasonItem, RejectionReasonFormData } from '../types';
-import { MOCK_REJECTION_REASONS, INITIAL_REJECTION_REASON_FORM } from '../../../../mocks';
+import { INITIAL_REJECTION_REASON_FORM } from '../../../../mocks';
 import { useRejectionReason } from '../hooks/useRejectionReason';
 import { rejectionReasonApi } from '../services/rejectionReasonApi';
 import { Alert } from '@/utils/sweetalert';
@@ -21,13 +19,9 @@ const RejectionReasonPage = () => {
   const { data: apiData, refetch } = useRejectionReason();
 
   const {
-    items,
     setItems,
     editingId,
     showForm,
-    setShowForm,
-    searchTerm,
-    setSearchTerm,
     formData,
     updateField,
     pagination,

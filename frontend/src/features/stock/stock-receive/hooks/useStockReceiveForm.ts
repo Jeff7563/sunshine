@@ -17,6 +17,7 @@ const currentYear = new Date().getFullYear();
 const emptyReceiveForm: StockReceiveFormData = {
   receive_id: '', receive_date: new Date().toISOString().split('T')[0] ?? '',
   branch_id: 0, supplier_id: '', creditor_name: '',
+  delivery_no: '', delivery_date: '', warehouse_id: 0,
   invoice_no: '', invoice_date: '', invoice_issuer_name: '',
   condition: 'รถใหม่',
   source_from: '',
@@ -47,6 +48,7 @@ export type ReceiveFormErrors = {
   branch_id?: string;
   receive_date?: string;
   receive_id?: string;
+  source_from?: string;
 };
 
 export const useStockReceiveForm = () => {

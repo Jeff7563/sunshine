@@ -22,7 +22,7 @@ const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
 
 const VehicleEditChassisPage = () => {
    const scrollRef = useRef<HTMLDivElement>(null);
-   const { vehicles, isLoading: isVehiclesLoading, upsertVehicle, deleteVehicle } = useVehicleMaster();
+   const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({ ...emptyForm });
    const [selectedVehicle, setSelectedVehicle] = useState<any | null>(null);
    const [modals, setModals] = useState({ chassis: false, contract: false });
@@ -56,7 +56,7 @@ const VehicleEditChassisPage = () => {
          return;
       }
 
-      if (!formData.audit_reason && !formData.audit_remark) {
+      if (!formData.audit_remark || formData.audit_remark.trim().length < 5) {
          Alert.warning('ระบุเหตุผลการแก้ไข', 'การเปลี่ยนหมายเลขตัวถังเป็นเรื่องสำคัญ จำเป็นต้องระบุเหตุผลอย่างละเอียดอย่างน้อย 5 ตัวอักษร');
          return;
       }

@@ -42,7 +42,7 @@ export const rejectionReasonApi = {
     const index = items.findIndex(i => i.id === id);
     if (index === -1) throw new Error('Reason not found');
     
-    const updatedItem = { ...items[index], ...data };
+    const updatedItem: RejectionReasonResult = { ...items[index], ...data, id };
     items[index] = updatedItem;
     saveItems(items);
     return updatedItem;

@@ -81,7 +81,7 @@ const ReceiveTabContent = ({
       i.id !== (editingItemId ?? -1) &&
       (i.invoice_no || '').trim().toLowerCase() === inv.toLowerCase()
     );
-    setInvoiceDuplicate(match ? (match.ref_id ? `${match.invoice_no} (ในใบรับ ${match.ref_id})` : match.invoice_no) : null);
+    setInvoiceDuplicate(match ? (match.ref_id ? `${match.invoice_no ?? ''} (ในใบรับ ${match.ref_id})` : (match.invoice_no ?? null)) : null);
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
