@@ -2,11 +2,8 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/layouts';
 import { AuthProvider, ProtectedMenuRoute, AdminRoute } from '@/features/auth';
 import Login from '@/features/auth/components/Login';
-import { ParametersPage } from '@/features/parameters/setup-product/product-type';
-import { PermissionManagement } from '@/features/permissions';
-import { MenuManagement } from '@/features/menu';
-import { Administration } from '@/features/administration';
-import { AccountManagement } from '@/features/accounts';
+import { ParametersPage } from '@/features/parameters';
+import { RBACWorkspace } from '@/features/permissions/pages/RBACWorkspacePage';
 import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
 import { SystemStatusPage } from '@/features/system-monitor';
@@ -95,7 +92,7 @@ const AppRoutes = () => {
             path="permissions"
             element={
               <ProtectedMenuRoute requiredPath="/permissions">
-                <PermissionManagement />
+                <RBACWorkspace />
               </ProtectedMenuRoute>
             }
           />
@@ -103,19 +100,57 @@ const AppRoutes = () => {
           {/* Menu Management */}
           <Route
             path="menu-management"
-            element={<MenuManagement />}
+            element={
+              <ProtectedMenuRoute requiredPath="/permissions">
+                <RBACWorkspace />
+              </ProtectedMenuRoute>
+            }
           />
 
           {/* Administration */}
           <Route
             path="administration"
-            element={<Administration />}
+            element={
+              <ProtectedMenuRoute requiredPath="/permissions">
+                <RBACWorkspace />
+              </ProtectedMenuRoute>
+            }
           />
 
           {/* Account Management */}
           <Route
             path="accounts"
-            element={<AccountManagement />}
+            element={
+              <ProtectedMenuRoute requiredPath="/permissions">
+                <RBACWorkspace />
+              </ProtectedMenuRoute>
+            }
+          />
+
+          {/* Unified RBAC Workspace routes */}
+          <Route
+            path="rbac"
+            element={
+              <ProtectedMenuRoute requiredPath="/permissions">
+                <RBACWorkspace />
+              </ProtectedMenuRoute>
+            }
+          />
+          <Route
+            path="rbac/*"
+            element={
+              <ProtectedMenuRoute requiredPath="/permissions">
+                <RBACWorkspace />
+              </ProtectedMenuRoute>
+            }
+          />
+          <Route
+            path="set-template"
+            element={
+              <ProtectedMenuRoute requiredPath="/permissions">
+                <RBACWorkspace />
+              </ProtectedMenuRoute>
+            }
           />
           
           {/* Developer / Admin Only */}

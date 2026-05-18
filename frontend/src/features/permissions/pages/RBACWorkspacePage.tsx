@@ -50,7 +50,7 @@ export const RBACWorkspace = () => {
       navigate('/rbac/menus', { replace: true });
       return;
     }
-    const isLegacyPath = ['/route-policies', '/system-operations']
+    const isLegacyPath = ['/route-policies', '/system-operations', '/administration']
       .some((path) => location.pathname.startsWith(path));
     if (isLegacyPath) {
       navigate('/rbac', { replace: true });

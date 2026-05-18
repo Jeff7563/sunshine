@@ -4,6 +4,7 @@ import { useMenu } from '../../../hooks';
 
 interface ProtectedMenuRouteProps {
   children: ReactNode;
+  requiredPath?: string;
 }
 
 const normalizePath = (path: string): string => {
