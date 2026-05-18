@@ -85,6 +85,38 @@ export const stockReceiveApi = {
         }))
       } as StockReceiveItem;
       saveItems([newItem, ...items]);
+
+      // 🚀 SYNC WITH MASTER VEHICLES (MOCK MODE)
+      try {
+        const storedVehicles = localStorage.getItem('sunshine_master_vehicles');
+        const masterVehicles = storedVehicles ? JSON.parse(storedVehicles) : [];
+        
+        data.vehicles.forEach(v => {
+          const idx = masterVehicles.findIndex((mv: any) => mv.chassis_no === v.chassis_no);
+          const masterItem = {
+            vehicle_id: idx > -1 ? masterVehicles[idx].vehicle_id : `VEH-${Date.now()}-${Math.random()}`,
+            chassis_no: v.chassis_no,
+            engine_no: v.engine_no,
+            brand_name: v.brand,
+            model_name: v.model_desc,
+            color_name: v.color,
+            stock_status: 'พร้อมขาย',
+            branch_id: data.branch_id,
+            branch_name: branch?.branch_name,
+            warehouse_id: data.warehouse_id,
+            warehouse_name: warehouse?.warehouse_name,
+            receive_id: data.receive_id,
+            receive_date: data.receive_date,
+            updated_at: new Date().toISOString()
+          };
+          if (idx > -1) masterVehicles[idx] = { ...masterVehicles[idx], ...masterItem };
+          else masterVehicles.push({ ...masterItem, created_at: new Date().toISOString() });
+        });
+        localStorage.setItem('sunshine_master_vehicles', JSON.stringify(masterVehicles));
+      } catch (e) {
+        console.error('Failed to sync master vehicles:', e);
+      }
+
       return newItem;
     }
 
@@ -126,6 +158,38 @@ export const stockReceiveApi = {
       const newItems = [...items];
       newItems[index] = updatedItem;
       saveItems(newItems);
+
+      // 🚀 SYNC WITH MASTER VEHICLES (MOCK MODE)
+      try {
+        const storedVehicles = localStorage.getItem('sunshine_master_vehicles');
+        const masterVehicles = storedVehicles ? JSON.parse(storedVehicles) : [];
+        
+        data.vehicles.forEach(v => {
+          const idx = masterVehicles.findIndex((mv: any) => mv.chassis_no === v.chassis_no);
+          const masterItem = {
+            vehicle_id: idx > -1 ? masterVehicles[idx].vehicle_id : `VEH-${Date.now()}-${Math.random()}`,
+            chassis_no: v.chassis_no,
+            engine_no: v.engine_no,
+            brand_name: v.brand,
+            model_name: v.model_desc,
+            color_name: v.color,
+            stock_status: 'พร้อมขาย',
+            branch_id: data.branch_id,
+            branch_name: branch?.branch_name,
+            warehouse_id: data.warehouse_id,
+            warehouse_name: warehouse?.warehouse_name,
+            receive_id: data.receive_id,
+            receive_date: data.receive_date,
+            updated_at: new Date().toISOString()
+          };
+          if (idx > -1) masterVehicles[idx] = { ...masterVehicles[idx], ...masterItem };
+          else masterVehicles.push({ ...masterItem, created_at: new Date().toISOString() });
+        });
+        localStorage.setItem('sunshine_master_vehicles', JSON.stringify(masterVehicles));
+      } catch (e) {
+        console.error('Failed to sync master vehicles:', e);
+      }
+
       return updatedItem;
     }
 

@@ -101,45 +101,51 @@ export const useVehicleMaster = () => {
    * 🆙 Upsert (Update or Insert) ข้อมูลรถ
    * ใช้เมื่อมีการรับรถใหม่, แก้ไขรายละเอียด, หรืออัปเดตต้นทุน
    */
-  const upsertVehicle = useCallback((vehicleData: Partial<MasterVehicle> & { chassis_no: string }) => {
-    setVehicles(prev => {
-      const existingIdx = prev.findIndex(v => v.chassis_no === vehicleData.chassis_no);
-      const now = new Date().toISOString();
-      
-      if (existingIdx > -1) {
-        // Update existing
-        const updated = [...prev];
-        updated[existingIdx] = {
-          ...updated[existingIdx],
-          ...vehicleData,
-          updated_at: now
-        };
-        return updated;
+  const upsertVehicle = useCallback(async (vehicleData: Partial<MasterVehicle> & { chassis_no: string, vehicle_id?: string }) => {
+    setIsLoading(true);
+    try {
+      // 🔍 ค้นหาคันเดิม: หาจาก id ก่อน ถ้าไม่มีค่อยหาจากเลขตัวถัง
+      const existing = vehicles.find(v => 
+        (vehicleData.vehicle_id && v.vehicle_id === vehicleData.vehicle_id) || 
+        v.chassis_no === vehicleData.chassis_no
+      );
+
+      let updated;
+      if (existing) {
+        updated = await vehicleApi.update(existing.vehicle_id, vehicleData);
       } else {
-        // Insert new
-        const newVehicle: MasterVehicle = {
-          vehicle_id: `VEH-${Date.now()}-${Math.random().toString(36).substr(2, 5).toUpperCase()}`,
-          brand_name: '',
-          model_name: '',
-          color_name: '',
-          engine_no: '',
-          engine_size: 0,
-          manufacture_year: new Date().getFullYear(),
-          branch_id: 0,
-          branch_name: '',
-          warehouse_id: 0,
-          warehouse_name: '',
-          stock_status: 'พร้อมขาย',
-          condition: 'ใหม่',
-          created_by: 'system',
-          created_at: now,
-          updated_at: now,
-          ...vehicleData
-        };
-        return [...prev, newVehicle];
+        // กรณีสร้างใหม่จริงๆ
+        const newId = vehicleData.vehicle_id || `VEH-NEW-${Date.now()}`;
+        updated = await vehicleApi.update(newId, vehicleData);
       }
-    });
-  }, [setVehicles]);
+      
+      await fetchVehicles();
+      return updated;
+    } catch (err: any) {
+      setError(err.message || 'ไม่สามารถบันทึกข้อมูลรถได้');
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [vehicles, fetchVehicles]);
+
+  /**
+   * 🆙 บันทึกข้อมูลรถแบบกลุ่ม (Bulk Upsert)
+   * 🚩 รองรับ Excel และการรับรถหลายคันพร้อมกัน
+   */
+  const bulkUpsertVehicles = useCallback(async (vehiclesData: (Partial<MasterVehicle> & { chassis_no: string })[]) => {
+    setIsLoading(true);
+    try {
+      const results = await vehicleApi.bulkUpdate(vehiclesData);
+      await fetchVehicles();
+      return results;
+    } catch (err: any) {
+      setError(err.message || 'ไม่สามารถบันทึกข้อมูลรถแบบกลุ่มได้');
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchVehicles]);
 
   /**
    * 🏷️ อัปเดตสถานะสต็อก (เช่น เมื่อมีการโอนย้าย หรือจอง)
@@ -174,9 +180,17 @@ export const useVehicleMaster = () => {
   /**
    * ❌ ลบข้อมูลรถ (ใช้ด้วยความระมัดระวัง)
    */
-  const deleteVehicle = useCallback((chassisNo: string) => {
-    setVehicles(prev => prev.filter(v => v.chassis_no !== chassisNo));
-  }, [setVehicles]);
+  const deleteVehicle = useCallback(async (chassisNo: string) => {
+    setIsLoading(true);
+    try {
+      await vehicleApi.delete(chassisNo);
+      await fetchVehicles();
+    } catch (err: any) {
+      setError('ลบข้อมูลรถไม่สำเร็จ');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchVehicles]);
 
   return {
     vehicles,

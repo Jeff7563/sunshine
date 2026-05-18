@@ -48,6 +48,8 @@ const passbookLookupColumns: LookupColumn[] = [
   { key: 'description', label: 'ชื่อบัญชี' },
 ];
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const PassBookPage = () => {
   const [items, setItems] = useState<DepositAccount[]>([]);
   const [loading, setLoading] = useState(false);
@@ -56,6 +58,8 @@ const PassBookPage = () => {
   const [formData, setFormData] = useState<DepositAccountFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
@@ -67,6 +71,18 @@ const PassBookPage = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   useEffect(() => {
     fetchItems();
@@ -425,9 +441,20 @@ const PassBookPage = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaBuildingColumns}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={loading}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

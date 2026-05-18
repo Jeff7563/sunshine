@@ -1,13 +1,13 @@
 import { FaPalette } from "react-icons/fa6";
-import FormSection from "../../shared/components/FormSection";
-import FormInput from "../../shared/components/FormInput";
+import FormInput from "@/features/parameters/shared/components/FormInput";
+import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
-import ActionButtons from "../../shared/components/ActionButtons";
+import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { ColorItem, ColorFormData } from "../types";
 import { MOCK_COLORS, INITIAL_COLOR_FORM } from "@/mocks/parameters";
@@ -29,7 +29,7 @@ const ColorSetup = () => {
     resetForm,
   } = useSetupCrud<ColorItem, ColorFormData>({
     initialData: MOCK_COLORS,
-    initialForm: INITIAL_COLOR_FORM,
+    initialForm: { ...INITIAL_COLOR_FORM, id: 0 },
     searchFields: ["color_id", "color_name", "remark"],
     toFormData: (item) => ({
       id: item.id,

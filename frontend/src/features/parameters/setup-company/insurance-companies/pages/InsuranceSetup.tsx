@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react';
-import { TbEdit, TbTrash, TbX } from 'react-icons/tb';
-import { FaPlus, FaFloppyDisk, FaListUl } from 'react-icons/fa6';
-import Swal from 'sweetalert2';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import { TbPlus, TbX, TbShieldCheck } from 'react-icons/tb';
+import { FaShield } from 'react-icons/fa6';
+import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
@@ -14,7 +14,10 @@ import type { InsuranceCompany, InsuranceCompanyFormData } from '../types';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import IsActive from '@/features/parameters/shared/components/IsActive';
+import ActionButtons from '../../../shared/components/ActionButtons';
 
+
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const InsuranceSetup = () => {
   const [items, setItems] = useState<InsuranceCompany[]>(MOCK_INSURANCE_COMPANIES_DETAIL as any);
@@ -22,6 +25,9 @@ const InsuranceSetup = () => {
   const [formData, setFormData] = useState<InsuranceCompanyFormData>(INITIAL_INSURANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
     () =>
@@ -33,14 +39,93 @@ const InsuranceSetup = () => {
     [items, searchTerm]
   );
 
-  const handleSubmit = () => {
-    if (!formData.companyCode || !formData.companyName || !formData.phone) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
-        confirmButtonColor: '#f97316',
-      });
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
+
+  const columns: ColumnDefinition<InsuranceCompany>[] = [
+    {
+      header: 'รหัสบริษัท',
+      key: 'companyCode',
+      width: '15%',
+    },
+    {
+      header: 'ชื่อบริษัท',
+      key: 'companyName',
+      width: '30%',
+    },
+    {
+      header: 'ที่อยู่',
+      key: 'address1',
+      width: '20%',
+      render: (item: InsuranceCompany) => item.address1 || '-',
+    },
+    {
+      header: 'เบอร์โทรศัพท์',
+      key: 'address2',
+      width: '20%',
+      render: (item: InsuranceCompany) => item.address2 || '-',
+    },
+    {
+      header: 'เบอร์โทร',
+      key: 'phone',
+      width: '12%',
+      render: (item: InsuranceCompany) => item.phone || '-',
+    },
+    {
+      header: 'เลขประจำตัวภาษี',
+      key: 'taxId',
+      width: '12%',
+      render: (item: InsuranceCompany) => item.taxId || '-',
+    },
+    {
+      header: 'ประเภทองค์กร',
+      key: 'organizationType',
+      width: '12%',
+      render: (item: InsuranceCompany) => (
+        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+          item.organizationType === 'head-office'
+            ? 'bg-orange-50 text-orange-700'
+            : 'bg-blue-50 text-blue-700'
+        }`}>
+          {item.organizationType === 'head-office' ? 'สำนักงาน' : 'สาขา'}
+        </span>
+      ),
+    },
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '8%',
+      render: (item: InsuranceCompany) => (
+        <span className={item.is_active ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active ? 'เปิด' : 'ปิด'}
+        </span>
+      ),
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '10%',
+      render: (item: InsuranceCompany) => (
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
+      ),
+    },
+  ];
+
+  const handleSubmit = async () => {
+    if (!formData.companyCode || !formData.companyName) {
+      await Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด');
       return;
     }
 
@@ -259,77 +344,26 @@ const InsuranceSetup = () => {
       </FormSection>
       )}
 
-      {/* Data Table Section */}
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
-            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
-              <FaListUl className="text-orange-400 w-3.5 h-3.5" />
-              รายการบริษัทประกันภัย
-            </h3>
-          </div>
-          <span className="text-white text-xs font-bold">{filteredItems.length} รายการ</span>
-        </div>
-        <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
-          <div className="w-72">
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหารหัส, ชื่อบริษัท, เบอร์โทร..." />
-          </div>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
-              <tr>
-                <th className="px-4 py-4 text-left">รหัสบริษัท</th>
-                <th className="px-4 py-4 text-left">ชื่อบริษัท</th>
-                <th className="px-4 py-4 text-left">ประเภทองค์กร</th>
-                <th className="px-4 py-4 text-left">โทรศัพท์</th>
-                <th className="px-4 py-4 text-left">% ค่าคอมประกัน</th>
-                <th className="px-4 py-4 text-center">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {filteredItems.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-gray-400 font-medium">
-                    {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
-                  </td>
-                </tr>
-              ) : (
-                filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-orange-50/40 transition-all">
-                  <td className="px-4 py-4 text-sm font-semibold text-gray-700">{item.companyCode}</td>
-                  <td className="px-4 py-4 text-sm font-medium text-gray-600">{item.companyName}</td>
-                  <td className="px-4 py-4 text-sm font-medium text-gray-500">
-                    {item.organizationType === 'head-office' ? 'สำนักงานใหญ่' : `สาขาที่ ${item.branch || '-'}`}
-                  </td>
-                  <td className="px-4 py-4 text-sm font-medium text-gray-500">{item.phone}</td>
-                  <td className="px-4 py-4 text-sm font-medium text-gray-500">{item.insuranceCommission}%</td>
-                  <td className="px-4 py-4 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <button
-                        onClick={() => handleEdit(item)}
-                        className="p-2 rounded-lg text-orange-500 hover:bg-orange-50 transition-colors"
-                        title="แก้ไข"
-                      >
-                        <TbEdit className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(item.id)}
-                        className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
-                        title="ลบ"
-                      >
-                        <TbTrash className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <DashboardMainTable
+        title="รายการบริษัทประกันภัย"
+        subtitle={`${filteredItems.length} รายการ`}
+        icon={FaShield}
+        columns={columns}
+        data={paginatedItems}
+        loading={false}
+        headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
+      />
     </div>
   );
 };

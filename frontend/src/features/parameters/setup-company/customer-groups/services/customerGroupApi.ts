@@ -1,32 +1,56 @@
-import { MOCK_CUSTOMER_GROUPS } from '@/mocks';
-import type { CustomerGroup, CustomerGroupFormData } from '../types';
+import type { CustomerGroupFormData, CustomerGroupResult } from '../types';
 
-let mockCustomerGroups: CustomerGroup[] = [...MOCK_CUSTOMER_GROUPS] as any;
+const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
+const CUSTOMER_GROUP_ENDPOINT = `${API_URL}/setup-company/customer-groups`;
 
-const getNextId = () => mockCustomerGroups.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+const getHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
+
+const parseError = async (res: Response, fallback: string): Promise<string> => {
+  try {
+    const body = (await res.json()) as Record<string, unknown>;
+    if (typeof body?.error === 'string' && body.error.trim()) return body.error;
+  } catch { /* ignore */ }
+  return fallback;
+};
 
 export const customerGroupApi = {
-  getAll: async (): Promise<CustomerGroup[]> => {
-    return new Promise((resolve) => setTimeout(() => resolve([...mockCustomerGroups]), 300));
+  getAll: async (): Promise<CustomerGroupResult[]> => {
+    const res = await fetch(CUSTOMER_GROUP_ENDPOINT, { headers: getHeaders() });
+    if (!res.ok) throw new Error(await parseError(res, 'Failed to fetch customer groups'));
+    return res.json() as Promise<CustomerGroupResult[]>;
   },
 
-  create: async (payload: CustomerGroupFormData): Promise<CustomerGroup> => {
-    const created: CustomerGroup = { id: getNextId(), ...payload };
-    mockCustomerGroups = [...mockCustomerGroups, created];
-    return new Promise((resolve) => setTimeout(() => resolve(created), 300));
+  create: async (data: CustomerGroupFormData): Promise<CustomerGroupResult> => {
+    const res = await fetch(CUSTOMER_GROUP_ENDPOINT, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(await parseError(res, 'Failed to create customer group'));
+    return res.json() as Promise<CustomerGroupResult>;
   },
 
-  update: async (id: number, payload: CustomerGroupFormData): Promise<CustomerGroup> => {
-    mockCustomerGroups = mockCustomerGroups.map((item) =>
-      item.id === id ? { id, ...payload } : item
-    );
-
-    const updated = mockCustomerGroups.find((item) => item.id === id)!;
-    return new Promise((resolve) => setTimeout(() => resolve(updated), 300));
+  update: async (id: number, data: CustomerGroupFormData): Promise<CustomerGroupResult> => {
+    const res = await fetch(`${CUSTOMER_GROUP_ENDPOINT}/${id}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(await parseError(res, 'Failed to update customer group'));
+    return res.json() as Promise<CustomerGroupResult>;
   },
 
   delete: async (id: number): Promise<void> => {
-    mockCustomerGroups = mockCustomerGroups.filter((item) => item.id !== id);
-    return new Promise((resolve) => setTimeout(() => resolve(), 250));
+    const res = await fetch(`${CUSTOMER_GROUP_ENDPOINT}/${id}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    });
+    if (!res.ok) throw new Error(await parseError(res, 'Failed to delete customer group'));
   },
 };

@@ -25,7 +25,7 @@ const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
 
 const VehicleEditChassisPage = () => {
    const scrollRef = useRef<HTMLDivElement>(null);
-   const { vehicles, upsertVehicle, deleteVehicle } = useVehicleMaster();
+   const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({ ...emptyForm });
    const [selectedVehicle, setSelectedVehicle] = useState<any | null>(null);
    const [modals, setModals] = useState({ chassis: false, contract: false });
@@ -57,6 +57,17 @@ const VehicleEditChassisPage = () => {
 
       if (!formData.audit_remark || formData.audit_remark.trim().length < 5) {
          Alert.warning('ระบุเหตุผลการแก้ไข', 'การเปลี่ยนหมายเลขตัวถังเป็นเรื่องสำคัญ จำเป็นต้องระบุเหตุผลอย่างละเอียดอย่างน้อย 5 ตัวอักษร');
+         return;
+      }
+
+      // 🚫 ป้องกันการใช้เลขซ้ำ (Duplicate Check)
+      const isDuplicate = vehicles.some(v => 
+         v.chassis_no === formData.chassis_no_new && 
+         v.chassis_no !== formData.chassis_no_old
+      );
+
+      if (isDuplicate) {
+         Alert.error('เลขตัวถังซ้ำ!', `หมายเลข "${formData.chassis_no_new}" มีอยู่ในระบบแล้ว ไม่สามารถใช้ซ้ำได้ครับ`);
          return;
       }
 
@@ -94,20 +105,26 @@ const VehicleEditChassisPage = () => {
 
             // 🔗 Sync with Master Vehicle (Update chassis no means delete old and insert new with same metadata)
             if (selectedVehicle) {
-               const updatedData = {
-                  ...selectedVehicle,
-                  chassis_no: formData.chassis_no_new,
-                  updated_at: new Date().toISOString()
-               };
-               deleteVehicle(formData.chassis_no_old);
-               upsertVehicle(updatedData);
-            }
+               (async () => {
+                  try {
+                     const updatedData = {
+                        ...selectedVehicle,
+                        chassis_no: formData.chassis_no_new,
+                        updated_at: new Date().toISOString()
+                     };
+                     
+                     // 🔑 เปลี่ยนแผน: ไม่ลบแล้วครับนาย! เราจะใช้การ Update ทับที่ ID เดิมเลย 
+                     // เพื่อให้ข้อมูลอื่นๆ (ประวัติซ่อม, ฯลฯ) ที่ผูกกับ ID นี้ยังอยู่ครบครับ
+                     await upsertVehicle(updatedData);
 
-            UpdateAllRelatedTables(formData.chassis_no_old, formData.chassis_no_new);
-            setTimeout(() => {
-               Alert.success('บันทึกข้อมูลเรียบร้อย', 'หมายเลขตัวถังถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
-               handleNew();
-            }, 800);
+                     UpdateAllRelatedTables(formData.chassis_no_old, formData.chassis_no_new);
+                     Alert.success('บันทึกข้อมูลเรียบร้อย', 'หมายเลขตัวถังถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
+                     handleNew();
+                  } catch (error) {
+                     Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถเปลี่ยนหมายเลขตัวถังได้');
+                  }
+               })();
+            }
          }
       });
    };
@@ -160,13 +177,22 @@ const VehicleEditChassisPage = () => {
                                  </button>
                               </div>
                            </div>
-                           <FormInput
-                              label="เลขตัวถังใหม่"
-                              value={formData.chassis_no_new}
-                              onChange={e => setFormData(p => ({ ...p, chassis_no_new: e.target.value.toUpperCase() }))}
-                              className="border-2 border-emerald-100 focus:border-emerald-500 bg-emerald-50/10 text-emerald-700 font-bold"
-                              placeholder="ระบุหมายเลขใหม่ที่ต้องการ..."
-                           />
+                           <div className="space-y-2">
+                              <FormInput
+                                 label="เลขตัวถังใหม่"
+                                 value={formData.chassis_no_new}
+                                 onChange={e => setFormData(p => ({ ...p, chassis_no_new: e.target.value.toUpperCase() }))}
+                                 className={`font-bold ${
+                                    vehicles.some(v => v.chassis_no === formData.chassis_no_new && v.chassis_no !== formData.chassis_no_old)
+                                       ? 'border-2 border-red-500 bg-red-50 text-red-700 focus:border-red-600'
+                                       : 'border-2 border-emerald-100 focus:border-emerald-500 bg-emerald-50/10 text-emerald-700'
+                                 }`}
+                                 placeholder="ระบุหมายเลขใหม่ที่ต้องการ..."
+                              />
+                              {vehicles.some(v => v.chassis_no === formData.chassis_no_new && v.chassis_no !== formData.chassis_no_old) && (
+                                 <p className="text-xs font-bold text-red-500 ml-1 animate-pulse">⚠️ หมายเลขนี้ถูกใช้งานแล้วในระบบ ไม่สามารถใช้ซ้ำได้</p>
+                              )}
+                           </div>
                         </div>
                      </div>
 

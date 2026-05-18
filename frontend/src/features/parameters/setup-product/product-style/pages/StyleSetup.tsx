@@ -1,13 +1,13 @@
 import { FaSwatchbook } from 'react-icons/fa6';
-import FormSection from '../../shared/components/FormSection';
-import FormInput from '../../shared/components/FormInput';
+import FormInput from '@/features/parameters/shared/components/FormInput';
+import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import ActionButtons from '../../shared/components/ActionButtons';
+import ActionButtons from '../../../shared/components/ActionButtons';
 import type { StyleItem, StyleFormData } from '../types';
 import { MOCK_STYLES, INITIAL_STYLE_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';

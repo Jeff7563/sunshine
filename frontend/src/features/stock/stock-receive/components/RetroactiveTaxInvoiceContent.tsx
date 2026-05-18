@@ -38,7 +38,11 @@ const RetroactiveTaxInvoiceContent = () => {
 
     let filteredVehicles = found.vehicles;
     if (currentMode === 'add') {
-      filteredVehicles = found.vehicles.filter((v: ReceiveVehicleItem) => !v.invoice_no);
+      // If the header itself is missing the invoice number, allow all vehicles in the list to be filled/synced
+      const isHeaderEmpty = !found.invoice_no || !found.invoice_no.trim();
+      if (!isHeaderEmpty) {
+        filteredVehicles = found.vehicles.filter((v: ReceiveVehicleItem) => !v.tax_invoice_no);
+      }
       if (filteredVehicles.length === 0) {
         Alert.warning('ไม่มีรถที่ต้องเพิ่มใบกำกับ', 'รถทุกคันในบิลนี้มีใบกำกับภาษีครบแล้ว (สามารถแก้ไขได้ในแท็บ "แก้ไขใบกำกับ")');
         setReceiveDoc(null);
@@ -52,8 +56,8 @@ const RetroactiveTaxInvoiceContent = () => {
       id: v.id,
       chassis_no: v.chassis_no,
       model_name: v.model_desc,
-      invoice_no: v.invoice_no || '',
-      invoice_date: v.invoice_date || '',
+      invoice_no: v.tax_invoice_no || v.invoice_no || '',
+      invoice_date: v.tax_invoice_date || v.invoice_date || '',
       invoice_issuer_name: v.invoice_issuer_name || found.creditor_name,
       selected: false,
       isSold: v.status === 'received' || found.status === 'received'
@@ -123,10 +127,13 @@ const RetroactiveTaxInvoiceContent = () => {
 
     const trimmedNo = invoiceNo.trim().toUpperCase();
 
-    // Check with global items
+    // Check with global items (both header and vehicle level)
     const isDuplicateInDb = items.some(item => 
       item.receive_id !== receiveDoc?.receive_id && // ไม่เช็คกับบิลตัวเอง
-      item.vehicles.some(v => v.invoice_no?.toUpperCase() === trimmedNo)
+      (
+        (item.invoice_no?.toUpperCase() === trimmedNo) || 
+        item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === trimmedNo)
+      )
     );
 
     if (isDuplicateInDb) {
@@ -140,7 +147,10 @@ const RetroactiveTaxInvoiceContent = () => {
     const newInvoiceNo = batchForm.invoice_no.trim();
     const isDuplicateInDb = newInvoiceNo ? items.some(item => 
       item.receive_id !== receiveDoc?.receive_id &&
-      item.vehicles.some(v => v.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase())
+      (
+        (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) ||
+        item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase())
+      )
     ) : false;
 
     setVehicles(prev => prev.map(v => {
@@ -163,7 +173,10 @@ const RetroactiveTaxInvoiceContent = () => {
     const newInvoiceNo = batchForm.invoice_no.trim();
     const isDuplicateInDb = newInvoiceNo ? items.some(item => 
       item.receive_id !== receiveDoc?.receive_id &&
-      item.vehicles.some(v => v.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase())
+      (
+        (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) ||
+        item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase())
+      )
     ) : false;
 
     setVehicles(prev => prev.map(v => {
@@ -328,14 +341,15 @@ const RetroactiveTaxInvoiceContent = () => {
         data={
           searchType === 'receive_id'
           ? items
-              .filter(item => item.vehicles.some(v => !v.invoice_no)) // Requirement #15: กรองเฉพาะใบที่มีรถที่ยังไม่มีใบกำกับ
+              .filter(item => item.status !== 'cancelled') // กรองใบที่ยกเลิกออก
+              .filter(item => mode === 'edit' || !item.invoice_no || item.vehicles.some(v => !v.tax_invoice_no)) 
               .map(item => ({
                 ...item,
                 total_vehicles: item.vehicles.filter(v => !v.invoice_no).length // แสดงจำนวนที่ยังไม่ได้ทำ
               }))
           : items.flatMap(item => 
               item.vehicles
-                .filter(v => !v.invoice_no) // Requirement #15: กรองเฉพาะรถที่ยังไม่มีใบกำกับ
+                .filter(v => mode === 'edit' || !item.invoice_no || !v.tax_invoice_no) // Mode edit/empty-header ให้เห็นทั้งหมด, Mode add ให้เห็นเฉพาะที่ยังไม่ครบ
                 .map(v => ({
                   ...v,
                   receive_id: item.receive_id,

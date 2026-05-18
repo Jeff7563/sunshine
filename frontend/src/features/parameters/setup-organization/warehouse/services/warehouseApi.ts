@@ -1,6 +1,6 @@
 import api from '../../../../../services/api';
 import type { WarehouseFormData, WarehouseItem } from '../types';
-import type { BranchItem } from '../branch/types';
+import type { BranchItem } from '../../branch/types';
 
 interface ApiResponse<T> {
   status?: string;
@@ -41,8 +41,16 @@ const mapToBackendPayload = (data: WarehouseFormData) => ({
   is_active: data.is_active,
 });
 
+const USE_MOCK_DATA = true;
+const mockDelay = () => new Promise(resolve => setTimeout(resolve, 300));
+
 export const warehouseApi = {
   getAll: async (): Promise<WarehouseItem[]> => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      const { MOCK_WAREHOUSES } = await import('@/mocks');
+      return MOCK_WAREHOUSES as any;
+    }
     const res = await api.get<ApiResponse<BackendWarehouse[]>>('/stock/warehouses');
     const rows = Array.isArray(res.data?.data) ? res.data.data : [];
     return rows.map(mapToWarehouseResult);

@@ -38,7 +38,7 @@ const CostLookupModals = ({
           { key: 'delivery_no', label: 'เลขใบส่งของ', width: '130px' },
           { key: 'status', label: 'สถานะ', width: '110px' },
         ]}
-        data={receiveItems}
+        data={receiveItems.filter(i => i.status === 'received' || i.status === 'pending')}
         onSelect={onSelectReceive}
         onClose={onCloseReceive}
         selectOnRowClick

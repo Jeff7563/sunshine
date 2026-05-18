@@ -1,4 +1,6 @@
-﻿import { Outlet, useNavigate } from 'react-router-dom';
+
+
+import { Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/hooks/useAuth';
 import Navbar from './navbars/Navbar';
 import Footer from './footers/Footer';

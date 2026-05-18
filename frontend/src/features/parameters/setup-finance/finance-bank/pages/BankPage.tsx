@@ -11,7 +11,7 @@ import type { ColumnDefinition } from '../../../../../components/DashboardMainTa
 import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
 import SetupAddButton from '../../../setup-product/shared/components/SetupAddButton';
 import SetupFormActions from '../../../setup-product/shared/components/SetupFormActions';
-import ActionButtons from '../../../setup-product/shared/components/ActionButtons';
+import ActionButtons from '../../../shared/components/ActionButtons';
 import type { BankItem, BankFormData } from '../types';
 import { MOCK_BANKS, INITIAL_BANK_FORM } from '../../../../../mocks';
 

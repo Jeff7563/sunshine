@@ -1,34 +1,34 @@
+import { useEffect } from 'react';
 import { TbFileSad, TbList } from 'react-icons/tb';
 import FormInput from '../../shared/components/FormInput';
 import FormSection from '../../shared/components/FormSection';
-import SearchFilter from '../../shared/components/SearchFilter';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import IsActive from '../../shared/components/IsActive';
 import DashboardMainTable from '../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../setup-product/shared/hooks/useSetupCrud';
-import SetupAddButton from '../../setup-product/shared/components/SetupAddButton';
 import SetupFormActions from '../../setup-product/shared/components/SetupFormActions';
-import ActionButtons from '../../setup-product/shared/components/ActionButtons';
+import ActionButtons from '../../shared/components/ActionButtons';
 import type { RejectionReasonItem, RejectionReasonFormData } from '../types';
-import { MOCK_REJECTION_REASONS, INITIAL_REJECTION_REASON_FORM } from '../../../../mocks';
+import { INITIAL_REJECTION_REASON_FORM } from '../../../../mocks';
+import { useRejectionReason } from '../hooks/useRejectionReason';
+import { rejectionReasonApi } from '../services/rejectionReasonApi';
+import { Alert } from '@/utils/sweetalert';
 
 const RejectionReasonPage = () => {
+  const { data: apiData, refetch } = useRejectionReason();
+
   const {
+    setItems,
     editingId,
     showForm,
-    setShowForm,
-    searchTerm,
-    setSearchTerm,
     formData,
     updateField,
     pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
     resetForm,
+    handleEdit,
   } = useSetupCrud<RejectionReasonItem, RejectionReasonFormData>({
-    initialData: MOCK_REJECTION_REASONS as any,
+    initialData: apiData as any,
     initialForm: INITIAL_REJECTION_REASON_FORM as any,
     idField: 'id',
     searchFields: ['reason_code', 'name', 'description'],
@@ -46,6 +46,47 @@ const RejectionReasonPage = () => {
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบเหตุผลการปฏิเสธนี้?',
     entityLabel: 'เหตุผลการปฏิเสธ',
   });
+
+  // Sync items when API data changes
+  useEffect(() => {
+    if (apiData.length > 0) {
+      setItems(apiData as any);
+    }
+  }, [apiData, setItems]);
+
+  const onSave = async () => {
+    if (!formData.name) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่อเหตุผล');
+      return;
+    }
+
+    try {
+      if (editingId !== null) {
+        await rejectionReasonApi.update(editingId, formData);
+        Alert.success('อัพเดตสำเร็จ', 'ข้อมูลเหตุผลอาสาสมัครถูกอัพเดตเรียบร้อยแล้ว');
+      } else {
+        await rejectionReasonApi.create(formData);
+        Alert.success('บันทึกสำเร็จ', 'ข้อมูลเหตุผลอาสาสมัครถูกบันทึกเรียบร้อยแล้ว');
+      }
+      resetForm();
+      refetch();
+    } catch (e) {
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้');
+    }
+  };
+
+  const onDelete = async (id: number) => {
+    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบเหตุผลการปฏิเสธนี้?', 'ยืนยันการลบ');
+    if (result.isConfirmed) {
+      try {
+        await rejectionReasonApi.delete(id);
+        Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+        refetch();
+      } catch (e) {
+        Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถลบข้อมูลได้');
+      }
+    }
+  };
 
   const columns: ColumnDefinition<RejectionReasonItem>[] = [
     {
@@ -80,7 +121,7 @@ const RejectionReasonPage = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
+          onDelete={() => onDelete(item.id)}
         />
       ),
     },
@@ -134,7 +175,7 @@ const RejectionReasonPage = () => {
           <SetupFormActions
             editingId={editingId}
             onCancel={resetForm}
-            onSubmit={handleSubmit}
+            onSubmit={onSave}
           />
         </FormSection>
       )}
@@ -145,25 +186,6 @@ const RejectionReasonPage = () => {
         icon={TbList}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อเหตุผล..."
-            />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
       />
     </div>
   );

@@ -1,3 +1,11 @@
+/**
+ * Axios กลาง — ทุก feature เรียก backend ผ่านไฟล์นี้
+ *
+ * - `VITE_BACKEND_URL` ใน `frontend/.env` (เช่น http://localhost:8088)
+ * - แนบ JWT อัตโนมัติจาก localStorage key `token`
+ * - Auth ใช้ path `/api/auth/*` → ดู `features/auth/services/authApi.ts`
+ * - OG ตั้งค่าบริษัท: `/api/og-setup-company` → `features/parameters/setup-company/.../companySetupApi.ts`
+ */
 import axios from 'axios';
 import { getStoredToken } from '../utils';
 

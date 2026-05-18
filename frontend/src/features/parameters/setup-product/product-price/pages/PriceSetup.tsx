@@ -1,16 +1,15 @@
 import { FaMoneyBillWave } from 'react-icons/fa6';
-import FormSection from '../../shared/components/FormSection';
-import FormInput from '../../shared/components/FormInput';
+import FormInput from '@/features/parameters/shared/components/FormInput';
+import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import ActionButtons from '../../shared/components/ActionButtons';
+import ActionButtons from '../../../shared/components/ActionButtons';
 import LookupInput from '../../../../../components/LookupInput';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import StatusBadge from '../../shared/components/StatusBadge';
 import type { PriceItem, PriceFormData } from '../types';
 import { 
   MOCK_PRICES, 
@@ -142,11 +141,15 @@ const PriceSetup = () => {
       render: (item) => formatPrice(item.sale_include_vat),
     },
     {
-      header: 'การใช้งาน',
+      header: 'สถานะ',
       key: 'is_active',
       align: 'center',
       width: '150px',
-      render: (item) => <StatusBadge isActive={item.is_active} />,
+      render: (item) => (
+        <span className={item.is_active ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active ? 'เปิด' : 'ปิด'}
+        </span>
+      ),
     },
     {
       header: 'จัดการ',

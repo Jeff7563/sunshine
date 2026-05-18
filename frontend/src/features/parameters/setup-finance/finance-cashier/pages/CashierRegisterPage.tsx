@@ -11,7 +11,7 @@ import type { ColumnDefinition } from '../../../../../components/DashboardMainTa
 import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
 import SetupAddButton from '../../../setup-product/shared/components/SetupAddButton';
 import SetupFormActions from '../../../setup-product/shared/components/SetupFormActions';
-import ActionButtons from '../../../setup-product/shared/components/ActionButtons';
+import ActionButtons from '../../../shared/components/ActionButtons';
 import type { CashierRegisterItem, CashierRegisterFormData } from '../types';
 import { MOCK_CASHIERS, MOCK_BRANCHES, INITIAL_CASHIER_FORM } from '../../../../../mocks';
 

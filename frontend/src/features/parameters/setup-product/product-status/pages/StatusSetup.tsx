@@ -1,17 +1,17 @@
 import { FaFlag } from 'react-icons/fa6';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import FormSection from '../../shared/components/FormSection';
-import FormInput from '../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import ActionButtons from '../../shared/components/ActionButtons';
+import ActionButtons from '../../../shared/components/ActionButtons';
 import type { StatusItem, StatusFormData } from '../types';
 import { MOCK_STATUSES, INITIAL_STATUS_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import FormSection from '../../../shared/components/FormSection';
+import FormInput from '../../../shared/components/FormInput';
 
 const StatusSetup = () => {
   const {

@@ -13,6 +13,10 @@ import type { DepartmentResult } from '../hooks';
 import IsActive from '../../../shared/components/IsActive';
 import type { DepartmentFormData } from '../types';
 import { DEPT_INITIAL_FORM, ORG_TYPE_OPTIONS } from '../types';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const DepartmentPage = () => {
   const { data, loading, error } = useDepartment();
@@ -21,6 +25,9 @@ const DepartmentPage = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<DepartmentFormData>(DEPT_INITIAL_FORM);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
     () =>
@@ -32,11 +39,90 @@ const DepartmentPage = () => {
     [items, searchTerm]
   );
 
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
+
   useEffect(() => {
     if (data) {
       setItems(data);
     }
   }, [data]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const columns: ColumnDefinition<DepartmentResult>[] = [
+    {
+      header: 'รหัสแผนก',
+      key: 'dept_id',
+      width: '10%',
+    },
+    {
+      header: 'ชื่อแผนก',
+      key: 'dept_name',
+      width: '35%',
+    },
+    {
+      header: 'ประเภทองค์กร',
+      key: 'org_type',
+      width: '20%',
+    },
+    {
+      header: 'หมายเหตุ',
+      key: 'remark',
+      width: '20%',
+      render: (item: DepartmentResult) => item.remark || '-',
+    },
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '10%',
+      render: (item: DepartmentResult) => (
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            item.is_active
+              ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+              : 'bg-gray-100 text-gray-500 border border-gray-200'
+          }`}
+        >
+          {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+        </span>
+      ),
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '10%',
+      render: (item: DepartmentResult) => (
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEdit(item);
+            }}
+            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+            title="แก้ไข"
+          >
+            <TbEdit className="w-4 h-4" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete(item.dept_id);
+            }}
+            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+            title="ลบ"
+          >
+            <TbTrash className="w-4 h-4" />
+          </button>
+        </div>
+      ),
+    },
+  ];
 
   const validateForm = () => {
     if (!formData.dept_name.trim()) {
@@ -200,99 +286,26 @@ const DepartmentPage = () => {
         </FormSection>
       )}
 
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
-            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
-              <FaListUl className="text-orange-400 w-3.5 h-3.5" />
-              รายการแผนก
-            </h3>
-          </div>
-          <span className="text-white text-xs font-bold">{filteredItems.length} รายการ</span>
-        </div>
-        <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
-          <div className="w-72">
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาชื่อแผนก, ประเภทองค์กร..." />
-          </div>
-        </div>
-        {loading && (
-          <div className="flex items-center justify-center py-12">
-            <div className="w-6 h-6 border-2 border-primary-400 border-t-transparent rounded-full animate-spin" />
-            <span className="ml-3 text-sm text-gray-500">กำลังโหลดข้อมูล...</span>
-          </div>
-        )}
-
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-600">
-            {error}
-          </div>
-        )}
-
-        {!loading && !error && (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
-                <tr>
-                  <th className="px-4 py-4 text-left">รหัสแผนก</th>
-                  <th className="px-4 py-4 text-left">ชื่อแผนก</th>
-                  <th className="px-4 py-4 text-left">ประเภทองค์กร</th>
-                  <th className="px-4 py-4 text-left">หมายเหตุ</th>
-                  <th className="px-4 py-4 text-center">สถานะ</th>
-                  <th className="px-4 py-4 text-center">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {filteredItems.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center text-gray-400 font-medium">
-                      {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredItems.map((item) => (
-                    <tr key={item.dept_id} className="hover:bg-orange-50/40 transition-all">
-                      <td className="px-4 py-4 text-sm font-semibold text-gray-700">{item.dept_id}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.dept_name}</td>
-                      <td className="px-4 py-4 text-sm text-gray-700">{item.org_type}</td>
-                      <td className="px-4 py-4 text-sm text-gray-600">{item.remark || '-'}</td>
-                      <td className="px-4 py-4 text-center">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            item.is_active
-                              ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
-                              : 'bg-gray-100 text-gray-500 border border-gray-200'
-                          }`}
-                        >
-                          {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="flex items-center justify-center gap-2">
-                          <button
-                            onClick={() => handleEdit(item)}
-                            className="p-2 rounded-lg text-orange-500 hover:bg-orange-50 transition-colors"
-                            title="แก้ไข"
-                          >
-                            <TbEdit className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(item.dept_id)}
-                            className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
-                            title="ลบ"
-                          >
-                            <TbTrash className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      <DashboardMainTable
+        title="รายการแผนก"
+        subtitle={`${filteredItems.length} รายการ`}
+        icon={FaBuilding}
+        columns={columns}
+        data={paginatedItems}
+        loading={loading}
+        headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
+      />
     </div>
   );
 };

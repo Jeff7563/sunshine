@@ -123,23 +123,26 @@ const VehicleEditDetailPage = () => {
 
         console.log('[AUDIT LOG GENERATED]:', auditLog);
 
-        // 🔗 Sync with Master Vehicle
-        upsertVehicle({
-          chassis_no: formData.chassis_no,
-          engine_no: formData.engine_no,
-          brand_name: formData.brand,
-          model_name: formData.model,
-          type_code: formData.type_code,
-          color_name: formData.color,
-          engine_size: Number(formData.engine_size),
-          contract_no: formData.contract_no,
-          stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย',
-          vehicle_registration: formData.vehicle_registration,
-          sale_date: formData.sale_date,
-          mileage: Number(formData.mileage),
-          // preserve some fields
-          ...(originalData || {})
-        } as any);
+        try {
+          // 🔗 Sync with Master Vehicle
+          await upsertVehicle({
+            ...(originalData || {}),
+            vehicle_id: originalData?.vehicle_id, // 🔑 ล็อค ID เดิมไว้กันงอกคันใหม่
+            chassis_no: formData.chassis_no,
+            engine_no: formData.engine_no,
+            brand_name: formData.brand,
+            model_name: formData.model,
+            type_code: formData.type_code,
+            color_name: formData.color,
+            engine_size: Number(formData.engine_size),
+            contract_no: formData.contract_no,
+            stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย',
+            license_plate: formData.vehicle_registration,
+            sale_date: formData.sale_date,
+            mileage: Number(formData.mileage),
+            new_engine_no: formData.new_engine_no,
+            updated_at: new Date().toISOString()
+          } as any);
 
         // Simulate API call
         setTimeout(() => {

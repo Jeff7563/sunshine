@@ -9,6 +9,9 @@ export interface FinanceCompany {
   address2: string;
   phone: string;
   financeCommission: number;
+  compulsoryInsuranceCommission: number;
+  salesStaffCommission: number;
+  compulsoryInsuranceSalesStaffCommission: number;
   debtorAccountCode: string;
   taxId: string;
   organizationType: OrganizationType;
@@ -24,6 +27,9 @@ export interface FinanceCompanyFormData {
   address2: string;
   phone: string;
   financeCommission: number;
+  compulsoryInsuranceCommission: number;
+  salesStaffCommission: number;
+  compulsoryInsuranceSalesStaffCommission: number;
   debtorAccountCode: string;
   taxId: string;
   organizationType: OrganizationType;

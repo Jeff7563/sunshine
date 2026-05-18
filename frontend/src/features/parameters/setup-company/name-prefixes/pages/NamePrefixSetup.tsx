@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react';
-import { TbEdit, TbTrash, TbX } from 'react-icons/tb';
-import { FaPlus, FaFloppyDisk, FaListUl } from 'react-icons/fa6';
-import Swal from 'sweetalert2';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import { TbPlus, TbX, TbUser } from 'react-icons/tb';
+import { FaUser } from 'react-icons/fa6';
+import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
@@ -11,6 +11,9 @@ import { MOCK_NAME_PREFIXES, INITIAL_NAME_PREFIX_FORM } from '@/mocks';
 import type { NamePrefix, NamePrefixFormData } from '../types';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import ActionButtons from '../../../shared/components/ActionButtons';
+
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const NamePrefixSetup = () => {
   const [items, setItems] = useState<NamePrefix[]>(MOCK_NAME_PREFIXES as any);
@@ -18,6 +21,9 @@ const NamePrefixSetup = () => {
   const [formData, setFormData] = useState<NamePrefixFormData>(INITIAL_NAME_PREFIX_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
     () =>
@@ -29,7 +35,43 @@ const NamePrefixSetup = () => {
     [items, searchTerm]
   );
 
-  const handleSubmit = () => {
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
+
+  const columns: ColumnDefinition<NamePrefix>[] = [
+    {
+      header: 'รหัสคำนำหน้า',
+      key: 'prefixCode',
+      width: '20%',
+    },
+    {
+      header: 'คำนำหน้าชื่อ',
+      key: 'prefixName',
+      width: '50%',
+    },
+    {
+      header: 'จัดการ',
+      align: 'center',
+      width: '15%',
+      render: (item: NamePrefix) => (
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
+      ),
+    },
+  ];
+
+  const handleSubmit = async () => {
     if (!formData.prefixCode || !formData.prefixName) {
       Swal.fire({
         icon: 'warning',
@@ -158,69 +200,26 @@ const NamePrefixSetup = () => {
       </FormSection>
       )}
 
-      {/* Data Table Section */}
-      <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="bg-gray-950 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
-            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
-              <FaListUl className="text-orange-400 w-3.5 h-3.5" />
-              รายการคำนำหน้าชื่อ
-            </h3>
-          </div>
-          <span className="text-white text-xs font-bold">{filteredItems.length} รายการ</span>
-        </div>
-        <div className="px-6 py-3 bg-orange-50/20 border-b border-orange-100 flex items-center justify-end">
-          <div className="w-72">
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหารหัส, คำนำหน้าชื่อ..." />
-          </div>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 text-gray-400 text-[11px] font-bold uppercase tracking-widest border-b border-gray-100">
-              <tr>
-                <th className="px-4 py-4 text-left">รหัส</th>
-                <th className="px-4 py-4 text-left">คำนำหน้าชื่อ</th>
-                <th className="px-4 py-4 text-center">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {filteredItems.length === 0 ? (
-                <tr>
-                  <td colSpan={3} className="px-6 py-12 text-center text-gray-400 font-medium">
-                    {searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
-                  </td>
-                </tr>
-              ) : (
-                filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-orange-50/40 transition-all">
-                  <td className="px-4 py-4 text-sm font-semibold text-gray-700">{item.prefixCode}</td>
-                  <td className="px-4 py-4 text-sm font-medium text-gray-600">{item.prefixName}</td>
-                  <td className="px-4 py-4 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <button
-                        onClick={() => handleEdit(item)}
-                        className="p-2 rounded-lg text-orange-500 hover:bg-orange-50 transition-colors"
-                        title="แก้ไข"
-                      >
-                        <TbEdit className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(item.id)}
-                        className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
-                        title="ลบ"
-                      >
-                        <TbTrash className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <DashboardMainTable
+        title="รายการคำนำหน้าชื่อ"
+        subtitle={`${filteredItems.length} รายการ`}
+        icon={FaUser}
+        columns={columns}
+        data={paginatedItems}
+        loading={false}
+        headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
+      />
     </div>
   );
 };
