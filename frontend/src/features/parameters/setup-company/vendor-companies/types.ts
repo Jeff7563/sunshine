@@ -1,6 +1,6 @@
-export type VendorType = 'goods' | 'service' | 'goods_service';
-export type PaymentMethod = 'cash' | 'transfer' | 'cheque' | 'credit';
-export type OrgType = 'head-office' | 'branch';
+export type VendorType = 'COMPANY' | 'PERSON';
+export type PaymentMethod = 'CASH' | 'TRANSFER' | 'CHEQUE' | 'CREDIT';
+export type OrgType = 'HQ' | 'BRANCH';
 
 export interface VendorCompany {
   id: number;
