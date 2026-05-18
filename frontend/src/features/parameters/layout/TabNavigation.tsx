@@ -18,7 +18,7 @@ interface SubMenuItem {
 interface NavMenuItem {
   id: string;
   label: string;
-  icon: IconType;
+  icon?: typeof TbCategory;
   children?: SubMenuItem[];
   path?: string;
 }
@@ -215,6 +215,7 @@ const parametersMenuItems: NavMenuItem[] = [
 
 const TabNavigation = () => {
   const location = useLocation();
+  const { menus } = useMenu();
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
   const menuRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const dropdownRef = useRef<HTMLDivElement>(null);

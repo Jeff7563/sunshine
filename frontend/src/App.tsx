@@ -126,7 +126,7 @@ import { RejectionReasonPage } from './features/parameters/setup-rejection-reaso
 import { DepositTypesPage } from './features/parameters/setup-sell/setup-deposit-types';
 import { default as PaymentTypeSetup } from './features/parameters/setup-finance/finance-types';
 import { PaymentItemSetup } from './features/parameters/setup-finance/finance-payment';
-import { AdminRoute } from './features/auth';
+import  AdminRoute  from './features/auth/components/AdminRoute';
 import { SystemStatusPage, ModuleHealthPage } from './features/system-monitor';
 import { AlertProvider } from './features/system-monitor/components/AlertProvider';
 import ErrorBoundary from './components/ErrorBoundary';
