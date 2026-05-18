@@ -1,6 +1,9 @@
 import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
 import type { StockCostFormData, CostVehicleFormData, StockCostItem } from '../types';
-import { STOCK_COST_MOCK_DATA } from '../mocks/cost.mocks';
+import { 
+  MOCK_COST_ITEMS,
+  MOCK_BRANCHES 
+} from '@/mocks';
 
 /**
  * Mapping Layer: แปลงข้อมูลจาก Backend ให้เป็นรูปแบบที่ Frontend ต้องการ
@@ -42,10 +45,10 @@ const getStoredItems = (): StockCostItem[] => {
     try {
       return JSON.parse(stored);
     } catch (e) {
-      return STOCK_COST_MOCK_DATA as unknown as StockCostItem[];
+      return MOCK_COST_ITEMS as unknown as StockCostItem[];
     }
   }
-  return STOCK_COST_MOCK_DATA as unknown as StockCostItem[];
+  return MOCK_COST_ITEMS as unknown as StockCostItem[];
 };
 
 // Helper to save items to local storage
@@ -75,10 +78,14 @@ export const stockCostApi = {
     if (USE_MOCK_DATA) {
       await mockDelay();
       const items = getStoredItems();
+
+      // 🏷️ Look up branch name from Parameters mocks
+      const branch = MOCK_BRANCHES.find(b => b.branch_id === data.branch_id);
+
       const newItem = {
         ...data,
         id: Date.now(),
-        branch_name: 'สาขาเมืองเชียงใหม่',
+        branch_name: branch?.branch_name || 'ไม่ระบุ',
         vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 1 }))
       } as StockCostItem;
       saveItems([newItem, ...items]);

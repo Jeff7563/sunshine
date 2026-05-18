@@ -1,21 +1,21 @@
 export interface ProductModelItem {
   model_id: number;
   model_name: string;
-  secondary_modal_name?: string;
+  secondary_model_name?: string;
   brand_id: number;
   brand_name?: string;
   remark?: string;
-  modal_year?: number;
+  model_year?: number;
   isActive?: boolean;
   is_active?: boolean;
 }
 
 export interface ProductModelFormData {
   model_name: string;
-  secondary_modal_name: string;
+  secondary_model_name: string;
   brand_id: number;
   remark: string;
-  modal_year: number;
+  model_year: number;
   is_active: boolean;
 }
 
@@ -42,9 +42,9 @@ export type ModelFormData = ProductModelFormData;
 export interface ModelApiResponse {
   model_id: number;
   model_name: string;
-  secondary_modal_name?: string;
+  secondary_model_name?: string;
   brand_id: number;
-  modal_year?: number;
+  model_year?: number;
   remark?: string;
   is_active: boolean;
   brand?: {
@@ -55,9 +55,9 @@ export interface ModelApiResponse {
 
 export interface ModelApiPayload {
   model_name: string;
-  secondary_modal_name: string;
+  secondary_model_name: string;
   brand_id: number;
-  modal_year: number;
+  model_year: number;
   remark: string;
   is_active: boolean;
 }

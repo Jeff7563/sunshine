@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbX, TbSearch, TbFolder } from 'react-icons/tb';
-import { InquiryRecord } from '../mockData';
+import { InquiryRecord } from '../types';
 
 interface InquiryModalProps {
     isOpen: boolean;

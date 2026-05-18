@@ -28,8 +28,8 @@
     "data": [
       {
         "id": 1,
-        "receive_id": "REC-2024-001",
-        "receive_date": "2024-05-15T00:00:00Z",
+        "receive_id": "RCV-2024-0001",
+        "receive_date": "2024-05-10",
         "branch_name": "สาขาเชียงใหม่",
         "supplier_id": "SUP-001",
         "status": "received"
@@ -48,7 +48,7 @@
 - **Request Body (JSON):**
   ```json
   {
-    "receive_id": "REC-2024-002",
+    "receive_id": "RCV-2024-0002",
     "receive_date": "2024-05-16",
     "branch_id": 1,
     "supplier_id": "SUP-001",
@@ -148,7 +148,7 @@
       {
         "id": 1,
         "item_code": "MC-H-001",
-        "chassis_no": "VIN123",
+        "chassis_no": "JF4SD54A234500001",
         "status": "in_stock",
         "warehouse_name": "คลังหลัก"
       }
@@ -196,3 +196,4 @@
 > - ทุุก API Endpoint ควรคืนค่ารูปแบบ JSON ห่อหุ้มด้วย `{ status, message, data }`
 > - การระบุสิทธิ์ควรส่งแบบ **Bearer Token** ใน HTTP Header (`Authorization: Bearer <token>`)
 > - Status Codes: `200 OK`, `201 Created`, `400 Bad Request` (กรณีฟอร์มข้อมูลผิดพลาด), `401 Unauthorized`, `404 Not Found` (กรณีไม่พบ ID)
+> - **Mock Data Architecture:** โครงสร้างข้อมูลจำลองทั้งหมดถูกรวบรวมไว้ที่ `frontend/src/mocks/stock_mocks.ts` (Central Mock) ซึ่ง Frontend ใช้ทำงานอยู่ปัจจุบัน โครงสร้าง API จริงควรสอดคล้องกับ Data Shape ในไฟล์ดังกล่าว

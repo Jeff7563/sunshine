@@ -12,7 +12,9 @@ import Swal from 'sweetalert2';
 import { StickyFormHeader, ScrollToTop } from '@/components';
 
 // Import Mock Data & Components
-import { MOCK_PRODUCTS, INITIAL_FORM_STATE, ProductMaster } from './mockData';
+import { MOCK_PREMIUM_PRODUCTS } from '@/mocks';
+import type { ProductMaster } from './types';
+const INITIAL_FORM_STATE = { id: '', nameTh: '', nameEn: '', group: '', brand: '', model: '', unitTh: '', unitEn: '', substituteId: '', buyPrice: 0, urgentBuyPrice: 0, oldPartNo: '', sellPrice1: 0, sellPrice2: 0, sellPrice3: 0, sellPrice4: 0, minStock: 0, maxStock: 0, supplier: '', manufacturer: '', maxDiscount: 0, isConsumable: false, isNetPrice: true, isDiscontinued: false };
 import ProductMasterHistory from './components/ProductMasterHistory';
 import ProductMasterForm from './components/ProductMasterForm';
 import ProductMasterPricing from './components/ProductMasterPricing';
@@ -24,8 +26,8 @@ const ProductMasterPage = () => {
     const [search, setSearch] = useState('');
 
     // Data State
-    const [products] = useState<ProductMaster[]>(MOCK_PRODUCTS);
-    const [form, setForm] = useState<ProductMaster>(INITIAL_FORM_STATE);
+    const [products] = useState<ProductMaster[]>(MOCK_PREMIUM_PRODUCTS as any);
+    const [form, setForm] = useState<ProductMaster>(INITIAL_FORM_STATE as any);
 
     const handleSave = () => {
         void Swal.fire({
@@ -57,7 +59,7 @@ const ProductMasterPage = () => {
                     search={search}
                     setSearch={setSearch}
                     onNew={() => {
-                        setForm(INITIAL_FORM_STATE);
+                        setForm(INITIAL_FORM_STATE as any);
                         setView('entry');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
@@ -85,7 +87,7 @@ const ProductMasterPage = () => {
                 onBack={() => setView('list')}
                 onSave={handleSave}
                 onExit={() => setView('list')}
-                onNew={() => setForm(INITIAL_FORM_STATE)}
+                onNew={() => setForm(INITIAL_FORM_STATE as any)}
                 onInquiry={() => setView('list')}
                 topOffset="top-[64px]"
             />

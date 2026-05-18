@@ -17,6 +17,8 @@ import { DEPT_INITIAL_FORM, ORG_TYPE_OPTIONS } from '../types';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const DepartmentPage = () => {
   const { data, loading, error } = useDepartment();
   const [items, setItems] = useState<DepartmentResult[]>([]);
@@ -24,6 +26,8 @@ const DepartmentPage = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<DepartmentFormData>(DEPT_INITIAL_FORM);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
@@ -36,11 +40,21 @@ const DepartmentPage = () => {
     [items, searchTerm]
   );
 
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
+
   useEffect(() => {
     if (data) {
       setItems(data);
     }
   }, [data]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   const columns: ColumnDefinition<DepartmentResult>[] = [
     {
@@ -264,9 +278,20 @@ const DepartmentPage = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaBuilding}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={loading}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

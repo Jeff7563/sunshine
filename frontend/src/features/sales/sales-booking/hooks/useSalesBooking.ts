@@ -1,87 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { SalesBookingFormData, SalesBookingItem } from '../../types';
 
 // ─── Mock seed data ────────────────────────────────────────────────────────────
 
-const MOCK_ITEMS: SalesBookingItem[] = [
-  {
-    id: 1,
-    booking_code: 'BK-2024-001',
-    booking_date: '2024-11-01',
-    branch_id: 1,
-    customer_id: 'CUST-001',
-    quotation_no: 'QT-2024-001',
-    credit_approval_no: '',
-    prefix: 'นาย',
-    first_name: 'สมชาย',
-    last_name: 'ใจดี',
-    booker_code: 'BKR-001',
-    salesperson_code: 'SP-001',
-    tax_rate: 7,
-    product_type: 'รถจักรยานยนต์',
-    vehicle_model: 'Ninja 300',
-    vehicle_brand: 'Honda',
-    brand: 'Honda',
-    model: 'Wave 125i',
-    vehicle_style: 'รถรางวัล',
-    variant: 'Standard',
-    color: 'แดง',
-    warehouse_code: 'WH-01',
-    size: '125',
-    vehicle_status: 'พร้อมจำหน่าย',
-    vehicle_price: 52000,
-    vehicle_discount: 2000,
-    vehicle_net: 50000,
-    accessories: [
-      { id: 101, code: 'ACC-001', name: 'หมวกกันน็อก', is_gift: 'Y', quantity: 1, unit_price: 800,  discount: 0,   source: 'internal' },
-      { id: 102, code: 'ACC-002', name: 'กล่องท้าย',   is_gift: 'N', quantity: 1, unit_price: 1200, discount: 100, source: 'external' },
-    ],
-    accessory_total: 1900,
-    grand_total: 51900,
-    remark: '',
-    po_no: '',
-    proratePolicyNo: '',
-    status: 'pending',
-    created_at: new Date('2024-11-01').toISOString(),
-  },
-  {
-    id: 2,
-    booking_code: 'BK-2024-002',
-    booking_date: '2024-11-05',
-    branch_id: 1,
-    customer_id: 'CUST-002',
-    quotation_no: 'QT-2024-002',
-    credit_approval_no: 'CR-2024-001',
-    prefix: 'นางสาว',
-    first_name: 'วิมล',
-    last_name: 'รักดี',
-    booker_code: 'BKR-002',
-    salesperson_code: 'SP-002',
-    warehouse_code: 'WH-02',
-    tax_rate: 7,
-    product_type: 'สกูตเตอร์',
-    vehicle_model: 'NMAX',
-    brand: 'Yamaha',
-    model: 'NMAX',
-    vehicle_brand: 'Yamaha',
-    variant: 'Standard',
-    vehicle_style: 'รถยึด',
-    color: 'ขาว',
-    size: '155',
-    vehicle_status: 'จองแล้ว',
-    vehicle_price: 75000,
-    vehicle_discount: 0,
-    vehicle_net: 75000,
-    accessories: [],
-    accessory_total: 0,
-    grand_total: 75000,
-    remark: 'ลูกค้าต้องการรับรถสิ้นเดือน',
-    po_no: '',
-    proratePolicyNo: '',
-    status: 'completed',
-    created_at: new Date('2024-11-05').toISOString(),
-  },
-];
+import { MOCK_SALES_BOOKINGS as MOCK_ITEMS } from '@/mocks';
 
 // ─── Helper ────────────────────────────────────────────────────────────────────
 
@@ -101,7 +23,23 @@ const calcTotals = (form: SalesBookingFormData) => {
 // ─── Hook ──────────────────────────────────────────────────────────────────────
 
 export const useSalesBooking = () => {
-  const [items, setItems] = useState<SalesBookingItem[]>(MOCK_ITEMS);
+  const [items, setItems] = useState<SalesBookingItem[]>(MOCK_ITEMS as any);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredItems = useMemo(() => {
+    const lower = searchTerm.toLowerCase();
+    return items.filter((item) => {
+      const matchSearch =
+        item.booking_code.toLowerCase().includes(lower) ||
+        item.first_name.toLowerCase().includes(lower) ||
+        item.last_name.toLowerCase().includes(lower) ||
+        item.salesperson_code?.toLowerCase().includes(lower) ||
+        item.vehicle?.chassis_no?.toLowerCase().includes(lower) ||
+        item.sale_code?.toLowerCase().includes(lower);
+      
+      return matchSearch;
+    });
+  }, [items, searchTerm]);
 
   const addItem = (form: SalesBookingFormData) => {
     const totals = calcTotals(form);
@@ -142,5 +80,14 @@ export const useSalesBooking = () => {
     );
   };
 
-  return { items, addItem, updateItem, deleteItem, completeItem };
-};
+  return { 
+    items, 
+    filteredItems, 
+    searchTerm, 
+    setSearchTerm, 
+    addItem, 
+    updateItem, 
+    deleteItem, 
+    completeItem 
+  };
+};

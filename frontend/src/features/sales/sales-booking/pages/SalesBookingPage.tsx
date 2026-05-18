@@ -1,19 +1,19 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import {
   FaPlus,
   FaTrash, FaPencil,
   FaCircleCheck, FaChevronDown,
   FaArrowLeft, FaFloppyDisk,
 } from 'react-icons/fa6';
-import { FaSearch, FaTimes } from 'react-icons/fa';
-import { TbReceipt, TbUser, TbTool, TbCar, TbGift, TbCalendarSearch, TbUserCircle, TbFolder } from 'react-icons/tb';
+import { FaTimes } from 'react-icons/fa';
+import { TbReceipt, TbUser, TbTool, TbCar, TbGift, TbCalendarSearch, TbUserCircle } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 import { useSalesBooking } from '../hooks/useSalesBooking';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '../../../motorcycles/hooks/useMotorcycles';
 import { InquiryButton, SearchBar, PageHeader, ScrollToTop } from '../../../stock/components';
-import { Pagination, LookupModal, LookupField } from '../../../stock/components';
+import { LookupModal, LookupField } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { DashboardMainTable, ActionSpeedDial } from '@/components';
@@ -111,6 +111,21 @@ const emptyForm: SalesBookingFormData = {
   total_price_vat: 0,
   standard_price: 0,
   booking_date_succeed: '',
+  sale_code: '',
+  vehicle: {
+    brand_name: '',
+    model_name: '',
+    color_name: '',
+    chassis_no: '',
+    year: '',
+  },
+  salesperson: '',
+  sale_date: '',
+  sale_price: 0,
+  discount: 0,
+  net_price: 0,
+  payment_type: 'cash',
+  finance_amount: 0,
   
 
   
@@ -247,7 +262,7 @@ const generateMockBookingCode = (existingCodes: string[]) => {
 
 const SalesBookingPage = () => {
   const navigate = useNavigate()
-  const { items, addItem, updateItem, deleteItem, completeItem } = useSalesBooking();
+  const { items, filteredItems, searchTerm, setSearchTerm, addItem, updateItem, deleteItem, completeItem } = useSalesBooking();
   const { items: branches } = useSetupBranch();
   const { colors, } = useMotorcycleCategories();
 
@@ -262,13 +277,12 @@ const SalesBookingPage = () => {
   const [viewMode, setViewMode] = useState<'dashboard' | 'booking_form'>('dashboard');
   const [activeTab, setActiveTab] = useState<'booker' | 'vehicle' | 'datacar'>('booker');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
   const [selectedBookingId, setSelectedBookingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesBookingFormData>({ ...emptyForm });
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
   const [customerDetailOpen, setCustomerDetailOpen] = useState(false);
   const [customerDetail, setCustomerDetail] = useState<CustomerDetailMockup>({ ...emptyCustomerDetailMockup });
-  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
+  // const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
   // ── Modals state (lookup modals only — no form modal) ──
   const [modals, setModals] = useState({
     branch: false, customer: false, quotation: false, creditApproval: false,
@@ -281,21 +295,7 @@ const SalesBookingPage = () => {
 
   const activeBranches = branches.filter((b) => b.is_active);
 
-  const filteredItems = useMemo(() =>
-    items.filter((item) => {
-      const matchSearch =
-        item.booking_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.first_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.last_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.salesperson_code.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchStatus =
-        statusFilter === 'all' || item.status === statusFilter;
-
-      return matchSearch && matchStatus;
-    }),
-    [items, searchTerm, statusFilter],
-  );
+  // Using filteredItems directly from useSalesBooking hook
   const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } =
     usePagination(filteredItems);
 
@@ -375,6 +375,8 @@ const SalesBookingPage = () => {
       deposit_refund_date: item.deposit_refund_date, debt_reduction_number: item.debt_reduction_number, debt_reduction_date: item.debt_reduction_date,
         total_price: item.total_price, total_price_vat: item.total_price_vat, standard_price: item.standard_price, booking_date_succeed: item.booking_date_succeed,
           sale_code: item.sale_code, vehicle: item.vehicle, salesperson: item.salesperson,
+          sale_date: item.sale_date, sale_price: item.sale_price, discount: item.discount,
+          net_price: item.net_price, payment_type: item.payment_type, finance_amount: item.finance_amount,
     });
     setSelectedBookingId(id);
     setActiveTab('booker');

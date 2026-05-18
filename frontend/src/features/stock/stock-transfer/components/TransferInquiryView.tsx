@@ -4,7 +4,7 @@ import { TbHistory, TbSearch, TbArrowsTransferDown, TbBuildingWarehouse, TbUserC
 import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
 import { AuditLogTimeline } from '../../components';
 import { Alert } from '@/utils/sweetalert';
-import { MOCK_VEHICLES } from '@/mocks/stockData';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
 interface TransferInquiryViewProps {
   onBack: () => void;
@@ -19,6 +19,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
 
   const [vehicleInfo, setVehicleInfo] = useState<any>(null);
   const [transferHistory, setTransferHistory] = useState<any[]>([]);
+  const { vehicles, isLoading: isVehiclesLoading } = useVehicleMaster();
 
   const handleSearch = (value?: string) => {
     const q = (value || searchValue).toUpperCase();
@@ -32,7 +33,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
     setIsSearching(true);
     setTimeout(() => {
       setIsSearching(false);
-      const found = MOCK_VEHICLES.find(v => 
+      const found = vehicles.find(v => 
         v.chassis_no.includes(q) || v.contract_no?.includes(q)
       );
 
@@ -250,7 +251,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
           handleSearch(val);
         }}
         title={searchType === 'chassis_no' ? "เลือกหมายเลขตัวถัง" : "เลือกเลขที่สัญญา"}
-        data={MOCK_VEHICLES.map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }))}
+        data={vehicles.map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }))}
         columns={searchType === 'chassis_no' ? [
           { label: 'เลขตัวถัง', key: 'chassis_no' },
           { label: 'เลขที่สัญญา', key: 'contract_no' },

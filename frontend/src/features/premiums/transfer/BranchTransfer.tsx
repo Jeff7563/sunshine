@@ -25,6 +25,7 @@ import {
     TbCheck,
     TbTrash
 } from 'react-icons/tb';
+import { MOCK_TRANSFER_RECORDS, MOCK_PREMIUM_STOCK } from '@/mocks';
 import type { TransferVehicleItem } from '@/features/stock/stock-transfer/types';
 
 interface BranchTransferForm {
@@ -55,10 +56,7 @@ const BranchTransferPage = () => {
     const [tab, setTab] = useState<'info' | 'items'>('info');
     
     const [search, setSearch] = useState('');
-    const [records] = useState<any[]>([
-        { id: 1, docNo: 'TRF-26040001', date: '24/04/2026', from: 'สำนักงานใหญ่', to: 'สาขาย่อย A', items: 5, approver: 'สมชาย', status: 'เรียบร้อย' },
-        { id: 2, docNo: 'TRF-26040002', date: '23/04/2026', from: 'สาขาย่อย B', to: 'สำนักงานใหญ่', items: 2, approver: 'สมชาย', status: 'รอดำเนินการ' },
-    ]);
+    const [records] = useState<any[]>(MOCK_TRANSFER_RECORDS);
 
     const [form, setForm] = useState<BranchTransferForm>({
         transfer_code: 'TRF-' + Date.now().toString().slice(-6),
@@ -78,11 +76,7 @@ const BranchTransferPage = () => {
     });
 
     const [selectedItems, setSelectedItems] = useState<TransferVehicleItem[]>([]);
-    const [availableItems] = useState<TransferVehicleItem[]>([
-        { id: 101, chassis_no: 'PRM-BK-001', engine_no: 'ENG-001', brand: 'HONDA', model_name: 'หมวกกันน็อก', color: 'ดำ', engine_size: '0', type_code: 'GIFT', condition: 'ใหม่' },
-        { id: 102, chassis_no: 'PRM-BK-002', engine_no: 'ENG-002', brand: 'HONDA', model_name: 'หมวกกันน็อก', color: 'ขาว', engine_size: '0', type_code: 'GIFT', condition: 'ใหม่' },
-        { id: 201, chassis_no: 'SPR-CH-102', engine_no: 'ENG-102', brand: 'DID', model_name: 'โซ่ขับเคลื่อน', color: 'ทอง', engine_size: '0', type_code: 'SPARE', condition: 'ใหม่' },
-    ]);
+    const [availableItems] = useState<TransferVehicleItem[]>(MOCK_PREMIUM_STOCK as any);
 
     const handleSelectVehicle = (v: TransferVehicleItem) => {
         if (!selectedItems.find(item => item.id === v.id)) {

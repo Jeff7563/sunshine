@@ -1,24 +1,40 @@
-import { useState, useMemo, useRef } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbUsers } from 'react-icons/tb';
+import { useEffect, useMemo, useState, useRef } from 'react';
+import { TbX, TbPlus, TbUsers } from 'react-icons/tb';
 import { FaUsers } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
+import IsActive from '../../../shared/components/IsActive';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import type { CustomerGroup, CustomerGroupFormData } from '../types';
-import { CUSTOMER_GROUP_MOCK_DATA, CUSTOMER_GROUP_INITIAL_FORM } from '../mocks/customerGroup.mocks';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { filterItems } from '../../../shared/utils/filterUtils';
+import ActionButtons from '../../../shared/components/ActionButtons';
+import { useCustomerGroup } from '../hooks/useCustomerGroup';
+import { customerGroupApi } from '../services/customerGroupApi';
+import type { CustomerGroupItem, CustomerGroupFormData, CustomerGroupFormState } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
+const defaultFormData: CustomerGroupFormState = {
+  group_code: '',
+  group_name: '',
+  discount: 0,
+  is_active: true,
+};
+
 const CustomerGroupSetup = () => {
-  const [items, setItems] = useState<CustomerGroup[]>(CUSTOMER_GROUP_MOCK_DATA);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CustomerGroupFormData>(CUSTOMER_GROUP_INITIAL_FORM);
+  const { data, loading, error } = useCustomerGroup();
+  const [items, setItems] = useState<CustomerGroupItem[]>([]);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [formData, setFormData] = useState<CustomerGroupFormState>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
@@ -26,86 +42,129 @@ const CustomerGroupSetup = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ['groupCode', 'groupName'],
+        searchFields: ['group_code', 'group_name'],
       }),
     [items, searchTerm]
   );
 
-  const columns: ColumnDefinition<CustomerGroup>[] = [
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
+
+  useEffect(() => {
+    setItems(data);
+  }, [data]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const columns: ColumnDefinition<CustomerGroupItem>[] = [
     {
       header: 'รหัสกลุ่ม',
-      key: 'groupCode',
-      width: '30%',
+      key: 'group_code',
+      width: '25%',
     },
     {
       header: 'ชื่อกลุ่ม',
-      key: 'groupName',
-      width: '45%',
+      key: 'group_name',
+      width: '40%',
     },
     {
       header: '% ส่วนลด',
       align: 'center',
       width: '15%',
-      render: (item: CustomerGroup) => `${item.discount}%`,
+      render: (item: CustomerGroupItem) => `${item.discount}%`,
+    },
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '10%',
+      render: (item) => (
+        <span className={item.is_active ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active ? 'เปิด' : 'ปิด'}
+        </span>
+      ),
     },
     {
       header: 'จัดการ',
       align: 'center',
       width: '10%',
-      render: (item: CustomerGroup) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+      render: (item: CustomerGroupItem) => (
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
 
-  const handleSubmit = async () => {
-    if (!formData.groupCode || !formData.groupName) {
-      await Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด');
-      return;
+  const validateForm = (): boolean => {
+    if (!formData.group_code.trim() || !formData.group_name.trim()) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกรหัสกลุ่มและชื่อกลุ่ม');
+      return false;
     }
 
-    if (editingId) {
-      setItems((prev) =>
-        prev.map((item) => (item.id === editingId ? { ...item, ...formData } : item))
-      );
-      setEditingId(null);
-    } else {
-      const newItem: CustomerGroup = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
-      setItems((prev) => [...prev, newItem]);
+    const discount = Number(formData.discount);
+    if (discount < 0 || discount > 100) {
+      Alert.warning('ข้อมูลไม่ถูกต้อง', 'ส่วนลดต้องอยู่ระหว่าง 0-100');
+      return false;
     }
 
-    await Alert.success(
-      editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-    );
-
-    resetForm();
+    return true;
   };
 
-  const handleEdit = (item: CustomerGroup) => {
+  const toApiPayload = (): CustomerGroupFormData => ({
+    group_code: formData.group_code,
+    group_name: formData.group_name,
+    discount: Number(formData.discount),
+    is_active: formData.is_active,
+  });
+
+  const resetForm = () => {
+    setFormData(defaultFormData);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const handleSubmit = async () => {
+    if (!validateForm()) return;
+
+    setIsSaving(true);
+    try {
+      const payload = toApiPayload();
+      if (editingId !== null) {
+        const updated = await customerGroupApi.update(editingId, payload);
+        setItems((prev) => prev.map((item) => (item.id === editingId ? updated : item)));
+      } else {
+        const created = await customerGroupApi.create(payload);
+        setItems((prev) => [...prev, created]);
+      }
+
+      await Alert.success(
+        editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+        editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+      );
+
+      resetForm();
+    } catch (err) {
+      console.error('Error saving customer group:', err);
+      await Alert.error('บันทึกไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลกลุ่มลูกค้าได้');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleEdit = (item: CustomerGroupItem) => {
     setEditingId(item.id);
-    setFormData({ ...item });
+    setFormData({
+      group_code: item.group_code,
+      group_name: item.group_name,
+      discount: item.discount,
+      is_active: item.is_active ?? true,
+    });
     setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -113,18 +172,24 @@ const CustomerGroupSetup = () => {
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
     if (!result.isConfirmed) return;
-    setItems((prev) => prev.filter((item) => item.id !== id));
-    await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
-  };
 
-  const resetForm = () => {
-    setFormData(CUSTOMER_GROUP_INITIAL_FORM);
-    setEditingId(null);
-    setShowForm(false);
+    try {
+      await customerGroupApi.delete(id);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+    } catch (err) {
+      console.error('Error deleting customer group:', err);
+      await Alert.error('ลบไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถลบข้อมูลกลุ่มลูกค้าได้');
+    }
   };
 
   const headerActions = (
     <>
+      <SearchFilter
+        value={searchTerm}
+        onChange={setSearchTerm}
+        placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
+      />
       {!showForm && editingId === null && (
         <button
           onClick={() => setShowForm(true)}
@@ -134,33 +199,36 @@ const CustomerGroupSetup = () => {
           เพิ่มข้อมูล
         </button>
       )}
-      <div className="w-80">
-        <SearchFilter
-          value={searchTerm}
-          onChange={setSearchTerm}
-          placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
-        />
-      </div>
     </>
   );
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="กลุ่มลูกค้า" subtitle="Setup Customer Groups - จัดการข้อมูลกลุ่มลูกค้า" icon={TbUsers} />
+      <SetupPageHeader
+        title="กลุ่มลูกค้า"
+        subtitle="Setup Customer Groups - จัดการข้อมูลกลุ่มลูกค้า"
+        icon={TbUsers}
+      />
 
-      {/* Form Section */}
       {(showForm || editingId !== null) && (
         <FormSection
           ref={formSectionRef}
-          title={editingId ? 'แก้ไขกลุ่มลูกค้า' : 'เพิ่มกลุ่มลูกค้าใหม่'}
-          className="transition-all"
+          title={editingId !== null ? 'แก้ไขกลุ่มลูกค้า' : 'เพิ่มกลุ่มลูกค้าใหม่'}
+          icon={TbUsers}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <FormInput
+              label="รหัสกลุ่ม"
+              placeholder="ระบุรหัสกลุ่มลูกค้า"
+              value={formData.group_code}
+              onChange={(value) => setFormData({ ...formData, group_code: String(value) })}
+              required
+            />
+            <FormInput
               label="ชื่อกลุ่ม"
               placeholder="ระบุชื่อกลุ่มลูกค้า"
-              value={formData.groupName}
-              onChange={(value) => setFormData({ ...formData, groupName: String(value) })}
+              value={formData.group_name}
+              onChange={(value) => setFormData({ ...formData, group_name: String(value) })}
               required
             />
             <FormInput
@@ -168,26 +236,30 @@ const CustomerGroupSetup = () => {
               placeholder="ระบุเปอร์เซ็นต์"
               type="number"
               value={formData.discount}
-              onChange={(value) => setFormData({ ...formData, discount: Number(value) })}
+              onChange={(value) => setFormData({ ...formData, discount: value })}
+              required
             />
+            <div className="flex items-center">
+              <IsActive value={Boolean(formData.is_active ?? true)} onChange={(v) => setFormData({ ...formData, is_active: v })} />
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              disabled={isSaving}
+              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {editingId ? 'อัพเดตข้อมูล' : 'บันทึกข้อมูล'}
+              {isSaving ? 'กำลังบันทึก...' : (editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล')}
             </button>
-            {editingId && (
-              <button
-                onClick={resetForm}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-              >
-                <TbX className="w-4 h-4" />
-                ยกเลิก
-              </button>
-            )}
+            <button
+              onClick={resetForm}
+              disabled={isSaving}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <TbX className="w-4 h-4" />
+              ยกเลิก
+            </button>
           </div>
         </FormSection>
       )}
@@ -197,9 +269,21 @@ const CustomerGroupSetup = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaUsers}
         columns={columns}
-        data={filteredItems}
-        loading={false}
+        data={paginatedItems}
+        loading={loading}
+        error={error}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

@@ -14,7 +14,7 @@ import { filterItems } from '../../../shared/utils/filterUtils';
 import { useDocumentAttachment } from '../hooks/useDocumentAttachment';
 import { documentAttachmentApi } from '../services/documentAttachmentApi';
 import type { DocumentAttachmentFormData, DocumentAttachmentItem } from '../types';
-import { DOCUMENT_LOOKUP_DATA } from '../mocks/lookupData';
+import { MOCK_DOCUMENT_TYPES as DOCUMENT_LOOKUP_DATA } from '@/mocks';
 
 // ---------------------------------------------------------------------------
 // Photo upload field

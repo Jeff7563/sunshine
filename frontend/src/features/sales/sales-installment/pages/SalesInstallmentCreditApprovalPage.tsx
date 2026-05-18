@@ -1,94 +1,14 @@
 import { useEffect, useState } from 'react';
-import { MdCreditScore } from 'react-icons/md';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import {
   createEmptySalesInstallmentCreditRequestForm,
   type SalesInstallmentCreditRequestFormData,
 } from '../type';
 
-// ─── V4 Design Tokens (matches SalesInstallmentCreditRequestPage) ─────────────
-const labelCls = 'block mb-1.5 text-sm font-semibold text-gray-700';
-const inputCls =
-  'h-10 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-800 outline-none transition-all focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 placeholder:text-gray-300 shadow-sm';
-const readonlyCls =
-  'h-10 w-full rounded-xl border border-gray-100 bg-gray-50 px-4 text-sm text-gray-500 outline-none cursor-not-allowed font-medium';
-const searchBtn =
-  'inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-200/50 hover:bg-orange-600 transition-all active:scale-[0.98]';
-const primaryBtn =
-  'inline-flex items-center gap-2 rounded-xl bg-green-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-green-200/50 hover:bg-green-600 transition-all active:scale-[0.98]';
-const dangerBtn =
-  'inline-flex items-center gap-2 rounded-xl bg-red-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-red-200/50 hover:bg-red-600 transition-all active:scale-[0.98]';
-const ghostBtn =
-  'inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-bold text-gray-600 hover:bg-gray-50 transition-all active:scale-[0.98]';
-const secondaryBtn =
-  'inline-flex items-center gap-2 rounded-xl border-2 border-orange-200 bg-orange-50 px-5 py-2.5 text-sm font-bold text-orange-600 hover:bg-orange-100 transition-all active:scale-[0.98]';
-const tableActionBtn =
-  'h-9 rounded-xl border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all active:scale-[0.98] whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed';
-
-// ─── Sub-components ───────────────────────────────────────────────────────────
-const Field = ({
-  label,
-  required,
-  children,
-  className = '',
-}: {
-  label?: string;
-  required?: boolean;
-  children: React.ReactNode;
-  className?: string;
-}) => (
-  <div className={`flex flex-col ${className}`}>
-    {label !== undefined && (
-      <label className={labelCls}>
-        {required && <span className="mr-0.5 text-red-500">*</span>}
-        {label}
-      </label>
-    )}
-    {children}
-  </div>
-);
-
-const UnitInput = ({
-  unit,
-  readOnly,
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { unit: string; readOnly?: boolean }) => (
-  <div className="relative flex items-center group">
-    <input
-      {...props}
-      readOnly={readOnly}
-      className={readOnly ? readonlyCls : inputCls}
-      style={{ paddingRight: 46 }}
-    />
-    <span className="pointer-events-none absolute right-3 text-[11px] font-bold uppercase text-gray-400 group-focus-within:text-orange-500 transition-colors">
-      {unit}
-    </span>
-  </div>
-);
-
-const Card = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <div className={`rounded-2xl border border-gray-200 bg-white shadow-sm ${className}`}>
-    {children}
-  </div>
-);
-
-const CardHeader = ({ title, count }: { title: string; count?: number }) => (
-  <div className="flex items-center justify-between rounded-t-2xl bg-gray-950 px-6 py-4">
-    <div className="flex items-center gap-3">
-      <div className="h-5 w-1 rounded-full bg-orange-500" />
-      <h3 className="text-sm font-bold uppercase tracking-widest text-white">{title}</h3>
-    </div>
-    {count !== undefined && (
-      <span className="text-xs font-bold text-gray-400">{count} รายการ</span>
-    )}
-  </div>
-);
-
-const Divider = () => <div className="my-4 h-px bg-gray-100" />;
-
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="mb-4 text-sm font-bold uppercase tracking-widest text-orange-500">{children}</p>
-);
+import { 
+  Card, CardHeader, Field, UnitInput, Divider, StatusBadge,
+  inputCls, readonlyCls, searchBtn, primaryBtn, dangerBtn, tableActionBtn 
+} from '../../components/SalesUI';
 
 // ─── Table tokens ─────────────────────────────────────────────────────────────
 const thCls =
@@ -121,24 +41,8 @@ const STATUS_CONFIG: Record<CreditStatus, { label: string; color: string }> = {
   WLP: { label: 'W, L, P',      color: 'bg-purple-50 text-purple-600 border-purple-200' },
 };
 
-const StatusBadge = ({ status }: { status: CreditStatus }) => {
-  const s = STATUS_CONFIG[status] ?? STATUS_CONFIG['U'];
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${s.color}`}>
-      <span>{status}</span>
-      <span className="opacity-70">{s.label}</span>
-    </span>
-  );
-};
-
 // ─── Mock data ────────────────────────────────────────────────────────────────
-const MOCK_ROWS: CreditRequestRow[] = [
-  { id: 1, branchCode: '01', creditRequestNo: 'IY-241100001', requestDate: '01/11/2567', customerName: 'นายสมชาย ใจดี',       amount: 350000, salespersonId: 'S001', lockBy: '',     lock: false, status: 'W' },
-  { id: 2, branchCode: '01', creditRequestNo: 'IY-241100002', requestDate: '05/11/2567', customerName: 'นางสาวมาลี สวยงาม',   amount: 520000, salespersonId: 'S002', lockBy: '',     lock: false, status: 'P' },
-  { id: 3, branchCode: '01', creditRequestNo: 'IY-241100003', requestDate: '10/11/2567', customerName: 'นายวิชัย เก่งกาจ',    amount: 280000, salespersonId: 'S001', lockBy: 'S003', lock: true,  status: 'L' },
-  { id: 4, branchCode: '01', creditRequestNo: 'IY-241100004', requestDate: '15/11/2567', customerName: 'นางประภา ดีใจ',       amount: 410000, salespersonId: 'S003', lockBy: '',     lock: false, status: 'C' },
-  { id: 5, branchCode: '01', creditRequestNo: 'IY-241100005', requestDate: '20/11/2567', customerName: 'นายณรงค์ สุขสันต์',   amount: 195000, salespersonId: 'S002', lockBy: '',     lock: false, status: 'R' },
-];
+import { MOCK_CREDIT_APPROVALS as MOCK_ROWS } from '@/mocks';
 
 type TabKey = 'list' | 'finance' | 'guarantor' | 'history' | 'result';
 
@@ -193,7 +97,33 @@ export default function SalesInstallmentCreditApprovalPage() {
   }, [selectedRow]);
 
   const handleSearch = () => {
-    setRows(MOCK_ROWS);
+    let filtered = MOCK_ROWS;
+
+    // 1. Credit Request Number filter
+    if (filterCreditNo) {
+      filtered = filtered.filter((r) =>
+        r.creditRequestNo.toLowerCase().includes(filterCreditNo.toLowerCase())
+      );
+    }
+
+    // 2. Customer Name filter
+    if (filterCustomerName) {
+      filtered = filtered.filter((r) =>
+        r.customerName.toLowerCase().includes(filterCustomerName.toLowerCase())
+      );
+    }
+
+    // 3. Status filter
+    if (filterStatus === 'WLP') {
+      filtered = filtered.filter((r) => ['W', 'L', 'P'].includes(r.status as string));
+    } else if (filterStatus) {
+      filtered = filtered.filter((r) => r.status === filterStatus);
+    }
+
+    // 4. Date filter (optional - depends on format, currently mock is dd/mm/yyyy)
+    // For now we prioritize string fields as they are most common for interactive testing
+
+    setRows(filtered as any);
     setSearched(true);
     setSelectedId(null);
   };
@@ -392,7 +322,11 @@ export default function SalesInstallmentCreditApprovalPage() {
                       )}
                     </td>
                     <td className={tdCls + ' text-center'}>
-                      <StatusBadge status={row.status} />
+                      <StatusBadge 
+                        status={row.status} 
+                        label={STATUS_CONFIG[row.status]?.label || row.status} 
+                        color={STATUS_CONFIG[row.status]?.color || ''} 
+                      />
                     </td>
                   </tr>
                 ))}
@@ -798,7 +732,12 @@ export default function SalesInstallmentCreditApprovalPage() {
         {/* ── Footer Status Legend ──────────────────────────────────────── */}
         <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 bg-gray-50/60 px-6 py-3">
           {STATUS_OPTIONS.slice(0, 6).map(({ value }) => (
-            <StatusBadge key={value} status={value} />
+            <StatusBadge 
+              key={value} 
+              status={value} 
+              label={STATUS_CONFIG[value]?.label || value} 
+              color={STATUS_CONFIG[value]?.color || ''} 
+            />
           ))}
         </div>
       </Card>

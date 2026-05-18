@@ -1,5 +1,5 @@
-import { useState, useMemo, useRef } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbUser } from 'react-icons/tb';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import { TbPlus, TbX, TbUser } from 'react-icons/tb';
 import { FaUser } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
@@ -8,17 +8,22 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { MOCK_NAME_PREFIXES, INITIAL_NAME_PREFIX_FORM } from '@/mocks';
 import type { NamePrefix, NamePrefixFormData } from '../types';
-import { NAME_PREFIX_MOCK_DATA, NAME_PREFIX_INITIAL_FORM } from '../mocks/namePrefix.mocks';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import ActionButtons from '../../../shared/components/ActionButtons';
+
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const NamePrefixSetup = () => {
-  const [items, setItems] = useState<NamePrefix[]>(NAME_PREFIX_MOCK_DATA);
+  const [items, setItems] = useState<NamePrefix[]>(MOCK_NAME_PREFIXES as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<NamePrefixFormData>(NAME_PREFIX_INITIAL_FORM);
+  const [formData, setFormData] = useState<NamePrefixFormData>(INITIAL_NAME_PREFIX_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
@@ -30,6 +35,18 @@ const NamePrefixSetup = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<NamePrefix>[] = [
     {
@@ -47,28 +64,10 @@ const NamePrefixSetup = () => {
       align: 'center',
       width: '15%',
       render: (item: NamePrefix) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
@@ -112,7 +111,7 @@ const NamePrefixSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(NAME_PREFIX_INITIAL_FORM);
+    setFormData(INITIAL_NAME_PREFIX_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };
@@ -188,9 +187,20 @@ const NamePrefixSetup = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaUser}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={false}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

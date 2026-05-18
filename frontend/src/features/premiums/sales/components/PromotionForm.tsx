@@ -4,7 +4,8 @@
  */
 import React from 'react';
 import { TbX, TbPrinter, TbChartBar, TbHistory, TbPlus, TbTrash, TbSearch, TbCheck } from 'react-icons/tb';
-import { PromotionConfig, PromotionType, PRODUCT_OPTIONS } from '../mockPromotionData';
+import { PromotionConfig, PromotionType } from '../types';
+import { PRODUCT_OPTIONS } from '@/mocks';
 
 interface PromotionFormProps {
     form: any;

@@ -67,7 +67,10 @@ const apiRequest = async <T = any>(
 
     return await response.json();
   } catch (error: any) {
-    console.error('API Error:', error);
+    const message = error instanceof Error ? error.message.toLowerCase() : '';
+    if (!message.includes('404') && !message.includes('not found')) {
+      console.error('API Error:', error);
+    }
     throw error;
   }
 };

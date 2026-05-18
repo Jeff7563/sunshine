@@ -1,5 +1,5 @@
-import { useState, useMemo, useRef } from 'react';
-import { TbEdit, TbTrash, TbX, TbPlus, TbUsers } from 'react-icons/tb';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import { TbX, TbPlus, TbUsers } from 'react-icons/tb';
 import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
@@ -9,17 +9,22 @@ import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { MOCK_CREDITORS, INITIAL_CREDITOR_FORM } from '@/mocks';
 import type { CreditorProfile, CreditorProfileFormData } from '../types';
-import { CREDITOR_PROFILE_MOCK_DATA, CREDITOR_PROFILE_INITIAL_FORM } from '../mocks/creditorProfile.mocks';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import ActionButtons from '../../../shared/components/ActionButtons';
+
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const CreditorProfileSetup = () => {
-  const [items, setItems] = useState<CreditorProfile[]>(CREDITOR_PROFILE_MOCK_DATA);
+  const [items, setItems] = useState<CreditorProfile[]>(MOCK_CREDITORS as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CreditorProfileFormData>(CREDITOR_PROFILE_INITIAL_FORM);
+  const [formData, setFormData] = useState<CreditorProfileFormData>(INITIAL_CREDITOR_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
@@ -31,6 +36,18 @@ const CreditorProfileSetup = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   const handleSubmit = () => {
     if (!formData.creditorName || !formData.phone) {
@@ -79,7 +96,7 @@ const CreditorProfileSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(CREDITOR_PROFILE_INITIAL_FORM);
+    setFormData(INITIAL_CREDITOR_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };
@@ -117,28 +134,10 @@ const CreditorProfileSetup = () => {
       align: 'center',
       width: '10%',
       render: (item: CreditorProfile) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg text-orange-500 hover:bg-orange-50 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
@@ -357,9 +356,20 @@ const CreditorProfileSetup = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaListUl}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={false}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

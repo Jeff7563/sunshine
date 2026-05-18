@@ -57,8 +57,20 @@ export interface SalesBookingFormData {
   standard_price: number;
   booking_date_succeed: string;
   sale_code: string;
-  vehicle: string;
+  vehicle: {
+    brand_name: string;
+    model_name: string;
+    color_name: string;
+    chassis_no: string;
+    year: string;
+  };
   salesperson: string;
+  sale_date: string;
+  sale_price: number;
+  discount: number;
+  net_price: number;
+  payment_type: 'cash' | 'finance';
+  finance_amount: number;
   
 
   

@@ -1,17 +1,18 @@
-import { useState, useMemo } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbBuildingStore } from 'react-icons/tb';
+import { useState, useMemo, useEffect } from 'react';
+import { TbPlus, TbX, TbBuildingStore } from 'react-icons/tb';
 import { FaStore } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import type { VendorCompany, VendorCompanyFormData, VendorType, PaymentMethod } from '../types';
-import { VENDOR_COMPANY_MOCK_DATA } from '../mocks/vendorCompany.mock';
+import { MOCK_VENDORS as VENDOR_COMPANY_MOCK_DATA } from '@/mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import IsActive from '@/features/parameters/shared/components/IsActive';
+import ActionButtons from '../../../shared/components/ActionButtons';
 
 const VENDOR_TYPE_OPTIONS = [
   { value: 'goods', label: 'ผู้ขายสินค้า' },
@@ -45,12 +46,16 @@ const defaultFormData: VendorCompanyFormData = {
   is_active: true,
 };
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const VendorPage = () => {
   const [items, setItems] = useState<VendorCompany[]>(VENDOR_COMPANY_MOCK_DATA);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<VendorCompanyFormData>(defaultFormData);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const filteredItems = useMemo(
     () =>
@@ -61,6 +66,18 @@ const VendorPage = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<VendorCompany>[] = [
     {
@@ -101,28 +118,10 @@ const VendorPage = () => {
       align: 'center',
       width: '10%',
       render: (item: VendorCompany) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.vendor_id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.vendor_id)}
+        />
       ),
     },
   ];
@@ -323,9 +322,20 @@ const VendorPage = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaStore}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={false}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

@@ -1,11 +1,11 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useState } from 'react';
 import {
   FaPlus, FaTrash, FaPencil, FaCircleCheck, FaChevronDown, FaArrowLeft, FaFloppyDisk,
 } from 'react-icons/fa6';
-import { FaTimes } from 'react-icons/fa';
+
 import {
-  TbReceipt2, TbUser, TbCar, TbFileText, TbTools, TbGift,
-  TbCreditCard, TbBuildingBank,
+  TbReceipt2, TbUser, TbCar, TbFileText, TbGift,
+  TbBuildingBank,
   TbFile,
   TbFile3D,
   TbReportMoney,
@@ -18,7 +18,7 @@ import Swal from 'sweetalert2';
 import { useSalesInstallmentContract } from '../hook/useSalesInstallmentContract';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { InquiryButton, SearchBar } from '../../../stock/components';
-import { Pagination, LookupModal, LookupField, PageHeader, ScrollToTop } from '../../../stock/components';
+import { LookupModal, LookupField, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { DashboardMainTable } from '@/components';
@@ -282,14 +282,13 @@ const StatusBadge = ({ status }: { status: string }) => {
 // ─── Main Component ────────────────────────────────────────────────────────────
 
 const SalesInstallmentContractPage = () => {
-  const { items, addItem, updateItem, deleteItem, completeItem } = useSalesInstallmentContract();
+  const { items, filteredItems, searchTerm, setSearchTerm, addItem, updateItem, deleteItem, completeItem } = useSalesInstallmentContract();
   const { items: branches } = useSetupBranch();
 
   // ── View mode (dashboard | contract_form) ──────────────────────────────────
   const [viewMode, setViewMode] = useState<ViewMode>('dashboard');
   const [activeTab, setActiveTab] = useState<ActiveTab>('customer');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesInstallmentContractFormData>({ ...emptyForm });
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
@@ -312,17 +311,11 @@ const SalesInstallmentContractPage = () => {
   const [leaseTermModalOpen, setLeaseTermModalOpen] = useState(false);
   const [productTypeModalOpen, setProductTypeModalOpen] = useState(false);
   const [vehicleStatusModalOpen, setVehicleStatusModalOpen] = useState(false);
-  const [salesActivityModalOpen, setSalesActivityModalOpen] = useState(false);
+  // const [salesActivityModalOpen, setSalesActivityModalOpen] = useState(false);
 
   const activeBranches = branches.filter((b) => b.is_active);
 
-  const filteredItems = useMemo(() => items.filter(
-    (item) =>
-      item.contract_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.first_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.last_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.salesperson_code.toLowerCase().includes(searchTerm.toLowerCase()),
-  ), [items, searchTerm]);
+  // Using filteredItems directly from useSalesInstallmentContract hook
 
   const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } =
     usePagination(filteredItems);
@@ -347,12 +340,14 @@ const SalesInstallmentContractPage = () => {
   );
   const vehicleNet = formData.vehicle_price - formData.vehicle_discount;
   const grandTotal = vehicleNet + accessoryTotal;
-  const remainingAfterDown = grandTotal - formData.down_payment;
-  const totalInterest = remainingAfterDown * (formData.interest_rate / 100) * (formData.lease_term_months / 12);
-  const totalWithInterest = remainingAfterDown + totalInterest;
+  // const remainingAfterDown = grandTotal - formData.down_payment;
+  // const totalInterest = remainingAfterDown * (formData.interest_rate / 100) * (formData.lease_term_months / 12);
+  // const totalWithInterest = remainingAfterDown + totalInterest;
+  /*
   const computedMonthly = formData.lease_term_months > 0
     ? totalWithInterest / formData.lease_term_months
     : 0;
+  */
 
   // ── Helpers ──────────────────────────────────────────────────────────────────
   const resetForm = () => {
@@ -951,7 +946,7 @@ const SalesInstallmentContractPage = () => {
                           <input type="text" value={formData.salesperson_name} onChange={(e) => set({ salesperson_name: e.target.value })} className={inputCls} placeholder="ชื่อพนักงานขาย" />
                         </Field>
                         <Field label="รหัสกิจกรรมการขาย">
-                          <LookupField label="" value={formData.sales_activity_code} placeholder="เลือกกิจกรรมการขาย" onClick={() => setSalesActivityModalOpen(true)} />
+                          <LookupField label="" value={formData.sales_activity_code} placeholder="เลือกกิจกรรมการขาย" onClick={() => {}} />
                         </Field>
                         <Field label="ชื่อกิจกรรมการขาย">
                           <input type="text" value={formData.sales_activity_name} onChange={(e) => set({ sales_activity_name: e.target.value })} className={inputCls} placeholder="ชื่อกิจกรรมการขาย" />

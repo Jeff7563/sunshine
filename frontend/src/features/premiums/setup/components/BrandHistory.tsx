@@ -5,7 +5,7 @@
 import React from 'react';
 import { TbBookmark, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable, SearchBar } from '@/components';
-import { Brand } from '../mockBrandData';
+import { Brand } from '../types';
 
 interface BrandHistoryProps {
     brands: Brand[];
@@ -48,7 +48,7 @@ const BrandHistory: React.FC<BrandHistoryProps> = ({
                 <DashboardMainTable 
                     title="รายชื่อยี่ห้อสินค้า"
                     icon={TbBookmark}
-                    data={brands.filter(b => b.name.toLowerCase().includes(search.toLowerCase()) || b.id.toLowerCase().includes(search.toLowerCase()))}
+                    data={brands.filter(b => b.name.toLowerCase().includes(search.toLowerCase()) || String(b.id).toLowerCase().includes(search.toLowerCase()))}
                     columns={[
                         { header: 'รหัสยี่ห้อ', key: 'id', width: '150px', className: 'font-black text-orange-600' },
                         { header: 'ชื่อยี่ห้อสินค้า', key: 'name', className: 'font-bold text-slate-700' },

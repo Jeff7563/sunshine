@@ -62,6 +62,27 @@ src/
     layout/      # Layout module
        components/  # Main layout
    
+    administration/  # NEW: Administration features
+       Administration.tsx       # Hub page with 5 nav cards
+       RoutePolicyBuilder.tsx   # CRUD for route policies
+       SystemOpsProgram.tsx     # System operations config
+       index.ts
+   
+    permissions/  # NEW: RBAC management
+       components/
+          PermissionManagement.tsx      # Main page
+          PermissionUsersPanel.tsx      # User search
+          UserRolesSection.tsx          # Role assignment
+          EffectivePermissionsTable.tsx # Read-only permissions
+       services/permissionsApi.ts       # API calls
+       hooks/usePermissionManagement.ts # State management
+       types.ts
+       index.ts
+   
+    accounts/    # NEW: User accounts view
+       AccountManagement.tsx    # Read-only user list
+       index.ts
+   
     [other features]...
 
  App.tsx          # Main routing
@@ -98,4 +119,55 @@ If `VITE_BACKEND_URL` is empty, the frontend falls back to the current browser h
 - `npm run build` - Build for production
 - `npm run preview` - Preview production build
 - `npm run lint` - Run ESLint
+
+## Administration Features (New)
+
+### Overview
+
+5 administration pages accessible via `/administration` hub:
+
+1. **Permissions** (`/permissions`)
+   - Manage user roles and effective permissions
+   - Search users, view/assign/remove roles
+   - Read-only display of what each user can do (ดู/เพิ่ม/แก้/ยกเลิก/Export/พิมพ์)
+   - Components: PermissionManagement, PermissionUsersPanel, UserRolesSection, EffectivePermissionsTable
+
+2. **Accounts** (`/accounts`)
+   - View-only list of all users and their assigned roles
+   - Search by username or full name
+   - Components: AccountManagement
+
+3. **Menu Management** (`/menu-management`)
+   - Coming soon - manage menu hierarchy and content
+
+4. **Route Policies** (`/route-policy-builder`)
+   - CRUD for API route authorization policies
+   - Set auth_mode (PUBLIC, AUTH_ONLY, RBAC)
+   - Link routes to menu_code + permission_code for RBAC
+   - Components: RoutePolicyBuilder
+
+5. **System Operations** (`/system-ops-program`)
+   - Configuration form for system operations (backend_url, role_code, environment, dry_run, etc.)
+   - Components: SystemOpsProgram
+
+### Shared Utilities
+
+**`src/shared/constants.ts`** - Centralized utilities to eliminate duplication:
+- `unwrap()` - Extract nested data from API responses
+- `ROLE_COLORS` - Color mapping for role badges (ADMIN=red, DEVOPS=purple, etc.)
+- `ROLE_COLORS_WITH_BORDER` - Same with border styling
+
+Used by: permissionsApi, PermissionUsersPanel, UserRolesSection, AccountManagement, RoutePolicyBuilder, SystemOpsProgram
+
+### Routes Configuration
+
+Routes in `src/routes/appRoutes.tsx`:
+- `/administration` → Administration hub
+- `/permissions` → PermissionManagement
+- `/accounts` → AccountManagement
+- `/menu-management` → MenuManagement
+- `/route-policy-builder` → RoutePolicyBuilder
+- `/system-ops-program` → SystemOpsProgram
+
+All protected with `ProtectedMenuRoute` (requires `/administration` menu access)
 

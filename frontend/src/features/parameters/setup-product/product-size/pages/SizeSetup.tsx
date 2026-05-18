@@ -1,16 +1,16 @@
-﻿import { FaRulerCombined } from "react-icons/fa6";
-import FormSection from "../../shared/components/FormSection";
-import FormInput from "../../shared/components/FormInput";
+import { FaRulerCombined } from "react-icons/fa6";
+import FormInput from "@/features/parameters/shared/components/FormInput";
+import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
-import ActionButtons from "../../shared/components/ActionButtons";
+import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { SizeItem, SizeFormData } from "../types";
-import { SIZE_MOCK_DATA, SIZE_INITIAL_FORM } from "../mocks/size.mocks";
+import { MOCK_SIZES, INITIAL_SIZE_FORM } from "../../../../../mocks";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 
@@ -29,8 +29,8 @@ const SizeSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<SizeItem, SizeFormData>({
-    initialData: SIZE_MOCK_DATA,
-    initialForm: SIZE_INITIAL_FORM,
+    initialData: MOCK_SIZES as any,
+    initialForm: INITIAL_SIZE_FORM as any,
     idField: "size_id",
     searchFields: ["size_id", "size_cc", "remark"],
     toFormData: (item) => ({
@@ -71,7 +71,7 @@ const SizeSetup = () => {
       width: "150px",
       render: (item) => (
         <IsActive
-          value={item.is_active ?? item.isActive !== false}
+          value={!!(item.is_active ?? item.isActive !== false)}
           onChange={() => {}}
         />
       ),
@@ -123,7 +123,7 @@ const SizeSetup = () => {
           </div>
           <div className="mt-4">
             <IsActive
-              value={formData.is_active}
+              value={!!formData.is_active}
               onChange={(v) => updateField("is_active", v)}
             />
           </div>

@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbBookmark, TbEdit, TbRefresh } from 'react-icons/tb';
-import { Brand } from '../mockBrandData';
+import { Brand } from '../types';
 
 interface BrandFormProps {
     form: Brand;

@@ -43,9 +43,9 @@ const RetroactiveTaxInvoicePage = () => {
       id: v.id,
       chassis_no: v.chassis_no,
       model_name: v.model_desc,
-      invoice_no: found.invoice_no || '',
-      invoice_date: found.invoice_date || '',
-      invoice_issuer_name: found.invoice_issuer_name || found.creditor_name,
+      invoice_no: v.tax_invoice_no || v.invoice_no || found.invoice_no || '',
+      invoice_date: v.tax_invoice_date || v.invoice_date || found.invoice_date || '',
+      invoice_issuer_name: v.invoice_issuer_name || found.invoice_issuer_name || found.creditor_name,
       selected: false 
     })));
     setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: doc.invoice_issuer_name });
