@@ -9,7 +9,7 @@ export interface VendorCompany {
   address: string;
   phone_no: string;
   email: string;
-  credit_term_days: number;
+  credit_term_days: number | '';
   vendor_type: VendorType;
   account_code: string;
   customer_ref_id: string;
@@ -26,7 +26,7 @@ export interface VendorCompanyFormData {
   address: string;
   phone_no: string;
   email: string;
-  credit_term_days: number;
+  credit_term_days: number | '';
   vendor_type: VendorType;
   account_code: string;
   customer_ref_id: string;
