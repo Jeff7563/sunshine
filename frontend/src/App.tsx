@@ -147,6 +147,9 @@ import BookingNoChassisReport from './features/sales/sales-report/pages/ReportBo
 import BookingReservedReport from './features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
 import BookingUnsoldReport from './features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
 import { FinanceLayout, FinancePaymentPage } from './features/finance';
+import {ProvincesPage} from './features/parameters/setup-system/setup-provinces';
+import DistrictPage from './features/parameters/setup-system/setup-district';
+import SubDistrictPage from './features/parameters/setup-system/setup-sub-district';
 import SalesCalculatePage from './features/sales/components/salepricecalculator';
 import CheckOrderReport from './features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
 // import ProtectedRoute from './features/auth/components/ProtectedRoute';
@@ -228,6 +231,9 @@ function App() {
               <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
               <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
               <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
+              <Route path="setup-system/provinces" element={<ProvincesPage />} />
+              <Route path="setup-system/districts" element={<DistrictPage />} />
+              <Route path="setup-system/sub-districts" element={<SubDistrictPage />} />
             </Route>
             <Route path="permissions" element={<PermissionManagement />} />
             <Route path="menu-management" element={<MenuManagement />} />
