@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbShieldCheck } from 'react-icons/tb';
+import { TbPlus, TbX, TbShieldCheck } from 'react-icons/tb';
 import { FaShield } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
@@ -13,6 +13,7 @@ import type { InsuranceCompany, InsuranceCompanyFormData } from '../types';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import IsActive from '@/features/parameters/shared/components/IsActive';
+import ActionButtons from '../../../shared/components/ActionButtons';
 
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -42,7 +43,7 @@ const InsuranceSetup = () => {
     setCurrentPage(1);
   }, [searchTerm]);
 
-  // Calculate paginated data
+
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
@@ -103,8 +104,8 @@ const InsuranceSetup = () => {
       align: 'center',
       width: '8%',
       render: (item: InsuranceCompany) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-          {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+        <span className={item.is_active ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active ? 'เปิด' : 'ปิด'}
         </span>
       ),
     },
@@ -113,28 +114,10 @@ const InsuranceSetup = () => {
       align: 'center',
       width: '10%',
       render: (item: InsuranceCompany) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];

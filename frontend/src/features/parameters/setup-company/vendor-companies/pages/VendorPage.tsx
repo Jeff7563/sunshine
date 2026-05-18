@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbBuildingStore } from 'react-icons/tb';
+import { TbPlus, TbX, TbBuildingStore } from 'react-icons/tb';
 import { FaStore } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 import SearchFilter from '../../../shared/components/SearchFilter';
@@ -12,6 +12,7 @@ import FormSection from '../../../shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import IsActive from '@/features/parameters/shared/components/IsActive';
+import ActionButtons from '../../../shared/components/ActionButtons';
 
 const VENDOR_TYPE_OPTIONS = [
   { value: 'goods', label: 'ผู้ขายสินค้า' },
@@ -117,28 +118,10 @@ const VendorPage = () => {
       align: 'center',
       width: '10%',
       render: (item: VendorCompany) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.vendor_id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.vendor_id)}
+        />
       ),
     },
   ];

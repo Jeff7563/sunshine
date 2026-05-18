@@ -1,5 +1,5 @@
 import { FaPencil } from 'react-icons/fa6';
-import FormSection from '../../shared/components/FormSection';
+import FormSection from '../../../../parameters/shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
@@ -7,7 +7,7 @@ import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import ActionButtons from '../../shared/components/ActionButtons';
+import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ProductTypeItem, ProductTypeFormData } from '../types';
 import { MOCK_PRODUCT_TYPES, INITIAL_PRODUCT_TYPE_FORM } from '../../../../../mocks';

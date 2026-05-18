@@ -5,7 +5,7 @@ interface ActionButtonsProps {
   onDelete: () => void;
 }
 
-/** Standard Edit + Delete icon button pair used in every setup table row */
+
 const ActionButtons = ({ onEdit, onDelete }: ActionButtonsProps) => (
   <div className="flex items-center justify-center gap-2">
     <button

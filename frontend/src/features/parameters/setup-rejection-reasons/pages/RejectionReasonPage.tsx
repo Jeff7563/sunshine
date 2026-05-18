@@ -8,7 +8,7 @@ import DashboardMainTable from '../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../setup-product/shared/hooks/useSetupCrud';
 import SetupFormActions from '../../setup-product/shared/components/SetupFormActions';
-import ActionButtons from '../../setup-product/shared/components/ActionButtons';
+import ActionButtons from '../../shared/components/ActionButtons';
 import type { RejectionReasonItem, RejectionReasonFormData } from '../types';
 import { INITIAL_REJECTION_REASON_FORM } from '../../../../mocks';
 import { useRejectionReason } from '../hooks/useRejectionReason';
