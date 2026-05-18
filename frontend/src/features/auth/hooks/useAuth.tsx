@@ -1,14 +1,27 @@
-// Auth Feature Hook
+/**
+ * Auth Context — จุดกลาง state การ login ฝั่ง React
+ *
+ * เส้นทางข้อมูล:
+ * - Login UI: `features/auth/components/Login.tsx` → `login()` → `services/authApi.ts`
+ * - Backend: POST `/api/auth/login` → `src/modules/auth/.../login.rs`
+ * - เก็บ `token` ใน localStorage (`hooks/useLocalStorage.ts`)
+ * - F5 / เปิดแอป: `useEffect` → `authAPI.getCurrentUser()` → GET `/api/auth/profile`
+ *   → backend `handler.rs::profile_handler` + `session.rs`
+ * - Navbar: `layouts/navbars/Navbar.tsx` ผ่าน `hooks/useModule.ts` อ่าน `modules` จาก context นี้
+ *
+ * เอกสาร: `docs/erpx-uiukh-backend.md` | นำทางโค้ด: `docs/code-navigation-th.md`
+ */
 import { useState, useEffect, useContext, createContext } from 'react';
 import type { LoginCredentials, Account } from '../types';
-import type { UserMenu } from '../../../services/menuApi';
+import type { UserModule } from '../../../services/moduleApi';
 import { authAPI } from '../services/authApi';
-import { useLocalStorage } from '../../../hooks';
+import { useLocalStorage } from '../../../hooks/useLocalStorage';
 
 interface AuthContextType {
   account: Account | null;
   token: string | null;
-  menus: UserMenu[];
+  modules: UserModule[];
+  roleCodes: string[];
   isAuthenticated: boolean;
   loading: boolean;
   login: (credentials: LoginCredentials) => Promise<{ success: boolean; error?: string }>;
@@ -23,12 +36,11 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [token, setToken] = useLocalStorage<string | null>('token', null);
   const [account, setAccount] = useState<Account | null>(null);
-  const [menus, setMenus] = useState<UserMenu[]>([]);
+  const [modules, setModules] = useState<UserModule[]>([]);
+  const [roleCodes, setRoleCodes] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
-  console.log('DEBUG: Current Account:', account);
-
-  // Load user on mount
+  // โหลด profile เมื่อมี token (รีเฟรชหน้า) — ไม่ยิง intranet; แผนกมาจาก JWT ใน response
   useEffect(() => {
     const loadAccount = async () => {
       setLoading(true);
@@ -43,17 +55,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const result = await authAPI.getCurrentUser();
         if (result) {
           setAccount(result.account);
-          setMenus(result.menus || []);
+          setModules(result.modules || []);
+          setRoleCodes(result.roleCodes || []);
         } else {
           // Token หมดอายุหรือ session ถูกลบจาก Redis
           setToken(null);
           setAccount(null);
-          setMenus([]);
+          setModules([]);
+          setRoleCodes([]);
         }
       } catch (error) {
         console.error('Failed to load account:', error);
         setAccount(null);
-        setMenus([]);
+        setModules([]);
+        setRoleCodes([]);
       }
       setLoading(false);
     };
@@ -65,10 +80,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const result = await authAPI.login(credentials);
 
     if (result.success && result.data) {
-      const { token, account, menus } = result.data;
+      const { token, account, modules, roleCodes } = result.data;
       setToken(token);
       setAccount(account);
-      setMenus(menus || []);
+      setModules(modules || []);
+      setRoleCodes(roleCodes || []);
       return { success: true };
     }
 
@@ -79,7 +95,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     await authAPI.logout();
     setToken(null);
     setAccount(null);
-    setMenus([]);
+    setModules([]);
+    setRoleCodes([]);
   };
 
   const refreshUser = async () => {
@@ -87,32 +104,42 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const result = await authAPI.refreshUser();
       if (result) {
         setAccount(result.account);
-        setMenus(result.menus || []);
+        setModules(result.modules || []);
+        setRoleCodes(result.roleCodes || []);
       }
     } catch (error) {
       console.error('Failed to refresh user:', error);
     }
   };
 
-  const hasPermission = (menuPath: string, action: string = 'view'): boolean => {
-    if (!menus || menus.length === 0) {
+  const hasPermission = (modulePath: string, action: string = 'view'): boolean => {
+    if (!modules || modules.length === 0) {
       return false;
     }
 
-    const targetMenu = menus.find((m) => m.path === menuPath);
-    if (!targetMenu) return false;
+    const targetModule = modules.find((m) => m.path === modulePath);
+    if (!targetModule) return false;
 
-    return !!(targetMenu.permissions as any)[action];
+    return !!(targetModule.permissions as any)[action];
   };
 
   const isAdmin = (): boolean => {
-    return account?.acc_status === 'Admin' || account?.acc_duty === 'admin' || account?.role === 'admin';
+    const normalizedRoleCodes = roleCodes.map((code) => String(code).trim().toUpperCase()).filter(Boolean);
+    const adminRoleCodes = new Set(['ADMIN', 'SYSADMIN', 'SUPERADMIN', 'RBAC_ADMIN']);
+
+    return (
+      normalizedRoleCodes.some((code) => adminRoleCodes.has(code)) ||
+      account?.acc_status === 'Admin' ||
+      account?.acc_duty === 'admin' ||
+      account?.role === 'admin'
+    );
   };
 
   const value: AuthContextType = {
     account,
     token,
-    menus,
+    modules,
+    roleCodes,
     isAuthenticated: !!token,
     loading,
     login,

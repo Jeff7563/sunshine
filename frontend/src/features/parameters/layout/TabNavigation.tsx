@@ -1,14 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import {
-  TbBox,
-  TbBuildingFactory2,
-  TbBuildingWarehouse,
-  TbPackage,
-  TbChevronDown,
-  TbMapPin,
-} from 'react-icons/tb';
-import type { IconType } from 'react-icons';
+import { TbCategory, TbChevronDown } from 'react-icons/tb';
+import { useMenu } from '../../../hooks';
 
 interface SubMenuItem {
   path: string;
@@ -18,98 +11,86 @@ interface SubMenuItem {
 interface NavMenuItem {
   id: string;
   label: string;
-  icon: IconType;
+  icon?: typeof TbCategory;
   children?: SubMenuItem[];
   path?: string;
 }
 
-const parametersMenuItems: NavMenuItem[] = [
- 
-  {
-    id: 'product-setup',
-    label: 'Setup สินค้า',
-    icon: TbBox,
-    children: [
-      { path: '/parameters/setup-product/product-type', label: 'ประเภทสินค้า' },
-      { path: '/parameters/setup-product/brand', label: 'ยี่ห้อสินค้า' },
-      { path: '/parameters/setup-product/model', label: 'รุ่นสินค้าหลัก' },
-      { path: '/parameters/setup-product/sub-model', label: 'รุ่นสินค้าย่อย' },
-      { path: '/parameters/setup-product/style', label: 'แบบสินค้า' },
-      { path: '/parameters/setup-product/color', label: 'สี' },
-      { path: '/parameters/setup-product/size', label: 'ขนาด' },
-      { path: '/parameters/setup-product/price', label: 'ราคามาตรฐาน' },
-      { path: '/parameters/setup-product/conditions', label: 'สภาพสินค้า' },
-      { path: '/parameters/setup-product/grades', label: 'เกรดสินค้า' },
-      { path: '/parameters/setup-product/status', label: 'สถานะสินค้า' },
-      
-    ],
-  },
-  {
-    id: 'company-setup',
-    label: 'Setup บริษัท',
-    icon: TbBuildingFactory2,
-    children: [
-      { path: '/parameters/setup-company/setup-company-profile', label: 'ข้อมูลบริษัท' },
-      // { path: '/parameters/setup-company/insurance-companies', label: 'บริษัทประกันภัย' },
-      { path: '/parameters/setup-company/finance-companies', label: 'บริษัทไฟแนนซ์' },
-      {path: '/parameters/setup-company/departments', label: 'แผนก' },
-        { path: '/parameters/setup-company/employees', label: 'พนักงาน' },
-        {path: '/parameters/setup-company/vendor-companies', label: 'บริษัทเจ้าหนี้' },
-      { path: '/parameters/setup-company/creditor-profiles', label: 'ประวัติเจ้าหนี้' },
-      { path: '/parameters/setup-company/name-prefixes', label: 'คำนำหน้าชื่อ' },
-      { path: '/parameters/setup-company/customer-groups', label: 'กลุ่มลูกค้า' },
-      { path: '/parameters/setup-company/customer-grades', label: 'เกรดลูกค้า' },
-    ],
-  },
-  {
-    id: 'branch-setup',
-    label: 'สาขา',
-    icon: TbMapPin,
-    path: '/parameters/setup-branch',
-  },
-  {
-    id: 'warehouse-setup',
-    label: 'คลังสินค้า',
-    icon: TbBuildingWarehouse,
-    path: '/parameters/setup-warehouse',
-  },
-  {
-    id: 'sell-setup',
-    label: 'Setup ขาย',
-    icon: TbPackage,
-    children: [
-      {path: '/parameters/setup-sell/customer-profile', label: 'ข้อมูลลูกค้า'},
-      {path: '/parameters/setup-sell/nationality', label: 'สัญชาติ'},
-      {path: '/parameters/setup-sell/careers', label: 'อาชีพ'},
-      {path: '/parameters/setup-sell/residential-types', label: 'ลักษณะที่อยู่อาศัย'},
-      {path: '/parameters/setup-sell/identification-cards', label: 'บัตรประจำตัว'},
-      {path: '/parameters/setup-sell/income-ranges', label: 'แฟ้มช่วงรายได้และคะแนน'},
-      {path: '/parameters/setup-sell/age-ranges', label: 'แฟ้มช่วงอายุและคะแนน'},
-      {path: '/parameters/setup-sell/marital-statuses', label: 'สถานภาพสมรสและคะแนน'},
-      {path: '/parameters/setup-sell/collaterals', label: 'หลักทรัพย์และคะแนน'},
-      {path: '/parameters/setup-sell/activities', label: 'กิจกรรมและคะแนน'},
-      {path: '/parameters/setup-sell/campaigns', label: 'แคมเปญ'},
-      {path: '/parameters/setup-sell/contract-statuses', label: 'สถานะสัญญา'},
-      {path: '/parameters/setup-sell/collection-zones', label: 'โซนตามหนี้'},
-      {path: '/parameters/setup-sell/setup-other-work', label: 'งานนอก + ของแถมอื่น ๆ'},
-      {path: '/parameters/setup-sell/setup-expense-entries', label: 'ค่าใช้จ่าย'},
-      {path: '/parameters/setup-sell/setup-document-attachments', label: 'เอกสารแนบ'}
-    ],
-  },
-   {
-    id: 'number-setup',
-    label: 'Setup เลขที่เอกสาร',
-    icon: TbPackage,
-    path: '/parameters/setup-number',
-  },
-];
-
 const TabNavigation = () => {
   const location = useLocation();
+  const { menus } = useMenu();
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
   const menuRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const parametersMenuItems = useMemo<NavMenuItem[]>(() => {
+    const normalize = (path: string): string => {
+      if (!path) return '/';
+      return path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
+    };
+
+    const makeLabelFromSegment = (segment: string): string => {
+      const text = segment.replace(/[-_]+/g, ' ').trim();
+      if (!text) return 'Parameters';
+      return text
+        .split(' ')
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' ');
+    };
+
+    const flattened = menus
+      .flatMap((menu) => [menu, ...(menu.children || [])])
+      .filter((menu) => typeof menu.path === 'string' && menu.path.startsWith('/parameters/'));
+
+    const uniqueByPath = new Map<string, { path: string; label: string; order: number }>();
+    for (const menu of flattened) {
+      const path = normalize(menu.path || '');
+      if (!path || path === '/parameters') continue;
+      if (!uniqueByPath.has(path)) {
+        uniqueByPath.set(path, {
+          path,
+          label: menu.name || path,
+          order: Number(menu.order_num ?? 99999),
+        });
+      }
+    }
+
+    const grouped = new Map<string, Array<{ path: string; label: string; order: number }>>();
+    for (const item of uniqueByPath.values()) {
+      const parts = item.path.split('/').filter(Boolean);
+      const groupKey = parts[1] || 'general';
+      const list = grouped.get(groupKey) || [];
+      list.push(item);
+      grouped.set(groupKey, list);
+    }
+
+    return Array.from(grouped.entries())
+      .map(([groupKey, items]) => {
+        const children = items
+          .sort((a, b) => a.order - b.order || a.path.localeCompare(b.path))
+          .map((item) => ({ path: item.path, label: item.label }));
+
+        const label = makeLabelFromSegment(groupKey);
+        if (children.length === 1) {
+          return {
+            id: groupKey,
+            label,
+            icon: TbCategory,
+            path: children[0].path,
+          };
+        }
+
+        return {
+          id: groupKey,
+          label,
+          icon: TbCategory,
+          children,
+        };
+      })
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [menus]);
 
   const isMenuActive = (item: NavMenuItem) => {
     if (item.path) return location.pathname === item.path;
@@ -176,9 +157,11 @@ const TabNavigation = () => {
                       className={`flex items-center gap-1.5 px-3 py-3 cursor-pointer transition-all text-[13.5px] font-semibold whitespace-nowrap group relative
                         ${active ? 'text-orange-600' : 'text-gray-400 hover:text-gray-900'}`}
                     >
-                      <Icon
-                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`}
-                      />
+                      {Icon && (
+                        <Icon
+                          className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`}
+                        />
+                      )}
                       <span>{item.label}</span>
                       <TbChevronDown
                         className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-orange-500' : 'text-gray-300'}`}
@@ -193,9 +176,11 @@ const TabNavigation = () => {
                       className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative
                         ${active ? 'text-orange-600' : 'text-gray-400 hover:text-gray-900'}`}
                     >
-                      <Icon
-                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`}
-                      />
+                      {Icon && (
+                        <Icon
+                          className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`}
+                        />
+                      )}
                       <span>{item.label}</span>
                       {active && (
                         <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-orange-500 rounded-full" />
