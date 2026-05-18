@@ -180,6 +180,28 @@ export const useStockReceiveForm = () => {
     }));
   }, [formData.invoice_no, formData.invoice_date, formData.invoice_issuer_name, editingVehicleId, vehicleList.length]);
 
+  // 🔄 SYNC: คัดลอกคลังสินค้าจากหัวบิล (Tab 1) ลงไปที่สถานที่เก็บ (location) ของรถทุกคันอัตโนมัติ
+  useEffect(() => {
+    if (!formData.warehouse_id) return;
+    const selectedWarehouse = warehouses.find(w => w.id === formData.warehouse_id);
+    const defaultLocation = selectedWarehouse ? selectedWarehouse.warehouse_code || selectedWarehouse.warehouse_name : '';
+    if (!defaultLocation) return;
+
+    // 1. อัปเดตรถทุกคันในตาราง (ถ้ามีคลังสินค้าในหัวบิล)
+    if (vehicleList.length > 0 && !editingVehicleId) {
+      setVehicleList(prev => prev.map(v => ({
+        ...v,
+        location: defaultLocation || v.location,
+      })));
+    }
+
+    // 2. อัปเดตเตรียมไว้ในฟอร์มเพิ่มรถคันถัดไปด้วยครับ
+    setVehicleForm(prev => ({
+      ...prev,
+      location: defaultLocation || prev.location,
+    }));
+  }, [formData.warehouse_id, warehouses, editingVehicleId, vehicleList.length]);
+
   // Logic: "เมื่อกรอกเกรดขาออก หรือ ประเภทที่มาเปลี่ยน เปลี่ยนสถานะออโต้"
   useEffect(() => {
     // 🚩 กฎใหม่: ถ้าประเภทที่มาเป็น "พร้อมขาย" ให้ตั้งสถานะเป็น "พร้อมขาย" เลยครับนาย
@@ -441,6 +463,9 @@ export const useStockReceiveForm = () => {
     }
 
     // ✨ Reset form for next car (Keep invoice info from header)
+    const selectedWarehouse = warehouses.find(w => w.id === formData.warehouse_id);
+    const defaultLocation = selectedWarehouse ? selectedWarehouse.warehouse_code || selectedWarehouse.warehouse_name : '';
+
     setVehicleForm({ 
       ...emptyVehicleForm, 
       created_by: userName, 
@@ -450,6 +475,7 @@ export const useStockReceiveForm = () => {
       invoice_issuer_name: formData.invoice_issuer_name || '',
       tax_invoice_no: (formData.invoice_no || '').trim(),
       tax_invoice_date: formData.invoice_date || '',
+      location: defaultLocation || '',
     });
     setChassisStatus(null);
     setEngineStatus(null);
@@ -472,7 +498,16 @@ export const useStockReceiveForm = () => {
 
     const skippedCount = importedItems.length - filteredItems.length;
     
-    setVehicleList(prev => [...prev, ...filteredItems]);
+    // ดึงคลังสินค้าเริ่มต้นจาก Tab 1 หากมีการเลือกไว้
+    const selectedWarehouse = warehouses.find(w => w.id === formData.warehouse_id);
+    const defaultLocation = selectedWarehouse ? selectedWarehouse.warehouse_code || selectedWarehouse.warehouse_name : '';
+
+    const finalItems = filteredItems.map(item => ({
+      ...item,
+      location: defaultLocation || item.location || ''
+    }));
+
+    setVehicleList(prev => [...prev, ...finalItems]);
     setImportedFile({
       ...fileInfo,
       vehicleCount: filteredItems.length // อัปเดตจำนวนรถใน Banner ให้ตรงกับที่กรองมา

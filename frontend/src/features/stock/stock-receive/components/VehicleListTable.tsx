@@ -81,12 +81,32 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                   </td>
                   <td className="px-3 py-4">
                     <span className="px-3 py-1.5 bg-gray-50 text-gray-600 rounded-lg text-sm font-bold border border-gray-100">
-                      {v.invoice_no || 'ระบุเลขที่...'}
+                      {v.tax_invoice_no || v.invoice_no || 'ระบุเลขที่...'}
                     </span>
                   </td>
                   <td className="px-3 py-4">
                     <span className="text-sm font-semibold text-gray-400 italic">
-                      {v.invoice_date ? new Date(v.invoice_date).toLocaleDateString('th-TH') : 'วว/ดด/ปปปป'}
+                      {(() => {
+                        const dateStr = v.tax_invoice_date || v.invoice_date;
+                        if (!dateStr) return 'วว/ดด/ปปปป';
+                        
+                        // If it's already formatted as ISO date string (YYYY-MM-DD)
+                        const onlyDate = typeof dateStr === 'string' ? dateStr.split('T')[0] : '';
+                        const parts = onlyDate.split('-');
+                        if (parts.length === 3) {
+                          const y = parseInt(parts[0], 10);
+                          const m = parseInt(parts[1], 10);
+                          const d = parseInt(parts[2], 10);
+                          return `${d}/${m}/${y + 543}`;
+                        }
+                        
+                        // Otherwise, fallback safely to default format
+                        try {
+                          return new Date(dateStr).toLocaleDateString('th-TH');
+                        } catch {
+                          return String(dateStr);
+                        }
+                      })()}
                     </span>
                   </td>
                   <td className="px-3 py-4 text-center">
