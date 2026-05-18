@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
@@ -240,33 +240,75 @@ export const useStockReceiveForm = () => {
     }
   }, [formData.source_from, editingVehicleId]);
 
+  // ── Sync Header Tax Details to Vehicle Level (Requirement #33) ──
+  const lastSyncedHeaderRef = useRef({
+    invoice_no: undefined as string | undefined,
+    invoice_date: undefined as string | undefined,
+    invoice_issuer_name: undefined as string | undefined
+  });
+
+  // Reset comparison ref when form closes/resets
+  useEffect(() => {
+    if (!isFormOpen) {
+      lastSyncedHeaderRef.current = {
+        invoice_no: undefined,
+        invoice_date: undefined,
+        invoice_issuer_name: undefined
+      };
+    }
+  }, [isFormOpen]);
+
   // 🔄 SYNC: คัดลอกเลขใบกำกับจากหัวบิล ลงไปที่รายการรถทุกคันอัตโนมัติ
   useEffect(() => {
     const invNo = (formData.invoice_no || '').trim();
     const invDate = formData.invoice_date || '';
     const invIssuer = formData.invoice_issuer_name || '';
 
-    // 1. อัปเดตรถทุกคันในตาราง (ถ้ามีเลขที่หัวบิล)
-    if (vehicleList.length > 0 && !editingVehicleId) {
-      setVehicleList(prev => prev.map(v => ({
-        ...v,
-        invoice_no: invNo || v.invoice_no,
-        invoice_date: invDate || v.invoice_date,
-        invoice_issuer_name: invIssuer || v.invoice_issuer_name,
-        tax_invoice_no: invNo || v.tax_invoice_no,
-        tax_invoice_date: invDate || v.tax_invoice_date,
-      })));
+    // Initialize ref on first run when form opens
+    if (lastSyncedHeaderRef.current.invoice_no === undefined) {
+      lastSyncedHeaderRef.current = {
+        invoice_no: invNo,
+        invoice_date: invDate,
+        invoice_issuer_name: invIssuer
+      };
+      return;
     }
 
-    // 2. อัปเดตเตรียมไว้ในฟอร์มเพิ่มรถคันถัดไปด้วยครับ
-    setVehicleForm(prev => ({
-      ...prev,
-      invoice_no: invNo || prev.invoice_no,
-      invoice_date: invDate || prev.invoice_date,
-      invoice_issuer_name: invIssuer || prev.invoice_issuer_name,
-      tax_invoice_no: invNo || prev.tax_invoice_no,
-      tax_invoice_date: invDate || prev.tax_invoice_date,
-    }));
+    const hasHeaderChanged = 
+      lastSyncedHeaderRef.current.invoice_no !== invNo ||
+      lastSyncedHeaderRef.current.invoice_date !== invDate ||
+      lastSyncedHeaderRef.current.invoice_issuer_name !== invIssuer;
+
+    if (hasHeaderChanged) {
+      // 1. อัปเดตรถทุกคันในตาราง ให้ตรงกับหัวบิลที่แก้ไข (รวมถึงกรณีที่ถูกเคลียร์ว่าง)
+      if (vehicleList.length > 0 && !editingVehicleId) {
+        setVehicleList(prev => prev.map(v => ({
+          ...v,
+          invoice_no: invNo,
+          invoice_date: invDate,
+          invoice_issuer_name: invIssuer,
+          tax_invoice_no: invNo,
+          tax_invoice_date: invDate,
+        })));
+      }
+
+      // 2. อัปเดตเตรียมไว้ในฟอร์มเพิ่มรถคันถัดไปด้วยครับ (เคลียร์หรืออัปเดตตามหัวบิล)
+      setVehicleForm(prev => ({
+        ...prev,
+        invoice_no: invNo,
+        invoice_date: invDate,
+        invoice_issuer_name: invIssuer,
+        tax_invoice_no: invNo,
+        tax_invoice_date: invDate,
+      }));
+
+      // บันทึกค่าล่าสุดที่ซิงค์เสร็จแล้ว
+      lastSyncedHeaderRef.current = {
+        invoice_no: invNo,
+        invoice_date: invDate,
+        invoice_issuer_name: invIssuer
+      };
+    }
   }, [formData.invoice_no, formData.invoice_date, formData.invoice_issuer_name, editingVehicleId, vehicleList.length]);
 
   // 🔄 SYNC: คัดลอกคลังสินค้าจากหัวบิล (Tab 1) ลงไปที่สถานที่เก็บ (location) ของรถทุกคันอัตโนมัติ
