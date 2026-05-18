@@ -169,9 +169,10 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
 
     const trimmedNo = invoiceNo.trim().toUpperCase();
 
-    // Check with global items (both header and vehicle level)
+    // Check with global items (both header and vehicle level) - Exclude cancelled bills
     const isDuplicateInDb = items.some(item => 
       item.receive_id !== receiveDoc?.receive_id && // ไม่เช็คกับบิลตัวเอง
+      item.status !== 'cancelled' && // 👈 ข้ามเอกสารที่ยกเลิกไปแล้ว เพื่อให้สามารถนำเลขใบกำกับกลับมาใช้ใหม่ได้
       (
         (item.invoice_no?.toUpperCase() === trimmedNo) || 
         item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === trimmedNo)
@@ -189,6 +190,7 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
     const newInvoiceNo = batchForm.invoice_no.trim();
     const isDuplicateInDb = newInvoiceNo ? items.some(item => 
       item.receive_id !== receiveDoc?.receive_id &&
+      item.status !== 'cancelled' && // 👈 ข้ามเอกสารที่ยกเลิกไปแล้ว เพื่อให้สามารถนำเลขใบกำกับกลับมาใช้ใหม่ได้
       (
         (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) ||
         item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase())
@@ -215,6 +217,7 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
     const newInvoiceNo = batchForm.invoice_no.trim();
     const isDuplicateInDb = newInvoiceNo ? items.some(item => 
       item.receive_id !== receiveDoc?.receive_id &&
+      item.status !== 'cancelled' && // 👈 ข้ามเอกสารที่ยกเลิกไปแล้ว เพื่อให้สามารถนำเลขใบกำกับกลับมาใช้ใหม่ได้
       (
         (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) ||
         item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase())
@@ -313,7 +316,7 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
                 วันที่รับรถเข้าระบบ
               </label>
               <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800`}>
-                {receiveDoc.receive_date}
+                {formatDate(receiveDoc.receive_date)}
               </div>
             </div>
             <div>

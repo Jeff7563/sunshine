@@ -5,6 +5,7 @@ import { FaFloppyDisk } from 'react-icons/fa6';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { PageHeader, LookupModal } from '../../components';
+import { formatDate } from '../../utils/formatDate';
 import RetroactiveSearch from '../components/RetroactiveSearch';
 import RetroactiveBatchForm from '../components/RetroactiveBatchForm';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from '../components/RetroactiveVehicleTable';
@@ -172,7 +173,7 @@ const RetroactiveTaxInvoicePage = () => {
                 <div className="space-y-3 group/field">
                   <label className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">วันที่รับรถเข้าระบบ</label>
                   <div className="w-full rounded-[24px] border border-gray-100 bg-gray-50/30 px-6 py-4 text-[16px] text-gray-700 font-bold tracking-tight outline-none group-hover/field:bg-gray-100 transition-all">
-                    {receiveDoc.receive_date}
+                    {formatDate(receiveDoc.receive_date)}
                   </div>
                 </div>
                 <div className="space-y-3 group/field">

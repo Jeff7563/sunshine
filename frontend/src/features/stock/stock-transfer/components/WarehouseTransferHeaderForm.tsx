@@ -10,6 +10,7 @@ interface WarehouseTransferHeaderFormProps {
   activeBranches: BranchItem[];
   branchWarehouses: WarehouseItem[];
   userName: string;
+  isReadOnly?: boolean;
 }
 
 const WarehouseTransferHeaderForm = ({
@@ -18,6 +19,7 @@ const WarehouseTransferHeaderForm = ({
   setModal,
   activeBranches,
   branchWarehouses,
+  isReadOnly,
 }: WarehouseTransferHeaderFormProps) => {
 
   return (
@@ -58,6 +60,7 @@ const WarehouseTransferHeaderForm = ({
               value={formData.transfer_date} 
               onChange={e => handleInputChange('transfer_date', e.target.value)} 
               required 
+              disabled={isReadOnly}
             />
 
             <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-10 bg-slate-50/30 p-8 rounded-[2rem] border border-slate-100/50 my-2">
@@ -73,6 +76,7 @@ const WarehouseTransferHeaderForm = ({
                   required 
                   placeholder="เลือกสาขา..."
                   className="!bg-white"
+                  disabled={isReadOnly}
                 />
                 <LookupInput 
                   label="จากคลังต้นทาง" 
@@ -81,6 +85,7 @@ const WarehouseTransferHeaderForm = ({
                   required
                   placeholder="เลือกคลังต้นทาง..."
                   className="!bg-white"
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -96,6 +101,7 @@ const WarehouseTransferHeaderForm = ({
                   required 
                   placeholder="เลือกคลังปลายทาง..."
                   className="!bg-white"
+                  disabled={isReadOnly}
                 />
               </div>
             </div>
@@ -118,6 +124,7 @@ const WarehouseTransferHeaderForm = ({
                 value={formData.transfer_staff_id} 
                 onClick={() => setModal('staff', true)} 
                 placeholder="เจ้าหน้าที่ผู้โอน..."
+                disabled={isReadOnly}
               />
               
               <div className="space-y-4 pt-4 border-t border-gray-50">
@@ -130,6 +137,7 @@ const WarehouseTransferHeaderForm = ({
                   onChange={e => handleInputChange('remark', e.target.value)} 
                   className="w-full px-5 py-4 bg-slate-50/30 border border-slate-200 border-dashed rounded-[2rem] text-base font-semibold text-slate-800 outline-none hover:border-slate-300 focus:border-orange-500 focus:bg-white transition-all min-h-[140px]" 
                   placeholder="ระบุรายละเอียด..." 
+                  disabled={isReadOnly}
                 />
               </div>
             </div>
