@@ -139,13 +139,21 @@ const TransferHistoryTable = ({
               <button 
                 onClick={e => { e.stopPropagation(); onRowClick(item); }} 
                 className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${
-                  item.status === 'cancelled'
-                    ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md'
-                    : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
+                  item.status === 'completed'
+                    ? 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800 hover:border-slate-800 shadow-md'
+                    : item.status === 'cancelled'
+                      ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md'
+                      : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
                 }`}
-                title={item.status === 'cancelled' ? 'ดูรายละเอียด (ยกเลิกแล้ว)' : 'แก้ไข/ดูข้อมูล'}
+                title={
+                  item.status === 'completed'
+                    ? 'ดูรายละเอียด (สำเร็จแล้ว)'
+                    : item.status === 'cancelled'
+                      ? 'ดูรายละเอียด (ยกเลิกแล้ว)'
+                      : 'แก้ไขข้อมูล'
+                }
               >
-                {item.status === 'cancelled' ? (
+                {item.status === 'completed' || item.status === 'cancelled' ? (
                   <TbSearch className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
                 ) : (
                   <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
