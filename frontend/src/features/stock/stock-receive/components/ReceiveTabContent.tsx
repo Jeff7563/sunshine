@@ -6,7 +6,7 @@ import type { StockReceiveFormData, ReceiveVehicleItem } from '../types';
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
 type WarehouseOption = { id: number; warehouse_code?: string; warehouse_name: string; branch_id?: number; is_active?: boolean; };
 type CreditorOption = { supplier_id: string; creditor_name: string; };
-type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; };
+type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; source_from?: string; };
 
 import type { Dispatch, SetStateAction } from 'react';
 
@@ -36,13 +36,14 @@ type Props = {
   inputClass?: string;
   labelClass?: string;
   /** รายการทั้งหมดในระบบ — ใช้ตรวจ invoice_no ซ้ำ */
-  existingItems?: { id: number; invoice_no?: string; }[];
+  existingItems?: { id: number; invoice_no?: string; ref_id?: string; }[];
   /** id ที่กำลังแก้ไข — ยกเว้น ตอนตรวจซ้ำ */
   editingItemId?: number | null;
   isReadOnly?: boolean;
 };
 
 const sourceOptions = [
+  { value: '', label: '-- โปรดเลือกประเภท --' },
   { value: 'พร้อมขาย', label: 'พร้อมขาย' },
   { value: 'รับเทิร์น', label: 'รับเทิร์น' },
   { value: 'ประมูล', label: 'ประมูล' },
@@ -80,7 +81,7 @@ const ReceiveTabContent = ({
       i.id !== (editingItemId ?? -1) &&
       (i.invoice_no || '').trim().toLowerCase() === inv.toLowerCase()
     );
-    setInvoiceDuplicate(match?.invoice_no ?? null);
+    setInvoiceDuplicate(match ? (match.ref_id ? `${match.invoice_no ?? ''} (ในใบรับ ${match.ref_id})` : (match.invoice_no ?? null)) : null);
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -257,9 +258,14 @@ const ReceiveTabContent = ({
 
             <FormSelect
               label="ประเภทที่มา"
-              value={formData.source_from || 'พร้อมขาย'}
-              onChange={(e) => setFormData({ ...formData, source_from: e.target.value })}
+              value={formData.source_from || ''}
+              onChange={(e) => {
+                setFormData({ ...formData, source_from: e.target.value });
+                onClearError('source_from');
+              }}
               options={sourceOptions}
+              error={errors.source_from}
+              required
             />
 
             {/* Row 5 */}

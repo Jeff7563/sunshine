@@ -48,6 +48,8 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
               <th className="px-3 py-4 w-12 text-center">ลำดับ</th>
               <th className="px-3 py-4">ยี่ห้อ</th>
               <th className="px-3 py-4">รุ่น / รุ่นย่อย</th>
+              <th className="px-3 py-4">เลขที่ใบกำกับภาษี</th>
+              <th className="px-3 py-4">วันที่ใบกำกับ</th>
               <th className="px-3 py-4 text-center">CC</th>
               <th className="px-3 py-4 text-center">ปีผลิต</th>
               <th className="px-3 py-4">เลขตัวถัง</th>
@@ -66,7 +68,7 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
           </thead>
           <tbody className="divide-y divide-gray-50">
             {vehicleList.length === 0 ? (
-              <tr><td colSpan={17} className="px-4 py-20 text-center text-gray-400 text-sm font-semibold italic uppercase tracking-widest">ยังไม่มีข้อมูลรถในรายการ</td></tr>
+              <tr><td colSpan={19} className="px-4 py-20 text-center text-gray-400 text-sm font-semibold italic uppercase tracking-widest">ยังไม่มีข้อมูลรถในรายการ</td></tr>
             ) : (
               currentItems.map((v, idx) => (
                 <tr key={v.id} className={`hover:bg-gray-50/50 transition-colors ${editingVehicleId === v.id ? 'bg-amber-50/50' : ''}`}>
@@ -76,6 +78,16 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                   </td>
                   <td className="px-3 py-4">
                     <span className="text-sm font-semibold text-gray-500 leading-tight">{v.model_desc} {v.sub_model}</span>
+                  </td>
+                  <td className="px-3 py-4">
+                    <span className="px-3 py-1.5 bg-gray-50 text-gray-600 rounded-lg text-sm font-bold border border-gray-100">
+                      {v.invoice_no || 'ระบุเลขที่...'}
+                    </span>
+                  </td>
+                  <td className="px-3 py-4">
+                    <span className="text-sm font-semibold text-gray-400 italic">
+                      {v.invoice_date ? new Date(v.invoice_date).toLocaleDateString('th-TH') : 'วว/ดด/ปปปป'}
+                    </span>
                   </td>
                   <td className="px-3 py-4 text-center">
                     <span className="font-semibold text-gray-500 text-sm">{v.engine_size ? `${v.engine_size}` : '-'}</span>

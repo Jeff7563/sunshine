@@ -1,56 +1,56 @@
 import type { RejectionReasonFormData, RejectionReasonResult } from '../types';
+import { MOCK_REJECTION_REASONS } from '../../../../mocks';
 
-const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
-const REJECTION_REASON_ENDPOINT = `${API_URL}/setup/rejection-reasons`;
+const STORAGE_KEY = 'SUNSHINE_REJECTION_REASONS';
 
-const getHeaders = () => {
-  const token = localStorage.getItem('token');
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
+const getItems = (): RejectionReasonResult[] => {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (!stored) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(MOCK_REJECTION_REASONS));
+    return MOCK_REJECTION_REASONS as RejectionReasonResult[];
+  }
+  return JSON.parse(stored);
 };
 
-const parseError = async (res: Response, fallback: string): Promise<string> => {
-  try {
-    const body = (await res.json()) as Record<string, unknown>;
-    if (typeof body?.error === 'string' && body.error.trim()) return body.error;
-  } catch { /* ignore */ }
-  return fallback;
+const saveItems = (items: RejectionReasonResult[]) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 };
 
 export const rejectionReasonApi = {
   getAll: async (): Promise<RejectionReasonResult[]> => {
-    const res = await fetch(REJECTION_REASON_ENDPOINT, { headers: getHeaders() });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to fetch rejection reasons'));
-    return res.json() as Promise<RejectionReasonResult[]>;
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return getItems();
   },
 
   create: async (data: RejectionReasonFormData): Promise<RejectionReasonResult> => {
-    const res = await fetch(REJECTION_REASON_ENDPOINT, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to create rejection reason'));
-    return res.json() as Promise<RejectionReasonResult>;
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const items = getItems();
+    const newId = items.length > 0 ? Math.max(...items.map(i => i.id)) + 1 : 1;
+    const newItem: RejectionReasonResult = {
+      id: newId,
+      ...data,
+      is_active: data.is_active ?? true
+    };
+    saveItems([...items, newItem]);
+    return newItem;
   },
 
   update: async (id: number, data: RejectionReasonFormData): Promise<RejectionReasonResult> => {
-    const res = await fetch(`${REJECTION_REASON_ENDPOINT}/${id}`, {
-      method: 'PUT',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to update rejection reason'));
-    return res.json() as Promise<RejectionReasonResult>;
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const items = getItems();
+    const index = items.findIndex(i => i.id === id);
+    if (index === -1) throw new Error('Reason not found');
+    
+    const updatedItem: RejectionReasonResult = { ...items[index], ...data, id };
+    items[index] = updatedItem;
+    saveItems(items);
+    return updatedItem;
   },
 
   delete: async (id: number): Promise<void> => {
-    const res = await fetch(`${REJECTION_REASON_ENDPOINT}/${id}`, {
-      method: 'DELETE',
-      headers: getHeaders(),
-    });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to delete rejection reason'));
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const items = getItems();
+    saveItems(items.filter(i => i.id !== id));
   },
 };

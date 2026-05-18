@@ -136,6 +136,8 @@ const VehicleEditDetailPage = () => {
         try {
           // 🔗 Sync with Master Vehicle
           await upsertVehicle({
+            ...(originalData || {}),
+            vehicle_id: originalData?.vehicle_id, // 🔑 ล็อค ID เดิมไว้กันงอกคันใหม่
             chassis_no: formData.chassis_no,
             engine_no: formData.engine_no,
             brand_name: formData.brand,
@@ -148,8 +150,8 @@ const VehicleEditDetailPage = () => {
             license_plate: formData.vehicle_registration,
             sale_date: formData.sale_date,
             mileage: Number(formData.mileage),
-            // preserve some fields
-            ...(originalData || {})
+            new_engine_no: formData.new_engine_no,
+            updated_at: new Date().toISOString()
           } as any);
 
           Alert.success('บันทึกข้อมูลเรียบร้อย', 'ข้อมูลรายละเอียดรถถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
