@@ -1,10 +1,11 @@
-import { UserMenu } from "../../services/menuApi";
+import { UserModule } from "../../services/moduleApi";
 
 // Auth Feature Types
 export interface AuthState {
   account: Account | null;
   token: string | null;
-  menus: UserMenu[];
+  modules: UserModule[];
+  roleCodes: string[];
   isAuthenticated: boolean;
   loading: boolean;
   error: string | null;
@@ -48,12 +49,15 @@ export interface Account {
   bank_id: string;
   bank_name: string;
   role: string;
-  display_name?: string;
+  department_key?: string;
+  dep_key?: string;
+  role_codes?: string[];
   update_pass_date?: string;
 }
 
 export interface AuthResponse {
   token: string;
   account: Account;
-  menus: UserMenu[];
+  modules: UserModule[];
+  roleCodes: string[];
 }
