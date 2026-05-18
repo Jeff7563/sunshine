@@ -20,7 +20,7 @@ import {
     MOCK_BRANCHES, MOCK_WAREHOUSES, MOCK_STAFF 
 } from '@/mocks';
 import { 
-    PageHeader, SearchBar, DashboardMainTable, 
+    PremiumsPageHeader, SearchBar, DashboardMainTable, 
     StickyFormHeader, LookupField 
 } from '@/features/premiums/components';
 import { 
@@ -141,13 +141,13 @@ const WarehouseTransferPage = () => {
         setIsInquiryOpen(false);
     };
 
-    // --- VIEW: LIST ---
     if (view === 'list') {
         return (
-            <div className="p-8 bg-slate-50/50 min-h-screen animate-in fade-in duration-500 space-y-8">
-                {/* Header Section */}
-                <div className="max-w-[1600px] mx-auto bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
-                    <PageHeader 
+            <div className="p-8 bg-white min-h-screen font-sans animate-in fade-in duration-500 space-y-8">
+                <div className="max-w-[1600px] mx-auto animate-in fade-in duration-500 space-y-8">
+                    {/* Header Section */}
+                <div className="px-4">
+                    <PremiumsPageHeader 
                         icon={TbArrowsLeftRight} 
                         title="โอนย้ายของแถมระหว่างคลัง" 
                         onBack={() => window.history.back()}
@@ -155,12 +155,13 @@ const WarehouseTransferPage = () => {
                             { label: 'พรีเมียม / ของแถม' },
                             { label: 'โอนย้ายระหว่างคลัง', active: true }
                         ]} 
-                    />
-                    <div className="flex items-center gap-3 w-full md:w-auto">
-                        <button onClick={() => setView('entry')} className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95">
-                            <TbPlus size={20} /> บันทึกโอนย้ายใหม่
-                        </button>
-                    </div>
+                    >
+                        <div className="flex items-center gap-3 w-full md:w-auto">
+                            <button onClick={() => setView('entry')} className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95">
+                                <TbPlus size={20} /> บันทึกโอนย้ายใหม่
+                            </button>
+                        </div>
+                    </PremiumsPageHeader>
                 </div>
 
                 <div className="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -171,13 +172,13 @@ const WarehouseTransferPage = () => {
                         
                         <div className="flex items-center gap-8">
                             <div className="flex flex-col items-end gap-1">
-                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">รายการโอนวันนี้</span>
-                                <span className="text-xl font-black text-orange-600">{MOCK_TRANSFER_RECORDS.length} <span className="text-[10px] text-gray-300">ใบ</span></span>
+                                <span className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">รายการโอนวันนี้</span>
+                                <span className="text-xl font-semibold text-orange-600">{MOCK_TRANSFER_RECORDS.length} <span className="text-[10px] text-gray-300">ใบ</span></span>
                             </div>
                             <div className="w-px h-8 bg-gray-100" />
                             <div className="flex flex-col items-end gap-1">
-                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">สินค้าระหว่างทาง</span>
-                                <span className="text-xl font-black text-blue-500">24 <span className="text-[10px] text-gray-300">รายการ</span></span>
+                                <span className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">สินค้าระหว่างทาง</span>
+                                <span className="text-xl font-semibold text-blue-500">24 <span className="text-[10px] text-gray-300">รายการ</span></span>
                             </div>
                         </div>
                     </div>
@@ -187,7 +188,7 @@ const WarehouseTransferPage = () => {
                     <div className="bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className="bg-slate-50 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em] border-b border-gray-200">
+                                <tr className="bg-slate-50 text-slate-500 text-[10px] font-semibold uppercase tracking-[0.2em] border-b border-gray-200">
                                     <th className="px-8 py-4">วันที่โอน / เลขที่ใบโอน</th>
                                     <th className="px-8 py-4">คลังสินค้า ต้นทาง {'->'} ปลายทาง</th>
                                     <th className="px-8 py-4 text-right">จำนวนรายการ</th>
@@ -200,7 +201,7 @@ const WarehouseTransferPage = () => {
                                     <tr key={record.id} className="hover:bg-orange-50/50 transition-all group border-b border-gray-50 last:border-0">
                                         <td className="px-8 py-6">
                                             <div className="flex flex-col">
-                                                <span className="font-black text-gray-800 text-base tracking-tight leading-none mb-1.5 group-hover:text-orange-600 transition-colors">{record.docNo}</span>
+                                                <span className="font-semibold text-gray-800 text-base tracking-tight leading-none mb-1.5 group-hover:text-orange-600 transition-colors">{record.docNo}</span>
                                                 <div className="flex items-center gap-2 text-gray-400">
                                                     <TbCalendar size={12} />
                                                     <span className="text-[10px] font-bold uppercase tracking-tight">{record.date}</span>
@@ -209,16 +210,16 @@ const WarehouseTransferPage = () => {
                                         </td>
                                         <td className="px-8 py-6">
                                             <div className="flex items-center gap-3">
-                                                <span className="font-black text-gray-800">{record.from}</span>
+                                                <span className="font-semibold text-gray-800">{record.from}</span>
                                                 <TbArrowsLeftRight size={14} className="text-gray-300" />
-                                                <span className="font-black text-blue-600">{record.to}</span>
+                                                <span className="font-semibold text-blue-600">{record.to}</span>
                                             </div>
                                         </td>
                                         <td className="px-8 py-6 text-right">
-                                            <span className="text-base font-black text-gray-900">{record.items} รายการ</span>
+                                            <span className="text-base font-semibold text-gray-900">{record.items} รายการ</span>
                                         </td>
                                         <td className="px-8 py-6 text-center">
-                                            <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border shadow-sm ${
+                                            <span className={`px-4 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-widest border shadow-sm ${
                                                 record.status === 'เรียบร้อย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-orange-50 text-orange-600 border-orange-100'
                                             }`}>
                                                 {record.status}
@@ -244,31 +245,31 @@ const WarehouseTransferPage = () => {
                     <div className="bg-[#0f172a] rounded-3xl px-10 py-6 flex items-center justify-between text-white border-t border-slate-800 shadow-xl mt-8">
                         <div className="flex items-center gap-12">
                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">จำนวนใบโอนทั้งหมด</span>
+                                <span className="text-[10px] font-medium text-slate-500 uppercase tracking-[0.2em]">จำนวนใบโอนทั้งหมด</span>
                                 <div className="flex items-baseline gap-2">
-                                    <span className="text-3xl font-black tracking-tighter text-orange-400">124</span>
-                                    <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">ใบ</span>
+                                    <span className="text-3xl font-semibold tracking-tighter text-orange-400">124</span>
+                                    <span className="text-[10px] font-medium text-slate-600 uppercase tracking-widest ml-0.5">ใบ</span>
                                 </div>
                             </div>
                             <div className="w-px h-10 bg-slate-800" />
                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">จำนวนสินค้าที่โอน</span>
+                                <span className="text-[10px] font-medium text-slate-500 uppercase tracking-[0.2em]">จำนวนสินค้าที่โอน</span>
                                 <div className="flex items-baseline gap-2">
-                                    <span className="text-3xl font-black tracking-tighter text-blue-400">842</span>
-                                    <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">ชิ้น</span>
+                                    <span className="text-3xl font-semibold tracking-tighter text-blue-400">842</span>
+                                    <span className="text-[10px] font-medium text-slate-600 uppercase tracking-widest ml-0.5">ชิ้น</span>
                                 </div>
                             </div>
                         </div>
                         <div>
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">สินค้าระหว่างทาง</p>
-                            <p className="text-2xl font-black text-slate-800">24 <span className="text-xs text-slate-400 font-bold uppercase tracking-widest ml-1">รายการ</span></p>
+                            <p className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">สินค้าระหว่างทาง</p>
+                            <p className="text-2xl font-semibold text-slate-800">24 <span className="text-xs text-slate-400 font-bold uppercase tracking-widest ml-1">รายการ</span></p>
                         </div>
                     </div>
                 </div>
 
                 <div className="max-w-[1600px] mx-auto bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden pb-12">
                     <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row justify-between items-center gap-6 bg-slate-50/30">
-                        <h3 className="font-black text-slate-800 text-lg uppercase tracking-tight">รายการโอนย้ายล่าสุด</h3>
+                        <h3 className="font-semibold text-slate-800 text-lg uppercase tracking-tight">รายการโอนย้ายล่าสุด</h3>
                         <SearchBar 
                             value={search} 
                             onChange={setSearch} 
@@ -284,7 +285,7 @@ const WarehouseTransferPage = () => {
                                 header: 'วันที่โอน / เลขที่ใบโอน', 
                                 render: (item: any) => (
                                     <div className="py-2">
-                                        <div className="font-black text-slate-800 text-base">TR-2904000{item.id}</div>
+                                        <div className="font-semibold text-slate-800 text-base">TR-2904000{item.id}</div>
                                         <div className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">29/04/2026</div>
                                     </div>
                                 )
@@ -301,13 +302,13 @@ const WarehouseTransferPage = () => {
                             },
                             { 
                                 header: 'จำนวนรายการ', 
-                                render: (item: any) => <span className="font-black text-slate-900 text-lg">{item.id * 5} รายการ</span>,
+                                render: (item: any) => <span className="font-semibold text-slate-900 text-lg">{item.id * 5} รายการ</span>,
                                 align: 'center'
                             },
                             { 
                                 header: 'สถานะ', 
                                 render: () => (
-                                    <span className="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm">
+                                    <span className="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-semibold uppercase tracking-widest border border-emerald-100 shadow-sm">
                                         สมบูรณ์
                                     </span>
                                 ),
@@ -315,16 +316,16 @@ const WarehouseTransferPage = () => {
                             }
                         ]}
                         data={[1, 2, 3].map(i => ({ id: i }))}
-                        onRowClick={() => setView('entry')}
                     />
                 </div>
+            </div>
             </div>
         );
     }
 
     // --- VIEW: ENTRY (FORM) ---
     return (
-        <div className="min-h-screen bg-slate-50/50 -mt-6 -mx-6 animate-in slide-in-from-bottom-8 duration-700 flex flex-col">
+        <div className="min-h-screen bg-white -mt-6 -mx-6 animate-in slide-in-from-bottom-8 duration-700 flex flex-col">
             <StickyFormHeader 
                 title="บันทึกโอนย้ายของแถมระหว่างคลัง"
                 icon={TbArrowsLeftRight}
@@ -357,7 +358,7 @@ const WarehouseTransferPage = () => {
             <div className="bg-white border-b border-gray-100 px-8 py-1 flex items-center gap-8 shadow-sm relative z-10">
                 <button 
                     onClick={() => setActiveTab('info')}
-                    className={`flex items-center gap-2 px-4 py-3 text-sm font-black transition-all relative ${activeTab === 'info' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
+                    className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-all relative ${activeTab === 'info' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
                 >
                     <TbArrowsLeftRight size={18} />
                     <span>ข้อมูลการโอนย้าย</span>
@@ -365,7 +366,7 @@ const WarehouseTransferPage = () => {
                 </button>
                 <button 
                     onClick={() => setActiveTab('items')}
-                    className={`flex items-center gap-2 px-4 py-3 text-sm font-black transition-all relative ${activeTab === 'items' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
+                    className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-all relative ${activeTab === 'items' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
                 >
                     <TbBox size={18} />
                     <span>เลือกสินค้าที่โอน ({selectedVehicles.length})</span>
@@ -380,7 +381,7 @@ const WarehouseTransferPage = () => {
                             <div className="col-span-8 bg-white border border-slate-100 rounded-[2.5rem] p-12 shadow-sm grid grid-cols-1 xl:grid-cols-2 gap-x-16 gap-y-10">
                                 
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">เลขที่ใบโอนย้าย</label>
+                                    <label className="text-[11px] font-medium text-slate-400 uppercase tracking-widest px-1">เลขที่ใบโอนย้าย</label>
                                     <div className="relative group">
                                         <input 
                                             readOnly 
@@ -392,7 +393,7 @@ const WarehouseTransferPage = () => {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">วันที่โอนย้าย</label>
+                                    <label className="text-[11px] font-medium text-slate-400 uppercase tracking-widest px-1">วันที่โอนย้าย</label>
                                     <div className="relative group">
                                         <input 
                                             type="date"
@@ -420,14 +421,14 @@ const WarehouseTransferPage = () => {
                                     label="คลังต้นทาง"
                                     value={fromWarehouses.find((w: any) => w.warehouse_code === form.from_warehouse_code)?.warehouse_name || ''}
                                     onClick={() => setIsFromWHModalOpen(true)}
-                                    customClass="flex-1 px-5 py-3 rounded-l-2xl border border-r-0 border-orange-100 bg-orange-50/30 text-sm font-black text-slate-700 outline-none transition-all truncate shadow-sm"
+                                    customClass="flex-1 px-5 py-3 rounded-l-2xl border border-r-0 border-orange-100 bg-orange-50/30 text-sm font-semibold text-slate-700 outline-none transition-all truncate shadow-sm"
                                 />
 
                                 <LookupField 
                                     label="คลังปลายทาง"
                                     value={toWarehouses.find((w: any) => w.warehouse_code === form.to_warehouse_code)?.warehouse_name || 'เลือกคลังปลายทาง...'}
                                     onClick={() => setIsToWHModalOpen(true)}
-                                    customClass="flex-1 px-5 py-3 rounded-l-2xl border border-r-0 border-blue-100 bg-blue-50/30 text-sm font-black text-slate-700 outline-none transition-all truncate shadow-sm"
+                                    customClass="flex-1 px-5 py-3 rounded-l-2xl border border-r-0 border-blue-100 bg-blue-50/30 text-sm font-semibold text-slate-700 outline-none transition-all truncate shadow-sm"
                                 />
                             </div>
 
@@ -437,8 +438,8 @@ const WarehouseTransferPage = () => {
                                     <div className="absolute top-0 right-0 p-6 text-orange-200/40 pointer-events-none">
                                         <TbArrowsLeftRight size={100} />
                                     </div>
-                                    <span className="text-[11px] font-black text-orange-400 uppercase tracking-[0.3em] relative z-10">สถานะใบโอนย้าย</span>
-                                    <span className="text-3xl font-black text-orange-600 tracking-tighter relative z-10">ฉบับร่าง (DRAFT)</span>
+                                    <span className="text-[11px] font-medium text-orange-400 uppercase tracking-[0.3em] relative z-10">สถานะใบโอนย้าย</span>
+                                    <span className="text-3xl font-semibold text-orange-600 tracking-tighter relative z-10">ฉบับร่าง (DRAFT)</span>
                                 </div>
 
                                 <div className="bg-[#fffbf2] rounded-[2.5rem] border border-orange-200 p-10 space-y-10 shadow-sm relative overflow-hidden">
@@ -454,7 +455,7 @@ const WarehouseTransferPage = () => {
                                     </div>
 
                                     <div className="space-y-4 relative z-10">
-                                        <label className="text-[11px] font-black text-orange-400 uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                                        <label className="text-[11px] font-medium text-orange-400 uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
                                             <TbFileText size={16} /> หมายเหตุ (Remarks)
                                         </label>
                                         <textarea 
@@ -476,20 +477,20 @@ const WarehouseTransferPage = () => {
                                         <TbBox size={28} />
                                     </div>
                                     <div className="flex flex-col gap-3">
-                                        <h3 className="text-lg font-black text-white uppercase tracking-tight leading-none">เลือกสินค้าจากคลังต้นทาง</h3>
+                                        <h3 className="text-lg font-semibold text-white uppercase tracking-tight leading-none">เลือกสินค้าจากคลังต้นทาง</h3>
                                         <div className="relative group/search w-full md:w-80">
                                             <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
-                                            <input className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm font-black text-white placeholder:text-slate-600 outline-none focus:bg-white/10 focus:border-orange-500 transition-all shadow-inner" placeholder="ค้นหาเลขตัวถัง / ชื่อสินค้า..." />
+                                            <input className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm font-medium text-white placeholder:text-slate-600 outline-none focus:bg-white/10 focus:border-orange-500 transition-all shadow-inner" placeholder="ค้นหาเลขตัวถัง / ชื่อสินค้า..." />
                                         </div>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-6">
                                     <div className="text-right">
-                                        <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1">เลือกแล้วทั้งหมด</span>
-                                        <span className="text-2xl font-black text-white">{selectedVehicles.length} <span className="text-xs text-slate-400">รายการ</span></span>
+                                        <span className="text-[10px] font-medium text-slate-500 uppercase tracking-widest block mb-1">เลือกแล้วทั้งหมด</span>
+                                        <span className="text-2xl font-semibold text-white">{selectedVehicles.length} <span className="text-xs text-slate-400">รายการ</span></span>
                                     </div>
                                     <div className="w-px h-10 bg-white/10" />
-                                    <button className="flex items-center gap-2 px-8 py-4 bg-orange-600 text-white rounded-xl font-black text-sm hover:bg-orange-700 transition-all active:scale-95 shadow-lg relative z-10">
+                                    <button className="flex items-center gap-2 px-8 py-4 bg-orange-600 text-white rounded-xl font-semibold text-sm hover:bg-orange-700 transition-all active:scale-95 shadow-lg relative z-10">
                                         <TbCheck size={20} /> เสร็จสิ้น
                                     </button>
                                 </div>
@@ -499,8 +500,8 @@ const WarehouseTransferPage = () => {
                                 {/* Available Items Column */}
                                 <div className="flex flex-col border border-gray-300 rounded-xl bg-white shadow-sm overflow-hidden">
                                     <div className="px-6 py-4 bg-slate-50 border-b border-gray-200 flex justify-between items-center">
-                                        <span className="text-xs font-black text-slate-500 uppercase tracking-widest">สินค้าในคลังต้นทาง</span>
-                                        <span className="px-2 py-1 bg-white border border-gray-200 rounded text-[10px] font-black text-gray-400">{availableVehicles.length}</span>
+                                        <span className="text-xs font-medium text-slate-500 uppercase tracking-widest">สินค้าในคลังต้นทาง</span>
+                                        <span className="px-2 py-1 bg-white border border-gray-200 rounded text-[10px] font-semibold text-gray-400">{availableVehicles.length}</span>
                                     </div>
                                     <div className="flex-1 overflow-y-auto divide-y divide-gray-50 min-h-[450px]">
                                         {availableVehicles.map(v => (
@@ -514,7 +515,7 @@ const WarehouseTransferPage = () => {
                                                         <TbBox size={24} />
                                                     </div>
                                                     <div>
-                                                        <p className="font-black text-gray-800 text-base leading-none mb-1 group-hover:text-orange-600 transition-colors">{v.chassis_no}</p>
+                                                        <p className="font-semibold text-gray-800 text-base leading-none mb-1 group-hover:text-orange-600 transition-colors">{v.chassis_no}</p>
                                                         <p className="text-xs font-bold text-gray-400">{v.brand} {v.model} • <span className="text-[10px] uppercase tracking-wider">{v.color}</span></p>
                                                     </div>
                                                 </div>
@@ -527,16 +528,16 @@ const WarehouseTransferPage = () => {
                                 {/* Selected Items Column */}
                                 <div className="flex flex-col border-2 border-orange-100 rounded-xl bg-white shadow-xl shadow-orange-950/5 overflow-hidden">
                                     <div className="px-6 py-4 bg-orange-600 flex justify-between items-center text-white">
-                                        <span className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                                        <span className="text-xs font-semibold uppercase tracking-widest flex items-center gap-2">
                                             <TbShoppingCart size={18} /> รายการที่เลือกโอน
                                         </span>
-                                        <span className="px-2 py-1 bg-white/20 rounded text-[10px] font-black">{selectedVehicles.length}</span>
+                                        <span className="px-2 py-1 bg-white/20 rounded text-[10px] font-semibold">{selectedVehicles.length}</span>
                                     </div>
                                     <div className="flex-1 overflow-y-auto divide-y divide-gray-50 min-h-[450px]">
                                         {selectedVehicles.length === 0 ? (
                                             <div className="h-full flex flex-col items-center justify-center text-orange-200 opacity-40 gap-4">
                                                 <TbTruckDelivery size={80} strokeWidth={1} />
-                                                <p className="text-xs font-black uppercase tracking-[0.2em]">ยังไม่ได้เลือกสินค้า</p>
+                                                <p className="text-xs font-semibold uppercase tracking-[0.2em]">ยังไม่ได้เลือกสินค้า</p>
                                             </div>
                                         ) : (
                                             selectedVehicles.map(v => (
@@ -547,7 +548,7 @@ const WarehouseTransferPage = () => {
                                                                 <TbBox size={24} />
                                                             </div>
                                                             <div>
-                                                                <p className="font-black text-gray-800 text-base leading-none mb-1">{v.chassis_no}</p>
+                                                                <p className="font-semibold text-gray-800 text-base leading-none mb-1">{v.chassis_no}</p>
                                                                 <p className="text-xs font-bold text-gray-400">{v.brand} {v.model}</p>
                                                             </div>
                                                         </div>
@@ -558,15 +559,15 @@ const WarehouseTransferPage = () => {
                                                     
                                                     {/* Price Edit Area */}
                                                     <div className="flex items-center gap-4 pl-16">
-                                                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">ราคาโอนภายใน:</span>
+                                                        <span className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">ราคาโอนภายใน:</span>
                                                         <div className="relative flex-1 max-w-[200px]">
                                                             <input 
                                                                 type="number" 
-                                                                className="w-full pl-4 pr-12 py-2 bg-orange-50/50 border border-orange-200 rounded-lg text-sm font-black text-orange-700 outline-none focus:bg-white focus:border-orange-500 transition-all text-right"
+                                                                className="w-full pl-4 pr-12 py-2 bg-orange-50/50 border border-orange-200 rounded-lg text-sm font-semibold text-orange-700 outline-none focus:bg-white focus:border-orange-500 transition-all text-right"
                                                                 placeholder="0.00"
                                                                 defaultValue={0}
                                                             />
-                                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-orange-300">THB</span>
+                                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-medium text-orange-300">THB</span>
                                                         </div>
                                                     </div>
                                                 </div>

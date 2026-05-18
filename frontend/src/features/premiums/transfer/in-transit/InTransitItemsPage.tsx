@@ -37,7 +37,7 @@ const InTransitItemsPage = () => {
                         <TbTruckDelivery size={32} />
                     </div>
                     <div>
-                        <h2 className="text-3xl font-black text-gray-800 tracking-tight leading-none">รายการสินค้าระหว่างทาง</h2>
+                        <h2 className="text-3xl font-semibold text-gray-800 tracking-tight leading-none">รายการสินค้าระหว่างทาง</h2>
                         <p className="text-sm text-gray-400 font-bold uppercase tracking-widest mt-2">In-Transit Inventory Management</p>
                     </div>
                 </div>
@@ -66,25 +66,25 @@ const InTransitItemsPage = () => {
             <div className="bg-[#0f172a] rounded-3xl px-10 py-6 flex items-center justify-between text-white border-t border-slate-800 shadow-xl mt-8">
                 <div className="flex items-center gap-12">
                     <div className="flex flex-col gap-1">
-                        <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">จำนวนใบโอนระหว่างทาง</span>
+                        <span className="text-[10px] font-medium text-slate-500 uppercase tracking-[0.2em]">จำนวนใบโอนระหว่างทาง</span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-black tracking-tighter text-orange-400">1</span>
-                            <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">ใบ</span>
+                            <span className="text-3xl font-semibold tracking-tighter text-orange-400">1</span>
+                            <span className="text-[10px] font-medium text-slate-600 uppercase tracking-widest ml-0.5">ใบ</span>
                         </div>
                     </div>
                     <div className="w-px h-10 bg-slate-800" />
                     <div className="flex flex-col gap-1">
-                        <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">จำนวนสินค้าทั้งหมด</span>
+                        <span className="text-[10px] font-medium text-slate-500 uppercase tracking-[0.2em]">จำนวนสินค้าทั้งหมด</span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-black tracking-tighter text-blue-400">5</span>
-                            <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-0.5">รายการ</span>
+                            <span className="text-3xl font-semibold tracking-tighter text-blue-400">5</span>
+                            <span className="text-[10px] font-medium text-slate-600 uppercase tracking-widest ml-0.5">รายการ</span>
                         </div>
                     </div>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">สถานะการขนส่ง</span>
+                    <span className="text-[10px] font-medium text-slate-500 uppercase tracking-[0.2em]">สถานะการขนส่ง</span>
                     <div className="flex items-baseline gap-2">
-                        <span className="text-2xl font-black text-emerald-400 tracking-tighter uppercase">In-Transit Status: Active</span>
+                        <span className="text-2xl font-semibold text-emerald-400 tracking-tighter uppercase">In-Transit Status: Active</span>
                     </div>
                 </div>
             </div>

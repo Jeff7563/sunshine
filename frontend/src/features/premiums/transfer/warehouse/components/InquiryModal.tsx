@@ -44,7 +44,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <TbSearch size={24} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-black text-slate-800 tracking-tight">ตัวสอบถามรายการโอนย้าย</h2>
+                            <h2 className="text-xl font-semibold text-slate-800 tracking-tight">ตัวสอบถามรายการโอนย้าย</h2>
                             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Inquiry Warehouse Transfers</p>
                         </div>
                     </div>
@@ -83,8 +83,8 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                                     </div>
                                     <div className="text-left">
                                         <div className="flex items-center gap-3 mb-1">
-                                            <span className="text-base font-black text-slate-800">{record.docNo}</span>
-                                            <span className={`px-3 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+                                            <span className="text-base font-semibold text-slate-800">{record.docNo}</span>
+                                            <span className={`px-3 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-widest border ${
                                                 record.status === 'สมบูรณ์' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
                                                 record.status === 'ระหว่างทาง' ? 'bg-blue-50 text-blue-600 border-blue-100' :
                                                 'bg-orange-50 text-orange-600 border-orange-100'
@@ -118,7 +118,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
 
                 {/* Footer */}
                 <div className="p-6 border-t border-slate-50 bg-slate-50/50 flex justify-end">
-                    <button onClick={onClose} className="px-8 py-3 text-sm font-black text-slate-400 hover:text-slate-600 transition-colors">
+                    <button onClick={onClose} className="px-8 py-3 text-sm font-semibold text-slate-400 hover:text-slate-600 transition-colors">
                         ปิดหน้าต่าง
                     </button>
                 </div>

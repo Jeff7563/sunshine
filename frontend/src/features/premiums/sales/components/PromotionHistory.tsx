@@ -28,33 +28,35 @@ const PromotionHistory: React.FC<PromotionHistoryProps> = ({
     getStatus
 }) => {
     return (
-        <div className="p-8 bg-[#f8fafc] min-h-screen font-sans space-y-8">
+        <div className="p-8 bg-white min-h-screen font-sans space-y-8">
             <div className="max-w-[1600px] mx-auto space-y-8">
                 
                 {/* Header Section */}
-                <PremiumsPageHeader 
-                    icon={TbDiscount} 
-                    title="Promotion Hub" 
-                    onBack={() => window.history.back()}
-                    breadcrumbs={[
-                        { label: 'พรีเมียม / ของแถม' },
-                        { label: 'โปรโมชันการขาย', active: true }
-                    ]} 
-                >
-                    <button 
-                        onClick={onHistory}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3.5 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold text-sm hover:bg-slate-50 transition-all shadow-sm active:scale-95 group"
+                <div className="px-4">
+                    <PremiumsPageHeader 
+                        icon={TbDiscount} 
+                        title="Promotion Hub" 
+                        onBack={() => window.history.back()}
+                        breadcrumbs={[
+                            { label: 'พรีเมียม / ของแถม' },
+                            { label: 'โปรโมชันการขาย', active: true }
+                        ]} 
                     >
-                        <TbHistory size={20} className="text-slate-400 group-hover:-rotate-12 transition-transform" /> ประวัติการใช้สิทธิ์
-                    </button>
-                    <button 
-                        onClick={onNew}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 group"
-                    >
-                        <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
-                        สร้างแคมเปญใหม่
-                    </button>
-                </PremiumsPageHeader>
+                        <button 
+                            onClick={onHistory}
+                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3.5 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold text-sm hover:bg-slate-50 transition-all shadow-sm active:scale-95 group"
+                        >
+                            <TbHistory size={20} className="text-slate-400 group-hover:-rotate-12 transition-transform" /> ประวัติการใช้สิทธิ์
+                        </button>
+                        <button 
+                            onClick={onNew}
+                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 group"
+                        >
+                            <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
+                            สร้างแคมเปญใหม่
+                        </button>
+                    </PremiumsPageHeader>
+                </div>
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">

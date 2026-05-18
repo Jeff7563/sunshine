@@ -28,7 +28,7 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
     setSearch
 }) => {
     return (
-        <div className="p-8 bg-[#f8fafc] min-h-screen font-sans space-y-8">
+        <div className="p-8 bg-white min-h-screen font-sans space-y-8">
             <div className="max-w-[1600px] mx-auto space-y-8">
                 
                 {/* ส่วนหัวหน้าจอ (Header) พร้อมปุ่มสร้างใหม่ */}
@@ -68,7 +68,7 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
                         { 
                             header: 'เลขที่เอกสาร', 
                             key: 'docNo', 
-                            className: 'text-orange-600 font-black tracking-tight group-hover:underline',
+                            className: 'text-orange-600 font-semibold tracking-tight group-hover:underline',
                             width: '180px'
                         },
                         { header: 'วันที่', key: 'date', width: '140px' },
@@ -78,12 +78,12 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
                             header: 'มูลค่ารวม', 
                             render: (item: any) => item.totalValue.toLocaleString('th-TH', { minimumFractionDigits: 2 }),
                             align: 'right',
-                            className: 'font-black text-slate-900'
+                            className: 'font-semibold text-slate-900'
                         },
                         { 
                             header: 'สถานะ', 
                             render: (item: any) => (
-                                <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm">
+                                <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-semibold uppercase tracking-widest border border-emerald-100 shadow-sm">
                                     {item.status}
                                 </span>
                             ),

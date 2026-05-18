@@ -54,16 +54,18 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
     onManageItem
 }) => {
     return (
-        <div className="p-8 bg-[#f8fafc] min-h-screen font-sans space-y-8 -m-6">
+        <div className="p-8 bg-white min-h-screen font-sans space-y-8 -m-6">
             <div className="max-w-[1600px] mx-auto space-y-8">
-                <PremiumsPageHeader
-                    icon={TbBox}
-                    title="จัดการสต็อกของแถม + อะไหล่"
-                    breadcrumbs={[
-                        { label: 'พรีเมียม / ของแถม' },
-                        { label: 'แดชบอร์ดจัดการสต็อก', active: true }
-                    ]}
-                />
+                <div className="px-4">
+                    <PremiumsPageHeader
+                        icon={TbBox}
+                        title="จัดการสต็อกของแถม + อะไหล่"
+                        breadcrumbs={[
+                            { label: 'พรีเมียม / ของแถม' },
+                            { label: 'แดชบอร์ดจัดการสต็อก', active: true }
+                        ]}
+                    />
+                </div>
 
             <section className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <GiftSpareSummaryCards items={items} />

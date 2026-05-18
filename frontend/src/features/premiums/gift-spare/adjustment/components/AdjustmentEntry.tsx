@@ -37,7 +37,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
     const [showEmployeeModal, setShowEmployeeModal] = React.useState(false);
 
     return (
-        <div className="bg-[#f8fafc] min-h-screen font-sans">
+        <div className="bg-white min-h-screen font-sans">
             <ProductLookupModal 
                 isOpen={isProductModalOpen} 
                 onClose={() => setIsProductModalOpen(false)} 
@@ -81,13 +81,13 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                 <div className="flex gap-10 px-16 bg-white border-b border-slate-100 rounded-t-[3rem] shadow-sm">
                     <button 
                         onClick={() => { setActiveTab('header'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                        className={`flex items-center gap-3 py-6 text-[11px] font-black uppercase tracking-widest border-b-4 transition-all ${activeTab === 'header' ? 'text-orange-600 border-orange-500' : 'text-slate-400 border-transparent hover:text-slate-500'}`}
+                        className={`flex items-center gap-3 py-6 text-[11px] font-semibold uppercase tracking-widest border-b-4 transition-all ${activeTab === 'header' ? 'text-orange-600 border-orange-500' : 'text-slate-400 border-transparent hover:text-slate-500'}`}
                     >
                         <TbAdjustments size={20} /> เลขที่ใบปรับปรุง
                     </button>
                     <button 
                         onClick={() => { setActiveTab('items'); document.getElementById('items-table-section')?.scrollIntoView({ behavior: 'smooth' }); }}
-                        className={`flex items-center gap-3 py-6 text-[11px] font-black uppercase tracking-widest border-b-4 transition-all ${activeTab === 'items' ? 'text-orange-600 border-orange-500' : 'text-slate-400 border-transparent hover:text-slate-500'}`}
+                        className={`flex items-center gap-3 py-6 text-[11px] font-semibold uppercase tracking-widest border-b-4 transition-all ${activeTab === 'items' ? 'text-orange-600 border-orange-500' : 'text-slate-400 border-transparent hover:text-slate-500'}`}
                     >
                         <TbPackage size={20} /> รายการสินค้า
                     </button>
@@ -101,8 +101,8 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                             <div className="flex items-center gap-4 mb-10 pb-6 border-b border-slate-50 relative z-10">
                                 <div className="w-1.5 h-8 bg-orange-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
                                 <div className="flex flex-col">
-                                    <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">ข้อมูลพื้นฐานการปรับปรุง</h3>
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Legacy Core Data • System Sync</p>
+                                    <h3 className="text-xl font-semibold text-slate-800 tracking-tight uppercase">ข้อมูลพื้นฐานการปรับปรุง</h3>
+                                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mt-0.5">Legacy Core Data • System Sync</p>
                                 </div>
                             </div>
 
@@ -111,21 +111,23 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                     label="สาขาที่ทำรายการ (Branch)" 
                                     value={branch} 
                                     onClick={() => setShowBranchModal(true)} 
+                                    labelClassName="font-medium"
                                 />
                                 <LookupField 
                                     label="พนักงานผู้รับผิดชอบ (Employee)" 
                                     value={employee} 
                                     onClick={() => setShowEmployeeModal(true)} 
+                                    labelClassName="font-medium"
                                 />
                                 <div className="flex flex-col gap-2">
-                                    <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">วันที่ปรับปรุง (Adjustment Date)</label>
+                                    <label className="text-[11px] font-medium text-slate-400 uppercase tracking-widest px-1">วันที่ปรับปรุง (Adjustment Date)</label>
                                     <div className="relative group">
                                         <TbCalendar className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-orange-500 transition-colors" size={20} />
                                         <input type="date" className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner" defaultValue="2026-04-24" />
                                     </div>
                                 </div>
                                 <div className="flex flex-col gap-2">
-                                    <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">อ้างอิงเลขที่ปรับปรุงเดิม (Legacy Doc No)</label>
+                                    <label className="text-[11px] font-medium text-slate-400 uppercase tracking-widest px-1">อ้างอิงเลขที่ปรับปรุงเดิม (Legacy Doc No)</label>
                                     <div className="relative group">
                                         <TbFileText className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-orange-500 transition-colors" size={20} />
                                         <input className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner placeholder:text-slate-300" placeholder="เช่น 01AJ-151100008..." />
@@ -139,7 +141,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                     <TbAlertCircle size={24} />
                                 </div>
                                 <div className="space-y-1">
-                                    <h4 className="text-xs font-black text-orange-800 uppercase tracking-widest">คำเตือนการปรับปรุงยอด (Security Notice)</h4>
+                                    <h4 className="text-xs font-semibold text-orange-800 uppercase tracking-widest">คำเตือนการปรับปรุงยอด (Security Notice)</h4>
                                     <p className="text-[11px] font-bold text-orange-600/80 leading-relaxed italic">
                                         การปรับปรุงยอดสต๊อกด้วยมือ (Manual Adjustment) จะมีผลต่อมูลค่าสต๊อกและการคำนวณยอดคงเหลือทันที กรุณาระบุเหตุผลในการปรับปรุงให้ชัดเจนเพื่อการตรวจสอบย้อนหลังตามมาตรฐานระบบ V4
                                     </p>
@@ -161,22 +163,22 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                     <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-orange-500 shadow-lg shadow-orange-100 border border-orange-50">
                                         <TbTrendingUp size={24} />
                                     </div>
-                                    <h4 className="text-lg font-black tracking-tight uppercase text-orange-800">สรุปมูลค่าปรับยอด</h4>
+                                    <h4 className="text-lg font-semibold tracking-tight uppercase text-orange-800">สรุปมูลค่าปรับยอด</h4>
                                 </div>
 
                                 {/* ประเภทการปรับปรุง (Increment / Decrement) - ส้มอ่อน และ ขาว ตามโจทย์ */}
                                 <div className="space-y-4">
-                                    <p className="text-[10px] font-black text-orange-400 uppercase tracking-widest px-1">ประเภทการทำรายการ</p>
+                                    <p className="text-[10px] font-medium text-orange-400 uppercase tracking-widest px-1">ประเภทการทำรายการ</p>
                                     <div className="grid grid-cols-2 gap-2 p-1.5 bg-white rounded-[2rem] border border-orange-100 shadow-inner">
                                         <button 
                                             onClick={() => setAdjType('inc')}
-                                            className={`flex items-center justify-center gap-2 py-4 rounded-[1.5rem] text-xs font-black uppercase tracking-widest transition-all ${adjType === 'inc' ? 'bg-orange-500 text-white shadow-lg shadow-orange-200 scale-105 z-10' : 'text-orange-300 hover:text-orange-400'}`}
+                                            className={`flex items-center justify-center gap-2 py-4 rounded-[1.5rem] text-xs font-semibold uppercase tracking-widest transition-all ${adjType === 'inc' ? 'bg-orange-500 text-white shadow-lg shadow-orange-200 scale-105 z-10' : 'text-orange-300 hover:text-orange-400'}`}
                                         >
                                             <TbArrowUp size={16} /> ปรับเพิ่ม
                                         </button>
                                         <button 
                                             onClick={() => setAdjType('dec')}
-                                            className={`flex items-center justify-center gap-2 py-4 rounded-[1.5rem] text-xs font-black uppercase tracking-widest transition-all ${adjType === 'dec' ? 'bg-orange-500 text-white shadow-lg shadow-orange-200 scale-105 z-10' : 'text-orange-300 hover:text-orange-400'}`}
+                                            className={`flex items-center justify-center gap-2 py-4 rounded-[1.5rem] text-xs font-semibold uppercase tracking-widest transition-all ${adjType === 'dec' ? 'bg-orange-500 text-white shadow-lg shadow-orange-200 scale-105 z-10' : 'text-orange-300 hover:text-orange-400'}`}
                                         >
                                             <TbArrowDown size={16} /> ปรับลด
                                         </button>
@@ -186,12 +188,12 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                 <div className="space-y-6 pt-6 border-t border-orange-100">
                                     <div className="flex justify-between items-end">
                                         <div className="flex flex-col">
-                                            <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest mb-1">ยอดมูลค่าสุทธิ</span>
-                                            <span className="text-4xl font-black text-orange-600 tracking-tighter">฿542.03</span>
+                                            <span className="text-[10px] font-medium text-orange-400 uppercase tracking-widest mb-1">ยอดมูลค่าสุทธิ</span>
+                                            <span className="text-4xl font-bold text-orange-600 tracking-tighter">฿542.03</span>
                                         </div>
                                         <div className="flex flex-col items-end">
-                                            <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest mb-1">จำนวนรายการ</span>
-                                            <span className="text-xl font-black text-orange-800">{items.length} รายการ</span>
+                                            <span className="text-[10px] font-medium text-orange-400 uppercase tracking-widest mb-1">จำนวนรายการ</span>
+                                            <span className="text-xl font-semibold text-orange-800">{items.length} รายการ</span>
                                         </div>
                                     </div>
 
@@ -202,7 +204,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                         </div>
                                         <div className="flex items-center justify-between text-[11px] font-bold">
                                             <span className="text-orange-400 uppercase tracking-wider">สถานะเอกสาร:</span>
-                                            <span className="px-4 py-1.5 bg-white text-orange-500 border border-orange-100 rounded-full text-[9px] font-black uppercase tracking-widest shadow-sm">รอดำเนินการ</span>
+                                            <span className="px-4 py-1.5 bg-white text-orange-500 border border-orange-100 rounded-full text-[9px] font-semibold uppercase tracking-widest shadow-sm">รอดำเนินการ</span>
                                         </div>
                                     </div>
                                 </div>
@@ -213,7 +215,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                     <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-emerald-500 shadow-sm border border-orange-50">
                                         <TbDeviceFloppy size={20} />
                                     </div>
-                                    <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest">Auto-Save Protocol Active</span>
+                                    <span className="text-[10px] font-medium text-orange-400 uppercase tracking-widest">Auto-Save Protocol Active</span>
                                 </div>
                             </div>
                         </div>
@@ -228,8 +230,8 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                 <TbPackage size={32} />
                             </div>
                             <div>
-                                <h4 className="text-xl font-black text-white uppercase tracking-tight">รายการสินค้าที่ปรับยอด</h4>
-                                <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest mt-1 italic">Stock Increment/Decrement List & Cost Calculation</p>
+                                <h4 className="text-xl font-semibold text-white uppercase tracking-tight">รายการสินค้าที่ปรับยอด</h4>
+                                <p className="text-slate-500 text-[10px] font-medium uppercase tracking-widest mt-1 italic">Stock Increment/Decrement List & Cost Calculation</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-4">
@@ -237,7 +239,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                 <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-orange-500 transition-colors" />
                                 <input type="text" placeholder="ค้นหา Part No / ชื่อสินค้า..." className="pl-12 pr-6 py-3 bg-white/5 border border-white/10 rounded-2xl text-white text-sm font-bold outline-none focus:border-orange-500/50 w-72 transition-all" />
                             </div>
-                            <button className="flex items-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl text-sm font-black hover:bg-orange-700 transition-all active:scale-95 shadow-xl shadow-orange-900/20 group">
+                            <button className="flex items-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl text-sm font-semibold hover:bg-orange-700 transition-all active:scale-95 shadow-xl shadow-orange-900/20 group">
                                 <TbPlus size={20} className="group-hover:rotate-90 transition-transform" /> เพิ่มรายการ (F2)
                             </button>
                         </div>
@@ -247,7 +249,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                         <div className="overflow-x-auto border border-slate-100 rounded-[2.5rem] shadow-inner bg-slate-50/20">
                             <table className="w-full border-collapse">
                                 <thead>
-                                    <tr className="bg-slate-800 text-white text-[10px] font-black uppercase tracking-[0.2em] border-b border-white/5">
+                                    <tr className="bg-slate-800 text-white text-[10px] font-semibold uppercase tracking-[0.2em] border-b border-white/5">
                                         <th className="px-8 py-6 w-24 text-center">ลำดับ</th>
                                         <th className="px-8 py-6 text-left border-r border-white/5">รหัสสินค้า / รายการ</th>
                                         <th className="px-8 py-6 text-center border-r border-white/5">จำนวนปรับ (+/-)</th>
@@ -259,22 +261,22 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                 <tbody className="bg-white/50">
                                     {items.map((item, idx) => (
                                         <tr key={item.id} className="border-b border-slate-100 group hover:bg-orange-50/40 transition-all">
-                                            <td className="px-8 py-10 text-center text-slate-300 font-black">{idx + 1}</td>
+                                            <td className="px-8 py-10 text-center text-slate-300 font-semibold">{idx + 1}</td>
                                             <td className="px-8 py-10 border-r border-slate-100">
                                                 <div className="flex gap-2 items-center">
-                                                    <span className="text-orange-600 font-black tracking-tight text-base">{item.code}</span>
+                                                    <span className="text-orange-600 font-semibold tracking-tight text-base">{item.code}</span>
                                                     <TbSearch className="text-slate-300 group-hover:text-orange-400 cursor-pointer" />
                                                 </div>
-                                                <p className="text-[11px] font-black text-slate-400 mt-1 uppercase tracking-tight">{item.name}</p>
+                                                <p className="text-[11px] font-medium text-slate-400 mt-1 uppercase tracking-tight">{item.name}</p>
                                             </td>
                                             <td className="px-8 py-10 text-center border-r border-slate-100">
                                                 <div className="flex items-center justify-center gap-3">
-                                                    <input type="text" defaultValue={item.qty.toFixed(2)} className="w-24 px-4 py-3 bg-orange-50/50 border border-orange-100 rounded-xl text-center text-orange-600 font-black text-lg outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 transition-all shadow-inner" />
-                                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{item.unit}</span>
+                                                    <input type="text" defaultValue={item.qty.toFixed(2)} className="w-24 px-4 py-3 bg-orange-50/50 border border-orange-100 rounded-xl text-center text-orange-600 font-semibold text-lg outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 transition-all shadow-inner" />
+                                                    <span className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">{item.unit}</span>
                                                 </div>
                                             </td>
-                                            <td className="px-8 py-10 text-right border-r border-slate-100 text-slate-400 font-black">{item.cost.toLocaleString()}</td>
-                                            <td className="px-8 py-10 text-right border-r border-slate-100 text-slate-900 font-black text-lg">{item.total.toLocaleString()}</td>
+                                            <td className="px-8 py-10 text-right border-r border-slate-100 text-slate-400 font-semibold">{item.cost.toLocaleString()}</td>
+                                            <td className="px-8 py-10 text-right border-r border-slate-100 text-slate-900 font-semibold text-lg">{item.total.toLocaleString()}</td>
                                             <td className="px-8 py-10 text-center">
                                                 <button className="w-12 h-12 flex items-center justify-center text-slate-200 hover:text-rose-500 hover:bg-rose-50 rounded-2xl transition-all active:scale-90 mx-auto">
                                                     <TbTrash size={24} />
@@ -284,7 +286,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                     ))}
                                     {[...Array(2)].map((_, i) => (
                                         <tr key={i} className="border-b border-slate-50 h-28">
-                                            <td className="px-8 text-center text-slate-100 font-black">{items.length + i + 1}</td>
+                                            <td className="px-8 text-center text-slate-100 font-semibold">{items.length + i + 1}</td>
                                             <td className="px-8 border-r border-slate-50"></td>
                                             <td className="px-8 border-r border-slate-50"></td>
                                             <td className="px-8 border-r border-slate-50"></td>
@@ -308,8 +310,8 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                                 <TbReceipt size={28} />
                                             </div>
                                             <div>
-                                                <h4 className="text-xl font-black text-orange-800 uppercase tracking-tight">เหตุผลการปรับปรุงยอด</h4>
-                                                <p className="text-[10px] font-black text-orange-400 uppercase tracking-[0.2em] mt-1">Adjustment Reason & Audit Trail Details</p>
+                                                <h4 className="text-xl font-semibold text-orange-800 uppercase tracking-tight">เหตุผลการปรับปรุงยอด</h4>
+                                                <p className="text-[10px] font-medium text-orange-400 uppercase tracking-[0.2em] mt-1">Adjustment Reason & Audit Trail Details</p>
                                             </div>
                                         </div>
 
@@ -327,7 +329,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                                         const el = document.getElementById('adj-reason-area') as HTMLTextAreaElement;
                                                         if (el) el.value = reason;
                                                     }}
-                                                    className="px-6 py-2.5 bg-white border border-orange-100 rounded-full text-[11px] font-black text-orange-600 hover:bg-orange-500 hover:text-white hover:border-orange-500 hover:shadow-lg hover:shadow-orange-200 transition-all active:scale-95"
+                                                    className="px-6 py-2.5 bg-white border border-orange-100 rounded-full text-[11px] font-semibold text-orange-600 hover:bg-orange-500 hover:text-white hover:border-orange-500 hover:shadow-lg hover:shadow-orange-200 transition-all active:scale-95"
                                                 >
                                                     {reason}
                                                 </button>
@@ -353,7 +355,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
 
                 <div className="flex items-center justify-center gap-4 opacity-30 py-8">
                     <TbInfoCircle className="text-slate-400" size={20} />
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Premium Stock Adjustment Module • Sunshine System V4</p>
+                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-[0.2em]">Premium Stock Adjustment Module • Sunshine System V4</p>
                 </div>
             </main>
             <ScrollToTop />

@@ -9,6 +9,7 @@ import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
 import { ProductsBasicInfoMockupPage } from './features/mockups';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
+import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
 import GiftSpareStockPage from '@/features/premiums/gift-spare/pages/GiftSpareStock';
 import PremiumsLayout from '@/features/premiums/PremiumsLayout';
 import PremiumsReceivePage from '@/features/premiums/gift-spare/pages/PremiumsReceivePage';
@@ -349,7 +350,7 @@ function App() {
             {/* Premiums Section */}
             <Route path="premiums" element={<PremiumsLayout />}>
               <Route index element={<GiftSpareStockPage />} />
-              {/* <Route path="sales" element={<ProductSalesPage />} /> */}
+              <Route path="sales" element={<ProductSalesPage />} />
               <Route path="receive" element={<PremiumsReceivePage />} />
               <Route path="transfer" element={<WarehouseTransferPage />} />
               <Route path="in-transit" element={<InTransitItemsPage />} />

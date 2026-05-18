@@ -13,7 +13,10 @@ import { StickyFormHeader } from '@/components';
 // Import Mock Data & Types
 import { 
     MOCK_INQUIRY_RECORDS, MOCK_CUSTOMERS, MOCK_PRODUCTS 
-} from '@/mocks';
+} from './mockData';
+import { 
+    MOCK_BRANCHES, MOCK_EMPLOYEES, MOCK_PO_NUMBERS 
+} from '../mockData';
 import type { SaleItem, Product, InquiryRecord } from './types';
 
 // Import Modular Components

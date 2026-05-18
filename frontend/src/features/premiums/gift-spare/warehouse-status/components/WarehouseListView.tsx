@@ -48,23 +48,25 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
     return (
         <div className="space-y-6 animate-in fade-in duration-700">
             {/* Header Section Standard V4 */}
-            <PremiumsPageHeader 
-                icon={TbBuildingWarehouse} 
-                title="สถานะคลังสินค้าทั้งหมด" 
-                onBack={onBack}
-                breadcrumbs={[
-                    { label: 'พรีเมียม / ของแถม' },
-                    { label: 'สถานะคลังสินค้า', active: true }
-                ]} 
-            >
-                <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200 shadow-inner shrink-0">
-                    <button onClick={() => setViewMode('grid')} className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutGrid size={20} /></button>
-                    <button onClick={() => setViewMode('table')} className={`p-2 rounded-lg transition-all ${viewMode === 'table' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutList size={20} /></button>
-                </div>
-                <button onClick={onAdd} className="flex items-center gap-2 px-6 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95">
-                    <TbPlus size={22} /> เพิ่มคลังสินค้าใหม่
-                </button>
-            </PremiumsPageHeader>
+            <div className="px-4">
+                <PremiumsPageHeader 
+                    icon={TbBuildingWarehouse} 
+                    title="สถานะคลังสินค้าทั้งหมด" 
+                    onBack={onBack}
+                    breadcrumbs={[
+                        { label: 'พรีเมียม / ของแถม' },
+                        { label: 'สถานะคลังสินค้า', active: true }
+                    ]} 
+                >
+                    <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200 shadow-inner shrink-0">
+                        <button onClick={() => setViewMode('grid')} className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutGrid size={20} /></button>
+                        <button onClick={() => setViewMode('table')} className={`p-2 rounded-lg transition-all ${viewMode === 'table' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutList size={20} /></button>
+                    </div>
+                    <button onClick={onAdd} className="flex items-center gap-2 px-6 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95">
+                        <TbPlus size={22} /> เพิ่มคลังสินค้าใหม่
+                    </button>
+                </PremiumsPageHeader>
+            </div>
 
             <section className="bg-white rounded-[2rem] border border-slate-100 p-8 shadow-sm relative overflow-hidden">
                 <div className="flex flex-col md:flex-row gap-6 items-center justify-between">

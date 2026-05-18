@@ -22,29 +22,31 @@ const WithdrawalHistory: React.FC<WithdrawalHistoryProps> = ({
     return (
         <div className="max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-500">
             {/* Header Section Standard V4 */}
-            <PremiumsPageHeader 
-                icon={TbClipboardList} 
-                title="บันทึกใบเบิกสินค้า (Picking Slip)" 
-                onBack={() => window.history.back()}
-                breadcrumbs={[
-                    { label: 'พรีเมียม / ของแถม' },
-                    { label: 'ใบเบิกสินค้า', active: true }
-                ]} 
-            >
-                <button 
-                    onClick={onNew} 
-                    className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95"
+            <div className="px-4">
+                <PremiumsPageHeader 
+                    icon={TbClipboardList} 
+                    title="บันทึกใบเบิกสินค้า (Picking Slip)" 
+                    onBack={() => window.history.back()}
+                    breadcrumbs={[
+                        { label: 'พรีเมียม / ของแถม' },
+                        { label: 'ใบเบิกสินค้า', active: true }
+                    ]} 
                 >
-                    <TbPlus size={20} /> เบิกสินค้าใหม่
-                </button>
-                <button 
-                    onClick={onExport} 
-                    className="p-2.5 bg-white border border-gray-200 text-gray-400 hover:text-emerald-600 hover:border-emerald-200 rounded-xl transition-all shadow-sm active:scale-95"
-                    title="Export History"
-                >
-                    <TbDownload size={22} />
-                </button>
-            </PremiumsPageHeader>
+                    <button 
+                        onClick={onNew} 
+                        className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95"
+                    >
+                        <TbPlus size={20} /> เบิกสินค้าใหม่
+                    </button>
+                    <button 
+                        onClick={onExport} 
+                        className="p-2.5 bg-white border border-gray-200 text-gray-400 hover:text-emerald-600 hover:border-emerald-200 rounded-xl transition-all shadow-sm active:scale-95"
+                        title="Export History"
+                    >
+                        <TbDownload size={22} />
+                    </button>
+                </PremiumsPageHeader>
+            </div>
 
             {/* History Table Standard V4 */}
             <DashboardMainTable 
@@ -56,7 +58,7 @@ const WithdrawalHistory: React.FC<WithdrawalHistoryProps> = ({
                     { 
                         header: 'เลขที่ใบเบิก', 
                         key: 'docNo', 
-                        className: 'text-orange-600 font-black tracking-tight group-hover:underline',
+                        className: 'text-orange-600 font-semibold tracking-tight group-hover:underline',
                         width: '180px'
                     },
                     { header: 'วันที่เบิก', key: 'date', width: '140px' },
@@ -65,12 +67,12 @@ const WithdrawalHistory: React.FC<WithdrawalHistoryProps> = ({
                         header: 'ยอดรวม', 
                         render: (item: any) => item.total.toLocaleString(), 
                         align: 'right', 
-                        className: 'font-black text-slate-900' 
+                        className: 'font-semibold text-slate-900' 
                     },
                     { 
                         header: 'สถานะ', 
                         render: (item: any) => (
-                            <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm">
+                            <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-semibold uppercase tracking-widest border border-emerald-100 shadow-sm">
                                 {item.status}
                             </span>
                         ),

@@ -27,14 +27,14 @@ const PageHeader = ({ icon: Icon, title, breadcrumbs, onBack }: PageHeaderProps)
     )}
     <Icon className="w-6 h-6 text-orange-500" />
     <div>
-      <h2 className="text-xl font-bold text-gray-900 tracking-tight leading-none">{title}</h2>
+      <h2 className="text-xl font-semibold text-gray-900 tracking-tight leading-none">{title}</h2>
       <nav className="flex text-[12px] text-gray-400 gap-2 mt-1.5">
         {breadcrumbs?.map((item, idx) => (
           <span key={idx} className="flex items-center">
             {idx > 0 && <span className="mx-1 text-gray-300">/</span>}
             <span 
               className={`
-                ${item.active ? 'text-orange-500 font-bold' : 'font-semibold'} 
+                ${item.active ? 'text-orange-500 font-semibold' : 'font-medium'} 
                 ${item.onClick ? 'cursor-pointer hover:text-orange-600 transition-colors' : ''}
               `}
               onClick={item.onClick}

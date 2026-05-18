@@ -39,7 +39,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                 <div className="w-10 h-10 bg-orange-50 text-orange-600 flex items-center justify-center rounded-xl border border-orange-100 shadow-sm">
                     <TbFileText size={20} />
                 </div>
-                <h3 className="text-xl font-black text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารใบเบิก</h3>
+                <h3 className="text-xl font-semibold text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารใบเบิก</h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6 relative z-10">
@@ -47,13 +47,13 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                     <div className="flex gap-2 p-1 bg-slate-50 border border-slate-100 rounded-xl">
                         <button 
                             onClick={() => setForm({...form, saleType: 'retail'})}
-                            className={`flex-1 py-2.5 rounded-lg text-xs font-black transition-all ${form.saleType === 'retail' ? 'bg-white text-orange-600 shadow-sm ring-1 ring-slate-100' : 'text-slate-400'}`}
+                            className={`flex-1 py-2.5 rounded-lg text-xs font-semibold transition-all ${form.saleType === 'retail' ? 'bg-white text-orange-600 shadow-sm ring-1 ring-slate-100' : 'text-slate-400'}`}
                         >
                             ขายปลีก
                         </button>
                         <button 
                             onClick={() => setForm({...form, saleType: 'wholesale'})}
-                            className={`flex-1 py-2.5 rounded-lg text-xs font-black transition-all ${form.saleType === 'wholesale' ? 'bg-white text-orange-600 shadow-sm ring-1 ring-slate-100' : 'text-slate-400'}`}
+                            className={`flex-1 py-2.5 rounded-lg text-xs font-semibold transition-all ${form.saleType === 'wholesale' ? 'bg-white text-orange-600 shadow-sm ring-1 ring-slate-100' : 'text-slate-400'}`}
                         >
                             ขายส่ง
                         </button>
@@ -62,7 +62,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
 
                 <FormRow label="ประเภทการขาย">
                     <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.saleTypeCode} onChange={(e) => setForm({...form, saleTypeCode: e.target.value})} />
+                        <input className="flex-1 px-5 py-3.5 text-sm font-medium border-none outline-none bg-transparent text-slate-800" value={form.saleTypeCode} onChange={(e) => setForm({...form, saleTypeCode: e.target.value})} />
                         <button onClick={onLookupSaleType} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
                             <TbFolder size={22} />
                         </button>
@@ -71,7 +71,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
 
                 <FormRow label="สาขาที่เบิก">
                     <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.branch} onChange={(e) => setForm({...form, branch: e.target.value})} />
+                        <input className="flex-1 px-5 py-3.5 text-sm font-medium border-none outline-none bg-transparent text-slate-800" value={form.branch} onChange={(e) => setForm({...form, branch: e.target.value})} />
                         <button onClick={onLookupBranch} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
                             <TbFolder size={22} />
                         </button>
@@ -80,7 +80,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
 
                 <FormRow label="พนักงานขาย">
                     <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.salePerson} onChange={(e) => setForm({...form, salePerson: e.target.value})} />
+                        <input className="flex-1 px-5 py-3.5 text-sm font-medium border-none outline-none bg-transparent text-slate-800" value={form.salePerson} onChange={(e) => setForm({...form, salePerson: e.target.value})} />
                         <button onClick={onLookupSalePerson} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
                             <TbFolder size={22} />
                         </button>
@@ -89,7 +89,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
 
                 <FormRow label="รหัสลูกค้า">
                     <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.customerCode} onChange={(e) => setForm({...form, customerCode: e.target.value})} />
+                        <input className="flex-1 px-5 py-3.5 text-sm font-medium border-none outline-none bg-transparent text-slate-800" value={form.customerCode} onChange={(e) => setForm({...form, customerCode: e.target.value})} />
                         <button onClick={onLookupCustomer} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
                             <TbFolder size={22} />
                         </button>
@@ -102,7 +102,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
 
                 <FormRow label="เลขถังรถ">
                     <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.tankNo} onChange={(e) => setForm({...form, tankNo: e.target.value})} />
+                        <input className="flex-1 px-5 py-3.5 text-sm font-medium border-none outline-none bg-transparent text-slate-800" value={form.tankNo} onChange={(e) => setForm({...form, tankNo: e.target.value})} />
                         <button onClick={onLookupVehicle} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
                             <TbFolder size={22} />
                         </button>
@@ -115,7 +115,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
 
                 <FormRow label="รหัสแคมเปญ">
                     <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.campaignCode} onChange={(e) => setForm({...form, campaignCode: e.target.value})} />
+                        <input className="flex-1 px-5 py-3.5 text-sm font-medium border-none outline-none bg-transparent text-slate-800" value={form.campaignCode} onChange={(e) => setForm({...form, campaignCode: e.target.value})} />
                         <button onClick={onLookupCampaign} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
                             <TbFolder size={22} />
                         </button>
@@ -142,7 +142,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
 
                 <FormRow label="สถานที่ส่งสินค้า">
                     <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.shippingLocation} onChange={(e) => setForm({...form, shippingLocation: e.target.value})} />
+                        <input className="flex-1 px-5 py-3.5 text-sm font-medium border-none outline-none bg-transparent text-slate-800" value={form.shippingLocation} onChange={(e) => setForm({...form, shippingLocation: e.target.value})} />
                         <button onClick={onLookupLocation} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
                             <TbFolder size={22} />
                         </button>

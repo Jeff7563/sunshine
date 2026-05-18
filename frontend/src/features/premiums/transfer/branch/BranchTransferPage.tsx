@@ -232,7 +232,7 @@ const BranchTransferPage = () => {
                                                 <span className="font-bold text-blue-600">{r.to}</span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-3 text-center font-black text-gray-800">{r.items}</td>
+                                        <td className="px-6 py-3 text-center font-semibold text-gray-800">{r.items}</td>
                                         <td className="px-6 py-3 font-bold text-gray-600">{r.approver}</td>
                                         <td className="px-6 py-3 text-center">
                                             <span className={`px-3 py-1 rounded text-xs font-bold shadow-sm ${r.status === 'เรียบร้อย' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
@@ -327,10 +327,10 @@ const BranchTransferPage = () => {
 
                             <div className="space-y-6">
                                 <div className="border border-orange-100 p-8 rounded-xl bg-orange-50/30 space-y-4 shadow-inner">
-                                    <p className="text-xs font-black text-orange-600 uppercase tracking-[0.2em] text-center mb-4 border-b border-orange-100 pb-2">สรุปรายการโอนย้าย</p>
+                                    <p className="text-xs font-semibold text-orange-600 uppercase tracking-[0.2em] text-center mb-4 border-b border-orange-100 pb-2">สรุปรายการโอนย้าย</p>
                                     <div className="flex justify-between items-center">
                                         <span className="text-sm font-bold text-gray-500">จำนวนรายการที่เลือก</span>
-                                        <span className="text-2xl font-black text-orange-600">{selectedItems.length} <span className="text-xs">รายการ</span></span>
+                                        <span className="text-2xl font-semibold text-orange-600">{selectedItems.length} <span className="text-xs">รายการ</span></span>
                                     </div>
                                     <div className="pt-4 border-t border-orange-100">
                                         <p className="text-xs font-bold text-gray-500 mb-2">หมายเหตุเพิ่มเติม</p>
@@ -349,7 +349,7 @@ const BranchTransferPage = () => {
                             {/* Manual Entry Form */}
                             <div className="bg-gray-900 p-6 rounded-xl shadow-xl flex flex-wrap items-end gap-4 animate-in slide-in-from-top duration-500">
                                 <div className="flex-1 min-w-[200px] space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">รหัสสินค้า / เลขตัวถัง</label>
+                                    <label className="text-[10px] font-medium text-gray-400 uppercase tracking-widest ml-1">รหัสสินค้า / เลขตัวถัง</label>
                                     <div className="relative group">
                                         <TbBox className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-orange-500 transition-colors" />
                                         <input 
@@ -362,7 +362,7 @@ const BranchTransferPage = () => {
                                     </div>
                                 </div>
                                 <div className="flex-[1.5] min-w-[250px] space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">ชื่อรายการสินค้า</label>
+                                    <label className="text-[10px] font-medium text-gray-400 uppercase tracking-widest ml-1">ชื่อรายการสินค้า</label>
                                     <input 
                                         type="text"
                                         value={manualEntry.name}
@@ -372,7 +372,7 @@ const BranchTransferPage = () => {
                                     />
                                 </div>
                                 <div className="flex-1 min-w-[150px] space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">ราคาโอน</label>
+                                    <label className="text-[10px] font-medium text-gray-400 uppercase tracking-widest ml-1">ราคาโอน</label>
                                     <input 
                                         type="number"
                                         value={manualEntry.price}
@@ -383,7 +383,7 @@ const BranchTransferPage = () => {
                                 </div>
                                 <button 
                                     onClick={handleAddManualItem}
-                                    className="flex items-center gap-2 px-6 py-2.5 bg-orange-600 text-white rounded-lg font-black text-sm hover:bg-orange-700 transition-all active:scale-95 shadow-lg shadow-orange-600/20"
+                                    className="flex items-center gap-2 px-6 py-2.5 bg-orange-600 text-white rounded-lg font-semibold text-sm hover:bg-orange-700 transition-all active:scale-95 shadow-lg shadow-orange-600/20"
                                 >
                                     <TbPlus size={20} /> เพิ่มรายการ
                                 </button>
@@ -457,7 +457,7 @@ const BranchTransferPage = () => {
 
                                                                 {/* Price Input */}
                                                                 <div className="flex items-center gap-4 pl-14">
-                                                                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">ราคาโอนย้าย:</span>
+                                                                    <span className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">ราคาโอนย้าย:</span>
                                                                     <div className="relative flex-1 max-w-[180px]">
                                                                         <input 
                                                                             type="number" 

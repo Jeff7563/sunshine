@@ -46,6 +46,10 @@ export default {
       fontFamily: {
         sans: ["Kanit", "sans-serif"],
       },
+      fontWeight: {
+        black: "500",
+        extrabold: "600",
+      },
     },
   },
 

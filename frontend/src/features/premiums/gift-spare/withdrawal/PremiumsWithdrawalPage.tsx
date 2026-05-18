@@ -227,7 +227,7 @@ const PremiumsWithdrawalPage = () => {
 
     if (view === 'list') {
         return (
-            <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+            <div className="p-8 bg-white min-h-screen font-sans animate-in fade-in duration-700">
                 <WithdrawalHistory 
                     records={records}
                     search={search}
@@ -242,7 +242,7 @@ const PremiumsWithdrawalPage = () => {
     }
 
     return (
-        <div className="bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+        <div className="bg-white min-h-screen font-sans animate-in fade-in duration-700">
             <StickyFormHeader 
                 title="บันทึกใบเบิกสินค้า (Picking Slip)"
                 icon={TbClipboardList}
