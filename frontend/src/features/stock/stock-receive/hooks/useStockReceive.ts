@@ -215,7 +215,14 @@ export const useStockReceive = () => {
       const updatedVehicles = current.vehicles.map((v) => {
         const update = vehiclesWithInvoices.find((uv) => uv.id === v.id || uv.chassis_no === v.chassis_no);
         if (!update) return v;
-        return { ...v, ...update, invoice_updated_by: account?.acc_user || 'system', invoice_updated_date: new Date().toISOString() };
+        return { 
+          ...v, 
+          ...update, 
+          tax_invoice_no: update.invoice_no, // Save as tax invoice too
+          tax_invoice_date: update.invoice_date, // Save as tax invoice too
+          invoice_updated_by: account?.acc_user || 'system', 
+          invoice_updated_date: new Date().toISOString() 
+        };
       });
 
       // 2. 🛡️ อัปเดต "หัวบิล" (Header) ด้วยเลขใบกำกับล่าสุด (ถ้ามีและยังว่างอยู่)

@@ -89,9 +89,12 @@ export const parseExcelDate = (val: any): string => {
   
   if (val instanceof Date) {
     if (!isNaN(val.getTime())) {
-      // 🚨 Shift the Date object mathematically by the machine's timezone offset to ensure perfect local YYYY-MM-DD
-      const localDate = new Date(val.getTime() - val.getTimezoneOffset() * 60 * 1000);
-      return localDate.toISOString().split('T')[0];
+      // 🚨 12-Hour UTC Shift Algorithm: Add 12 hours to push any local/UTC midnight to the correct calendar day UTC
+      const shifted = new Date(val.getTime() + 12 * 60 * 60 * 1000);
+      const year = shifted.getUTCFullYear();
+      const month = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(shifted.getUTCDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
     }
   }
   
