@@ -8,7 +8,6 @@ import {
   TbMapPin,
   TbFileSad,
 } from "react-icons/tb";
-import type { IconType } from "react-icons";
 
 interface SubMenuItem {
   path: string;
@@ -18,7 +17,7 @@ interface SubMenuItem {
 interface NavMenuItem {
   id: string;
   label: string;
-  icon?: typeof TbCategory;
+  icon?: typeof TbBox;
   children?: SubMenuItem[];
   path?: string;
 }
@@ -215,7 +214,6 @@ const parametersMenuItems: NavMenuItem[] = [
 
 const TabNavigation = () => {
   const location = useLocation();
-  const { menus } = useMenu();
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
   const menuRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -277,7 +275,7 @@ const TabNavigation = () => {
       {activePageInfo && (
         <div className="flex items-center gap-3 pb-1 border-b border-gray-100">
           <div className="p-2 bg-orange-50 rounded-xl">
-            <activePageInfo.icon className="w-5 h-5 text-orangeUKH" />
+            {activePageInfo.icon && <activePageInfo.icon className="w-5 h-5 text-orangeUKH" />}
           </div>
           <div>
             <h2 className="text-lg font-bold text-gray-800">{activePageInfo.label}</h2>
@@ -324,9 +322,11 @@ const TabNavigation = () => {
                       className={`flex items-center gap-1.5 px-3 py-3 cursor-pointer transition-all text-[13.5px] font-semibold whitespace-nowrap group relative
                         ${active ? "text-orange-600" : "text-gray-400 hover:text-gray-900"}`}
                     >
-                      <Icon
-                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? "text-orange-500" : "text-gray-300 group-hover:text-gray-500"}`}
-                      />
+                      {Icon && (
+                        <Icon
+                          className={`w-[18px] h-[18px] flex-shrink-0 ${active ? "text-orange-500" : "text-gray-300 group-hover:text-gray-500"}`}
+                        />
+                      )}
                       <span>{item.label}</span>
                       <TbChevronDown
                         className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? "rotate-180 text-orange-500" : "text-gray-300"}`}
@@ -341,9 +341,11 @@ const TabNavigation = () => {
                       className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative
                         ${active ? "text-orange-600" : "text-gray-400 hover:text-gray-900"}`}
                     >
-                      <Icon
-                        className={`w-[18px] h-[18px] flex-shrink-0 ${active ? "text-orange-500" : "text-gray-300 group-hover:text-gray-500"}`}
-                      />
+                      {Icon && (
+                        <Icon
+                          className={`w-[18px] h-[18px] flex-shrink-0 ${active ? "text-orange-500" : "text-gray-300 group-hover:text-gray-500"}`}
+                        />
+                      )}
                       <span>{item.label}</span>
                       {active && (
                         <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-orange-500 rounded-full" />
