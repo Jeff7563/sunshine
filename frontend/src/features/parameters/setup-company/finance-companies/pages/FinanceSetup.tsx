@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { TbPlus, TbEdit, TbTrash, TbX, TbBuildingBank } from 'react-icons/tb';
+import { TbPlus, TbX, TbBuildingBank } from 'react-icons/tb';
 import { FaBuildingColumns } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
@@ -13,6 +13,7 @@ import type { FinanceCompany, FinanceCompanyFormData, OrganizationType } from '.
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import type { CommissionCalculationMethod } from '../types';
+import ActionButtons from '../../../shared/components/ActionButtons';
 
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -90,28 +91,10 @@ const FinanceSetup = () => {
       align: "center",
       width: "10%",
       render: (item: FinanceCompany) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];

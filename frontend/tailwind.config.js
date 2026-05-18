@@ -20,6 +20,7 @@ export default {
           800: "#9a3412",
           900: "#7c2d12",
         },
+        orangeUKH: '#f97316',
 
         neutralTrue: {
           50: "#f8f9fb",

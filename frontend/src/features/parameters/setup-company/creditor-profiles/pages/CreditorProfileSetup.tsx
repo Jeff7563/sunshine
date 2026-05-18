@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { TbEdit, TbTrash, TbX, TbPlus, TbUsers } from 'react-icons/tb';
+import { TbX, TbPlus, TbUsers } from 'react-icons/tb';
 import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
@@ -11,9 +11,9 @@ import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { MOCK_CREDITORS, INITIAL_CREDITOR_FORM } from '@/mocks';
 import type { CreditorProfile, CreditorProfileFormData } from '../types';
-import { CREDITOR_PROFILE_MOCK_DATA, CREDITOR_PROFILE_INITIAL_FORM } from '../mocks/creditorProfile.mocks';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import ActionButtons from '../../../shared/components/ActionButtons';
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -134,28 +134,10 @@ const CreditorProfileSetup = () => {
       align: 'center',
       width: '10%',
       render: (item: CreditorProfile) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg text-orange-500 hover:bg-orange-50 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
-import { TbEdit, TbX, TbTrash, TbPlus, TbUsers } from 'react-icons/tb';
+import { TbX, TbPlus, TbUsers } from 'react-icons/tb';
 import { FaUsers } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
@@ -10,6 +10,7 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import ActionButtons from '../../../shared/components/ActionButtons';
 import { useCustomerGroup } from '../hooks/useCustomerGroup';
 import { customerGroupApi } from '../services/customerGroupApi';
 import type { CustomerGroupItem, CustomerGroupFormData, CustomerGroupFormState } from '../types';
@@ -82,12 +83,9 @@ const CustomerGroupSetup = () => {
       align: 'center',
       width: '10%',
       render: (item) => (
-        <div className="flex justify-center">
-          <IsActive
-            value={Boolean(item.is_active ?? true)}
-            onChange={(v) => handleToggleActive(item.id, v)}
-          />
-        </div>
+        <span className={item.is_active ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active ? 'เปิด' : 'ปิด'}
+        </span>
       ),
     },
     {
@@ -95,28 +93,10 @@ const CustomerGroupSetup = () => {
       align: 'center',
       width: '10%',
       render: (item: CustomerGroupItem) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
@@ -187,27 +167,6 @@ const CustomerGroupSetup = () => {
     });
     setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleToggleActive = async (id: number, value: boolean) => {
-    const item = items.find((i) => i.id === id);
-    if (!item) return;
-
-    const payload: CustomerGroupFormData = {
-      group_code: item.group_code,
-      group_name: item.group_name,
-      discount: item.discount,
-      is_active: value,
-    };
-
-    try {
-      const updated = await customerGroupApi.update(id, payload);
-      setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
-      await Alert.success('อัพเดตสถานะ', 'สถานะถูกอัพเดตเรียบร้อยแล้ว');
-    } catch (err) {
-      console.error('Error toggling active:', err);
-      await Alert.error('อัพเดตสถานะไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถอัพเดตสถานะได้');
-    }
   };
 
   const handleDelete = async (id: number) => {

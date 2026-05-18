@@ -12,7 +12,7 @@ import type { ColumnDefinition } from '@/components/DashboardMainTable';
 import { useSetupCrud } from '@/features/parameters/setup-product/shared/hooks/useSetupCrud';
 import SetupAddButton from '@/features/parameters/setup-product/shared/components/SetupAddButton';
 import SetupFormActions from '@/features/parameters/setup-product/shared/components/SetupFormActions';
-import ActionButtons from '@/features/parameters/setup-product/shared/components/ActionButtons';
+import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
 
 import type { BranchItem, BranchFormData } from '../types';
 import { MOCK_BRANCHES, INITIAL_BRANCH_FORM } from '@/mocks';

@@ -1,5 +1,4 @@
 export { default as ParametersPage } from './pages/ParametersPage';
-export { default as SetupProductPage } from './setup-product/product-type/pages/SetupProductPage';
 export { default as ProductSetup } from './setup-product/product-type/pages/ProductSetup';
 
 export * from './setup-product/product-brand';
