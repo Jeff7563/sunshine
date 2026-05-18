@@ -6,6 +6,7 @@ import { menuApi, type UserMenu } from '../services/menuApi';
  */
 export const useMenu = () => {
   const [menus, setMenus] = useState<UserMenu[]>([]);
+  const [roleCodes, setRoleCodes] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadTrigger, setReloadTrigger] = useState(0);
@@ -16,7 +17,8 @@ export const useMenu = () => {
       setError(null);
 
       try {
-        const userMenus = await menuApi.getUserMenus();
+        const { menus: userMenus, roleCodes: userRoleCodes } = await menuApi.getAccessibleSession();
+        setRoleCodes(userRoleCodes);
 
         const hasAnyPermission = (menu: UserMenu) => {
           const perms = menu.permissions;
@@ -69,8 +71,9 @@ export const useMenu = () => {
         setMenus(menuTree);
       } catch (err: any) {
         console.error('Failed to load menus:', err);
-        setError(err.message || 'โหลดเมนูไม่สำเร็จ');
+        setError(err?.message || 'โหลดเมนูไม่สำเร็จ');
         setMenus([]);
+        setRoleCodes([]);
       } finally {
         setLoading(false);
       }
@@ -91,6 +94,7 @@ export const useMenu = () => {
 
   return {
     menus,
+    roleCodes,
     loading,
     error,
   };

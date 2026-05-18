@@ -1,318 +1,301 @@
-import api from '../../../services/api';
+﻿import api from '../../../services/api';
+import { unwrap } from '../../../shared/constants';
 import type {
-  AccountPermission,
-  AccountPermissionPayload,
-  PermissionMenu,
-  PermissionAccount,
-} from '../types';
+  MgmtUser,
+  UserEffectivePermission,
+  UserMenuVisibilityItem,
+  UserMenuActionPermissionItem,
+  PermissionCatalogItem,
+  AcRole,
+  AcDepartment,
+  AcRoleTemplate,
+  RolePermissionDetail,
+  RoleTemplatePermissionDetail,
+} from '../types/permission.types';
 
-interface AccessibleMenuItem {
-  menu_code?: string;
-  permissions?: string[];
-}
-
-interface AccessibleMenusPayload {
-  role_codes?: string[];
-  menus?: AccessibleMenuItem[];
-}
-
-interface ApiResponse<T> {
-  data?: T;
-}
-
-interface MgmtUser {
-  ukh_id: number;
-  acc_user?: string | null;
-  acc_fname?: string | null;
-  acc_lname?: string | null;
-  nickname?: string | null;
-  roles?: string[];
-}
-
-interface AcAccountRow {
-  ac_account_id?: number;
+type RawMgmtUser = {
   ukh_id?: number;
-  ac_username?: string | null;
-  acc_user?: string | null;
-  acc_fname?: string | null;
-  acc_lname?: string | null;
-}
+  acc_user?: string;
+  acc_fname?: string;
+  acc_lname?: string;
+  user_id?: number;
+  username?: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  nickname?: string | null;
+  roles?: string[] | null;
+  role_codes?: string[] | null;
+  dep_id?: number | null;
+  department?: string | null;
+  department_key?: string | null;
+  department_group?: string | null;
+  department_id?: number | null;
+  department_name?: string | null;
+};
 
-interface MgmtUserPermissionsResponse {
-  ukh_id: number;
-  menus: Array<{
-    menu_code: string;
-    menu_name: string;
-    can_view: boolean;
-    can_create: boolean;
-    can_update: boolean;
-    can_cancel: boolean;
-    can_export: boolean;
-    can_print: boolean;
-  }>;
-}
+const normalizeMgmtUser = (row: RawMgmtUser): MgmtUser => ({
+  ukh_id: Number(row.ukh_id ?? row.user_id ?? 0),
+  acc_user: String(row.acc_user ?? row.username ?? '').trim(),
+  acc_fname: String(row.acc_fname ?? row.first_name ?? '').trim(),
+  acc_lname: String(row.acc_lname ?? row.last_name ?? '').trim(),
+  nickname: String(row.nickname ?? '').trim() || undefined,
+  roles: Array.isArray(row.roles ?? row.role_codes)
+    ? (row.roles ?? row.role_codes ?? [])
+      .map((r) => String(r).trim().toUpperCase())
+      .filter(Boolean)
+    : [],
+  dep_id: Number(row.dep_id ?? row.department_id ?? 0) || undefined,
+  department: String(row.department ?? row.department_name ?? '').trim() || undefined,
+  department_key: String(row.department_key ?? '').trim() || undefined,
+  department_group: String(row.department_group ?? '').trim() || undefined,
+});
 
-interface AcMenuRow {
-  ac_menu_id: number;
-  ac_menu_name?: string | null;
-  ac_menu_code?: string | null;
-  ac_parent_menu_id?: number | null;
-  ac_sort_order?: number | null;
-}
-
-interface AcPermissionRow {
-  ac_permission_id: number;
-  ac_permission_code?: string | null;
-}
-
-interface AcRoleRow {
-  ac_role_id: number;
+type RawRole = {
+  role_id?: number;
+  role_code?: string;
+  role_name?: string;
+  is_active?: boolean;
+  ac_role_id?: number;
   ac_role_code?: string | null;
-}
-
-/**
- * ฟังก์ชัน Helper สำหรับแปลงค่าให้เป็น Array เสมอ
- */
-const ensureArray = <T>(value: T[] | null | undefined): T[] => {
-  return Array.isArray(value) ? value : [];
+  ac_role_name?: string | null;
+  ac_is_active?: boolean | null;
 };
 
-const hasAnyRequiredPermission = (
-  permissions: string[] | null | undefined,
-  required: string[]
-): boolean => {
-  const granted = new Set(ensureArray(permissions).map((perm) => String(perm).toUpperCase()));
-  return required.some((perm) => granted.has(perm.toUpperCase()));
+const normalizeRole = (row: RawRole): AcRole => ({
+  role_id: Number(row.role_id ?? row.ac_role_id ?? 0),
+  role_code: String(row.role_code ?? row.ac_role_code ?? '').toUpperCase(),
+  role_name: String(row.role_name ?? row.ac_role_name ?? ''),
+  is_active: Boolean(row.is_active ?? row.ac_is_active ?? false),
+});
+
+type RawDepartment = {
+  department_id?: number;
+  department_code?: string;
+  department_name?: string;
+  ac_department_id?: number;
+  ac_department_code?: string | null;
+  ac_department_name?: string | null;
 };
 
-const unwrapData = <T>(payload: any): T => {
-  if (payload && typeof payload === 'object' && 'data' in payload) {
-    return payload.data as T;
-  }
-  return payload as T;
+const normalizeDepartment = (row: RawDepartment): AcDepartment => ({
+  department_id: Number(row.department_id ?? row.ac_department_id ?? 0),
+  department_code: String(row.department_code ?? row.ac_department_code ?? '').trim() || undefined,
+  department_name: String(row.department_name ?? row.ac_department_name ?? '').trim(),
+});
+
+type RawRoleTemplate = {
+  role_template_id?: number;
+  department_id?: number;
+  template_name?: string;
+  ac_role_template_id?: number;
+  ac_department_id?: number | null;
+  ac_template_name?: string | null;
 };
 
-const permissionFieldByCode: Record<string, keyof AccountPermissionPayload['permissions'][number]> = {
-  VIEW: 'can_view',
-  CREATE: 'can_create',
-  UPDATE: 'can_update',
-  CANCEL: 'can_cancel',
-  EXPORT: 'can_export',
-  PRINT: 'can_print',
+type RawPermission = {
+  permission_id?: number;
+  permission_code?: string;
+  permission_name?: string | null;
+  ac_permission_id?: number;
+  ac_permission_code?: string | null;
+  ac_permission_name?: string | null;
 };
 
-const isPermissionAllowed = (
-  flags: AccountPermissionPayload['permissions'][number],
-  permissionCode?: string | null
-): boolean => {
-  const key = permissionFieldByCode[String(permissionCode || '').toUpperCase()];
-  if (!key) return false;
-  return Boolean(flags[key]);
-};
+const normalizePermission = (row: RawPermission): PermissionCatalogItem => ({
+  permission_id: Number(row.permission_id ?? row.ac_permission_id ?? 0),
+  permission_code: String(row.permission_code ?? row.ac_permission_code ?? '').trim().toUpperCase(),
+  permission_name: String(row.permission_name ?? row.ac_permission_name ?? '').trim() || undefined,
+});
 
-const getMgmtUsers = async (): Promise<MgmtUser[]> => {
-  try {
-    const response = await api.get<ApiResponse<AcAccountRow[]>>('/ac/accounts');
-    const rows = ensureArray(unwrapData<AcAccountRow[] | null>(response.data));
+const normalizeRoleTemplate = (row: RawRoleTemplate): AcRoleTemplate => ({
+  role_template_id: Number(row.role_template_id ?? row.ac_role_template_id ?? 0),
+  department_id: Number(row.department_id ?? row.ac_department_id ?? 0),
+  template_name: String(row.template_name ?? row.ac_template_name ?? '').trim(),
+});
 
-    return rows
-      .map((row) => {
-        const ukhId = row.ukh_id ?? row.ac_account_id;
-        if (!Number.isFinite(ukhId as number)) return null;
-
-        return {
-          ukh_id: Number(ukhId),
-          acc_user: row.acc_user || row.ac_username || String(ukhId),
-          acc_fname: row.acc_fname || null,
-          acc_lname: row.acc_lname || null,
-          nickname: null,
-          roles: [],
-        } as MgmtUser;
-      })
-      .filter((row): row is MgmtUser => row !== null);
-  } catch (error: any) {
-    const status = error?.response?.status;
-    if (status === 400 || status === 403 || status === 404) {
-      return [];
-    }
-    throw error;
-  }
-};
-
-const resolveUkhId = async (accUserOrUkhId: string): Promise<number | null> => {
-  const parsed = Number(accUserOrUkhId);
-  if (Number.isFinite(parsed)) {
-    return parsed;
-  }
-
-  const users = await getMgmtUsers();
-  const found = users.find((user) => String(user.acc_user || '') === accUserOrUkhId);
-  return found ? found.ukh_id : null;
-};
-
-/**
- * API Services สำหรับจัดการสิทธิ์ (Permissions)
- */
 export const permissionsApi = {
-  /**
-   * ตรวจสอบว่าผู้ใช้ปัจจุบันมีสิทธิ์เข้าถึงหน้าจัดการสิทธิ์หรือไม่
-   */
-  canManagePermissions: async (): Promise<boolean> => {
-    try {
-      const accessible = await api.get<ApiResponse<AccessibleMenusPayload>>('/auth/accessible-menus');
-      const payload = unwrapData<AccessibleMenusPayload | null>(accessible.data);
-      const roleCodes = ensureArray(payload?.role_codes).map((role) => String(role).toUpperCase());
-
-      if (roleCodes.includes('DEVOPS') || roleCodes.includes('DEVOS')) {
-        return true;
-      }
-
-      const menuPermissions = new Map<string, string[]>();
-      for (const menu of ensureArray(payload?.menus)) {
-        menuPermissions.set(String(menu.menu_code || '').toUpperCase(), ensureArray(menu.permissions));
-      }
-
-      // หน้า Permission Management ต้องใช้ endpoint เหล่านี้ในการโหลดข้อมูล
-      const canReadMenus = hasAnyRequiredPermission(menuPermissions.get('ACC_MENUS'), ['VIEW']);
-      const canReadAccounts = hasAnyRequiredPermission(menuPermissions.get('ACC_ACCOUNTS'), ['VIEW']);
-      const canReadAccountRoles = hasAnyRequiredPermission(
-        menuPermissions.get('ACC_ACCOUNT_ROLES'),
-        ['VIEW']
-      );
-      const canManageRolePermissions = hasAnyRequiredPermission(
-        menuPermissions.get('ACC_ROLE_PERMISSIONS'),
-        ['VIEW', 'CREATE', 'UPDATE']
-      );
-
-      return canReadMenus && canReadAccounts && canReadAccountRoles && canManageRolePermissions;
-    } catch (error) {
-      return false;
-    }
-  },
-
-  /**
-   * ดึงรายการเมนูทั้งหมดในระบบ
-   */
-  getMenus: async (): Promise<PermissionMenu[]> => {
-    const response = await api.get<ApiResponse<AcMenuRow[]>>('/ac/menus');
-    const rows = ensureArray(unwrapData<AcMenuRow[] | null>(response.data));
-    return rows.map((row) => ({
-      id: row.ac_menu_id,
-      name: row.ac_menu_name || row.ac_menu_code || `Menu ${row.ac_menu_id}`,
-      code: row.ac_menu_code || `MENU_${row.ac_menu_id}`,
-      path: '/',
-      order_num: row.ac_sort_order ?? 0,
-      parent_id: row.ac_parent_menu_id ?? null,
-    }));
-  },
-
-  /**
-   * ดึงรายการผู้ใช้ (Accounts) ทั้งหมดในระบบ
-   */
-  getAccounts: async (): Promise<PermissionAccount[]> => {
-    const users = await getMgmtUsers();
-    return users.map((user) => ({
-      acc_id: user.ukh_id,
-      acc_user: user.acc_user || String(user.ukh_id),
-      acc_fname: user.acc_fname || user.nickname || '-',
-      acc_lname: user.acc_lname || '',
-      acc_duty: ensureArray(user.roles).join(', ') || '-',
-      branch_name: '-',
-    }));
-  },
-
-  /**
-   * ดึงสิทธิ์ของผู้ใช้คนหนึ่ง
-   * @param accUser - Username ของผู้ใช้
-   */
-  getAccountPermissions: async (accUserOrUkhId: string): Promise<AccountPermission[]> => {
-    const ukhId = await resolveUkhId(accUserOrUkhId);
-    if (!ukhId) return [];
-
-    const [menuRes, userPermRes] = await Promise.all([
-      api.get<ApiResponse<AcMenuRow[]>>('/ac/menus'),
-      api.get<ApiResponse<MgmtUserPermissionsResponse>>(`/ac/mgmt/users/${ukhId}/permissions`),
-    ]);
-
-    const menus = ensureArray(unwrapData<AcMenuRow[] | null>(menuRes.data));
-    const byCode = new Map<string, AcMenuRow>();
-    menus.forEach((menu) => {
-      byCode.set(String(menu.ac_menu_code || '').toUpperCase(), menu);
-    });
-
-    const payload = unwrapData<MgmtUserPermissionsResponse | null>(userPermRes.data);
-    const rows = ensureArray(payload?.menus);
+  getPermissionsCatalog: async (): Promise<PermissionCatalogItem[]> => {
+    const res = await api.get('/api/permissions');
+    const data = unwrap(res);
+    const rows: RawPermission[] = Array.isArray(data) ? data : [];
     return rows
-      .map((row) => {
-        const menuMeta = byCode.get(String(row.menu_code || '').toUpperCase());
-        return {
-          menu_id: menuMeta?.ac_menu_id ?? 0,
-          menu_code: row.menu_code,
-          menu_name: row.menu_name,
-          can_view: !!row.can_view,
-          can_create: !!row.can_create,
-          can_update: !!row.can_update,
-          can_cancel: !!row.can_cancel,
-          can_export: !!row.can_export,
-          can_print: !!row.can_print,
-        } as AccountPermission;
-      })
-      .filter((row) => row.menu_id > 0);
+      .map(normalizePermission)
+      .filter((row) => row.permission_id > 0 && row.permission_code.length > 0);
   },
 
-  /**
-   * บันทึกสิทธิ์ของผู้ใช้คนหนึ่ง
-   * @param payload - ข้อมูลสิทธิ์ที่จะบันทึก (username + permissions)
-   */
-  saveAccountPermissions: async (payload: AccountPermissionPayload): Promise<void> => {
-    const [users, rolesRes, permsRes] = await Promise.all([
-      getMgmtUsers(),
-      api.get<ApiResponse<AcRoleRow[]>>('/ac/roles'),
-      api.get<ApiResponse<AcPermissionRow[]>>('/ac/permissions'),
-    ]);
+  getUsers: async (): Promise<MgmtUser[]> => {
+    const res = await api.get('/api/users');
+    const data = unwrap(res);
+    const rows: RawMgmtUser[] = Array.isArray(data) ? data : [];
+    return rows
+      .map(normalizeMgmtUser)
+      .filter((user) => user.ukh_id > 0 && user.acc_user.length > 0);
+  },
 
-    const roles = ensureArray(unwrapData<AcRoleRow[] | null>(rolesRes.data));
-    const permissionRows = ensureArray(unwrapData<AcPermissionRow[] | null>(permsRes.data));
+  getUserPermissions: async (ukh_id: number): Promise<UserEffectivePermission[]> => {
+    const res = await api.get(`/api/users/${ukh_id}/menu-access`);
+    const data = unwrap(res);
+    return Array.isArray(data?.menus) ? data.menus : Array.isArray(data) ? data : [];
+  },
 
-    const targetUser = users.find((user) => String(user.acc_user || '') === payload.acc_user);
-    if (!targetUser) {
-      throw new Error('ไม่พบผู้ใช้ที่ต้องการบันทึกสิทธิ์');
-    }
+  getUserMenuVisibility: async (ukh_id: number): Promise<UserMenuVisibilityItem[]> => {
+    const res = await api.get(`/api/users/${ukh_id}/menu-visibility`);
+    const data = unwrap(res);
+    const rows: UserMenuVisibilityItem[] = Array.isArray(data?.menus)
+      ? data.menus
+      : Array.isArray(data)
+        ? data
+        : [];
 
-    const roleIdList = ensureArray(targetUser.roles)
-      .map((roleCode) => {
-        const matched = roles.find(
-          (role) => String(role.ac_role_code || '').toUpperCase() === String(roleCode).toUpperCase()
-        );
-        return matched?.ac_role_id;
-      })
-      .filter((id): id is number => Number.isFinite(id));
+    return rows
+      .map((row) => ({
+        menu_id: Number(row.menu_id ?? 0),
+        menu_code: String(row.menu_code ?? '').trim(),
+        menu_name: String(row.menu_name ?? '').trim(),
+        permission_id: row.permission_id != null ? Number(row.permission_id) : undefined,
+        has_role_view: Boolean(row.has_role_view),
+        has_direct_view: Boolean(row.has_direct_view),
+        can_view: Boolean(row.can_view),
+      }))
+      .filter((row) => row.menu_id > 0 && row.menu_code.length > 0);
+  },
 
-    if (roleIdList.length === 0) {
-      throw new Error('ผู้ใช้นี้ยังไม่มี role ให้กำหนดสิทธิ์');
-    }
+  setUserMenuVisibility: async (
+    ukh_id: number,
+    menu_id: number,
+    permission_id: number,
+    is_allow: boolean,
+  ): Promise<void> => {
+    await api.post(`/api/users/${ukh_id}/menu-visibility/${menu_id}`, {
+      permission_id,
+      is_allow,
+    });
+  },
 
-    const requests: Promise<any>[] = [];
-    for (const roleId of roleIdList) {
-      for (const row of payload.permissions) {
-        for (const permissionRow of permissionRows) {
-          const permissionCode = String(permissionRow.ac_permission_code || '').toUpperCase();
-          if (!permissionCode) continue;
+  getUserMenuActionPermissions: async (ukh_id: number): Promise<UserMenuActionPermissionItem[]> => {
+    const res = await api.get(`/api/users/${ukh_id}/menu-action-permissions`);
+    const data = unwrap(res);
+    const rows: UserMenuActionPermissionItem[] = Array.isArray(data?.items)
+      ? data.items
+      : Array.isArray(data)
+        ? data
+        : [];
 
-          requests.push(
-            api.post('/ac/mgmt/grant-permission', {
-              role_id: roleId,
-              menu_id: row.menu_id,
-              permission_id: permissionRow.ac_permission_id,
-              is_allow: isPermissionAllowed(row, permissionCode),
-            })
-          );
-        }
-      }
-    }
+    return rows
+      .map((row) => ({
+        menu_id: Number(row.menu_id ?? 0),
+        menu_code: String(row.menu_code ?? '').trim(),
+        menu_name: String(row.menu_name ?? '').trim(),
+        action_code: String(row.action_code ?? '').toUpperCase().trim(),
+        permission_id: Number(row.permission_id ?? 0),
+        has_role_permission: Boolean(row.has_role_permission),
+        has_direct_permission: Boolean(row.has_direct_permission),
+        is_allowed: Boolean(row.is_allowed),
+      }))
+      .filter((row) => row.menu_id > 0 && row.permission_id > 0 && row.action_code.length > 0);
+  },
 
-    await Promise.all(requests);
+  setUserMenuPermission: async (
+    ukh_id: number,
+    menu_id: number,
+    permission_id: number,
+    is_allow: boolean,
+  ): Promise<void> => {
+    await api.post(`/api/users/${ukh_id}/menu-permissions/${menu_id}`, {
+      permission_id,
+      is_allow,
+    });
+  },
+
+  getRoles: async (): Promise<AcRole[]> => {
+    const res = await api.get('/api/roles');
+    const data = unwrap(res);
+    const rows: RawRole[] = Array.isArray(data) ? data : [];
+    return rows
+      .map(normalizeRole)
+      .filter((r) => r.role_id > 0 && r.role_code.length > 0);
+  },
+
+  assignRole: async (ukh_id: number, role_id: number): Promise<void> => {
+    await api.post(`/api/users/${ukh_id}/roles`, { role_id });
+  },
+
+  removeRole: async (ukh_id: number, role_id: number): Promise<void> => {
+    await api.post(`/api/users/${ukh_id}/roles/${role_id}`);
+  },
+
+  getRolePermissionsDetail: async (role_id: number): Promise<RolePermissionDetail | null> => {
+    const res = await api.get(`/ac/mgmt/roles/${role_id}/permissions/detail`);
+    const data = unwrap(res);
+    return data ?? null;
+  },
+
+  grantPermission: async (
+    role_id: number,
+    menu_id: number,
+    permission_id: number,
+    is_allow: boolean
+  ): Promise<void> => {
+    await api.post('/ac/mgmt/grant-permission', {
+      role_id,
+      menu_id,
+      permission_id,
+      is_allow,
+    });
+  },
+
+  getDepartments: async (): Promise<AcDepartment[]> => {
+    const res = await api.get('/ac/departments');
+    const data = unwrap(res);
+    const rows: RawDepartment[] = Array.isArray(data) ? data : [];
+    return rows
+      .map(normalizeDepartment)
+      .filter((d) => d.department_id > 0 && d.department_name.length > 0);
+  },
+
+  getRoleTemplates: async (): Promise<AcRoleTemplate[]> => {
+    const res = await api.get('/ac/role-templates');
+    const data = unwrap(res);
+    const rows: RawRoleTemplate[] = Array.isArray(data) ? data : [];
+    return rows
+      .map(normalizeRoleTemplate)
+      .filter((t) => t.role_template_id > 0 && t.department_id > 0);
+  },
+
+  createRoleTemplate: async (
+    department_id: number,
+    template_name?: string
+  ): Promise<AcRoleTemplate> => {
+    const res = await api.post('/ac/mgmt/role-templates', {
+      department_id,
+      template_name,
+    });
+    const data = unwrap(res);
+    return {
+      role_template_id: Number(data?.role_template_id ?? 0),
+      department_id: Number(data?.department_id ?? department_id),
+      template_name: String(data?.template_name ?? template_name ?? `Department ${department_id} Template`),
+    };
+  },
+
+  getRoleTemplatePermissionsDetail: async (
+    role_template_id: number
+  ): Promise<RoleTemplatePermissionDetail | null> => {
+    const res = await api.get(`/ac/mgmt/role-templates/${role_template_id}/permissions/detail`);
+    const data = unwrap(res);
+    return data ?? null;
+  },
+
+  grantTemplatePermission: async (
+    role_template_id: number,
+    menu_id: number,
+    permission_id: number,
+    is_allow: boolean
+  ): Promise<void> => {
+    await api.post(`/ac/mgmt/role-templates/${role_template_id}/grant-permission`, {
+      menu_id,
+      permission_id,
+      is_allow,
+    });
   },
 };
-
-export default permissionsApi;

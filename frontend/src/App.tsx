@@ -7,7 +7,7 @@ import { MainLayout } from './layouts';
 import Login from './features/auth/components/Login';
 import { Dashboard } from './features/dashboard';
 import { MotorcycleList } from './features/motorcycles';
-import { ProductsBasicInfoMockupPage } from './features/mockups';
+// import { ProductsBasicInfoMockupPage } from './features/mockups';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
 import GiftSpareStockPage from '@/features/premiums/gift-spare/pages/GiftSpareStock';
 import PremiumsLayout from '@/features/premiums/PremiumsLayout';
@@ -38,7 +38,7 @@ import {
   PromotionPerformanceReportPage
 } from '@/features/premiums/reports/PremiumReports';
 import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOverview';
-import { PermissionManagement } from './features/permissions';
+// import { PermissionManagement } from './features/permissions';
 import ParametersPage from './features/parameters/pages/ParametersPage';
 import ProductSetup from './features/parameters/setup-product/product-type/pages/ProductSetup';
 import BrandSetup from './features/parameters/setup-product/product-brand/pages/BrandSetup';
@@ -61,8 +61,8 @@ import { CompanySetupPage } from './features/parameters/setup-company';
 import BranchSetup from './features/parameters/setup-organization/branch/pages/BranchSetup';
 import WarehouseSetup from './features/parameters/setup-organization/warehouse/pages/WarehouseSetup';
 import { MenuManagement } from './features/menu';
-import { Administration } from './features/administration';
-import { AccountManagement } from './features/accounts';
+// import { Administration } from './features/administration';
+// import { AccountManagement } from './features/accounts';
 import DepartmentSetup from './features/parameters/setup-organization/departments/pages/department';
 import EmployeePage from './features/parameters/setup-organization/employees/pages/EmployeePage';
 import CompanyLicensePage from './features/parameters/setup-organization/company-license';
@@ -235,10 +235,10 @@ function App() {
               <Route path="setup-system/districts" element={<DistrictPage />} />
               <Route path="setup-system/sub-districts" element={<SubDistrictPage />} />
             </Route>
-            <Route path="permissions" element={<PermissionManagement />} />
+            {/* <Route path="permissions" element={<PermissionManagement />} /> */}
             <Route path="menu-management" element={<MenuManagement />} />
-            <Route path="administration" element={<Administration />} />
-            <Route path="accounts" element={<AccountManagement />} />
+            {/* <Route path="administration" element={<Administration />} />
+            <Route path="accounts" element={<AccountManagement />} /> */}
             <Route path="setup-product" element={<ParametersPage />} />
             
             {/* Developer / Admin Only */}
@@ -381,7 +381,7 @@ function App() {
                 <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
               </Route>
             </Route>
-            <Route path="products" element={<ProductsBasicInfoMockupPage />} />
+            {/* <Route path="products" element={<ProductsBasicInfoMockupPage />} /> */}
           </Route>
 
 

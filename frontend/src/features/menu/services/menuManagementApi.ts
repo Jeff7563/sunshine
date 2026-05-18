@@ -1,97 +1,199 @@
-import { clearStoredAuth, getStoredToken } from '../../../utils';
-import type { Menu, CreateMenuRequest, UpdateMenuRequest } from '../types';
+import api from '../../../services/api';
+import type { CreateMenuRequest, Menu, UpdateMenuRequest } from '../types';
 
-const getBackendURL = (): string => {
-  const envURL = (import.meta as any).env.VITE_BACKEND_URL;
-  if (!envURL) {
-    throw new Error('Missing VITE_BACKEND_URL in frontend .env');
-  }
-  return String(envURL).replace(/\/$/, '');
-};
+interface ApiResponse<T> {
+  status?: string;
+  data?: T;
+  message?: string | null;
+}
 
-const getHeaders = (): HeadersInit => {
-  const token = getStoredToken();
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
+interface BackendModuleRow {
+  ac_module_id: number;
+  ac_module_code?: string | null;
+  ac_module_name?: string | null;
+  ac_sort_order?: number | null;
+}
+
+interface BackendMenuRow {
+  ac_menu_id: number;
+  ac_module_id?: number | null;
+  ac_menu_code?: string | null;
+  ac_menu_name?: string | null;
+  ac_parent_menu_id?: number | null;
+  ac_sort_order?: number | null;
+}
+
+type HttpErrorLike = Error & {
+  status?: number;
+  response?: {
+    status?: number;
+    data?: {
+      message?: string;
+      error?: string;
+    };
   };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-  return headers;
 };
 
-const apiRequest = async <T>(endpoint: string, options: RequestInit = {}): Promise<T> => {
-  const response = await fetch(`${getBackendURL()}${endpoint}`, {
-    ...options,
-    headers: {
-      ...getHeaders(),
-      ...options.headers,
-    },
-  });
+export interface MenuModule {
+  id: number;
+  code: string;
+  name: string;
+  sort_order: number;
+}
 
-  if (response.status === 401) {
-    clearStoredAuth();
-    // window.location.href = '/login';
-    throw new Error('Unauthorized');
+const mapMenuCodeToPath = (code?: string | null): string => {
+  const menuCode = (code || '').toUpperCase().trim();
+  const byCode: Record<string, string> = {
+    ACC_MENUS: '/menu-management',
+    ACC_PERMISSIONS: '/permissions',
+    ACC_ROLES: '/permissions',
+    ACC_ROLE_PERMISSIONS: '/permissions',
+    ACC_ACCOUNTS: '/permissions',
+    ACC_ACCOUNT_ROLES: '/permissions',
+    ACC_MODULES: '/administration',
+    ACC_DEPARTMENTS: '/administration',
+    ACC_ROLE_TEMPLATES: '/administration',
+    ACC_ROLE_TEMPLATE_PERMISSIONS: '/administration',
+    PRMT_PARAMETERS: '/setup-product',
+    OG_SETUP_COMPANY: '/setup-product',
+  };
+
+  return byCode[menuCode] || '/dashboard';
+};
+
+const toMenu = (row: BackendMenuRow): Menu => {
+  const parentId = row.ac_parent_menu_id ?? null;
+  return {
+    id: row.ac_menu_id,
+    module_id: row.ac_module_id ?? null,
+    code: row.ac_menu_code || `MENU_${row.ac_menu_id}`,
+    name: row.ac_menu_name || row.ac_menu_code || `Menu ${row.ac_menu_id}`,
+    path: mapMenuCodeToPath(row.ac_menu_code),
+    icon: 'TbLayoutGrid',
+    parent_id: parentId,
+    order_num: row.ac_sort_order ?? 0,
+    menu_level: parentId === null ? 1 : 2,
+    show_in_navbar: true,
+    is_active: true,
+  };
+};
+
+const toMenuModule = (row: BackendModuleRow): MenuModule => {
+  const id = Number(row.ac_module_id || 0);
+  return {
+    id,
+    code: row.ac_module_code || `MODULE_${id}`,
+    name: row.ac_module_name || row.ac_module_code || `Module ${id}`,
+    sort_order: row.ac_sort_order ?? 0,
+  };
+};
+
+const toWriteMenuError = (error: unknown, actionLabel: string): Error => {
+  const err = error as HttpErrorLike;
+  const status = err?.status ?? err?.response?.status;
+  const backendMsg = err?.response?.data?.message || err?.response?.data?.error;
+
+  if (status === 404) {
+    return new Error(
+      'ไม่สามารถ' +
+        actionLabel +
+        'เมนูได้: backend ที่ใช้งานอยู่ยังไม่เปิด endpoint POST/PUT/DELETE /ac/menus (หรือยังไม่ deploy เวอร์ชันล่าสุด)'
+    );
   }
 
-  const payload = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    throw new Error(payload?.error || 'Request failed');
+  if (backendMsg) {
+    return new Error(String(backendMsg));
   }
 
-  return payload as T;
+  return new Error(err?.message || `ไม่สามารถ${actionLabel}เมนูได้`);
 };
 
 /**
- * API Service สำหรับจัดการเมนู (CRUD)
+ * API Service สำหรับหน้า Menu Management
+ * อิงโครงสร้าง backend ปัจจุบัน:
+ * - GET /ac/menus => ApiResponse<MenuResponse[]>
+ * - GET /ac/modules => ApiResponse<ModuleResponse[]>
+ * - POST /ac/menus
+ * - PUT /ac/menus/:menu_id
+ * - DELETE /ac/menus/:menu_id
  */
 export const menuManagementApi = {
-  /**
-   * ดึงเมนูทั้งหมด
-   */
+  getModules: async (): Promise<MenuModule[]> => {
+    const moduleRes = await api.get<ApiResponse<BackendModuleRow[]>>('/ac/modules');
+    const rows = Array.isArray(moduleRes.data?.data) ? moduleRes.data.data : [];
+    return rows.map(toMenuModule).sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
+  },
+
   getAllMenus: async (): Promise<Menu[]> => {
-    const data = await apiRequest<any[]>('/ac/menus');
-    return data.map(m => ({
-      ...m,
-      id: m.ACC_menu_id ?? m.ac_menu_id ?? m.id,
-      code: m.ACC_menu_code ?? m.ac_menu_code ?? m.code,
-      name: m.ACC_menu_name ?? m.ac_menu_name ?? m.name,
-      parent_id:
-        m.ACC_parent_menu_id ??
-        m.ac_parent_menu_id ??
-        (m.parentId !== undefined ? m.parentId : m.parent_id),
-      order_num:
-        m.ACC_sort_order ??
-        m.ac_sort_order ??
-        (m.orderNum !== undefined ? m.orderNum : m.order_num),
-      menu_level: m.menuLevel !== undefined ? m.menuLevel : m.menu_level,
-      show_in_navbar: m.showInNavbar !== undefined ? m.showInNavbar : m.show_in_navbar,
-      is_active: m.isActive !== undefined ? m.isActive : m.is_active,
-    }));
+    const menuRes = await api.get<ApiResponse<BackendMenuRow[]>>('/ac/menus');
+    const rows = Array.isArray(menuRes.data?.data) ? menuRes.data.data : [];
+    return rows.map(toMenu).sort((a, b) => a.order_num - b.order_num || a.id - b.id);
   },
 
-  /**
-   * สร้างเมนูใหม่
-   */
-  createMenu: async (data: CreateMenuRequest): Promise<Menu> => {
-    throw new Error('Create menu endpoint is not available on current backend');
+  createMenu: async (payload: CreateMenuRequest): Promise<Menu> => {
+    try {
+      const res = await api.post<ApiResponse<BackendMenuRow>>('/ac/menus', payload);
+      const row = res.data?.data;
+      if (!row) {
+        throw new Error('Create menu failed: empty response');
+      }
+      return toMenu(row);
+    } catch (error) {
+      throw toWriteMenuError(error, 'สร้าง');
+    }
   },
 
-  /**
-   * แก้ไขเมนู
-   */
-  updateMenu: async (id: number, data: UpdateMenuRequest): Promise<Menu> => {
-    throw new Error('Update menu endpoint is not available on current backend');
+  updateMenu: async (menuId: number, payload: UpdateMenuRequest): Promise<Menu> => {
+    try {
+      const res = await api.put<ApiResponse<BackendMenuRow>>(`/ac/menus/${menuId}`, payload);
+      const row = res.data?.data;
+      if (!row) {
+        throw new Error('Update menu failed: empty response');
+      }
+      return toMenu(row);
+    } catch (error) {
+      throw toWriteMenuError(error, 'แก้ไข/ย้าย');
+    }
   },
 
-  /**
-   * ลบเมนู (soft delete)
-   */
-  deleteMenu: async (id: number): Promise<void> => {
-    throw new Error('Delete menu endpoint is not available on current backend');
+  deleteMenu: async (menuId: number): Promise<void> => {
+    try {
+      await api.delete<ApiResponse<string>>(`/ac/menus/${menuId}`);
+    } catch (error) {
+      throw toWriteMenuError(error, 'ลบ');
+    }
+  },
+
+  createModule: async (payload: {
+    module_code: string;
+    module_name: string;
+    sort_order: number;
+  }): Promise<MenuModule> => {
+    try {
+      const res = await api.post<ApiResponse<BackendModuleRow>>('/ac/modules', payload);
+      const row = res.data?.data;
+      if (!row) {
+        throw new Error('Create module failed: empty response');
+      }
+      return toMenuModule(row);
+    } catch (error) {
+      const err = error as HttpErrorLike;
+      const status = err?.status ?? err?.response?.status;
+      const backendMsg = err?.response?.data?.message || err?.response?.data?.error;
+
+      if (status === 404) {
+        return Promise.reject(
+          new Error(
+            'ไม่สามารถสร้าง Module ได้: backend ที่ใช้งานอยู่ยังไม่เปิด endpoint POST /ac/modules (หรือยังไม่ deploy เวอร์ชันล่าสุด)'
+          )
+        );
+      }
+
+      if (backendMsg) {
+        return Promise.reject(new Error(String(backendMsg)));
+      }
+
+      return Promise.reject(new Error(err?.message || 'ไม่สามารถสร้าง Module ได้'));
+    }
   },
 };
-
-export default menuManagementApi;
