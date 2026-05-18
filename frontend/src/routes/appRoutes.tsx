@@ -22,8 +22,8 @@ const AppRoutes = () => {
           element={<Login />}
         />
 
-      <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+          <Route index element={<Navigate to="/dashboard" replace />} />
 
           <Route
             path="dashboard"
@@ -105,7 +105,7 @@ const AppRoutes = () => {
             path="accounts"
             element={<AccountManagement />}
           /> */}
-          
+
           {/* Developer / Admin Only */}
           <Route
             path="system-status"
@@ -128,10 +128,10 @@ const AppRoutes = () => {
         <Route path="rbac" element={<ProtectedMenuRoute><RBACWorkspace /></ProtectedMenuRoute>} />
         <Route path="rbac/api-tools" element={<ProtectedMenuRoute><RBACWorkspace /></ProtectedMenuRoute>} />
 
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
-    </Routes>
-  </AuthProvider>
-);
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </AuthProvider>
+  );
 };
 
 export default AppRoutes;

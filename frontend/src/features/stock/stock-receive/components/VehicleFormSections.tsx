@@ -46,10 +46,10 @@ const VehicleFormSections = ({
 
   return (
     <div className="bg-white rounded-[2.5rem] p-10 border border-gray-100 mt-6 relative overflow-hidden transition-all group/container shadow-xl shadow-gray-200/40">
-      <div className="absolute top-0 right-0 w-80 h-80 bg-accent-50 rounded-full blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+      <div className="absolute top-0 right-0 w-80 h-80 bg-brand-50 rounded-full blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
       <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-        <div className="p-3.5 bg-accent-50 text-accent-500 rounded-2xl border border-accent-100 shadow-inner">
+        <div className="p-3.5 bg-brand-50 text-brand-500 rounded-2xl border border-brand-100 shadow-inner">
           <TbInfoCircle size={28} />
         </div>
         <div>
@@ -73,10 +73,10 @@ const VehicleFormSections = ({
               placeholder="ระบุเลขตัวถัง..."
               required
               className={`uppercase tracking-widest font-bold !bg-white ${chassisStatus === 'duplicate-unsold'
-                  ? '!border-red-400 focus:!ring-red-400/20'
-                  : chassisStatus === 'duplicate-sold'
-                    ? '!border-amber-400 focus:!ring-amber-400/20'
-                    : 'text-accent-600'
+                ? '!border-red-400 focus:!ring-red-400/20'
+                : chassisStatus === 'duplicate-sold'
+                  ? '!border-amber-400 focus:!ring-amber-400/20'
+                  : 'text-brand-600'
                 }`}
             />
             {chassisStatus === 'duplicate-unsold' && (
@@ -101,10 +101,10 @@ const VehicleFormSections = ({
               placeholder="ระบุเลขเครื่อง..."
               required
               className={`uppercase tracking-widest font-bold !bg-white ${engineStatus === 'duplicate-unsold'
-                  ? '!border-red-400 focus:!ring-red-400/20'
-                  : engineStatus === 'duplicate-sold'
-                    ? '!border-amber-400 focus:!ring-amber-400/20'
-                    : 'text-accent-600'
+                ? '!border-red-400 focus:!ring-red-400/20'
+                : engineStatus === 'duplicate-sold'
+                  ? '!border-amber-400 focus:!ring-amber-400/20'
+                  : 'text-brand-600'
                 }`}
             />
             {engineStatus === 'duplicate-unsold' && (
@@ -238,7 +238,7 @@ const VehicleFormSections = ({
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base font-semibold text-slate-400 uppercase tracking-tight pointer-events-none z-10">IN</span>
-                  <select value={vehicleForm.receive_condition || ''} onChange={(e) => setVehicleForm(p => ({ ...p, receive_condition: e.target.value }))} className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-100 text-base focus:border-accent-500 outline-none bg-white font-bold text-slate-800 transition-all cursor-pointer appearance-none text-center shadow-sm">
+                  <select value={vehicleForm.receive_condition || ''} onChange={(e) => setVehicleForm(p => ({ ...p, receive_condition: e.target.value }))} className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-100 text-base focus:border-brand-500 outline-none bg-white font-bold text-slate-800 transition-all cursor-pointer appearance-none text-center shadow-sm">
                     <option value="">-</option>
                     <option value="A+">A+</option>
                     <option value="A">A</option>
@@ -248,7 +248,7 @@ const VehicleFormSections = ({
                 </div>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base font-semibold text-indigo-400 uppercase tracking-tight pointer-events-none z-10">OUT</span>
-                  <select value={vehicleForm.current_status || ''} onChange={(e) => setVehicleForm(p => ({ ...p, current_status: e.target.value }))} className="w-full pl-10 pr-4 py-3 rounded-xl border border-indigo-50 text-base focus:border-accent-500 outline-none bg-indigo-50/30 font-bold text-indigo-700 transition-all cursor-pointer appearance-none text-center shadow-sm">
+                  <select value={vehicleForm.current_status || ''} onChange={(e) => setVehicleForm(p => ({ ...p, current_status: e.target.value }))} className="w-full pl-10 pr-4 py-3 rounded-xl border border-indigo-50 text-base focus:border-brand-500 outline-none bg-indigo-50/30 font-bold text-indigo-700 transition-all cursor-pointer appearance-none text-center shadow-sm">
                     <option value="">-</option>
                     <option value="A+">A+</option>
                     <option value="A">A</option>
@@ -272,7 +272,7 @@ const VehicleFormSections = ({
               rows={3}
               value={vehicleForm.remark}
               onChange={(e) => setVehicleForm(p => ({ ...p, remark: e.target.value }))}
-              className="w-full px-8 py-6 rounded-[2.5rem] border border-slate-100 text-base font-semibold text-slate-800 outline-none bg-slate-50/20 shadow-inner focus:border-accent-500 focus:bg-white transition-all resize-none hover:bg-white hover:border-slate-200"
+              className="w-full px-8 py-6 rounded-[2.5rem] border border-slate-100 text-base font-semibold text-slate-800 outline-none bg-slate-50/20 shadow-inner focus:border-brand-500 focus:bg-white transition-all resize-none hover:bg-white hover:border-slate-200"
               placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับตัวรถ (เช่น รอยขีดข่วน, อุปกรณ์เสริม)..."
             />
           </div>
@@ -286,7 +286,10 @@ const VehicleFormSections = ({
           </button>
         )}
         <button type="button" onClick={onAddVehicle} disabled={!vehicleForm.chassis_no || !vehicleForm.engine_no || chassisStatus === 'duplicate-unsold' || engineStatus === 'duplicate-unsold'}
-          className="px-20 py-5 bg-accent-600 text-white rounded-[2rem] hover:bg-accent-700 text-lg font-bold flex items-center gap-4 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed shadow-2xl shadow-accent-500/30 active:scale-95">
+          className={`px-20 py-5 rounded-[2rem] text-lg font-bold flex items-center gap-4 transition-all ${(!vehicleForm.chassis_no || !vehicleForm.engine_no || chassisStatus === 'duplicate-unsold' || engineStatus === 'duplicate-unsold')
+              ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none'
+              : 'bg-brand-500 text-white hover:bg-brand-600 active:scale-95'
+            }`}>
           <FaPlus size={16} /> {editingVehicleId ? 'บันทึกการแก้ไขข้อมูล' : 'เพิ่มรถลงในรายการรับเข้า'}
         </button>
       </div>

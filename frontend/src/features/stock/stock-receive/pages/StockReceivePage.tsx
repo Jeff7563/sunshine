@@ -16,7 +16,7 @@ import type { ReceiveVehicleItem, StockReceiveItem } from '../types';
 
 const StockReceivePage = () => {
   const {
-    items, filteredItems, branches, warehouses, brands, models, colors,
+    items, allItems, filteredItems, branches, warehouses, brands, models, colors,
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedReceiveId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter,
@@ -28,7 +28,7 @@ const StockReceivePage = () => {
     handleImportExcel, handleCancelImport,
     handleChassisBlur, handleEngineBlur,
     importedFile, chassisStatus, engineStatus,
-    validateForm, userName
+    validateForm, userName, fetchItems
   } = useStockReceiveForm();
 
 
@@ -99,7 +99,7 @@ const StockReceivePage = () => {
     ...item,
     transfer_no: item.delivery_no,
     receive_date_display: formatDate(item.receive_date),
-    chassis_no: item.vehicles.map((v) => v.chassis_no).filter(Boolean).join(', '),
+    vehicle_count_display: `${item.vehicles?.length || 0} คัน`,
   }));
 
   const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -169,6 +169,12 @@ const StockReceivePage = () => {
     return () => window.removeEventListener('pathname-click', handleNavClick);
   }, [setIsFormOpen, setIsRetroModalOpen, resetForm]);
 
+  // 🔄 REFRESH: เมื่อปิดหน้าจอใบกำกับภาษีย้อนหลัง ให้ดึงข้อมูลใหม่เพื่อไม่ให้ข้อมูลในตาราง Dashboard สับสน/Stale
+  useEffect(() => {
+    if (!isRetroModalOpen) {
+      fetchItems(statusFilter);
+    }
+  }, [isRetroModalOpen, fetchItems, statusFilter]);
 
   const viewMode = isRetroModalOpen ? 'retro' : isFormOpen ? 'receive' : 'dashboard';
 
@@ -200,7 +206,7 @@ const StockReceivePage = () => {
                       { key: 'receive_date_display', label: 'วันที่รับ' },
                       { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
                       { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
-                      { key: 'chassis_no', label: 'เลขตัวถัง' },
+                      { key: 'vehicle_count_display', label: 'จำนวนรถ' },
                     ]}
                     data={inquiryRows}
                     selectedRowId={selectedReceiveId}
@@ -271,7 +277,7 @@ const StockReceivePage = () => {
                       onCancelImport={handleCancelImport}
                       importedFile={importedFile}
                       isReadOnly={formData.status !== 'pending'}
-                      existingItems={items.filter(i => i.status !== 'cancelled').flatMap(i => {
+                      existingItems={allItems.filter(i => i.status !== 'cancelled').flatMap(i => {
                         const invoices = [];
                         // จากหัวบิล
                         if (i.invoice_no) invoices.push({ id: i.id, invoice_no: i.invoice_no, ref_id: i.receive_id });

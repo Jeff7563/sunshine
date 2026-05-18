@@ -119,7 +119,14 @@ const ReceiveDashboard = ({
           <>
             <InquiryButton
               title="สอบถามใบรับรถเข้าสต็อก"
-              columns={[{ key: 'receive_id', label: 'เลขที่ใบรับ' }, { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' }, { key: 'receive_date_display', label: 'วันที่รับ' }, { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' }]}
+              columns={[
+                { key: 'receive_id', label: 'เลขที่ใบรับ' },
+                { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
+                { key: 'receive_date_display', label: 'วันที่รับ' },
+                { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
+                { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
+                { key: 'vehicle_count_display', label: 'จำนวนรถ' }
+              ]}
               data={inquiryRows} onSelect={onEdit}
             />
             <div className="w-px h-8 bg-gray-800" />
