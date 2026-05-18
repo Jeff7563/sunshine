@@ -1,6 +1,5 @@
 import { TbBuildingWarehouse, TbShieldCheck, TbFileDescription } from 'react-icons/tb';
 import { FormInput, LookupInput } from '../../components/FormElements';
-import { formatDate } from '../../utils/formatDate';
 
 
 import type { BranchItem, WarehouseItem } from '../../types';
@@ -148,7 +147,7 @@ const TransferHeaderForm = ({
                   <div className="space-y-2">
                     <label className="text-base font-semibold text-orange-700 ml-1">วันที่อนุมัติ</label>
                     <div className="w-full px-5 py-3 rounded-xl border border-orange-100 bg-white text-base font-bold text-orange-600 shadow-inner">
-                      {formData.approved_date ? formatDate(formData.approved_date) : '- ยังไม่ได้อนุมัติ -'}
+                      {formData.approved_date || '- ยังไม่ได้อนุมัติ -'}
                     </div>
                   </div>
                 </div>
