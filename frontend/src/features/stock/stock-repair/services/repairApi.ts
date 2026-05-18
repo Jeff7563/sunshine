@@ -1,50 +1,47 @@
-import api from '@/services/api';
-import type { StockRepairItem, RepairStatus } from '../types';
+import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
 
 /**
- * 🏍️ STOCK REPAIR API SERVICE
- * จัดการข้อมูลงานซ่อมมอเตอร์ไซค์ผ่าน Axios Instance กลาง
+ * 🛠️ STOCK REPAIR API SERVICE (Foundation)
+ * ระบบจัดการงานซ่อมและบำรุงรักษา
  */
 export const stockRepairApi = {
   /**
-   * ดึงรายการงานซ่อมทั้งหมด (รองรับการ Filter ตามสถานะ)
+   * ดึงรายการแจ้งซ่อมทั้งหมด
    */
-  getAll: async (status?: RepairStatus) => {
-    const response = await api.get<StockRepairItem[]>('/stock/repairs', {
-      params: { status }
-    });
-    return response.data;
+  getAll: async () => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      const stored = localStorage.getItem('sunshine_stock_repairs');
+      return stored ? JSON.parse(stored) : [];
+    }
+    const res = await api.get<ApiResponse<any[]>>('/stock/repairs');
+    return res.data?.data || [];
   },
 
   /**
    * สร้างใบแจ้งซ่อมใหม่
+   * 🔗 เชื่อมโยงกับ Master Vehicle ผ่าน chassis_no
    */
-  create: async (data: Partial<StockRepairItem>) => {
-    const response = await api.post<StockRepairItem>('/stock/repairs', data);
-    return response.data;
-  },
-
-  /**
-   * อัปเดตข้อมูลงานซ่อม
-   */
-  update: async (id: number, data: Partial<StockRepairItem>) => {
-    const response = await api.put<StockRepairItem>(`/stock/repairs/${id}`, data);
-    return response.data;
-  },
-
-  /**
-   * ลบรายการงานซ่อม
-   */
-  delete: async (id: number) => {
-    const response = await api.delete(`/stock/repairs/${id}`);
-    return response.data;
-  },
-
-  /**
-   * เปลี่ยนสถานะงานซ่อม (เช่น ปิดงาน, กำลังซ่อม)
-   */
-  updateStatus: async (id: number, status: RepairStatus) => {
-    const response = await api.patch<StockRepairItem>(`/stock/repairs/${id}/status`, { status });
-    return response.data;
+  create: async (data: any) => {
+    if (USE_MOCK_DATA) {
+      await mockDelay();
+      const stored = localStorage.getItem('sunshine_stock_repairs');
+      const repairs = stored ? JSON.parse(stored) : [];
+      
+      const newRepair = {
+        ...data,
+        id: Date.now(),
+        repair_no: `REP-${new Date().getFullYear()}-${String(repairs.length + 1).padStart(4, '0')}`,
+        status: 'pending',
+        created_at: new Date().toISOString()
+      };
+      
+      localStorage.setItem('sunshine_stock_repairs', JSON.stringify([newRepair, ...repairs]));
+      return newRepair;
+    }
+    const res = await api.post<ApiResponse<any>>('/stock/repairs', data);
+    return res.data?.data;
   }
 };
+
+export default stockRepairApi;

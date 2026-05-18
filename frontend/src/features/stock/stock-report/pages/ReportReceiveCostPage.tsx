@@ -4,17 +4,14 @@ import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
 import { formatDate } from '../../utils/formatDate';
 import type { Account } from '@/features/auth/types';
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
-import type { MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
 import { StockReceiveItem } from '../../stock-receive/types';
 
 type SortOrder = 'by_receive_chassis' | 'by_date' | 'by_chassis' | 'by_brand_model';
@@ -22,10 +19,7 @@ type StockStatusFilter = 'all' | 'new' | 'used';
 type SourceFrc = 'all' | 'พร้อมขาย' | 'รับเทิร์น' | 'ประมูล' | 'รับซื้อ' | 'รถคืน';
 type PrintType = 'horizontal' | 'vertical';
 
-interface CreditorItem {
-  supplier_id: string;
-  creditor_name: string;
-}
+
 
 interface ReceiveCostVehicle {
   id: number;
@@ -51,12 +45,12 @@ const ReportReceiveCostPage = () => {
     setCurrentPage, setPageSize,
   } = usePagination(processedData);
   const { items } = useStockReceive();
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
-  const { models, colors } = useMotorcycleCategories();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
+  const { models, colors } = useSetupProduct();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     date_from: '', date_to: '',

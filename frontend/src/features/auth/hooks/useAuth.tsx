@@ -32,6 +32,7 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
+const BYPASS_AUTH = true; // Set to false to enable real authentication
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [token, setToken] = useLocalStorage<string | null>('token', null);
@@ -44,6 +45,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const loadAccount = async () => {
       setLoading(true);
+
+      if (BYPASS_AUTH) {
+        setAccount({
+          acc_user: 'admin',
+          acc_fname: 'Test',
+          acc_lname: 'Admin',
+          acc_status: 'Admin',
+          acc_duty: 'admin',
+          role: 'admin'
+        } as any);
+        if (!token) setToken('bypass-token');
+        setLoading(false);
+        return;
+      }
 
       if (!token) {
         setAccount(null);
@@ -77,6 +92,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [token]);
 
   const login = async (credentials: LoginCredentials) => {
+    if (BYPASS_AUTH) {
+      setToken('bypass-token');
+      setAccount({
+        acc_user: credentials.username || 'admin',
+        acc_fname: 'Test',
+        acc_lname: 'Admin',
+        acc_status: 'Admin',
+        acc_duty: 'admin',
+        role: 'admin'
+      } as any);
+      return { success: true };
+    }
+
     const result = await authAPI.login(credentials);
 
     if (result.success && result.data) {

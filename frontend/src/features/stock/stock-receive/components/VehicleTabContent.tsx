@@ -20,6 +20,9 @@ type Props = {
   onCancelEditVehicle: () => void;
   onChassisBlur?: () => void;
   chassisStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
+  onEngineBlur?: () => void;
+  engineStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
+  isReadOnly?: boolean;
 };
 
 const VehicleTabContent = ({
@@ -28,6 +31,7 @@ const VehicleTabContent = ({
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal,
   onAddVehicle, onEditVehicle, onDeleteVehicle, onCancelEditVehicle,
   onChassisBlur, chassisStatus,
+  onEngineBlur, engineStatus,
   isReadOnly = false,
 }: Props & { isReadOnly?: boolean }) => {
   return (
@@ -48,6 +52,8 @@ const VehicleTabContent = ({
           onCancelEditVehicle={onCancelEditVehicle}
           onChassisBlur={onChassisBlur}
           chassisStatus={chassisStatus}
+          onEngineBlur={onEngineBlur}
+          engineStatus={engineStatus}
         />
       )}
 
@@ -68,6 +74,7 @@ const VehicleTabContent = ({
           onEditVehicle={!isReadOnly ? onEditVehicle : () => { }}
           onDeleteVehicle={!isReadOnly ? onDeleteVehicle : () => { }}
           isReadOnly={isReadOnly}
+          defaultCondition={receiveCondition}
         />
       </div>
     </div>

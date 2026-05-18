@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
 import { Plus, Trash2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 interface RolesTabProps {
   roles: any[];

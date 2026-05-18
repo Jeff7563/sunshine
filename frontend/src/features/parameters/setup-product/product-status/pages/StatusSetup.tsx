@@ -1,17 +1,17 @@
-﻿import { FaFlag } from 'react-icons/fa6';
+import { FaFlag } from 'react-icons/fa6';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import FormSection from '../../shared/components/FormSection';
-import FormInput from '../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import ActionButtons from '../../shared/components/ActionButtons';
+import ActionButtons from '../../../shared/components/ActionButtons';
 import type { StatusItem, StatusFormData } from '../types';
-import { STATUS_MOCK_DATA, STATUS_INITIAL_FORM } from '../mocks/status.mocks';
+import { MOCK_STATUSES, INITIAL_STATUS_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import FormSection from '../../../shared/components/FormSection';
+import FormInput from '../../../shared/components/FormInput';
 
 const StatusSetup = () => {
   const {
@@ -21,8 +21,8 @@ const StatusSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StatusItem, StatusFormData>({
-    initialData: STATUS_MOCK_DATA,
-    initialForm: STATUS_INITIAL_FORM,
+    initialData: MOCK_STATUSES as any,
+    initialForm: INITIAL_STATUS_FORM as any,
     idField: 'status_id',
     searchFields: ['status_id', 'status_name', 'warehouse_id'],
     toFormData: (item) => ({
@@ -34,7 +34,7 @@ const StatusSetup = () => {
       id: id,
       status_id: id,
       status_name: form.status_name,
-      warehouse_id: form.warehouse_id,
+      warehouse_id: Number(form.warehouse_id),
       isActive: form.is_active,
       is_active: form.is_active,
     }),
@@ -92,7 +92,7 @@ const StatusSetup = () => {
             <FormInput
               label="Warehouse ID" placeholder="เช่น 1" required type="number"
               value={formData.warehouse_id}
-              onChange={(v) => updateField('warehouse_id', Number(v))}
+              onChange={(v) => updateField('warehouse_id', v)}
             />
           </div>
           <div className="mt-4">

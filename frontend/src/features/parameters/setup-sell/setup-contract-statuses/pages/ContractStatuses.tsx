@@ -15,7 +15,7 @@ import { useContractStatus } from '../hooks/useContractStatus';
 import { contractStatusApi } from '../services/contractStatusApi';
 import type { ContractStatusFormData, ContractStatusItem } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { CONTRACT_STATUS_LOOKUP_DATA } from '../mocks/lookupData';
+import { MOCK_CONTRACT_STATUSES as CONTRACT_STATUS_LOOKUP_DATA } from '@/mocks';
 
 const DEFAULT_READONLY_CODE = 'STS_NORMAL';
 const DEFAULT_READONLY_DESCRIPTION = 'Status ป: Normal Debtor';

@@ -1,8 +1,9 @@
-export type VendorType = 'goods' | 'service' | 'goods-service';
+export type VendorType = 'goods' | 'service' | 'goods_service';
 export type PaymentMethod = 'cash' | 'transfer' | 'cheque' | 'credit';
 export type OrgType = 'head-office' | 'branch';
 
 export interface VendorCompany {
+  id: number;
   vendor_id: number;
   vendor_name: string;
   address: string;

@@ -3,19 +3,30 @@ import { FaPlus } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, ScrollToTop } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
-import type { ImportRecord } from '../types';
+export interface ImportRecord {
+  id: number;
+  import_code: string;
+  import_date: string;
+  transfer_no: string;
+  from_branch_name?: string;
+  from_warehouse_name?: string;
+  to_branch_name?: string;
+  to_warehouse_name?: string;
+  vehicles: any[];
+  status: string;
+}
 import ImportSummaryCards from '../components/ImportSummaryCards';
 import ImportSelectionForm from '../components/ImportSelectionForm';
 import ImportMainTable from '../components/ImportMainTable';
 
 const TransferImportPage = () => {
   const { items: transferItems } = useStockTransfer();
-  useStockBranch();
-  useStockWarehouse();
+  useSetupBranch();
+  useSetupWarehouse();
 
   const [importRecords, setImportRecords] = useState<ImportRecord[]>([]);
 
@@ -27,7 +38,7 @@ const TransferImportPage = () => {
 
   // Pending transfers that haven't been imported yet
   const pendingTransfers = transferItems.filter(
-    (t) => t.status === 'completed' && !importRecords.some((r) => r.transfer_code === t.transfer_code)
+    (t) => t.status === 'completed' && !importRecords.some((r) => r.transfer_no === t.transfer_no)
   );
 
   const selectedTransfer = pendingTransfers.find((t) => t.id === selectedTransferId) ?? null;
@@ -37,7 +48,7 @@ const TransferImportPage = () => {
     .filter(
       (r) =>
         r.import_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        r.transfer_code.toLowerCase().includes(searchTerm.toLowerCase())
+        r.transfer_no.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
   const {
@@ -59,7 +70,7 @@ const TransferImportPage = () => {
       id: Math.max(...importRecords.map((r) => r.id), 0) + 1,
       import_code: `01MC-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}${String(importRecords.length + 1).padStart(3, '0')}`,
       import_date: new Date().toISOString().split('T')[0] ?? '',
-      transfer_code: selectedTransfer.transfer_code,
+      transfer_no: selectedTransfer.transfer_no,
       from_branch_name: selectedTransfer.from_branch_name,
       from_warehouse_name: selectedTransfer.from_warehouse_name,
       to_branch_name: selectedTransfer.to_branch_name,
@@ -73,7 +84,7 @@ const TransferImportPage = () => {
 
     Alert.fire({
       title: 'บันทึกสำเร็จ',
-      text: `รับสินค้าจากใบโอน ${selectedTransfer.transfer_code} จำนวน ${selectedTransfer.vehicles.length} คัน เข้าสต๊อกเรียบร้อย`,
+      text: `รับสินค้าจากใบโอน ${selectedTransfer.transfer_no} จำนวน ${selectedTransfer.vehicles.length} คัน เข้าสต๊อกเรียบร้อย`,
       icon: 'success',
       confirmButtonColor: '#10b981',
     });
@@ -107,7 +118,7 @@ const TransferImportPage = () => {
             title="สอบถามรายการรับสินค้าจากโอนย้าย"
             columns={[
               { key: 'import_code', label: 'เลขที่ใบโอนย้าย' },
-              { key: 'transfer_code', label: 'เลขที่โอนอ้างอิง' },
+              { key: 'transfer_no', label: 'เลขที่โอนอ้างอิง' },
               { key: 'import_date', label: 'วันที่รับ' },
               { key: 'from_branch_name', label: 'จากสาขา' },
               { key: 'to_branch_name', label: 'ไปสาขา' },
@@ -152,7 +163,7 @@ const TransferImportPage = () => {
         open={transferLookupOpen}
         title="เลือกเลขที่โอนย้าย"
         columns={[
-          { key: 'transfer_code', label: 'เลขที่โอน' },
+          { key: 'transfer_no', label: 'เลขที่โอน' },
           { key: 'from_branch_name', label: 'จากสาขา' },
           { key: 'to_branch_name', label: 'ไปยังสาขา' },
           { key: 'vehicle_count', label: 'จำนวนคัน' },

@@ -20,7 +20,7 @@ interface CancelLogItem {
   doc_type: string;       // ประเภทเอกสาร (Receive, Transfer, etc)
 }
 
-import { MOCK_CANCEL_LOGS } from '@/mocks/stockData';
+import { MOCK_CANCEL_LOGS } from '@/mocks';
 
 const ReportStockCancellationPage = () => {
   const navigate = useNavigate();

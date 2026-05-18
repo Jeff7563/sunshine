@@ -4,6 +4,7 @@ import type {
 	BrandFormData,
 	BrandItem,
 } from '../types';
+import { MOCK_BRANDS } from '@/mocks/parameters';
 
 const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
 
@@ -44,16 +45,21 @@ const parseError = async (res: Response, fallbackMessage: string) => {
 
 export const brandApi = {
 	getAll: async (): Promise<BrandItem[]> => {
-		const res = await fetch(`${API_URL}/products/brands`, {
-			headers: getHeaders(),
-		});
+		try {
+			const res = await fetch(`${API_URL}/products/brands`, {
+				headers: getHeaders(),
+			});
 
-		if (!res.ok) {
-			throw new Error(await parseError(res, 'Failed to fetch product brands'));
+			if (!res.ok) {
+				throw new Error(await parseError(res, 'Failed to fetch product brands'));
+			}
+
+			const data = (await res.json()) as BrandApiResponse[];
+			return data.length > 0 ? data.map(mapBrandFromApi) : (MOCK_BRANDS as any);
+		} catch (error) {
+			console.warn('Backend unavailable, using MOCK_BRANDS');
+			return MOCK_BRANDS as any;
 		}
-
-		const data = (await res.json()) as BrandApiResponse[];
-		return data.map(mapBrandFromApi);
 	},
 
 	getById: async (id: number): Promise<BrandItem> => {

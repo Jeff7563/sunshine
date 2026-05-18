@@ -4,13 +4,11 @@ import { exportRawToExcel } from '../../utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop } from '@/components';
 import type { Account } from '@/features/auth/types';
-import type { StockBranch } from '../../stock-branch/types';
-import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
 import { StockReceiveItem, ReceiveVehicleItem } from '../../stock-receive/types';
 
 interface ReceiveExcelItem extends ReceiveVehicleItem {
@@ -22,11 +20,11 @@ const ReportReceiveExcelPage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const { items } = useStockReceive();
-  const { items: branches } = useStockBranch();
-  const { brands, models, colors } = useMotorcycleCategories();
+  const { items: branches } = useSetupBranch();
+  const { brands, models, colors } = useSetupProduct();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     receive_status: '', receive_status_name: '',

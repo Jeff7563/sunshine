@@ -1,11 +1,11 @@
 import { TbReceiptTax, TbTools, TbUserCircle, TbUpload } from 'react-icons/tb';
 import { FormInput, LookupInput } from '../../components/FormElements';
-import type { StockRepairFormData, StockBranch, VehicleGrade } from '../types';
+import type { StockRepairFormData, BranchItem, VehicleGrade } from '../types';
 
 interface RepairInfoFormProps {
   formData: StockRepairFormData;
   setFormData: (data: StockRepairFormData) => void;
-  branches: StockBranch[];
+  branches: BranchItem[];
   setBranchModalOpen: (open: boolean) => void;
   setStaffModalOpen: (open: boolean) => void;
   setMechanicModalOpen: (open: boolean) => void;
@@ -45,14 +45,14 @@ const RepairInfoForm = ({
                 <h4 className="text-2xl font-bold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ</h4>
               </div>
             </div>
-            
+
             <div className="flex items-center gap-4">
-              <input 
-                id="repair-excel-import" 
-                type="file" 
-                accept=".xlsx, .xls, .csv" 
-                className="hidden" 
-                onChange={onImportExcel} 
+              <input
+                id="repair-excel-import"
+                type="file"
+                accept=".xlsx, .xls, .csv"
+                className="hidden"
+                onChange={onImportExcel}
               />
               <button
                 type="button"
@@ -90,8 +90,8 @@ const RepairInfoForm = ({
             />
 
             <LookupInput
-              label="สาขาที่รับงาน *"
-              value={branches.find(b => b.id === formData.branch_id)?.branch_name ?? ''}
+              label="สาขาที่รับงาน"
+              value={branches.find((b: BranchItem) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
               onClick={() => setBranchModalOpen(true)}
               required
               placeholder="เลือกสาขาที่รับงาน..."
@@ -104,6 +104,14 @@ const RepairInfoForm = ({
               onClick={() => setChassisModalOpen(true)}
               required
               placeholder="กรอกหรือเลือกเลขตัวถัง..."
+            />
+
+            <FormInput
+              label="เลขที่สัญญา (CONTRACT NO.)"
+              value={formData.contract_no || ''}
+              readOnly
+              placeholder="ดึงข้อมูลอัตโนมัติจากระบบขาย..."
+              className="text-orange-600 font-bold bg-slate-50"
             />
 
             <FormInput
@@ -181,14 +189,14 @@ const RepairInfoForm = ({
             <div className="space-y-6 relative z-10">
               <LookupInput
                 label="ผู้บันทึก"
-                value={formData.staff_id}
+                value={formData.staff_id ? (formData.staff_name ? `[${formData.staff_id}] ${formData.staff_name}` : formData.staff_id) : ''}
                 onClick={() => setStaffModalOpen(true)}
                 placeholder="เลือกผู้บันทึก..."
                 className="!bg-white/80"
               />
               <LookupInput
                 label="ช่างประจำงาน"
-                value={formData.mechanic_id}
+                value={formData.mechanic_id ? (formData.mechanic_name ? `[${formData.mechanic_id}] ${formData.mechanic_name}` : formData.mechanic_id) : ''}
                 onClick={() => setMechanicModalOpen(true)}
                 placeholder="เลือกช่างประจำงาน..."
                 className="!bg-white/80"

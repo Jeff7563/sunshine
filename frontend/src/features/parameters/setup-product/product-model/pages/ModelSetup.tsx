@@ -1,6 +1,6 @@
 import { FaSitemap } from 'react-icons/fa6';
-import FormSection from '../../shared/components/FormSection';
-import FormInput from '../../shared/components/FormInput';
+import FormInput from '@/features/parameters/shared/components/FormInput';
+import FormSection from '@/features/parameters/shared/components/FormSection';
 import LookupInput from '../../../../../components/LookupInput';
 import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
@@ -8,18 +8,22 @@ import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import ActionButtons from '../../shared/components/ActionButtons';
+import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ModelItem, ModelFormData } from '../types';
-import { MAIN_MODEL_MOCK_DATA, MODEL_INITIAL_FORM } from '../mocks/model.mocks';
-import { MOCK_BRANDS } from '../../shared/mockData';
+import { MOCK_MODELS as MAIN_MODEL_MOCK_DATA, MOCK_BRANDS } from '../../../../../mocks';
+const MODEL_INITIAL_FORM: ModelFormData = {
+  model_name: '',
+  secondary_model_name: '',
+  brand_id: 0,
+  remark: '',
+  model_year: new Date().getFullYear(),
+  is_active: true,
+};
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 
-const brandLookupData = MOCK_BRANDS.map((brand, index) => ({
-  brand_id: index + 1,
-  brand_name: brand,
-}));
+const brandLookupData = MOCK_BRANDS;
 
 const getBrandDisplay = (brandId: number) => {
   if (!brandId) return '';
@@ -46,23 +50,23 @@ const ModelSetup = () => {
     initialData: MAIN_MODEL_MOCK_DATA,
     initialForm: MODEL_INITIAL_FORM,
     idField: 'model_id',
-    searchFields: ['model_id', 'model_name', 'secondary_modal_name', 'brand_id', 'remark', 'modal_year'],
+    searchFields: ['model_id', 'model_name', 'secondary_model_name', 'brand_id', 'remark', 'model_year'],
     toFormData: (item) => ({
       model_name: item.model_name,
-      secondary_modal_name: item.secondary_modal_name ?? '',
+      secondary_model_name: item.secondary_model_name ?? '',
       brand_id: item.brand_id,
       remark: item.remark ?? '',
-      modal_year: item.modal_year ?? new Date().getFullYear(),
+      model_year: item.model_year ?? new Date().getFullYear(),
       is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({
       model_id: id,
       model_name: form.model_name,
-      secondary_modal_name: form.secondary_modal_name,
+      secondary_model_name: form.secondary_model_name,
       brand_id: form.brand_id,
       brand_name: brandLookupData.find((b) => b.brand_id === form.brand_id)?.brand_name,
       remark: form.remark,
-      modal_year: form.modal_year,
+      model_year: form.model_year,
       isActive: form.is_active,
       is_active: form.is_active,
     }),
@@ -87,8 +91,8 @@ const ModelSetup = () => {
     },
     {
       header: 'Secondary Model Name',
-      key: 'secondary_modal_name',
-      render: (item) => item.secondary_modal_name || '-',
+      key: 'secondary_model_name',
+      render: (item) => item.secondary_model_name || '-',
     },
     {
       header: 'Brand ID',
@@ -102,8 +106,8 @@ const ModelSetup = () => {
     },
     {
       header: 'Model Year',
-      key: 'modal_year',
-      render: (item) => item.modal_year || '-',
+      key: 'model_year',
+      render: (item) => item.model_year || '-',
     },
     {
       header: 'สถานะ',
@@ -171,17 +175,17 @@ const ModelSetup = () => {
             <FormInput
               label="ชื่อรุ่นรอง"
               placeholder="เช่น CB150R Streetfire"
-              value={formData.secondary_modal_name}
-              onChange={(v) => updateField('secondary_modal_name', v as string)}
+              value={formData.secondary_model_name}
+              onChange={(v) => updateField('secondary_model_name', v as string)}
             />
 
             <FormInput
               label="รุ่นปี"
               placeholder="เช่น 2024"
-              value={String(formData.modal_year ?? '')}
+              value={String(formData.model_year ?? '')}
               onChange={(value) => {
                 const parsed = Number(value);
-                updateField('modal_year', Number.isNaN(parsed) ? new Date().getFullYear() : parsed);
+                updateField('model_year', Number.isNaN(parsed) ? new Date().getFullYear() : parsed);
               }}
             />
 

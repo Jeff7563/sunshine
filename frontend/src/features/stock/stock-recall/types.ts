@@ -16,6 +16,7 @@ export interface RecallVehicle {
   status: string;
   status_date: string;
   condition?: string; // 🔥 เพิ่มฟิลด์ที่หายไป
+  vehicle_id?: string;
 }
 
 export interface RecallFormData {
@@ -35,7 +36,7 @@ export interface RecallHistoryItem {
   recall_date: string;
   from_branch_id?: string | number;
   from_branch_name: string;
-  created_by: string;
+  created_by?: string;
   total_vehicles: number;
   status: 'pending' | 'completed' | 'cancelled';
   remark?: string;

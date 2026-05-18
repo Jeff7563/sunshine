@@ -1,13 +1,14 @@
 import { useState, useMemo } from 'react';
-import { MOCK_STAFF, MOCK_VEHICLES } from '@/mocks/stockData';
-import { FaPlus, FaFloppyDisk, FaTrash } from 'react-icons/fa6';
+import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
+import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, StickyFormHeader, SummaryCard } from '../../components';
 import { FormInput, LookupInput, FormSelect } from '../../components/FormElements';
 import type { RepairCostFormData, RepairPartItem, RepairCostItem } from '../repair-types';
-import type { StockBranch } from '../../stock-branch/types';
+import type { BranchItem } from '../../types';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { Account } from '@/features/auth/types';
@@ -40,10 +41,12 @@ interface MechanicItem {
 
 const RepairCostPage = () => {
   const { items, addItem, updateItem } = useRepairCost();
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const { data: employees } = useEmployee();
+  const { vehicles: vehicleMasterList } = useVehicleMaster();
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
@@ -59,15 +62,15 @@ const RepairCostPage = () => {
   const [formData, setFormData] = useState<RepairCostFormData>({ ...emptyRepairForm });
   const [partList, setPartList] = useState<Omit<RepairPartItem, 'id'>[]>([]);
 
-  // === Mock Data (Moved to Centralized Store) ===
-  const mockVehicles = MOCK_VEHICLES.map(v => ({
+  // === Real Data from Centralized Hooks ===
+  const mockVehicles = (vehicleMasterList || []).map(v => ({
     ...v,
     brand: v.brand_name,
     model: v.model_name,
-    sub_model: v.model_desc || 'Standard'
+    sub_model: (v as any).model_desc || 'Standard'
   }));
-  const mockStaff = MOCK_STAFF;
-  const mockMechanics = MOCK_STAFF.filter(s => s.role === 'Mechanic' || s.position?.includes('ช่าง'));
+  const mockStaff = (employees || []).map(e => ({ emp_code: e.employee_code, name: `${e.first_name} ${e.last_name}` }));
+  const mockMechanics = mockStaff; // ถ้าในอนาคตมีฟิลด์ role ก็สามารถ filter ได้
 
   const filteredItems = useMemo(() => {
     return items.filter(i => 
@@ -186,7 +189,7 @@ const RepairCostPage = () => {
                     />
                     <LookupInput 
                       label="สาขาที่บันทึก *" 
-                      value={branches.find(b => b.branch_id === formData.branch_id)?.branch_name ?? ''} 
+                      value={branches.find((b: BranchItem) => b.branch_id === formData.branch_id)?.branch_name ?? ''} 
                       onClick={() => setBranchModalOpen(true)} 
                     />
                   </div>
@@ -309,7 +312,6 @@ const RepairCostPage = () => {
                    </div>
                 </div>
 
-                </div>
               </div>
             )}
           </div>
@@ -320,9 +322,9 @@ const RepairCostPage = () => {
             breadcrumbs={[{ label: 'รับสินค้าเข้าสต็อก' }, { label: 'บันทึกต้นทุน' }, { label: 'บันทึกต้นทุนค่าซ่อมรถ', active: true }]} />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <SummaryCard title="งานซ่อมทั้งหมด" value={items.length} icon={TbFileDescription} trend="+2%" trendUp={true} />
-            <SummaryCard title="รอดำเนินการ" value={items.filter(i => i.status === 'pending').length} icon={TbTools} trend="-5%" trendUp={false} color="warning" />
-            <SummaryCard title="บันทึกแล้ว" value={items.filter(i => i.status === 'recorded').length} icon={TbCurrencyBaht} trend="+12%" trendUp={true} color="success" />
+            <SummaryCard icon={TbFileDescription} label="งานซ่อมทั้งหมด" value={items.length} unit="รายการ" color="orange" />
+            <SummaryCard icon={TbTools} label="รอดำเนินการ" value={items.filter(i => i.status === 'pending').length} unit="รายการ" color="amber" />
+            <SummaryCard icon={TbCurrencyBaht} label="บันทึกแล้ว" value={items.filter(i => i.status === 'recorded').length} unit="รายการ" color="emerald" />
           </div>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-[2rem] border border-gray-100 shadow-sm">
@@ -380,7 +382,7 @@ const RepairCostPage = () => {
       </div>
       )}
 
-      <LookupModal open={branchModalOpen} title="เลือกสาขา" data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({...formData, branch_id: b.branch_id || b.id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
+      <LookupModal open={branchModalOpen} title="เลือกสาขา" data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: BranchItem) => { setFormData({...formData, branch_id: b.branch_id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
       <LookupModal open={chassisModalOpen} title="ค้นหารถ" data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={(v: VehicleItem) => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
       <LookupModal open={staffModalOpen} title="เลือกพนักงาน" data={mockStaff} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: StaffItem) => { setFormData({...formData, staff_id: s.emp_code}); setStaffModalOpen(false); }} onClose={() => setStaffModalOpen(false)} />
       <LookupModal open={mechanicModalOpen} title="เลือกช่าง" data={mockMechanics} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: MechanicItem) => { setFormData({...formData, mechanic_id: m.emp_code}); setMechanicModalOpen(false); }} onClose={() => setMechanicModalOpen(false)} />

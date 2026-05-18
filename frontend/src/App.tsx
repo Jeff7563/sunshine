@@ -1,11 +1,23 @@
+// Main Application Entry Point
+// Main App Component
+
 import { BrowserRouter as Router } from 'react-router-dom';
-import AppRoutes from '../src/routes/appRoutes';
+import { AuthProvider } from './features/auth';
+import { AlertProvider } from './features/system-monitor/components/AlertProvider';
+import ErrorBoundary from './components/ErrorBoundary';
+import AppRoutes from './routes/appRoutes';
 
 function App() {
   return (
-    <Router>
-      <AppRoutes />
-    </Router>
+    <AlertProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <Router>
+            <AppRoutes />
+          </Router>
+        </AuthProvider>
+      </ErrorBoundary>
+    </AlertProvider>
   );
 }
 

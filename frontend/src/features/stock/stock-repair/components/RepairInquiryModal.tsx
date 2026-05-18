@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { FaMagnifyingGlass, FaRegFileExcel } from 'react-icons/fa6';
+import { FaRegFileExcel } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbCalendarSearch, TbFileDescription, TbX } from 'react-icons/tb';
 import Modal from '../../components/Modal';
 import type { StockRepairItem } from '../types';

@@ -1,11 +1,4 @@
-import { ActionOption } from '@/components/types';
-import { 
-  TbPrinter, 
-  TbFileInvoice, 
-  TbFileExport, 
-  TbArrowsLeftRight, 
-  TbPlus 
-} from 'react-icons/tb';
+
 
 /**
  * ─── STAFF MOCKS ────────────────────────────────────────────────────────────
@@ -45,6 +38,16 @@ export interface MockVehicle {
   condition: string;
   status_date: string;
   contract_no?: string;
+  transfer_no?: string;
+  transfer_date?: string;
+  ref_no?: string;
+  sale_type?: string;
+  grade_in?: string;
+  grade_out?: string;
+  mileage?: number;
+  key_no?: string;
+  vin_no?: string;
+  vehicle_registration?: string;
 }
 
 export const MOCK_VEHICLES: MockVehicle[] = [
@@ -342,4 +345,137 @@ export const MOCK_CANCEL_LOGS = [
     cancel_reason: 'ลูกค้าเปลี่ยนใจ ยกเลิกรถคัน PCX 160',
     doc_type: 'STOCK_RECEIVE'
   },
+];
+
+
+// จังหวัด
+export const MOCK_PROVINCES = [
+  {
+    province_code: '10',
+    province_name: 'กรุงเทพมหานคร',
+    is_active: true,
+  },
+  {
+    province_code: '50',
+    province_name: 'เชียงใหม่',
+    is_active: true,
+  },
+  {
+    province_code: '20',
+    province_name: 'ชลบุรี',
+    is_active: true,
+  },
+  {
+    province_code: '83',
+    province_name: 'ภูเก็ต',
+    is_active: true,
+  },
+  {
+    province_code: '40',
+    province_name: 'ขอนแก่น',
+    is_active: true,
+  },
+  {
+    province_code: '30',
+    province_name: 'นครราชสีมา',
+    is_active: true,
+  },
+  {
+    province_code: '71',
+    province_name: 'กาญจนบุรี',
+    is_active: true,
+  },
+  {
+    province_code: '90',
+    province_name: 'สงขลา',
+    is_active: true,
+  },
+];
+
+// อำเภอ (Districts)
+export const MOCK_DISTRICTS = [
+  { province_code: '10', district_code: '1001', district_name: 'พระนคร', is_active: true },
+  { province_code: '10', district_code: '1002', district_name: 'ดุสิต', is_active: true },
+  { province_code: '10', district_code: '1003', district_name: 'หนองจอก', is_active: true },
+  { province_code: '10', district_code: '1004', district_name: 'บางรัก', is_active: true },
+  { province_code: '10', district_code: '1005', district_name: 'บางเขน', is_active: true },
+  { province_code: '10', district_code: '1006', district_name: 'บางกอกน้อย', is_active: true },
+  { province_code: '10', district_code: '1007', district_name: 'ปทุมวัน', is_active: true },
+  { province_code: '50', district_code: '5001', district_name: 'เมืองเชียงใหม่', is_active: true },
+  { province_code: '50', district_code: '5002', district_name: 'สันทราย', is_active: true },
+  { province_code: '50', district_code: '5003', district_name: 'สันกำแพง', is_active: true },
+  { province_code: '50', district_code: '5004', district_name: 'หางดง', is_active: true },
+  { province_code: '50', district_code: '5005', district_name: 'แม่แตง', is_active: true },
+  { province_code: '50', district_code: '5006', district_name: 'แม่ริม', is_active: true },
+  { province_code: '20', district_code: '2001', district_name: 'เมืองชลบุรี', is_active: true },
+  { province_code: '20', district_code: '2002', district_name: 'บ้านบึง', is_active: true },
+  { province_code: '20', district_code: '2003', district_name: 'เมืองพัทยา', is_active: true },
+  { province_code: '20', district_code: '2004', district_name: 'ศรีราชา', is_active: true },
+  { province_code: '40', district_code: '4001', district_name: 'เมืองขอนแก่น', is_active: true },
+  { province_code: '40', district_code: '4002', district_name: 'บ้านฝาง', is_active: true },
+  { province_code: '40', district_code: '4003', district_name: 'น้ำพอง', is_active: true },
+  { province_code: '30', district_code: '3001', district_name: 'เมืองนครราชสีมา', is_active: true },
+  { province_code: '30', district_code: '3002', district_name: 'โชคชัย', is_active: true },
+  { province_code: '30', district_code: '3003', district_name: 'ปากช่อง', is_active: true },
+];
+
+// ตำบล (Sub-districts)
+export const MOCK_SUB_DISTRICTS = [
+  // Bangkok - Phra Nakhon
+  { province_code: '10', district_code: '1001', sub_district_code: '100101', sub_district_name: 'พระบรมมหาราชวัง', postal_code: '10200', is_active: true },
+  { province_code: '10', district_code: '1001', sub_district_code: '100102', sub_district_name: 'วัดราชบพิธ', postal_code: '10200', is_active: true },
+  { province_code: '10', district_code: '1001', sub_district_code: '100103', sub_district_name: 'สำราญราษฎร์', postal_code: '10200', is_active: true },
+  { province_code: '10', district_code: '1001', sub_district_code: '100104', sub_district_name: 'บวรนิเวศ', postal_code: '10200', is_active: true },
+  { province_code: '10', district_code: '1001', sub_district_code: '100105', sub_district_name: 'เสาชิงช้า', postal_code: '10200', is_active: true },
+  // Bangkok - Dusit
+  { province_code: '10', district_code: '1002', sub_district_code: '100201', sub_district_name: 'สวนจิตรลดา', postal_code: '10300', is_active: true },
+  { province_code: '10', district_code: '1002', sub_district_code: '100202', sub_district_name: 'สีลม', postal_code: '10300', is_active: true },
+  { province_code: '10', district_code: '1002', sub_district_code: '100203', sub_district_name: 'ดุสิต', postal_code: '10300', is_active: true },
+  { province_code: '10', district_code: '1002', sub_district_code: '100204', sub_district_name: 'วชิรพยาบาล', postal_code: '10300', is_active: true },
+  // Bangkok - Bang Rak
+  { province_code: '10', district_code: '1004', sub_district_code: '100401', sub_district_name: 'บางรัก', postal_code: '10500', is_active: true },
+  { province_code: '10', district_code: '1004', sub_district_code: '100402', sub_district_name: 'มหาพฤฒาราม', postal_code: '10500', is_active: true },
+  { province_code: '10', district_code: '1004', sub_district_code: '100403', sub_district_name: 'สุริยวงศ์', postal_code: '10500', is_active: true },
+  { province_code: '10', district_code: '1004', sub_district_code: '100404', sub_district_name: 'บ้านหลังเลียบ', postal_code: '10500', is_active: true },
+  // Chiang Mai - Muang
+  { province_code: '50', district_code: '5001', sub_district_code: '500101', sub_district_name: 'พระกาฬ', postal_code: '50000', is_active: true },
+  { province_code: '50', district_code: '5001', sub_district_code: '500102', sub_district_name: 'สุเทพ', postal_code: '50200', is_active: true },
+  { province_code: '50', district_code: '5001', sub_district_code: '500103', sub_district_name: 'หายยา', postal_code: '50000', is_active: true },
+  { province_code: '50', district_code: '5001', sub_district_code: '500104', sub_district_name: 'ศรีภูมิ', postal_code: '50200', is_active: true },
+  { province_code: '50', district_code: '5001', sub_district_code: '500105', sub_district_name: 'ช้างม่อย', postal_code: '50300', is_active: true },
+  { province_code: '50', district_code: '5001', sub_district_code: '500106', sub_district_name: 'ป่าตัน', postal_code: '50300', is_active: true },
+  // Chiang Mai - San Sai
+  { province_code: '50', district_code: '5002', sub_district_code: '500201', sub_district_name: 'เชียงม่วน', postal_code: '50210', is_active: true },
+  { province_code: '50', district_code: '5002', sub_district_code: '500202', sub_district_name: 'ดอนแก้ว', postal_code: '50210', is_active: true },
+  { province_code: '50', district_code: '5002', sub_district_code: '500203', sub_district_name: 'หนองหอย', postal_code: '50210', is_active: true },
+  { province_code: '50', district_code: '5002', sub_district_code: '500204', sub_district_name: 'สันกลาง', postal_code: '50210', is_active: true },
+  // Chiang Mai - San Kamphaeng
+  { province_code: '50', district_code: '5003', sub_district_code: '500301', sub_district_name: 'สันทราย', postal_code: '50130', is_active: true },
+  { province_code: '50', district_code: '5003', sub_district_code: '500302', sub_district_name: 'แม่เหียะ', postal_code: '50130', is_active: true },
+  { province_code: '50', district_code: '5003', sub_district_code: '500303', sub_district_name: 'ต้นเปา', postal_code: '50130', is_active: true },
+  // Chiang Mai - Hang Dong
+  { province_code: '50', district_code: '5004', sub_district_code: '500401', sub_district_name: 'หางดง', postal_code: '50230', is_active: true },
+  { province_code: '50', district_code: '5004', sub_district_code: '500402', sub_district_name: 'หนองแก', postal_code: '50230', is_active: true },
+  { province_code: '50', district_code: '5004', sub_district_code: '500403', sub_district_name: 'บ้านแป้น', postal_code: '50230', is_active: true },
+  { province_code: '50', district_code: '5004', sub_district_code: '500404', sub_district_name: 'สันผักหวาน', postal_code: '50230', is_active: true },
+  // Chonburi - Muang
+  { province_code: '20', district_code: '2001', sub_district_code: '200101', sub_district_name: 'บางประสงค์', postal_code: '20000', is_active: true },
+  { province_code: '20', district_code: '2001', sub_district_code: '200102', sub_district_name: 'มาบโป่ง', postal_code: '20000', is_active: true },
+  { province_code: '20', district_code: '2001', sub_district_code: '200103', sub_district_name: 'หนองไม้แก้ว', postal_code: '20000', is_active: true },
+  // Chonburi - Bang Phli
+  { province_code: '20', district_code: '2002', sub_district_code: '200201', sub_district_name: 'บางพลีใหญ่', postal_code: '20140', is_active: true },
+  { province_code: '20', district_code: '2002', sub_district_code: '200202', sub_district_name: 'บางพลีน้อย', postal_code: '20140', is_active: true },
+  // Khon Kaen - Muang
+  { province_code: '40', district_code: '4001', sub_district_code: '400101', sub_district_name: 'ในเมือง', postal_code: '40000', is_active: true },
+  { province_code: '40', district_code: '4001', sub_district_code: '400102', sub_district_name: 'ท่าพระ', postal_code: '40000', is_active: true },
+  { province_code: '40', district_code: '4001', sub_district_code: '400103', sub_district_name: 'บึงเนียม', postal_code: '40000', is_active: true },
+  // Nakhon Ratchasima - Muang
+  { province_code: '30', district_code: '3001', sub_district_code: '300101', sub_district_name: 'ในเมือง', postal_code: '30000', is_active: true },
+  { province_code: '30', district_code: '3001', sub_district_code: '300102', sub_district_name: 'อ้อมเขา', postal_code: '30000', is_active: true },
+  { province_code: '30', district_code: '3001', sub_district_code: '300103', sub_district_name: 'โคกกรวด', postal_code: '30000', is_active: true },
+  { province_code: '30', district_code: '3001', sub_district_code: '300104', sub_district_name: 'ไชยมงคล', postal_code: '30000', is_active: true },
+  // Nakhon Ratchasima - Pak Chong
+  { province_code: '30', district_code: '3003', sub_district_code: '300301', sub_district_name: 'ปากช่อง', postal_code: '30130', is_active: true },
+  { province_code: '30', district_code: '3003', sub_district_code: '300302', sub_district_name: 'หนองสองห้อง', postal_code: '30130', is_active: true },
+  { province_code: '30', district_code: '3003', sub_district_code: '300303', sub_district_name: 'กันเทียม', postal_code: '30130', is_active: true },
 ];

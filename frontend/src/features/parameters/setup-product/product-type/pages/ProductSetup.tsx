@@ -1,5 +1,5 @@
 import { FaPencil } from 'react-icons/fa6';
-import FormSection from '../../shared/components/FormSection';
+import FormSection from '../../../../parameters/shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
@@ -7,10 +7,10 @@ import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
-import ActionButtons from '../../shared/components/ActionButtons';
+import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ProductTypeItem, ProductTypeFormData } from '../types';
-import { PRODUCT_TYPE_MOCK_DATA, PRODUCT_TYPE_INITIAL_FORM } from '../mocks/productType.mocks';
+import { MOCK_PRODUCT_TYPES, INITIAL_PRODUCT_TYPE_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const ProductSetup = () => {
@@ -28,8 +28,8 @@ const ProductSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<ProductTypeItem, ProductTypeFormData>({
-    initialData: PRODUCT_TYPE_MOCK_DATA,
-    initialForm: PRODUCT_TYPE_INITIAL_FORM,
+    initialData: MOCK_PRODUCT_TYPES as any,
+    initialForm: INITIAL_PRODUCT_TYPE_FORM,
     idField: 'category_id',
     searchFields: ['category_name', 'remark'],
     toFormData: (item) => ({

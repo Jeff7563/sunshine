@@ -4,8 +4,10 @@ import { TbBuildingWarehouse, TbFileDescription } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
+import type { BranchItem, WarehouseItem } from '../../types';
 import { InquiryButton, LookupModal, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '../../components';
 
 import { useTransferForm } from '../hooks/useTransferForm';
@@ -23,13 +25,14 @@ const emptyForm: TransferWarehouseFormData = {
   from_branch_id: 0, from_warehouse_id: 0, to_warehouse_id: 0,
   transfer_staff_id: '', remark: '',
   created_by: '', created_date: '',
+  status: 'pending',
 };
 
 const MASTER_VEHICLES: TransferWarehouseVehicle[] = [
-  { id: 101, brand: 'Honda', model_desc: 'PCX 160cc', color: 'WHITE-GOLD', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-KF12-000101', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 102, brand: 'Honda', model_desc: 'Wave 125i', color: 'BLUE/BLACK', type_code: 'Cast wheel', engine_size: '125', chassis_no: 'MLH-JA56-000202', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 103, brand: 'Honda', model_desc: 'Giorno+', color: 'YELLOW', type_code: 'ABS', engine_size: '125', chassis_no: 'MLH-GK01-000303', condition: 'มือสอง', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 104, brand: 'Honda', model_desc: 'ADV 160', color: 'RED', type_code: 'ABS', engine_size: '160', chassis_no: 'MLH-ADV66-000999', condition: 'รถใหม่', from_warehouse_id: 2, transfer_status: 'PS' },
+  { id: 101, brand: 'Honda', model_name: 'PCX 160cc', model_desc: 'PCX 160cc', color: 'WHITE-GOLD', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-KF12-000101', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 102, brand: 'Honda', model_name: 'Wave 125i', model_desc: 'Wave 125i', color: 'BLUE/BLACK', type_code: 'Cast wheel', engine_size: '125', chassis_no: 'MLH-JA56-000202', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 103, brand: 'Honda', model_name: 'Giorno+', model_desc: 'Giorno+', color: 'YELLOW', type_code: 'ABS', engine_size: '125', chassis_no: 'MLH-GK01-000303', condition: 'มือสอง', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 104, brand: 'Honda', model_name: 'ADV 160', model_desc: 'ADV 160', color: 'RED', type_code: 'ABS', engine_size: '160', chassis_no: 'MLH-ADV66-000999', condition: 'รถใหม่', from_warehouse_id: 2, transfer_status: 'PS' },
 ];
 
 const formatMetaDate = (dateStr?: string) => {
@@ -51,9 +54,10 @@ const TransferWarehousePage = () => {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User'
     : 'User';
 
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, addItem } = useStockTransfer();
+  const { generateDocumentNumber } = useDocumentGenerator();
 
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
 
@@ -64,7 +68,7 @@ const TransferWarehousePage = () => {
   });
 
   const {
-    sourceVehicles, targetVehicles, filteredSource, selectedSourceIds, selectedTargetIds,
+    sourceVehicles, targetVehicles, selectedSourceIds, selectedTargetIds,
     searchTerm, setSearchTerm, toggleSource, toggleTarget, moveToTarget, moveToSource, resetSelection,
     setSourceVehicles, setTargetVehicles
   } = useTransferVehicles<TransferWarehouseVehicle>([]);
@@ -100,31 +104,15 @@ const TransferWarehousePage = () => {
     }
   }, [formData.from_warehouse_id, savedItems, setSourceVehicles, setTargetVehicles]);
 
-  // Sequential ID logic
+  // Sequential ID logic — ใช้ระบบกลาง useDocumentGenerator
   useEffect(() => {
     if (!formData.transfer_no) {
-      const now = new Date();
-      const year = now.getFullYear();
-      const prefix = 'TRW';
-      const yearPrefix = `${prefix}-${year}-`;
-      const sameYearItems = savedItems.filter(i => i.transfer_no.startsWith(yearPrefix));
-      
-      let nextNum = 1;
-      if (sameYearItems.length > 0) {
-        const nums = sameYearItems.map(i => {
-          const parts = i.transfer_no.split('-');
-          return parseInt(parts[parts.length - 1], 10);
-        }).filter(n => !isNaN(n));
-        
-        if (nums.length > 0) {
-          nextNum = Math.max(...nums) + 1;
-        }
-      }
-      
-      const newId = `${yearPrefix}${String(nextNum).padStart(4, '0')}`;
+      const fromBranch = branches.find(b => b.id === formData.from_branch_id);
+      const branchCode = fromBranch?.branch_code || 'B01';
+      const newId = generateDocumentNumber('TRW', branchCode);
       handleInputChange('transfer_no', newId);
     }
-  }, [formData.transfer_no, savedItems, handleInputChange]);
+  }, [formData.transfer_no, formData.from_branch_id, branches, generateDocumentNumber, handleInputChange]);
 
   const handleNew = (isQuickAction = false) => {
     const reset = () => {
@@ -166,14 +154,14 @@ const TransferWarehousePage = () => {
     navigate('/stock/transfer');
   };
 
-  const activeBranches = branches.filter(b => b.is_active);
-  const branchWarehouses = warehouses.filter(w => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
+  const activeBranches = branches.filter((b: BranchItem) => b.is_active);
+  const branchWarehouses = warehouses.filter((w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
 
   const inquiryData = useMemo(() => {
     return savedItems.filter(i => i.transfer_type === 'warehouse').map(item => ({
       ...item,
-      from_warehouse_name: warehouses.find(w => w.id === item.from_warehouse_id)?.warehouse_name || '-',
-      to_warehouse_name: warehouses.find(w => w.id === item.to_warehouse_id)?.warehouse_name || '-'
+      from_warehouse_name: warehouses.find((w: WarehouseItem) => w.id === item.from_warehouse_id)?.warehouse_name || '-',
+      to_warehouse_name: warehouses.find((w: WarehouseItem) => w.id === item.to_warehouse_id)?.warehouse_name || '-'
     }));
   }, [savedItems, warehouses]);
 
@@ -228,16 +216,16 @@ const TransferWarehousePage = () => {
               onToggleSource={toggleSource} onToggleTarget={toggleTarget}
               onMoveToTarget={moveToTarget} onMoveToSource={moveToSource}
               warehouses={warehouses}
-              fromWarehouseName={warehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name}
-              toWarehouseName={warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name}
+              fromWarehouseName={warehouses.find((w: WarehouseItem) => w.id === formData.from_warehouse_id)?.warehouse_name}
+              toWarehouseName={warehouses.find((w: WarehouseItem) => w.id === formData.to_warehouse_id)?.warehouse_name}
             />
           )}
         </div>
         {/* Main container continues through LookupModals to keep them within the root element */}
-      <LookupModal open={modals.branch} title="เลือกสาขาที่โอน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
-      <LookupModal open={modals.fromWarehouse} title="เลือกคลังต้นทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
-      <LookupModal open={modals.toWarehouse} title="เลือกคลังปลายทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
-      <LookupModal open={modals.staff} title="เข้าพนักงานผู้โอน" data={[{ id: 1, emp_code: 'ES001', name: 'นายสมชาย' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('transfer_staff_id', `${s.emp_code} - ${s.name}`); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
+      <LookupModal open={!!modals.branch} title="เลือกสาขาที่โอน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
+      <LookupModal open={!!modals.fromWarehouse} title="เลือกคลังต้นทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
+      <LookupModal open={!!modals.toWarehouse} title="เลือกคลังปลายทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
+      <LookupModal open={!!modals.staff} title="เข้าพนักงานผู้โอน" data={[{ id: 1, emp_code: 'ES001', name: 'นายสมชาย' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('transfer_staff_id', `${s.emp_code} - ${s.name}`); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
       <ScrollToTop />
       <ActionSpeedDial 
         actions={['transfer_form']} 

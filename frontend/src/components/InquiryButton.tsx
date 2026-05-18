@@ -3,11 +3,11 @@ import { FaMagnifyingGlass } from 'react-icons/fa6';
 import LookupModal from './LookupModal';
 import type { LookupColumn } from './LookupModal';
 
-interface InquiryButtonProps {
+interface InquiryButtonProps<T = any> {
   title: string;
   columns: LookupColumn[];
-  data: any[];
-  onSelect: (row: any) => void;
+  data: T[];
+  onSelect: (row: T) => void;
   /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา */
   lazy?: boolean;
   selectedRowId?: number | string | null;
@@ -15,7 +15,7 @@ interface InquiryButtonProps {
   customTrigger?: (onClick: () => void) => React.ReactNode;
 }
 
-const InquiryButton = ({ title, columns, data, onSelect, lazy = true, selectedRowId = null, selectOnRowClick = false, customTrigger }: InquiryButtonProps) => {
+const InquiryButton = <T extends any>({ title, columns, data, onSelect, lazy = true, selectedRowId = null, selectOnRowClick = false, customTrigger }: InquiryButtonProps<T>) => {
   const [open, setOpen] = useState(false);
 
   return (

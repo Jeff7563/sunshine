@@ -7,9 +7,11 @@ type Props = {
   editingVehicleId: number | null;
   onEditVehicle: (vehicle: ReceiveVehicleItem) => void;
   onDeleteVehicle: (id: number) => void;
+  isReadOnly?: boolean;
+  defaultCondition?: string;
 };
 
-const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle }: Props) => {
+const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle, isReadOnly = false, defaultCondition = 'รถใหม่' }: Props) => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -41,30 +43,32 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
       
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50/50 text-gray-500 border-b border-gray-100">
-            <tr>
-              <th className="px-3 py-4 font-semibold w-12 text-center text-sm uppercase tracking-wider">ลำดับ</th>
-              <th className="px-3 py-4 font-semibold text-sm uppercase tracking-wider">ยี่ห้อ</th>
-              <th className="px-3 py-4 font-semibold text-sm uppercase tracking-wider">รุ่น / รุ่นย่อย</th>
-              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">CC</th>
-              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">ปีผลิต</th>
-              <th className="px-3 py-4 font-semibold text-sm uppercase tracking-wider">เลขตัวถัง</th>
-              <th className="px-3 py-4 font-semibold text-sm uppercase tracking-wider">เลขเครื่อง</th>
-              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">สีรถ</th>
-              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">สถานที่เก็บ</th>
-              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">เลขไมล์</th>
-              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">สภาพรถ</th>
-              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">สถานะ</th>
-              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">อายุสต็อก</th>
-              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">เกรด (In)</th>
-              <th className="px-3 py-4 text-center font-semibold text-sm uppercase tracking-wider">เกรด (Out)</th>
-              <th className="px-3 py-4 font-semibold text-right text-sm uppercase tracking-wider">ราคาขาย</th>
-              <th className="px-3 py-4 font-semibold text-center text-sm uppercase tracking-wider w-16">จัดการ</th>
+          <thead className="bg-gray-50 text-gray-700 border-b border-gray-100">
+            <tr className="text-base font-semibold">
+              <th className="px-3 py-4 w-12 text-center">ลำดับ</th>
+              <th className="px-3 py-4">ยี่ห้อ</th>
+              <th className="px-3 py-4">รุ่น / รุ่นย่อย</th>
+              <th className="px-3 py-4">เลขที่ใบกำกับภาษี</th>
+              <th className="px-3 py-4">วันที่ใบกำกับ</th>
+              <th className="px-3 py-4 text-center">CC</th>
+              <th className="px-3 py-4 text-center">ปีผลิต</th>
+              <th className="px-3 py-4">เลขตัวถัง</th>
+              <th className="px-3 py-4">เลขเครื่อง</th>
+              <th className="px-3 py-4 text-center">สีรถ</th>
+              <th className="px-3 py-4 text-center">สถานที่เก็บ</th>
+              <th className="px-3 py-4 text-center">เลขไมล์</th>
+              <th className="px-3 py-4 text-center">สภาพรถ</th>
+              <th className="px-3 py-4 text-center">สถานะ</th>
+              <th className="px-3 py-4 text-center">อายุสต็อก</th>
+              <th className="px-3 py-4 text-center">เกรด (In)</th>
+              <th className="px-3 py-4 text-center">เกรด (Out)</th>
+              <th className="px-3 py-4 text-right">ราคาขาย</th>
+              {!isReadOnly && <th className="px-3 py-4 text-center w-16">จัดการ</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
             {vehicleList.length === 0 ? (
-              <tr><td colSpan={17} className="px-4 py-20 text-center text-gray-400 text-sm font-semibold italic uppercase tracking-widest">ยังไม่มีข้อมูลรถในรายการ</td></tr>
+              <tr><td colSpan={19} className="px-4 py-20 text-center text-gray-400 text-sm font-semibold italic uppercase tracking-widest">ยังไม่มีข้อมูลรถในรายการ</td></tr>
             ) : (
               currentItems.map((v, idx) => (
                 <tr key={v.id} className={`hover:bg-gray-50/50 transition-colors ${editingVehicleId === v.id ? 'bg-amber-50/50' : ''}`}>
@@ -74,6 +78,36 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                   </td>
                   <td className="px-3 py-4">
                     <span className="text-sm font-semibold text-gray-500 leading-tight">{v.model_desc} {v.sub_model}</span>
+                  </td>
+                  <td className="px-3 py-4">
+                    <span className="px-3 py-1.5 bg-gray-50 text-gray-600 rounded-lg text-sm font-bold border border-gray-100">
+                      {v.tax_invoice_no || v.invoice_no || 'ระบุเลขที่...'}
+                    </span>
+                  </td>
+                  <td className="px-3 py-4">
+                    <span className="text-sm font-semibold text-gray-400 italic">
+                      {(() => {
+                        const dateStr = v.tax_invoice_date || v.invoice_date;
+                        if (!dateStr) return 'วว/ดด/ปปปป';
+                        
+                        // If it's already formatted as ISO date string (YYYY-MM-DD)
+                        const onlyDate = typeof dateStr === 'string' ? dateStr.split('T')[0] : '';
+                        const parts = onlyDate.split('-');
+                        if (parts.length === 3) {
+                          const y = parseInt(parts[0], 10);
+                          const m = parseInt(parts[1], 10);
+                          const d = parseInt(parts[2], 10);
+                          return `${d}/${m}/${y + 543}`;
+                        }
+                        
+                        // Otherwise, fallback safely to default format
+                        try {
+                          return new Date(dateStr).toLocaleDateString('th-TH');
+                        } catch {
+                          return String(dateStr);
+                        }
+                      })()}
+                    </span>
                   </td>
                   <td className="px-3 py-4 text-center">
                     <span className="font-semibold text-gray-500 text-sm">{v.engine_size ? `${v.engine_size}` : '-'}</span>
@@ -97,8 +131,12 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                     <span className="text-sm font-semibold text-gray-400 tabular-nums">{v.mileage?.toLocaleString() || 0} กม.</span>
                   </td>
                   <td className="px-3 py-4 text-center">
-                    <span className={`px-4 py-1.5 rounded text-sm font-semibold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>
-                      {v.condition || 'รถใหม่'}
+                    <span className={`px-4 py-1.5 rounded text-sm font-semibold uppercase tracking-widest ${
+                      v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 
+                      v.condition === 'รถมือสอง' ? 'bg-indigo-50 text-indigo-600 border border-indigo-100' :
+                      'bg-gray-50 text-gray-400 border border-gray-200'
+                    }`}>
+                      {v.condition || defaultCondition}
                     </span>
                   </td>
                   <td className="px-3 py-4 text-center">
@@ -126,12 +164,14 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                   <td className="px-3 py-4 text-right font-semibold text-emerald-600 text-sm tabular-nums tracking-tight">
                     {((v.sale_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>
-                  <td className="px-3 py-4 text-center">
-                    <div className="flex justify-center gap-1.5">
-                      <button onClick={() => onEditVehicle(v)} className="w-8 h-8 flex items-center justify-center rounded-xl text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all " title="แก้ไข"><FaPencil size={12} /></button>
-                      <button onClick={() => onDeleteVehicle(v.id)} className="w-8 h-8 flex items-center justify-center rounded-xl text-rose-300 hover:text-rose-500 hover:bg-rose-50 transition-all " title="ลบ"><FaTrash size={12} /></button>
-                    </div>
-                  </td>
+                  {!isReadOnly && (
+                    <td className="px-3 py-4 text-center">
+                      <div className="flex justify-center gap-1.5">
+                        <button onClick={() => onEditVehicle(v)} className="w-8 h-8 flex items-center justify-center rounded-xl text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all " title="แก้ไข"><FaPencil size={12} /></button>
+                        <button onClick={() => onDeleteVehicle(v.id)} className="w-8 h-8 flex items-center justify-center rounded-xl text-rose-300 hover:text-rose-500 hover:bg-rose-50 transition-all " title="ลบ"><FaTrash size={12} /></button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}

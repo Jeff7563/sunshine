@@ -1,6 +1,8 @@
 import React from 'react';
 import { IconType } from 'react-icons';
 import { Pagination } from './';
+import { TbAlertCircle } from 'react-icons/tb';
+
 
 export interface ColumnDefinition<T> {
   header: React.ReactNode;
@@ -12,7 +14,7 @@ export interface ColumnDefinition<T> {
   width?: string;
 }
 
-interface DashboardMainTableProps<T> {
+export interface DashboardMainTableProps<T> {
   // Header Props
   title: string;
   subtitle?: string;
@@ -37,6 +39,9 @@ interface DashboardMainTableProps<T> {
   };
   footer?: React.ReactNode;
   isWhiteHeader?: boolean;
+  error?: string | null;
+  rowClassName?: (item: T) => string;
+  getRowStyle?: (item: T) => string;
 }
 
 const DashboardMainTable = <T extends { id?: number | string }>({
@@ -51,7 +56,10 @@ const DashboardMainTable = <T extends { id?: number | string }>({
   onRowClick,
   pagination,
   footer,
-  isWhiteHeader = false
+  isWhiteHeader = false,
+  error = null,
+  rowClassName,
+  getRowStyle
 }: DashboardMainTableProps<T>) => {
   const Icon = icon;
 
@@ -61,7 +69,7 @@ const DashboardMainTable = <T extends { id?: number | string }>({
       <div className={`${isWhiteHeader ? 'bg-white' : 'bg-gray-950'} px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500 relative overflow-hidden group`}>
         {/* Subtle Background Glow */}
         <div className={`absolute top-0 right-0 w-64 h-64 ${isWhiteHeader ? 'bg-orange-500/10' : 'bg-orange-500'} rounded-full blur-[100px] ${isWhiteHeader ? 'opacity-100' : 'opacity-10'} -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:opacity-20 transition-opacity`} />
-        
+
         <div className="flex items-center gap-4 relative z-10">
           <div className={`p-3 ${isWhiteHeader ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-gray-900 border-gray-800 text-orange-500'} border rounded-2xl shadow-sm group-hover:scale-105 transition-transform`}>
             <Icon size={28} />
@@ -84,6 +92,14 @@ const DashboardMainTable = <T extends { id?: number | string }>({
         )}
       </div>
 
+      {/* ⚠️ Error Alert Area */}
+      {error && (
+        <div className="mx-8 mt-6 p-4 bg-red-50 border border-red-100 rounded-2xl text-red-600 text-sm font-bold flex items-center gap-3 animate-shake">
+          <TbAlertCircle size={20} className="shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* 📊 Table Content Area */}
       <div className="overflow-x-auto">
         <table className="w-full text-left">
@@ -92,9 +108,8 @@ const DashboardMainTable = <T extends { id?: number | string }>({
               {columns.map((col, idx) => (
                 <th
                   key={idx}
-                  className={`px-6 py-5 ${col.headerClassName || ''} ${
-                    col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
-                  }`}
+                  className={`px-6 py-5 ${col.headerClassName || ''} ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
+                    }`}
                   style={{ width: col.width }}
                 >
                   {col.header}
@@ -116,30 +131,43 @@ const DashboardMainTable = <T extends { id?: number | string }>({
                 </td>
               </tr>
             ) : (
-              data.map((item, rowIdx) => (
-                <tr
-                  key={item.id || rowIdx}
-                  onClick={() => onRowClick?.(item)}
-                  className={`group transition-all border-b border-gray-50 last:border-0 hover:bg-orange-50/30 ${
-                    onRowClick ? 'cursor-pointer' : ''
-                  }`}
-                >
-                  {columns.map((col, colIdx) => (
-                    <td
-                      key={colIdx}
-                      className={`px-6 py-6 text-sm font-semibold text-gray-950 ${col.className || ''} ${
-                        col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
-                      }`}
-                    >
-                      {col.render
-                        ? col.render(item, rowIdx)
-                        : col.key
-                        ? (item as any)[col.key]
-                        : null}
-                    </td>
-                  ))}
-                </tr>
-              ))
+              data.map((item, rowIdx) => {
+                const customClass = rowClassName?.(item) || getRowStyle?.(item) || '';
+                return (
+                  <tr
+                    key={item.id || rowIdx}
+                    onClick={() => onRowClick?.(item)}
+                    className={`group transition-all border-b border-gray-50 last:border-0 hover:bg-orange-50/30 ${onRowClick ? 'cursor-pointer' : ''
+                      } ${customClass}`}
+                  >
+                    {columns.map((col, colIdx) => {
+                      const isFirstCol = colIdx === 0;
+                      // Directly check status for the red bar to be 100% reliable
+                      const isCancelled = (item as any).status === 'cancelled' || (item as any).current_status === 'C' || (item as any).stock_status === 'รถคืน';
+                      const hasRedBar = isFirstCol && isCancelled;
+                      
+                      return (
+                        <td
+                          key={colIdx}
+                          className={`px-6 py-6 text-sm font-semibold text-gray-950 ${col.className || ''} ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
+                            } ${hasRedBar ? 'relative pl-8' : ''}`}
+                        >
+                          {/* 🚩 The Immortal Red Bar - Direct Injection */}
+                          {hasRedBar && (
+                            <div className="absolute left-0 top-0 bottom-0 w-[6px] bg-red-500 z-50 shadow-[2px_0_10px_rgba(239,68,68,0.3)]" />
+                          )}
+                          
+                          {col.render
+                            ? col.render(item, rowIdx)
+                            : col.key
+                              ? (item as any)[col.key]
+                              : null}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

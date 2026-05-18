@@ -1,6 +1,6 @@
 import { FaPencil } from "react-icons/fa6";
-import FormSection from "../../shared/components/FormSection";
-import FormInput from "../../shared/components/FormInput";
+import FormInput from "@/features/parameters/shared/components/FormInput";
+import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
@@ -8,9 +8,10 @@ import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
-import ActionButtons from "../../shared/components/ActionButtons";
+import ActionButtons from "../../../shared/components/ActionButtons";
 import type { BrandItem, BrandFormData } from "../types";
-import { BRAND_MOCK_DATA, BRAND_INITIAL_FORM } from "../mocks/brand.mocks";
+import { MOCK_BRANDS } from "../../../../../mocks";
+const BRAND_INITIAL_FORM = { brand_name: "", remark: "", is_active: true };
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -30,7 +31,7 @@ const BrandSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<BrandItem, BrandFormData>({
-    initialData: BRAND_MOCK_DATA,
+    initialData: MOCK_BRANDS as any,
     initialForm: BRAND_INITIAL_FORM,
     searchFields: ["brand_id", "brand_name", "remark"],
     toFormData: (item) => ({

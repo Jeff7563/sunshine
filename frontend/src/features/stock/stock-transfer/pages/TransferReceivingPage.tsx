@@ -4,9 +4,10 @@ import { TbPackageImport, TbFileDescription, TbTrash } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import { LookupModal, ScrollToTop, InquiryButton, StickyFormHeader, ActionSpeedDial } from '../../components';
+import type { BranchItem, WarehouseItem } from '../../types';
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useStockTransfer } from '../hooks/useStockTransfer';
@@ -18,7 +19,7 @@ const today = new Date().toISOString().split('T')[0] ?? '';
 
 const emptyForm: TransferReceivingFormData = {
   transfer_date: '', transfer_no: '', receive_date: today,
-  dispatch_branch_id: 0, receiving_branch_id: 0, to_warehouse_id: 0,
+  from_branch_id: 0, to_branch_id: 0, to_warehouse_id: 0,
   sender_staff_id: '', receiver_staff_id: '', approver_id: '',
   created_by: '', created_date: '',
 };
@@ -42,9 +43,9 @@ const TransferReceivingPage = () => {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User'
     : 'User';
 
-  const { items: branches } = useStockBranch();
-  const { items: warehouses } = useStockWarehouse();
-  const { items: savedItems, updateItem, receiveItem } = useStockTransfer();
+  const { items: branches } = useSetupBranch();
+  const { items: warehouses } = useSetupWarehouse();
+  const { items: savedItems, receiveItem } = useStockTransfer();
 
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
@@ -82,15 +83,15 @@ const TransferReceivingPage = () => {
     navigate('/stock/transfer');
   };
 
-  const activeBranches = branches.filter(b => b.is_active);
-  const activeWarehouses = warehouses.filter(w => w.is_active);
-  const filteredWarehouses = activeWarehouses.filter(w => w.branch_id === formData.receiving_branch_id);
+  const activeBranches = branches.filter((b: BranchItem) => b.is_active);
+  const activeWarehouses = warehouses.filter((w: WarehouseItem) => w.is_active);
+  const filteredWarehouses = activeWarehouses.filter((w: WarehouseItem) => w.branch_id === formData.to_branch_id);
 
   const inquiryData = useMemo(() => {
     return savedItems.filter(i => i.status === 'approved').map(item => ({
       ...item,
-      from_branch_name: branches.find(b => b.branch_id === item.from_branch_id || b.id === item.from_branch_id)?.branch_name || '-',
-      to_branch_name: branches.find(b => b.branch_id === item.to_branch_id || b.id === item.to_branch_id)?.branch_name || '-'
+      from_branch_name: branches.find((b: BranchItem) => b.branch_id === item.from_branch_id || b.id === item.from_branch_id)?.branch_name || '-',
+      to_branch_name: branches.find((b: BranchItem) => b.branch_id === item.to_branch_id || b.id === item.to_branch_id)?.branch_name || '-'
     }));
   }, [savedItems, branches]);
 
@@ -125,8 +126,8 @@ const TransferReceivingPage = () => {
                   ...formData,
                   transfer_no: item.transfer_no,
                   transfer_date: item.transfer_date,
-                  dispatch_branch_id: item.from_branch_id,
-                  receiving_branch_id: item.to_branch_id,
+                  from_branch_id: item.from_branch_id,
+                  to_branch_id: item.to_branch_id || 0,
                   sender_staff_id: item.transfer_staff_id,
                   approver_id: item.approver_id || '',
                   remark: item.remark
@@ -135,11 +136,13 @@ const TransferReceivingPage = () => {
                   id: v.id,
                   chassis_no: v.chassis_no,
                   brand: v.brand,
+                  model_name: v.model_name || v.model || v.model_desc || '-',
                   model_desc: v.model || v.model_desc,
                   color: v.color,
-                  engine_size: v.engine_size?.toString() || v.cc?.toString(),
-                  type_code: v.type_code || v.type,
+                  engine_size: v.engine_size?.toString() || (v as any).cc?.toString(),
+                  type_code: v.type_code || (v as any).type,
                   engine_no: v.engine_no,
+                  condition: v.condition || 'รถใหม่',
                   aging_days: 0,
                   transfer_status: 'PS'
                 })));
@@ -216,7 +219,7 @@ const TransferReceivingPage = () => {
                           <td className="px-6 py-6 text-sm font-bold text-gray-900 tabular-nums">{v.engine_size} CC</td>
                           <td className="px-6 py-6 text-sm font-bold text-gray-500">{v.engine_no || '-'}</td>
                           <td className="px-6 py-6 text-center"><span className="px-3 py-1 bg-gray-950 text-orange-500 rounded-lg text-[11px] font-bold border border-gray-800 uppercase tracking-widest shadow-lg">{v.transfer_status || 'PS'}</span></td>
-                          <td className="px-6 py-6 text-center">{agingBadge(v.aging_days)}</td>
+                          <td className="px-6 py-6 text-center">{agingBadge(v.aging_days || 0)}</td>
                           <td className="px-10 py-6 text-center"><button onClick={() => handleDelete(v.id)} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl border border-transparent hover:border-orange-100 shadow-inner" title="ลบรายการ"><TbTrash size={20} /></button></td>
                         </tr>
                       ))}
@@ -232,11 +235,11 @@ const TransferReceivingPage = () => {
           )}
         </div>
       </div>
-      <LookupModal open={modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('dispatch_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
-      <LookupModal open={modals.receiveBranch} title="สาขารับงาน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('receiving_branch_id', b.id); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
-      <LookupModal open={modals.warehouse} title="คลังสินค้า" data={filteredWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('warehouse', false); }} onClose={() => setModal('warehouse', false)} />
-      <LookupModal open={modals.sender} title="เจ้าหน้าที่ส่งโอน" data={[{ id: 1, emp_code: 'S01', name: 'นายมานะ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('sender_staff_id', `${s.emp_code} - ${s.name}`); setModal('sender', false); }} onClose={() => setModal('sender', false)} />
-      <LookupModal open={modals.receiver} title="พนักงานรับของ" data={[{ id: 1, emp_code: 'R01', name: 'นายปิติ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
+      <LookupModal open={!!modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
+      <LookupModal open={!!modals.receiveBranch} title="สาขารับงาน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('to_branch_id', b.id); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
+      <LookupModal open={!!modals.warehouse} title="คลังสินค้า" data={filteredWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('warehouse', false); }} onClose={() => setModal('warehouse', false)} />
+      <LookupModal open={!!modals.sender} title="เจ้าหน้าที่ส่งโอน" data={[{ id: 1, emp_code: 'S01', name: 'นายมานะ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('sender_staff_id', `${s.emp_code} - ${s.name}`); setModal('sender', false); }} onClose={() => setModal('sender', false)} />
+      <LookupModal open={!!modals.receiver} title="พนักงานรับของ" data={[{ id: 1, emp_code: 'R01', name: 'นายปิติ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
       <ScrollToTop />
       <ActionSpeedDial 
         actions={['transfer_form']} 

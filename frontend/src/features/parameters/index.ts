@@ -1,5 +1,4 @@
 export { default as ParametersPage } from './pages/ParametersPage';
-export { default as SetupProductPage } from './setup-product/product-type/pages/SetupProductPage';
 export { default as ProductSetup } from './setup-product/product-type/pages/ProductSetup';
 
 export * from './setup-product/product-brand';
@@ -18,9 +17,14 @@ export * from './setup-company/insurance-companies';
 export * from './setup-company/name-prefixes';
 export * from './setup-company/setup-company-profile';
 
-export * from './setup-branch';
-export * from './setup-warehouse';
+export * from './setup-organization/branch';
+export * from './setup-organization/warehouse';
+export * from './setup-organization/company-license';
+export * from './setup-organization/departments';
+export * from './setup-organization/employees';
+export * from './setup-finance/finance-types';
+export * from './setup-finance/finance-payment';
 export * from './setup-sell/customer-profile';
 export * from './setup-sell/setup-nationality';
-export * from './setup-sell/setup-career';
-export * from './setup-sell/setup-residential';
+export * from './setup-scoring/setup-career';
+export * from './setup-scoring/setup-residential';

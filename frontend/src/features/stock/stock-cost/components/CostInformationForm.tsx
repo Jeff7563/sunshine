@@ -14,18 +14,27 @@ interface CostInformationFormProps {
   dueDate: string;
   editingId?: number | null;
   userName: string;
+  isReadOnly?: boolean;
 }
 
 const CostInformationForm = ({
   formData,
   setFormData,
   branches,
+  mockEmployees,
   openReceiveModal,
   setBranchModalOpen,
   setEmployeeModalOpen,
   setCreditorModalOpen,
   dueDate,
+  isReadOnly,
 }: CostInformationFormProps) => {
+  // Helper to find employee name
+  const getEmployeeDisplay = (id?: string) => {
+    if (!id) return '';
+    const emp = mockEmployees?.find(e => e.employee_code === id);
+    return emp ? `${id} - ${emp.display_name || emp.first_name + ' ' + emp.last_name}` : id;
+  };
   // Helper to format date to DD/MM/YYYY
   const formatDisplayDate = (dateStr: string) => {
     if (!dateStr || dateStr === '-') return '-';
@@ -68,6 +77,7 @@ const CostInformationForm = ({
               value={formData.record_date}
               onChange={(e) => setFormData(p => ({ ...p, record_date: e.target.value }))}
               required
+              disabled={isReadOnly}
             />
 
             <LookupInput
@@ -76,6 +86,7 @@ const CostInformationForm = ({
               onChange={e => setFormData(p => ({ ...p, receive_ref_no: e.target.value }))}
               onClick={openReceiveModal}
               placeholder="คลิกเพื่ออ้างอิงใบรับสินค้า..."
+              disabled={isReadOnly}
             />
 
             <LookupInput
@@ -83,6 +94,7 @@ const CostInformationForm = ({
               value={branches.find(b => b.id === formData.branch_id)?.branch_name || ''}
               onClick={setBranchModalOpen}
               icon={<TbFolder size={18} />}
+              disabled={isReadOnly}
             />
 
             <FormInput
@@ -90,6 +102,7 @@ const CostInformationForm = ({
               value={formData.delivery_no || ''}
               onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))}
               placeholder="ระบุเลขที่ใบส่งของ..."
+              disabled={isReadOnly}
             />
 
             <FormInput
@@ -97,13 +110,15 @@ const CostInformationForm = ({
               type="date"
               value={formData.delivery_date || ''}
               onChange={(e) => setFormData(p => ({ ...p, delivery_date: e.target.value }))}
+              disabled={isReadOnly}
             />
 
             <LookupInput
               label="ผู้รับสินค้า"
-              value={formData.receiver_id || ''}
+              value={getEmployeeDisplay(formData.receiver_id)}
               onClick={setEmployeeModalOpen}
               icon={<TbFolder size={18} />}
+              disabled={isReadOnly}
             />
 
             <LookupInput
@@ -111,6 +126,7 @@ const CostInformationForm = ({
               value={formData.supplier_id ? `${formData.supplier_id} | ${formData.creditor_name || ''}` : ''}
               onClick={setCreditorModalOpen}
               icon={<TbFolder size={18} />}
+              disabled={isReadOnly}
             />
 
             <div className="space-y-2">
@@ -123,11 +139,12 @@ const CostInformationForm = ({
                   <button
                     key={type.id}
                     type="button"
+                    disabled={isReadOnly}
                     onClick={() => setFormData(p => ({ ...p, payment_type: type.id as 1 | 2 }))}
                     className={`flex-1 py-2.5 text-sm font-bold transition-all rounded-xl ${formData.payment_type === type.id
                       ? 'bg-orange-500 text-white shadow-md scale-[1.02]'
                       : 'text-gray-400 hover:text-orange-500 hover:bg-orange-50/30'
-                      }`}
+                      } ${isReadOnly ? 'cursor-not-allowed opacity-70' : ''}`}
                   >
                     {type.label}
                   </button>
@@ -135,20 +152,6 @@ const CostInformationForm = ({
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-base font-semibold text-slate-500 ml-1">ประเภทค่าใช้จ่าย (Setup)</label>
-              <select 
-                value={formData.cost_type || ''} 
-                onChange={(e) => setFormData(p => ({ ...p, cost_type: e.target.value }))}
-                className="w-full px-5 py-3 rounded-xl border border-gray-200 text-sm focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none font-bold text-gray-900 transition-all shadow-sm bg-white"
-              >
-                <option value="">-- เลือกประเภทค่าใช้จ่าย --</option>
-                <option value="CAR">ต้นทุนตัวรถ (Vehicle Cost)</option>
-                <option value="TRN">ค่าขนส่ง (Transportation)</option>
-                <option value="INS">ค่าเบี้ยประกัน (Insurance)</option>
-                <option value="OTH">ค่าใช้จ่ายอื่นๆ (Others)</option>
-              </select>
-            </div>
 
             <div className="grid grid-cols-2 gap-6">
               <FormInput
@@ -157,7 +160,7 @@ const CostInformationForm = ({
                 inputMode="numeric"
                 value={formData.credit_days || 0}
                 onChange={(e) => setFormData(p => ({ ...p, credit_days: Number(e.target.value.replace(/[^0-9]/g, '')) }))}
-                disabled={formData.payment_type === 1}
+                disabled={isReadOnly || formData.payment_type === 1}
               />
               <div className="space-y-2">
                 <label className="text-base font-semibold text-slate-500 ml-1">วันครบกำหนด</label>
@@ -174,7 +177,8 @@ const CostInformationForm = ({
                 onChange={(e) => setFormData(p => ({ ...p, note: e.target.value }))} 
                 rows={2} 
                 placeholder="ระบุข้อความ..."
-                className="w-full px-5 py-3 rounded-2xl border border-gray-200 text-sm focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none font-medium text-gray-900 transition-all shadow-sm resize-none min-h-[100px] bg-gray-50/30 focus:bg-white" 
+                disabled={isReadOnly}
+                className={`w-full px-5 py-3 rounded-2xl border border-gray-200 text-sm focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none font-medium text-gray-900 transition-all shadow-sm resize-none min-h-[100px] bg-gray-50/30 focus:bg-white ${isReadOnly ? 'cursor-not-allowed' : ''}`} 
               />
             </div>
           </div>
@@ -201,7 +205,8 @@ const CostInformationForm = ({
                   type="text"
                   value={formData.tax_invoice_no || ''}
                   onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))}
-                  className="w-full px-5 py-3 rounded-xl border border-orange-100 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white font-bold text-slate-900 uppercase shadow-sm transition-all"
+                  disabled={isReadOnly}
+                  className={`w-full px-5 py-3 rounded-xl border border-orange-100 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white font-bold text-slate-900 uppercase shadow-sm transition-all ${isReadOnly ? 'cursor-not-allowed opacity-80' : ''}`}
                   placeholder="ระบุเลขใบกำกับ..."
                 />
               </div>
@@ -213,11 +218,12 @@ const CostInformationForm = ({
                     <button
                       key={rate}
                       type="button"
+                      disabled={isReadOnly}
                       onClick={() => setFormData(p => ({ ...p, vat_rate: rate }))}
                       className={`flex-1 py-3 text-sm font-bold transition-all rounded-xl ${formData.vat_rate === rate
                         ? 'bg-orange-500 text-white shadow-md scale-[1.02]'
                         : 'text-orange-300 hover:text-orange-500 hover:bg-orange-50/50'
-                        }`}
+                        } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
                     >
                       {rate === 7 ? 'VAT 7%' : 'Non-VAT (0%)'}
                     </button>
@@ -233,6 +239,7 @@ const CostInformationForm = ({
                     value={formData.tax_invoice_date || ''}
                     onChange={e => setFormData(p => ({ ...p, tax_invoice_date: e.target.value }))}
                     className="!border-orange-100 focus:!border-orange-400 bg-white"
+                    disabled={isReadOnly}
                   />
                   <FormInput
                     label="วันที่ได้รับจริง"
@@ -240,6 +247,15 @@ const CostInformationForm = ({
                     value={formData.tax_received_date || ''}
                     onChange={e => setFormData(p => ({ ...p, tax_received_date: e.target.value }))}
                     className="!border-orange-100 focus:!border-orange-400 bg-white"
+                    disabled={isReadOnly}
+                  />
+                  <FormInput
+                    label="ผู้ออกใบกำกับภาษี"
+                    value={formData.invoice_issuer_name || ''}
+                    onChange={e => setFormData(p => ({ ...p, invoice_issuer_name: e.target.value }))}
+                    placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
+                    className="!border-orange-100 focus:!border-orange-400 bg-white"
+                    disabled={isReadOnly}
                   />
                 </div>
               </div>
@@ -255,11 +271,12 @@ const CostInformationForm = ({
                     <button
                       key={status.id}
                       type="button"
+                      disabled={isReadOnly}
                       onClick={() => setFormData(p => ({ ...p, status: status.id as 'recorded' | 'pending' | 'cancelled' }))}
                       className={`flex-1 flex flex-col items-center justify-center py-4 rounded-2xl border transition-all text-sm font-bold ${formData.status === status.id
                         ? `${status.activeColor} text-white border-transparent shadow-lg scale-[1.05]`
                         : `${status.baseBg} ${status.baseBorder} ${status.baseText} opacity-40 hover:opacity-100 hover:scale-[1.02]`
-                        }`}
+                        } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
                     >
                       {status.label}
                     </button>

@@ -1,16 +1,16 @@
-﻿import { FaLayerGroup } from "react-icons/fa6";
-import FormSection from "../../shared/components/FormSection";
-import FormInput from "../../shared/components/FormInput";
-import StatusBadge from "../../shared/components/StatusBadge";
+import { FaLayerGroup } from "react-icons/fa6";
+import FormInput from "@/features/parameters/shared/components/FormInput";
+import FormSection from "@/features/parameters/shared/components/FormSection";
+import IsActive from "../../../shared/components/IsActive";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
-import ActionButtons from "../../shared/components/ActionButtons";
+import ActionButtons from "../../../shared/components/ActionButtons";
 import type { GradeItem, GradeFormData } from "../types";
-import { GRADE_MOCK_DATA, GRADE_INITIAL_FORM } from "../mocks/grades.mocks";
+import { MOCK_GRADES, INITIAL_GRADE_FORM } from "@/mocks/parameters";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 const GradesSetup = () => {
@@ -22,15 +22,14 @@ const GradesSetup = () => {
     setSearchTerm,
     formData,
     updateField,
-    setItems,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
   } = useSetupCrud<GradeItem, GradeFormData>({
-    initialData: GRADE_MOCK_DATA,
-    initialForm: GRADE_INITIAL_FORM,
+    initialData: MOCK_GRADES,
+    initialForm: INITIAL_GRADE_FORM,
     searchFields: ["grade_name", "grade_description"],
     idField: "grade_id",
     toFormData: (item) => ({
@@ -71,19 +70,9 @@ const GradesSetup = () => {
       align: "center",
       width: "150px",
       render: (item) => (
-        <StatusBadge
-          isActive={item.is_active ?? item.isActive !== false}
-          type="active"
-          onChange={(v) => {
-            setItems((prev: GradeItem[]) =>
-              prev.map((it) =>
-                it.grade_id === item.grade_id
-                  ? { ...it, is_active: v, isActive: v }
-                  : it,
-              ),
-            );
-          }}
-        />
+        <span className={(item.is_active ?? item.isActive !== false) ? "text-green-600" : "text-red-600"}>
+          {(item.is_active ?? item.isActive !== false) ? "เปิด" : "ปิด"}
+        </span>
       ),
     },
     {
@@ -132,9 +121,8 @@ const GradesSetup = () => {
             </div>
           </div>
           <div className="mt-4">
-            <StatusBadge
-              isActive={formData.is_active}
-              type="status"
+            <IsActive
+              value={formData.is_active}
               onChange={(v) => updateField("is_active", v)}
             />
           </div>
