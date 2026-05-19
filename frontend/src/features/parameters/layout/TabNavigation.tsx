@@ -59,14 +59,14 @@ const parametersMenuItems: NavMenuItem[] = [
         label: "บริษัทไฟแนนซ์",
       },
 
-      // {
-      //   path: "/parameters/setup-company/vendor-companies",
-      //   label: "บริษัทเจ้าหนี้",
-      // },
       {
-        path: "/parameters/setup-company/creditor-profiles",
-        label: "ประวัติเจ้าหนี้",
+        path: "/parameters/setup-company/vendor-companies",
+        label: "บริษัทเจ้าหนี้",
       },
+      // {
+      //   path: "/parameters/setup-company/creditor-profiles",
+      //   label: "ประวัติเจ้าหนี้",
+      // },
       {
         path: "/parameters/setup-company/name-prefixes",
         label: "คำนำหน้าชื่อ",

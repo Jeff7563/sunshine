@@ -120,13 +120,13 @@ export const INITIAL_REJECTION_REASON_FORM = {
 };
 
 export const MOCK_NAME_PREFIXES = [
-  { id: 1, prefixCode: '01', prefixName: 'นาย'    },
-  { id: 2, prefixCode: '02', prefixName: 'นาง'    },
-  { id: 3, prefixCode: '03', prefixName: 'นางสาว' },
-  { id: 4, prefixCode: '04', prefixName: 'ดร.'    },
-  { id: 5, prefixCode: '05', prefixName: 'ผศ.'    },
-  { id: 6, prefixCode: '06', prefixName: 'รศ.'    },
-  { id: 7, prefixCode: '07', prefixName: 'ศ.'     },
+  { id: 1, code: '01', name: 'นาย', remark: null, is_active: true },
+  { id: 2, code: '02', name: 'นาง', remark: null, is_active: true },
+  { id: 3, code: '03', name: 'นางสาว', remark: null, is_active: true },
+  { id: 4, code: '04', name: 'ดร.', remark: null, is_active: true },
+  { id: 5, code: '05', name: 'ผศ.', remark: null, is_active: true },
+  { id: 6, code: '06', name: 'รศ.', remark: null, is_active: true },
+  { id: 7, code: '07', name: 'ศ.', remark: null, is_active: true },
 ];
 
 export const MOCK_BANKS = [
@@ -193,8 +193,10 @@ export const INITIAL_COLOR_FORM = {
 };
 
 export const INITIAL_NAME_PREFIX_FORM = {
-  prefixCode: '',
-  prefixName: '',
+  code: '',
+  name: '',
+  remark: '',
+  is_active: true,
 };
 
 export const MOCK_GRADES = [

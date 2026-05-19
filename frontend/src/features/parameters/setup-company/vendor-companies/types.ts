@@ -1,6 +1,6 @@
-export type VendorType = 'goods' | 'service' | 'goods_service';
-export type PaymentMethod = 'cash' | 'transfer' | 'cheque' | 'credit';
-export type OrgType = 'head-office' | 'branch';
+export type VendorType = 'COMPANY' | 'PERSON';
+export type PaymentMethod = 'CASH' | 'TRANSFER' | 'CHEQUE' | 'CREDIT';
+export type OrgType = 'HQ' | 'BRANCH';
 
 export interface VendorCompany {
   id: number;
@@ -13,6 +13,7 @@ export interface VendorCompany {
   vendor_type: VendorType;
   account_code: string;
   customer_ref_id: string;
+  vendor_ref_id: string;
   tax_id: string;
   org_type: OrgType;
   branch_no: string;
@@ -22,6 +23,7 @@ export interface VendorCompany {
 }
 
 export interface VendorCompanyFormData {
+  vendor_id: number;
   vendor_name: string;
   address: string;
   phone_no: string;
@@ -30,6 +32,7 @@ export interface VendorCompanyFormData {
   vendor_type: VendorType;
   account_code: string;
   customer_ref_id: string;
+  vendor_ref_id: string;
   tax_id: string;
   org_type: OrgType;
   branch_no: string;
