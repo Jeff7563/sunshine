@@ -1,4 +1,5 @@
 export interface DepartmentFormData {
+  dept_id?: number;
   dept_name: string;
   org_type: string;
   remark: string;
@@ -6,6 +7,7 @@ export interface DepartmentFormData {
 }
 
 export interface DepartmentResult {
+  id?: number | string;
   dept_id: number;
   dept_name: string;
   org_type: string;

@@ -228,6 +228,20 @@ const VendorPage = () => {
       ),
     },
     {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
+      render: (item) => (
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
+      ),
+    },
+    {
       header: "จัดการ",
       align: "center",
       width: "10%",

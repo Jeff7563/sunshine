@@ -17,7 +17,7 @@ import type {
   ReturnedCheckReason,
 } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-import { MOCK_RETURNED_CHECK_REASONS as RETURNED_CHECK_REASON_MOCKS } from '@/mocks';
+import { MOCK_RETURNED_CHECK_REASONS as RETURNED_CHECK_REASON_MOCKS } from "@/mocks";
 const RETURNED_CHECK_REASON_LOOKUP_DATA: any[] = [];
 
 const defaultFormData: ReturnedCheckReasonFormData = {
@@ -77,10 +77,10 @@ const ReturnedCheckReasonPage = () => {
   const fetchItems = async () => {
     setLoading(true);
     try {
-      // Use mock data
-      const mappedData = RETURNED_CHECK_REASON_MOCKS.map((item) => ({
+      // Use mock data and map id to returned_check_reason_id
+      const mappedData = RETURNED_CHECK_REASON_MOCKS.map((item: any) => ({
         ...item,
-        id: item.returned_check_reason_id,
+        returned_check_reason_id: item.id,
       }));
       setItems(mappedData);
     } catch (err) {
@@ -128,8 +128,12 @@ const ReturnedCheckReasonPage = () => {
       align: "center",
       width: "150px",
       render: (item) => (
-        <span className={item.is_active !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active !== false ? 'เปิด' : 'ปิด'}
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -288,17 +292,19 @@ const ReturnedCheckReasonPage = () => {
     </>
   );
 
-const getReturnedCheckReasonDisplayValue = (code: string | null | undefined) => {
- 
-  if (!code) return '';
+  const getReturnedCheckReasonDisplayValue = (
+    code: string | null | undefined,
+  ) => {
+    if (!code) return "";
 
-  const data = RETURNED_CHECK_REASON_LOOKUP_DATA as unknown as ReturnedCheckReason[];
-  const reason = data.find((item) => String(item.returned_check_code) === String(code));
+    const data =
+      RETURNED_CHECK_REASON_LOOKUP_DATA as unknown as ReturnedCheckReason[];
+    const reason = data.find(
+      (item) => String(item.returned_check_code) === String(code),
+    );
 
-  return reason 
-    ? `${reason.returned_check_code} ` 
-    : code;
-};
+    return reason ? `${reason.returned_check_code} ` : code;
+  };
 
   return (
     <div className="space-y-6">
@@ -326,7 +332,9 @@ const getReturnedCheckReasonDisplayValue = (code: string | null | undefined) => 
               onChange={(value) =>
                 setFormData({ ...formData, returned_check_code: value })
               }
-              displayValue={getReturnedCheckReasonDisplayValue(formData.returned_check_code)}
+              displayValue={getReturnedCheckReasonDisplayValue(
+                formData.returned_check_code,
+              )}
               onSelect={(item) => {
                 setFormData({
                   ...formData,

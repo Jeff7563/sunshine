@@ -13,7 +13,10 @@ import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { filterItems } from "../../../shared/utils/filterUtils";
 
 import type { PaymentItemFormData, PaymentItemItem } from "../types";
-import { MOCK_PAYMENT_CODES as PAYMENT_ITEM_CODE_LOOKUP_DATA, MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA } from '@/mocks';
+import {
+  MOCK_PAYMENT_CODES as PAYMENT_ITEM_CODE_LOOKUP_DATA,
+  MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA,
+} from "@/mocks";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 const getPaymentItemCodeDisplay = (code: string): string => {
@@ -61,7 +64,7 @@ const emptyFormData: PaymentItemFormData = {
   payment_account_name: "",
   other_receivable_account_code: "",
   other_receivable_account_name: "",
-  wht_percentage: '',
+  wht_percentage: "",
   description: "",
   includes_vat: false,
   is_expense_side: false,
@@ -234,10 +237,13 @@ const PaymentItemSetup = () => {
       width: "7%",
       render: (item) => (
         <div className="flex justify-center">
-          <IsActive
-            value={item.is_active}
-            onChange={(v) => handleToggleActive(item.id, v)}
-          />
+          <span
+            className={
+              item.is_active !== false ? "text-green-600" : "text-red-600"
+            }
+          >
+            {item.is_active !== false ? "เปิด" : "ปิด"}
+          </span>
         </div>
       ),
     },
@@ -348,14 +354,14 @@ const PaymentItemSetup = () => {
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleToggleActive = async (id: number, value: boolean) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, is_active: value } : item,
-      ),
-    );
-    await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
-  };
+  // const handleToggleActive = async (id: number, value: boolean) => {
+  //   setItems((prev) =>
+  //     prev.map((item) =>
+  //       item.id === id ? { ...item, is_active: value } : item,
+  //     ),
+  //   );
+  //   await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
+  // };
 
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete(

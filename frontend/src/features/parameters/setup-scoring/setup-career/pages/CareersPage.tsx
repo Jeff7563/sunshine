@@ -61,9 +61,13 @@ const CareersPage = () => {
       align: 'center',
       width: '20%',
       render: (item) => (
-        <div className="flex justify-center">
-          <IsActive value={Boolean(item.is_active ?? true)} onChange={(v) => handleToggleActive(item.id, v)} />
-        </div>
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
       ),
     },
     {

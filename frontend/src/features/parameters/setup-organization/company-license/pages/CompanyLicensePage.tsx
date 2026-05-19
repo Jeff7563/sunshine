@@ -94,9 +94,11 @@ const CompanyLicensePage = () => {
       width: "8%",
       render: (item: SoftwareLicenseCompany) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
         >
-          {item.is_active ? "เปิดใช้งาน" : "ปิดใช้งาน"}
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },

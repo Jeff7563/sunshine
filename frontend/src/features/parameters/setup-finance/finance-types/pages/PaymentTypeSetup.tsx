@@ -1,50 +1,57 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbReceipt } from 'react-icons/tb';
-import { FaPiggyBank } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
-import LookupInput from '../../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../../components/LookupModal';
+import { useState, useMemo, useRef, useEffect } from "react";
+import { TbEdit, TbTrash, TbPlus, TbX, TbReceipt } from "react-icons/tb";
+import { FaPiggyBank } from "react-icons/fa6";
+import { Alert } from "../../../../../utils/sweetalert";
+import LookupInput from "../../../../../components/LookupInput";
+import type { LookupColumn } from "../../../../../components/LookupModal";
 
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import { filterItems } from '../../../shared/utils/filterUtils';
+import FormInput from "../../../shared/components/FormInput";
+import IsActive from "../../../shared/components/IsActive";
+import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import FormSection from "../../../shared/components/FormSection";
+import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { filterItems } from "../../../shared/utils/filterUtils";
 
-import type { PaymentTypeFormData, PaymentTypeItem } from '../types';
-import { MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA, MOCK_PAYMENT_CODES as PAYMENT_CODE_LOOKUP_DATA } from '@/mocks';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import type { PaymentTypeFormData, PaymentTypeItem } from "../types";
+import {
+  MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA,
+  MOCK_PAYMENT_CODES as PAYMENT_CODE_LOOKUP_DATA,
+} from "@/mocks";
+import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 const getPaymentCodeDisplay = (code: string): string => {
-  if (!code) return '';
+  if (!code) return "";
   const selected = PAYMENT_CODE_LOOKUP_DATA.find((item) => item.code === code);
   if (!selected) return code;
   return `${selected.code} - ${selected.name}`;
 };
 
 const getReceivingAccountDisplay = (code: string): string => {
-  if (!code) return '';
-  const selected = CHART_OF_ACCOUNTS_DATA.find((item) => item.account_code === code);
+  if (!code) return "";
+  const selected = CHART_OF_ACCOUNTS_DATA.find(
+    (item) => item.account_code === code,
+  );
   if (!selected) return code;
   return `${selected.account_code} - ${selected.account_name}`;
 };
 
 const getPaymentAccountDisplay = (code: string): string => {
-  if (!code) return '';
-  const selected = CHART_OF_ACCOUNTS_DATA.find((item) => item.account_code === code);
+  if (!code) return "";
+  const selected = CHART_OF_ACCOUNTS_DATA.find(
+    (item) => item.account_code === code,
+  );
   if (!selected) return code;
   return `${selected.account_code} - ${selected.account_name}`;
 };
 
 const emptyFormData: PaymentTypeFormData = {
-  payment_code: '',
-  payment_name: '',
-  receiving_account_code: '',
-  receiving_account_name: '',
-  payment_account_code: '',
-  payment_account_name: '',
-  description: '',
+  payment_code: "",
+  payment_name: "",
+  receiving_account_code: "",
+  receiving_account_name: "",
+  payment_account_code: "",
+  payment_account_name: "",
+  description: "",
   issue_receipt_immediately: false,
   send_to_payin: false,
   is_active: true,
@@ -56,31 +63,33 @@ const PaymentTypeSetup = () => {
   const [items, setItems] = useState<PaymentTypeItem[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<PaymentTypeFormData>({ ...emptyFormData });
-  const [searchTerm] = useState('');
+  const [formData, setFormData] = useState<PaymentTypeFormData>({
+    ...emptyFormData,
+  });
+  const [searchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const paymentCodeLookupColumns: LookupColumn[] = [
-    { key: 'code', label: 'รหัสชำระเงิน' },
-    { key: 'name', label: 'ชื่อวิธีชำระเงิน' },
-    { key: 'description', label: 'รายละเอียด' },
+    { key: "code", label: "รหัสชำระเงิน" },
+    { key: "name", label: "ชื่อวิธีชำระเงิน" },
+    { key: "description", label: "รายละเอียด" },
   ];
 
   const receivingAccountLookupColumns: LookupColumn[] = [
-    { key: 'account_code', label: 'รหัสบัญชี' },
-    { key: 'account_name', label: 'ชื่อบัญชี' },
-    { key: 'account_type', label: 'ประเภท' },
-    { key: 'account_group', label: 'กลุ่มบัญชี' },
+    { key: "account_code", label: "รหัสบัญชี" },
+    { key: "account_name", label: "ชื่อบัญชี" },
+    { key: "account_type", label: "ประเภท" },
+    { key: "account_group", label: "กลุ่มบัญชี" },
   ];
 
   const paymentAccountLookupColumns: LookupColumn[] = [
-    { key: 'account_code', label: 'รหัสบัญชี' },
-    { key: 'account_name', label: 'ชื่อบัญชี' },
-    { key: 'account_type', label: 'ประเภท' },
-    { key: 'account_group', label: 'กลุ่มบัญชี' },
+    { key: "account_code", label: "รหัสบัญชี" },
+    { key: "account_name", label: "ชื่อบัญชี" },
+    { key: "account_type", label: "ประเภท" },
+    { key: "account_group", label: "กลุ่มบัญชี" },
   ];
 
   const filteredItems = useMemo(
@@ -88,9 +97,9 @@ const PaymentTypeSetup = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ['payment_code', 'payment_name'],
+        searchFields: ["payment_code", "payment_name"],
       }),
-    [items, searchTerm]
+    [items, searchTerm],
   );
 
   // Reset to page 1 when search term changes
@@ -107,94 +116,105 @@ const PaymentTypeSetup = () => {
 
   const columns: ColumnDefinition<PaymentTypeItem>[] = [
     {
-      header: 'รหัสการชำระเงิน',
-      key: 'payment_code',
-      width: '15%',
+      header: "รหัสการชำระเงิน",
+      key: "payment_code",
+      width: "15%",
       render: (item) => (
         <span className="font-medium text-gray-900">{item.payment_code}</span>
       ),
     },
     {
-      header: 'ชื่อวิธีชำระเงิน',
-      key: 'payment_name',
-      width: '15%',
+      header: "ชื่อวิธีชำระเงิน",
+      key: "payment_name",
+      width: "15%",
       render: (item) => (
         <span className="text-sm text-gray-700">{item.payment_name}</span>
       ),
     },
     {
-      header: 'บัญชีรับเงิน',
-      key: 'receiving_account_code',
-      width: '18%',
+      header: "บัญชีรับเงิน",
+      key: "receiving_account_code",
+      width: "18%",
       render: (item) => (
         <div>
-          <div className="font-medium text-gray-900">{item.receiving_account_code}</div>
-          <div className="text-xs text-gray-500">{item.receiving_account_name || '-'}</div>
+          <div className="font-medium text-gray-900">
+            {item.receiving_account_code}
+          </div>
+          <div className="text-xs text-gray-500">
+            {item.receiving_account_name || "-"}
+          </div>
         </div>
       ),
     },
     {
-      header: 'บัญชีจ่ายเงิน',
-      key: 'payment_account_code',
-      width: '18%',
+      header: "บัญชีจ่ายเงิน",
+      key: "payment_account_code",
+      width: "18%",
       render: (item) => (
         <div>
-          <div className="font-medium text-gray-900">{item.payment_account_code}</div>
-          <div className="text-xs text-gray-500">{item.payment_account_name || '-'}</div>
+          <div className="font-medium text-gray-900">
+            {item.payment_account_code}
+          </div>
+          <div className="text-xs text-gray-500">
+            {item.payment_account_name || "-"}
+          </div>
         </div>
       ),
     },
     {
-      header: 'ออกใบเสร็จทันที',
-      key: 'issue_receipt_immediately',
-      width: '12%',
-      align: 'center',
+      header: "ออกใบเสร็จทันที",
+      key: "issue_receipt_immediately",
+      width: "12%",
+      align: "center",
       render: (item) => (
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
             item.issue_receipt_immediately
-              ? 'bg-green-100 text-green-800'
-              : 'bg-gray-100 text-gray-600'
+              ? "bg-green-100 text-green-800"
+              : "bg-gray-100 text-gray-600"
           }`}
         >
-          {item.issue_receipt_immediately ? 'ใช่' : 'ไม่ใช่'}
+          {item.issue_receipt_immediately ? "ใช่" : "ไม่ใช่"}
         </span>
       ),
     },
     {
-      header: 'ส่งไป Pay-in',
-      key: 'send_to_payin',
-      width: '10%',
-      align: 'center',
+      header: "ส่งไป Pay-in",
+      key: "send_to_payin",
+      width: "10%",
+      align: "center",
       render: (item) => (
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
             item.send_to_payin
-              ? 'bg-blue-100 text-blue-800'
-              : 'bg-gray-100 text-gray-600'
+              ? "bg-blue-100 text-blue-800"
+              : "bg-gray-100 text-gray-600"
           }`}
         >
-          {item.send_to_payin ? 'ใช่' : 'ไม่ใช่'}
+          {item.send_to_payin ? "ใช่" : "ไม่ใช่"}
         </span>
       ),
     },
     {
-      header: 'สถานะ',
-      align: 'center',
-      width: '7%',
+      header: "สถานะ",
+      align: "center",
+      width: "7%",
       render: (item) => (
         <div className="flex justify-center">
-          <IsActive
-            value={item.is_active}
-            onChange={(v) => handleToggleActive(item.id, v)}
-          />
+          <span
+            className={
+              item.is_active !== false ? "text-green-600" : "text-red-600"
+            }
+          >
+            {item.is_active !== false ? "เปิด" : "ปิด"}
+          </span>
         </div>
       ),
     },
     {
-      header: 'จัดการ',
-      align: 'center',
-      width: '10%',
+      header: "จัดการ",
+      align: "center",
+      width: "10%",
       render: (item) => (
         <div className="flex items-center justify-center gap-2">
           <button
@@ -224,10 +244,7 @@ const PaymentTypeSetup = () => {
 
   const validateForm = () => {
     if (!formData.payment_code.trim() || !formData.payment_name.trim()) {
-      Alert.warning(
-        'ข้อมูลไม่ครบถ้วน',
-        'กรุณากรอกรหัสและชื่อวิธีชำระเงิน'
-      );
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและชื่อวิธีชำระเงิน");
       return false;
     }
     return true;
@@ -247,25 +264,28 @@ const PaymentTypeSetup = () => {
       if (editingId !== null) {
         setItems((prev) =>
           prev.map((item) =>
-            item.id === editingId ? { ...formData, id: editingId } : item
-          )
+            item.id === editingId ? { ...formData, id: editingId } : item,
+          ),
         );
       } else {
-        const newId = items.length > 0 ? Math.max(...items.map((i) => i.id)) + 1 : 1;
+        const newId =
+          items.length > 0 ? Math.max(...items.map((i) => i.id)) + 1 : 1;
         setItems((prev) => [...prev, { ...formData, id: newId }]);
       }
 
       await Alert.success(
-        editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-        editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว'
+        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
+        editingId !== null
+          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
+          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
       );
 
       resetForm();
     } catch (err) {
-      console.error('Error saving payment type:', err);
+      console.error("Error saving payment type:", err);
       await Alert.error(
-        'บันทึกไม่สำเร็จ',
-        err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลได้'
+        "บันทึกไม่สำเร็จ",
+        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลได้",
       );
     } finally {
       setIsSaving(false);
@@ -287,26 +307,28 @@ const PaymentTypeSetup = () => {
       is_active: item.is_active,
     });
     setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleToggleActive = async (id: number, value: boolean) => {
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, is_active: value } : item))
-    );
-    await Alert.success('อัพเดตสถานะ', 'สถานะถูกอัพเดตเรียบร้อยแล้ว');
-  };
+  // const handleToggleActive = async (id: number, value: boolean) => {
+  //   setItems((prev) =>
+  //     prev.map((item) =>
+  //       item.id === id ? { ...item, is_active: value } : item,
+  //     ),
+  //   );
+  //   await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
+  // };
 
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete(
-      'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
-      'ยืนยันการลบ'
+      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
+      "ยืนยันการลบ",
     );
 
     if (!result.isConfirmed) return;
 
     setItems((prev) => prev.filter((item) => item.id !== id));
-    await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+    await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
   };
 
   const headerActions = (
@@ -336,8 +358,8 @@ const PaymentTypeSetup = () => {
           ref={formSectionRef}
           title={
             editingId !== null
-              ? 'แก้ไขข้อมูลประเภทการชำระเงิน'
-              : 'เพิ่มประเภทการชำระเงินใหม่'
+              ? "แก้ไขข้อมูลประเภทการชำระเงิน"
+              : "เพิ่มประเภทการชำระเงินใหม่"
           }
           icon={TbReceipt}
         >
@@ -348,11 +370,13 @@ const PaymentTypeSetup = () => {
                 displayValue={getPaymentCodeDisplay(formData.payment_code)}
                 placeholder="เลือกรหัสการชำระเงิน..."
                 value={formData.payment_code}
-                onChange={(value) => setFormData({ ...formData, payment_code: value })}
+                onChange={(value) =>
+                  setFormData({ ...formData, payment_code: value })
+                }
                 onSelect={(item) => {
                   setFormData({
                     ...formData,
-                    payment_code: String((item as any).code ?? ''),
+                    payment_code: String((item as any).code ?? ""),
                   });
                 }}
                 lookupColumns={paymentCodeLookupColumns}
@@ -375,15 +399,21 @@ const PaymentTypeSetup = () => {
                 label="รหัสบัญชีรับเงิน"
                 placeholder="เลือกบัญชีรับเงิน..."
                 value={formData.receiving_account_code}
-                displayValue={getReceivingAccountDisplay(formData.receiving_account_code)}
+                displayValue={getReceivingAccountDisplay(
+                  formData.receiving_account_code,
+                )}
                 onChange={(value) =>
                   setFormData({ ...formData, receiving_account_code: value })
                 }
                 onSelect={(item) => {
                   setFormData({
                     ...formData,
-                    receiving_account_code: String((item as any).account_code ?? ''),
-                    receiving_account_name: String((item as any).account_name ?? ''),
+                    receiving_account_code: String(
+                      (item as any).account_code ?? "",
+                    ),
+                    receiving_account_name: String(
+                      (item as any).account_name ?? "",
+                    ),
                   });
                 }}
                 lookupColumns={receivingAccountLookupColumns}
@@ -396,15 +426,21 @@ const PaymentTypeSetup = () => {
                 label="รหัสบัญชีจ่ายเงิน"
                 placeholder="เลือกบัญชีจ่ายเงิน..."
                 value={formData.payment_account_code}
-                displayValue={getPaymentAccountDisplay(formData.payment_account_code)}
+                displayValue={getPaymentAccountDisplay(
+                  formData.payment_account_code,
+                )}
                 onChange={(value) =>
                   setFormData({ ...formData, payment_account_code: value })
                 }
                 onSelect={(item) => {
                   setFormData({
                     ...formData,
-                    payment_account_code: String((item as any).account_code ?? ''),
-                    payment_account_name: String((item as any).account_name ?? ''),
+                    payment_account_code: String(
+                      (item as any).account_code ?? "",
+                    ),
+                    payment_account_name: String(
+                      (item as any).account_name ?? "",
+                    ),
                   });
                 }}
                 lookupColumns={paymentAccountLookupColumns}
@@ -441,24 +477,21 @@ const PaymentTypeSetup = () => {
                     }
                     className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
                   />
-                  <span className="text-sm text-gray-700">
-                    ออกใบเสร็จทันที
-                  </span>
-                  
+                  <span className="text-sm text-gray-700">ออกใบเสร็จทันที</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer group">
                   <input
                     type="checkbox"
                     checked={formData.send_to_payin}
                     onChange={(e) =>
-                      setFormData({ ...formData, send_to_payin: e.target.checked })
+                      setFormData({
+                        ...formData,
+                        send_to_payin: e.target.checked,
+                      })
                     }
                     className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
                   />
-                  <span className="text-sm text-gray-700">
-                    ส่ง payin
-                  </span>
-                  
+                  <span className="text-sm text-gray-700">ส่ง payin</span>
                 </label>
               </div>
             </div>
@@ -477,10 +510,10 @@ const PaymentTypeSetup = () => {
               className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSaving
-                ? 'กำลังบันทึก...'
+                ? "กำลังบันทึก..."
                 : editingId !== null
-                ? 'บันทึกการแก้ไข'
-                : 'บันทึกข้อมูล'}
+                  ? "บันทึกการแก้ไข"
+                  : "บันทึกข้อมูล"}
             </button>
             <button
               onClick={resetForm}

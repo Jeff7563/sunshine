@@ -70,10 +70,13 @@ const SizeSetup = () => {
       align: "center",
       width: "150px",
       render: (item) => (
-        <IsActive
-          value={!!(item.is_active ?? item.isActive !== false)}
-          onChange={() => {}}
-        />
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
       ),
     },
     {

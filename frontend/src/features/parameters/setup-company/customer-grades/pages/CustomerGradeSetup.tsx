@@ -22,7 +22,7 @@ const defaultFormData: CustomerGradeFormData = {
   name: "",
   allow_credit: true,
   remark: "",
-  is_active: true, 
+  is_active: true,
 };
 
 const CustomerGradeSetup = () => {
@@ -112,13 +112,11 @@ const CustomerGradeSetup = () => {
       width: "10%",
       render: (item: CustomerGrade) => (
         <span
-          className={`px-2 py-1 rounded text-xs ${
-            item.is_active
-              ? "bg-green-100 text-green-700"
-              : "bg-red-100 text-red-700"
-          }`}
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
         >
-          {item.is_active ? "ใช้งาน" : "ไม่ใช้งาน"}
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -266,7 +264,9 @@ const CustomerGradeSetup = () => {
                     }
                     className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
                   />
-                  <span className="text-sm text-gray-700">ควรปล่อยสินเชื่อ</span>
+                  <span className="text-sm text-gray-700">
+                    ควรปล่อยสินเชื่อ
+                  </span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -278,7 +278,9 @@ const CustomerGradeSetup = () => {
                     }
                     className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
                   />
-                  <span className="text-sm text-gray-700">ไม่ควรปล่อยสินเชื่อ</span>
+                  <span className="text-sm text-gray-700">
+                    ไม่ควรปล่อยสินเชื่อ
+                  </span>
                 </label>
               </div>
             </div>
