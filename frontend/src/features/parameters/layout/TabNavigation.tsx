@@ -271,18 +271,8 @@ const TabNavigation = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      {activePageInfo && (
-        <div className="flex items-center gap-3 pb-1 border-b border-gray-100">
-          <div className="p-2 bg-orange-50 rounded-xl">
-            {activePageInfo.icon && <activePageInfo.icon className="w-5 h-5 text-orangeUKH" />}
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-gray-800">{activePageInfo.label}</h2>
-            <p className="text-xs text-gray-400">จัดการข้อมูล{activePageInfo.label}</p>
-          </div>
-        </div>
-      )}
+    
+      
 
       {/* Parameters Top Navigation Bar */}
       <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40]">

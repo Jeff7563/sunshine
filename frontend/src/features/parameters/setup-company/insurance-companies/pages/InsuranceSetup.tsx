@@ -229,7 +229,7 @@ const InsuranceSetup = () => {
     <div className="space-y-6">
       <SetupPageHeader
         title="บริษัทประกันภัย"
-        subtitle="Setup Insurance Companies - จัดการข้อมูลบริษัทประกันภัย"
+        subtitle=" จัดการข้อมูลบริษัทประกันภัย"
         icon={TbShieldCheck}
       />
 
