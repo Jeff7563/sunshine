@@ -8,16 +8,18 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import { MOCK_NAME_PREFIXES, INITIAL_NAME_PREFIX_FORM } from '@/mocks';
+import { INITIAL_NAME_PREFIX_FORM } from '@/mocks';
 import type { NamePrefix, NamePrefixFormData } from '../types';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import ActionButtons from '../../../shared/components/ActionButtons';
+import { namePrefixApi } from '../services/namePrefixApi';
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const NamePrefixSetup = () => {
-  const [items, setItems] = useState<NamePrefix[]>(MOCK_NAME_PREFIXES as any);
+  const [items, setItems] = useState<NamePrefix[]>([]);
+  const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<NamePrefixFormData>(INITIAL_NAME_PREFIX_FORM as any);
   const [showForm, setShowForm] = useState(false);
@@ -26,22 +28,36 @@ const NamePrefixSetup = () => {
   const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
+  const fetchItems = async () => {
+    try {
+      setLoading(true);
+      const data = await namePrefixApi.getAll();
+      setItems(data);
+    } catch (error) {
+      await Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถดึงข้อมูลได้');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchItems();
+  }, []);
+
   const filteredItems = useMemo(
     () =>
       filterItems({
         items,
         searchTerm,
-        searchFields: ['prefixCode', 'prefixName'],
+        searchFields: ['code', 'name'],
       }),
     [items, searchTerm]
   );
 
-  // Reset to page 1 when search term changes
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
 
-  // Calculate paginated data
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
@@ -51,13 +67,23 @@ const NamePrefixSetup = () => {
   const columns: ColumnDefinition<NamePrefix>[] = [
     {
       header: 'รหัสคำนำหน้า',
-      key: 'prefixCode',
+      key: 'code',
       width: '20%',
     },
     {
       header: 'คำนำหน้าชื่อ',
-      key: 'prefixName',
+      key: 'name',
       width: '50%',
+    },
+    {
+      header: 'สถานะ',
+      key: 'is_active',
+      width: '15%',
+      render: (item: NamePrefix) => (
+        <span className={`px-2 py-1 rounded text-xs ${item.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+          {item.is_active ? 'ใช้งาน' : 'ไม่ใช้งาน'}
+        </span>
+      ),
     },
     {
       header: 'จัดการ',
@@ -73,32 +99,34 @@ const NamePrefixSetup = () => {
   ];
 
   const handleSubmit = async () => {
-    if (!formData.prefixCode || !formData.prefixName) {
+    if (!formData.code || !formData.name) {
       await Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด');
       return;
     }
 
-    if (editingId) {
-      setItems((prev) =>
-        prev.map((item) => (item.id === editingId ? { ...item, ...formData } : item))
-      );
-      setEditingId(null);
-    } else {
-      const newItem: NamePrefix = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
-      setItems((prev) => [...prev, newItem]);
+    try {
+      if (editingId) {
+        await namePrefixApi.update(editingId, formData);
+        await Alert.success('อัพเดตสำเร็จ', 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว');
+      } else {
+        await namePrefixApi.create(formData);
+        await Alert.success('บันทึกสำเร็จ', 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว');
+      }
+      await fetchItems();
+      resetForm();
+    } catch (error) {
+      await Alert.error('เกิดข้อผิดพลาด', editingId ? 'ไม่สามารถอัพเดตข้อมูลได้' : 'ไม่สามารถบันทึกข้อมูลได้');
     }
-
-    await Alert.success(
-      editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-    );
-
-    resetForm();
   };
 
   const handleEdit = (item: NamePrefix) => {
     setEditingId(item.id);
-    setFormData({ ...item });
+    setFormData({
+      code: item.code,
+      name: item.name,
+      remark: item.remark ?? '',
+      is_active: item.is_active,
+    });
     setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -106,8 +134,13 @@ const NamePrefixSetup = () => {
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
     if (!result.isConfirmed) return;
-    setItems((prev) => prev.filter((item) => item.id !== id));
-    await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+    try {
+      await namePrefixApi.delete(id);
+      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+      await fetchItems();
+    } catch (error) {
+      await Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถลบข้อมูลได้');
+    }
   };
 
   const resetForm = () => {
@@ -150,17 +183,23 @@ const NamePrefixSetup = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <FormInput
               label="รหัสคำนำหน้า"
-              placeholder="เช่น Mr, Ms, Miss, Dr, ระบุชื่อคำนำหน้า"
-              value={formData.prefixCode}
-              onChange={(value) => setFormData({ ...formData, prefixCode: String(value) })}
+              placeholder="เช่น 01, 02"
+              value={formData.code}
+              onChange={(value) => setFormData({ ...formData, code: String(value) })}
               required
             />
             <FormInput
               label="คำนำหน้าชื่อ"
               placeholder="ระบุคำนำหน้าชื่อ"
-              value={formData.prefixName}
-              onChange={(value) => setFormData({ ...formData, prefixName: String(value) })}
+              value={formData.name}
+              onChange={(value) => setFormData({ ...formData, name: String(value) })}
               required
+            />
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="หมายเหตุ (ถ้ามี)"
+              value={formData.remark ?? ''}
+              onChange={(value) => setFormData({ ...formData, remark: String(value) })}
             />
           </div>
 
@@ -188,7 +227,7 @@ const NamePrefixSetup = () => {
         icon={FaUser}
         columns={columns}
         data={paginatedItems}
-        loading={false}
+        loading={loading}
         headerActions={headerActions}
         pagination={{
           currentPage,
