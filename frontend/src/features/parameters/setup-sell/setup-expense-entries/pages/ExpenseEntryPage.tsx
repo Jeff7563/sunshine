@@ -1,25 +1,30 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbReportMoney } from 'react-icons/tb';
-import { FaListUl } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { TbPlus, TbX, TbReportMoney } from "react-icons/tb";
+import { FaListUl } from "react-icons/fa6";
+import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { useExpenseEntry } from '../hooks/useExpenseEntry';
-import { expenseEntryApi } from '../services/expenseEntryApi';
-import type { ExpenseEntryItem, ExpenseEntryFormData, ExpenseEntryFormState } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import FormInput from "../../../shared/components/FormInput";
+import IsActive from "../../../shared/components/IsActive";
+import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import FormSection from "../../../shared/components/FormSection";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { filterItems } from "../../../shared/utils/filterUtils";
+import { useExpenseEntry } from "../hooks/useExpenseEntry";
+import { expenseEntryApi } from "../services/expenseEntryApi";
+import type {
+  ExpenseEntryItem,
+  ExpenseEntryFormData,
+  ExpenseEntryFormState,
+} from "../types";
+import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: ExpenseEntryFormState = {
-  expense_code: '',
-  percent_from: '',
-  percent_to: '',
-  score: '',
+  expense_code: "",
+  percent_from: "",
+  percent_to: "",
+  score: "",
   is_active: true,
 };
 
@@ -28,8 +33,9 @@ const ExpenseEntryPage = () => {
   const [items, setItems] = useState<ExpenseEntryItem[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<ExpenseEntryFormState>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [formData, setFormData] =
+    useState<ExpenseEntryFormState>(defaultFormData);
+  const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
@@ -38,9 +44,9 @@ const ExpenseEntryPage = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ['expense_code'],
+        searchFields: ["expense_code"],
       }),
-    [items, searchTerm]
+    [items, searchTerm],
   );
 
   useEffect(() => {
@@ -49,15 +55,15 @@ const ExpenseEntryPage = () => {
 
   const columns: ColumnDefinition<ExpenseEntryItem>[] = [
     {
-      header: 'ลำดับ',
-      key: 'id',
-      width: '8%',
+      header: "ลำดับ",
+      key: "id",
+      width: "8%",
       render: (_item, index) => index + 1,
     },
     {
-      header: 'รหัสค่าใช้จ่าย',
-      key: 'expense_code',
-      width: '20%',
+      header: "รหัสค่าใช้จ่าย",
+      key: "expense_code",
+      width: "20%",
       render: (item) => (
         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
           {item.expense_code}
@@ -65,66 +71,64 @@ const ExpenseEntryPage = () => {
       ),
     },
     {
-      header: 'ช่วงเปอร์เซ็นต์ (เริ่ม %)',
-      key: 'percent_from',
-      width: '18%',
-      align: 'right',
-      render: (item) => `${item.percent_from.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`,
+      header: "ช่วงเปอร์เซ็นต์ (เริ่ม %)",
+      key: "percent_from",
+      width: "18%",
+      align: "right",
+      render: (item) =>
+        `${item.percent_from.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`,
     },
     {
-      header: 'ช่วงเปอร์เซ็นต์ (สิ้นสุด %)',
-      key: 'percent_to',
-      width: '18%',
-      align: 'right',
-      render: (item) => `${item.percent_to.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`,
+      header: "ช่วงเปอร์เซ็นต์ (สิ้นสุด %)",
+      key: "percent_to",
+      width: "18%",
+      align: "right",
+      render: (item) =>
+        `${item.percent_to.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`,
     },
     {
-      header: 'คะแนน',
-      key: 'score',
-      align: 'center',
-      width: '10%',
+      header: "คะแนน",
+      key: "score",
+      align: "center",
+      width: "10%",
       render: (item) => (
         <span className="inline-flex items-center justify-center w-12 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm">
           {item.score}
         </span>
       ),
     },
-    {
-      header: 'สถานะ',
-      align: 'center',
-      width: '10%',
+        {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
       render: (item) => (
-        <div className="flex justify-center">
-          <IsActive value={Boolean(item.is_active ?? true)} onChange={(v) => handleToggleActive(item.id, v)} />
-        </div>
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
       ),
     },
-    {
-      header: 'จัดการ',
-      align: 'center',
-      width: '16%',
+        {
+      header: "จัดการ",
+      align: "center",
+      width: "16%",
       render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => { e.stopPropagation(); handleEdit(item); }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
 
-  const checkOverlap = (from: number, to: number, excludeId?: number): boolean => {
+  const checkOverlap = (
+    from: number,
+    to: number,
+    excludeId?: number,
+  ): boolean => {
     return items.some((item) => {
       if (excludeId !== undefined && item.id === excludeId) return false;
       // Two ranges overlap when: from <= item.percent_to AND to >= item.percent_from
@@ -146,34 +150,41 @@ const ExpenseEntryPage = () => {
     const score = Number(formData.score);
 
     if (!formData.expense_code.trim()) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกรหัสค่าใช้จ่าย');
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสค่าใช้จ่าย");
       return false;
     }
 
-    if (formData.percent_from === '' || formData.percent_to === '' || formData.score === '') {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลให้ครบถ้วน');
+    if (
+      formData.percent_from === "" ||
+      formData.percent_to === "" ||
+      formData.score === ""
+    ) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกข้อมูลให้ครบถ้วน");
       return false;
     }
 
     if (from < 0 || to < 0) {
-      Alert.warning('ข้อมูลไม่ถูกต้อง', 'เปอร์เซ็นต์ต้องไม่ติดลบ');
+      Alert.warning("ข้อมูลไม่ถูกต้อง", "เปอร์เซ็นต์ต้องไม่ติดลบ");
       return false;
     }
 
     if (from >= to) {
-      Alert.warning('ข้อมูลไม่ถูกต้อง', 'เปอร์เซ็นต์เริ่มต้นต้องน้อยกว่าเปอร์เซ็นต์สิ้นสุด');
+      Alert.warning(
+        "ข้อมูลไม่ถูกต้อง",
+        "เปอร์เซ็นต์เริ่มต้นต้องน้อยกว่าเปอร์เซ็นต์สิ้นสุด",
+      );
       return false;
     }
 
     if (score < 0) {
-      Alert.warning('ข้อมูลไม่ถูกต้อง', 'คะแนนต้องไม่ติดลบ');
+      Alert.warning("ข้อมูลไม่ถูกต้อง", "คะแนนต้องไม่ติดลบ");
       return false;
     }
 
     if (checkOverlap(from, to, editingId ?? undefined)) {
       Alert.warning(
-        'ช่วงเปอร์เซ็นต์ซ้อนทับ',
-        'ช่วงเปอร์เซ็นต์ที่ระบุซ้อนทับกับช่วงที่มีอยู่เดิม กรุณาตรวจสอบช่วงเปอร์เซ็นต์เริ่มต้นและสิ้นสุดอีกครั้ง'
+        "ช่วงเปอร์เซ็นต์ซ้อนทับ",
+        "ช่วงเปอร์เซ็นต์ที่ระบุซ้อนทับกับช่วงที่มีอยู่เดิม กรุณาตรวจสอบช่วงเปอร์เซ็นต์เริ่มต้นและสิ้นสุดอีกครั้ง",
       );
       return false;
     }
@@ -195,21 +206,28 @@ const ExpenseEntryPage = () => {
       const payload = toApiPayload();
       if (editingId !== null) {
         const updated = await expenseEntryApi.update(editingId, payload);
-        setItems((prev) => prev.map((item) => (item.id === editingId ? updated : item)));
+        setItems((prev) =>
+          prev.map((item) => (item.id === editingId ? updated : item)),
+        );
       } else {
         const created = await expenseEntryApi.create(payload);
         setItems((prev) => [...prev, created]);
       }
 
       await Alert.success(
-        editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-        editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว'
+        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
+        editingId !== null
+          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
+          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
       );
 
       resetForm();
     } catch (err) {
-      console.error('Error saving expense entry:', err);
-      await Alert.error('บันทึกไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลได้');
+      console.error("Error saving expense entry:", err);
+      await Alert.error(
+        "บันทึกไม่สำเร็จ",
+        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลได้",
+      );
     } finally {
       setIsSaving(false);
     }
@@ -225,7 +243,7 @@ const ExpenseEntryPage = () => {
       is_active: item.is_active ?? true,
     });
     setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleToggleActive = async (id: number, value: boolean) => {
@@ -243,24 +261,33 @@ const ExpenseEntryPage = () => {
     try {
       const updated = await expenseEntryApi.update(id, payload);
       setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
-      await Alert.success('อัพเดตสถานะ', 'สถานะถูกอัพเดตเรียบร้อยแล้ว');
+      await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
     } catch (err) {
-      console.error('Error toggling active:', err);
-      await Alert.error('อัพเดตสถานะไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถอัพเดตสถานะได้');
+      console.error("Error toggling active:", err);
+      await Alert.error(
+        "อัพเดตสถานะไม่สำเร็จ",
+        err instanceof Error ? err.message : "ไม่สามารถอัพเดตสถานะได้",
+      );
     }
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
+    const result = await Alert.confirmDelete(
+      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
+      "ยืนยันการลบ",
+    );
     if (!result.isConfirmed) return;
 
     try {
       await expenseEntryApi.delete(id);
       setItems((prev) => prev.filter((item) => item.id !== id));
-      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
-      console.error('Error deleting expense entry:', err);
-      await Alert.error('ลบไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถลบข้อมูลได้');
+      console.error("Error deleting expense entry:", err);
+      await Alert.error(
+        "ลบไม่สำเร็จ",
+        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลได้",
+      );
     }
   };
 
@@ -294,7 +321,11 @@ const ExpenseEntryPage = () => {
       {(showForm || editingId !== null) && (
         <FormSection
           ref={formSectionRef}
-          title={editingId !== null ? 'แก้ไขข้อมูลสัดส่วนค่าใช้จ่ายต่อรายได้' : 'เพิ่มข้อมูลสัดส่วนค่าใช้จ่ายต่อรายได้ใหม่'}
+          title={
+            editingId !== null
+              ? "แก้ไขข้อมูลสัดส่วนค่าใช้จ่ายต่อรายได้"
+              : "เพิ่มข้อมูลสัดส่วนค่าใช้จ่ายต่อรายได้ใหม่"
+          }
           icon={TbReportMoney}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -302,7 +333,9 @@ const ExpenseEntryPage = () => {
               label="รหัสค่าใช้จ่าย"
               placeholder="ระบุรหัสค่าใช้จ่าย"
               value={formData.expense_code}
-              onChange={(value) => setFormData({ ...formData, expense_code: String(value) })}
+              onChange={(value) =>
+                setFormData({ ...formData, expense_code: String(value) })
+              }
               required
             />
             <FormInput
@@ -310,7 +343,9 @@ const ExpenseEntryPage = () => {
               type="number"
               placeholder="0.00"
               value={formData.percent_from}
-              onChange={(value) => setFormData({ ...formData, percent_from: value })}
+              onChange={(value) =>
+                setFormData({ ...formData, percent_from: value })
+              }
               required
             />
             <FormInput
@@ -318,7 +353,9 @@ const ExpenseEntryPage = () => {
               type="number"
               placeholder="0.00"
               value={formData.percent_to}
-              onChange={(value) => setFormData({ ...formData, percent_to: value })}
+              onChange={(value) =>
+                setFormData({ ...formData, percent_to: value })
+              }
               required
             />
             <FormInput
@@ -343,7 +380,11 @@ const ExpenseEntryPage = () => {
               disabled={isSaving}
               className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSaving ? 'กำลังบันทึก...' : (editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล')}
+              {isSaving
+                ? "กำลังบันทึก..."
+                : editingId !== null
+                  ? "บันทึกการแก้ไข"
+                  : "บันทึกข้อมูล"}
             </button>
             <button
               onClick={resetForm}

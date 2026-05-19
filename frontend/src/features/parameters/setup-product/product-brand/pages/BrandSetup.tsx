@@ -5,7 +5,7 @@ import IsActive from "../../../shared/components/IsActive";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
-import SetupAddButton from "../../shared/components/SetupAddButton";
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import ActionButtons from "../../../shared/components/ActionButtons";
@@ -69,19 +69,17 @@ const BrandSetup = () => {
       key: "remark",
       render: (item) => item.remark || "-",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      width: "150px",
+      width: "10%",
       render: (item) => (
         <span
           className={
-            (item.is_active ?? item.isActive !== false)
-              ? "text-green-600"
-              : "text-red-600"
+            item.is_active !== false ? "text-green-600" : "text-red-600"
           }
         >
-          {(item.is_active ?? item.isActive !== false) ? "เปิด" : "ปิด"}
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -160,7 +158,7 @@ const BrandSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา รหัสสินค้า, ชื่อยี่ห้อ, หมายเหตุ..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

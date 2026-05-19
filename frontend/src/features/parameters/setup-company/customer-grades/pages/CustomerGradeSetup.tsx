@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { TbPlus, TbStar, TbX } from "react-icons/tb";
+import { TbStar, TbX } from "react-icons/tb";
 import { FaStar } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -14,6 +14,7 @@ import type { ColumnDefinition } from "../../../../../components/DashboardMainTa
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { customerGradeApi } from "../services/customerGradeApi";
 import IsActive from "@/features/parameters/shared/components/IsActive";
+import AddDataButton from "../../../shared/components/AddDataButton";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -22,7 +23,7 @@ const defaultFormData: CustomerGradeFormData = {
   name: "",
   allow_credit: true,
   remark: "",
-  is_active: true, 
+  is_active: true,
 };
 
 const CustomerGradeSetup = () => {
@@ -106,19 +107,17 @@ const CustomerGradeSetup = () => {
       width: "20%",
       render: (item: CustomerGrade) => item.remark || "-",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
       width: "10%",
-      render: (item: CustomerGrade) => (
+      render: (item) => (
         <span
-          className={`px-2 py-1 rounded text-xs ${
-            item.is_active
-              ? "bg-green-100 text-green-700"
-              : "bg-red-100 text-red-700"
-          }`}
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
         >
-          {item.is_active ? "ใช้งาน" : "ไม่ใช้งาน"}
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -199,13 +198,7 @@ const CustomerGradeSetup = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
+        <AddDataButton onClick={() => setShowForm(true)} />
       )}
       <div className="w-80">
         <SearchFilter
@@ -266,7 +259,9 @@ const CustomerGradeSetup = () => {
                     }
                     className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
                   />
-                  <span className="text-sm text-gray-700">ควรปล่อยสินเชื่อ</span>
+                  <span className="text-sm text-gray-700">
+                    ควรปล่อยสินเชื่อ
+                  </span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -278,7 +273,9 @@ const CustomerGradeSetup = () => {
                     }
                     className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
                   />
-                  <span className="text-sm text-gray-700">ไม่ควรปล่อยสินเชื่อ</span>
+                  <span className="text-sm text-gray-700">
+                    ไม่ควรปล่อยสินเชื่อ
+                  </span>
                 </label>
               </div>
             </div>

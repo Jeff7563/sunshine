@@ -5,7 +5,7 @@ import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { StyleItem, StyleFormData } from '../types';
@@ -60,13 +60,17 @@ const StyleSetup = () => {
       key: 'description',
       render: (item) => item.description || '-',
     },
-    {
-      header: 'สถานะ',
-      align: 'center',
-      width: '150px',
+        {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
       render: (item) => (
-        <span className={item.is_active !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active !== false ? 'เปิด' : 'ปิด'}
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -123,7 +127,7 @@ const StyleSetup = () => {
         headerActions={
           <>
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหายี่ห้อ, รุ่น, รายละเอียด..." />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

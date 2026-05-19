@@ -1,6 +1,7 @@
 export type CustomerType = 'person' | 'company';
 
-export interface ThaiTambon extends Record<string, unknown> {
+export interface ThaiTambon {
+	[key: string]: string;
     tambonCode: string;
     tambonName: string;
     amphurCode: string;

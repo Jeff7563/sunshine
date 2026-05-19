@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { TbPlus, TbX, TbBuildingBank } from 'react-icons/tb';
+import { TbX, TbBuildingBank } from "react-icons/tb";
 import { FaBuildingColumns } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
@@ -14,6 +14,7 @@ import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import type { CommissionCalculationMethod } from '../types';
 import ActionButtons from '../../../shared/components/ActionButtons';
+import AddDataButton from '../../../shared/components/AddDataButton';
 
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -167,13 +168,7 @@ const FinanceSetup = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
+        <AddDataButton onClick={() => setShowForm(true)} />
       )}
       <div className="w-80">
         <SearchFilter
@@ -237,15 +232,22 @@ const FinanceSetup = () => {
             />
 
             <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">ประเภทองค์กร</span>
-              <select
+              <FormInput
+                label="ประเภทองค์กร"
+                type="select"
                 value={formData.organizationType}
-                onChange={(e) => setFormData({ ...formData, organizationType: e.target.value as OrganizationType, branch: "" })}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                <option value="head-office">สำนักงาน</option>
-                <option value="branch">สาขา</option>
-              </select>
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    organizationType: value as OrganizationType,
+                    branch: "",
+                  })
+                }
+                options={[
+                  { value: "head-office", label: "สำนักงาน" },
+                  { value: "branch", label: "สาขา" },
+                ]}
+              />
             </div>
 
             <div className="md:col-span-2 lg:col-span-3">
@@ -259,15 +261,22 @@ const FinanceSetup = () => {
             </div>
 
             <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">วิธีคำนวน</span>
-              <select
+              <FormInput
+                label="วิธีคำนวน"
+                type="select"
                 value={formData.commissionCalculationMethod}
-                onChange={(e) => setFormData({ ...formData, commissionCalculationMethod: e.target.value as CommissionCalculationMethod })}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                <option value="installment-years">วิธีปี</option>
-                <option value="fix-years">วิธีคงาย</option>
-              </select>
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    commissionCalculationMethod:
+                      value as CommissionCalculationMethod,
+                  })
+                }
+                options={[
+                  { value: "installment-years", label: "วิธีปี" },
+                  { value: "fix-years", label: "วิธีคงาย" },
+                ]}
+              />
             </div>
 
             {formData.commissionCalculationMethod === "fix-years" && (

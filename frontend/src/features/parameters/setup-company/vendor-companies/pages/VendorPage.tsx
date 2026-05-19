@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { TbPlus, TbX, TbBuildingStore } from "react-icons/tb";
+import { TbX, TbBuildingStore } from "react-icons/tb";
 import { FaStore } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import SearchFilter from "../../../shared/components/SearchFilter";
@@ -21,8 +21,11 @@ import ActionButtons from "../../../shared/components/ActionButtons";
 import LookupInput from "@/components/LookupInput";
 import { type LookupColumn } from "@/components/LookupModal";
 import { vendorCompanyApi } from "../services/vendorCompanyApi";
-import { chartOfAccountsApi } from "../services/chartOfAccountsApi";
-import { customersApi } from "../services/customersApi";
+import {
+  chartOfAccountsApi,
+  type ChartOfAccountLookupItem,
+} from "../services/chartOfAccountsApi";
+import { customersApi, type CustomerLookupItem } from "../services/customersApi";
 import {
   type VendorFormErrors,
   sanitizeDigits,
@@ -30,6 +33,7 @@ import {
   validateVendorForm,
 } from "../../../../../utils/vendorFormValidation";
 import { FieldError } from "@/components";
+import AddDataButton from "../../../shared/components/AddDataButton";
 
 const ACCOUNT_COLUMNS: LookupColumn[] = [
   { key: "account_code", label: "รหัสบัญชี", width: "150px" },
@@ -87,6 +91,8 @@ const defaultFormData: VendorCompanyFormData = {
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
+type VendorLookupItem = Pick<VendorCompany, "vendor_id" | "vendor_name" | "vendor_type">;
+
 const VendorPage = () => {
   const [items, setItems] = useState<VendorCompany[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -100,15 +106,9 @@ const VendorPage = () => {
   const [formErrors, setFormErrors] = useState<VendorFormErrors>({});
 
   // Lookup state
-  const [accountLookupData, setAccountLookupData] = useState<
-    Record<string, unknown>[]
-  >([]);
-  const [customerLookupData, setCustomerLookupData] = useState<
-    Record<string, unknown>[]
-  >([]);
-  const [vendorLookupData, setVendorLookupData] = useState<
-    Record<string, unknown>[]
-  >([]);
+  const [accountLookupData, setAccountLookupData] = useState<ChartOfAccountLookupItem[]>([]);
+  const [customerLookupData, setCustomerLookupData] = useState<CustomerLookupItem[]>([]);
+  const [vendorLookupData, setVendorLookupData] = useState<VendorLookupItem[]>([]);
 
   const loadLookupData = async () => {
     try {
@@ -117,9 +117,9 @@ const VendorPage = () => {
         customersApi.getAll(),
         vendorCompanyApi.getAll(),
       ]);
-      setAccountLookupData(accounts as Record<string, unknown>[]);
-      setCustomerLookupData(customers as Record<string, unknown>[]);
-      setVendorLookupData(vendors as unknown as Record<string, unknown>[]);
+      setAccountLookupData(accounts);
+      setCustomerLookupData(customers);
+      setVendorLookupData(vendors);
     } catch (error) {
       setAccountLookupData([]);
       setCustomerLookupData([]);
@@ -130,7 +130,7 @@ const VendorPage = () => {
   const getAccountDisplay = (code: string): string => {
     if (!code) return "";
     const account = accountLookupData.find(
-      (item: any) => String(item.account_code) === code,
+      (item) => String(item.account_code) === code,
     );
     return account ? `${code} - ${String(account.account_name || "")}` : code;
   };
@@ -138,7 +138,7 @@ const VendorPage = () => {
   const getCustomerDisplay = (code: string): string => {
     if (!code) return "";
     const customer = customerLookupData.find(
-      (item: any) => String(item.customer_code) === code,
+      (item) => String(item.customer_code) === code,
     );
     return customer
       ? `${code} - ${String(customer.customer_name || "")}`
@@ -224,6 +224,20 @@ const VendorPage = () => {
           }`}
         >
           {item.vendor_type === "COMPANY" ? "นิติบุคคล" : "บุคคลธรรมดา"}
+        </span>
+      ),
+    },
+        {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
+      render: (item) => (
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -363,13 +377,7 @@ const VendorPage = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
+        <AddDataButton onClick={() => setShowForm(true)} />
       )}
       <div className="w-80">
         <SearchFilter
@@ -560,13 +568,12 @@ const VendorPage = () => {
               {formErrors.tax_id && <FieldError message={formErrors.tax_id} />}
             </div>
             <div>
-              <span className="block text-sm font-medium text-gray-700">
-                ประเภทสำนักงาน
-              </span>
-              <select
+              <FormInput
+                label="ประเภทสำนักงาน"
+                type="select"
                 value={formData.org_type}
-                onChange={(e) => {
-                  const nextOrgType = e.target.value as OrgType;
+                onChange={(value) => {
+                  const nextOrgType = value as OrgType;
                   if (nextOrgType === "HQ") {
                     clearFieldError("branch_no");
                   }
@@ -578,14 +585,11 @@ const VendorPage = () => {
                     ["branch_no"],
                   );
                 }}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                {ORG_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={ORG_TYPE_OPTIONS.map((opt) => ({
+                  value: opt.value,
+                  label: opt.label,
+                }))}
+              />
             </div>
             <div>
               <FormInput
@@ -606,46 +610,38 @@ const VendorPage = () => {
             </div>
 
             <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">
-                ประเภทนิติบุคคล
-              </span>
-              <select
+              <FormInput
+                label="ประเภทนิติบุคคล"
+                type="select"
                 value={formData.vendor_type}
-                onChange={(e) =>
+                onChange={(value) =>
                   setFormData({
                     ...formData,
-                    vendor_type: e.target.value as VendorType,
+                    vendor_type: value as VendorType,
                   })
                 }
-                className="w-auto px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                {VENDOR_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={VENDOR_TYPE_OPTIONS.map((opt) => ({
+                  value: opt.value,
+                  label: opt.label,
+                }))}
+              />
             </div>
             <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">
-                วิธีชำระเงินหลัก
-              </span>
-              <select
+              <FormInput
+                label="วิธีชำระเงินหลัก"
+                type="select"
                 value={formData.default_payment_method}
-                onChange={(e) =>
+                onChange={(value) =>
                   setFormData({
                     ...formData,
-                    default_payment_method: e.target.value as PaymentMethod,
+                    default_payment_method: value as PaymentMethod,
                   })
                 }
-                className="w-auto px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                {PAYMENT_METHOD_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={PAYMENT_METHOD_OPTIONS.map((opt) => ({
+                  value: opt.value,
+                  label: opt.label,
+                }))}
+              />
             </div>
 
             <div>

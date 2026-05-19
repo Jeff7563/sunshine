@@ -6,6 +6,7 @@ export interface CompanySetupResult {
   phone_number: string;
   tax_id: string;
   email: string;
+  is_active: boolean;
 }
 
 export interface CompanyProfileItem {
@@ -16,6 +17,7 @@ export interface CompanyProfileItem {
   phone_number: string;
   tax_id: string;
   email: string;
+  is_active: boolean;
 }
 
 export interface CompanySetupFormData {
@@ -25,4 +27,5 @@ export interface CompanySetupFormData {
   phone_number: string;
   tax_id: string;
   email: string;
+  is_active: boolean;
 }
