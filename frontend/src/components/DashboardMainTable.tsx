@@ -322,8 +322,8 @@ const DashboardMainTable = <T extends { id?: number | string }>({
               <button
                 onClick={() => setShowDatePicker(v => !v)}
                 className={`
-                  flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold
-                  border transition-all
+                  h-10 flex items-center gap-2 px-4 rounded-xl text-sm font-semibold
+                  border transition-all shadow-sm
                   ${activeDateLabel
                     ? 'bg-orange-500 text-white border-orange-500 hover:bg-orange-600'
                     : isWhiteHeader

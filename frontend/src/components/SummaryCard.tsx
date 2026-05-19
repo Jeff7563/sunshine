@@ -2,6 +2,8 @@
  * SummaryCard — ERP-style summary metric card
  * McLaren Color System: White 70% / Orange 20% / Black 5% / Gray 5%
  *
+ * Updated style to be completely borderless with pure white background for all cards
+ *
  * Usage:
  *   <SummaryCard icon={TbTools} label="ทั้งหมด" value={12} unit="รายการ" color="orange" />
  *   <SummaryCard icon={TbTools} label="เสร็จสิ้น" value={8} unit="รายการ" color="emerald" isActive onClick={...} />
@@ -21,76 +23,46 @@ interface SummaryCardProps {
   isLoading?: boolean;
 }
 
-// ─── Color Tokens (muted, ERP-friendly, ไม่ฉูด) ──────────────────────────────
+// ─── Color Tokens ────────────────────────────────────────────────────────────
 const colorMap = {
   orange: {
-    iconBg:       'bg-orange-100',
-    iconText:     'text-orange-600',
-    activeBar:    'border-l-orange-500',
-    activeBorder: 'border-orange-300',
+    iconText:     'text-orange-500',
     valueText:    'text-orange-600',
   },
   emerald: {
-    iconBg:       'bg-emerald-100',
-    iconText:     'text-emerald-600',
-    activeBar:    'border-l-emerald-500',
-    activeBorder: 'border-emerald-300',
+    iconText:     'text-emerald-500',
     valueText:    'text-emerald-700',
   },
   amber: {
-    iconBg:       'bg-amber-100',
-    iconText:     'text-amber-600',
-    activeBar:    'border-l-amber-500',
-    activeBorder: 'border-amber-300',
+    iconText:     'text-amber-500',
     valueText:    'text-amber-700',
   },
   blue: {
-    iconBg:       'bg-blue-100',
-    iconText:     'text-blue-600',
-    activeBar:    'border-l-blue-500',
-    activeBorder: 'border-blue-300',
+    iconText:     'text-blue-500',
     valueText:    'text-blue-700',
   },
   purple: {
-    iconBg:       'bg-purple-100',
-    iconText:     'text-purple-600',
-    activeBar:    'border-l-purple-500',
-    activeBorder: 'border-purple-300',
+    iconText:     'text-purple-500',
     valueText:    'text-purple-700',
   },
   gray: {
-    iconBg:       'bg-gray-100',
-    iconText:     'text-gray-500',
-    activeBar:    'border-l-gray-500',
-    activeBorder: 'border-gray-300',
-    valueText:    'text-gray-700',
+    iconText:     'text-gray-400',
+    valueText:    'text-gray-600',
   },
   red: {
-    iconBg:       'bg-red-100',
-    iconText:     'text-red-600',
-    activeBar:    'border-l-red-500',
-    activeBorder: 'border-red-300',
+    iconText:     'text-red-500',
     valueText:    'text-red-700',
   },
   indigo: {
-    iconBg:       'bg-indigo-100',
-    iconText:     'text-indigo-600',
-    activeBar:    'border-l-indigo-500',
-    activeBorder: 'border-indigo-300',
+    iconText:     'text-indigo-500',
     valueText:    'text-indigo-700',
   },
   cyan: {
-    iconBg:       'bg-cyan-100',
-    iconText:     'text-cyan-600',
-    activeBar:    'border-l-cyan-500',
-    activeBorder: 'border-cyan-300',
+    iconText:     'text-cyan-500',
     valueText:    'text-cyan-700',
   },
   rose: {
-    iconBg:       'bg-rose-100',
-    iconText:     'text-rose-600',
-    activeBar:    'border-l-rose-500',
-    activeBorder: 'border-rose-300',
+    iconText:     'text-rose-500',
     valueText:    'text-rose-700',
   },
 };
@@ -113,37 +85,43 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       onClick={onClick}
       disabled={!onClick}
       className={`
-        relative w-full text-left bg-white
-        rounded-xl border-l-4 border
-        px-5 py-4 flex items-center gap-4
-        transition-all duration-150
+        relative w-full text-left bg-white rounded-xl px-6 py-5 flex items-center gap-5
+        transition-all duration-300 border-0 outline-none
         ${isActive
-          ? `${c.activeBar} ${c.activeBorder} shadow-sm`
-          : 'border-l-transparent border-gray-100 hover:border-gray-200 hover:shadow-sm'
+          ? 'shadow-md ring-1 ring-gray-100'
+          : 'hover:shadow-md hover:ring-1 hover:ring-gray-100/50'
         }
         ${!onClick ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}
       `}
     >
-      {/* Icon */}
-      <div className={`p-2.5 rounded-lg shrink-0 ${c.iconBg} ${c.iconText}`}>
-        <Icon size={20} />
+      {/* Icon Area - Clean raw outline layout matching user feature request */}
+      <div className={`shrink-0 flex items-center justify-center ${c.iconText}`}>
+        <Icon size={42} className="stroke-[1.6]" />
       </div>
 
-      {/* Content */}
+      {/* Content Area */}
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide leading-none mb-1.5 truncate">
-          {label}
-        </p>
         {isLoading ? (
-          <div className="h-6 w-20 bg-gray-100 rounded animate-pulse" />
+          <div className="space-y-2">
+            <div className="h-6 w-16 bg-gray-100 rounded animate-pulse" />
+            <div className="h-4 w-28 bg-gray-50 rounded animate-pulse" />
+          </div>
         ) : (
-          <div className="flex items-baseline gap-1.5">
-            <span className={`text-2xl font-semibold tabular-nums leading-none ${isActive ? c.valueText : 'text-gray-900'}`}>
-              {value}
-            </span>
-            <span className="text-xs font-medium text-gray-400 uppercase">
-              {unit}
-            </span>
+          <div className="flex flex-col">
+            {/* Top Line: Metric Value + Unit */}
+            <div className="flex items-baseline gap-1.5">
+              <span className={`text-2xl font-bold tabular-nums leading-none tracking-tight ${isActive ? c.valueText : 'text-gray-900'}`}>
+                {value}
+              </span>
+              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                {unit}
+              </span>
+            </div>
+
+            {/* Bottom Line: Label / Description */}
+            <p className="text-sm font-medium text-gray-500 mt-1.5 leading-snug truncate">
+              {label}
+            </p>
           </div>
         )}
       </div>

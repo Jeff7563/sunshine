@@ -127,9 +127,9 @@ const ReceiveDashboard = ({
                 { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
                 { key: 'vehicle_count_display', label: 'จำนวนรถ' }
               ]}
-              data={inquiryRows} onSelect={onEdit}
+              data={inquiryRows}
+              onSelect={onEdit}
             />
-            <div className="w-px h-8 bg-gray-800" />
             <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขรับ, เลขเครื่อง..." />
           </>
         }
