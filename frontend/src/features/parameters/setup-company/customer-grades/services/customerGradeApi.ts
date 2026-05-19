@@ -1,32 +1,52 @@
+import api from '../../../../../services/api';
 import type { CustomerGrade, CustomerGradeFormData } from '../types';
-import { CUSTOMER_GRADE_MOCK_DATA } from '../mocks/customerGrade.mocks';
 
-let mockCustomerGrades: CustomerGrade[] = [...CUSTOMER_GRADE_MOCK_DATA];
+interface ApiResponse<T> {
+  success?: boolean;
+  data?: T;
+  error?: string;
+}
 
-const getNextId = () => mockCustomerGrades.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+interface BackendCustomerGrade {
+  id: number;
+  code: string;
+  name: string;
+  allow_credit: boolean;
+  remark: string | null;
+  is_active: boolean;
+}
+
+const mapToCustomerGrade = (item: BackendCustomerGrade): CustomerGrade => ({
+  id: item.id,
+  code: item.code,
+  name: item.name,
+  allow_credit: item.allow_credit,
+  remark: item.remark ?? '',
+  is_active: item.is_active,
+});
 
 export const customerGradeApi = {
   getAll: async (): Promise<CustomerGrade[]> => {
-    return new Promise((resolve) => setTimeout(() => resolve([...mockCustomerGrades]), 300));
+    const res = await api.get<ApiResponse<BackendCustomerGrade[]>>('/api/ctm/customer-grades');
+    const rows = Array.isArray(res.data?.data) ? res.data.data : [];
+    return rows.map(mapToCustomerGrade);
   },
 
   create: async (payload: CustomerGradeFormData): Promise<CustomerGrade> => {
-    const created: CustomerGrade = { id: getNextId(), ...payload };
-    mockCustomerGrades = [...mockCustomerGrades, created];
-    return new Promise((resolve) => setTimeout(() => resolve(created), 300));
+    const res = await api.post<ApiResponse<BackendCustomerGrade>>('/api/ctm/customer-grades', payload);
+    const row = res.data?.data;
+    if (!row) throw new Error('Failed to create customer grade');
+    return mapToCustomerGrade(row);
   },
 
   update: async (id: number, payload: CustomerGradeFormData): Promise<CustomerGrade> => {
-    mockCustomerGrades = mockCustomerGrades.map((item) =>
-      item.id === id ? { id, ...payload } : item
-    );
-
-    const updated = mockCustomerGrades.find((item) => item.id === id)!;
-    return new Promise((resolve) => setTimeout(() => resolve(updated), 300));
+    const res = await api.put<ApiResponse<BackendCustomerGrade>>(`/api/ctm/customer-grades/${id}`, payload);
+    const row = res.data?.data;
+    if (!row) throw new Error('Failed to update customer grade');
+    return mapToCustomerGrade(row);
   },
 
   delete: async (id: number): Promise<void> => {
-    mockCustomerGrades = mockCustomerGrades.filter((item) => item.id !== id);
-    return new Promise((resolve) => setTimeout(() => resolve(), 250));
+    await api.delete(`/api/ctm/customer-grades/${id}`);
   },
 };
