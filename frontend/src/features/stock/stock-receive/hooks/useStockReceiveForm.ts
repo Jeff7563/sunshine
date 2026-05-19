@@ -11,6 +11,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
 import type { ImportedFileInfo } from '../components/ReceiveTabContent';
+import { DateFilterValue } from '@/components';
 
 const currentYear = new Date().getFullYear();
 
@@ -71,6 +72,11 @@ export const useStockReceiveForm = () => {
   const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | 'received' | 'pending' | 'cancelled'>('all');
+  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({
+    mode: 'range',
+    from: '',
+    to: ''
+  });
   const [receiveErrors, setReceiveErrors] = useState<ReceiveFormErrors>({});
 
   // Lookup Modals State
@@ -861,7 +867,29 @@ export const useStockReceiveForm = () => {
     
     const matchesStatus = statusFilter === 'all' || i.status === statusFilter;
     
-    return matchesSearch && matchesStatus;
+    // Date Filtering Logic
+    let matchesDate = true;
+    if (i.receive_date) {
+      const rDate = i.receive_date.split('T')[0] ?? '';
+      if (dateFilterVal.mode === 'range') {
+        if (dateFilterVal.from) {
+          matchesDate = matchesDate && rDate >= dateFilterVal.from;
+        }
+        if (dateFilterVal.to) {
+          matchesDate = matchesDate && rDate <= dateFilterVal.to;
+        }
+      } else if (dateFilterVal.mode === 'lt') {
+        if (dateFilterVal.value) {
+          matchesDate = matchesDate && rDate < dateFilterVal.value;
+        }
+      } else if (dateFilterVal.mode === 'gt') {
+        if (dateFilterVal.value) {
+          matchesDate = matchesDate && rDate > dateFilterVal.value;
+        }
+      }
+    }
+    
+    return matchesSearch && matchesStatus && matchesDate;
   });
 
   // Effect: Auto-populate Invoice Issuer when Supplier changes
@@ -886,6 +914,7 @@ export const useStockReceiveForm = () => {
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedReceiveId, setSelectedReceiveId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter,
+    dateFilterVal, setDateFilterVal,
     modals, setModalOpen,
     // Form State
     formData, setFormData, vehicleList, setVehicleList,

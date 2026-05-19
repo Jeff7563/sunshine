@@ -1,0 +1,112 @@
+/**
+ * FeatureCard — Navigation/Menu card สำหรับหน้าเลือก Feature
+ * McLaren 70/20/5/5:
+ *
+ *   accent  → bg-orange-50 + border-orange-100  (20% orange — highlight)
+ *   default → bg-white     + border-gray-200     (70% white  — ทั่วไป)
+ *
+ * Usage:
+ *   <FeatureCard icon={TbHome} title="บันทึกรับรถ" description="..." onClick={...} />
+ *   <FeatureCard variant="default" icon={TbFile} title="รายงาน" onClick={...} />
+ */
+
+import React from 'react';
+import { IconType } from 'react-icons';
+
+type CardVariant = 'accent' | 'default';
+
+const variantMap: Record<CardVariant, {
+  card: string;
+  cardHover: string;
+  iconBg: string;
+  iconText: string;
+  titleText: string;
+  descText: string;
+}> = {
+  // 20% Orange — ใช้กับ Feature หลัก, CTA (พื้นส้ม, Icon ขาว, Hover ดำ)
+  accent: {
+    card:      'bg-orange-500 border-orange-500',
+    cardHover: 'hover:bg-gray-900 hover:border-gray-900 hover:shadow-md group',
+    iconBg:    'bg-white/20',
+    iconText:  'text-white',
+    titleText: 'text-white',
+    descText:  'text-orange-100 group-hover:text-gray-300',
+  },
+  // 70% White — ใช้กับ Feature รอง, ทั่วไป
+  default: {
+    card:      'bg-white border-gray-200',
+    cardHover: 'hover:border-gray-300 hover:shadow-sm group',
+    iconBg:    'bg-gray-100',
+    iconText:  'text-gray-500',
+    titleText: 'text-gray-900',
+    descText:  'text-gray-500',
+  },
+};
+
+interface FeatureCardProps {
+  icon: IconType;
+  title: string;
+  description?: string;
+  variant?: CardVariant;
+  onClick?: () => void;
+  disabled?: boolean;
+  badge?: string;
+  className?: string;
+}
+
+const FeatureCard: React.FC<FeatureCardProps> = ({
+  icon: Icon,
+  title,
+  description,
+  variant = 'accent',
+  onClick,
+  disabled = false,
+  badge,
+  className = '',
+}) => {
+  const v = variantMap[variant];
+
+  return (
+    <button
+      type="button"
+      onClick={disabled ? undefined : onClick}
+      disabled={disabled}
+      className={`
+        relative w-full text-left
+        ${v.card} border rounded-xl
+        px-5 py-5 flex items-start gap-4
+        transition-all duration-300
+        ${!disabled && onClick ? `cursor-pointer ${v.cardHover} active:scale-[0.99]` : 'cursor-default'}
+        ${disabled ? 'opacity-50' : ''}
+        ${className}
+      `}
+    >
+      {/* Icon */}
+      <div className={`p-3 rounded-xl shrink-0 transition-colors duration-300 ${v.iconBg} ${v.iconText}`}>
+        <Icon size={24} />
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 min-w-0 pt-0.5">
+        <div className="flex items-center gap-2 mb-1.5">
+          {/* ชื่อ Feature */}
+          <span className={`text-base font-semibold leading-tight transition-colors duration-300 ${v.titleText}`}>
+            {title}
+          </span>
+          {badge && (
+            <span className="px-1.5 py-0.5 text-[10px] font-bold bg-orange-600 text-white rounded leading-none">
+              {badge}
+            </span>
+          )}
+        </div>
+        {description && (
+          <p className={`text-sm font-normal leading-relaxed line-clamp-2 transition-colors duration-300 ${v.descText}`}>
+            {description}
+          </p>
+        )}
+      </div>
+    </button>
+  );
+};
+
+export default FeatureCard;

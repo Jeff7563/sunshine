@@ -45,21 +45,21 @@ const StockLayout = () => {
 
   return (
     <div className="space-y-6">
-      {/* Stock Top Navigation Bar — No Dropdowns */}
-      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40]">
-        <div className="flex items-center">
+      {/* Stock Top Navigation Bar — Flat & Clean (No outer Card) */}
+      <nav className="relative z-[40] py-2">
+        <div className="flex items-center gap-4">
           {/* Brand - McLaren Inspired Style */}
-          <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">
-            <div className="w-1 h-5 bg-orange-500 rounded-full group-hover:h-6 transition-all shrink-0" />
+          <div className="flex items-center gap-3 px-5 py-2.5 bg-gray-950 text-white rounded-xl group transition-all w-48 shrink-0 shadow-sm">
+            <div className="w-1 h-4 bg-orange-500 rounded-full group-hover:h-5 transition-all shrink-0" />
             <div className="flex items-center gap-2 min-w-0">
-              <h3 className="font-bold text-sm truncate tracking-tight uppercase">
+              <h3 className="font-bold text-xs truncate tracking-tight uppercase">
                 {activeItem?.label || 'ระบบจัดการสต็อก'}
               </h3>
             </div>
           </div>
 
-          {/* Menu Items — All direct links, no dropdowns */}
-          <ul className="flex items-center flex-1 px-2">
+          {/* Menu Items — Floating beside the brand */}
+          <ul className="flex items-center flex-1 px-2 bg-white rounded-xl border border-gray-100 shadow-sm">
             {stockMenuItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item);

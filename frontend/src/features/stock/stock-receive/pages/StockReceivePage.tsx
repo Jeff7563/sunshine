@@ -20,6 +20,7 @@ const StockReceivePage = () => {
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedReceiveId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter,
+    dateFilterVal, setDateFilterVal,
     modals, setModalOpen,
     formData, setFormData, vehicleList, setVehicleList,
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
@@ -363,6 +364,8 @@ const StockReceivePage = () => {
             setSearchTerm={setSearchTerm}
             statusFilter={statusFilter}
             setStatusFilter={setStatusFilter as any}
+            dateFilterVal={dateFilterVal}
+            setDateFilterVal={setDateFilterVal}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
             pageSize={pageSize}

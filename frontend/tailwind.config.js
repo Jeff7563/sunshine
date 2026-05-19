@@ -94,17 +94,9 @@ export default {
         sans: ["Kanit", "sans-serif"],
       },
 
-      // ─── Font Size Scale (ERP-friendly) ─────────────────────────────────
-      fontSize: {
-        'xs':   ['11px', { lineHeight: '16px' }],
-        'sm':   ['13px', { lineHeight: '20px' }],
-        'base': ['14px', { lineHeight: '22px' }],  // body default
-        'md':   ['15px', { lineHeight: '24px' }],
-        'lg':   ['16px', { lineHeight: '24px' }],
-        'xl':   ['18px', { lineHeight: '28px' }],
-        '2xl':  ['20px', { lineHeight: '30px' }],
-        '3xl':  ['24px', { lineHeight: '32px' }],
-      },
+      // fontSize: ใช้ค่า Tailwind default (ไม่ override)
+      // text-2xl = 24px, text-xl = 20px, text-base = 16px
+      // ตรงกับ Typography system (ui-title / ui-section / ui-body)
     },
   },
 

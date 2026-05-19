@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FaPencil } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbCalendarSearch, TbBan, TbReceiptTax, TbSearch } from 'react-icons/tb';
-import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton } from '@/components';
+import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, FeatureCard, StatusBadge, PageTitle, SectionTitle, DateFilterValue } from '@/components';
 import { VoidModal } from '../../components';
 import { formatDate } from '../../utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
@@ -17,6 +17,8 @@ interface ReceiveDashboardProps {
   setSearchTerm: (v: string) => void;
   statusFilter: string;
   setStatusFilter: (v: string) => void;
+  dateFilterVal: DateFilterValue;
+  setDateFilterVal: (v: DateFilterValue) => void;
   currentPage: number;
   setCurrentPage: (p: number) => void;
   pageSize: number;
@@ -29,20 +31,16 @@ interface ReceiveDashboardProps {
   userName: string;
 }
 
-const statusBadge = (status: string) => {
-  const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap";
-  switch (status) {
-    case 'received': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ รับสินค้าแล้ว</span>;
-    case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ รอดำเนินการ</span>;
-    case 'cancelled': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิกรายการ</span>;
-    default: return null;
-  }
-};
+// ใช้ StatusBadge component แทน local statusBadge function
+const statusBadge = (status: string) => (
+  <StatusBadge status={status === 'received' ? 'completed' : status === 'pending' ? 'pending' : 'cancelled'} />
+);
 
 const ReceiveDashboard = ({
   items, filteredItems, paginatedItems, totalVehicles,
   inquiryRows, searchTerm, setSearchTerm,
   statusFilter, setStatusFilter,
+  dateFilterVal, setDateFilterVal,
   currentPage, setCurrentPage, pageSize, setPageSize,
   onNew, onEdit, onDelete, onCancelRequest, onOpenRetro, userName,
 }: ReceiveDashboardProps) => {
@@ -71,36 +69,33 @@ const ReceiveDashboard = ({
 
   return (
     <div className="space-y-6 p-8">
-      <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-        <div className="relative z-10">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm">
-              <TbBuildingWarehouse size={32} />
-            </div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">การจัดการสต็อกและบิลรับรถเข้าพอร์ต</h1>
+      {/* ── Feature Menu Section ─────────────────────────────────────────── */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+            <TbBuildingWarehouse size={22} />
           </div>
-          <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-            <button onClick={onNew} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
-                  <TbBuildingWarehouse size={36} />
-                </div>
-                <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">บันทึกรับรถเข้าสต็อก</p>
-              </div>
-              <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์</p>
-            </button>
-            <button onClick={onOpenRetro} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
-                  <TbReceiptTax size={18} />
-                </div>
-                <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">ใบกำกับภาษีย้อนหลัง</p>
-              </div>
-              <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">บันทึกข้อมูลภาษีซื้อย้อนหลังสำหรับรถที่รับเข้าคลังไปแล้ว</p>
-            </button>
+          <div>
+            <PageTitle>การจัดการสต็อกและบิลรับรถเข้าพอร์ต</PageTitle>
           </div>
+        </div>
+
+        <SectionTitle className="pt-2 px-1">รายการบันทึกด่วน</SectionTitle>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <FeatureCard
+            icon={TbBuildingWarehouse}
+            title="บันทึกรับรถเข้าสต็อก"
+            description="ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์"
+            variant="accent"
+            onClick={onNew}
+          />
+          <FeatureCard
+            icon={TbReceiptTax}
+            title="ใบกำกับภาษีย้อนหลัง"
+            description="บันทึกข้อมูลภาษีซื้อย้อนหลังสำหรับรถที่รับเข้าคลังไปแล้ว"
+            variant="accent"
+            onClick={onOpenRetro}
+          />
         </div>
       </section>
 
@@ -115,6 +110,11 @@ const ReceiveDashboard = ({
         title="รายงานการรับสินค้า"
         subtitle={`Total: ${items.length} Receipts | ${totalVehicles} Vehicles`}
         icon={TbFileDescription}
+        dateFilter={{
+          value: dateFilterVal,
+          onChange: setDateFilterVal,
+          label: 'กรองวันที่'
+        }}
         headerActions={
           <>
             <InquiryButton
