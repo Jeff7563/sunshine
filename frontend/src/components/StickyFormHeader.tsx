@@ -13,6 +13,7 @@ import React from 'react';
 import type { IconType } from 'react-icons';
 import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbUserCircle, TbCalendar } from 'react-icons/tb';
 import PageHeader from './PageHeader';
+import { BodyText } from './Typography';
 
 interface BreadcrumbItem {
   label: string;
@@ -84,34 +85,46 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         {/* Divider */}
         <div className="h-5 w-px bg-gray-200 shrink-0" />
 
-        {/* Page header */}
-        <PageHeader icon={icon} title={title} breadcrumbs={breadcrumbs} />
+        {/* Page header (breadcrumbs removed as requested) */}
+        <PageHeader icon={icon} title={title} />
 
-        {/* Meta: recorder + date + doc no */}
+        {/* Meta: recorder + date + doc no (sizes swapped as requested) */}
         <div className="hidden xl:flex items-center gap-5 ml-4 pl-4 border-l border-gray-100">
           {/* Recorder */}
           <div className="flex items-center gap-2">
-            <TbUserCircle size={15} className="text-gray-300 shrink-0" />
+            <TbUserCircle size={16} className="text-gray-400 shrink-0" />
             <div className="flex flex-col">
-              <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wide leading-none">ผู้บันทึก</span>
-              <span className="text-xs font-medium text-gray-700 leading-tight mt-0.5">{recorderName}</span>
+              <BodyText as="span" className="text-xs font-semibold text-gray-800 leading-tight">
+                ผู้บันทึก
+              </BodyText>
+              <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-wide leading-none mt-1">
+                {recorderName}
+              </BodyText>
             </div>
           </div>
 
           {/* Date */}
           <div className="flex items-center gap-2">
-            <TbCalendar size={15} className="text-gray-300 shrink-0" />
+            <TbCalendar size={16} className="text-gray-400 shrink-0" />
             <div className="flex flex-col">
-              <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wide leading-none">วันที่บันทึก</span>
-              <span className="text-xs font-medium text-gray-700 leading-tight mt-0.5">{recordDate}</span>
+              <BodyText as="span" className="text-xs font-semibold text-gray-800 leading-tight">
+                วันที่บันทึก
+              </BodyText>
+              <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-wide leading-none mt-1">
+                {recordDate}
+              </BodyText>
             </div>
           </div>
 
           {/* Doc No */}
           {(docNo || docLabel) && (
             <div className="hidden lg:flex flex-col">
-              <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wide leading-none">{docLabel}</span>
-              <span className="text-xs font-semibold text-gray-800 leading-tight mt-0.5 tracking-tight">{docNo}</span>
+              <BodyText as="span" className="text-xs font-bold text-gray-900 leading-tight">
+                {docLabel}
+              </BodyText>
+              <BodyText as="span" className="text-[10px] font-medium text-gray-500 uppercase tracking-wide leading-none mt-1">
+                {docNo}
+              </BodyText>
             </div>
           )}
         </div>
@@ -119,18 +132,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
 
       {/* ── Right: Action Buttons ─────────────────────────────────────────────── */}
       <div className="flex items-center gap-2 shrink-0">
-        {/* New button — solid dark, ไม่ใช้ light variant */}
-        {onNew && (
-          <button
-            onClick={onNew}
-            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
-          >
-            <TbPlus size={14} />
-            เริ่มรายการใหม่
-          </button>
-        )}
-
-        {/* Inquiry button */}
+        {/* Inquiry button — Moved to Left */}
         {onInquiry && (
           <button
             onClick={onInquiry}
@@ -160,11 +162,22 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         {/* Divider */}
         <div className="w-px h-5 bg-gray-200" />
 
-        {/* Save button — solid orange, hover darker */}
+        {/* New button — Moved to Right (next to Save button), black hover grey */}
+        {onNew && (
+          <button
+            onClick={onNew}
+            className="px-4 py-2 bg-gray-950 hover:bg-gray-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
+          >
+            <TbPlus size={14} />
+            เริ่มรายการใหม่
+          </button>
+        )}
+
+        {/* Save button — solid orange, hover black */}
         {onSave && (
           <button
             onClick={onSave}
-            className="px-5 py-2 bg-orange-500 hover:bg-orange-700 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+            className="px-5 py-2 bg-orange-500 hover:bg-gray-950 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
           >
             <TbDeviceFloppy size={15} />
             {saveLabel}

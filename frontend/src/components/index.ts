@@ -9,6 +9,8 @@ export { default as StatusBadge }        from './StatusBadge';
 export { default as LookupModal }        from './LookupModal';
 export { default as LookupField }        from './LookupField';
 export { default as LookupInput }        from './LookupInput';
+export { default as InputField }         from './InputField';
+export { default as SegmentedControl }   from './SegmentedControl';
 export { default as Pagination }         from './Pagination';
 export { default as ScrollToTop }        from './ScrollToTop';
 export { default as EmptyState }         from './EmptyState';

@@ -62,7 +62,7 @@ const ReceiveTabContent = ({
   // ── ตรวจสอบว่ากรอก Header ครบพอจะ Import ได้ยัง ──
   const isHeaderReady = formData.branch_id !== 0 && !!(formData.source_from || '').trim();
 
-  // \u2500\u2500 Invoice No \u0e0b\u0e49\u0e33 \u2500\u2500
+  // ── Invoice No ซ้ำ ──
   const [invoiceDuplicate, setInvoiceDuplicate] = useState<string | null>(null);
   const handleInvoiceBlur = () => {
     const inv = (formData.invoice_no || '').trim();
@@ -102,12 +102,11 @@ const ReceiveTabContent = ({
     (c) => (c.supplier_id || '').toLowerCase() === (formData.supplier_id || '').trim().toLowerCase()
   );
 
-
   return (
     <div className="bg-transparent flex flex-col gap-6">
       <input id="excel-import-input" type="file" accept=".xlsx, .xls, .csv" className="hidden" onChange={handleFileChange} />
 
-      {/* ── Excel Import Banner (แสดงเมื่อ import แล้ว) ── */}
+      {/* ── Excel Import Banner ── */}
       {importedFile && (
         <div className="flex items-center gap-4 bg-orange-500 text-white rounded-2xl px-6 py-4 shadow-lg shadow-orange-200/40 animate-in slide-in-from-top duration-300">
           <div className="p-2 bg-white/20 rounded-xl shrink-0">
@@ -138,9 +137,9 @@ const ReceiveTabContent = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 relative z-10 items-start">
-        {/* Main Document Section (8 cols) */}
-        <div className={`xl:col-span-8 bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30 ${isReadOnly ? 'pointer-events-none' : ''}`}>
+      <div className="relative z-10">
+        {/* Unified Card (Occupies 100% width) */}
+        <div className={`w-full bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30 ${isReadOnly ? 'pointer-events-none' : ''}`}>
           <div className="flex items-center justify-between mb-10 border-b border-gray-50 pb-8 relative z-10">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 transition-transform group-hover/container:scale-110">
@@ -151,7 +150,7 @@ const ReceiveTabContent = ({
               </div>
             </div>
 
-            {/* ── ปุ่ม Import Excel (disabled ถ้ายังไม่กรอก Header หรือยกเลิกแล้ว) ── */}
+            {/* ── ปุ่ม Import Excel (disabled ถ้ายังไม่กรอก Header) ── */}
             <div className="flex items-center gap-4">
               {!isHeaderReady && !isReadOnly && (
                 <div className="flex items-center gap-1.5 text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 animate-in slide-in-from-right duration-300">
@@ -282,64 +281,54 @@ const ReceiveTabContent = ({
               value={formData.delivery_date}
               onChange={(e) => setFormData((p) => ({ ...p, delivery_date: e.target.value }))}
             />
-          </div>
-        </div>
 
-        {/* Tax Section - Styled like a premium sidebar Info card */}
-        <div className={`xl:col-span-4 ${isReadOnly ? 'pointer-events-none opacity-80' : ''}`}>
-          <div className="h-full bg-amber-50/20 rounded-[2.5rem] p-10 border border-amber-100 relative overflow-hidden flex flex-col group/tax transition-all">
-            <div className="absolute top-0 right-0 w-40 h-40 bg-orange-200 rounded-full blur-[80px] opacity-10 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-
-            <div className="flex items-center gap-4 mb-10 border-b border-amber-100/50 pb-6 relative z-10">
-              <div className="p-3.5 bg-white text-orange-500 rounded-2xl border border-amber-100 shadow-sm transition-transform group-hover/tax:rotate-6">
-                <TbReceiptTax size={26} />
-              </div>
-              <div>
-                <p className="text-xl font-semibold text-gray-800 tracking-tight leading-none">ข้อมูลใบกำกับภาษี</p>
-                <p className="text-sm font-semibold text-amber-600 mt-1.5 uppercase tracking-widest opacity-70">Tax Invoice Information</p>
+            {/* ── ส่วนข้อมูลใบกำกับภาษี (Tax Invoice Section Divider) ── */}
+            <div className="col-span-1 md:col-span-2 mt-8 pt-8 border-t border-gray-100">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2.5 bg-orange-50 text-orange-500 rounded-xl border border-orange-100 shadow-sm">
+                  <TbReceiptTax size={20} />
+                </div>
+                <div>
+                  <h5 className="text-lg font-bold text-gray-800 tracking-tight leading-none">ข้อมูลใบกำกับภาษี</h5>
+                  <p className="text-[10px] font-bold text-gray-400 mt-1 uppercase tracking-wider">Tax Invoice Information</p>
+                </div>
               </div>
             </div>
 
-            <div className="space-y-7 relative z-10 flex-1 text-gray-900">
-              {/* Invoice No + duplicate warning */}
-              <div className="space-y-1">
-                <FormInput
-                  label="เลขที่ใบกำกับภาษี"
-                  value={formData.invoice_no}
-                  onChange={(e) => { setFormData((p) => ({ ...p, invoice_no: e.target.value })); setInvoiceDuplicate(null); }}
-                  onBlur={handleInvoiceBlur}
-                  placeholder="ระบุเลขที่ใบกำกับภาษี..."
-                  orientation="vertical"
-                  disabled={isReadOnly}
-                  className={`bg-white/80 uppercase ${invoiceDuplicate
-                    ? '!border-amber-400 focus:!ring-amber-400/20'
-                    : '!border-amber-100 focus:!border-orange-400'
-                    }`}
-                />
-                {invoiceDuplicate && !isReadOnly && (
-                  <div className="flex items-center gap-2 text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 animate-in fade-in duration-200">
-                    <TbInfoCircle size={14} className="shrink-0" />
-                    <p className="text-sm font-semibold">⚠️ เลขใบกำกับ <span className="font-bold">{invoiceDuplicate}</span> ถูกใช้ไปแล้ว — ที่ถูกต้องให้ลงท้ายด้วย - หรือ /</p>
-                  </div>
-                )}
-              </div>
+            {/* Invoice No + duplicate warning */}
+            <div className="space-y-1">
               <FormInput
-                label="วันที่ใบกำกับภาษี"
-                type="date"
-                value={formData.invoice_date}
-                onChange={(e) => setFormData((p) => ({ ...p, invoice_date: e.target.value }))}
-                orientation="vertical"
+                label="เลขที่ใบกำกับภาษี"
+                value={formData.invoice_no}
+                onChange={(e) => { setFormData((p) => ({ ...p, invoice_no: e.target.value })); setInvoiceDuplicate(null); }}
+                onBlur={handleInvoiceBlur}
+                placeholder="ระบุเลขที่ใบกำกับภาษี..."
                 disabled={isReadOnly}
-                className="!border-amber-100 focus:!border-orange-400 bg-white/80"
+                className="uppercase"
               />
+              {invoiceDuplicate && !isReadOnly && (
+                <div className="flex items-center gap-2 text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-1 animate-in fade-in duration-200">
+                  <TbInfoCircle size={14} className="shrink-0" />
+                  <p className="text-sm font-semibold">⚠️ เลขใบกำกับ <span className="font-bold">{invoiceDuplicate}</span> ถูกใช้ไปแล้ว — ที่ถูกต้องให้ลงท้ายด้วย - หรือ /</p>
+                </div>
+              )}
+            </div>
+
+            <FormInput
+              label="วันที่ใบกำกับภาษี"
+              type="date"
+              value={formData.invoice_date}
+              onChange={(e) => setFormData((p) => ({ ...p, invoice_date: e.target.value }))}
+              disabled={isReadOnly}
+            />
+
+            <div className="md:col-span-2">
               <FormInput
                 label="ผู้ออกใบกำกับภาษี"
                 value={formData.invoice_issuer_name}
                 onChange={(e) => setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))}
                 placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
-                orientation="vertical"
                 disabled={isReadOnly}
-                className="!border-amber-100 focus:!border-orange-400 bg-white/80"
               />
             </div>
           </div>

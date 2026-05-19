@@ -1,7 +1,7 @@
 /**
  * Sunshine V4 Design Standard — Style Guide & Component Playground
- * ที่รวบรวมตัวอย่างการใช้งานคอมโพเนนต์ส่วนกลางของระบบ Sunshine ERP
- * เพื่อความถูกต้องและเป็นมาตรฐานเดียวกันทั้งโครงการ
+ * McLaren Inspired Theme System: White 70% / Orange 20% / Black 5% / Gray 5%
+ * Tabbed & Simplified Playground for Developers
  */
 
 import React, { useState } from 'react';
@@ -14,7 +14,15 @@ import {
   TbMotorbike,
   TbTools,
   TbGridDots,
-  TbLoader
+  TbLoader,
+  TbBuildingWarehouse,
+  TbCurrencyBaht,
+  TbArrowsTransferDown,
+  TbArrowBackUp,
+  TbFileReport,
+  TbLayoutNavbar,
+  TbSearch,
+  TbAdjustments
 } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 
@@ -26,6 +34,8 @@ import {
   StatusBadge,
   LookupModal,
   LookupField,
+  InputField,
+  SegmentedControl,
   ScrollToTop,
   EmptyState,
   StickyFormHeader,
@@ -34,7 +44,8 @@ import {
   TableSkeleton,
   PageTitle,
   SectionTitle,
-  BodyText
+  BodyText,
+  SubNavbar
 } from '@/components';
 
 import { DateFilterValue } from '@/components/DashboardMainTable';
@@ -45,9 +56,10 @@ interface CodePlaygroundProps {
   description: string;
   preview: React.ReactNode;
   code: string;
+  filePath?: string;
 }
 
-const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, preview, code }) => {
+const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, preview, code, filePath }) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -57,41 +69,50 @@ const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, pre
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col">
       {/* Visual Preview Area */}
-      <div className="p-6 border-b border-gray-100 bg-gray-50/30">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <span className="text-sm font-bold text-gray-800 tracking-tight">{title}</span>
-            <p className="text-xs text-gray-400 font-medium mt-0.5">{description}</p>
+      <div className="p-5 border-b border-gray-100 bg-gray-50/20 flex-1 flex flex-col justify-between">
+        <div className="mb-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-gray-800 tracking-tight uppercase">{title}</span>
+            <span className="px-2 py-0.5 bg-orange-50 text-[9px] text-orange-600 font-bold border border-orange-100 rounded uppercase tracking-wider select-none">
+              Live Preview
+            </span>
           </div>
-          <span className="px-2.5 py-0.5 bg-orange-50 text-[10px] text-orange-600 font-bold border border-orange-100 rounded-md uppercase tracking-wider">
-            Live Preview
-          </span>
+          <p className="text-[11px] text-gray-400 font-medium mt-0.5 leading-relaxed">{description}</p>
+          
+          {filePath && (
+            <div className="mt-2.5 flex items-center gap-1.5 bg-gray-100/60 border border-gray-200/50 rounded-lg px-2.5 py-1.5 w-fit">
+              <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider select-none">File Path:</span>
+              <code className="text-[10px] font-mono font-semibold text-gray-600 bg-white/80 border border-gray-200/30 px-1.5 py-0.5 rounded shadow-sm select-all">
+                {filePath}
+              </code>
+            </div>
+          )}
         </div>
-        <div className="p-6 bg-white rounded-xl border border-gray-100 shadow-inner flex items-center justify-center min-h-[100px]">
+        <div className="p-5 bg-white rounded-xl border border-gray-100 shadow-sm flex items-center justify-center min-h-[100px] flex-1">
           <div className="w-full">{preview}</div>
         </div>
       </div>
 
       {/* Code Area */}
-      <div className="relative">
-        <pre className="text-xs bg-[#0A0A0A] text-gray-300 p-5 font-mono overflow-x-auto leading-relaxed max-h-[300px] border-t border-gray-800">
+      <div className="relative border-t border-gray-100">
+        <pre className="text-[11px] bg-[#0A0A0A] text-gray-300 p-4 font-mono overflow-x-auto leading-relaxed max-h-[220px] select-all">
           {code}
         </pre>
         <button
           onClick={handleCopy}
-          className="absolute top-3 right-3 px-3 py-1.5 bg-gray-800/80 hover:bg-gray-700/80 text-gray-400 hover:text-white rounded-lg transition-all flex items-center gap-1.5 text-[11px] font-semibold border border-gray-700/50 backdrop-blur-sm"
+          className="absolute top-3.5 right-3.5 px-2.5 py-1.5 bg-gray-800/80 hover:bg-gray-700/80 text-gray-400 hover:text-white rounded-lg transition-all flex items-center gap-1.5 text-[10px] font-semibold border border-gray-700/50 backdrop-blur-sm shadow-sm"
         >
           {copied ? (
             <>
-              <TbCheck className="text-emerald-500" size={13} />
-              <span className="text-emerald-500 font-bold">คัดลอกแล้ว!</span>
+              <TbCheck className="text-emerald-500" size={12} />
+              <span className="text-emerald-500 font-bold">Copied!</span>
             </>
           ) : (
             <>
-              <TbCopy size={13} />
-              <span>คัดลอกโค้ด</span>
+              <TbCopy size={12} />
+              <span>Copy Code</span>
             </>
           )}
         </button>
@@ -102,6 +123,9 @@ const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, pre
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 const StockDesignStandardV4 = () => {
+  // ── Tab Management State ──
+  const [activeTab, setActiveTab] = useState<'theme' | 'navigation' | 'data' | 'inputs'>('theme');
+
   // ── States for playground interactive demos ──
   const [activeBadgeStatus, setActiveBadgeStatus] = useState<string>('pending');
   const [activeSummaryColor, setActiveSummaryColor] = useState<'orange' | 'emerald' | 'amber' | 'blue' | 'purple'>('orange');
@@ -118,6 +142,13 @@ const StockDesignStandardV4 = () => {
   // Lookup State
   const [isLookupOpen, setIsLookupOpen] = useState(false);
   const [lookupValue, setLookupValue] = useState('');
+
+  // Plain Input State
+  const [plainInputValue, setPlainInputValue] = useState('');
+  const [plainInputError, setPlainInputError] = useState('');
+
+  // SegmentedControl State
+  const [segmentedValue, setSegmentedValue] = useState<string>('new');
 
   // Lookup Mock Data
   const lookupColumns = [
@@ -166,6 +197,13 @@ const StockDesignStandardV4 = () => {
     { id: '5', docNo: 'TRF-2026-016', date: '2026-05-15', item: 'Honda Scoopy-i (สีชมพู)', amount: '53,000.00', status: 'draft' }
   ];
 
+  // Mock Navbar Data
+  const mockNavbarItems = [
+    { id: 'tab1', label: 'รับสินค้าเข้าสต็อก', icon: TbBuildingWarehouse, path: '#' },
+    { id: 'tab2', label: 'บันทึกต้นทุนสินค้ารับ', icon: TbCurrencyBaht, path: '#' },
+    { id: 'tab3', label: 'การโอนย้ายสต็อก', icon: TbArrowsTransferDown, path: '#' }
+  ];
+
   const handleLookupSelect = (row: any) => {
     setLookupValue(`${row.code} - ${row.name}`);
     Alert.success('เลือกข้อมูลสำเร็จ', `คุณได้เลือก ${row.name} เรียบร้อยแล้ว`);
@@ -180,7 +218,7 @@ const StockDesignStandardV4 = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
-      {/* 1. Page Header (Shared Component) */}
+      {/* ── Page Header ── */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-[1600px] mx-auto px-6 py-1">
           <PageHeader
@@ -193,165 +231,264 @@ const StockDesignStandardV4 = () => {
         </div>
       </div>
 
-      <div className="max-w-[1600px] mx-auto px-6 py-10 space-y-12">
-        {/* ═══ THEME COLOR SYSTEM (70/20/5/5) ═══ */}
-        <section className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 space-y-6">
-          <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-            <div className="p-3 bg-orange-50 text-orange-500 rounded-lg border border-orange-100">
-              <TbPalette size={24} />
-            </div>
-            <div>
-              <SectionTitle>Theme Ratio System (สัดส่วนชุดสี McLaren 70/20/5/5)</SectionTitle>
-              <BodyText className="text-gray-400 font-medium text-xs mt-0.5">การจัดสัดส่วนสีเพื่อความสะอาดตา ส้มเด่น สง่างาม และเป็นมิตรกับระบบ ERP</BodyText>
-            </div>
+      <div className="max-w-[1600px] mx-auto px-6 py-8 space-y-8">
+        
+        {/* ── Sub Navigation Tabs (Unified System Selector) ── */}
+        <div className="flex items-center justify-center">
+          <div className="bg-white border border-gray-200 rounded-xl p-1 shadow-sm flex items-center gap-1 max-w-full overflow-x-auto scrollbar-none">
+            <button
+              onClick={() => setActiveTab('theme')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap outline-none
+                ${activeTab === 'theme' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+            >
+              <TbPalette size={15} />
+              ระบบชุดสีและฟอนต์ (Theme & Text)
+            </button>
+            <button
+              onClick={() => setActiveTab('navigation')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap outline-none
+                ${activeTab === 'navigation' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+            >
+              <TbLayoutNavbar size={15} />
+              เครื่องมือนำทาง (Navigation)
+            </button>
+            <button
+              onClick={() => setActiveTab('data')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap outline-none
+                ${activeTab === 'data' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+            >
+              <TbTable size={15} />
+              แสดงผลข้อมูล (Data & Cards)
+            </button>
+            <button
+              onClick={() => setActiveTab('inputs')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap outline-none
+                ${activeTab === 'inputs' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+            >
+              <TbAdjustments size={15} />
+              รับข้อมูลและโหลด (Inputs & Loaders)
+            </button>
           </div>
+        </div>
 
-          {/* Interactive visual bar */}
-          <div className="space-y-4">
-            <div className="flex h-16 rounded-xl overflow-hidden border border-gray-200 shadow-inner text-xs font-bold font-mono">
-              <div className="bg-white flex items-center justify-center text-gray-400" style={{ width: '70%' }}>
-                WHITE 70% (พื้นหลัก / Content)
+        {/* ── TAB CONTENT ── */}
+        
+        {/* TAB 1: Core System & Styles */}
+        {activeTab === 'theme' && (
+          <div className="space-y-8 animate-fadeIn">
+            {/* Theme Ratio System */}
+            <section className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
+                <div className="p-2.5 bg-orange-50 text-orange-500 rounded-lg border border-orange-100">
+                  <TbPalette size={20} />
+                </div>
+                <div>
+                  <SectionTitle>Theme Ratio System (สัดส่วนสีหลัก 70/20/5/5)</SectionTitle>
+                  <BodyText className="text-gray-400 font-medium text-xs mt-0.5">การจับคู่สีเพื่อสร้าง UI ที่ดูคลีนพรีเมียม สไตล์สปอร์ตโฉบเฉี่ยว (McLaren System)</BodyText>
+                </div>
               </div>
-              <div className="bg-orange-500 flex items-center justify-center text-white" style={{ width: '20%' }}>
-                ORANGE 20% (Accent / ปุ่มหลัก)
-              </div>
-              <div className="bg-gray-950 flex items-center justify-center text-gray-400" style={{ width: '5%' }}>
-                BLACK 5%
-              </div>
-              <div className="bg-gray-400 flex items-center justify-center text-white" style={{ width: '5%' }}>
-                GRAY 5%
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-4">
-              <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-4">
-                <div className="h-12 w-12 bg-white border-2 border-gray-200 rounded-lg flex items-center justify-center font-bold text-gray-300">Aa</div>
-                <div>
-                  <BodyText className="text-gray-900 font-semibold text-sm">#FFFFFF (Pure White)</BodyText>
-                  <BodyText className="text-gray-400 text-xs font-medium">พื้นหลังหลัก / Card / พื้นตาราง</BodyText>
+              <div className="space-y-4">
+                <div className="flex h-12 rounded-xl overflow-hidden border border-gray-200 shadow-inner text-[10px] font-bold font-mono">
+                  <div className="bg-white flex items-center justify-center text-gray-400 border-r border-gray-100" style={{ width: '70%' }}>
+                    WHITE 70% (พื้นหลัก / Content)
+                  </div>
+                  <div className="bg-orange-500 flex items-center justify-center text-white" style={{ width: '20%' }}>
+                    ORANGE 20% (Accent)
+                  </div>
+                  <div className="bg-gray-950 flex items-center justify-center text-gray-400" style={{ width: '5%' }}>
+                    BLACK 5%
+                  </div>
+                  <div className="bg-gray-400 flex items-center justify-center text-white" style={{ width: '5%' }}>
+                    GRAY 5%
+                  </div>
                 </div>
-              </div>
-              <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-4">
-                <div className="h-12 w-12 bg-orange-500 rounded-lg flex items-center justify-center font-bold text-white">Aa</div>
-                <div>
-                  <BodyText className="text-gray-900 font-semibold text-sm">#F97316 (Kinetic Orange)</BodyText>
-                  <BodyText className="text-gray-400 text-xs font-medium">ปุ่มหลัก / สถานะ active / ไฮไลท์พิเศษ</BodyText>
-                </div>
-              </div>
-              <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-4">
-                <div className="h-12 w-12 bg-[#0A0A0A] rounded-lg flex items-center justify-center font-bold text-white">Aa</div>
-                <div>
-                  <BodyText className="text-gray-900 font-semibold text-sm">#0A0A0A (Deep Black)</BodyText>
-                  <BodyText className="text-gray-400 text-xs font-medium">Header หลัก / หัวตาราง / Sidebar</BodyText>
-                </div>
-              </div>
-              <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-4">
-                <div className="h-12 w-12 bg-[#9CA3AF] rounded-lg flex items-center justify-center font-bold text-white">Aa</div>
-                <div>
-                  <BodyText className="text-gray-900 font-semibold text-sm">#9CA3AF (Neutral Grey)</BodyText>
-                  <BodyText className="text-gray-400 text-xs font-medium">ข้อความรอง / เส้นแบ่งขอบ / ตัวคั่น</BodyText>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
-        {/* ═══ COMPONENT PREVIEWS & CODE ═══ */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-          
-          {/* Typography System */}
-          <CodePlayground
-            title="Typography (ระบบฟอนต์และตัวอักษร)"
-            description="มาตรฐานความหนาและขนาดตัวอักษร 3 ระดับเพื่อความเป็นระเบียบเรียบร้อย"
-            preview={
-              <div className="space-y-4 text-left">
-                <div className="border-b border-gray-100 pb-3">
-                  <PageTitle>นี่คือ PageTitle สำหรับหัวข้อหน้า (24px)</PageTitle>
-                </div>
-                <div className="border-b border-gray-100 pb-3">
-                  <SectionTitle>นี่คือ SectionTitle สำหรับหัวข้อการ์ดหรือหัวข้อรอง (20px)</SectionTitle>
-                </div>
-                <div>
-                  <BodyText>นี่คือ BodyText สำหรับเนื้อหาทั่วไป ป้ายชื่อฟอร์ม และข้อความตาราง (16px)</BodyText>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+                  <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
+                    <div className="h-10 w-10 bg-white border-2 border-gray-100 rounded-lg flex items-center justify-center font-bold text-gray-300 text-sm">Aa</div>
+                    <div>
+                      <BodyText className="text-gray-900 font-semibold text-xs">#FFFFFF (Pure White)</BodyText>
+                      <BodyText className="text-gray-400 text-[10px] font-medium">การ์ด / ตาราง / คอนเทนต์หลัก</BodyText>
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
+                    <div className="h-10 w-10 bg-orange-500 rounded-lg flex items-center justify-center font-bold text-white text-sm">Aa</div>
+                    <div>
+                      <BodyText className="text-gray-900 font-semibold text-xs">#F97316 (Kinetic Orange)</BodyText>
+                      <BodyText className="text-gray-400 text-[10px] font-medium">ปุ่มหลัก / สถานะ active / ไฮไลท์</BodyText>
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
+                    <div className="h-10 w-10 bg-gray-950 rounded-lg flex items-center justify-center font-bold text-white text-sm">Aa</div>
+                    <div>
+                      <BodyText className="text-gray-900 font-semibold text-xs">#0A0A0A (Deep Black)</BodyText>
+                      <BodyText className="text-gray-400 text-[10px] font-medium">แถบหัวตาราง / หัวมุม Navbar ย่อย</BodyText>
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
+                    <div className="h-10 w-10 bg-gray-400 rounded-lg flex items-center justify-center font-bold text-white text-sm">Aa</div>
+                    <div>
+                      <BodyText className="text-gray-900 font-semibold text-xs">#9CA3AF (Neutral Grey)</BodyText>
+                      <BodyText className="text-gray-400 text-[10px] font-medium">ข้อความรอง / เส้นแบ่งขอบ / ตัวคั่น</BodyText>
+                    </div>
+                  </div>
                 </div>
               </div>
-            }
-            code={`import { PageTitle, SectionTitle, BodyText } from '@/components';
+            </section>
 
-// 1. หัวข้อหน้าหลัก (h1 - 24px)
+            {/* Typography System */}
+            <div className="grid grid-cols-1 gap-6">
+              <CodePlayground
+                title="Typography System (ระบบการจัดวางข้อความ)"
+                filePath="src/components/Typography.tsx"
+                description="มาตรฐานการใช้ฟอนต์และสไตล์ตัวอักษร 3 ระดับเพื่อความเป็นระเบียบเรียบร้อยในระบบ"
+                preview={
+                  <div className="space-y-4 text-left w-full">
+                    <div className="border-b border-gray-100 pb-3">
+                      <PageTitle>นี่คือ PageTitle สำหรับหัวข้อหน้าจอ (24px)</PageTitle>
+                    </div>
+                    <div className="border-b border-gray-100 pb-3">
+                      <SectionTitle>นี่คือ SectionTitle สำหรับหัวข้อการ์ดหรือส่วนตาราง (20px)</SectionTitle>
+                    </div>
+                    <div>
+                      <BodyText>นี่คือ BodyText สำหรับเนื้อหาทั่วไป ป้ายกำกับฟอร์ม หรือข้อมูลแถวตาราง (16px)</BodyText>
+                    </div>
+                  </div>
+                }
+                code={`import { PageTitle, SectionTitle, BodyText } from '@/components';
+
+// 1. หัวข้อหลักของหน้าจอ (h1 - 24px)
 <PageTitle>การจัดการสต็อกและคลังสินค้า</PageTitle>
 
-// 2. หัวข้อกลุ่มข้อมูล/การ์ด (h2 - 20px)
+// 2. หัวข้อแบ่งส่วนเนื้อหา / การ์ด (h2 - 20px)
 <SectionTitle>ประวัติการโอนย้ายสินค้า</SectionTitle>
 
-// 3. เนื้อหา หรือข้อความทั่วไป (p - 16px)
-<BodyText>รายละเอียดของผู้รับมอบหมายงาน...</BodyText>`}
-          />
+// 3. เนื้อหา หรือรายละเอียดข้อความทั่วไป (p - 16px)
+<BodyText>กรุณาตรวจสอบจำนวนเครื่องยนต์ก่อนกดยืนยันการรับ...</BodyText>`}
+              />
+            </div>
+          </div>
+        )}
 
-          {/* StatusBadge Component */}
-          <CodePlayground
-            title="StatusBadge (ป้ายแสดงสถานะ)"
-            description="ป้ายบอกสถานะสไตล์ ERP แบบ muted ถนอมสายตา และไม่แย่งสายตาตัวหนังสือหลัก"
-            preview={
-              <div className="space-y-6 text-left">
-                {/* Visual Badges Showcase */}
-                <div className="flex flex-wrap gap-3">
-                  <StatusBadge status="pending" />
-                  <StatusBadge status="completed" />
-                  <StatusBadge status="approved" />
-                  <StatusBadge status="cancelled" />
-                  <StatusBadge status="draft" />
-                  <StatusBadge status="inprogress" />
+        {/* TAB 2: Navigation Components */}
+        {activeTab === 'navigation' && (
+          <div className="grid grid-cols-1 gap-8 animate-fadeIn">
+            {/* SubNavbar (New Unified Component) */}
+            <CodePlayground
+              title="SubNavbar (แถบเมนูหัวกลุ่มระบบย่อยแบบเชื่อมชิ้น)"
+              filePath="src/components/SubNavbar.tsx"
+              description="คอมโพเนนต์นำทางย่อยรูปแบบใหม่ล่าสุดที่รวมฝั่งซ้ายสีดำ (คงที่ไม่มีการยืดหด) และฝั่งขวาที่เป็นรายการแท็บสีขาวเข้าเป็นแคปซูลเดียวอย่างไร้รอยต่อ"
+              preview={
+                <div className="w-full">
+                  <SubNavbar
+                    items={mockNavbarItems}
+                    activeId="tab1"
+                    title="ระบบจัดการสต็อก"
+                  />
                 </div>
+              }
+              code={`import { SubNavbar } from '@/components';
+import { TbBuildingWarehouse, TbCurrencyBaht, TbArrowsTransferDown } from 'react-icons/tb';
 
-                {/* Interactive Playground */}
-                <div className="p-4 bg-orange-50/20 border border-orange-100 rounded-xl flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-gray-500">ทดสอบเลือกสถานะ:</span>
-                    <select
-                      value={activeBadgeStatus}
-                      onChange={(e) => setActiveBadgeStatus(e.target.value)}
-                      className="px-3 py-1 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-700 outline-none"
-                    >
-                      <option value="pending">pending (รอดำเนินการ)</option>
-                      <option value="completed">completed (เสร็จสิ้น)</option>
-                      <option value="approved">approved (อนุมัติแล้ว)</option>
-                      <option value="cancelled">cancelled (ยกเลิกแล้ว)</option>
-                      <option value="draft">draft (แบบร่าง)</option>
-                      <option value="inprogress">inprogress (กำลังดำเนินการ)</option>
-                    </select>
+const menuItems = [
+  { id: 'tab1', label: 'รับสินค้าเข้าสต็อก', icon: TbBuildingWarehouse, path: '#' },
+  { id: 'tab2', label: 'บันทึกต้นทุนสินค้ารับ', icon: TbCurrencyBaht, path: '#' },
+  { id: 'tab3', label: 'การโอนย้ายสต็อก', icon: TbArrowsTransferDown, path: '#' }
+];
+
+return (
+  <SubNavbar
+    items={menuItems}
+    activeId="tab1"
+    title="ระบบจัดการสต็อก" // ข้อความคงที่ด้านซ้าย ไม่มีการยืดหดย่อขยายขณะเปลี่ยนแท็บ
+  />
+);`}
+            />
+
+            {/* StickyFormHeader */}
+            <CodePlayground
+              title="StickyFormHeader (แถบยึดตำแหน่งเพื่อควบคุมการทำรายการ)"
+              filePath="src/components/StickyFormHeader.tsx"
+              description="ใช้สำหรับการทำหน้าจอบันทึกข้อมูลแบบฟอร์ม เพื่อแสดงหัวข้อฟอร์มแบบตรึงติดขอบบน พร้อมปุ่ม ย้อนกลับ / บันทึกข้อมูล / เริ่มรายการใหม่"
+              preview={
+                <div className="border border-gray-100 rounded-xl overflow-hidden bg-white shadow-sm p-1.5 text-left w-full">
+                  <StickyFormHeader
+                    title="ฟอร์มบันทึกรายการโอนย้ายรถยนต์"
+                    icon={TbTools}
+                    breadcrumbs={[
+                      { label: 'สต๊อกสินค้า' },
+                      { label: 'รายการโอนย้าย', active: true },
+                    ]}
+                    onBack={() => Alert.info('กดย้อนกลับ', 'ระบบพร้อมย้อนกลับไปหน้าก่อนหน้า')}
+                    recorderName="คุณ ณัฐภัทร ใจกว้าง"
+                    recordDate="19/05/2026 16:24"
+                    onSave={() => Alert.success('บันทึกสำเร็จ', 'บันทึกเอกสารเรียบร้อยแล้ว')}
+                    onNew={() => Alert.info('สร้างฟอร์มใหม่', 'เปิดฟอร์มเปล่ากรอกข้อมูลใหม่')}
+                  />
+                </div>
+              }
+              code={`import { StickyFormHeader } from '@/components';
+import { TbTools } from 'react-icons/tb';
+
+<StickyFormHeader
+  title="ฟอร์มบันทึกรายการโอนย้ายรถยนต์"
+  icon={TbTools}
+  breadcrumbs={[
+    { label: 'สต๊อกสินค้า' },
+    { label: 'รายการโอนย้าย', active: true },
+  ]}
+  recorderName="คุณ ณัฐภัทร ใจกว้าง"
+  recordDate="19/05/2026 16:24"
+  onSave={handleSave}
+  onNew={handleReset}
+  onBack={handleGoBack}
+/>`}
+            />
+
+            {/* Speed Dial */}
+            <CodePlayground
+              title="ActionSpeedDial (เมนูลอยอเนกประสงค์)"
+              filePath="src/components/ActionSpeedDial.tsx"
+              description="ปุ่มควบคุมลอยตัวแบบยุบขยายได้ ติดตั้งถาวรด้านล่างซ้ายของหน้าจอ เพื่อจัดการควบคุมการพิมพ์ ใบส่งของ / ใบสั่งซ่อม / ใบเสร็จ หรือการนำเข้าไฟล์"
+              preview={
+                <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 text-left flex items-center gap-3 w-full">
+                  <div className="w-10 h-10 rounded-lg bg-orange-500 text-white flex items-center justify-center font-bold shadow-md shadow-orange-200">
+                    <TbGridDots size={20} />
                   </div>
-                  <div className="flex items-center gap-2 bg-white px-4 py-1.5 border border-gray-100 rounded-lg">
-                    <span className="text-xs text-gray-400 font-medium">ผลลัพธ์:</span>
-                    <StatusBadge status={activeBadgeStatus} showDot size="md" />
+                  <div>
+                    <BodyText className="text-gray-800 font-bold text-xs">ActionSpeedDial ปุ่มลอยตัว</BodyText>
+                    <BodyText className="text-gray-400 text-[10px] font-semibold">มองหาปุ่มกลมสีส้มลอยตัวด้านล่างซ้ายมือของหน้าจอเพื่อเริ่มกดทดสอบใช้งาน</BodyText>
                   </div>
                 </div>
-              </div>
-            }
-            code={`import { StatusBadge } from '@/components';
+              }
+              code={`import { ActionSpeedDial } from '@/components';
 
-// แบบมาตรฐาน (ขนาดเล็ก sm พร้อมมีจุดสถานะ)
-<StatusBadge status="pending" />
-<StatusBadge status="completed" />
+// เมื่อติดตั้งแล้วจะลอยขึ้นมุมล่างซ้ายโดยอัตโนมัติ
+<ActionSpeedDial
+  actions={['print_form', 'receipt', 'export_excel']}
+  onAction={(actionId) => handlePrintOrExport(actionId)}
+  onNew={() => handleOpenNewForm()}
+  onImport={() => handleExcelImport()}
+/>`}
+            />
+          </div>
+        )}
 
-// แบบกำหนดข้อความและขนาดเฉพาะเจาะจง
-<StatusBadge status="approved" label="อนุมัติพิเศษ" size="md" />
-
-// แบบปิดจุดกลมนำหน้าสถานะ
-<StatusBadge status="cancelled" showDot={false} />`}
-          />
-
-          {/* SummaryCard Component */}
-          <CodePlayground
-            title="SummaryCard (การ์ดแสดงผลสรุปข้อมูล)"
-            description="การ์ด Metric สรุปยอดรวม ที่ปรับปรุงให้เป็นแบบ ERP Flat พร้อมแถบสี left-accent"
-            preview={
-              <div className="space-y-6 text-left">
-                {/* 2 Cards side by side */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* TAB 3: Data & Cards */}
+        {activeTab === 'data' && (
+          <div className="grid grid-cols-1 gap-8 animate-fadeIn">
+            
+            {/* SummaryCards Showcase */}
+            <CodePlayground
+              title="SummaryCard (การ์ดสรุปจำนวนตัวเลขและเมตริก)"
+              filePath="src/components/SummaryCard.tsx"
+              description="การ์ดแนวใหม่ที่ปรับปรุงตามระบบ V4 ล่าสุด โดยถอดกรอบสี่เหลี่ยมด้านนอกออก เพื่อความสะอาดตา คลีน และใช้โทนหลังขาวล้วนทั้งหมด เสริมด้วยแถบสีข้างขอบซ้ายเพื่อความชัดเจน"
+              preview={
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                   <SummaryCard
                     icon={TbMotorbike}
-                    label="จำนวนรถยนต์ในสต็อกทั้งหมด"
+                    label="จำนวนรถใหม่พร้อมจำหน่ายทั้งหมด"
                     value={activeSummaryValue}
                     unit="คัน"
                     color={activeSummaryColor}
@@ -359,175 +496,67 @@ const StockDesignStandardV4 = () => {
                   />
                   <SummaryCard
                     icon={TbTools}
-                    label="จำนวนงานซ่อมที่ค้างอยู่"
+                    label="รายการส่งตรวจซ่อมและบำรุงรักษา"
                     value="12 / 20"
                     unit="รายการ"
                     color="emerald"
                     isActive={false}
                   />
                 </div>
-
-                {/* Interactive controller */}
-                <div className="p-4 bg-orange-50/20 border border-orange-100 rounded-xl flex items-center justify-between flex-wrap gap-4">
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-semibold text-gray-500">ปรับโทนสีการ์ด:</span>
-                    <select
-                      value={activeSummaryColor}
-                      onChange={(e) => setActiveSummaryColor(e.target.value as any)}
-                      className="px-3 py-1 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-700 outline-none"
-                    >
-                      <option value="orange">ส้ม (orange)</option>
-                      <option value="emerald">เขียว (emerald)</option>
-                      <option value="amber">เหลือง (amber)</option>
-                      <option value="blue">น้ำเงิน (blue)</option>
-                      <option value="purple">ม่วง (purple)</option>
-                    </select>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-gray-500">ปรับค่าตัวเลข:</span>
-                    <button
-                      onClick={() => setActiveSummaryValue(v => Math.max(0, v - 5))}
-                      className="px-2.5 py-1 bg-white border border-gray-200 rounded text-xs font-bold text-gray-600 hover:border-orange-400"
-                    >
-                      - 5
-                    </button>
-                    <button
-                      onClick={() => setActiveSummaryValue(v => v + 5)}
-                      className="px-2.5 py-1 bg-white border border-gray-200 rounded text-xs font-bold text-gray-600 hover:border-orange-400"
-                    >
-                      + 5
-                    </button>
-                  </div>
-                </div>
-              </div>
-            }
-            code={`import { SummaryCard } from '@/components';
+              }
+              code={`import { SummaryCard } from '@/components';
 import { TbMotorbike, TbTools } from 'react-icons/tb';
 
-// 1. การ์ดสถานะ Active (สีเด่นพร้อมแถบขอบซ้ายชัดเจน)
+// 1. การ์ดแสดงผลสถานะหลัก Active
 <SummaryCard
   icon={TbMotorbike}
-  label="จำนวนรถยนต์ในสต็อกทั้งหมด"
+  label="จำนวนรถใหม่พร้อมจำหน่ายทั้งหมด"
   value={45}
   unit="คัน"
   color="orange"
   isActive={true}
 />
 
-// 2. การ์ดสถานะ Inactive (ขอบเรียบง่าย ค้นหาแบบ hover)
+// 2. การ์ดแสดงผลสถานะ Inactive เพื่อความคลีนสะอาดตา
 <SummaryCard
   icon={TbTools}
-  label="จำนวนงานซ่อมที่ค้างอยู่"
-  value="12 / 20"
+  label="รายการส่งตรวจซ่อมและบำรุงรักษา"
+  value="12"
   unit="รายการ"
   color="emerald"
   isActive={false}
-  onClick={() => console.log('Click summary!')}
+  onClick={() => handleFilter('repair')}
 />`}
-          />
+            />
 
-          {/* Lookup Input & LookupModal Integration */}
-          <CodePlayground
-            title="Lookup Search System (ระบบค้นหาระหว่างตาราง)"
-            description="ช่องค้นหาข้อมูลแบบต่อเนื่อง พร้อมหน้าต่าง Pop-up แสดงข้อมูลแบบดึงกลับข้อมูลหน้าจอ"
-            preview={
-              <div className="space-y-4 text-left">
-                <div className="max-w-[400px]">
-                  <LookupField
-                    label="เลือกรถยนต์ที่ต้องการบันทึก"
-                    placeholder="คลิกปุ่มสีส้มเพื่อเลือกจากรายชื่อ..."
-                    value={lookupValue}
-                    onClick={() => setIsLookupOpen(true)}
-                    required
-                  />
+            {/* DashboardMainTable Showcase */}
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
+              <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-orange-50 text-orange-500 rounded-lg">
+                    <TbTable size={20} />
+                  </div>
+                  <div>
+                    <SectionTitle>DashboardMainTable (ตารางแสดงข้อมูลหลัก)</SectionTitle>
+                    <div className="mt-1 flex items-center gap-1.5 bg-gray-100/60 border border-gray-200/50 rounded-lg px-2.5 py-1 w-fit">
+                      <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider select-none">File Path:</span>
+                      <code className="text-[10px] font-mono font-semibold text-gray-600 bg-white/80 border border-gray-200/30 px-1.5 py-0.5 rounded shadow-sm select-all">src/components/DashboardMainTable.tsx</code>
+                    </div>
+                    <BodyText className="text-gray-400 font-medium text-xs mt-1.5 leading-relaxed">
+                      ระบบตารางหัวทึบสีดำขอบส้ม McLaren ที่รวมระบบความสูงปุ่มเครื่องมือแบบสมบูรณ์ h-10 และบิวท์อินระบบเลือกช่วงวันที่
+                    </BodyText>
+                  </div>
                 </div>
-                {lookupValue && (
-                  <button
-                    onClick={() => setLookupValue('')}
-                    className="text-xs text-rose-500 font-bold hover:underline"
-                  >
-                    ล้างข้อมูลที่เลือก
-                  </button>
-                )}
 
-                {/* Real Interactive LookupModal component */}
-                <LookupModal
-                  open={isLookupOpen}
-                  title="เลือกรายชื่อรถยนต์ส่วนกลาง"
-                  columns={lookupColumns}
-                  data={lookupData}
-                  onSelect={handleLookupSelect}
-                  onClose={() => setIsLookupOpen(false)}
-                  selectedRowId={lookupValue ? 1 : null}
-                />
+                <button
+                  onClick={simulateLoading}
+                  className="h-10 px-4 border border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-xs font-bold text-orange-600 flex items-center gap-2 transition-all shadow-sm"
+                >
+                  <TbLoader className={tableLoading ? 'animate-spin' : ''} size={14} />
+                  <span>จำลองการดาวน์โหลดข้อมูล</span>
+                </button>
               </div>
-            }
-            code={`import { useState } from 'react';
-import { LookupField, LookupModal } from '@/components';
 
-const [openModal, setOpenModal] = useState(false);
-const [selectedCar, setSelectedCar] = useState('');
-
-const columns = [
-  { key: 'code', label: 'รหัสสินค้า', width: '25%' },
-  { key: 'name', label: 'ชื่อรายการรถยนต์', width: '50%' }
-];
-
-const mockData = [
-  { id: 1, code: 'WAVE-110I', name: 'Honda Wave 110i (2026)' },
-  { id: 2, code: 'NMAX-155', name: 'Yamaha NMAX 155 (2025)' }
-];
-
-return (
-  <>
-    <LookupField
-      label="เลือกรถยนต์ที่ต้องการบันทึก"
-      placeholder="เลือกรายชื่อรถยนต์..."
-      value={selectedCar}
-      onClick={() => setOpenModal(true)}
-      required
-    />
-
-    <LookupModal
-      open={openModal}
-      title="เลือกรายชื่อรถยนต์ส่วนกลาง"
-      columns={columns}
-      data={mockData}
-      onSelect={(row) => setSelectedCar(row.code + ' - ' + row.name)}
-      onClose={() => setOpenModal(false)}
-    />
-  </>
-);`}
-          />
-        </div>
-
-        {/* ═══ DASHBOARD MAIN TABLE SECTION (FULL-WIDTH) ═══ */}
-        <section className="space-y-6">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-orange-50 text-orange-500 rounded-lg border border-orange-100">
-                <TbTable size={24} />
-              </div>
-              <div>
-                <SectionTitle>DashboardMainTable (ตารางแสดงผลข้อมูลหลัก)</SectionTitle>
-                <BodyText className="text-gray-400 font-medium text-xs mt-0.5">
-                  ตารางมาตรฐาน V4 ที่มาพร้อม Header สีดำเข้มขอบส้ม (McLaren 5%), เส้นคั่นตารางแนวตั้ง (Column Dividers) และบิวท์อินระบบ Date Filter
-                </BodyText>
-              </div>
-            </div>
-
-            <button
-              onClick={simulateLoading}
-              className="px-4 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-xs font-bold text-orange-600 flex items-center gap-2 transition-all"
-            >
-              <TbLoader className={tableLoading ? 'animate-spin' : ''} size={15} />
-              <span>จำลองสถานะการโหลดข้อมูล</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-8">
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm p-6 space-y-6">
-              {/* Actual Running Table Demonstration */}
               <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
                 <DashboardMainTable
                   title="ตารางแสดงข้อมูลรถและสถานะการขายล่าสุด"
@@ -541,190 +570,334 @@ return (
                     onChange: setDateFilterVal,
                     label: 'กรองช่วงเวลาบันทึก',
                   }}
-                  onRowClick={(row) => Alert.info(`คลิกตาราง`, `คุณกดแถวเลขที่: ${row.docNo}`)}
+                  onRowClick={(row) => Alert.info(`รายละเอียด`, `คุณกดแถวข้อมูล: ${row.docNo}`)}
                   pagination={{
                     currentPage: 1,
                     totalItems: 5,
                     pageSize: 10,
-                    onPageChange: (page) => console.log('Page:', page),
-                    onPageSizeChange: (size) => console.log('Page Size:', size),
+                    onPageChange: (p) => console.log('Page:', p),
+                    onPageSizeChange: (s) => console.log('Page Size:', s),
                   }}
                 />
               </div>
 
-              {/* Code Explanation */}
               <CodePlayground
-                title="ตาราง DashboardMainTable JSX Integration"
-                description="คัดลอกส่วนสคริปต์นี้เพื่อไปประยุกต์ใช้กับหน้าแสดงผลในหน้าจอต่างๆ"
+                title="ตัวอย่างสคริปต์การรวมตาราง V4 JSX"
+                filePath="src/components/DashboardMainTable.tsx"
+                description="มาตรฐานการจัดเตรียมอาเรย์หัวคอลัมน์ตารางและเรียกส่งคอมโพเนนต์ DashboardMainTable ร่วมกับเครื่องมือขวาบน"
                 preview={
-                  <div className="flex items-center gap-4 text-xs font-medium text-gray-500 bg-gray-50 p-4 rounded-lg">
-                    <TbInfoCircle className="text-orange-500" size={18} />
-                    <span>สังเกตการสร้างอาเรย์ columns และวิธีส่ง props เข้าไปในตัวคอมโพเนนต์หลักด้านล่าง</span>
+                  <div className="flex items-center gap-3 text-xs font-medium text-gray-500 bg-gray-50 p-3 rounded-lg w-full">
+                    <TbInfoCircle className="text-orange-500" size={16} />
+                    <span>สังเกตวิธีการใช้ฟอนต์ตัวเลขและจัดรูปแบบสถานะผ่าน prop render ในแต่ละคอลัมน์</span>
                   </div>
                 }
                 code={`import { DashboardMainTable, StatusBadge } from '@/components';
 import { TbMotorbike } from 'react-icons/tb';
 
-// 1. กำหนดรูปแบบคอลัมน์ของตาราง
 const columns = [
   { header: 'เลขที่เอกสาร', key: 'docNo', sortable: true },
   { header: 'วันที่บันทึก', key: 'date', sortable: true },
-  { header: 'รายการสินค้า', key: 'item', sortable: true },
   { 
-    header: 'จำนวนเงิน', 
-    key: 'amount', 
-    sortable: true, 
-    align: 'right' 
-  },
-  {
-    header: 'สถานะ',
-    key: 'status',
+    header: 'สถานะ', 
+    key: 'status', 
     align: 'center',
-    render: (status) => <StatusBadge status={status} />
+    render: (row) => <StatusBadge status={row.status} />
   }
 ];
 
-// 2. เรียกใช้งานใน Component หน้าหลัก
 return (
   <DashboardMainTable
-    title="ตารางแสดงข้อมูลรถและสถานะการขายล่าสุด"
-    subtitle="ระบบบันทึกรายการนำเข้าย้อนหลัง"
+    title="ทะเบียนรับรถยนต์เข้าคลัง"
     icon={TbMotorbike}
     columns={columns}
     data={itemsData}
-    loading={isLoading}
     dateFilter={{
-      value: dateFilter,
-      onChange: setDateFilter,
-      label: 'กรองข้อมูลวันที่'
+      value: dateFilterVal,
+      onChange: setDateFilterVal,
+      label: 'กรองวันที่'
     }}
-    onRowClick={(row) => handleRowDetails(row)}
     pagination={{
-      currentPage: page,
-      totalItems: total,
-      pageSize: size,
-      onPageChange: setPage,
-      onPageSizeChange: setSize
+      currentPage: 1,
+      totalItems: 100,
+      pageSize: 10,
+      onPageChange: setPage
     }}
   />
 );`}
               />
             </div>
-          </div>
-        </section>
 
-        {/* ═══ STICKY FORM HEADER & SKELETONS ═══ */}
-        <section className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-          {/* StickyFormHeader Demo */}
-          <CodePlayground
-            title="StickyFormHeader (แถบเครื่องมือควบคุมการบันทึกฟอร์ม)"
-            description="เครื่องมือที่ตรึงอยู่ด้านบนตลอดเวลา เพื่อจัดการปุ่มบันทึกและปุ่มเริ่มรายการใหม่"
-            preview={
-              <div className="border border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm p-2 text-left">
-                <StickyFormHeader
-                  title="ฟอร์มบันทึกรายการโอนย้ายรถยนต์"
-                  icon={TbTools}
-                  breadcrumbs={[
-                    { label: 'สต๊อกสินค้า' },
-                    { label: 'รายการโอนย้าย', active: true },
-                  ]}
-                  onBack={() => Alert.info('กดย้อนกลับ', 'ระบบเตรียมย้อนกลับไปหน้าก่อนหน้า')}
-                  recorderName="คุณ ณัฐภัทร ใจกว้าง"
-                  recordDate="19/05/2026 16:24"
-                  onSave={() => Alert.success('บันทึกสำเร็จ', 'ระบบบันทึกเอกสารให้เรียบร้อยแล้ว')}
-                  onNew={() => Alert.info('สร้างฟอร์มใหม่', 'เปิดช่องฟอร์มเปล่าเพื่อเริ่มกรอกข้อมูลใหม่')}
-                />
-              </div>
-            }
-            code={`import { StickyFormHeader } from '@/components';
-
-<StickyFormHeader
-  title="ฟอร์มบันทึกรายการโอนย้ายรถยนต์"
-  lastEditor="คุณ ณัฐภัทร ใจกว้าง"
-  lastEditedAt="19/05/2026 16:24"
-  onSave={handleSaveData}
-  onNew={handleResetForm}
-/>`}
-          />
-
-          {/* Skeleton Loaders */}
-          <CodePlayground
-            title="TableSkeleton & Skeleton (เครื่องมือแสดงขณะโหลดหน้า)"
-            description="แสดงโครงร่างข้อมูลจาง ๆ ในจังหวะที่ดึงข้อมูลจาก Server ช่วยลดความกระตุก"
-            preview={
-              <div className="bg-white border border-gray-100 rounded-xl p-6 space-y-4 text-left">
-                <div className="flex items-center gap-3">
-                  <Skeleton className="w-12 h-12 rounded-lg" />
-                  <div className="space-y-2 flex-1">
-                    <Skeleton className="h-4 w-1/3" />
-                    <Skeleton className="h-3 w-1/2" />
+            {/* StatusBadges Showcase */}
+            <CodePlayground
+              title="StatusBadge (ป้ายแสดงผลสถานะกระบวนการ)"
+              filePath="src/components/StatusBadge.tsx"
+              description="ป้ายสถานะคุมโทนสีสุภาพ ถนอมสายตา และมีจุดสีนำร่องเพื่อดึงสายตาจุดที่จำเป็นอย่างละมุน"
+              preview={
+                <div className="space-y-4 text-left w-full">
+                  <div className="flex flex-wrap gap-2 pb-2">
+                    <StatusBadge status="pending" />
+                    <StatusBadge status="completed" />
+                    <StatusBadge status="approved" />
+                    <StatusBadge status="cancelled" />
+                    <StatusBadge status="draft" />
+                    <StatusBadge status="inprogress" />
+                  </div>
+                  
+                  {/* Interactive status selector */}
+                  <div className="p-3 bg-orange-50/20 border border-orange-100 rounded-xl flex items-center justify-between gap-3 text-xs flex-wrap">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-gray-500">เลือกแบบทดสอบ:</span>
+                      <select
+                        value={activeBadgeStatus}
+                        onChange={(e) => setActiveBadgeStatus(e.target.value)}
+                        className="px-2 py-1 bg-white border border-gray-200 rounded-lg font-bold text-gray-700 outline-none"
+                      >
+                        <option value="pending">pending (รอตรวจรับ)</option>
+                        <option value="completed">completed (ยืนยันรับเข้า)</option>
+                        <option value="approved">approved (อนุมัติผ่าน)</option>
+                        <option value="cancelled">cancelled (ยกเลิกบิล)</option>
+                        <option value="draft">draft (บันทึกร่าง)</option>
+                        <option value="inprogress">inprogress (ระหว่างย้าย)</option>
+                      </select>
+                    </div>
+                    <div className="flex items-center gap-2 bg-white px-3 py-1 border border-gray-100 rounded-lg">
+                      <span className="text-gray-400">ผลงาน:</span>
+                      <StatusBadge status={activeBadgeStatus} showDot size="md" />
+                    </div>
                   </div>
                 </div>
-                <div className="border-t border-gray-50 pt-4">
-                  <TableSkeleton rows={2} cols={3} />
+              }
+              code={`import { StatusBadge } from '@/components';
+
+<StatusBadge status="pending" />   // สีเหลืองอำพัน รอดำเนินการ
+<StatusBadge status="completed" /> // สีเขียวมรกต ยืนยันการรับเสร็จสิ้น
+<StatusBadge status="approved" />  // สีฟ้าคราม ผ่านอนุมัติเอกสาร
+<StatusBadge status="cancelled" /> // สีแดงอิฐ ยกเลิกรายการใบงาน
+<StatusBadge status="draft" />     // สีเทาเมฆ รายการแบบร่างชั่วคราว`}
+            />
+          </div>
+        )}
+
+        {/* TAB 4: Inputs & Loaders */}
+        {activeTab === 'inputs' && (
+          <div className="grid grid-cols-1 gap-8 animate-fadeIn">
+            {/* InputField Standard */}
+            <CodePlayground
+              title="InputField (ช่องกรอกข้อมูลมาตรฐาน V4)"
+              filePath="src/components/InputField.tsx"
+              description="ช่องกรอกข้อมูลเดี่ยวที่รองรับระบบป้ายกำกับ (Label) ดอกจันแดง ช่องกรอกปิดใช้งาน และแจ้งเตือนความผิดพลาด (Validation Error) สไตล์ V4 สะอาดตาสวยงาม"
+              preview={
+                <div className="space-y-4 text-left w-full max-w-[400px]">
+                  <InputField
+                    label="ชื่อคลังสินค้า"
+                    placeholder="ระบุชื่อหรือรหัสคลังสินค้า เช่น คลัง A..."
+                    value={plainInputValue}
+                    onChange={(e) => {
+                      setPlainInputValue(e.target.value);
+                      if (e.target.value.trim().length > 10) {
+                        setPlainInputError('ระบุยาวเกิน 10 ตัวอักษร');
+                      } else {
+                        setPlainInputError('');
+                      }
+                    }}
+                    error={plainInputError}
+                    required
+                  />
+                  
+                  <InputField
+                    label="คลังสินค้า (ระบุแบบปิดใช้งาน)"
+                    placeholder="กำลังดึงข้อมูลสาขา..."
+                    value="คลังสำนักงานใหญ่ (HQ)"
+                    disabled
+                  />
                 </div>
-              </div>
-            }
-            code={`import { Skeleton, TableSkeleton } from '@/components';
+              }
+              code={`import { InputField } from '@/components';
 
-// 1. กล่องเหลี่ยมหรือรูปภาพกลม
-<Skeleton className="w-12 h-12 rounded-lg" />
-<Skeleton className="h-4 w-1/3" />
+// 1. ช่องกรอกข้อมูลปกติพร้อมระบบ Validation
+const [warehouseName, setWarehouseName] = useState('');
+const [error, setError] = useState('');
 
-// 2. โครงร่างตารางแถวข้อมูล
-<TableSkeleton rows={3} cols={5} />`}
-          />
+<InputField
+  label="ชื่อคลังสินค้า"
+  placeholder="ระบุชื่อคลังสินค้า..."
+  value={warehouseName}
+  onChange={(e) => setWarehouseName(e.target.value)}
+  error={error}
+  required
+/>
 
-          {/* EmptyState Component */}
-          <CodePlayground
-            title="EmptyState (สถานะข้อมูลว่างเปล่า)"
-            description="แสดงการ์ดเปล่าสอดคล้องธีมสีส้มเพื่อให้ข้อมูลมีระดับเมื่อยังไม่มีแถวของเอกสาร"
-            preview={
-              <div className="border border-gray-100 rounded-xl overflow-hidden bg-white text-left p-4">
-                <EmptyState
-                  onAction={() => Alert.info('สร้างข้อมูลใหม่', 'พร้อมกรอกข้อมูลฟอร์ม')}
-                  description="ขณะนี้ไม่มีใบรับรถยนต์ในสต็อกค้างอยู่ กรุณากดปุ่มสร้างใหม่เพื่อเริ่มต้นลงบันทึกใบสั่งงานคันแรก"
-                />
-              </div>
-            }
-            code={`import { EmptyState } from '@/components';
+// 2. ช่องกรอกข้อมูลปิดใช้งาน (Disabled Input)
+<InputField
+  label="คลังสินค้าคงคลัง"
+  value="คลังสำนักงานใหญ่ (HQ)"
+  disabled
+/>`}
+            />
+
+            {/* SegmentedControl Showcase */}
+            <CodePlayground
+              title="SegmentedControl (ตัวเลือกวิทยุแบบปุ่มสไลด์ V4)"
+              filePath="src/components/SegmentedControl.tsx"
+              description="คอมโพเนนต์สำหรับเลือกตัวเลือกประเภท (Radio Alternative) ดีไซน์มนสวยงาม มาพร้อมแคปซูลไฮไลท์สีส้มสดใส เคลื่อนย้ายสมูทและหรูหรา"
+              preview={
+                <div className="space-y-4 text-left w-full max-w-[400px]">
+                  <SegmentedControl
+                    label="ประเภทรถจักรยานยนต์"
+                    value={segmentedValue}
+                    onChange={(val) => setSegmentedValue(val)}
+                    options={[
+                      { label: 'รถใหม่', value: 'new' },
+                      { label: 'รถมือสอง', value: 'used' },
+                    ]}
+                  />
+
+                  <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl text-center">
+                    <BodyText className="text-[11px] font-semibold text-gray-500">
+                      ค่าที่เลือกในปัจจุบัน: <span className="text-orange-500 font-extrabold">{segmentedValue === 'new' ? 'รถใหม่ (new)' : 'รถมือสอง (used)'}</span>
+                    </BodyText>
+                  </div>
+                </div>
+              }
+              code={`import { SegmentedControl } from '@/components';
+import { useState } from 'react';
+
+const [carType, setCarType] = useState('new');
+
+<SegmentedControl
+  label="ประเภทรถจักรยานยนต์"
+  value={carType}
+  onChange={(val) => setCarType(val)}
+  options={[
+    { label: 'รถใหม่', value: 'new' },
+    { label: 'รถมือสอง', value: 'used' },
+  ]}
+/>`}
+            />
+
+            {/* Lookup Modal & Lookup Field */}
+            <CodePlayground
+              title="Lookup Search System (ระบบเลือกและบันทึกข้อมูลสัมพันธ์)"
+              filePath="src/components/LookupField.tsx & src/components/LookupModal.tsx"
+              description="ช่องบันทึกรหัสข้อมูลที่เชื่อมโยงกับหน้าจอเลือกรายการป๊อปอัพ ค้นหาข้อมูลอย่างมีประสิทธิภาพ"
+              preview={
+                <div className="space-y-4 text-left w-full">
+                  <div className="max-w-[400px]">
+                    <LookupField
+                      label="เลือกรหัสสินค้าและรุ่นรถจักรยานยนต์"
+                      placeholder="คลิกปุ่มค้นหาปลายทางเพื่อดึงรายการ..."
+                      value={lookupValue}
+                      onClick={() => setIsLookupOpen(true)}
+                      required
+                    />
+                  </div>
+                  {lookupValue && (
+                    <button
+                      onClick={() => setLookupValue('')}
+                      className="text-xs text-rose-500 font-bold hover:underline"
+                    >
+                      ล้างข้อมูลผลิตภัณฑ์ที่เลือกไว้
+                    </button>
+                  )}
+
+                  <LookupModal
+                    open={isLookupOpen}
+                    title="เลือกบัญชีข้อมูลรถจักรยานยนต์"
+                    columns={lookupColumns}
+                    data={lookupData}
+                    onSelect={handleLookupSelect}
+                    onClose={() => setIsLookupOpen(false)}
+                    selectedRowId={lookupValue ? 1 : null}
+                  />
+                </div>
+              }
+              code={`import { useState } from 'react';
+import { LookupField, LookupModal } from '@/components';
+
+const [openLookup, setOpenLookup] = useState(false);
+const [carCode, setCarCode] = useState('');
+
+const columns = [
+  { key: 'code', label: 'รหัสสินค้า', width: '30%' },
+  { key: 'name', label: 'ชื่อรุ่นและรายละเอียด', width: '70%' }
+];
+
+return (
+  <>
+    <LookupField
+      label="เลือกรุ่นรถเพื่อลงบันทึก"
+      value={carCode}
+      onClick={() => setOpenLookup(true)}
+      required
+    />
+
+    <LookupModal
+      open={openLookup}
+      title="ค้นหารายการยานพาหนะ"
+      columns={columns}
+      data={carsData}
+      onSelect={(row) => setCarCode(row.code + ' - ' + row.name)}
+      onClose={() => setOpenLookup(false)}
+    />
+  </>
+);`}
+            />
+
+            {/* EmptyState Showcase */}
+            <CodePlayground
+              title="EmptyState (กรณียังไม่มีรายการข้อมูล)"
+              filePath="src/components/EmptyState.tsx"
+              description="ส่วนจัดแสดงกล่องบอกสถานะไม่มีแถวข้อมูล (ว่างเปล่า) สไตล์สีส้มที่ชัดเจนและสง่างาม"
+              preview={
+                <div className="border border-gray-100 rounded-xl overflow-hidden bg-white p-4 w-full">
+                  <EmptyState
+                    onAction={() => Alert.info('สร้างข้อมูลใหม่', 'พร้อมกรอกข้อมูลฟอร์ม')}
+                    description="ขณะนี้ไม่มีใบรับรถยนต์ในสต็อกค้างอยู่ กรุณากดปุ่มสร้างใหม่เพื่อเริ่มต้นลงบันทึกใบสั่งงานคันแรก"
+                  />
+                </div>
+              }
+              code={`import { EmptyState } from '@/components';
 
 <EmptyState
   description="ขณะนี้ไม่มีข้อมูลสินค้าในสต็อกค้างอยู่ กรุณากดสร้างใหม่เพื่อเริ่มกรอก..."
   onAction={handleCreateNewItem}
 />`}
-          />
+            />
 
-          {/* Speed Dial & Others */}
-          <CodePlayground
-            title="ActionSpeedDial & Floating Features"
-            description="เมนูปุ่มกดลอยตัวฝั่งซ้ายของหน้าจอ (Speed Dial) สำหรับเรียกใช้งานพิมพ์เอกสารประเภทต่างๆ"
-            preview={
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 text-left flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold shadow-lg shadow-orange-200">
-                    <TbGridDots size={24} />
+            {/* Skeletons Showcase */}
+            <CodePlayground
+              title="Skeleton & TableSkeleton (โครงร่างลวงตาขณะดาวน์โหลด)"
+              filePath="src/components/LoadingSkeleton.tsx"
+              description="เครื่องมือจำลองรูปร่างเนื้อหาจาง ๆ ที่กะพริบเพื่อลดความอึดอัดของผู้ใช้งานระหว่างส่งคำขอดึงไฟล์ผ่านระบบหลังบ้าน"
+              preview={
+                <div className="bg-white border border-gray-100 rounded-xl p-5 space-y-4 text-left w-full">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="w-10 h-10 rounded-lg" />
+                    <div className="space-y-1.5 flex-1">
+                      <Skeleton className="h-3.5 w-1/4" />
+                      <Skeleton className="h-2.5 w-1/3" />
+                    </div>
                   </div>
-                  <div>
-                    <BodyText className="text-gray-800 font-bold text-sm">ActionSpeedDial ปุ่มลอยตัว</BodyText>
-                    <BodyText className="text-gray-400 text-xs font-semibold">มองหาปุ่มเมนูลอยตัวด้านล่างซ้ายมือของหน้าจอเพื่อเริ่มกดทดสอบใช้งาน</BodyText>
+                  <div className="border-t border-gray-50 pt-3">
+                    <TableSkeleton rows={2} cols={3} />
                   </div>
                 </div>
-              </div>
-            }
-            code={`import { ActionSpeedDial } from '@/components';
+              }
+              code={`import { Skeleton, TableSkeleton } from '@/components';
 
-// 1. เรียกใช้งานในหน้าจอปกติ (จะแสดงเป็นปุ่มลอยที่มุมซ้ายล่างอัตโนมัติ)
-<ActionSpeedDial
-  actions={['print_form', 'receipt', 'export_excel']}
-  onAction={(actionId) => handleExecuteAction(actionId)}
-  onNew={() => handleOpenNewDialog()}
-/>`}
-          />
-        </section>
+// 1. โครงเปล่าป้ายกลมหรือกล่องรูป
+<Skeleton className="w-10 h-10 rounded-lg" />
+<Skeleton className="h-4 w-1/4" />
+
+// 2. โครงตารางข้อมูลจำลอง
+<TableSkeleton rows={3} cols={5} />`}
+            />
+          </div>
+        )}
+
       </div>
 
-      {/* ═══ INTERACTIVE SPEED DIAL (FLOATING ACTION) ═══ */}
+      {/* ── INTERACTIVE SPEED DIAL (FLOATING ACTION) ── */}
       <ActionSpeedDial
         actions={['print_form', 'receipt', 'export_excel', 'tax_invoice', 'delivery_note']}
         onAction={(actionId) => Alert.info('เรียกใช้ Action', `เอกสารประเภท: ${actionId} ถูกสั่งประมวลผลแล้ว`)}
@@ -732,7 +905,7 @@ return (
         onImport={() => Alert.info('นำเข้าเอกสาร', 'ระบบจำลองการประมวลผลนำเข้าไฟล์ excel')}
       />
 
-      {/* ═══ SCROLL TO TOP FLOATING BUTTON ═══ */}
+      {/* ── SCROLL TO TOP FLOATING BUTTON ── */}
       <ScrollToTop />
     </div>
   );

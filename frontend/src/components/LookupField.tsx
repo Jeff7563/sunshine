@@ -59,16 +59,13 @@ const LookupField = ({
         type="button"
         onClick={disabled ? undefined : onClick}
         disabled={disabled}
-        className={`
-          px-3 py-2.5 rounded-r-lg border transition-all flex items-center justify-center
-          disabled:opacity-30 disabled:cursor-not-allowed active:scale-95
-          ${value.trim()
-            ? 'bg-orange-500 border-orange-500 text-white hover:bg-orange-700'
-            : 'bg-white border-gray-200 text-gray-400 hover:text-orange-500 hover:border-orange-300'
-          }
-        `}
+        className="
+          px-4 py-2.5 rounded-r-lg border border-orange-500 bg-orange-500 text-white
+          hover:bg-orange-600 hover:border-orange-600 transition-all flex items-center justify-center
+          disabled:opacity-30 disabled:cursor-not-allowed active:scale-95 shrink-0
+        "
       >
-        <TbFolder size={17} />
+        <TbFolder size={18} />
       </button>
     </div>
   </div>

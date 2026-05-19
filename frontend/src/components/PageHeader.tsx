@@ -5,6 +5,7 @@
 
 import type { IconType } from 'react-icons';
 import { TbChevronRight } from 'react-icons/tb';
+import { BodyText } from './Typography';
 
 interface BreadcrumbItem {
   label: string;
@@ -22,7 +23,7 @@ interface PageHeaderProps {
 
 const PageHeader = ({ icon: Icon, title, subtitle, breadcrumbs }: PageHeaderProps) => (
   <div className="flex items-center gap-3">
-    {/* Icon wrapper — ขนาดไม่ fixed, ใช้ responsive */}
+    {/* Icon wrapper */}
     {Icon && (
       <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 shrink-0">
         <Icon className="w-5 h-5 text-orange-500" />
@@ -30,26 +31,29 @@ const PageHeader = ({ icon: Icon, title, subtitle, breadcrumbs }: PageHeaderProp
     )}
 
     <div className="flex flex-col min-w-0">
-      <h2 className="text-base font-semibold text-gray-900 leading-tight truncate">
+      <BodyText as="h2" className="text-base font-semibold text-gray-900 leading-tight truncate">
         {title}
-      </h2>
+      </BodyText>
       {subtitle && (
-        <p className="text-xs text-gray-400 mt-0.5 truncate">{subtitle}</p>
+        <BodyText as="p" className="text-xs text-gray-400 mt-0.5 truncate font-normal">
+          {subtitle}
+        </BodyText>
       )}
       {breadcrumbs && breadcrumbs.length > 0 && (
         <nav className="flex items-center gap-1 mt-0.5">
           {breadcrumbs.map((item, idx) => (
             <span key={idx} className="flex items-center gap-1">
               {idx > 0 && <TbChevronRight size={12} className="text-gray-300 shrink-0" />}
-              <span
+              <BodyText
+                as="span"
                 className={`text-[11px] font-medium
                   ${item.active ? 'text-orange-500' : 'text-gray-400'}
-                  ${item.onClick ? 'cursor-pointer hover:text-orange-500 transition-colors' : ''}
+                  ${item.onClick ? 'cursor-pointer hover:text-orange-500 transition-colors font-semibold' : 'font-normal'}
                 `}
                 onClick={item.onClick}
               >
                 {item.label}
-              </span>
+              </BodyText>
             </span>
           ))}
         </nav>
