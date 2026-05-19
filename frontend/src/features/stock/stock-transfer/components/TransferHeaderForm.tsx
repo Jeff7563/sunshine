@@ -98,17 +98,19 @@ const TransferHeaderForm = ({
                 <LookupInput
                   label="โอนไปสาขา"
                   value={activeBranches.find(b => b.id === formData.to_branch_id)?.branch_name ?? ''}
-                  onClick={() => setModal('toBranch', true)}
+                  onClick={isReadOnly ? undefined : () => setModal('toBranch', true)}
                   required
                   placeholder="เลือกสาขาปลายทาง..."
                   className="!bg-white"
+                  disabled={isReadOnly}
                 />
                 <LookupInput
                   label="คลังที่รับรถ"
                   value={toWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''}
-                  onClick={() => setModal('toWarehouse', true)}
+                  onClick={isReadOnly ? undefined : () => setModal('toWarehouse', true)}
                   placeholder="เลือกคลังรับรถ..."
                   className="!bg-white"
+                  disabled={isReadOnly}
                 />
               </div>
             </div>
@@ -140,9 +142,10 @@ const TransferHeaderForm = ({
                   <LookupInput
                     label="ผู้อนุมัติโอนย้าย"
                     value={formData.approver_id}
-                    onClick={() => setModal('approver', true)}
+                    onClick={isReadOnly ? undefined : () => setModal('approver', true)}
                     placeholder="เลือกผู้อนุมัติ..."
                     className="!bg-white"
+                    disabled={isReadOnly}
                   />
                   <div className="space-y-2">
                     <label className="text-base font-semibold text-orange-700 ml-1">วันที่อนุมัติ</label>
@@ -171,20 +174,23 @@ const TransferHeaderForm = ({
               <LookupInput
                 label="พนักงานโอน"
                 value={formData.transfer_staff_id}
-                onClick={() => setModal('staff', true)}
+                onClick={isReadOnly ? undefined : () => setModal('staff', true)}
                 placeholder="เลือกพนักงานส่ง..."
+                disabled={isReadOnly}
               />
               <LookupInput
                 label="พนักงานรับโอน"
                 value={formData.receiver_staff_id}
-                onClick={() => setModal('receiver', true)}
+                onClick={isReadOnly ? undefined : () => setModal('receiver', true)}
                 placeholder="เลือกพนักงานรับ..."
+                disabled={isReadOnly}
               />
               <LookupInput
                 label="ใบอ้างอิง Recall"
                 value={formData.recall_no}
-                onClick={() => setModal('recall', true)}
+                onClick={isReadOnly ? undefined : () => setModal('recall', true)}
                 placeholder="ระบุใบเรียกเก็บ (ถ้ามี)..."
+                disabled={isReadOnly}
               />
             </div>
           </div>
@@ -203,12 +209,14 @@ const TransferHeaderForm = ({
                 value={formData.carrier_id1}
                 onChange={e => handleInputChange('carrier_id1', e.target.value)}
                 placeholder="ระบุชื่อผู้ขนส่ง..."
+                disabled={isReadOnly}
               />
               <FormInput
                 label="ผู้ขนส่ง 2"
                 value={formData.carrier_id2}
                 onChange={e => handleInputChange('carrier_id2', e.target.value)}
                 placeholder="ระบุชื่อผู้ขนส่งร่วม..."
+                disabled={isReadOnly}
               />
             </div>
           </div>

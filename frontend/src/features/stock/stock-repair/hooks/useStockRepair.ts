@@ -22,6 +22,8 @@ export const useStockRepair = () => {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [lastStatus, setLastStatus] = useState<RepairStatus | undefined>(undefined);
+  const [allItems, setAllItems] = useState<StockRepairItem[]>([]);
 
   /**
    * 📡 Fetch Items (Simulated Server-side Pagination)
@@ -29,11 +31,18 @@ export const useStockRepair = () => {
   const fetchItems = useCallback(async (status?: RepairStatus, page = 1, limit = 10) => {
     setLoading(true);
     setError(null);
+    setLastStatus(status);
     try {
       // Simulate Network Delay
       await new Promise(resolve => setTimeout(resolve, 600));
 
-      const allData = await stockRepairApi.getAll(status);
+      let allData = await stockRepairApi.getAll();
+      setAllItems(allData);
+      
+      // Apply status filter if provided
+      if (status) {
+        allData = allData.filter((item: StockRepairItem) => item.current_status === status);
+      }
       
       // ✂️ Simulate Server-side Slicing
       const startIndex = (page - 1) * limit;
@@ -81,13 +90,13 @@ export const useStockRepair = () => {
       const newItem = await stockRepairApi.create(payload);
       
       // Refresh current page
-      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
+      await fetchItems(lastStatus, pagination.currentPage, pagination.pageSize);
       return newItem;
     } catch (err: any) {
       setError(err.message || 'Failed to create repair');
       throw err;
     }
-  }, [account, fetchItems, pagination.currentPage, pagination.pageSize]);
+  }, [account, fetchItems, pagination.currentPage, pagination.pageSize, lastStatus]);
 
   const updateItem = useCallback(async (id: number, data: StockRepairFormData, lines: RepairLineFormData[]) => {
     try {
@@ -102,13 +111,13 @@ export const useStockRepair = () => {
       const updated = await stockRepairApi.update(id, payload);
       
       // Refresh current page
-      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
+      await fetchItems(lastStatus, pagination.currentPage, pagination.pageSize);
       return updated;
     } catch (err: any) {
       setError(err.message || 'Failed to update repair');
       throw err;
     }
-  }, [fetchItems, pagination.currentPage, pagination.pageSize]);
+  }, [fetchItems, pagination.currentPage, pagination.pageSize, lastStatus]);
 
   const requestCancel = useCallback(async (id: number, reason: string) => {
     try {
@@ -120,25 +129,26 @@ export const useStockRepair = () => {
       };
 
       await stockRepairApi.update(id, payload);
-      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
+      await fetchItems(lastStatus, pagination.currentPage, pagination.pageSize);
     } catch (err: any) {
       setError(err.message || 'Failed to cancel repair');
       throw err;
     }
-  }, [account, fetchItems, pagination.currentPage, pagination.pageSize]);
+  }, [account, fetchItems, pagination.currentPage, pagination.pageSize, lastStatus]);
 
   const deleteItem = useCallback(async (id: number) => {
     try {
       await stockRepairApi.delete(id);
-      await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
+      await fetchItems(lastStatus, pagination.currentPage, pagination.pageSize);
     } catch (err: any) {
       setError(err.message || 'Failed to delete repair');
       throw err;
     }
-  }, [fetchItems, pagination.currentPage, pagination.pageSize]);
+  }, [fetchItems, pagination.currentPage, pagination.pageSize, lastStatus]);
 
   return { 
     items: pagination.data,
+    allItems,
     pagination,
     loading, 
     error,

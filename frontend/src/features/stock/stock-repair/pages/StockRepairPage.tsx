@@ -42,7 +42,7 @@ const StockRepairPage = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const { items, pagination, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
+  const { items, allItems, pagination, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
   const { items: branches } = useSetupBranch();
   const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
   const { generateDocumentNumber } = useDocumentGenerator();
@@ -241,7 +241,7 @@ const StockRepairPage = () => {
     );
     return (
       <RepairDashboard
-        items={items} 
+        items={allItems} 
         paginatedItems={filteredItems} 
         totalItems={pagination.total}
         searchTerm={searchTerm} 
