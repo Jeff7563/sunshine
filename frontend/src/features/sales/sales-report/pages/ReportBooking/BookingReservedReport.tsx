@@ -38,7 +38,7 @@ interface CarReservationRow {
   status: string;
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
+// ─── Components ────────────────────────────────────────────────────────────────
 
 const BookingReservedReport = () => {
   const navigate = useNavigate();
