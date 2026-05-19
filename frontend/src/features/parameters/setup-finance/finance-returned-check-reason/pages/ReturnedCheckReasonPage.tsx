@@ -17,8 +17,8 @@ import type {
   ReturnedCheckReason,
 } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-import { RETURNED_CHECK_REASON_LOOKUP_DATA } from "../mocks/lookupData";
-import { RETURNED_CHECK_REASON_MOCKS } from "../mocks/returnedCheckReason.mock";
+import { MOCK_RETURNED_CHECK_REASONS as RETURNED_CHECK_REASON_MOCKS } from '@/mocks';
+const RETURNED_CHECK_REASON_LOOKUP_DATA: any[] = [];
 
 const defaultFormData: ReturnedCheckReasonFormData = {
   returned_check_code: "",
@@ -33,6 +33,8 @@ const returnedCheckReasonLookupColumns: LookupColumn[] = [
   { key: "description", label: "คำนิยาม" },
 ];
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const ReturnedCheckReasonPage = () => {
   const [items, setItems] = useState<ReturnedCheckReason[]>([]);
   const [loading, setLoading] = useState(false);
@@ -42,6 +44,8 @@ const ReturnedCheckReasonPage = () => {
     useState<ReturnedCheckReasonFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
@@ -53,6 +57,18 @@ const ReturnedCheckReasonPage = () => {
       }),
     [items, searchTerm],
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   useEffect(() => {
     fetchItems();
@@ -397,9 +413,20 @@ const getReturnedCheckReasonDisplayValue = (code: string | null | undefined) => 
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaReceipt}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={loading}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

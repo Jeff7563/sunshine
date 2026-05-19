@@ -119,7 +119,14 @@ const ReceiveDashboard = ({
           <>
             <InquiryButton
               title="สอบถามใบรับรถเข้าสต็อก"
-              columns={[{ key: 'receive_id', label: 'เลขที่ใบรับ' }, { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' }, { key: 'receive_date_display', label: 'วันที่รับ' }, { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' }]}
+              columns={[
+                { key: 'receive_id', label: 'เลขที่ใบรับ' },
+                { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
+                { key: 'receive_date_display', label: 'วันที่รับ' },
+                { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
+                { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
+                { key: 'vehicle_count_display', label: 'จำนวนรถ' }
+              ]}
               data={inquiryRows} onSelect={onEdit}
             />
             <div className="w-px h-8 bg-gray-800" />
@@ -149,13 +156,13 @@ const ReceiveDashboard = ({
                 <button 
                   onClick={e => { e.stopPropagation(); onEdit(item); }} 
                   className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${
-                    item.status === 'cancelled' 
-                      ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md' 
+                    item.status !== 'pending' 
+                      ? 'bg-slate-900 border-slate-900 text-white hover:bg-slate-700 hover:border-slate-700 shadow-md' 
                       : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
                   }`}
-                  title={item.status === 'cancelled' ? 'ดูรายละเอียด (ยกเลิกแล้ว)' : 'แก้ไขรายการ'}
+                  title={item.status !== 'pending' ? 'ดูรายละเอียด (บันทึกแล้ว)' : 'แก้ไขรายการ'}
                 >
-                  {item.status === 'cancelled' ? (
+                  {item.status !== 'pending' ? (
                     <TbSearch className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
                   ) : (
                     <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />

@@ -12,7 +12,8 @@ import Swal from 'sweetalert2';
 import { StickyFormHeader, ScrollToTop } from '@/components';
 
 // Import Mock Data & Components
-import { MOCK_BRANCH_PRODUCTS, INITIAL_BRANCH_FORM_STATE, BranchProduct } from './mockBranchData';
+import { MOCK_BRANCH_PRODUCTS, INITIAL_BRANCH_PRODUCT_FORM } from '@/mocks';
+import type { BranchProduct } from './types';
 import BranchProductHistory from './components/BranchProductHistory';
 import BranchProductForm from './components/BranchProductForm';
 import BranchProductFinancial from './components/BranchProductFinancial';
@@ -24,8 +25,8 @@ const ProductBranchSetupPage = () => {
     const [search, setSearch] = useState('');
 
     // Data State
-    const [branchProducts] = useState<BranchProduct[]>(MOCK_BRANCH_PRODUCTS);
-    const [form, setForm] = useState<BranchProduct>(INITIAL_BRANCH_FORM_STATE);
+    const [branchProducts] = useState<BranchProduct[]>(MOCK_BRANCH_PRODUCTS as any);
+    const [form, setForm] = useState<BranchProduct>(INITIAL_BRANCH_PRODUCT_FORM as any);
 
     const handleSave = () => {
         void Swal.fire({
@@ -57,7 +58,7 @@ const ProductBranchSetupPage = () => {
                     search={search}
                     setSearch={setSearch}
                     onNew={() => {
-                        setForm(INITIAL_BRANCH_FORM_STATE);
+                        setForm(INITIAL_BRANCH_PRODUCT_FORM as any);
                         setView('entry');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
@@ -85,7 +86,7 @@ const ProductBranchSetupPage = () => {
                 onBack={() => setView('list')}
                 onSave={handleSave}
                 onExit={() => setView('list')}
-                onNew={() => setForm(INITIAL_BRANCH_FORM_STATE)}
+                onNew={() => setForm(INITIAL_BRANCH_PRODUCT_FORM as any)}
                 onInquiry={() => setView('list')}
                 topOffset="top-[64px]"
             />

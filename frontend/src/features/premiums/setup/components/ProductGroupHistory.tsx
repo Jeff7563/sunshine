@@ -5,7 +5,7 @@
 import React from 'react';
 import { TbLayoutGrid, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable, SearchBar } from '@/components';
-import { ProductGroup } from '../mockGroupData';
+import { ProductGroup } from '../types';
 
 interface ProductGroupHistoryProps {
     groups: ProductGroup[];

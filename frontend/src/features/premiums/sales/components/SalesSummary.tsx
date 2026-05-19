@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbReceipt, TbUser } from 'react-icons/tb';
-import { SaleItem } from '../mockData';
+import { SaleItem } from '../types';
 
 interface SalesSummaryProps {
     headerForm: any;

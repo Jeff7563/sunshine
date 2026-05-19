@@ -172,6 +172,48 @@
 
 **TTL:** Same as JWT token expiry (24h default, 30d with remember-me)
 
+### 5. RBAC System (NEW)
+
+**Location:** UIUKH Backend `src/features/` + Sunshine Frontend `src/features/administration/`
+
+**Key Tables (PostgreSQL):**
+- `acc_users` - User accounts (UKH ID, username, full name, last_login)
+- `acc_roles` - Role definitions (ADMIN, DEVOPS, SUPERVISOR, STAFF)
+- `acc_role_subjects` - User-to-role mappings
+- `acc_menus` - Menu hierarchy (main + sub-menus)
+- `acc_permissions` - Permission types (VIEW, CREATE, UPDATE, CANCEL, EXPORT, PRINT)
+- `acc_role_permissions` - Role-to-menu-permission mappings
+- `acc_route_permissions` - API route authorization policies
+
+**Authorization Modes:**
+- `PUBLIC` - No authentication required
+- `AUTH_ONLY` - JWT token required, any authenticated user
+- `RBAC` - Role-based access control (menu_code + permission_code required)
+
+**Deny-First Rule:** If a role has `is_allow = FALSE` for a permission, it's denied immediately (no allow can override)
+
+**Administration Pages:**
+1. **Permissions** - Manage user roles and view effective permissions
+2. **Accounts** - View-only list of users and roles
+3. **Route Policies** - CRUD for API endpoint policies
+4. **System Operations** - Configuration for system ops
+5. **Menu Management** - Manage menu hierarchy
+
+**Database Reset:**
+```bash
+cd migrations
+./reset_db.ps1  # Windows
+./reset_db.sh   # Linux/Mac
+```
+
+This seeds:
+- 1 Module (ADMIN)
+- 4 Roles (ADMIN, DEVOPS, SUPERVISOR, STAFF)
+- 6 Permissions (VIEW, CREATE, UPDATE, CANCEL, EXPORT, PRINT)
+- 6 Menus (Administration hub + 5 sub-menus)
+- 14 Route Policies (API endpoints)
+- 1 Test User (UKH ID 67165, DEVOPS role)
+
 ### 4. Shared Utilities
 
 **Location:** `backend/shared/response.go`

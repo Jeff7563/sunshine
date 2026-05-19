@@ -5,7 +5,7 @@
 import React from 'react';
 import { TbX, TbSearch, TbUser } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { Customer } from '../mockData';
+import { Customer } from '../types';
 
 interface CustomerSearchModalProps {
     isOpen: boolean;

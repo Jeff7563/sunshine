@@ -140,9 +140,9 @@ const ReceiveLookupModals = ({
           { key: 'color_name', label: 'ชื่อสี' },
         ]}
         data={colors.map((c: Record<string, any>) => ({
-          color_id: c.coler_id,
-          color_code: `C-${c.coler_id}`,
-          color_name: c.coler_name,
+          color_id: c.color_id,
+          color_code: `C-${c.color_id}`,
+          color_name: c.color_name,
         }))}
         onSelect={onSelectColor}
         onClose={onCloseColor}

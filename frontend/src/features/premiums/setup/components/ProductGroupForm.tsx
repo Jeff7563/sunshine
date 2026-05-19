@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbLayoutGrid, TbSettings, TbRefresh, TbPercentage, TbSearch } from 'react-icons/tb';
-import { ProductGroup } from '../mockGroupData';
+import { ProductGroup } from '../types';
 
 interface ProductGroupFormProps {
     form: ProductGroup;

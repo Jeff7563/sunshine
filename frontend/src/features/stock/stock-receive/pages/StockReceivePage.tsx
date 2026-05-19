@@ -16,7 +16,7 @@ import type { ReceiveVehicleItem, StockReceiveItem } from '../types';
 
 const StockReceivePage = () => {
   const {
-    items, filteredItems, branches, warehouses, brands, models, colors,
+    items, allItems, filteredItems, branches, warehouses, brands, models, colors,
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedReceiveId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter,
@@ -26,9 +26,9 @@ const StockReceivePage = () => {
     receiveErrors, setReceiveErrors,
     resetForm, handleEdit: originalHandleEdit, handleDelete, handleCancelRequest, handleSave,
     handleImportExcel, handleCancelImport,
-    handleChassisBlur,
-    importedFile, chassisStatus,
-    validateForm, userName
+    handleChassisBlur, handleEngineBlur,
+    importedFile, chassisStatus, engineStatus,
+    validateForm, userName, fetchItems
   } = useStockReceiveForm();
 
 
@@ -80,10 +80,15 @@ const StockReceivePage = () => {
   const creditorOptions = Array.from(
     new Map(
       [...MOCK_CREDITORS, ...filteredItems]
-        .filter((i: any) => i.supplier_id || i.creditor_name)
+        .filter((i: any) => i.supplier_id || i.creditor_code || i.creditor_name)
         .map((i: any) => [
-          `${i.supplier_id}-${i.creditor_name}`,
-          { supplier_id: i.supplier_id, creditor_name: i.creditor_name },
+          `${i.supplier_id || i.creditor_code}-${i.creditor_name}`,
+          { 
+            id: i.supplier_id || i.creditor_code,
+            supplier_id: i.supplier_id || i.creditor_code, 
+            creditor_code: i.supplier_id || i.creditor_code,
+            creditor_name: i.creditor_name 
+          },
         ])
     ).values()
   );
@@ -94,7 +99,7 @@ const StockReceivePage = () => {
     ...item,
     transfer_no: item.delivery_no,
     receive_date_display: formatDate(item.receive_date),
-    chassis_no: item.vehicles.map((v) => v.chassis_no).filter(Boolean).join(', '),
+    vehicle_count_display: `${item.vehicles?.length || 0} คัน`,
   }));
 
   const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -164,6 +169,12 @@ const StockReceivePage = () => {
     return () => window.removeEventListener('pathname-click', handleNavClick);
   }, [setIsFormOpen, setIsRetroModalOpen, resetForm]);
 
+  // 🔄 REFRESH: เมื่อปิดหน้าจอใบกำกับภาษีย้อนหลัง ให้ดึงข้อมูลใหม่เพื่อไม่ให้ข้อมูลในตาราง Dashboard สับสน/Stale
+  useEffect(() => {
+    if (!isRetroModalOpen) {
+      fetchItems(statusFilter);
+    }
+  }, [isRetroModalOpen, fetchItems, statusFilter]);
 
   const viewMode = isRetroModalOpen ? 'retro' : isFormOpen ? 'receive' : 'dashboard';
 
@@ -178,7 +189,7 @@ const StockReceivePage = () => {
                 icon={TbBuildingWarehouse}
                 breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Form', active: true }]}
                 onBack={() => { resetForm(); setIsFormOpen(false); }}
-                onSave={handleSave}
+                onSave={formData.status === 'pending' ? handleSave : undefined}
                 onExit={() => setIsFormOpen(false)}
                 onNew={() => handleNew(false)}
                 recorderName={formData.created_by || userName || '-'}
@@ -195,7 +206,7 @@ const StockReceivePage = () => {
                       { key: 'receive_date_display', label: 'วันที่รับ' },
                       { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
                       { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
-                      { key: 'chassis_no', label: 'เลขตัวถัง' },
+                      { key: 'vehicle_count_display', label: 'จำนวนรถ' },
                     ]}
                     data={inquiryRows}
                     selectedRowId={selectedReceiveId}
@@ -234,7 +245,7 @@ const StockReceivePage = () => {
                 <div className="flex-1" />
                 <div className="flex items-center pr-10">
                   <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-sm font-semibold text-orange-600 uppercase tracking-widest italic">
-                    {editingId ? `Edit / ${formData.receive_id}` : 'New Transaction'}
+                    {editingId ? `View Mode / ${formData.receive_id}` : 'New Transaction'}
                   </span>
                 </div>
               </div>
@@ -265,8 +276,21 @@ const StockReceivePage = () => {
                       onImportExcel={handleImportExcel}
                       onCancelImport={handleCancelImport}
                       importedFile={importedFile}
-                      isReadOnly={formData.status === 'cancelled'}
-                      existingItems={items.filter(i => i.status !== 'cancelled').map(i => ({ id: i.id, invoice_no: i.invoice_no }))}
+                      isReadOnly={formData.status !== 'pending'}
+                      existingItems={allItems.filter(i => i.status !== 'cancelled').flatMap(i => {
+                        const invoices = [];
+                        // จากหัวบิล
+                        if (i.invoice_no) invoices.push({ id: i.id, invoice_no: i.invoice_no, ref_id: i.receive_id });
+                        
+                        // จากในตัวรถ (เช็คทั้ง 2 ฟิลด์ที่อาจจะซ้ำซ้อนกัน)
+                        i.vehicles.forEach(v => {
+                          const vInv = v.invoice_no || v.tax_invoice_no;
+                          if (vInv && vInv !== i.invoice_no) {
+                            invoices.push({ id: i.id, invoice_no: vInv, ref_id: i.receive_id });
+                          }
+                        });
+                        return invoices;
+                      })}
                       editingItemId={editingId}
                       userName={userName}
                     />
@@ -276,11 +300,13 @@ const StockReceivePage = () => {
                     <VehicleTabContent
                       receiveCondition={formData.condition} vehicleForm={vehicleForm} setVehicleForm={setVehicleForm}
                       vehicleList={vehicleList} editingVehicleId={editingVehicleId}
-                      isReadOnly={formData.status === 'cancelled'}
+                      isReadOnly={formData.status !== 'pending'}
                       onOpenBrandModal={() => setModalOpen('brand', true)} onOpenModelModal={() => setModalOpen('model', true)}
                       onOpenColorModal={() => setModalOpen('color', true)} onOpenStorageModal={() => setModalOpen('storage', true)}
                       onChassisBlur={handleChassisBlur}
                       chassisStatus={chassisStatus}
+                      onEngineBlur={handleEngineBlur}
+                      engineStatus={engineStatus}
                       onAddVehicle={() => {
                         if (!vehicleForm.chassis_no || !vehicleForm.engine_no) return;
                         if (editingVehicleId !== null) {

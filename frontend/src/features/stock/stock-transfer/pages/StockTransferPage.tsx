@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
@@ -46,6 +47,7 @@ const StockTransferPage = () => {
   const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, addItem, updateItem } = useStockTransfer();
   const { vehicles } = useVehicleMaster();
+  const { generateDocumentNumber } = useDocumentGenerator();
 
   const [viewMode, setViewMode] = useState<'dashboard' | 'form' | 'inquiry'>('dashboard');
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
@@ -135,11 +137,12 @@ const StockTransferPage = () => {
 
   useEffect(() => {
     if (viewMode === 'form' && !formData.transfer_no) {
-      const yearPrefix = `TRF-${new Date().getFullYear()}-`;
-      const nums = savedItems.filter(i => i.transfer_no.startsWith(yearPrefix)).map(i => parseInt(i.transfer_no.split('-').pop()!, 10)).filter(n => !isNaN(n));
-      handleInputChange('transfer_no', `${yearPrefix}${String((nums.length > 0 ? Math.max(...nums) : 0) + 1).padStart(4, '0')}`);
+      const fromBranch = branches.find(b => b.id === formData.from_branch_id);
+      const branchCode = fromBranch?.branch_code || 'B01';
+      const newNo = generateDocumentNumber('TRF', branchCode);
+      handleInputChange('transfer_no', newNo);
     }
-  }, [viewMode, formData.transfer_no, savedItems, handleInputChange]);
+  }, [viewMode, formData.transfer_no, formData.from_branch_id, branches, generateDocumentNumber, handleInputChange]);
 
   const isCancelled = formData.status === 'cancelled';
 

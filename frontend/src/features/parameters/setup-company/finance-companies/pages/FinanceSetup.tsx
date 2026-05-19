@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { TbEdit, TbTrash, TbX, TbBuildingBank } from 'react-icons/tb';
+import { useState, useMemo, useEffect } from 'react';
+import { TbPlus, TbX, TbBuildingBank } from 'react-icons/tb';
 import { FaBuildingColumns } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
@@ -8,64 +8,24 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { FinanceCompany, FinanceCompanyFormData } from '../types';
-import { FINANCE_COMPANY_MOCK_DATA } from '../mocks/financeCompany.mocks';
+import { MOCK_FINANCE_COMPANIES_DETAIL, INITIAL_FINANCE_COMPANY_FORM } from '@/mocks';
+import type { FinanceCompany, FinanceCompanyFormData, OrganizationType } from '../types';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import type { CommissionCalculationMethod } from '../types';
+import ActionButtons from '../../../shared/components/ActionButtons';
 
-const initialData: FinanceCompany[] = [
-  {
-    id: 1,
-    financeCode: "FIN001",
-    financeName: "บริษัท ไฟแนนซ์ กรุงเทพ จำกัด",
-    address1: "789 ถนนสาทรแขวงสามเสนใน",
-    address2: "กรุงเทพมหานคร 10500",
-    phone: "02-555-1234",
-    taxId: "4567890123456",
-    organizationType: "head-office",
-    insuranceCommission: 5.0,
-    compulsoryInsuranceCommission: 3.0,
-    salesStaffCommission: 2.0,
-    compulsoryInsuranceSalesStaffCommission: 1.5,
-  },
-  {
-    id: 2,
-    financeCode: "FIN002",
-    financeName: "บริษัท ไฟแนนซ์ กรุงเทพ จำกัด",
-    address1: "321 ถนนสาทรแขวงสามเสนใน",
-    address2: "อำเภอเมือง จังหวัดชลบุรี 20000",
-    phone: "03-877-6543",
-    taxId: "6543210987654",
-    organizationType: "branch",
-    branch: "สาขาใต้",
-    insuranceCommission: 4.0,
-    compulsoryInsuranceCommission: 2.5,
-    salesStaffCommission: 2.0,
-    compulsoryInsuranceSalesStaffCommission: 1.5,
-  },
-];
 
-const defaultFormData: FinanceCompanyFormData = {
-  financeCode: "",
-  financeName: "",
-  address1: "",
-  address2: "",
-  phone: "",
-  financeCommission: 0,
-  debtorAccountCode: "",
-  taxId: "",
-  organizationType: "head-office",
-  branch: "",
-  commissionCalculationMethod: "installment-years",
-  fixYears: undefined,
-};
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const FinanceSetup = () => {
-  const [items, setItems] = useState<FinanceCompany[]>(initialData);
+  const [items, setItems] = useState<FinanceCompany[]>(MOCK_FINANCE_COMPANIES_DETAIL as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<FinanceCompanyFormData>(defaultFormData);
+  const [formData, setFormData] = useState<FinanceCompanyFormData>(INITIAL_FINANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const filteredItems = useMemo(
     () =>
@@ -76,6 +36,18 @@ const FinanceSetup = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<FinanceCompany>[] = [
     {
@@ -119,28 +91,10 @@ const FinanceSetup = () => {
       align: "center",
       width: "10%",
       render: (item: FinanceCompany) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
@@ -189,6 +143,8 @@ const FinanceSetup = () => {
       compulsoryInsuranceCommission: item.compulsoryInsuranceCommission,
       salesStaffCommission: item.salesStaffCommission,
       compulsoryInsuranceSalesStaffCommission: item.compulsoryInsuranceSalesStaffCommission,
+      debtorAccountCode: item.debtorAccountCode,
+      commissionCalculationMethod: item.commissionCalculationMethod,
       fixYears: item.fixYears,
     });
     setShowForm(true);
@@ -197,13 +153,13 @@ const FinanceSetup = () => {
 
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?", "ยืนยันการลบ");
-    if (!result.isConfirmed) return;
+    if (!result.isConfirmed) return;  
     setItems((prev) => prev.filter((item) => item.id !== id));
     await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(INITIAL_FINANCE_COMPANY_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };
@@ -284,7 +240,7 @@ const FinanceSetup = () => {
               <span className="block text-sm font-medium text-gray-700">ประเภทองค์กร</span>
               <select
                 value={formData.organizationType}
-                onChange={(e) => setFormData({ ...formData, organizationType: e.target.value, branch: "" })}
+                onChange={(e) => setFormData({ ...formData, organizationType: e.target.value as OrganizationType, branch: "" })}
                 className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
               >
                 <option value="head-office">สำนักงาน</option>
@@ -297,7 +253,7 @@ const FinanceSetup = () => {
               <FormInput
                 label="สาขา"
                 placeholder="สาขาใต้"
-                value={formData.branch}
+                value={formData.branch ?? ""}
                 onChange={(value) => setFormData({ ...formData, branch: String(value) })}
               />
             </div>
@@ -306,7 +262,7 @@ const FinanceSetup = () => {
               <span className="block text-sm font-medium text-gray-700">วิธีคำนวน</span>
               <select
                 value={formData.commissionCalculationMethod}
-                onChange={(e) => setFormData({ ...formData, commissionCalculationMethod: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, commissionCalculationMethod: e.target.value as CommissionCalculationMethod })}
                 className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
               >
                 <option value="installment-years">วิธีปี</option>
@@ -319,7 +275,7 @@ const FinanceSetup = () => {
                 label="จำนวนปี"
                 placeholder="ระบุจำนวนปี"
                 type="number"
-                value={formData.fixYears}
+                value={formData.fixYears ?? ""}
                 onChange={(value) => setFormData({ ...formData, fixYears: Number(value) })}
               />
             )}
@@ -348,9 +304,20 @@ const FinanceSetup = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaBuildingColumns}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={false}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

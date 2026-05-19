@@ -1,23 +1,38 @@
+/**
+ * Auth API — เรียก backend โมดูล auth
+ *
+ * Base URL: `frontend/src/services/api.ts` (VITE_BACKEND_URL)
+ * Backend routes: `src/modules/auth/mod.rs`
+ *
+ * | เมธอด | Backend | ไฟล์ backend หลัก |
+ * |-------|---------|-------------------|
+ * | login | POST /api/auth/login | application/use_cases/login.rs |
+ * | logout | POST /api/auth/logout | presentation/http/handler.rs |
+ * | getCurrentUser | GET /api/auth/profile | handler.rs + session.rs |
+ */
 import type { LoginCredentials, Account } from '../types';
-import type { UserMenu } from '../../../services/menuApi';
+import type { UserModule } from '../../../services/moduleApi';
 import api from '../../../services/api';
+import moduleApi from '../../../services/moduleApi';
 
 const isUnauthorizedError = (error: any): boolean => {
   const status = error?.status ?? error?.response?.status;
   return status === 401 || status === 403;
 };
 
-/**
- * API Service สำหรับจัดการระบบ Authentication
- */
+const loadAccessibleSession = async (): Promise<{ modules: UserModule[]; roleCodes: string[] }> => {
+  const session = await moduleApi.getAccessibleSession();
+  return {
+    modules: session.modules,
+    roleCodes: session.roleCodes,
+  };
+};
+
 export const authAPI = {
-  /**
-   * เข้าสู่ระบบด้วย username และ password
-   * Backend ส่งกลับ ApiResponse<{ token, uiukhtoken, ... }>
-   */
+  /** Login → ได้ token + modules; อาจเรียก profile ซ้ำเพื่อ merge ข้อมูลผู้ใช้ */
   login: async (credentials: LoginCredentials) => {
     try {
-      const response = await api.post('/auth/login', {
+      const response = await api.post('/api/auth/login', {
         username: credentials.username,
         password: credentials.password,
       });
@@ -30,20 +45,32 @@ export const authAPI = {
         return { success: false, error: 'No token received' };
       }
 
-      // ดึงข้อมูล profile ด้วย token ที่เพิ่งได้มา
       let account: Account | null = null;
+
       try {
-        const profileRes = await api.get('/auth/profile', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const profileRes = await api.get('/api/auth/profile', { headers: { Authorization: `Bearer ${token}` } });
         account = profileRes.data?.data ?? profileRes.data ?? null;
       } catch {
         // profile ไม่ได้ก็ยังถือว่า login สำเร็จ
       }
 
+      let modules: UserModule[] = [];
+      let roleCodes: string[] = [];
+
+      try {
+        const session = await loadAccessibleSession();
+        modules = session.modules;
+        roleCodes = session.roleCodes;
+      } catch {
+        // ถ้า accessible menus ไม่พร้อม ยังให้ login ผ่านได้ แต่จะไม่มีเมนู/สิทธิ์จนกว่าจะรีเฟรช
+      }
+
+      // set token to localStorage ก่อนเพื่อให้ interceptor ส่งได้
+      localStorage.setItem('token', JSON.stringify(token));
+
       return {
         success: true,
-        data: { token, account, menus: [] as UserMenu[] },
+        data: { token, account, modules, roleCodes },
       };
     } catch (error: any) {
       const backendError = error?.response?.data?.message ?? error?.response?.data?.error;
@@ -54,12 +81,10 @@ export const authAPI = {
     }
   },
 
-  /**
-   * ออกจากระบบ
-   */
+  /** Logout — ต้องมี Bearer (interceptor แนบให้อัตโนมัติ) */
   logout: async () => {
     try {
-      await api.post('/auth/logout');
+      await api.post('/api/auth/logout');
       return { success: true };
     } catch (error: any) {
       return {
@@ -69,29 +94,17 @@ export const authAPI = {
     }
   },
 
-  /**
-   * ดึงข้อมูล Profile ของผู้ใช้ที่ล็อกอินอยู่
-   */
-  getProfile: async (): Promise<{ success: boolean; data?: Account; error?: string }> => {
+  /** ใช้ตอน F5 — เรียกจาก `hooks/useAuth.tsx` useEffect */
+  getCurrentUser: async (): Promise<{ account: Account; modules: UserModule[]; roleCodes: string[] } | null> => {
     try {
-      const response = await api.get('/auth/profile');
-      return { success: true, data: response.data };
-    } catch (error: any) {
-      return {
-        success: false,
-        error: error.message || 'Failed to fetch profile',
-      };
-    }
-  },
+      const [profileResponse, session] = await Promise.all([
+        api.get('/api/auth/profile'),
+        loadAccessibleSession(),
+      ]);
 
-  /**
-   * ดึงข้อมูลผู้ใช้ปัจจุบัน
-   */
-  getCurrentUser: async (): Promise<{ account: Account; menus: UserMenu[] } | null> => {
-    try {
-      const response = await api.get('/auth/profile');
-      const account: Account = response.data?.data ?? response.data;
-      return { account, menus: [] };
+      const payload = profileResponse.data?.data ?? profileResponse.data;
+      const account: Account = payload;
+      return { account, modules: session.modules, roleCodes: session.roleCodes };
     } catch (error) {
       if (isUnauthorizedError(error)) {
         return null;
@@ -100,14 +113,17 @@ export const authAPI = {
     }
   },
 
-  /**
-   * รีเฟรชข้อมูลผู้ใช้
-   */
-  refreshUser: async (): Promise<{ account: Account; menus: UserMenu[] } | null> => {
+  /** เหมือน getCurrentUser — เรียกจาก useAuth.refreshUser (ยังไม่มีหน้าอื่นใช้) */
+  refreshUser: async (): Promise<{ account: Account; modules: UserModule[]; roleCodes: string[] } | null> => {
     try {
-      const response = await api.get('/auth/profile');
-      const account: Account = response.data?.data ?? response.data;
-      return { account, menus: [] };
+      const [profileResponse, session] = await Promise.all([
+        api.get('/api/auth/profile'),
+        loadAccessibleSession(),
+      ]);
+
+      const payload = profileResponse.data?.data ?? profileResponse.data;
+      const account: Account = payload;
+      return { account, modules: session.modules, roleCodes: session.roleCodes };
     } catch (error) {
       if (isUnauthorizedError(error)) {
         return null;

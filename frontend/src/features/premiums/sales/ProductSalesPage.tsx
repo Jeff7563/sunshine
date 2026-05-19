@@ -12,9 +12,9 @@ import { StickyFormHeader } from '@/components';
 
 // Import Mock Data & Types
 import { 
-    SaleItem, Product, 
     MOCK_INQUIRY_RECORDS, MOCK_CUSTOMERS, MOCK_PRODUCTS 
-} from './mockData';
+} from '@/mocks';
+import type { SaleItem, Product, InquiryRecord } from './types';
 
 // Import Modular Components
 import SalesForm from './components/SalesForm';

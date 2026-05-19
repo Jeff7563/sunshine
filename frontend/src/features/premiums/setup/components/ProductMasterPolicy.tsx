@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbBuildingWarehouse, TbCheck } from 'react-icons/tb';
-import { ProductMaster } from '../mockData';
+import { ProductMaster } from '../types';
 
 interface ProductMasterPolicyProps {
     form: ProductMaster;

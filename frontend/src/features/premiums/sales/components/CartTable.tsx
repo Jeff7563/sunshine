@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbLayoutGrid, TbTrash } from 'react-icons/tb';
-import { SaleItem } from '../mockData';
+import { SaleItem } from '../types';
 
 interface CartTableProps {
     cart: SaleItem[];

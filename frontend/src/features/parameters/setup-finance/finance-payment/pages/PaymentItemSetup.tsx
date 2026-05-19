@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { TbEdit, TbTrash, TbPlus, TbX, TbReceipt2 } from "react-icons/tb";
 import { FaMoneyBillTransfer } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -13,10 +13,7 @@ import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { filterItems } from "../../../shared/utils/filterUtils";
 
 import type { PaymentItemFormData, PaymentItemItem } from "../types";
-import {
-  CHART_OF_ACCOUNTS_DATA,
-  PAYMENT_ITEM_CODE_LOOKUP_DATA,
-} from "../../finance-payment/mocks/lookupData";
+import { MOCK_PAYMENT_CODES as PAYMENT_ITEM_CODE_LOOKUP_DATA, MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA } from '@/mocks';
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 
 const getPaymentItemCodeDisplay = (code: string): string => {
@@ -73,6 +70,8 @@ const emptyFormData: PaymentItemFormData = {
   is_active: true,
 };
 
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
+
 const PaymentItemSetup = () => {
   const [items, setItems] = useState<PaymentItemItem[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -82,6 +81,8 @@ const PaymentItemSetup = () => {
   });
   const [searchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const paymentItemCodeLookupColumns: LookupColumn[] = [
@@ -120,6 +121,18 @@ const PaymentItemSetup = () => {
       }),
     [items, searchTerm],
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // Calculate paginated data
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<PaymentItemItem>[] = [
     {
@@ -634,9 +647,20 @@ const PaymentItemSetup = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={TbReceipt2}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={false}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );

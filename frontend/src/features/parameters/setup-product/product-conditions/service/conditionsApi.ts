@@ -4,6 +4,7 @@ import type {
 	ConditionFormData,
 	ConditionItem,
 } from '../types';
+import { MOCK_CONDITIONS } from '@/mocks/parameters';
 
 const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
 
@@ -41,16 +42,21 @@ const parseError = async (res: Response, fallbackMessage: string) => {
 
 export const conditionsApi = {
 	getAll: async (): Promise<ConditionItem[]> => {
-		const res = await fetch(`${API_URL}/products/conditions`, {
-			headers: getHeaders(),
-		});
+		try {
+			const res = await fetch(`${API_URL}/products/conditions`, {
+				headers: getHeaders(),
+			});
 
-		if (!res.ok) {
-			throw new Error(await parseError(res, 'Failed to fetch vehicle conditions'));
+			if (!res.ok) {
+				throw new Error(await parseError(res, 'Failed to fetch vehicle conditions'));
+			}
+
+			const data = (await res.json()) as ConditionApiResponse[];
+			return data.length > 0 ? data.map(mapConditionFromApi) : (MOCK_CONDITIONS as any);
+		} catch (error) {
+			console.warn('Backend unavailable, using MOCK_CONDITIONS');
+			return MOCK_CONDITIONS as any;
 		}
-
-		const data = (await res.json()) as ConditionApiResponse[];
-		return data.map(mapConditionFromApi);
 	},
 
 	getById: async (id: number): Promise<ConditionItem> => {

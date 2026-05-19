@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbTable, TbChevronDown } from 'react-icons/tb';
-import { ReceivingRecord } from '../mockReceivingReportData';
+import { ReceivingRecord } from '../types';
 
 interface ReceivingReportTableProps {
     data: ReceivingRecord[];

@@ -1,5 +1,4 @@
 export { default as ParametersPage } from './pages/ParametersPage';
-export { default as SetupProductPage } from './setup-product/product-type/pages/SetupProductPage';
 export { default as ProductSetup } from './setup-product/product-type/pages/ProductSetup';
 
 export * from './setup-product/product-brand';
@@ -27,4 +26,5 @@ export * from './setup-finance/finance-types';
 export * from './setup-finance/finance-payment';
 export * from './setup-sell/customer-profile';
 export * from './setup-sell/setup-nationality';
-
+export * from './setup-scoring/setup-career';
+export * from './setup-scoring/setup-residential';

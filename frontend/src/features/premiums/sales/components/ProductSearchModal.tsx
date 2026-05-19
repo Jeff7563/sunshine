@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbX, TbSearch } from 'react-icons/tb';
-import { Product } from '../mockData';
+import { Product } from '../types';
 
 interface ProductSearchModalProps {
     isOpen: boolean;

@@ -16,11 +16,8 @@ import {
   TbUserPlus,
   TbId,
   TbPhone,
-  TbBrandLine,
-  TbBrandFacebook,
   TbCalendar,
   TbShoppingCart,
- 
 } from 'react-icons/tb';
 import { MdOutlinePersonAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
@@ -115,6 +112,43 @@ const emptyForm: CustomerFormData = {
   max_points: 0,
   approved_points: 0,
   points_earned: 0,
+  // new fields
+  address_seq: 0,
+  subdistrict_code: '',
+  subdistrict: '',
+  district_code: '',
+  province_code: '',
+  address_remark: '',
+  marital_status: '',
+  education_level: '',
+  number_of_children: '',
+  email1: '',
+  email2: '',
+  driving_license_number: '',
+  family_income: 0,
+  residence_code: '',
+  residence_name: '',
+  job_position: '',
+  spouse_birth_date: '',
+  child1_birth_date: '',
+  child2_birth_date: '',
+  child3_birth_date: '',
+  child4_birth_date: '',
+  customer_grade: '',
+  spouse_prefix: '',
+  spouse_name: '',
+  spouse_last_name: '',
+  spouse_id_card: '',
+  interested_car_brand: '',
+  interested_car_model: '',
+  interested_car_variant: '',
+  interested_car_color: '',
+  interested_car_interior_color: '',
+  interested_car_roof_color: '',
+  interested_car_booking_date: '',
+  interested_car_purchase_date: '',
+  interested_car_accessories: '',
+  interested_car_remark: '',
 };
 
 // ─── Modal Wrapper ─────────────────────────────────────────────────────────────
@@ -250,12 +284,18 @@ const StatusBadge = ({ status }: { status: string }) => {
 // ─── Main Component ────────────────────────────────────────────────────────────
 
 const CustomerPage = () => {
-  const { items, addItem, updateItem, deleteItem } = useCustomer();
+  const { 
+    filteredItems, 
+    searchTerm, 
+    setSearchTerm, 
+    addItem, 
+    updateItem, 
+    deleteItem 
+  } = useCustomer();
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'profile' | 'address' | 'crm'>('profile');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
   const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CustomerFormData>({ ...emptyForm });
 
@@ -264,18 +304,23 @@ const CustomerPage = () => {
   const [genderModalOpen, setGenderModalOpen] = useState(false);
   const [customerTypeModalOpen, setCustomerTypeModalOpen] = useState(false);
   const [customerGroupModalOpen, setCustomerGroupModalOpen] = useState(false);
+  const [customerGradeModalOpen, setCustomerGradeModalOpen] = useState(false);
+  const [occupationModalOpen, setOccupationModalOpen] = useState(false);
+  const [subdistrictModalOpen, setSubdistrictModalOpen] = useState(false);
+  const [districtModalOpen, setDistrictModalOpen] = useState(false);
+  const [provinceModalOpen, setProvinceModalOpen] = useState(false);
+  const [maritalStatusModalOpen, setMaritalStatusModalOpen] = useState(false);
+  const [residenceModalOpen, setResidenceModalOpen] = useState(false);
+  const [spousePrefixModalOpen, setSpousePrefixModalOpen] = useState(false);
+  const [interestedCarBrandModalOpen, setInterestedCarBrandModalOpen] = useState(false);
+  const [interestedCarModelModalOpen, setInterestedCarModelModalOpen] = useState(false);
+  const [interestedCarVariantModalOpen, setInterestedCarVariantModalOpen] = useState(false);
+  const [interestedCarColorModalOpen, setInterestedCarColorModalOpen] = useState(false);
+  const [interestedCarInteriorColorModalOpen, setInterestedCarInteriorColorModalOpen] = useState(false);
+  const [interestedCarRoofColorModalOpen, setInterestedCarRoofColorModalOpen] = useState(false);
 
   // Image upload ref
   const imageInputRef = useRef<HTMLInputElement>(null);
-
-  const filteredItems = items.filter(
-    (item) =>
-      item.customer_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.first_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.last_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.phone.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.id_card.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
 
   const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } =
     usePagination(filteredItems);
@@ -294,108 +339,20 @@ const CustomerPage = () => {
   };
 
   const openEdit = (id: number) => {
-    const item = items.find((i) => i.id === id);
+    const item = filteredItems.find((i) => i.id === id);
     if (!item) return;
     setEditingId(id);
-    setFormData({
-  customer_code: item.customer_code,
-  registered_date: item.registered_date,
-  branch_id: item.branch_id,
-  branch_name: item.branch_name,
-  prefix: item.prefix,
-  first_name: item.first_name,
-  last_name: item.last_name,
-  nickname: item.nickname,
-  id_card: item.id_card,
-  birth_date: item.birth_date,
-  age: item.age,
-  phone: item.phone,
-  email: item.email,
-  gender: item.gender,
-  occupation: item.occupation,
-  profile_image: item.profile_image,
-  id_card_type: item.id_card_type,
-  // address
-  address_no: item.address_no,
-  moo: item.moo,
-  village: item.village,
-  soi: item.soi,
-  road: item.road,
-  sub_district: item.sub_district,
-  district: item.district,
-  province: item.province,
-  postal_code: item.postal_code,
-  // crm
-  customer_type: item.customer_type,
-  customer_group: item.customer_group,
-  credit_limit: item.credit_limit,
-  salesperson_code: item.salesperson_code,
-  referral_code: item.referral_code,
-  line_id: item.line_id,
-  facebook: item.facebook,
-  remark: item.remark,
-  // other
-  debtor_code: item.debtor_code,
-  id_card_number: item.id_card_number,
-  id_card_issued_by: item.id_card_issued_by,
-  id_card_issued_date: item.id_card_issued_date,
-  id_card_expiry_date: item.id_card_expiry_date,
-  nationality:  item.nationality,
-  occupation_code: item.occupation_code,
-  occupation_name: item.occupation_name,
-  workplace: item.workplace,
-  membership_number: item.membership_number,
-  monthly_income: item.monthly_income,
-  special_income: item.special_income,
-  status: item.status,
-  credit_term   : item.credit_term,
-  fax: item.fax,
-  contact_person: item.contact_person,
-  max_points: item.max_points,
-  approved_points: item.approved_points,
-  points_earned: item.points_earned,
-  //
-  address_seq : item.address_seq,
-  subdistrict_code : item.subdistrict_code,
-  subdistrict : item.subdistrict,
-  district_code  : item.district_code,
-  province_code : item.province_code,
-  address_remark  : item.address_remark,
-  marital_status : item.marital_status,
-  education_level  : item.education_level,
-  number_of_children : item.number_of_children,
-  email1  : item.email1,
-  email2  : item.email2,
-  driving_license_number : item.driving_license_number,
-  family_income  : item.family_income,
-  residence_code : item.residence_code,
-  residence_name : item.residence_name,
-  job_position : item.job_position,
-  spouse_birth_date  : item.spouse_birth_date,
-  child1_birth_date  : item.child1_birth_date,
-  child2_birth_date  : item.child2_birth_date,
-  child3_birth_date  : item.child3_birth_date,
-  child4_birth_date  : item.child4_birth_date,
-  customer_grade : item.customer_grade,
-//
-spouse_prefix : item.spouse_prefix,
-spouse_name : item.spouse_name,
-spouse_last_name  : item.spouse_last_name,
-spouse_id_card : item.spouse_id_card,
-interested_car_brand : item.interested_car_brand,
-interested_car_model : item.interested_car_model,
-interested_car_variant : item.interested_car_variant,
-interested_car_color : item.interested_car_color,
-interested_car_interior_color : item.interested_car_interior_color,
-interested_car_roof_color : item.interested_car_roof_color,
-interested_car_booking_date : item.interested_car_booking_date,
-interested_car_purchase_date : item.interested_car_purchase_date,
-interested_car_accessories : item.interested_car_accessories,
-interested_car_remark : item.interested_car_remark,
-  
-
-        
+    
+    // Create a form data object with all fields from item
+    const newFormData: CustomerFormData = { ...emptyForm };
+    Object.keys(emptyForm).forEach((key) => {
+      const k = key as keyof CustomerFormData;
+      if (item[k] !== undefined) {
+        (newFormData as any)[k] = item[k];
+      }
     });
+    
+    setFormData(newFormData);
     setSelectedCustomerId(id);
     setActiveTab('profile');
     setIsFormOpen(true);
@@ -1332,7 +1289,7 @@ interested_car_remark : item.interested_car_remark,
                       <input
                         type="number"
                         value={formData.number_of_children || ''}
-                        onChange={(e) => set({ number_of_children: Number(e.target.value) })}
+                        onChange={(e) => set({ number_of_children: e.target.value })}
                         className={inputCls}
                         placeholder="0"
                         min={0}
@@ -1734,7 +1691,160 @@ interested_car_remark : item.interested_car_remark,
           setCustomerGroupModalOpen(false);
         }}
       />
-
+      <LookupModal
+        open={customerGradeModalOpen}
+        title="เลือกเกรดลูกค้า"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[{ code: 'A', name: 'ดีมาก' }, { code: 'B', name: 'ดี' }, { code: 'C', name: 'ปกติ' }]}
+        onClose={() => setCustomerGradeModalOpen(false)}
+        onSelect={(row) => {
+          set({ customer_grade: String(row.code ?? '') });
+          setCustomerGradeModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={occupationModalOpen}
+        title="เลือกอาชีพ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[{ code: '001', name: 'พนักงานบริษัท' }, { code: '002', name: 'ธุรกิจส่วนตัว' }]}
+        onClose={() => setOccupationModalOpen(false)}
+        onSelect={(row) => {
+          set({ occupation_code: String(row.code ?? ''), occupation_name: String(row.name ?? '') });
+          setOccupationModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={subdistrictModalOpen}
+        title="เลือกตำบล/แขวง"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[]}
+        onClose={() => setSubdistrictModalOpen(false)}
+        onSelect={(row) => {
+          set({ subdistrict_code: String(row.code ?? ''), sub_district: String(row.name ?? '') });
+          setSubdistrictModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={districtModalOpen}
+        title="เลือกอำเภอ/เขต"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[]}
+        onClose={() => setDistrictModalOpen(false)}
+        onSelect={(row) => {
+          set({ district_code: String(row.code ?? ''), district: String(row.name ?? '') });
+          setDistrictModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={provinceModalOpen}
+        title="เลือกจังหวัด"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[]}
+        onClose={() => setProvinceModalOpen(false)}
+        onSelect={(row) => {
+          set({ province_code: String(row.code ?? ''), province: String(row.name ?? '') });
+          setProvinceModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={maritalStatusModalOpen}
+        title="เลือกสถานภาพสมรส"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[{ code: 'โสด', name: 'โสด' }, { code: 'สมรส', name: 'สมรส' }]}
+        onClose={() => setMaritalStatusModalOpen(false)}
+        onSelect={(row) => {
+          set({ marital_status: String(row.code ?? '') });
+          setMaritalStatusModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={residenceModalOpen}
+        title="เลือกที่อยู่อาศัย"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[{ code: '01', name: 'บ้านตนเอง' }, { code: '02', name: 'บ้านเช่า' }]}
+        onClose={() => setResidenceModalOpen(false)}
+        onSelect={(row) => {
+          set({ residence_code: String(row.code ?? ''), residence_name: String(row.name ?? '') });
+          setResidenceModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={spousePrefixModalOpen}
+        title="เลือกคำนำหน้าคู่สมรส"
+        columns={[{ key: 'code', label: 'คำนำหน้า' }]}
+        data={PREFIX_OPTIONS}
+        onClose={() => setSpousePrefixModalOpen(false)}
+        onSelect={(row) => {
+          set({ spouse_prefix: String(row.code ?? '') });
+          setSpousePrefixModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={interestedCarBrandModalOpen}
+        title="เลือกยี่ห้อรถที่สนใจ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[]}
+        onClose={() => setInterestedCarBrandModalOpen(false)}
+        onSelect={(row) => {
+          set({ interested_car_brand: String(row.name ?? '') });
+          setInterestedCarBrandModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={interestedCarModelModalOpen}
+        title="เลือกเลือกรุ่นรถที่สนใจ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[]}
+        onClose={() => setInterestedCarModelModalOpen(false)}
+        onSelect={(row) => {
+          set({ interested_car_model: String(row.name ?? '') });
+          setInterestedCarModelModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={interestedCarVariantModalOpen}
+        title="เลือกเลือกแบบรถที่สนใจ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[]}
+        onClose={() => setInterestedCarVariantModalOpen(false)}
+        onSelect={(row) => {
+          set({ interested_car_variant: String(row.name ?? '') });
+          setInterestedCarVariantModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={interestedCarColorModalOpen}
+        title="เลือกสีรถที่สนใจ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[]}
+        onClose={() => setInterestedCarColorModalOpen(false)}
+        onSelect={(row) => {
+          set({ interested_car_color: String(row.name ?? '') });
+          setInterestedCarColorModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={interestedCarInteriorColorModalOpen}
+        title="เลือกสีภายในที่สนใจ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[]}
+        onClose={() => setInterestedCarInteriorColorModalOpen(false)}
+        onSelect={(row) => {
+          set({ interested_car_interior_color: String(row.name ?? '') });
+          setInterestedCarInteriorColorModalOpen(false);
+        }}
+      />
+      <LookupModal
+        open={interestedCarRoofColorModalOpen}
+        title="เลือกสีหลังคาที่สนใจ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[]}
+        onClose={() => setInterestedCarRoofColorModalOpen(false)}
+        onSelect={(row) => {
+          set({ interested_car_roof_color: String(row.name ?? '') });
+          setInterestedCarRoofColorModalOpen(false);
+        }}
+      />
     </div>
   );
 };

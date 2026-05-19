@@ -1,5 +1,5 @@
-import { useState, useMemo, useRef } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbShieldCheck } from 'react-icons/tb';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import { TbPlus, TbX, TbShieldCheck } from 'react-icons/tb';
 import { FaShield } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
@@ -8,33 +8,24 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { MOCK_INSURANCE_COMPANIES_DETAIL, INITIAL_INSURANCE_COMPANY_FORM } from '@/mocks';
 import type { InsuranceCompany, InsuranceCompanyFormData } from '../types';
-// import { INSURANCE_COMPANY_MOCK_DATA } from '../components/';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import IsActive from '@/features/parameters/shared/components/IsActive';
+import ActionButtons from '../../../shared/components/ActionButtons';
 
-const initialFormData: InsuranceCompanyFormData = {
-  companyCode: '',
-  companyName: '',
-  address1: '',
-  address2: '',
-  phone: '',
-  taxId: '',
-  organizationType: 'head-office',
-  insuranceCommission: 5.0,
-  compulsoryInsuranceCommission: 3.0,
-  salesStaffCommission: 2.0,
-  compulsoryInsuranceSalesStaffCommission: 1.5,
-  is_active: true,
-};
+
+const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const InsuranceSetup = () => {
-  const [items, setItems] = useState<InsuranceCompany[]>([]);
+  const [items, setItems] = useState<InsuranceCompany[]>(MOCK_INSURANCE_COMPANIES_DETAIL as any);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<InsuranceCompanyFormData>(initialFormData);
+  const [formData, setFormData] = useState<InsuranceCompanyFormData>(INITIAL_INSURANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
@@ -46,6 +37,18 @@ const InsuranceSetup = () => {
       }),
     [items, searchTerm]
   );
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredItems.slice(startIndex, endIndex);
+  }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<InsuranceCompany>[] = [
     {
@@ -101,8 +104,8 @@ const InsuranceSetup = () => {
       align: 'center',
       width: '8%',
       render: (item: InsuranceCompany) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-          {item.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+        <span className={item.is_active ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active ? 'เปิด' : 'ปิด'}
         </span>
       ),
     },
@@ -111,28 +114,10 @@ const InsuranceSetup = () => {
       align: 'center',
       width: '10%',
       render: (item: InsuranceCompany) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
@@ -189,7 +174,7 @@ const InsuranceSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(initialFormData);
+    setFormData(INITIAL_INSURANCE_COMPANY_FORM as any);
     setEditingId(null);
     setShowForm(false);
   };
@@ -331,9 +316,20 @@ const InsuranceSetup = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaShield}
         columns={columns}
-        data={filteredItems}
+        data={paginatedItems}
         loading={false}
         headerActions={headerActions}
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+          pageSizeOptions: PAGE_SIZE_OPTIONS,
+        }}
       />
     </div>
   );
