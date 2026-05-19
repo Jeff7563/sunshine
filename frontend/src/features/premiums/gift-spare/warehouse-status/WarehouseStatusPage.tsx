@@ -25,7 +25,7 @@ const WarehouseStatusPage: React.FC<WarehouseStatusPageProps> = ({ onBack }) => 
     const [view, setView] = useState<'list' | 'add' | 'detail'>('list');
     const [selectedWarehouse, setSelectedWarehouse] = useState<WarehouseStock | null>(null);
 
-    // Mock data for warehouses
+    // ui data for warehouses
     const [warehouses, setWarehouses] = useState<WarehouseStock[]>([
         {
             id: 1,

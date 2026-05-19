@@ -1,10 +1,5 @@
-import { TbBuildingSkyscraper, TbAlertTriangle } from 'react-icons/tb';
+﻿import { TbBuildingSkyscraper, TbAlertTriangle } from 'react-icons/tb';
 import { useState } from 'react';
-import {
-  CUSTOMER_GRADE_LOOKUP_DATA,
-  CUSTOMER_GROUP_LOOKUP_DATA,
-  CUSTOMER_LOOKUP_DATA,
-} from '../mocks/lookupData';
 import type { CustomerProfileForm } from '../types';
 import { INPUT_CLS, COMPANY_TYPE_OPTIONS } from '../constants';
 import FormInput from '../../../shared/components/FormInput';

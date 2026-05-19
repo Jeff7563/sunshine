@@ -1,6 +1,6 @@
 import type { FinanceCompany, FinanceCompanyFormData } from '../types';
 
-let mockFinanceCompanies: FinanceCompany[] = [
+let uiFinanceCompanies: FinanceCompany[] = [
   {
     id: 1,
     financeCode: 'FIN001',
@@ -32,30 +32,30 @@ let mockFinanceCompanies: FinanceCompany[] = [
 ];
 
 const getNextId = () =>
-  mockFinanceCompanies.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+  uiFinanceCompanies.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 
 export const financeCompanyApi = {
   getAll: async (): Promise<FinanceCompany[]> => {
-    return new Promise((resolve) => setTimeout(() => resolve([...mockFinanceCompanies]), 300));
+    return new Promise((resolve) => setTimeout(() => resolve([...uiFinanceCompanies]), 300));
   },
 
   create: async (payload: FinanceCompanyFormData): Promise<FinanceCompany> => {
     const created: FinanceCompany = { id: getNextId(), ...payload };
-    mockFinanceCompanies = [...mockFinanceCompanies, created];
+    uiFinanceCompanies = [...uiFinanceCompanies, created];
     return new Promise((resolve) => setTimeout(() => resolve(created), 300));
   },
 
   update: async (id: number, payload: FinanceCompanyFormData): Promise<FinanceCompany> => {
-    mockFinanceCompanies = mockFinanceCompanies.map((item) =>
+    uiFinanceCompanies = uiFinanceCompanies.map((item) =>
       item.id === id ? { id, ...payload } : item
     );
 
-    const updated = mockFinanceCompanies.find((item) => item.id === id)!;
+    const updated = uiFinanceCompanies.find((item) => item.id === id)!;
     return new Promise((resolve) => setTimeout(() => resolve(updated), 300));
   },
 
   delete: async (id: number): Promise<void> => {
-    mockFinanceCompanies = mockFinanceCompanies.filter((item) => item.id !== id);
+    uiFinanceCompanies = uiFinanceCompanies.filter((item) => item.id !== id);
     return new Promise((resolve) => setTimeout(() => resolve(), 250));
   },
 };

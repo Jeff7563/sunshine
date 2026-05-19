@@ -1,7 +1,14 @@
 import React from 'react';
 import { TbPlus, TbHistory, TbCurrencyDollar, TbPackage, TbTrendingUp } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '@/features/stock/components';
-import { PriceUpdateRecord } from '../mockData';
+
+interface PriceUpdateRecord {
+    docNo: string;
+    date: string;
+    staff: string;
+    count: number;
+    status: 'U' | 'P';
+}
 
 interface PriceUpdateHistoryProps {
     records: PriceUpdateRecord[];

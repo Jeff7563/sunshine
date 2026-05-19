@@ -10,7 +10,6 @@ import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { ConditionItem, ConditionFormData } from '../types';
-import { MOCK_CONDITIONS, INITIAL_CONDITION_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const ConditionsSetup = () => {
@@ -21,7 +20,7 @@ const ConditionsSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<ConditionItem, ConditionFormData>({
-    initialData: MOCK_CONDITIONS as any,
+    initialData: UI_CONDITIONS as any,
     initialForm: INITIAL_CONDITION_FORM as any,
     searchFields: ['cond_id', 'cond_name'],
     toFormData: (item) => ({
@@ -29,10 +28,10 @@ const ConditionsSetup = () => {
       is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({ id, cond_id: id, cond_name: form.cond_name, isActive: form.is_active, is_active: form.is_active }),
-    validate: (form) => (!form.cond_name ? 'กรุณากรอกชื่อสภาพพาหนะ' : null),
+    validate: (form) => (!form.cond_name ? '??????????????????????' : null),
     idField: 'cond_id',
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสภาพพาหนะนี้?',
-    entityLabel: 'สภาพพาหนะ',
+    deleteConfirmText: '???????????????????????????????????',
+    entityLabel: '?????????',
   });
 
   const columns: ColumnDefinition<ConditionItem>[] = [
@@ -42,21 +41,21 @@ const ConditionsSetup = () => {
       width: '30%',
     },
     {
-      header: 'ชื่อสภาพพาหนะ',
+      header: '?????????????',
       key: 'cond_name',
     },
     {
-      header: 'สถานะ',
+      header: '?????',
       align: 'center',
       width: '150px',
       render: (item) => (
         <span className={item.is_active ?? item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active ?? item.isActive !== false ? 'เปิด' : 'ปิด'}
+          {item.is_active ?? item.isActive !== false ? '????' : '???'}
         </span>
       ),
     },
     {
-      header: 'จัดการ',
+      header: '??????',
       align: 'center',
       width: '120px',
       render: (item) => (
@@ -67,13 +66,13 @@ const ConditionsSetup = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="สภาพพาหนะ" subtitle="จัดการข้อมูลสภาพพาหนะที่ใช้ในระบบ" icon={FaShieldHalved} />
+      <SetupPageHeader title="?????????" subtitle="?????????????????????????????????" icon={FaShieldHalved} />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
+        <FormSection id="form-section" title={editingId !== null ? '???????????' : '????????????????????'}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="ชื่อสภาพพาหนะ" placeholder="เช่น สภาพดีมาก" required
+              label="?????????????" placeholder="???? ?????????" required
               value={formData.cond_name}
               onChange={(v) => updateField('cond_name', v as string)}
             />
@@ -86,15 +85,15 @@ const ConditionsSetup = () => {
       )}
 
       <DashboardMainTable<ConditionItem>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="สภาพพาหนะ"
+        title="?????????????????????????"
+        subtitle="?????????"
         icon={FaShieldHalved}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        emptyMessage={searchTerm ? '???????????????????' : '???????????'}
         headerActions={
           <>
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา Cond ID, ชื่อสภาพพาหนะ..." />
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="????? Cond ID, ?????????????..." />
             {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>
         }

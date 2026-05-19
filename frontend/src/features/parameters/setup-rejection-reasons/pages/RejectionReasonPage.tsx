@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
 import { TbFileSad, TbList } from 'react-icons/tb';
 import FormInput from '../../shared/components/FormInput';
 import FormSection from '../../shared/components/FormSection';
@@ -10,7 +10,6 @@ import { useSetupCrud } from '../../setup-product/shared/hooks/useSetupCrud';
 import SetupFormActions from '../../setup-product/shared/components/SetupFormActions';
 import ActionButtons from '../../shared/components/ActionButtons';
 import type { RejectionReasonItem, RejectionReasonFormData } from '../types';
-import { INITIAL_REJECTION_REASON_FORM } from '../../../../mocks';
 import { useRejectionReason } from '../hooks/useRejectionReason';
 import { rejectionReasonApi } from '../services/rejectionReasonApi';
 import { Alert } from '@/utils/sweetalert';

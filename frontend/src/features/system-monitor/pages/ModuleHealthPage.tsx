@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { FaArrowLeft, FaLayerGroup } from 'react-icons/fa';
 import { useNavigate, useLocation } from 'react-router-dom';
-import api from '../../../services/api';
+import api from '@/regionAPI/http';
 import { logger, SystemLog } from '../../../utils/logger';
 import { healthService } from '../services/healthService';
 import { MODULE_CONFIGS } from '../configs/moduleConfigs';
@@ -108,7 +108,7 @@ const ModuleHealthPage: React.FC = () => {
     const groupMap = new Map<string, any>();
 
     moduleLogs.forEach(log => {
-      // Normalization ขั้นสูง: ลบช่องว่าง, ปรับตัวเล็ก, และลบ / ท้าย Path
+      // Normalization à¸‚à¸±à¹‰à¸™à¸ªà¸¹à¸‡: à¸¥à¸šà¸Šà¹ˆà¸­à¸‡à¸§à¹ˆà¸²à¸‡, à¸›à¸£à¸±à¸šà¸•à¸±à¸§à¹€à¸¥à¹‡à¸, à¹à¸¥à¸°à¸¥à¸š / à¸—à¹‰à¸²à¸¢ Path
       const cleanPath = (log.path || '').toLowerCase().trim().replace(/\/$/, '');
       const cleanMsg = (log.message || '').toLowerCase().trim().replace(/\s+/g, ' ');
       const cleanStatus = (log.status || '').toString().trim();
@@ -143,8 +143,8 @@ const ModuleHealthPage: React.FC = () => {
     downloadAnchorNode.remove();
     Swal.fire({
       icon: 'success',
-      title: 'Export สำเร็จ!',
-      text: 'ดาวน์โหลดไฟล์ JSON เรียบร้อยแล้ว',
+      title: 'Export à¸ªà¸³à¹€à¸£à¹‡à¸ˆ!',
+      text: 'à¸”à¸²à¸§à¸™à¹Œà¹‚à¸«à¸¥à¸”à¹„à¸Ÿà¸¥à¹Œ JSON à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§',
       timer: 1500,
       showConfirmButton: false,
       timerProgressBar: true,
@@ -184,7 +184,7 @@ const ModuleHealthPage: React.FC = () => {
     setSearchTerm('');
     let payload = {};
     if (dataStr) {
-      try { payload = JSON.parse(dataStr); } catch (e) { alert('JSON Format ไม่ถูกต้อง'); return; }
+      try { payload = JSON.parse(dataStr); } catch (e) { alert('JSON Format à¹„à¸¡à¹ˆà¸–à¸¹à¸à¸•à¹‰à¸­à¸‡'); return; }
     }
 
     setTestResults(prev => ({ ...prev, [id]: { ...prev[id], status: '', loading: true, requestBody: dataStr } }));
@@ -352,3 +352,4 @@ const ModuleHealthPage: React.FC = () => {
 };
 
 export default ModuleHealthPage;
+

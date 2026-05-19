@@ -11,9 +11,28 @@ import {
 import Swal from 'sweetalert2';
 import { StickyFormHeader, ScrollToTop } from '@/components';
 
-// Import Mock Data & Components
-import { MOCK_BRANCH_PRODUCTS, INITIAL_BRANCH_PRODUCT_FORM } from '@/mocks';
+// Import ui Data & Components
 import type { BranchProduct } from './types';
+const BRANCH_PRODUCTS_UI_ONLY: BranchProduct[] = [];
+const INITIAL_BRANCH_PRODUCT_FORM = {
+    id: '',
+    branchId: '',
+    branchName: '',
+    itemId: '',
+    nameTh: '',
+    grade: '',
+    group: '',
+    brand: '',
+    model: '',
+    unitTh: '',
+    unitEn: '',
+    substituteId: '',
+    shelf1: '',
+    shelf2: '',
+    stock: 0,
+    buyPrice: 0,
+    sellPrice: 0
+};
 import BranchProductHistory from './components/BranchProductHistory';
 import BranchProductForm from './components/BranchProductForm';
 import BranchProductFinancial from './components/BranchProductFinancial';
@@ -25,7 +44,7 @@ const ProductBranchSetupPage = () => {
     const [search, setSearch] = useState('');
 
     // Data State
-    const [branchProducts] = useState<BranchProduct[]>(MOCK_BRANCH_PRODUCTS as any);
+    const [branchProducts] = useState<BranchProduct[]>(BRANCH_PRODUCTS_UI_ONLY);
     const [form, setForm] = useState<BranchProduct>(INITIAL_BRANCH_PRODUCT_FORM as any);
 
     const handleSave = () => {

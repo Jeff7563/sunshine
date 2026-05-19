@@ -1,4 +1,5 @@
-import { clearStoredAuth, getStoredToken } from '../../../../../utils';
+﻿import { clearStoredAuth } from '../../../../../utils';
+import { getHeaders } from '@/regionAPI/pd';
 import type {
   IdentificationCardItem,
   CreateIdentificationCardRequest,
@@ -11,17 +12,6 @@ const getBackendURL = (): string => {
     throw new Error('Missing VITE_BACKEND_URL in frontend .env');
   }
   return String(envURL).replace(/\/$/, '');
-};
-
-const getHeaders = (): HeadersInit => {
-  const token = getStoredToken();
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-  return headers;
 };
 
 const apiRequest = async <T>(endpoint: string, options: RequestInit = {}): Promise<T> => {
@@ -48,18 +38,18 @@ const apiRequest = async <T>(endpoint: string, options: RequestInit = {}): Promi
 };
 
 /**
- * API Service สำหรับจัดการบัตรประจำตัว (CRUD)
+ * API Service à¸ªà¸³à¸«à¸£à¸±à¸šà¸ˆà¸±à¸”à¸à¸²à¸£à¸šà¸±à¸•à¸£à¸›à¸£à¸°à¸ˆà¸³à¸•à¸±à¸§ (CRUD)
  */
 export const identificationCardApi = {
   /**
-   * ดึงข้อมูลบัตรประจำตัวทั้งหมด
+   * à¸”à¸¶à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸šà¸±à¸•à¸£à¸›à¸£à¸°à¸ˆà¸³à¸•à¸±à¸§à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”
    */
   getAll: async (): Promise<IdentificationCardItem[]> => {
     return apiRequest<IdentificationCardItem[]>('/setup-sell/identification-cards');
   },
 
   /**
-   * สร้างบัตรประจำตัวใหม่
+   * à¸ªà¸£à¹‰à¸²à¸‡à¸šà¸±à¸•à¸£à¸›à¸£à¸°à¸ˆà¸³à¸•à¸±à¸§à¹ƒà¸«à¸¡à¹ˆ
    */
   create: async (data: CreateIdentificationCardRequest): Promise<IdentificationCardItem> => {
     return apiRequest<IdentificationCardItem>('/setup-sell/identification-cards', {
@@ -69,7 +59,7 @@ export const identificationCardApi = {
   },
 
   /**
-   * แก้ไขบัตรประจำตัว
+   * à¹à¸à¹‰à¹„à¸‚à¸šà¸±à¸•à¸£à¸›à¸£à¸°à¸ˆà¸³à¸•à¸±à¸§
    */
   update: async (id: number, data: UpdateIdentificationCardRequest): Promise<IdentificationCardItem> => {
     return apiRequest<IdentificationCardItem>(`/setup-sell/identification-cards/${id}`, {
@@ -79,7 +69,7 @@ export const identificationCardApi = {
   },
 
   /**
-   * ลบบัตรประจำตัว
+   * à¸¥à¸šà¸šà¸±à¸•à¸£à¸›à¸£à¸°à¸ˆà¸³à¸•à¸±à¸§
    */
   delete: async (id: number): Promise<void> => {
     await apiRequest<{ message: string }>(`/setup-sell/identification-cards/${id}`, {
@@ -89,3 +79,5 @@ export const identificationCardApi = {
 };
 
 export default identificationCardApi;
+
+

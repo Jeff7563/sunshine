@@ -1,4 +1,4 @@
-import { FaSitemap } from 'react-icons/fa6';
+﻿import { FaSitemap } from 'react-icons/fa6';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
@@ -11,12 +11,19 @@ import ActionButtons from '../../../shared/components/ActionButtons';
 import LookupInput from '../../../../../components/LookupInput';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { SubModelItem, SubModelFormData } from '../types';
-import { MOCK_MODELS, MOCK_SUB_MODELS, INITIAL_SUB_MODEL_FORM } from '@/mocks/parameters';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+
+const modelLookupData: Array<{ model_id: number; model_name: string }> = [];
+const INITIAL_SUB_MODEL_FORM: SubModelFormData = {
+  sub_model_name: '',
+  model_id: 0,
+  remark: '',
+  is_active: true,
+};
 
 const getModelDisplay = (modelId: number) => {
   if (!modelId) return '';
-  const selected = MOCK_MODELS.find((item) => item.model_id === modelId);
+  const selected = modelLookupData.find((item) => item.model_id === modelId);
   if (!selected) return String(modelId);
   return `${selected.model_id} - ${selected.model_name}`;
 };
@@ -36,7 +43,7 @@ const SubModelSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<SubModelItem, SubModelFormData>({
-    initialData: MOCK_SUB_MODELS,
+    initialData: [],
     initialForm: INITIAL_SUB_MODEL_FORM,
     idField: 'sub_model_id',
     searchFields: ['sub_model_id', 'sub_model_name', 'model_id', 'remark'],
@@ -50,7 +57,7 @@ const SubModelSetup = () => {
       sub_model_id: id,
       sub_model_name: form.sub_model_name,
       model_id: form.model_id,
-      model_name: MOCK_MODELS.find((m) => m.model_id === form.model_id)?.model_name,
+      model_name: modelLookupData.find((m) => m.model_id === form.model_id)?.model_name,
       remark: form.remark,
       isActive: form.is_active,
       is_active: form.is_active,
@@ -121,7 +128,7 @@ const SubModelSetup = () => {
                 { key: 'model_id', label: 'Model ID', width: '25%' },
                 { key: 'model_name', label: 'Model Name', width: '45%' },
               ]}
-              lookupData={MOCK_MODELS as unknown as Record<string, unknown>[]}
+              lookupData={modelLookupData as unknown as Record<string, unknown>[]}
               lookupTitle="เลือกรุ่นสินค้าหลัก"
             />
 

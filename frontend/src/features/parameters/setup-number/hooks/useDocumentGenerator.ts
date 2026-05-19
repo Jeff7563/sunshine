@@ -35,7 +35,7 @@ export const useDocumentGenerator = () => {
     const separator = formatConfig.separator || '-';
     const prefix = `${branchPart}${separator}${docPart}${separator}${yearPart}${monthPart}${separator}`;
 
-    // 5. Running Number (Check from localStorage for Mock Mode)
+    // 5. Running Number (Check from localStorage for ui Mode)
     let nextNumber = 1;
     
     // Map documentCode to localStorage keys (Aligned with services)

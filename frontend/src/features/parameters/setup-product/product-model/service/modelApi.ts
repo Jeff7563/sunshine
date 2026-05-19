@@ -1,20 +1,10 @@
-import type {
+﻿import type {
 	ModelApiPayload,
 	ModelApiResponse,
 	ModelFormData,
 	ModelItem,
 } from '../types';
-import { MOCK_MODELS } from '@/mocks/parameters';
-
-const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
-
-const getHeaders = (): HeadersInit => {
-	const token = localStorage.getItem('token');
-	return {
-		'Content-Type': 'application/json',
-		...(token ? { Authorization: `Bearer ${token}` } : {}),
-	};
-};
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 
 const mapModelFromApi = (item: ModelApiResponse): ModelItem => ({
 	model_id: item.model_id,
@@ -37,18 +27,6 @@ const mapPayloadToApi = (form: ModelFormData, brandId: number): ModelApiPayload 
 	is_active: form.is_active,
 });
 
-const parseError = async (res: Response, fallbackMessage: string) => {
-	try {
-		const body = await res.json();
-		if (typeof body?.error === 'string' && body.error.trim()) {
-			return body.error;
-		}
-	} catch {
-		// Ignore JSON parse errors and use fallback message.
-	}
-	return fallbackMessage;
-};
-
 export const modelApi = {
 	getAll: async (): Promise<ModelItem[]> => {
 		try {
@@ -61,10 +39,10 @@ export const modelApi = {
 			}
 
 			const data = (await res.json()) as ModelApiResponse[];
-			return data.length > 0 ? data.map(mapModelFromApi) : (MOCK_MODELS as any);
+			return data.length > 0 ? data.map(mapModelFromApi) : [];
 		} catch (error) {
-			console.warn('Backend unavailable, using MOCK_MODELS');
-			return MOCK_MODELS as any;
+			console.warn('Backend unavailable, returning empty product model list');
+			return [];
 		}
 	},
 
@@ -126,3 +104,5 @@ export const modelApi = {
 };
 
 export default modelApi;
+
+

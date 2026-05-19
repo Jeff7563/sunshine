@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from 'react';
+﻿import { useEffect, useMemo, useState, useRef } from 'react';
 import { TbEdit, TbX, TbTrash, TbPlus, TbBox } from 'react-icons/tb';
 import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -15,7 +15,6 @@ import { useOtherWork } from '../hooks/useOtherWork';
 import { otherWorkApi } from '../services/otherWorkApi';
 import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { MOCK_BRANCHES as BRANCH_LOOKUP_DATA, MOCK_PAYMENT_TYPES as PAYMENT_LOOKUP_DATA } from '@/mocks';
 
 const OPTION_CHOICES: OptionChoice[] = [
   { value: 'Y', label: 'Y', description: 'ของแถม' },

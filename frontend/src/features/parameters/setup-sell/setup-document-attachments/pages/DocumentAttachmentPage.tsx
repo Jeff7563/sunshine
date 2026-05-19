@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { TbEdit, TbTrash, TbPlus, TbX, TbPaperclip, TbPhoto, TbUpload, TbEye } from 'react-icons/tb';
 import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -14,7 +14,6 @@ import { filterItems } from '../../../shared/utils/filterUtils';
 import { useDocumentAttachment } from '../hooks/useDocumentAttachment';
 import { documentAttachmentApi } from '../services/documentAttachmentApi';
 import type { DocumentAttachmentFormData, DocumentAttachmentItem } from '../types';
-import { MOCK_DOCUMENT_TYPES as DOCUMENT_LOOKUP_DATA } from '@/mocks';
 
 // ---------------------------------------------------------------------------
 // Photo upload field

@@ -1,54 +1,131 @@
 import { FaPencil } from 'react-icons/fa6';
+import { useState, useEffect } from 'react';
 import FormSection from '../../../../parameters/shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ProductTypeItem, ProductTypeFormData } from '../types';
-import { MOCK_PRODUCT_TYPES, INITIAL_PRODUCT_TYPE_FORM } from '../../../../../mocks';
+import { typeApi } from '../services/type-api/typeApi';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import { Alert } from '../../../../../utils/sweetalert';
+import { usePagination } from '../../../../../shared';
+import { filterItems } from '../../../shared/utils/filterUtils';
+
+const INITIAL_PRODUCT_TYPE_FORM: ProductTypeFormData = {
+  category_name: '',
+  remark: '',
+  is_active: true,
+};
 
 const ProductSetup = () => {
-  const {
-    editingId,
-    showForm,
-    setShowForm,
+  const [items, setItems] = useState<ProductTypeItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [formData, setFormData] = useState<ProductTypeFormData>(INITIAL_PRODUCT_TYPE_FORM);
+
+  const filteredItems = filterItems({
+    items,
     searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<ProductTypeItem, ProductTypeFormData>({
-    initialData: MOCK_PRODUCT_TYPES as any,
-    initialForm: INITIAL_PRODUCT_TYPE_FORM,
-    idField: 'category_id',
-    searchFields: ['category_name', 'remark'],
-    toFormData: (item) => ({
+    searchFields: ['category_name', 'remark'] as (keyof ProductTypeItem)[],
+  });
+
+  const pagination = usePagination({
+    items: filteredItems,
+    pageSize: 10,
+    resetDeps: [searchTerm],
+  });
+
+  // Fetch data on mount
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await typeApi.getAll();
+        setItems(data);
+      } catch (err) {
+        console.error('Error fetching product types:', err);
+        setError('ไม่สามารถดึงข้อมูลประเภทสินค้าได้');
+        Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถดึงข้อมูลประเภทสินค้าได้');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const handleSubmit = async () => {
+    if (!formData.category_name) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่อประเภทสินค้า');
+      return;
+    }
+
+    try {
+      if (editingId !== null) {
+        const updatedItem = await typeApi.update(editingId, formData);
+        setItems((prev) =>
+          prev.map((item) => (item.category_id === editingId ? updatedItem : item))
+        );
+        Alert.success('อัพเดตสำเร็จ', 'ประเภทสินค้าถูกอัพเดตเรียบร้อยแล้ว');
+      } else {
+        const newItem = await typeApi.create(formData);
+        setItems((prev) => [...prev, newItem]);
+        Alert.success('บันทึกสำเร็จ', 'ประเภทสินค้าถูกบันทึกเรียบร้อยแล้ว');
+      }
+      resetForm();
+    } catch (err) {
+      console.error('Error saving product type:', err);
+      Alert.error('เกิดข้อผิดพลาด', err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลได้');
+    }
+  };
+
+  const handleEdit = (item: ProductTypeItem) => {
+    setEditingId(item.category_id);
+    setFormData({
       category_name: item.category_name,
       remark: item.remark ?? '',
       is_active: item.is_active !== false,
-    }),
-    toItem: (form, id) => ({
-      id,
-      category_id: id,
-      category_name: form.category_name,
-      remark: form.remark,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => (!form.category_name ? 'กรุณากรอกชื่อประเภทสินค้า' : null),
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
-    entityLabel: 'ประเภทสินค้า',
-  });
+    });
+    setShowForm(true);
+    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleDelete = (id: number) => {
+    Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ').then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await typeApi.delete(id);
+          setItems((prev) => prev.filter((item) => item.category_id !== id));
+          Alert.success('ลบสำเร็จ', 'ประเภทสินค้าถูกลบเรียบร้อยแล้ว');
+        } catch (err) {
+          console.error('Error deleting product type:', err);
+          Alert.error('เกิดข้อผิดพลาด', err instanceof Error ? err.message : 'ไม่สามารถลบข้อมูลได้');
+        }
+      }
+    });
+  };
+
+  const resetForm = () => {
+    setFormData(INITIAL_PRODUCT_TYPE_FORM);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const updateField = <K extends keyof ProductTypeFormData>(
+    key: K,
+    value: ProductTypeFormData[K]
+  ) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
 
   const columns: ColumnDefinition<ProductTypeItem>[] = [
     {
@@ -79,6 +156,24 @@ const ProductSetup = () => {
       ),
     },
   ];
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <SetupPageHeader title="ประเภทสินค้า" subtitle="จัดการข้อมูลประเภทสินค้าที่ใช้ในระบบ" icon={FaPencil} />
+        <div className="text-center py-8 text-gray-500">กำลังโหลดข้อมูล...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <SetupPageHeader title="ประเภทสินค้า" subtitle="จัดการข้อมูลประเภทสินค้าที่ใช้ในระบบ" icon={FaPencil} />
+        <div className="text-center py-8 text-red-500">{error}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

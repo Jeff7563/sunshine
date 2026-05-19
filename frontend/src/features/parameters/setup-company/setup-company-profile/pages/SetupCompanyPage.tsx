@@ -9,8 +9,8 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import { companySetupApi } from '../services/companySetupApi';
-import type { CompanySetupFormData, CompanyProfileItem } from '../types';
+import { useCompanySetup } from '@/regionAPI';
+import type { OgSetupCompanyUpsertPayload as CompanySetupFormData, OgSetupCompanyRecord as CompanyProfileItem } from '@/regionAPI';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import ActionButtons from '../../../shared/components/ActionButtons';
 
@@ -26,9 +26,14 @@ const defaultFormData: CompanySetupFormData = {
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const SetupCompanyPage = () => {
-  const [items, setItems] = useState<CompanyProfileItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: items,
+    loading,
+    error,
+    createCompanySetup,
+    updateCompanySetup,
+    deleteCompanySetup,
+  } = useCompanySetup();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CompanySetupFormData>(defaultFormData);
@@ -59,29 +64,6 @@ const SetupCompanyPage = () => {
     const endIndex = startIndex + pageSize;
     return filteredItems.slice(startIndex, endIndex);
   }, [filteredItems, currentPage, pageSize]);
-
-  useEffect(() => {
-    fetchItems();
-  }, []);
-
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await companySetupApi.getCompanySetup();
-      const mappedData = data.map((item: any) => ({
-        ...item,
-        id: item.id,
-      }));
-      setItems(mappedData);
-    } catch (err) {
-      console.error('Error fetching company setups:', err);
-      setError('ไม่สามารถโหลดข้อมูลได้');
-      await Alert.error('ไม่สามารถโหลดข้อมูลได้', err instanceof Error ? err.message : 'ไม่สามารถดึงข้อมูลบริษัทได้');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const columns: ColumnDefinition<CompanyProfileItem>[] = [
     {
@@ -151,11 +133,9 @@ const SetupCompanyPage = () => {
     setIsSaving(true);
     try {
       if (editingId !== null) {
-        const updated = await companySetupApi.updateCompanySetup(editingId, formData);
-        setItems((prev) => prev.map((item) => (item.id === editingId ? { ...updated, id: updated.id } : item)));
+        await updateCompanySetup(editingId, formData);
       } else {
-        const created = await companySetupApi.createCompanySetup(formData);
-        setItems((prev) => [...prev, { ...created, id: created.id }]);
+        await createCompanySetup(formData);
       }
 
       await Alert.success(
@@ -192,8 +172,7 @@ const SetupCompanyPage = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await companySetupApi.deleteCompanySetup(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      await deleteCompanySetup(id);
       await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
     } catch (err) {
       console.error('Error deleting company setup:', err);
@@ -261,14 +240,14 @@ const SetupCompanyPage = () => {
                 placeholder="ระบุที่อยู่บริษัท"
                 type="textarea"
                 rows={3}
-                value={formData.address_line}
+                value={formData.address_line ?? ''}
                 onChange={(value) => setFormData({ ...formData, address_line: String(value) })}
               />
             </div>
             <FormInput
               label="เลขประจำตัวผู้เสียภาษี"
               placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
-              value={formData.tax_id}
+              value={formData.tax_id ?? ''}
               onChange={(value) => setFormData({ ...formData, tax_id: String(value) })}
             />
             <FormInput

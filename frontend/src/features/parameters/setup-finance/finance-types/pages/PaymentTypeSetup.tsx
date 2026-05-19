@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+﻿import { useState, useMemo, useRef, useEffect } from 'react';
 import { TbEdit, TbTrash, TbPlus, TbX, TbReceipt } from 'react-icons/tb';
 import { FaPiggyBank } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -13,7 +13,6 @@ import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { filterItems } from '../../../shared/utils/filterUtils';
 
 import type { PaymentTypeFormData, PaymentTypeItem } from '../types';
-import { MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA, MOCK_PAYMENT_CODES as PAYMENT_CODE_LOOKUP_DATA } from '@/mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const getPaymentCodeDisplay = (code: string): string => {

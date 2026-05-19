@@ -1,11 +1,10 @@
 import { useState, useMemo } from 'react';
 import type { SalesBookingFormData, SalesBookingItem } from '../../types';
 
-// ─── Mock seed data ────────────────────────────────────────────────────────────
+// --- ui seed data ------------------------------------------------------------
 
-import { MOCK_SALES_BOOKINGS as MOCK_ITEMS } from '@/mocks';
 
-// ─── Helper ────────────────────────────────────────────────────────────────────
+// --- Helper --------------------------------------------------------------------
 
 const calcTotals = (form: SalesBookingFormData) => {
   const vehicle_net = form.vehicle_price - form.vehicle_discount;
@@ -20,10 +19,10 @@ const calcTotals = (form: SalesBookingFormData) => {
   };
 };
 
-// ─── Hook ──────────────────────────────────────────────────────────────────────
+// --- Hook ----------------------------------------------------------------------
 
 export const useSalesBooking = () => {
-  const [items, setItems] = useState<SalesBookingItem[]>(MOCK_ITEMS as any);
+  const [items, setItems] = useState<SalesBookingItem[]>(UI_ITEMS as any);
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredItems = useMemo(() => {

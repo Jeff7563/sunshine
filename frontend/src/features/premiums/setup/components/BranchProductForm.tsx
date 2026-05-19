@@ -1,4 +1,4 @@
-/**
+﻿/**
  * คอมโพเนนต์ฟอร์มข้อมูลสินค้าสาขา (Branch Product Form)
  * ทำหน้าที่รับข้อมูลรายละเอียดสินค้าที่ปรับแต่งเฉพาะสาขา เช่น จุดจัดเก็บ และรหัสแทนกัน
  */
@@ -6,7 +6,8 @@ import React from 'react';
 import { TbBuildingWarehouse, TbMapPin, TbTag, TbNotes, TbLayoutGrid, TbTruckDelivery, TbArchive, TbHistory } from 'react-icons/tb';
 import { BranchProduct } from '../types';
 import LookupInput from '../../../../components/LookupInput';
-import { MOCK_BRANCHES } from '@/mocks';
+
+const branchLookupData: Array<{ id?: number | string; branch_id?: number | string; branch_name?: string; branch_code?: string }> = [];
 
 interface BranchProductFormProps {
     form: BranchProduct;
@@ -49,11 +50,11 @@ const BranchProductForm: React.FC<BranchProductFormProps> = ({
                                 label="" 
                                 placeholder="เลือกสาขาที่บันทึก..." 
                                 value={String(form.branchId)} 
-                                displayValue={MOCK_BRANCHES.find(b => b.id === form.branchId || b.branch_id === form.branchId)?.branch_name}
+                                displayValue={branchLookupData.find(b => b.id === form.branchId || b.branch_id === form.branchId)?.branch_name}
                                 onChange={() => {}} 
                                 onSelect={(item) => setForm({...form, branchId: item.id as number, branchName: item.branch_name as string})}
                                 lookupTitle="เลือกสาขา"
-                                lookupData={MOCK_BRANCHES as any}
+                                lookupData={branchLookupData as any}
                                 lookupColumns={[
                                     { key: 'branch_code', label: 'Code', width: '100px' },
                                     { key: 'branch_name', label: 'ชื่อสาขา' }

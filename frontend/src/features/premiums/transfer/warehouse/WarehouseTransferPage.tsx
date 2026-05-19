@@ -16,7 +16,6 @@ import {
     TbBuildingWarehouse, TbInfoCircle, TbArrowLeft,
     TbShoppingCart
 } from 'react-icons/tb';
-import { MOCK_TRANSFER_RECORDS, MOCK_PREMIUM_STOCK } from '@/mocks';
 
 interface BranchOption {
     id: number;
@@ -36,6 +35,9 @@ interface TransferVehicleItem {
     color: string;
     price?: number;
 }
+
+const TRANSFER_RECORDS_UI_ONLY: any[] = [];
+const PREMIUM_STOCK_UI_ONLY: TransferVehicleItem[] = [];
 
 const WarehouseTransferPage = () => {
     
@@ -58,7 +60,7 @@ const WarehouseTransferPage = () => {
 
     const [selectedVehicles, setSelectedVehicles] = useState<TransferVehicleItem[]>([]);
 
-    // Mock Options
+    // ui Options
     const activeBranches: BranchOption[] = [
         { id: 1, branch_name: 'สำนักงานใหญ่' },
         { id: 2, branch_name: 'สาขาย่อย A' },
@@ -74,7 +76,7 @@ const WarehouseTransferPage = () => {
         { id: 4, warehouse_name: 'คลังอะไหล่' },
     ];
 
-    const availableVehicles: TransferVehicleItem[] = MOCK_PREMIUM_STOCK as any;
+    const availableVehicles: TransferVehicleItem[] = PREMIUM_STOCK_UI_ONLY;
 
     const handleSelect = (v: TransferVehicleItem) => {
         if (!selectedVehicles.find(item => item.id === v.id)) {
@@ -160,7 +162,7 @@ const WarehouseTransferPage = () => {
                         <div className="flex items-center gap-8">
                             <div className="flex flex-col items-end gap-1">
                                 <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">รายการโอนวันนี้</span>
-                                <span className="text-xl font-black text-orange-600">{MOCK_TRANSFER_RECORDS.length} <span className="text-[10px] text-gray-300">ใบ</span></span>
+                                <span className="text-xl font-black text-orange-600">{TRANSFER_RECORDS_UI_ONLY.length} <span className="text-[10px] text-gray-300">ใบ</span></span>
                             </div>
                             <div className="w-px h-8 bg-gray-100" />
                             <div className="flex flex-col items-end gap-1">
@@ -184,7 +186,7 @@ const WarehouseTransferPage = () => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 text-sm">
-                                {MOCK_TRANSFER_RECORDS.map((record) => (
+                                {TRANSFER_RECORDS_UI_ONLY.map((record) => (
                                     <tr key={record.id} className="hover:bg-orange-50/50 transition-all group border-b border-gray-50 last:border-0">
                                         <td className="px-8 py-6">
                                             <div className="flex flex-col">
@@ -348,7 +350,7 @@ const WarehouseTransferPage = () => {
                                 </div>
 
                                 <div className="flex items-center gap-4">
-                                    <label className="w-40 text-[12px] font-black text-gray-500 text-right shrink-0 text-orange-600">คลังสินค้าต้นทาง</label>
+                                    <label className="w-40 text-[12px] font-black text-right shrink-0 text-orange-600">คลังสินค้าต้นทาง</label>
                                     <select 
                                         value={form.from_warehouse_id}
                                         onChange={(e) => setForm({ ...form, from_warehouse_id: Number(e.target.value) })}
@@ -359,7 +361,7 @@ const WarehouseTransferPage = () => {
                                 </div>
 
                                 <div className="flex items-center gap-4">
-                                    <label className="w-40 text-[12px] font-black text-gray-500 text-right shrink-0 text-blue-600">คลังสินค้าปลายทาง</label>
+                                    <label className="w-40 text-[12px] font-black text-right shrink-0 text-blue-600">คลังสินค้าปลายทาง</label>
                                     <select 
                                         value={form.to_warehouse_id}
                                         onChange={(e) => setForm({ ...form, to_warehouse_id: Number(e.target.value) })}

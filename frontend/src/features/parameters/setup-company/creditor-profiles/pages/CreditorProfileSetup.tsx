@@ -9,7 +9,6 @@ import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import { MOCK_CREDITORS, INITIAL_CREDITOR_FORM } from '@/mocks';
 import type { CreditorProfile, CreditorProfileFormData } from '../types';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
@@ -18,7 +17,7 @@ import ActionButtons from '../../../shared/components/ActionButtons';
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const CreditorProfileSetup = () => {
-  const [items, setItems] = useState<CreditorProfile[]>(MOCK_CREDITORS as any);
+  const [items, setItems] = useState<CreditorProfile[]>(UI_CREDITORS as any);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CreditorProfileFormData>(INITIAL_CREDITOR_FORM as any);
   const [showForm, setShowForm] = useState(false);
@@ -51,7 +50,7 @@ const CreditorProfileSetup = () => {
 
   const handleSubmit = () => {
     if (!formData.creditorName || !formData.phone) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด');
+      Alert.warning('????????????????', '???????????????????????????????');
       return;
     }
 
@@ -72,8 +71,8 @@ const CreditorProfileSetup = () => {
     }
 
     Alert.success(
-      editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว'
+      editingId ? '????????????' : '????????????',
+      editingId ? '????????????????????????????' : '????????????????????????????'
     );
 
     resetForm();
@@ -87,10 +86,10 @@ const CreditorProfileSetup = () => {
   };
 
   const handleDelete = (id: number) => {
-    Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?').then((result) => {
+    Alert.confirmDelete('????????????????????????????????').then((result) => {
       if (result.isConfirmed) {
         setItems((prev) => prev.filter((item) => item.id !== id));
-        Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+        Alert.success('????????', '????????????????????????');
       }
     });
   };
@@ -103,34 +102,34 @@ const CreditorProfileSetup = () => {
 
   const columns: ColumnDefinition<CreditorProfile>[] = [
     {
-      header: 'ชื่อเจ้าหนี้',
+      header: '????????????',
       key: 'creditorName',
       width: '35%',
     },
     {
-      header: 'ประเภท',
+      header: '??????',
       render: (item: CreditorProfile) => (
         <span className="text-sm font-medium text-gray-500">
-          {item.creditorType === 'individual' ? 'บุคคล' : 'นิติบุคคล'}
+          {item.creditorType === 'individual' ? '?????' : '?????????'}
         </span>
       ),
       width: '20%',
     },
     {
-      header: 'โทรศัพท์',
+      header: '????????',
       key: 'phone',
       width: '20%',
     },
     {
-      header: 'เครดิต(วัน)',
+      header: '??????(???)',
       render: (item: CreditorProfile) => (
-        <span className="text-sm font-medium text-gray-500">{item.creditDays} วัน</span>
+        <span className="text-sm font-medium text-gray-500">{item.creditDays} ???</span>
       ),
       align: 'center',
       width: '15%',
     },
     {
-      header: 'จัดการ',
+      header: '??????',
       align: 'center',
       width: '10%',
       render: (item: CreditorProfile) => (
@@ -150,14 +149,14 @@ const CreditorProfileSetup = () => {
           className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
         >
           <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
+          ???????????
         </button>
       )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
           onChange={setSearchTerm}
-          placeholder="ค้นหาชื่อเจ้าหนี้, เบอร์โทร..."
+          placeholder="?????????????????, ????????..."
         />
       </div>
     </>
@@ -165,19 +164,19 @@ const CreditorProfileSetup = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="ประวัติเจ้าหนี้" subtitle="Setup Creditor Profiles - จัดการข้อมูลประวัติเจ้าหนี้" icon={TbUsers} />
+      <SetupPageHeader title="???????????????" subtitle="Setup Creditor Profiles - ???????????????????????????" icon={TbUsers} />
 
       {/* Form Section */}
       {(showForm || editingId !== null) && (
       <FormSection
         ref={formSectionRef}
-        title={editingId ? 'แก้ไขข้อมูลประวัติเจ้าหนี้' : 'เพิ่มประวัติเจ้าหนี้ใหม่'}
+        title={editingId ? '??????????????????????????' : '????????????????????????'}
         className="transition-all"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Basic Information Group */}
           <div className="lg:col-span-3 space-y-1.5">
-            <label className="block text-sm font-medium text-gray-700">ประเภทเจ้าหนี้</label>
+            <label className="block text-sm font-medium text-gray-700">??????????????</label>
             <div className="flex items-center gap-8">
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -190,7 +189,7 @@ const CreditorProfileSetup = () => {
                   }
                   className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
                 />
-                <span className="text-sm text-gray-700">บุคคล</span>
+                <span className="text-sm text-gray-700">?????</span>
               </label>
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -203,21 +202,21 @@ const CreditorProfileSetup = () => {
                   }
                   className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
                 />
-                <span className="text-sm text-gray-700">นิติบุคคล</span>
+                <span className="text-sm text-gray-700">?????????</span>
               </label>
             </div>
           </div>
 
           <FormInput
-            label="ชื่อเจ้าหนี้"
-            placeholder="ระบุชื่อเจ้าหนี้"
+            label="????????????"
+            placeholder="????????????????"
             value={formData.creditorName}
             onChange={(value) => setFormData({ ...formData, creditorName: String(value) })}
             required
           />
           <FormInput
-            label="เบอร์โทรศัพท์"
-            placeholder="ระบุเบอร์โทรศัพท์"
+            label="?????????????"
+            placeholder="?????????????????"
             type="tel"
             value={formData.phone}
             onChange={(value) => setFormData({ ...formData, phone: String(value) })}
@@ -227,8 +226,8 @@ const CreditorProfileSetup = () => {
           {/* Address Section */}
           <div className="lg:col-span-2">
             <FormInput
-              label="ที่อยู่"
-              placeholder="ระบุที่อยู่"
+              label="???????"
+              placeholder="???????????"
               value={formData.address}
               onChange={(value) => setFormData({ ...formData, address: String(value) })}
             />
@@ -243,21 +242,21 @@ const CreditorProfileSetup = () => {
 
       
           <FormInput
-            label="เครดิต(วัน)"
-            placeholder="ระบุจำนวนวัน"
+            label="??????(???)"
+            placeholder="????????????"
             type="number"
             value={formData.creditDays}
             onChange={(value) => setFormData({ ...formData, creditDays: value === '' ? '' : Number(value) })}
           />
           <FormInput
-            label="ส่วนลด (%)"
-            placeholder="ระบุเปอร์เซ็นต์"
+            label="?????? (%)"
+            placeholder="???????????????"
             type="number"
             value={formData.discount}
             onChange={(value) => setFormData({ ...formData, discount: value === '' ? '' : Number(value) })}
           />
           <div className="lg:col-span-3 space-y-1.5">
-            <label className="block text-sm font-medium text-gray-700">Default การชำระเงิน</label>
+            <label className="block text-sm font-medium text-gray-700">Default ???????????</label>
             <div className="flex items-center gap-8">
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -270,7 +269,7 @@ const CreditorProfileSetup = () => {
                   }
                   className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
                 />
-                <span className="text-sm text-gray-700">ชำระเงินสด</span>
+                <span className="text-sm text-gray-700">??????????</span>
               </label>
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -283,7 +282,7 @@ const CreditorProfileSetup = () => {
                   }
                   className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
                 />
-                <span className="text-sm text-gray-700">ชำระโดยเครดิต</span>
+                <span className="text-sm text-gray-700">?????????????</span>
               </label>
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -296,27 +295,27 @@ const CreditorProfileSetup = () => {
                   }
                   className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
                 />
-                <span className="text-sm text-gray-700">ชำระล่วงหน้า</span>
+                <span className="text-sm text-gray-700">????????????</span>
               </label>
             </div>
           </div>
 
   
           <FormInput
-            label="รหัสบัญชี"
-            placeholder="ระบุรหัสบัญชี"
+            label="?????????"
+            placeholder="?????????????"
             value={formData.accountCode}
             onChange={(value) => setFormData({ ...formData, accountCode: String(value) })}
           />
           <FormInput
-            label="รหัสด้านลูกหนี้"
-            placeholder="ระบุรหัสด้านลูกหนี้"
+            label="???????????????"
+            placeholder="???????????????????"
             value={formData.debtorAccountCode}
             onChange={(value) => setFormData({ ...formData, debtorAccountCode: String(value) })}
           />
           <FormInput
-            label="เลขประจำตัวผู้เสียภาษี"
-            placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
+            label="??????????????????????"
+            placeholder="??????????????????????????"
             value={formData.taxId}
             onChange={(value) => setFormData({ ...formData, taxId: String(value) })}
           />
@@ -336,7 +335,7 @@ const CreditorProfileSetup = () => {
             onClick={handleSubmit}
             className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
           >
-            {editingId ? 'อัพเดตข้อมูล' : 'บันทึกข้อมูล'}
+            {editingId ? '????????????' : '????????????'}
           </button>
           {editingId && (
             <button
@@ -344,7 +343,7 @@ const CreditorProfileSetup = () => {
               className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
             >
               <TbX className="w-4 h-4" />
-              ยกเลิก
+              ??????
             </button>
           )}
         </div>
@@ -352,8 +351,8 @@ const CreditorProfileSetup = () => {
       )}
 
       <DashboardMainTable
-        title="รายการประวัติเจ้าหนี้"
-        subtitle={`${filteredItems.length} รายการ`}
+        title="?????????????????????"
+        subtitle={`${filteredItems.length} ??????`}
         icon={FaListUl}
         columns={columns}
         data={paginatedItems}

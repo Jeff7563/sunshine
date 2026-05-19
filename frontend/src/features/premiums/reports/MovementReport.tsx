@@ -5,9 +5,9 @@
 import { useState } from 'react';
 import { TbTable } from 'react-icons/tb';
 
-// Import Mock Data & Components
-import { REPORT_NON_MOVING as MOCK_MOVEMENT_DATA } from '@/mocks';
+// Import ui Data & Components
 const INITIAL_MOVEMENT_FILTERS = { dateFrom: '', dateTo: '', branch: 'all', category: 'all' };
+const MOVEMENT_DATA_UI_ONLY: any[] = [];
 import MovementReportHeader from './components/MovementReportHeader';
 import MovementReportFilters from './components/MovementReportFilters';
 import MovementReportTable from './components/MovementReportTable';
@@ -33,7 +33,7 @@ const MovementReport = () => {
             />
 
             {showResult ? (
-                <MovementReportTable data={MOCK_MOVEMENT_DATA} />
+                <MovementReportTable data={MOVEMENT_DATA_UI_ONLY} />
             ) : (
                 <div className="mt-8 bg-white rounded-[40px] border border-gray-100 p-16 text-center shadow-sm border-dashed">
                     <div className="max-w-md mx-auto space-y-6">

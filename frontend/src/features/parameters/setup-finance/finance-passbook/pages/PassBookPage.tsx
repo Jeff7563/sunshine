@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from 'react';
+﻿import { useEffect, useMemo, useState, useRef } from 'react';
 import { TbEdit, TbTrash, TbPlus, TbX, TbBook2 } from 'react-icons/tb';
 import { FaBuildingColumns } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -14,7 +14,6 @@ import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { passbookApi } from '../services/passbookApi';
 import type { DepositAccountFormData, DepositAccount } from '../types';
-import { MOCK_BANKS as BANK_LOOKUP_DATA, MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA } from '@/mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const defaultFormData: DepositAccountFormData = {

@@ -2,9 +2,9 @@ import { useState, useCallback } from 'react';
 import { FaChevronDown, FaFloppyDisk } from 'react-icons/fa6';
 import { TbReportMoney, TbSearch, TbArrowLeft } from 'react-icons/tb';
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // Types
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 interface MrrFilter {
   branch_code: string;
   branch_name: string;
@@ -15,7 +15,7 @@ interface MrrFilter {
 }
 
 interface MrrData {
-  // ต้นทุน
+  // ??????
   cost_vehicle: number;
   cost_vehicle_operation: number;
   cost_discount: number;
@@ -27,7 +27,7 @@ interface MrrData {
   cost_repair: number;
   cost_external_person: number;
   other_expenses: number;
-  // รายได้
+  // ??????
   income_vehicle_sale: number;
   income_periodic_interest: number;
   income_interest_adjustment: number;
@@ -39,27 +39,26 @@ interface MrrData {
   other_income: number;
 }
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // Constants
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 const CONTRACT_OPTIONS = ['CNT-2026-0001', 'CNT-2026-0002', 'CNT-2026-0003', 'CNT-2025-9981'];
 const CHASSIS_OPTIONS  = ['MRHGB2120NY000001', 'MRHGB2120NY000002', 'MRHGB2120NY000003'];
 const MONTHS = ['01','02','03','04','05','06','07','08','09','10','11','12'];
 const MONTH_NAMES: Record<string,string> = {
-  '01':'ม.ค.','02':'ก.พ.','03':'มี.ค.','04':'เม.ย.','05':'พ.ค.','06':'มิ.ย.',
-  '07':'ก.ค.','08':'ส.ค.','09':'ก.ย.','10':'ต.ค.','11':'พ.ย.','12':'ธ.ค.',
+  '01':'?.?.','02':'?.?.','03':'??.?.','04':'??.?.','05':'?.?.','06':'??.?.',
+  '07':'?.?.','08':'?.?.','09':'?.?.','10':'?.?.','11':'?.?.','12':'?.?.',
 };
 
 const now = new Date();
 const DEFAULT_MONTH = String(now.getMonth() + 1).padStart(2, '0');
 const DEFAULT_YEAR  = String(now.getFullYear());
 
-// Mock DB — replace with API fetch
-import { MOCK_MRR_DATA as MOCK_DB } from '@/mocks';
+// ui DB � replace with API fetch
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // Helpers
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 const calcTotalCost = (d: MrrData) =>
   d.cost_vehicle + d.cost_vehicle_operation + d.cost_discount +
   d.cost_sales_commission + d.cost_accessories + d.cost_debt_collection +
@@ -74,9 +73,9 @@ const calcTotalIncome = (d: MrrData) =>
 const fmt = (n: number) =>
   n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // Shared style tokens
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 const inputCls =
   'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium';
 const readOnlyCls =
@@ -90,9 +89,9 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
   </div>
 );
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // LookupField
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 function LookupField({
   value, placeholder, options, onSelect,
 }: {
@@ -120,14 +119,14 @@ function LookupField({
               <input
                 autoFocus
                 className="w-full h-8 px-3 text-sm bg-gray-50 border border-gray-200 rounded-lg outline-none focus:border-accent-400"
-                placeholder="ค้นหา..."
+                placeholder="?????..."
                 value={q}
                 onChange={e => setQ(e.target.value)}
               />
             </div>
             <div className="max-h-48 overflow-y-auto">
               {filtered.length === 0
-                ? <p className="px-4 py-3 text-sm text-gray-400 text-center">ไม่พบข้อมูล</p>
+                ? <p className="px-4 py-3 text-sm text-gray-400 text-center">???????????</p>
                 : filtered.map(o => (
                   <div
                     key={o}
@@ -146,9 +145,9 @@ function LookupField({
   );
 }
 
-// ─────────────────────────────────────────────
-// NumField — editable number input
-// ─────────────────────────────────────────────
+// ---------------------------------------------
+// NumField � editable number input
+// ---------------------------------------------
 function NumField({
   value, onChange, readOnly = false,
 }: {
@@ -182,9 +181,9 @@ function NumField({
   );
 }
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // MrrPage
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 const MrrPage = () => {
   const [view, setView]       = useState<'filter' | 'form'>('filter');
   const [loading, setLoading] = useState(false);
@@ -193,7 +192,7 @@ const MrrPage = () => {
     month: DEFAULT_MONTH, year: DEFAULT_YEAR,
     contract_no: '', chassis_no: '',
   });
-  const [data, setData] = useState<MrrData>({ ...MOCK_DB });
+  const [data, setData] = useState<MrrData>({ ...UI_DB });
 
   const setF = (k: keyof MrrFilter) => (v: string) =>
     setFilter(prev => ({ ...prev, [k]: v }));
@@ -204,7 +203,7 @@ const MrrPage = () => {
   const handleSearch = () => {
     setLoading(true);
     setTimeout(() => {
-      setData({ ...MOCK_DB }); // replace with API call
+      setData({ ...UI_DB }); // replace with API call
       setLoading(false);
       setView('form');
     }, 500);
@@ -212,7 +211,7 @@ const MrrPage = () => {
 
   const handleSave = () => {
     // replace with API PUT/POST
-    alert('บันทึกเรียบร้อย');
+    alert('???????????????');
   };
 
   const totalCost   = calcTotalCost(data);
@@ -220,9 +219,9 @@ const MrrPage = () => {
   const netPL       = totalIncome - totalCost;
   const isProfit    = netPL >= 0;
 
-  // ══════════════════════════════════════════
+  // ------------------------------------------
   // FILTER VIEW
-  // ══════════════════════════════════════════
+  // ------------------------------------------
   if (view === 'filter') {
     return (
       <div className="space-y-6">
@@ -234,27 +233,27 @@ const MrrPage = () => {
                 <TbReportMoney size={28} />
               </div>
               <div>
-                <h2 className="text-2xl font-black text-gray-800">สรุปรายได้ประจำเดือนรายสัญญา</h2>
+                <h2 className="text-2xl font-black text-gray-800">????????????????????????????</h2>
                 <p className="mt-1 text-sm font-medium text-gray-500">
-                  Monthly Revenue Report (MRR) — กรอกเงื่อนไขแล้วกด <strong>ตกลง</strong> เพื่อดูรายงาน
+                  Monthly Revenue Report (MRR) � ?????????????????? <strong>????</strong> ?????????????
                 </p>
               </div>
             </div>
 
             <div className="bg-white-100 border border-white-200 rounded-2xl p-6">
-              <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-5">เงื่อนไขการค้นหา</h3>
+              <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-5">????????????????</h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
-                <Field label="รหัสสาขา *">
+                <Field label="???????? *">
                   <LookupField
                     value={filter.branch_code}
-                    placeholder="เลือกหรือค้นหาสาขา"
+                    placeholder="??????????????????"
                     options={['BKK001', 'BKK002', 'CNX001', 'HKT001']}
                     onSelect={setF('branch_code')}
                   />
                 </Field>
 
-                <Field label="ประจำเดือน">
+                <Field label="??????????">
                   <select
                     className={inputCls}
                     value={filter.month}
@@ -266,29 +265,29 @@ const MrrPage = () => {
                   </select>
                 </Field>
 
-                <Field label="ประจำปี">
+                <Field label="???????">
                   <input
                     className={inputCls}
                     value={filter.year}
                     onChange={e => setF('year')(e.target.value)}
-                    placeholder="ปี พ.ศ."
+                    placeholder="?? ?.?."
                     maxLength={4}
                   />
                 </Field>
 
-                <Field label="เลขที่สัญญา">
+                <Field label="???????????">
                   <LookupField
                     value={filter.contract_no}
-                    placeholder="เลือกหรือค้นหาสัญญา"
+                    placeholder="???????????????????"
                     options={CONTRACT_OPTIONS}
                     onSelect={setF('contract_no')}
                   />
                 </Field>
 
-                <Field label="เลขตัวถัง">
+                <Field label="?????????">
                   <LookupField
                     value={filter.chassis_no}
-                    placeholder="เลือกหรือค้นหาตัวถัง"
+                    placeholder="????????????????????"
                     options={CHASSIS_OPTIONS}
                     onSelect={setF('chassis_no')}
                   />
@@ -300,7 +299,7 @@ const MrrPage = () => {
     onClick={() => setView('form')}
     className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
   >
-    พิมพ์การ์ด
+    ??????????
   </button>
   <div className="flex items-center gap-3">
     <button
@@ -312,7 +311,7 @@ const MrrPage = () => {
         ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
         : <TbSearch size={16} />
       }
-      ตกลง
+      ????
     </button>
     <button
       type="button"
@@ -324,7 +323,7 @@ const MrrPage = () => {
       className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
     >
       <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500">?</div>
-      สอบถาม
+      ??????
     </button>
   </div>
 </div>
@@ -335,38 +334,38 @@ const MrrPage = () => {
     );
   }
 
-  // ══════════════════════════════════════════
+  // ------------------------------------------
   // FORM VIEW
-  // ══════════════════════════════════════════
+  // ------------------------------------------
 
-  // ── ข้อมูลแถวต้นทุน ──
+  // -- ??????????????? --
   type RowDef = { label: string; field: keyof MrrData; readOnly?: boolean } | null;
 
   const costRows: RowDef[] = [
-    { label: 'ต้นทุนซื้อรถ',                      field: 'cost_vehicle' },
-    { label: 'ดอกเบี้ยจอดรถ',                      field: 'cost_discount',   readOnly: true },
-    { label: 'ต้นทุนของแถม',                       field: 'cost_accessories' },
-    { label: 'ต้นทุนการจดทะเบียน',                 field: 'cost_registration' },
-    { label: 'ต้นทุนค่าซ่อม',                      field: 'cost_repair',   readOnly: true },
-    { label: 'ค่าใช้จ่ายอื่นๆ',                    field: 'other_expenses', readOnly: true },
-    { label: 'ต้นทุนค่าดำเนินการในการซื้อรถ',      field: 'cost_vehicle_operation' }, 
-    { label: 'ค่าคอมพนักงานขาย',                   field: 'cost_sales_commission' , readOnly: true },
-    { label: 'ต้นทุนการติดตามหนี้',                field: 'cost_debt_collection' },
-    { label: 'ต้นทุนค่าดำเนินการอื่นๆ',            field: 'cost_other_operation' },
-    { label: 'ค่าคอมบุคคลภายนอก',                  field: 'cost_external_person' , readOnly: true},
-    { label: 'ค่าใช้จ่ายอื่นๆ',                    field: 'other_expenses' },
+    { label: '????????????',                      field: 'cost_vehicle' },
+    { label: '?????????????',                      field: 'cost_discount',   readOnly: true },
+    { label: '????????????',                       field: 'cost_accessories' },
+    { label: '??????????????????',                 field: 'cost_registration' },
+    { label: '?????????????',                      field: 'cost_repair',   readOnly: true },
+    { label: '???????????????',                    field: 'other_expenses', readOnly: true },
+    { label: '?????????????????????????????',      field: 'cost_vehicle_operation' }, 
+    { label: '????????????????',                   field: 'cost_sales_commission' , readOnly: true },
+    { label: '???????????????????',                field: 'cost_debt_collection' },
+    { label: '???????????????????????',            field: 'cost_other_operation' },
+    { label: '?????????????????',                  field: 'cost_external_person' , readOnly: true},
+    { label: '???????????????',                    field: 'other_expenses' },
   ];
 
   const incomeRows: RowDef[] = [
-    { label: 'รายได้จากการขายรถ',                  field: 'income_vehicle_sale' , readOnly: true},
-    { label: 'รายได้จากดอกเบี้ยค่างวด',            field: 'income_periodic_interest', readOnly: true },
-    { label: 'รายได้จากเบี้ยปรับ',                 field: 'income_interest_adjustment' },
-    { label: 'รายได้ค่าติดตามหนี้',                field: 'income_debt_collection', readOnly: true },
-    { label: 'รายได้ค่าทะเบียน',                   field: 'income_registration'},
-    { label: 'รายได้ค่าคอมประกันภัย',              field: 'income_insurance_commission'},
-    { label: 'รายได้ค่าคอม พรบ.',                  field: 'income_prb_commission' },
-    { label: 'รายได้ค่าส่งเสริมการขายจากบริษัทแม่', field: 'income_parent_company_promotion' },
-    { label: 'รายได้อื่นๆ',                        field: 'other_income'},
+    { label: '?????????????????',                  field: 'income_vehicle_sale' , readOnly: true},
+    { label: '???????????????????????',            field: 'income_periodic_interest', readOnly: true },
+    { label: '??????????????????',                 field: 'income_interest_adjustment' },
+    { label: '???????????????????',                field: 'income_debt_collection', readOnly: true },
+    { label: '????????????????',                   field: 'income_registration'},
+    { label: '?????????????????????',              field: 'income_insurance_commission'},
+    { label: '???????????? ???.',                  field: 'income_prb_commission' },
+    { label: '???????????????????????????????????', field: 'income_parent_company_promotion' },
+    { label: '???????????',                        field: 'other_income'},
   ];
 
   // Pad shorter side with nulls so rows align
@@ -386,12 +385,12 @@ const MrrPage = () => {
               <TbReportMoney size={28} />
             </div>
             <div>
-              <h2 className="text-2xl font-black text-gray-800">สรุปรายได้ประจำเดือนรายสัญญา</h2>
+              <h2 className="text-2xl font-black text-gray-800">????????????????????????????</h2>
               <p className="mt-0.5 text-sm font-medium text-gray-500">
-                สาขา: <strong>{filter.branch_code || '—'}</strong>
-                &nbsp;|&nbsp; เดือน: <strong>{MONTH_NAMES[filter.month]}/{filter.year}</strong>
-                {filter.contract_no && <>&nbsp;|&nbsp; สัญญา: <strong>{filter.contract_no}</strong></>}
-                {filter.chassis_no  && <>&nbsp;|&nbsp; ตัวถัง: <strong>{filter.chassis_no}</strong></>}
+                ????: <strong>{filter.branch_code || '�'}</strong>
+                &nbsp;|&nbsp; ?????: <strong>{MONTH_NAMES[filter.month]}/{filter.year}</strong>
+                {filter.contract_no && <>&nbsp;|&nbsp; ?????: <strong>{filter.contract_no}</strong></>}
+                {filter.chassis_no  && <>&nbsp;|&nbsp; ??????: <strong>{filter.chassis_no}</strong></>}
               </p>
             </div>
           </div>
@@ -400,14 +399,14 @@ const MrrPage = () => {
     onClick={() => setView('filter')}
     className="px-5 py-2.5 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-600 flex items-center gap-2 transition-all active:scale-95"
   >
-    <TbArrowLeft size={16} /> ย้อนกลับ
+    <TbArrowLeft size={16} /> ????????
   </button>
 
   <button
     onClick={handleSave}
     className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 flex items-center gap-2"
   >
-    <FaFloppyDisk size={14} /> บันทึก
+    <FaFloppyDisk size={14} /> ??????
   </button>
 </div>
         </div>
@@ -417,37 +416,37 @@ const MrrPage = () => {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-rose-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
-          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest relative z-10">ต้นทุนรวม</p>
+          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest relative z-10">?????????</p>
           <p className="text-3xl font-black text-rose-600 mt-2 relative z-10 tabular-nums">{fmt(totalCost)}</p>
-          <p className="text-xs text-gray-400 mt-1">บาท</p>
+          <p className="text-xs text-gray-400 mt-1">???</p>
         </div>
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
-          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest relative z-10">รายได้รวม</p>
+          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest relative z-10">?????????</p>
           <p className="text-3xl font-black text-emerald-600 mt-2 relative z-10 tabular-nums">{fmt(totalIncome)}</p>
-          <p className="text-xs text-gray-400 mt-1">บาท</p>
+          <p className="text-xs text-gray-400 mt-1">???</p>
         </div>
         <div className={`bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-center items-center text-center relative overflow-hidden ${isProfit ? 'border-emerald-200' : 'border-rose-200'}`}>
           <div className={`absolute top-0 right-0 w-28 h-28 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2 ${isProfit ? 'bg-emerald-100' : 'bg-rose-100'}`} />
           <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest relative z-10">
-            {isProfit ? 'กำไรสุทธิ' : 'ขาดทุนสุทธิ'}
+            {isProfit ? '?????????' : '???????????'}
           </p>
           <p className={`text-3xl font-black mt-2 relative z-10 tabular-nums ${isProfit ? 'text-emerald-600' : 'text-rose-600'}`}>
             {isProfit ? '+' : ''}{fmt(netPL)}
           </p>
-          <p className="text-xs text-gray-400 mt-1">บาท</p>
+          <p className="text-xs text-gray-400 mt-1">???</p>
         </div>
       </section>
 
-      {/* ── Main Table: ต้นทุน | รายได้ side-by-side ── */}
+      {/* -- Main Table: ?????? | ?????? side-by-side -- */}
       <section className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="grid grid-cols-2 divide-x divide-gray-100">
 
-          {/* ── ต้นทุน ── */}
+          {/* -- ?????? -- */}
           <div>
             <div className="px-5 py-3 bg-rose-50 border-b border-rose-100">
-              <p className="text-[11px] font-semibold text-rose-500 uppercase tracking-widest">รายการต้นทุน</p>
-              <p className="text-xs text-rose-400 mt-0.5">ต้นทุนซื้อรถ, ค่าดำเนินการ และค่าใช้จ่ายต่างๆ</p>
+              <p className="text-[11px] font-semibold text-rose-500 uppercase tracking-widest">????????????</p>
+              <p className="text-xs text-rose-400 mt-0.5">????????????, ???????????? ??????????????????</p>
             </div>
             <div className="divide-y divide-gray-50">
               {costRows.map((row, i) =>
@@ -464,19 +463,19 @@ const MrrPage = () => {
                   <div key={`empty-cost-${i}`} className="py-2.5 px-5 h-[52px]" />
                 )
               )}
-              {/* รวมต้นทุน */}
+              {/* ????????? */}
               <div className="grid grid-cols-2 items-center px-5 py-3 gap-3 bg-rose-50/60 border-t border-rose-100">
-                <span className="text-sm font-bold text-gray-700">รวม (ต้นทุน)</span>
+                <span className="text-sm font-bold text-gray-700">??? (??????)</span>
                 <NumField value={totalCost} readOnly />
               </div>
             </div>
           </div>
 
-          {/* ── รายได้ ── */}
+          {/* -- ?????? -- */}
           <div>
             <div className="px-5 py-3 bg-emerald-50 border-b border-emerald-100">
-              <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-widest">รายการรายได้</p>
-              <p className="text-xs text-emerald-500 mt-0.5">รายได้จากการขาย, ดอกเบี้ย และค่าคอมมิชชัน</p>
+              <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-widest">????????????</p>
+              <p className="text-xs text-emerald-500 mt-0.5">???????????????, ???????? ???????????????</p>
             </div>
             <div className="divide-y divide-gray-50">
               {incomeRows.map((row, i) =>
@@ -493,9 +492,9 @@ const MrrPage = () => {
                   <div key={`empty-income-${i}`} className="py-2.5 px-5 h-[52px]" />
                 )
               )}
-              {/* รวมรายได้ */}
+              {/* ????????? */}
               <div className="grid grid-cols-2 items-center px-5 py-3 gap-3 bg-emerald-50/60 border-t border-emerald-100">
-                <span className="text-sm font-bold text-gray-700">รวม (รายได้)</span>
+                <span className="text-sm font-bold text-gray-700">??? (??????)</span>
                 <NumField value={totalIncome} readOnly />
               </div>
             </div>
@@ -507,17 +506,17 @@ const MrrPage = () => {
       {/* Net Summary Bar */}
       <section className={`rounded-2xl border p-6 flex items-center justify-between gap-4 flex-wrap ${isProfit ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`}>
         <div>
-          <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest">รวมทั้งสิ้น (กำไร / ขาดทุน)</p>
+          <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest">??????????? (???? / ??????)</p>
           <p className="text-sm text-gray-500 mt-1">
-            รายได้รวม <span className="font-bold text-emerald-600">{fmt(totalIncome)}</span>
-            {' '}— ต้นทุนรวม <span className="font-bold text-rose-600">{fmt(totalCost)}</span>
+            ????????? <span className="font-bold text-emerald-600">{fmt(totalIncome)}</span>
+            {' '}� ????????? <span className="font-bold text-rose-600">{fmt(totalCost)}</span>
           </p>
         </div>
         <div className="text-right">
           <p className={`text-4xl font-black tabular-nums ${isProfit ? 'text-emerald-600' : 'text-rose-600'}`}>
             {isProfit ? '+' : ''}{fmt(netPL)}
           </p>
-          <p className="text-xs text-gray-400 mt-0.5">บาท</p>
+          <p className="text-xs text-gray-400 mt-0.5">???</p>
         </div>
       </section>
 

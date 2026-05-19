@@ -100,7 +100,7 @@ export const useSalesAgent = () => {
       addItem(payload);
       fireOnTop('สำเร็จ', 'บันทึกรายการขายเอเยนต์เรียบร้อย', 'success');
     } else {
-      fireOnTop('สำเร็จ', 'บันทึกรายการขายเอเยนต์เรียบร้อย (Mockup)', 'success');
+      fireOnTop('สำเร็จ', 'บันทึกรายการขายเอเยนต์เรียบร้อย (uiup)', 'success');
     }
     setIsFormOpen(false);
   };

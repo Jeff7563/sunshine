@@ -1,7 +1,16 @@
 import React from 'react';
 import { TbPlus, TbHistory, TbTrendingDown, TbFileText, TbCalendar } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '@/features/stock/components';
-import { DepreciationRecord } from '../mockData';
+
+interface DepreciationRecord {
+    docNo: string;
+    date: string;
+    staff: string;
+    branch: string;
+    itemsCount: number;
+    totalValue: number;
+    status: string;
+}
 
 interface DepreciationHistoryProps {
     records: DepreciationRecord[];

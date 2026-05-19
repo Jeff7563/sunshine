@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from 'react';
+﻿import { useEffect, useMemo, useState, useRef } from 'react';
 import { TbEdit, TbX, TbTrash, TbPlus, TbSpeakerphone } from 'react-icons/tb';
 import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -15,7 +15,6 @@ import { useCampaign } from '../hooks/useCampaign';
 import { campaignApi } from '../services/campaignApi';
 import type { CampaignFormData, CampaignItem } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { MOCK_CAMPAIGNS as CAMPAIGN_LOOKUP_DATA } from '@/mocks';
 
 const getCampaignDisplay = (code: string, campaignItems: CampaignItem[]): string => {
   if (!code) return '';

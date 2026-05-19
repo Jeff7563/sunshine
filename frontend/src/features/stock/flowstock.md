@@ -19,8 +19,8 @@
 2. **Logic Layer (Hooks):** เช่น `useStockReceive.ts`, `useVehicleMaster.ts` ทำหน้าที่จัดการ State, ตรวจสอบความถูกต้อง (Validation), ดักจับ Error และเตรียมข้อมูลให้อยู่ในรูปแบบกล่อง (Bulk) ก่อนส่งต่อ
 3. **Service Layer (API):** เช่น `vehicleApi.ts`, `receiveApi.ts` (หรือที่เรียกว่า "ท่อส่งข้อมูล") ทำหน้าที่สื่อสารกับฐานข้อมูลหลัก หรือ LocalStorage
 
-### 1.3 ระบบ Hybrid Mocking (สำหรับการทดสอบ)
-เพื่อความรวดเร็วในการพัฒนา Frontend ระบบได้ติดตั้งสวิตช์ `USE_MOCK_DATA` ไว้ใน `stockApiBase.ts`
+### 1.3 ระบบ Hybrid uiing (สำหรับการทดสอบ)
+เพื่อความรวดเร็วในการพัฒนา Frontend ระบบได้ติดตั้งสวิตช์ `USE_UI_DATA` ไว้ใน `stockApiBase.ts`
 - **ON:** อ่าน/เขียน ข้อมูลลง `localStorage` ในเบราว์เซอร์แทนการยิง API จริง (เหมาะสำหรับ Test Logic)
 - **OFF:** ส่ง HTTP Request ไปยัง Backend จริง
 

@@ -11,9 +11,9 @@ import {
 import Swal from 'sweetalert2';
 import { StickyFormHeader, ScrollToTop } from '@/components';
 
-// Import Mock Data & Components
-import { MOCK_PREMIUM_PRODUCTS } from '@/mocks';
+// Import ui Data & Components
 import type { ProductMaster } from './types';
+const PRODUCTS_UI_ONLY: ProductMaster[] = [];
 const INITIAL_FORM_STATE = { id: '', nameTh: '', nameEn: '', group: '', brand: '', model: '', unitTh: '', unitEn: '', substituteId: '', buyPrice: 0, urgentBuyPrice: 0, oldPartNo: '', sellPrice1: 0, sellPrice2: 0, sellPrice3: 0, sellPrice4: 0, minStock: 0, maxStock: 0, supplier: '', manufacturer: '', maxDiscount: 0, isConsumable: false, isNetPrice: true, isDiscontinued: false };
 import ProductMasterHistory from './components/ProductMasterHistory';
 import ProductMasterForm from './components/ProductMasterForm';
@@ -26,7 +26,7 @@ const ProductMasterPage = () => {
     const [search, setSearch] = useState('');
 
     // Data State
-    const [products] = useState<ProductMaster[]>(MOCK_PREMIUM_PRODUCTS as any);
+    const [products] = useState<ProductMaster[]>(PRODUCTS_UI_ONLY);
     const [form, setForm] = useState<ProductMaster>(INITIAL_FORM_STATE as any);
 
     const handleSave = () => {

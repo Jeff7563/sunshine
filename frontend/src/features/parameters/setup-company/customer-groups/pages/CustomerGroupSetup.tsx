@@ -11,10 +11,9 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import ActionButtons from '../../../shared/components/ActionButtons';
-import { useCustomerGroup } from '../hooks/useCustomerGroup';
-import { customerGroupApi } from '../services/customerGroupApi';
-import type { CustomerGroupItem, CustomerGroupFormData, CustomerGroupFormState } from '../types';
+import type { CustomerGroupItem, CustomerGroupFormState } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import { useCtmGroup } from '@/regionAPI';
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -26,8 +25,15 @@ const defaultFormData: CustomerGroupFormState = {
 };
 
 const CustomerGroupSetup = () => {
-  const { data, loading, error } = useCustomerGroup();
-  const [items, setItems] = useState<CustomerGroupItem[]>([]);
+  const {
+    data,
+    loading,
+    error,
+    createGroup,
+    updateGroup,
+    deleteGroup,
+  } = useCtmGroup();
+
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CustomerGroupFormState>(defaultFormData);
@@ -36,6 +42,17 @@ const CustomerGroupSetup = () => {
   const [pageSize, setPageSize] = useState(10);
   const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
+
+  // Map backend record to local interface
+  const items = useMemo<CustomerGroupItem[]>(() => {
+    return data.map((item) => ({
+      id: item.id,
+      group_code: item.code,
+      group_name: item.name,
+      discount: 0, // Backend does not support discount, defaulting to 0
+      is_active: item.is_active,
+    }));
+  }, [data]);
 
   const filteredItems = useMemo(
     () =>
@@ -54,10 +71,6 @@ const CustomerGroupSetup = () => {
   }, [filteredItems, currentPage, pageSize]);
 
   useEffect(() => {
-    setItems(data);
-  }, [data]);
-
-  useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
 
@@ -70,13 +83,7 @@ const CustomerGroupSetup = () => {
     {
       header: 'ชื่อกลุ่ม',
       key: 'group_name',
-      width: '40%',
-    },
-    {
-      header: '% ส่วนลด',
-      align: 'center',
-      width: '15%',
-      render: (item: CustomerGroupItem) => `${item.discount}%`,
+      width: '55%',
     },
     {
       header: 'สถานะ',
@@ -106,22 +113,8 @@ const CustomerGroupSetup = () => {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกรหัสกลุ่มและชื่อกลุ่ม');
       return false;
     }
-
-    const discount = Number(formData.discount);
-    if (discount < 0 || discount > 100) {
-      Alert.warning('ข้อมูลไม่ถูกต้อง', 'ส่วนลดต้องอยู่ระหว่าง 0-100');
-      return false;
-    }
-
     return true;
   };
-
-  const toApiPayload = (): CustomerGroupFormData => ({
-    group_code: formData.group_code,
-    group_name: formData.group_name,
-    discount: Number(formData.discount),
-    is_active: formData.is_active,
-  });
 
   const resetForm = () => {
     setFormData(defaultFormData);
@@ -134,18 +127,21 @@ const CustomerGroupSetup = () => {
 
     setIsSaving(true);
     try {
-      const payload = toApiPayload();
+      const payload = {
+        code: formData.group_code,
+        name: formData.group_name,
+        is_active: formData.is_active ?? true,
+      };
+
       if (editingId !== null) {
-        const updated = await customerGroupApi.update(editingId, payload);
-        setItems((prev) => prev.map((item) => (item.id === editingId ? updated : item)));
+        await updateGroup(editingId, payload);
       } else {
-        const created = await customerGroupApi.create(payload);
-        setItems((prev) => [...prev, created]);
+        await createGroup(payload);
       }
 
       await Alert.success(
         editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-        editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+        editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว'
       );
 
       resetForm();
@@ -174,8 +170,7 @@ const CustomerGroupSetup = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await customerGroupApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      await deleteGroup(id);
       await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
     } catch (err) {
       console.error('Error deleting customer group:', err);
@@ -216,7 +211,7 @@ const CustomerGroupSetup = () => {
           title={editingId !== null ? 'แก้ไขกลุ่มลูกค้า' : 'เพิ่มกลุ่มลูกค้าใหม่'}
           icon={TbUsers}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormInput
               label="รหัสกลุ่ม"
               placeholder="ระบุรหัสกลุ่มลูกค้า"
@@ -229,14 +224,6 @@ const CustomerGroupSetup = () => {
               placeholder="ระบุชื่อกลุ่มลูกค้า"
               value={formData.group_name}
               onChange={(value) => setFormData({ ...formData, group_name: String(value) })}
-              required
-            />
-            <FormInput
-              label="% ส่วนลด"
-              placeholder="ระบุเปอร์เซ็นต์"
-              type="number"
-              value={formData.discount}
-              onChange={(value) => setFormData({ ...formData, discount: value })}
               required
             />
             <div className="flex items-center">

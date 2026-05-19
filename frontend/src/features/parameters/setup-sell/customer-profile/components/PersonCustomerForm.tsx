@@ -1,10 +1,5 @@
-import { TbUserSquareRounded, TbAlertTriangle } from 'react-icons/tb';
+﻿import { TbUserSquareRounded, TbAlertTriangle } from 'react-icons/tb';
 import { useState } from 'react';
-import {
-  CUSTOMER_GRADE_LOOKUP_DATA,
-  CUSTOMER_GROUP_LOOKUP_DATA,
-  CUSTOMER_LOOKUP_DATA,
-} from '../mocks/lookupData';
 import type { CustomerProfileForm } from '../types';
 import { INPUT_CLS } from '../constants';
 import FormInput from '../../../shared/components/FormInput';

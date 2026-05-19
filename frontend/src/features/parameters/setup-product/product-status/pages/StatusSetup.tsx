@@ -8,7 +8,6 @@ import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { StatusItem, StatusFormData } from '../types';
-import { MOCK_STATUSES, INITIAL_STATUS_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import FormSection from '../../../shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
@@ -21,7 +20,7 @@ const StatusSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StatusItem, StatusFormData>({
-    initialData: MOCK_STATUSES as any,
+    initialData: UI_STATUSES as any,
     initialForm: INITIAL_STATUS_FORM as any,
     idField: 'status_id',
     searchFields: ['status_id', 'status_name', 'warehouse_id'],
@@ -38,9 +37,9 @@ const StatusSetup = () => {
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.status_name || !form.warehouse_id ? 'กรุณากรอกชื่อสถานะ และ Warehouse ID' : null),
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสถานะนี้?',
-    entityLabel: 'สถานะสินค้า',
+    validate: (form) => (!form.status_name || !form.warehouse_id ? '?????????????????? ??? Warehouse ID' : null),
+    deleteConfirmText: '???????????????????????????????',
+    entityLabel: '???????????',
   });
 
   const columns: ColumnDefinition<StatusItem>[] = [
@@ -50,7 +49,7 @@ const StatusSetup = () => {
       width: '25%',
     },
     {
-      header: 'ชื่อสถานะ',
+      header: '?????????',
       key: 'status_name',
     },
     {
@@ -58,17 +57,17 @@ const StatusSetup = () => {
       key: 'warehouse_id',
     },
     {
-      header: 'สถานะ',
+      header: '?????',
       align: 'center',
       width: '150px',
       render: (item) => (
         <span className={item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.isActive !== false ? 'เปิด' : 'ปิด'}
+          {item.isActive !== false ? '????' : '???'}
         </span>
       ),
     },
     {
-      header: 'จัดการ',
+      header: '??????',
       align: 'center',
       width: '120px',
       render: (item) => (
@@ -79,18 +78,18 @@ const StatusSetup = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="สถานะสินค้า" subtitle="จัดการข้อมูลสถานะสินค้าที่ใช้ในระบบ" icon={FaFlag} />
+      <SetupPageHeader title="???????????" subtitle="???????????????????????????????????" icon={FaFlag} />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
+        <FormSection id="form-section" title={editingId !== null ? '???????????' : '????????????????????'}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
-              label="ชื่อสถานะ" placeholder="เช่น พร้อมจำหน่าย" required
+              label="?????????" placeholder="???? ????????????" required
               value={formData.status_name}
               onChange={(v) => updateField('status_name', v as string)}
             />
             <FormInput
-              label="Warehouse ID" placeholder="เช่น 1" required type="number"
+              label="Warehouse ID" placeholder="???? 1" required type="number"
               value={formData.warehouse_id}
               onChange={(v) => updateField('warehouse_id', v)}
             />
@@ -103,15 +102,15 @@ const StatusSetup = () => {
       )}
 
       <DashboardMainTable<StatusItem>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="สถานะสินค้า"
+        title="?????????????????????????"
+        subtitle="???????????"
         icon={FaFlag}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        emptyMessage={searchTerm ? '???????????????????' : '???????????'}
         headerActions={
           <>
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา status_id, ชื่อสถานะ, warehouse_id..." />
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="????? status_id, ?????????, warehouse_id..." />
             {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>
         }

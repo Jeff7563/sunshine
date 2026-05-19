@@ -1,4 +1,4 @@
-import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
+import api, { USE_UI_DATA, uiDelay, type ApiResponse } from '../../services/stockApiBase';
 
 /**
  * 🛠️ STOCK REPAIR API SERVICE (Foundation)
@@ -9,8 +9,8 @@ export const stockRepairApi = {
    * ดึงรายการแจ้งซ่อมทั้งหมด
    */
   getAll: async () => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const stored = localStorage.getItem('sunshine_stock_repairs');
       return stored ? JSON.parse(stored) : [];
     }
@@ -23,8 +23,8 @@ export const stockRepairApi = {
    * 🔗 เชื่อมโยงกับ Master Vehicle ผ่าน chassis_no
    */
   create: async (data: any) => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const stored = localStorage.getItem('sunshine_stock_repairs');
       const repairs = stored ? JSON.parse(stored) : [];
       

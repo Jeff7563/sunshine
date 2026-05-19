@@ -8,24 +8,58 @@ import * as XLSX from 'xlsx';
 import { ScrollToTop, StickyFormHeader } from '@/features/stock/components';
 import { TbClipboardList } from 'react-icons/tb';
 
-// Import Mock Data & Constants
-import { 
-    MOCK_GIFT_CONTRACTS as MOCK_CONTRACTS, 
-    MOCK_BRANCHES, 
-    MOCK_STAFF as MOCK_EMPLOYEES, 
-    MOCK_CUSTOMERS, 
-    MOCK_VEHICLES, 
-    MOCK_CAMPAIGNS,
-    MOCK_WITHDRAWAL_RECORDS as MOCK_RECORDS,
-    MOCK_INQUIRY_RECORDS,
-} from '@/mocks';
+const WITHDRAWAL_RECORDS = [
+    { docNo: '01PK-260400265', date: '2026-04-22', customer: 'นางสาว ดวงดาว ดาวค้างฟ้า', total: 0, status: 'สำเร็จ' },
+    { docNo: '01PK-260400266', date: '2026-04-23', customer: 'นายสมชาย ใจดี', total: 0, status: 'รอดำเนินการ' }
+];
 
-const MOCK_SALE_TYPES = [
+const BRANCHES = [
+    { code: '01', name: 'สำนักงานใหญ่' },
+    { code: '02', name: 'สาขาเหนือ' }
+];
+
+const EMPLOYEES = [
+    { code: 'SP137', name: 'แอดมิน' },
+    { code: 'SP102', name: 'พนักงานขาย' }
+];
+
+const CUSTOMERS = [
+    { code: '01ARS0010716', name: 'นางสาว ดวงดาว ดาวค้างฟ้า', phone: '0812345678' },
+    { code: '01ARS0010717', name: 'นายสมชาย ใจดี', phone: '0899999999' }
+];
+
+const VEHICLES = [
+    { tankNo: 'TNK-0001', model: 'Honda Wave 110i' },
+    { tankNo: 'TNK-0002', model: 'Yamaha Fazzio' }
+];
+
+const CAMPAIGNS = [
+    { code: 'CMP-01', name: 'แคมเปญเปิดตัวรุ่นใหม่' },
+    { code: 'CMP-02', name: 'แคมเปญส่วนลดหน้าร้อน' }
+];
+
+const CONTRACTS = [
+    {
+        contractNo: 'CTR-2604001',
+        freebies: [
+            { code: 'GF-001', name: 'หมวกกันน็อก', qty: 1 },
+            { code: 'GF-002', name: 'เสื้อกันฝน', qty: 1 }
+        ]
+    },
+    {
+        contractNo: 'CTR-2604002',
+        freebies: [{ code: 'GF-003', name: 'กุญแจล็อกดิสก์', qty: 1 }]
+    }
+];
+
+const INQUIRY_RECORDS = [...WITHDRAWAL_RECORDS];
+
+const SALE_TYPES = [
     { code: '01', name: 'ขายสด' },
     { code: '02', name: 'ขายผ่อน' },
 ];
 
-const MOCK_LOCATIONS = [
+const SHIPPING_LOCATIONS = [
     { location: 'คลังสินค้ารัชดา (WH1)' },
     { location: 'ส่งที่บ้านลูกค้า' },
 ];
@@ -53,12 +87,12 @@ import WithdrawalItemsTable from './components/WithdrawalItemsTable';
 import { GenericLookupModal } from '../shared/components/GenericLookupModal';
 
 const processContract = (contractNo: string) => {
-  const contract = MOCK_CONTRACTS.find(c => c.contractNo === contractNo);
+    const contract = CONTRACTS.find(c => c.contractNo === contractNo);
   if (!contract) return { status: 'error' as const, message: 'ไม่พบเลขที่สัญญาที่ระบุ' };
 
   const items = contract.freebies.map(f => {
-    const mockStock = Math.floor(Math.random() * 5);
-    const isOutOfStock = mockStock < f.qty;
+    const uiStock = Math.floor(Math.random() * 5);
+    const isOutOfStock = uiStock < f.qty;
     
     return {
       code: f.code,
@@ -70,7 +104,7 @@ const processContract = (contractNo: string) => {
       free: 'Y',
       unitPrice: 0,
       total: 0,
-      stock: mockStock
+      stock: uiStock
     };
   });
 
@@ -107,7 +141,7 @@ const PremiumsWithdrawalPage = () => {
     };
 
     // Data State
-    const [records] = useState<any[]>(MOCK_RECORDS);
+    const [records] = useState<any[]>(WITHDRAWAL_RECORDS);
     const [form, setForm] = useState({
         saleType: 'retail',
         saleTypeCode: '02',
@@ -289,13 +323,13 @@ const PremiumsWithdrawalPage = () => {
                             form={form}
                             setForm={setForm}
                             handleContractLookup={handleContractLookup}
-                            onLookupSaleType={() => openLookup('saleType', 'เลือกประเภทการขาย', MOCK_SALE_TYPES, [{header: 'รหัส', key: 'code'}, {header: 'ประเภท', key: 'name'}], (item) => { setForm({...form, saleTypeCode: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
-                            onLookupBranch={() => openLookup('branch', 'เลือกสาขาที่เบิก', MOCK_BRANCHES, [{header: 'รหัส', key: 'code'}, {header: 'สาขา', key: 'name'}], (item) => { setForm({...form, branch: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
-                            onLookupSalePerson={() => openLookup('salePerson', 'เลือกพนักงานขาย', MOCK_EMPLOYEES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อพนักงาน', key: 'name'}], (item) => { setForm({...form, salePerson: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
-                            onLookupCustomer={() => openLookup('customer', 'เลือกรหัสลูกค้า', MOCK_CUSTOMERS, [{header: 'รหัสลูกค้า', key: 'code'}, {header: 'ชื่อลูกค้า', key: 'name'}, {header: 'เบอร์โทร', key: 'phone'}], (item) => { setForm({...form, customerCode: item.code, customerName: item.name}); setLookupConfig({...lookupConfig, show: false}); })}
-                            onLookupVehicle={() => openLookup('vehicle', 'เลือกเลขถังรถ', MOCK_VEHICLES, [{header: 'เลขถังรถ', key: 'tankNo'}, {header: 'รุ่นรถ', key: 'model'}], (item) => { setForm({...form, tankNo: item.tankNo}); setLookupConfig({...lookupConfig, show: false}); })}
-                            onLookupCampaign={() => openLookup('campaign', 'เลือกรหัสแคมเปญ', MOCK_CAMPAIGNS, [{header: 'รหัสแคมเปญ', key: 'code'}, {header: 'ชื่อแคมเปญ', key: 'name'}], (item) => { setForm({...form, campaignCode: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
-                            onLookupLocation={() => openLookup('location', 'เลือกสถานที่ส่งสินค้า', MOCK_LOCATIONS, [{header: 'สถานที่ส่งสินค้า', key: 'location'}], (item) => { setForm({...form, shippingLocation: item.location}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupSaleType={() => openLookup('saleType', 'เลือกประเภทการขาย', SALE_TYPES, [{header: 'รหัส', key: 'code'}, {header: 'ประเภท', key: 'name'}], (item) => { setForm({...form, saleTypeCode: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupBranch={() => openLookup('branch', 'เลือกสาขาที่เบิก', BRANCHES, [{header: 'รหัส', key: 'code'}, {header: 'สาขา', key: 'name'}], (item) => { setForm({...form, branch: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupSalePerson={() => openLookup('salePerson', 'เลือกพนักงานขาย', EMPLOYEES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อพนักงาน', key: 'name'}], (item) => { setForm({...form, salePerson: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupCustomer={() => openLookup('customer', 'เลือกรหัสลูกค้า', CUSTOMERS, [{header: 'รหัสลูกค้า', key: 'code'}, {header: 'ชื่อลูกค้า', key: 'name'}, {header: 'เบอร์โทร', key: 'phone'}], (item) => { setForm({...form, customerCode: item.code, customerName: item.name}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupVehicle={() => openLookup('vehicle', 'เลือกเลขถังรถ', VEHICLES, [{header: 'เลขถังรถ', key: 'tankNo'}, {header: 'รุ่นรถ', key: 'model'}], (item) => { setForm({...form, tankNo: item.tankNo}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupCampaign={() => openLookup('campaign', 'เลือกรหัสแคมเปญ', CAMPAIGNS, [{header: 'รหัสแคมเปญ', key: 'code'}, {header: 'ชื่อแคมเปญ', key: 'name'}], (item) => { setForm({...form, campaignCode: item.code}); setLookupConfig({...lookupConfig, show: false}); })}
+                            onLookupLocation={() => openLookup('location', 'เลือกสถานที่ส่งสินค้า', SHIPPING_LOCATIONS, [{header: 'สถานที่ส่งสินค้า', key: 'location'}], (item) => { setForm({...form, shippingLocation: item.location}); setLookupConfig({...lookupConfig, show: false}); })}
                         />
                     </div>
 
@@ -360,7 +394,7 @@ const PremiumsWithdrawalPage = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">
-                                        {MOCK_INQUIRY_RECORDS.filter(
+                                        {INQUIRY_RECORDS.filter(
                                             (r) =>
                                                 r.docNo.toLowerCase().includes(inquirySearch.toLowerCase()) ||
                                                 r.customer.toLowerCase().includes(inquirySearch.toLowerCase())
@@ -385,7 +419,7 @@ const PremiumsWithdrawalPage = () => {
                         </div>
                         <div className="flex justify-between items-center px-10 py-6 border-t border-slate-100 bg-slate-50/30">
                             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">
-                                {MOCK_INQUIRY_RECORDS.length} รายการ —{' '}
+                                {INQUIRY_RECORDS.length} รายการ —{' '}
                                 <span className="text-slate-500 italic">ดับเบิลคลิกเพื่อปิด</span>
                             </span>
                             <div className="flex gap-4">

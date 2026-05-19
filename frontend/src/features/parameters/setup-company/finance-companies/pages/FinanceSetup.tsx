@@ -8,7 +8,6 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import { MOCK_FINANCE_COMPANIES_DETAIL, INITIAL_FINANCE_COMPANY_FORM } from '@/mocks';
 import type { FinanceCompany, FinanceCompanyFormData, OrganizationType } from '../types';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
@@ -19,7 +18,7 @@ import ActionButtons from '../../../shared/components/ActionButtons';
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const FinanceSetup = () => {
-  const [items, setItems] = useState<FinanceCompany[]>(MOCK_FINANCE_COMPANIES_DETAIL as any);
+  const [items, setItems] = useState<FinanceCompany[]>(UI_FINANCE_COMPANIES_DETAIL as any);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<FinanceCompanyFormData>(INITIAL_FINANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
@@ -51,43 +50,42 @@ const FinanceSetup = () => {
 
   const columns: ColumnDefinition<FinanceCompany>[] = [
     {
-      header: "รหัสบริษัท",
+      header: "??????????",
       key: "financeCode",
       width: "15%",
     },
     {
-      header: "ชื่อบริษัท",
+      header: "??????????",
       key: "financeName",
       width: "30%",
     },
     {
-      header: "เบอร์โทร",
+      header: "????????",
       key: "phone",
       width: "15%",
       render: (item: FinanceCompany) => item.phone || "-",
     },
     {
-      header: "เลขประจำตัวภาษี",
+      header: "???????????????",
       key: "taxId",
       width: "12%",
       render: (item: FinanceCompany) => item.taxId || "-",
     },
     {
-      header: "ประเภทองค์กร",
+      header: "????????????",
       key: "organizationType",
       width: "12%",
       render: (item: FinanceCompany) => {
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-          item.organizationType === "head-office"
+        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.organizationType === "head-office"
             ? "bg-orange-50 text-orange-700"
             : "bg-blue-50 text-blue-700"
-        }`}>
-          {item.organizationType === "head-office" ? "สำนักงาน" : "สาขา"}
+          }`}>
+          {item.organizationType === "head-office" ? "????????" : "????"}
         </span>
       },
     },
     {
-      header: "จัดการ",
+      header: "??????",
       align: "center",
       width: "10%",
       render: (item: FinanceCompany) => (
@@ -101,12 +99,12 @@ const FinanceSetup = () => {
 
   const handleSubmit = async () => {
     if (!formData.financeCode || !formData.financeName || !formData.phone) {
-      await Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกข้อมูลที่จำเป็นทั้งหมด");
+      await Alert.warning("????????????????", "???????????????????????????????");
       return;
     }
 
     if (formData.commissionCalculationMethod === "fix-years" && !formData.fixYears) {
-      await Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาระบุจำนวนปีที่จะซืน");
+      await Alert.warning("????????????????", "????????????????????????");
       return;
     }
 
@@ -121,8 +119,8 @@ const FinanceSetup = () => {
     }
 
     await Alert.success(
-      editingId ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-      editingId ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว" : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
+      editingId ? "????????????" : "????????????",
+      editingId ? "????????????????????????????" : "????????????????????????????",
     );
 
     resetForm();
@@ -152,10 +150,10 @@ const FinanceSetup = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?", "ยืนยันการลบ");
-    if (!result.isConfirmed) return;  
+    const result = await Alert.confirmDelete("????????????????????????????????", "???????????");
+    if (!result.isConfirmed) return;
     setItems((prev) => prev.filter((item) => item.id !== id));
-    await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
+    await Alert.success("????????", "????????????????????????");
   };
 
   const resetForm = () => {
@@ -172,14 +170,14 @@ const FinanceSetup = () => {
           className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
         >
           <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
+          ???????????
         </button>
       )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
           onChange={setSearchTerm}
-          placeholder="ค้นหารหัสบริษัท, ชื่อบริษัท, เบอร์โทร..."
+          placeholder="???????????????, ??????????, ????????..."
         />
       </div>
     </>
@@ -187,93 +185,93 @@ const FinanceSetup = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="บริษัท ไฟแนนซ์" subtitle="Setup Finance Companies - จัดการข้อมูลบริษัท ไฟแนนซ์" icon={TbBuildingBank} />
+      <SetupPageHeader title="?????? ???????" subtitle="Setup Finance Companies - ?????????????????? ???????" icon={TbBuildingBank} />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId ? "แก้ไขข้อมูลบริษัท" : "เพิ่มข้อมูลบริษัท"}
+          title={editingId ? "?????????????????" : "?????????????????"}
           className="transition-all"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <FormInput
-              label="รหัสบริษัท"
-              placeholder="เช่น FIN001, FIN002"
+              label="??????????"
+              placeholder="???? FIN001, FIN002"
               value={formData.financeCode}
               onChange={(value) => setFormData({ ...formData, financeCode: String(value) })}
               required
             />
             <FormInput
-              label="ชื่อบริษัท"
-              placeholder="ระบุชื่อบริษัท"
+              label="??????????"
+              placeholder="??????????????"
               value={formData.financeName}
               onChange={(value) => setFormData({ ...formData, financeName: String(value) })}
               required
             />
             <FormInput
-              label="ที่อยู่ 1"
-              placeholder="ที่อยู่ 1"
+              label="??????? 1"
+              placeholder="??????? 1"
               value={formData.address1}
               onChange={(value) => setFormData({ ...formData, address1: String(value) })}
             />
             <FormInput
-              label="ที่อยู่ 2"
-              placeholder="ที่อยู่ 2"
+              label="??????? 2"
+              placeholder="??????? 2"
               value={formData.address2}
               onChange={(value) => setFormData({ ...formData, address2: String(value) })}
             />
             <FormInput
-              label="เบอร์โทร"
-              placeholder="เบอร์โทร"
+              label="????????"
+              placeholder="????????"
               value={formData.phone}
               onChange={(value) => setFormData({ ...formData, phone: String(value) })}
               required
             />
             <FormInput
-              label="เลขประจำตัวภาษี"
-              placeholder="เลขประจำตัวภาษี"
+              label="???????????????"
+              placeholder="???????????????"
               value={formData.taxId}
               onChange={(value) => setFormData({ ...formData, taxId: String(value) })}
             />
 
             <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">ประเภทองค์กร</span>
+              <span className="block text-sm font-medium text-gray-700">????????????</span>
               <select
                 value={formData.organizationType}
                 onChange={(e) => setFormData({ ...formData, organizationType: e.target.value as OrganizationType, branch: "" })}
                 className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
               >
-                <option value="head-office">สำนักงาน</option>
-                <option value="branch">สาขา</option>
+                <option value="head-office">????????</option>
+                <option value="branch">????</option>
               </select>
             </div>
 
             <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">สาขา</span>
+              <span className="block text-sm font-medium text-gray-700">????</span>
               <FormInput
-                label="สาขา"
-                placeholder="สาขาใต้"
+                label="????"
+                placeholder="???????"
                 value={formData.branch ?? ""}
                 onChange={(value) => setFormData({ ...formData, branch: String(value) })}
               />
             </div>
 
             <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">วิธีคำนวน</span>
+              <span className="block text-sm font-medium text-gray-700">?????????</span>
               <select
                 value={formData.commissionCalculationMethod}
                 onChange={(e) => setFormData({ ...formData, commissionCalculationMethod: e.target.value as CommissionCalculationMethod })}
                 className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
               >
-                <option value="installment-years">วิธีปี</option>
-                <option value="fix-years">วิธีคงาย</option>
+                <option value="installment-years">??????</option>
+                <option value="fix-years">????????</option>
               </select>
             </div>
 
             {formData.commissionCalculationMethod === "fix-years" && (
               <FormInput
-                label="จำนวนปี"
-                placeholder="ระบุจำนวนปี"
+                label="???????"
+                placeholder="???????????"
                 type="number"
                 value={formData.fixYears ?? ""}
                 onChange={(value) => setFormData({ ...formData, fixYears: Number(value) })}
@@ -286,22 +284,22 @@ const FinanceSetup = () => {
               onClick={handleSubmit}
               className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
             >
-              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+              {editingId ? "??????????????" : "????????????"}
             </button>
             <button
               onClick={resetForm}
               className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
             >
               <TbX className="w-4 h-4" />
-              ยกเลิก
+              ??????
             </button>
           </div>
         </FormSection>
       )}
 
       <DashboardMainTable
-        title="รายการบริษัท"
-        subtitle={`${filteredItems.length} รายการ`}
+        title="????????????"
+        subtitle={`${filteredItems.length} ??????`}
         icon={FaBuildingColumns}
         columns={columns}
         data={paginatedItems}

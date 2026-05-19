@@ -1,6 +1,13 @@
 import React from 'react';
 import { TbSearch } from 'react-icons/tb';
-import { DepreciationProduct } from '../mockData';
+
+interface DepreciationProduct {
+    code: string;
+    name: string;
+    category: string;
+    stock: number;
+    unitPrice: number;
+}
 
 export const FieldLabel = ({ children }: any) => (
     <label className="text-base font-semibold text-gray-600 min-w-[120px] text-right">

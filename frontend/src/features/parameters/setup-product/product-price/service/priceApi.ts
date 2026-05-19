@@ -1,20 +1,11 @@
-import type {
+﻿import type {
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 	PriceApiCreateIds,
 	PriceApiPayload,
 	PriceApiResponse,
 	PriceFormData,
 	PriceItem,
 } from '../types';
-
-const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
-
-const getHeaders = (): HeadersInit => {
-	const token = localStorage.getItem('token');
-	return {
-		'Content-Type': 'application/json',
-		...(token ? { Authorization: `Bearer ${token}` } : {}),
-	};
-};
 
 const mapPriceFromApi = (item: PriceApiResponse): PriceItem => ({
 	price_config_id: item.price_config_id,
@@ -42,18 +33,6 @@ const mapPayloadToApi = (form: PriceFormData, ids: PriceApiCreateIds): PriceApiP
 	sale_include_vat: form.sale_include_vat,
 	remark: form.remark,
 });
-
-const parseError = async (res: Response, fallbackMessage: string) => {
-	try {
-		const body = await res.json();
-		if (typeof body?.error === 'string' && body.error.trim()) {
-			return body.error;
-		}
-	} catch {
-		// Ignore JSON parse errors and use fallback message.
-	}
-	return fallbackMessage;
-};
 
 export const priceApi = {
 	getAll: async (): Promise<PriceItem[]> => {
@@ -127,3 +106,5 @@ export const priceApi = {
 };
 
 export default priceApi;
+
+

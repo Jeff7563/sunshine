@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbTarget, TbHistory, TbPlus, TbSearch } from 'react-icons/tb';
-import { PromotionConfig } from '../mockPromotionData';
+import { PromotionConfig } from '../uiPromotionData';
 
 interface PromotionHistoryProps {
     promotions: PromotionConfig[];

@@ -1,12 +1,11 @@
-import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
+import api, { USE_UI_DATA, uiDelay, type ApiResponse } from '../../services/stockApiBase';
 import type { StockCostFormData, CostVehicleFormData, StockCostItem } from '../types';
-import { 
-  MOCK_COST_ITEMS,
-  MOCK_BRANCHES 
-} from '@/mocks';
+
+const UI_COST_ITEMS: StockCostItem[] = [];
+const UI_BRANCHES: Array<{ branch_id: number; branch_name: string }> = [];
 
 /**
- * Mapping Layer: แปลงข้อมูลจาก Backend ให้เป็นรูปแบบที่ Frontend ต้องการ
+ * Mapping Layer: ????????????? Backend ???????????????? Frontend ???????
  */
 const mapFromBackend = (item: any): StockCostItem => ({
   id: item.id || item.CostId,
@@ -38,17 +37,17 @@ const mapFromBackend = (item: any): StockCostItem => ({
 
 const STORAGE_KEY = 'STOCK_COST_V4';
 
-// Helper to get items from local storage with mock data as fallback
+// Helper to get items from local storage with ui data as fallback
 const getStoredItems = (): StockCostItem[] => {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored) {
     try {
       return JSON.parse(stored);
     } catch (e) {
-      return MOCK_COST_ITEMS as unknown as StockCostItem[];
+      return UI_COST_ITEMS as unknown as StockCostItem[];
     }
   }
-  return MOCK_COST_ITEMS as unknown as StockCostItem[];
+  return UI_COST_ITEMS as unknown as StockCostItem[];
 };
 
 // Helper to save items to local storage
@@ -58,11 +57,11 @@ const saveItems = (items: StockCostItem[]) => {
 
 export const stockCostApi = {
   /**
-   * ดึงรายการต้นทุนทั้งหมด
+   * ??????????????????????
    */
   getAll: async (): Promise<StockCostItem[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       return getStoredItems();
     }
 
@@ -72,20 +71,20 @@ export const stockCostApi = {
   },
 
   /**
-   * สร้างรายการต้นทุนใหม่
+   * ?????????????????????
    */
   create: async (data: StockCostFormData & { vehicles: CostVehicleFormData[] }): Promise<StockCostItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const items = getStoredItems();
 
-      // 🏷️ Look up branch name from Parameters mocks
-      const branch = MOCK_BRANCHES.find(b => b.branch_id === data.branch_id);
+      // ??? Look up branch name from Parameters uis
+      const branch = UI_BRANCHES.find(b => b.branch_id === data.branch_id);
 
       const newItem = {
         ...data,
         id: Date.now(),
-        branch_name: branch?.branch_name || 'ไม่ระบุ',
+        branch_name: branch?.branch_name || '???????',
         vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 1 }))
       } as StockCostItem;
       saveItems([newItem, ...items]);
@@ -94,19 +93,19 @@ export const stockCostApi = {
 
     const res = await api.post<ApiResponse<any>>('/stock/costs', data);
     const row = res.data?.data;
-    if (!row) throw new Error('ไม่สามารถสร้างรายการต้นทุนได้');
+    if (!row) throw new Error('?????????????????????????????');
     return mapFromBackend(row);
   },
 
   /**
-   * อัปเดตรายการต้นทุน
+   * ??????????????????
    */
   update: async (id: number, data: StockCostFormData & { vehicles: CostVehicleFormData[] }): Promise<StockCostItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const items = getStoredItems();
       const index = items.findIndex(i => i.id === id);
-      if (index === -1) throw new Error('ไม่พบรายการที่ต้องการแก้ไข');
+      if (index === -1) throw new Error('??????????????????????????');
 
       const updatedItem = { 
         ...items[index],
@@ -123,16 +122,16 @@ export const stockCostApi = {
 
     const res = await api.put<ApiResponse<any>>(`/stock/costs/${id}`, data);
     const row = res.data?.data;
-    if (!row) throw new Error('ไม่สามารถอัปเดตข้อมูลได้');
+    if (!row) throw new Error('????????????????????????');
     return mapFromBackend(row);
   },
 
   /**
-   * ลบรายการต้นทุน
+   * ??????????????
    */
   delete: async (id: number): Promise<void> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const items = getStoredItems();
       const newItems = items.filter(i => i.id !== id);
       saveItems(newItems);

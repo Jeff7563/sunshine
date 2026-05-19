@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from 'react';
+﻿import { useEffect, useMemo, useState, useRef } from 'react';
 import { TbEdit, TbX, TbTrash, TbPlus, TbMapPin } from 'react-icons/tb';
 import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -15,12 +15,6 @@ import { useCollectionZone } from '../hooks/useCollectionZone';
 import { collectionZoneApi } from '../services/collectionZoneApi';
 import type { CollectionZoneFormData, CollectionZoneItem } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { 
-  MOCK_COLLECTION_ZONES as COLLECTION_ZONE_LOOKUP_DATA,
-  MOCK_TAMBONS as TAMBON_LOOKUP_DATA,
-  MOCK_AMPHOES as AMPHOE_LOOKUP_DATA,
-  MOCK_PROVINCES as PROVINCE_LOOKUP_DATA,
-} from '@/mocks';
 
 const getZoneDisplay = (code: string, zoneItems: CollectionZoneItem[]): string => {
   if (!code) return '';

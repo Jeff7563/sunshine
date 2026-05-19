@@ -1,7 +1,9 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useModule } from '../../../hooks';
+import { normalizeRoleCodes } from '@/regionAPI/auth/roleCodes';
 import { useAuth } from '../hooks/useAuth';
+import AuthLoadingScreen from './AuthLoadingScreen';
 
 interface ProtectedModuleRouteProps {
   children: ReactNode;
@@ -21,32 +23,24 @@ const normalizePath = (path: string): string => {
  */
 export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) => {
   const { modules, loading, error } = useModule();
-  const { logout, isAdmin, roleCodes } = useAuth();
+  const { logout, roleCodes } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
   const currentPath = normalizePath(location.pathname);
-  const allowAdminBypass = currentPath === '/rbac' && isAdmin();
   const flatModules = modules.flatMap((module) => [module, ...(module.children || [])]);
   const firstModule = flatModules[0];
-  const displayRoleCodes = roleCodes.map((code) => String(code).trim().toUpperCase()).filter(Boolean);
+  const displayRoleCodes = normalizeRoleCodes(roleCodes);
   const accessibleModules = flatModules.slice(0, 8);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
-      </div>
-    );
+    return <AuthLoadingScreen message="กำลังตรวจสอบสิทธิ์..." />;
   }
 
   const hasModuleAccess = flatModules.some((module) => {
     const modulePath = normalizePath(module.path || '/');
     return currentPath === modulePath || currentPath.startsWith(`${modulePath}/`);
   });
-
-  // TEMPORARY BYPASS: อนุญาตให้เข้าถึงทุกหน้าได้ชั่วคราวระหว่างการพัฒนา (เพื่อแก้ปัญหาติด 403)
-  const hasAccess = true; // allowAdminBypass || hasModuleAccess;
 
   const reason = (() => {
     if (error) return error;
@@ -56,7 +50,7 @@ export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) =>
     return `เส้นทาง ${currentPath} ไม่อยู่ในรายการโมดูลที่บัญชีนี้ได้รับสิทธิ์`;
   })();
 
-  if (!hasAccess) {
+  if (!hasModuleAccess) {
     return (
       <div className="fixed inset-0 z-[999] bg-[#eaf0f6]">
         <div className="mx-auto h-full w-full max-w-[1280px] bg-white">

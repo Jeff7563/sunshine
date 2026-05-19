@@ -12,8 +12,18 @@ import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
 import SetupAddButton from '../../../setup-product/shared/components/SetupAddButton';
 import SetupFormActions from '../../../setup-product/shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
-import type { CashierRegisterItem, CashierRegisterFormData } from '../types';
-import { MOCK_CASHIERS, MOCK_BRANCHES, INITIAL_CASHIER_FORM } from '../../../../../mocks';
+import type { CashierRegisterItem, CashierRegisterFormData, BranchLookup } from '../types';
+
+const UI_CASHIERS: CashierRegisterItem[] = [];
+const INITIAL_CASHIER_FORM: CashierRegisterFormData = {
+  branch_id: '',
+  branch_name: '',
+  register_id: '',
+  register_name: '',
+  details: '',
+  is_active: true,
+};
+const UI_BRANCHES: BranchLookup[] = [];
 
 const CashierRegisterPage = () => {
   const {
@@ -30,7 +40,7 @@ const CashierRegisterPage = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<CashierRegisterItem, CashierRegisterFormData>({
-    initialData: MOCK_CASHIERS as any,
+    initialData: UI_CASHIERS as any,
     initialForm: INITIAL_CASHIER_FORM as any,
     idField: 'cashier_register_id',
     searchFields: ['register_id', 'register_name', 'branch_name'],
@@ -48,30 +58,30 @@ const CashierRegisterPage = () => {
       ...form,
       branch_id: String(form.branch_id),
     }),
-    validate: (form: CashierRegisterFormData) => (!form.register_id || !form.register_name || !form.branch_id ? 'กรุณากรอกข้อมูลให้ครบถ้วน' : null),
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบจุดรับชำระนี้?',
-    entityLabel: 'จุดรับชำระ',
+    validate: (form: CashierRegisterFormData) => (!form.register_id || !form.register_name || !form.branch_id ? '?????????????????????????' : null),
+    deleteConfirmText: '????????????????????????????????????',
+    entityLabel: '??????????',
   });
 
   const columns: ColumnDefinition<CashierRegisterItem>[] = [
     {
-      header: 'รหัสจุดรับชำระ',
+      header: '??????????????',
       key: 'register_id',
       width: '15%',
     },
     {
-      header: 'ชื่อจุดรับชำระ',
+      header: '??????????????',
       key: 'register_name',
       width: '30%',
     },
     {
-      header: 'สาขา',
+      header: '????',
       key: 'branch_name',
       width: '25%',
       render: (item) => item.branch_name || '-',
     },
     {
-      header: 'สถานะ',
+      header: '?????',
       align: 'center',
       width: '120px',
       render: (item) => (
@@ -79,7 +89,7 @@ const CashierRegisterPage = () => {
       ),
     },
     {
-      header: 'จัดการ',
+      header: '??????',
       align: 'center',
       width: '120px',
       render: (item) => (
@@ -92,50 +102,50 @@ const CashierRegisterPage = () => {
   ];
 
   const getBranchDisplay = (branchId: number | string) => {
-    const branch = MOCK_BRANCHES.find(b => b.branch_id === Number(branchId));
+    const branch = UI_BRANCHES.find(b => b.branch_id === String(branchId));
     return branch ? `${branch.branch_code} - ${branch.branch_name}` : '';
   };
 
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="จุดรับชำระเงิน"
-        subtitle="จัดการข้อมูลจุดรับชำระเงินและเคาน์เตอร์แคชเชียร์"
+        title="??????????????"
+        subtitle="????????????????????????????????????????????????"
         icon={FaCashRegister}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? 'แก้ไขจุดรับชำระ' : 'เพิ่มจุดรับชำระใหม่'}
+          title={editingId !== null ? '???????????????' : '???????????????????'}
           icon={TbCash}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <LookupInput
-              label="สาขา"
-              placeholder="เลือกสาขา..."
+              label="????"
+              placeholder="?????????..."
               required
               value={String(formData.branch_id)}
               displayValue={getBranchDisplay(formData.branch_id)}
               onSelect={(item) => updateField('branch_id', String((item as any).branch_id))}
               onChange={() => {}}
-              lookupTitle="เลือกสาขา"
+              lookupTitle="?????????"
               lookupColumns={[
-                { key: 'branch_code', label: 'รหัสสาขา', width: '30%' },
-                { key: 'branch_name', label: 'ชื่อสาขา', width: '70%' }
+                { key: 'branch_code', label: '????????', width: '30%' },
+                { key: 'branch_name', label: '????????', width: '70%' }
               ]}
-              lookupData={MOCK_BRANCHES as any}
+              lookupData={UI_BRANCHES as any}
             />
             <FormInput
-              label="รหัสจุดรับชำระ"
-              placeholder="เช่น CS01"
+              label="??????????????"
+              placeholder="???? CS01"
               required
               value={formData.register_id}
               onChange={(v) => updateField('register_id', v as string)}
             />
             <FormInput
-              label="ชื่อจุดรับชำระ"
-              placeholder="ระบุชื่อจุดรับชำระ"
+              label="??????????????"
+              placeholder="??????????????????"
               required
               value={formData.register_name}
               onChange={(v) => updateField('register_name', v as string)}
@@ -156,18 +166,18 @@ const CashierRegisterPage = () => {
       )}
 
       <DashboardMainTable<CashierRegisterItem>
-        title="รายการจุดรับชำระ"
-        subtitle="จุดรับชำระเงินทั้งหมดในระบบ"
+        title="????????????????"
+        subtitle="???????????????????????????"
         icon={TbList}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        emptyMessage={searchTerm ? '???????????????????' : '???????????'}
         headerActions={
           <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อจุดรับชำระ, สาขา..."
+              placeholder="?????????, ??????????????, ????..."
             />
             {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>

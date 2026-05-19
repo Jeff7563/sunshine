@@ -5,13 +5,19 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 
-// นำเข้าข้อมูลจำลอง (Mockup Data)
-import { 
-    MOCK_BACKLOG_RECORDS, 
-    MOCK_INQUIRY_RECORDS, 
-    MOCK_EMPLOYEES, 
-    MOCK_BACKLOG_ITEMS 
-} from './components/mockData';
+const BACKLOG_RECORDS = [
+    { docNo: 'BL-26040042', date: '2026-04-24', customer: 'บริษัท แสงทอง จำกัด', chassis: 'MLH-2024-001', itemsCount: 2, status: 'สำเร็จ' },
+    { docNo: 'BL-26040043', date: '2026-04-25', customer: 'นายสมชาย ใจดี', chassis: 'MLH-2024-002', itemsCount: 1, status: 'รอดำเนินการ' }
+];
+
+const INQUIRY_RECORDS = [...BACKLOG_RECORDS];
+
+const EMPLOYEES = ['SP137 (แอดมิน)', 'SP102 (พนักงานขาย)', 'SP088 (เจ้าหน้าที่คลัง)'];
+
+const BACKLOG_ITEMS = [
+    { id: 1, code: 'GF-001', name: 'หมวกกันน็อก', isGift: 'Y', qty: 1, price: 0 },
+    { id: 2, code: 'GF-002', name: 'เสื้อกันฝน', isGift: 'Y', qty: 1, price: 0 }
+];
 
 // นำเข้าคอมโพเนนต์ย่อยที่แยกโฟลเดอร์ออกมา
 import { BacklogSummary } from './components/BacklogSummary';
@@ -37,8 +43,8 @@ const PremiumsBacklogPage: React.FC = () => {
     const [chassisSearch, setChassisSearch] = useState('');
 
     // --- 3. ข้อมูลในฟอร์ม (Form State) ---
-    const [selectedEmployee, setSelectedEmployee] = useState<string>(MOCK_EMPLOYEES[0] || '');
-    const [items] = useState(MOCK_BACKLOG_ITEMS);
+    const [selectedEmployee, setSelectedEmployee] = useState<string>(EMPLOYEES[0] || '');
+    const [items] = useState(BACKLOG_ITEMS);
     const [form, setForm] = useState({
         docNo: 'BL-26040042',
         date: new Date().toISOString().split('T')[0],
@@ -110,7 +116,7 @@ const PremiumsBacklogPage: React.FC = () => {
                 <BacklogSummary 
                     onNew={handleNew}
                     onEdit={handleEdit}
-                    records={MOCK_BACKLOG_RECORDS}
+                    records={BACKLOG_RECORDS}
                     search={search}
                     setSearch={setSearch}
                 />
@@ -139,7 +145,7 @@ const PremiumsBacklogPage: React.FC = () => {
                     setInquirySearchType={setInquirySearchType}
                     inquirySearch={inquirySearch}
                     setInquirySearch={setInquirySearch}
-                    records={MOCK_INQUIRY_RECORDS}
+                    records={INQUIRY_RECORDS}
                 />
             )}
 
@@ -148,7 +154,7 @@ const PremiumsBacklogPage: React.FC = () => {
                     onClose={() => setShowEmployeeSelect(false)}
                     selectedEmployee={selectedEmployee}
                     setSelectedEmployee={setSelectedEmployee}
-                    employees={MOCK_EMPLOYEES}
+                    employees={EMPLOYEES}
                 />
             )}
 

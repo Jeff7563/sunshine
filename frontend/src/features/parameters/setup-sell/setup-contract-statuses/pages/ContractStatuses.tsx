@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from 'react';
+﻿import { useEffect, useMemo, useState, useRef } from 'react';
 import { TbEdit, TbX, TbTrash, TbPlus, TbFileText } from 'react-icons/tb';
 import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
@@ -15,7 +15,6 @@ import { useContractStatus } from '../hooks/useContractStatus';
 import { contractStatusApi } from '../services/contractStatusApi';
 import type { ContractStatusFormData, ContractStatusItem } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { MOCK_CONTRACT_STATUSES as CONTRACT_STATUS_LOOKUP_DATA } from '@/mocks';
 
 const DEFAULT_READONLY_CODE = 'STS_NORMAL';
 const DEFAULT_READONLY_DESCRIPTION = 'Status ป: Normal Debtor';
