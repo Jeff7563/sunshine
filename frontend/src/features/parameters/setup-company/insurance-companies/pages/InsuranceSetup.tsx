@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { TbPlus, TbX, TbShieldCheck } from "react-icons/tb";
+import { TbX, TbShieldCheck } from "react-icons/tb";
 import { FaShield } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -17,6 +17,7 @@ import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import ActionButtons from "../../../shared/components/ActionButtons";
+import AddDataButton from "../../../shared/components/AddDataButton";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -106,11 +107,11 @@ const InsuranceSetup = () => {
         </span>
       ),
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      width: "8%",
-      render: (item: InsuranceCompany) => (
+      width: "10%",
+      render: (item) => (
         <span
           className={
             item.is_active !== false ? "text-green-600" : "text-red-600"
@@ -207,13 +208,7 @@ const InsuranceSetup = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
+        <AddDataButton onClick={() => setShowForm(true)} />
       )}
       <div className="w-80">
         <SearchFilter
@@ -335,20 +330,19 @@ const InsuranceSetup = () => {
                 })
               }
             />
-            <div className="md:col-span-2 lg:col-span-3 flex items-center gap-3">
-              <span className="block text-sm font-medium text-gray-700">
-                ประเภทองค์กร
-              </span>
-              <select
+            <div className="md:col-span-2 lg:col-span-3">
+              <FormInput
+                label="ประเภทองค์กร"
+                type="select"
                 value={formData.organizationType}
-                onChange={(e) =>
-                  setFormData({ ...formData, organizationType: e.target.value })
+                onChange={(value) =>
+                  setFormData({ ...formData, organizationType: String(value) })
                 }
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                <option value="head-office">สำนักงาน</option>
-                <option value="branch">สาขา</option>
-              </select>
+                options={[
+                  { value: "head-office", label: "สำนักงาน" },
+                  { value: "branch", label: "สาขา" },
+                ]}
+              />
             </div>
             <div>
               <IsActive

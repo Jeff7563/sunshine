@@ -5,7 +5,7 @@ import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import LookupInput from '../../../../../components/LookupInput';
@@ -140,14 +140,17 @@ const PriceSetup = () => {
       key: 'sale_include_vat',
       render: (item) => formatPrice(item.sale_include_vat),
     },
-    {
-      header: 'สถานะ',
-      key: 'is_active',
-      align: 'center',
-      width: '150px',
+        {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
       render: (item) => (
-        <span className={item.is_active ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active ? 'เปิด' : 'ปิด'}
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -267,7 +270,7 @@ const PriceSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา price_config_id, condition, brand, model..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

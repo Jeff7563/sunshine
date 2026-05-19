@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { TbEdit, TbTrash, TbPlus, TbX, TbFlag } from "react-icons/tb";
+import { TbPlus, TbX, TbFlag } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -14,6 +14,7 @@ import { useNationality } from "../hooks/useNationality";
 import { nationalityApi } from "../services/nationalityApi";
 import type { NationalityItem, NationalityFormData } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: NationalityFormData = {
   nationality_name: "",
@@ -55,10 +56,10 @@ const NationalityPage = () => {
       key: "nationality_name",
       width: "50%",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      width: "20%",
+      width: "10%",
       render: (item) => (
         <span
           className={
@@ -69,33 +70,15 @@ const NationalityPage = () => {
         </span>
       ),
     },
-    {
+        {
       header: "จัดการ",
       align: "center",
       width: "20%",
       render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];

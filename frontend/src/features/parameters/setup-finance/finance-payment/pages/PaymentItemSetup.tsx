@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { TbEdit, TbTrash, TbPlus, TbX, TbReceipt2 } from "react-icons/tb";
+import { TbX, TbReceipt2 } from "react-icons/tb";
 import { FaMoneyBillTransfer } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import LookupInput from "../../../../../components/LookupInput";
@@ -18,6 +18,9 @@ import {
   MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA,
 } from "@/mocks";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 
 const getPaymentItemCodeDisplay = (code: string): string => {
   if (!code) return "";
@@ -82,7 +85,7 @@ const PaymentItemSetup = () => {
   const [formData, setFormData] = useState<PaymentItemFormData>({
     ...emptyFormData,
   });
-  const [searchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -234,17 +237,15 @@ const PaymentItemSetup = () => {
     {
       header: "สถานะ",
       align: "center",
-      width: "7%",
+      width: "10%",
       render: (item) => (
-        <div className="flex justify-center">
-          <span
-            className={
-              item.is_active !== false ? "text-green-600" : "text-red-600"
-            }
-          >
-            {item.is_active !== false ? "เปิด" : "ปิด"}
-          </span>
-        </div>
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
       ),
     },
     {
@@ -252,28 +253,10 @@ const PaymentItemSetup = () => {
       align: "center",
       width: "10%",
       render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
@@ -354,15 +337,6 @@ const PaymentItemSetup = () => {
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // const handleToggleActive = async (id: number, value: boolean) => {
-  //   setItems((prev) =>
-  //     prev.map((item) =>
-  //       item.id === id ? { ...item, is_active: value } : item,
-  //     ),
-  //   );
-  //   await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
-  // };
-
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete(
       "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
@@ -378,14 +352,13 @@ const PaymentItemSetup = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
+        <AddDataButton onClick={() => setShowForm(true)} />
       )}
+      <SearchFilter
+        value={searchTerm}
+        onChange={setSearchTerm}
+        placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
+      />
     </>
   );
 

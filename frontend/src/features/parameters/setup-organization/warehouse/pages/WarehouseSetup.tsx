@@ -11,7 +11,7 @@ import LookupInput from "@/components/LookupInput";
 import type { ColumnDefinition } from "@/components/DashboardMainTable";
 
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import SetupAddButton from "@/features/parameters/setup-product/shared/components/SetupAddButton";
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
@@ -96,11 +96,11 @@ const WarehouseSetup = () => {
           ? "พร้อมขาย"
           : "จัดเก็บเท่านั้น",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      width: "120px",
-      render: (item: WarehouseItem) => (
+      width: "10%",
+      render: (item) => (
         <span
           className={
             item.is_active !== false ? "text-green-600" : "text-red-600"
@@ -180,25 +180,27 @@ const WarehouseSetup = () => {
                 updateField("warehouse_name", v as string)
               }
             />
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-700">
-                ประเภทคลัง
-              </label>
-              <select
-                className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-orangeUKH transition-all"
-                value={formData.warehouse_type}
-                onChange={(e) =>
-                  updateField("warehouse_type", e.target.value as any)
-                }
-              >
-                <option value="available_for_sale">
-                  พร้อมขาย (Available for Sale)
-                </option>
-                <option value="storage_only">
-                  จัดเก็บเท่านั้น (Storage Only)
-                </option>
-              </select>
-            </div>
+            <FormInput
+              label="ประเภทคลัง"
+              type="select"
+              value={formData.warehouse_type}
+              onChange={(value) =>
+                updateField(
+                  "warehouse_type",
+                  String(value) as "available_for_sale" | "storage_only",
+                )
+              }
+              options={[
+                {
+                  value: "available_for_sale",
+                  label: "พร้อมขาย (Available for Sale)",
+                },
+                {
+                  value: "storage_only",
+                  label: "จัดเก็บเท่านั้น (Storage Only)",
+                },
+              ]}
+            />
           </div>
           <div className="mt-4">
             <IsActive
@@ -229,7 +231,7 @@ const WarehouseSetup = () => {
               placeholder="ค้นหารหัส, ชื่อคลัง, สาขา..."
             />
             {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+              <AddDataButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

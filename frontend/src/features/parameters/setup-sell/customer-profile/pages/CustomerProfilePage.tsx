@@ -1,4 +1,4 @@
-import { TbUsers } from 'react-icons/tb';
+import { TbUsers } from "react-icons/tb";
 import CustomerAddressTab from '../components/CustomerAddressTab';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import CustomerProfileCrmTab from '../components/CustomerProfileCrmTab';

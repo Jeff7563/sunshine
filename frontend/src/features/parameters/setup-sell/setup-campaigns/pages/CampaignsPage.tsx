@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { TbEdit, TbX, TbTrash, TbPlus, TbSpeakerphone } from "react-icons/tb";
+import { TbX, TbPlus, TbSpeakerphone } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import LookupInput from "../../../../../components/LookupInput";
@@ -16,6 +16,7 @@ import { campaignApi } from "../services/campaignApi";
 import type { CampaignFormData, CampaignItem } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import { MOCK_CAMPAIGNS as CAMPAIGN_LOOKUP_DATA } from "@/mocks";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const getCampaignDisplay = (
   code: string,
@@ -92,7 +93,7 @@ const CampaignsPage = () => {
         </span>
       ),
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -106,33 +107,15 @@ const CampaignsPage = () => {
         </span>
       ),
     },
-    {
+        {
       header: "จัดการ",
       align: "center",
       width: "15%",
       render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];

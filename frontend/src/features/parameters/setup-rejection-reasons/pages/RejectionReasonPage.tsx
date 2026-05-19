@@ -116,10 +116,10 @@ const RejectionReasonPage = () => {
       width: "35%",
       render: (item) => item.description || "-",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      width: "120px",
+      width: "10%",
       render: (item) => (
         <span
           className={

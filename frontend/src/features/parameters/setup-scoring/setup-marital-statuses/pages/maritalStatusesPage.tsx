@@ -165,7 +165,7 @@ const MaritalStatusPage: React.FC = () => {
                 </span>
               ),
             },
-            {
+                        {
               header: "สถานะ",
               align: "center",
               width: "10%",

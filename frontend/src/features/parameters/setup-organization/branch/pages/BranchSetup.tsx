@@ -10,7 +10,7 @@ import DashboardMainTable from "@/components/DashboardMainTable";
 import type { ColumnDefinition } from "@/components/DashboardMainTable";
 
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import SetupAddButton from "@/features/parameters/setup-product/shared/components/SetupAddButton";
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
@@ -92,11 +92,11 @@ const BranchSetup = () => {
       width: "10%",
       render: (item: BranchItem) => item.province || "-",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      width: "120px",
-      render: (item: BranchItem) => (
+      width: "10%",
+      render: (item) => (
         <span
           className={
             item.is_active !== false ? "text-green-600" : "text-red-600"
@@ -244,7 +244,7 @@ const BranchSetup = () => {
               placeholder="ค้นหารหัส, ชื่อสาขา, จังหวัด..."
             />
             {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+              <AddDataButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

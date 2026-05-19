@@ -5,7 +5,7 @@ import IsActive from "../../../shared/components/IsActive";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
-import SetupAddButton from "../../shared/components/SetupAddButton";
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
@@ -156,7 +156,7 @@ const ColorSetup = () => {
             />
 
             {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+              <AddDataButton onClick={() => setShowForm(true)} />
             )}
           </div>
         }

@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import {
-  TbEdit,
-  TbX,
-  TbBuildingSkyscraper,
-  TbTrash,
-  TbPlus,
-} from "react-icons/tb";
+import { TbX, TbBuildingSkyscraper, TbPlus } from "react-icons/tb";
 import { FaBuilding } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -22,6 +16,7 @@ import type { DepartmentFormData } from "../types";
 import { DEPT_INITIAL_FORM, ORG_TYPE_OPTIONS } from "../types";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -85,11 +80,11 @@ const DepartmentPage = () => {
       width: "20%",
       render: (item: DepartmentResult) => item.remark || "-",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
       width: "10%",
-      render: (item: DepartmentResult) => (
+      render: (item) => (
         <span
           className={
             item.is_active !== false ? "text-green-600" : "text-red-600"
@@ -99,33 +94,15 @@ const DepartmentPage = () => {
         </span>
       ),
     },
-    {
+        {
       header: "จัดการ",
       align: "center",
       width: "10%",
-      render: (item: DepartmentResult) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.dept_id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+      render: (item) => (
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.dept_id)}
+        />
       ),
     },
   ];
@@ -250,24 +227,18 @@ const DepartmentPage = () => {
             />
 
             {/* org_type select */}
-            <div className="space-y-1.5">
-              <label className="block text-sm font-medium text-gray-700 leading-tight">
-                ประเภทองค์กร
-              </label>
-              <select
-                value={formData.org_type}
-                onChange={(e) =>
-                  setFormData({ ...formData, org_type: e.target.value })
-                }
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                {ORG_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <FormInput
+              label="ประเภทองค์กร"
+              type="select"
+              value={formData.org_type}
+              onChange={(value) =>
+                setFormData({ ...formData, org_type: String(value) })
+              }
+              options={ORG_TYPE_OPTIONS.map((opt) => ({
+                value: opt,
+                label: opt,
+              }))}
+            />
 
             <FormInput
               label="หมายเหตุ"

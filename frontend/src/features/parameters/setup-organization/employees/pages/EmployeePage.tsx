@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useState } from "react";
-import { TbEdit, TbX, TbUsers, TbTrash, TbPlus } from "react-icons/tb";
+import { TbX, TbUsers, TbPlus } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -15,6 +15,7 @@ import IsActive from "../../../shared/components/IsActive";
 import { formatDateDMY } from "../../../../../utils/format";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const ROLE_OPTIONS = [
   { value: 1, label: "Admin" },
@@ -39,9 +40,6 @@ const defaultFormData: EmployeeFormData = {
   closed_date: "",
   remark: "",
 };
-
-const inputClassName =
-  "w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all text-sm bg-white";
 
 const EmployeePage = () => {
   const { data, loading, error } = useEmployee();
@@ -126,11 +124,10 @@ const EmployeePage = () => {
       width: "12%",
       render: (item) => formatDateDMY(item.joined_date),
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      key: "is_active",
-      width: "8%",
+      width: "10%",
       render: (item) => (
         <span
           className={
@@ -141,33 +138,15 @@ const EmployeePage = () => {
         </span>
       ),
     },
-    {
+        {
       header: "จัดการ",
       align: "center",
       width: "8%",
       render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.employee_code);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.employee_code)}
+        />
       ),
     },
   ];
@@ -334,16 +313,13 @@ const EmployeePage = () => {
                   </div>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                     <div className="space-y-1.5">
-                      <label className="block text-sm font-medium text-gray-700 leading-tight">
-                        วันที่เพิ่มเข้าระบบ
-                      </label>
-                      <input
+                      <FormInput
+                        label="วันที่เพิ่มเข้าระบบ"
                         type="date"
                         value={formData.joined_date}
-                        onChange={(e) =>
-                          setField("joined_date", e.target.value)
+                        onChange={(value) =>
+                          setField("joined_date", String(value))
                         }
-                        className={inputClassName}
                       />
                       <p className="text-xs text-gray-500">
                         แสดงผล: {formatDateDMY(formData.joined_date)}
@@ -404,16 +380,13 @@ const EmployeePage = () => {
                     />
 
                     <div className="space-y-1.5 md:col-span-2 xl:col-span-1">
-                      <label className="block text-sm font-medium text-gray-700 leading-tight">
-                        วันที่ปิดสถานะ
-                      </label>
-                      <input
+                      <FormInput
+                        label="วันที่ปิดสถานะ"
                         type="date"
                         value={formData.closed_date}
-                        onChange={(e) =>
-                          setField("closed_date", e.target.value)
+                        onChange={(value) =>
+                          setField("closed_date", String(value))
                         }
-                        className={inputClassName}
                       />
                       <p className="text-xs text-gray-500">
                         แสดงผล: {formatDateDMY(formData.closed_date)}
@@ -454,23 +427,17 @@ const EmployeePage = () => {
                     />
 
                     <div className="space-y-1.5">
-                      <label className="block text-sm font-medium text-gray-700 leading-tight">
-                        Password{" "}
-                        {editingId === null && (
-                          <span className="text-red-500 ml-0.5">*</span>
-                        )}
-                      </label>
-                      <input
+                      <FormInput
+                        label="Password"
+                        required={editingId === null}
                         type="password"
                         value={formData.password}
-                        onChange={(e) => setField("password", e.target.value)}
+                        onChange={(value) => setField("password", String(value))}
                         placeholder={
                           editingId !== null
                             ? "เว้นว่างเพื่อคงรหัสเดิม"
                             : "ระบุ Password"
                         }
-                        autoComplete="new-password"
-                        className={inputClassName}
                       />
                       {editingId !== null && (
                         <p className="text-xs text-gray-400">
@@ -479,28 +446,21 @@ const EmployeePage = () => {
                       )}
                     </div>
 
-                    <div className="space-y-1.5">
-                      <label className="block text-sm font-medium text-gray-700 leading-tight">
-                        บทบาท (Role)
-                      </label>
-                      <select
-                        value={formData.role_id}
-                        onChange={(e) =>
-                          setField(
-                            "role_id",
-                            e.target.value === "" ? "" : Number(e.target.value),
-                          )
-                        }
-                        className={inputClassName}
-                      >
-                        <option value="">-- เลือกบทบาท --</option>
-                        {ROLE_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    <FormInput
+                      label="บทบาท (Role)"
+                      type="select"
+                      value={formData.role_id}
+                      onChange={(value) =>
+                        setField("role_id", value === "" ? "" : Number(value))
+                      }
+                      options={[
+                        { value: "", label: "-- เลือกบทบาท --" },
+                        ...ROLE_OPTIONS.map((opt) => ({
+                          value: opt.value,
+                          label: opt.label,
+                        })),
+                      ]}
+                    />
                   </div>
                 </div>
 

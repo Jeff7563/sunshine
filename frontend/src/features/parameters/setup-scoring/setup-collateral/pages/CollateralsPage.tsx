@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { TbEdit, TbX, TbTrash, TbPlus, TbBuilding } from "react-icons/tb";
+import { TbX, TbPlus, TbBuilding } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -14,6 +14,7 @@ import { useCollateral } from "../hooks/useCollateral";
 import { collateralApi } from "../services/collateralApi";
 import type { CollateralFormData, CollateralItem } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: CollateralFormData = {
   description: "",
@@ -58,10 +59,10 @@ const CollateralsPage = () => {
       width: "15%",
       render: (item) => String(item.score ?? "-"),
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      width: "20%",
+      width: "10%",
       render: (item) => (
         <span
           className={
@@ -72,33 +73,15 @@ const CollateralsPage = () => {
         </span>
       ),
     },
-    {
+        {
       header: "จัดการ",
       align: "center",
       width: "15%",
       render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];

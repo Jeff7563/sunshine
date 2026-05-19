@@ -9,7 +9,7 @@ import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import LookupInput from "../../../../../components/LookupInput";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
-import SetupAddButton from "../../../setup-product/shared/components/SetupAddButton";
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import type { BankItem, BankFormData } from "../types";
@@ -68,10 +68,10 @@ const BankPage = () => {
       width: "25%",
       render: (item) => item.bank_description || "-",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      width: "120px",
+      width: "10%",
       render: (item) => (
         <span
           className={
@@ -180,7 +180,7 @@ const BankPage = () => {
               placeholder="ค้นหารหัส, ชื่อธนาคาร..."
             />
             {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+              <AddDataButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

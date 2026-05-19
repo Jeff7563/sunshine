@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbTransfer } from 'react-icons/tb';
+import { TbTransfer } from "react-icons/tb";
 
 interface TransferButtonProps {
   onClick?: () => void;

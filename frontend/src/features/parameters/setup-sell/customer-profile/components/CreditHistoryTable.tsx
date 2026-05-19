@@ -1,4 +1,4 @@
-import { TbFileText } from 'react-icons/tb';
+import { TbFileText } from "react-icons/tb";
 import type { CreditHistoryRecord } from '../types';
 
 interface CreditHistoryTableProps {

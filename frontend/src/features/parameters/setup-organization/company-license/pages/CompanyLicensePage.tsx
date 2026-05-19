@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { TbEdit, TbTrash, TbPlus, TbX, TbShieldCheck } from "react-icons/tb";
+import { TbPlus, TbX, TbShieldCheck } from "react-icons/tb";
 import { FaCertificate } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -15,6 +15,7 @@ import type {
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import IsActive from "@/features/parameters/shared/components/IsActive";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -88,11 +89,11 @@ const CompanyLicensePage = () => {
       width: "12%",
       render: (item: SoftwareLicenseCompany) => item.taxId || "-",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      width: "8%",
-      render: (item: SoftwareLicenseCompany) => (
+      width: "10%",
+      render: (item) => (
         <span
           className={
             item.is_active !== false ? "text-green-600" : "text-red-600"
@@ -102,33 +103,15 @@ const CompanyLicensePage = () => {
         </span>
       ),
     },
-    {
+        {
       header: "จัดการ",
       align: "center",
       width: "10%",
-      render: (item: SoftwareLicenseCompany) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+      render: (item) => (
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];

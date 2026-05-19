@@ -6,7 +6,7 @@ import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
-import SetupAddButton from "../../shared/components/SetupAddButton";
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import type { GradeItem, GradeFormData } from "../types";
@@ -65,13 +65,17 @@ const GradesSetup = () => {
       key: "grade_description",
       render: (item) => item.grade_description || "-",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      width: "150px",
+      width: "10%",
       render: (item) => (
-        <span className={(item.is_active ?? item.isActive !== false) ? "text-green-600" : "text-red-600"}>
-          {(item.is_active ?? item.isActive !== false) ? "เปิด" : "ปิด"}
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -148,7 +152,7 @@ const GradesSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหาชื่อเกรด, รายละเอียด..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { TbPlus, TbStar, TbX } from "react-icons/tb";
+import { TbStar, TbX } from "react-icons/tb";
 import { FaStar } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -14,6 +14,7 @@ import type { ColumnDefinition } from "../../../../../components/DashboardMainTa
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { customerGradeApi } from "../services/customerGradeApi";
 import IsActive from "@/features/parameters/shared/components/IsActive";
+import AddDataButton from "../../../shared/components/AddDataButton";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -106,11 +107,11 @@ const CustomerGradeSetup = () => {
       width: "20%",
       render: (item: CustomerGrade) => item.remark || "-",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
       width: "10%",
-      render: (item: CustomerGrade) => (
+      render: (item) => (
         <span
           className={
             item.is_active !== false ? "text-green-600" : "text-red-600"
@@ -197,13 +198,7 @@ const CustomerGradeSetup = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
+        <AddDataButton onClick={() => setShowForm(true)} />
       )}
       <div className="w-80">
         <SearchFilter

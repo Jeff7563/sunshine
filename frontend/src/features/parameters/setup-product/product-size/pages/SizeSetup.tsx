@@ -5,7 +5,7 @@ import IsActive from "../../../shared/components/IsActive";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
-import SetupAddButton from "../../shared/components/SetupAddButton";
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
@@ -65,10 +65,10 @@ const SizeSetup = () => {
       key: "remark",
       render: (item) => item.remark || "-",
     },
-    {
+        {
       header: "สถานะ",
       align: "center",
-      width: "150px",
+      width: "10%",
       render: (item) => (
         <span
           className={
@@ -152,7 +152,7 @@ const SizeSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา Size ID, ขนาด (ซีซี), หมายเหตุ..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

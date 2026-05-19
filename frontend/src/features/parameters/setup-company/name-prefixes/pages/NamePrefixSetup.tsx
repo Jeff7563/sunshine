@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { TbPlus, TbX, TbUser } from "react-icons/tb";
+import { TbX, TbUser } from "react-icons/tb";
 import { FaUser } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -14,6 +14,7 @@ import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { namePrefixApi } from "../services/namePrefixApi";
+import AddDataButton from "../../../shared/components/AddDataButton";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -77,11 +78,11 @@ const NamePrefixSetup = () => {
       key: "name",
       width: "50%",
     },
-    {
+        {
       header: "สถานะ",
-      key: "is_active",
-      width: "15%",
-      render: (item: NamePrefix) => (
+      align: "center",
+      width: "10%",
+      render: (item) => (
         <span
           className={
             item.is_active !== false ? "text-green-600" : "text-red-600"
@@ -167,13 +168,7 @@ const NamePrefixSetup = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
+        <AddDataButton onClick={() => setShowForm(true)} />
       )}
       <div className="w-80">
         <SearchFilter
