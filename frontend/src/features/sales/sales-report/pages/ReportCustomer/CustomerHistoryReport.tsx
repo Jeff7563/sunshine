@@ -15,7 +15,7 @@ import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/comp
 import { usePagination } from '../../../../stock/hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// ─── Typess ────────────────────────────────────────────────────────────────────
 
 type PrinterType = 'laser' | 'dot_matrix';
 type BookingSource = 'all' | 'ipad' | 'general';

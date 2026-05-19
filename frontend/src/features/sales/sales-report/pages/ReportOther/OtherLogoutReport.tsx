@@ -14,7 +14,7 @@ import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable, LookupField }
 import { usePagination } from '../../../../stock/hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// ─── Typess ────────────────────────────────────────────────────────────────────
 
 type PrinterType = 'laser' | 'dot_matrix';
 type SortType = 'booking_no' | 'model_color';
