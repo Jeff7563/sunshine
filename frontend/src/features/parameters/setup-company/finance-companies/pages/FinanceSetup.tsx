@@ -76,7 +76,7 @@ const FinanceSetup = () => {
       header: "ประเภทองค์กร",
       key: "organizationType",
       width: "12%",
-      render: (item: FinanceCompany) => {
+      render: (item: FinanceCompany) => (
         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
           item.organizationType === "head-office"
             ? "bg-orange-50 text-orange-700"
@@ -84,7 +84,7 @@ const FinanceSetup = () => {
         }`}>
           {item.organizationType === "head-office" ? "สำนักงาน" : "สาขา"}
         </span>
-      },
+      ),
     },
     {
       header: "จัดการ",

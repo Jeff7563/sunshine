@@ -375,7 +375,7 @@ const PremiumsWithdrawalPage = () => {
                                                 <td className="px-6 py-5 font-medium text-slate-500">{r.date}</td>
                                                 <td className="px-6 py-5 font-bold text-slate-800">{r.customer}</td>
                                                 <td className="px-6 py-5 text-right font-black text-slate-900">
-                                                    ฿{r.total.toLocaleString()}
+                                                    ฿{r.amount.toLocaleString()}
                                                 </td>
                                             </tr>
                                         ))}

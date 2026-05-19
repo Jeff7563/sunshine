@@ -134,6 +134,7 @@ import SubDistrictPage from '@/features/parameters/setup-system/setup-sub-distri
 import SalesCalculatePage from '@/features/sales/components/salepricecalculator';
 import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
+import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
 import GiftSpareStockPage from '@/features/premiums/gift-spare/pages/GiftSpareStock';
 import PremiumsLayout from '@/features/premiums/PremiumsLayout';
 import PremiumsReceivePage from '@/features/premiums/gift-spare/pages/PremiumsReceivePage';
@@ -433,6 +434,8 @@ const AppRoutes = () => {
         >
           <Route index element={<GiftSpareStockPage />} />
           <Route path="receive" element={<PremiumsReceivePage />} />
+          <Route path="sales" element={<ProductSalesPage />} />
+          <Route path="warehouse-status" element={<></>} />
           <Route path="transfer" element={<WarehouseTransferPage />} />
           <Route path="in-transit" element={<InTransitItemsPage />} />
           <Route path="return-exchange" element={<PremiumsReturnPage />} />
