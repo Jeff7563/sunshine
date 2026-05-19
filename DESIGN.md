@@ -1,0 +1,223 @@
+# Sunshine Project - System Design & Architecture Guidelines
+
+เอกสารฉบับนี้อธิบายถึงสถาปัตยกรรม การออกแบบระบบ (System Design) และมาตรฐานการพัฒนา (Design Guidelines) ของโปรเจกต์ **Sunshine** (Version 2.0+) เพื่อให้ทีมพัฒนามีความเข้าใจตรงกันและสามารถพัฒนาต่อยอดได้อย่างมีประสิทธิภาพ
+
+---
+
+## 1. Technology Stack (เทคโนโลยีที่ใช้งาน)
+
+### Frontend (UI & Client Logic)
+* **Framework:** React 18
+* **Build Tool:** Vite
+* **Routing:** React Router DOM (v7)
+* **Styling:** Tailwind CSS (v4)
+* **API Client:** Axios
+* **Icons:** Lucide React, React Icons (Fa6, Tb)
+* **UI/UX Components:** Framer Motion (Animations), Sonner (Toast Notifications), SweetAlert2 (Dialogs/Modals)
+* **Language:** TypeScript (Strict Mode)
+
+### Backend & Infrastructure (อ้างอิง)
+* **Backend:** Go (Gin Framework)
+* **Database:** PostgreSQL (Primary), MySQL (Accounts)
+* **Session/Cache:** Redis (JWT State Management)
+
+---
+
+## 2. Frontend Architecture (สถาปัตยกรรมฝั่ง Frontend)
+
+โครงสร้างโปรเจกต์ฝั่ง Frontend ใช้รูปแบบ **Feature-Based Architecture** เพื่อลดความซับซ้อนของการจัดการโค้ดเมื่อโปรเจกต์มีขนาดใหญ่ขึ้น
+
+```text
+src/
+├── features/           # โค้ดที่แบ่งตาม Business Logic / ฟีเจอร์
+│   ├── auth/           # ระบบ Login/Logout
+│   ├── stock/          # ระบบจัดการสต็อก
+│   ├── sales/          # ระบบขาย
+│   └── ...
+├── shared/             # Components และ Utilities ที่ใช้ร่วมกันทั้งระบบ
+├── layouts/            # โครงสร้างหน้าเว็บหลัก (Sidebar, Navbar, Footer)
+├── routes/             # การจัดการ Routing และ Guards (Protected Routes)
+├── hooks/              # Custom React Hooks ที่ใช้งานแบบ Global
+├── services/           # Axios Instance และ Interceptors (Base API)
+├── utils/              # Helper functions กลาง
+├── types/              # Global TypeScript Interfaces / Types
+└── App.tsx             # Root Component
+```
+
+### โครงสร้างภายในโฟลเดอร์แต่ละ Feature
+เพื่อให้แต่ละ Feature ทำงานจบในตัว (Encapsulation) จะมีโครงสร้างย่อยดังนี้:
+```text
+features/stock/
+├── components/         # UI Components ที่ใช้เฉพาะในฟีเจอร์นี้ (เช่น RepairMainTable)
+├── pages/              # Page Components ที่ผูกกับ Route
+├── hooks/              # Custom hooks สำหรับจัดการ State ภายในฟีเจอร์นี้
+├── services/           # ฟังก์ชันสำหรับเรียก API (Axios calls) ของฟีเจอร์นี้
+├── types/              # TypeScript Interfaces/Types เฉพาะฟีเจอร์
+└── index.ts            # Public API (Export เฉพาะสิ่งที่จำเป็นให้โมดูลอื่นใช้)
+```
+
+---
+
+## 3. UI/UX & Design Language (ภาษาการออกแบบและ UI)
+
+โปรเจกต์ Sunshine เน้นความทันสมัย (Modern Design) และให้ประสบการณ์ผู้ใช้ระดับ Premium โดยมีแนวทางดังนี้:
+
+### 3.1 Styling Patterns
+* **Tailwind CSS เป็นหลัก:** ไม่เขียน CSS แบบเก่าแยกไฟล์ ยกเว้นคลาสพิเศษจริงๆ ใน `index.css`
+* **Shapes & Corners:** นิยมใช้ความโค้งมนระดับสูง (เช่น `rounded-[2.5rem]`, `rounded-2xl`, `rounded-full`) เพื่อความนุ่มนวล
+* **Shadows & Borders:** ใช้ `shadow-sm` ร่วมกับ Border สีอ่อน (เช่น `border-gray-100`) สร้างมิติที่สะอาดตา
+* **Gradients & Glow Effects:** มีการใช้ลูกเล่น Glow effect เบาๆ (เช่น ใน Header Bar ของ `RepairMainTable` ที่ใช้พื้นหลังดำตัดแสง Glow สีส้ม `blur-[100px]`)
+
+### 3.2 Colors Theme
+* **Primary System:** โทน ขาว-เทา-ดำ (Gray 50 ถึง Gray 950) เป็นพื้นฐาน
+* **Brand/Accent:** สีส้ม (Orange 500/600) เพื่อดึงสายตา หรือสีน้ำเงิน (Blue)
+* **Status Colors:**
+  * **สำเร็จ (Completed/Normal):** Emerald (เขียว)
+  * **รอดำเนินการ (Pending):** Amber (เหลือง/ส้ม)
+  * **ยกเลิก/ผิดพลาด (Cancelled):** Rose/Red (แดง)
+* รูปแบบ Badge มักใช้คู่สี: `bg-{color}-50 text-{color}-600 border border-{color}-100`
+
+### 3.3 Data Display (Table & Lists)
+* **Header:** สไตล์ "Standard V4 Header Bar" (พื้นหลังเข้ม `bg-gray-950`, ตัวอักษรขาว) พร้อมลูกเล่น Icon
+* **Rows:** มี Hover Effect (`hover:bg-gray-50`) หากเป็นรายการที่ยกเลิกไปแล้ว จะใช้เทคนิค `opacity-60 grayscale-[0.2]` เพื่อให้แตกต่างชัดเจน
+* **Data Format:** ใช้ Tabular Nums (`tabular-nums`) สำหรับตัวเลขและวันที่, จัด Format ตัวเลข (Locale `th-TH`)
+
+---
+
+## 4. Component Design Principles (หลักการออกแบบ Component)
+
+* **Presentational vs Container Components:** 
+  * แยก Logic การดึงข้อมูล (Container - เช่น `Page`) ออกจาก UI (Presentational - เช่น `Table`, `Form`)
+  * `RepairMainTable.tsx` เป็นตัวอย่างที่ชัดเจน โดยรับ Data ผ่าน Props (`paginatedItems`, `onEdit`, `onPageChange`) ทำให้สามารถ Reuse ได้ง่าย
+* **Small & Reusable:** Component ใดที่ใช้ซ้ำเกิน 2 ครั้ง ให้ย้ายไปที่ `src/shared/components/` (เช่น `Pagination`, `Button`, `Modal`)
+* **Responsive Design:** รองรับทั้ง Mobile และ Desktop ด้วย Tailwind utilities (`md:`, `lg:`)
+
+---
+
+## 5. State Management & Data Flow (การจัดการ State)
+
+* **Local State:** ใช้ `useState` และ `useReducer` สำหรับ State ที่ทำงานอยู่ภายใน Component เดียว
+* **Feature State:** ใช้ Custom Hooks (เช่น `useStock.ts`) หุ้ม Logic สำหรับดึง/ปรับปรุงข้อมูล
+* **Global State:** ใช้ React Context API สำหรับข้อมูลระดับแอปพลิเคชัน เช่น:
+  * Theme / Layout State (Sidebar กาง/พับ)
+  * Authentication State (ข้อมูล User ปัจจุบัน)
+  * User Menus / Permissions State
+* **Prop Drilling Mitigation:** เนื่องจากโปรเจกต์ไม่ใช้ Redux/Zustand หากมีการส่ง Props ซ้อนกันลึกเกิน 3 ระดับ ให้พิจารณาใช้ Component Composition (ส่งผ่าน `children`) หรือสร้าง Context เฉพาะจุด
+
+---
+
+## 6. Authentication & Permission Design (ระบบยืนยันตัวตนและสิทธิ์)
+
+### JWT & Routing
+1. **Login:** รับ JWT Token และบันทึกลง `localStorage` (Axios Interceptors จะแนบ Token เข้าไปใน Header แบบ Bearer อัตโนมัติในทุก Request)
+2. **Protected Routes:** ควบคุมโดย Route Guards (เช่น `<ProtectedRoute />`) ที่จะตรวจสอบสถานะ Token หากไม่มีหรือหมดอายุ จะ Redirect ไปหน้า `/login`
+
+### Menu-Based ACL (Access Control List)
+ระบบสิทธิ์ผูกติดกับ "เมนู" ไม่ใช่ Role โดยตรง Frontend จะแสดงผลตามสิทธิ์ `mn_user_menus` ที่ส่งมาจาก Backend:
+* `can_view`: ถ้าเป็น false จะไม่สามารถเข้าถึง Route นั้นได้เลย
+* `can_create`: ซ่อน/แสดงปุ่ม "เพิ่มข้อมูล"
+* `can_update`: ซ่อน/แสดงปุ่ม "แก้ไข" หรือ Action ภายในตาราง
+* `can_delete`: ซ่อน/แสดงปุ่ม "ลบ/ยกเลิก" 
+* **Implementation:** ใน Frontend จะมีฟังก์ชัน Helper หรือ Hook `usePermission('menu-code')` คืนค่า Object สิทธิ์ เพื่อใช้เช็คก่อน Render UI
+
+---
+
+## 7. Error Handling & Feedback (การจัดการข้อผิดพลาด)
+
+เพื่อให้ UX เป็นไปในทิศทางเดียวกัน:
+* **API Errors:**
+  * ใช้ **SweetAlert2** สำหรับ Error ระดับรุนแรง (เช่น บันทึกข้อมูลผิดพลาด ระบบล่ม)
+  * ใช้ **Sonner (Toast)** สำหรับแจ้งเตือนทั่วไป (เช่น อัปเดตข้อมูลสำเร็จ)
+* **Loading States:**
+  * แสดง Spinner หรือ Skeleton Loading ขณะกำลังโหลด Data
+  * กรณี Action บนปุ่ม (เช่น ปุ่ม Submit) ต้องมี Loading State ภายในปุ่มเพื่อป้องกัน User กดซ้ำ (Double Click)
+* **Empty States:** ตารางที่ไม่มีข้อมูล ต้องมีรูปภาพหรือข้อความสื่อสารชัดเจน (เช่น "ไม่พบข้อมูลที่ค้นหา")
+
+---
+
+## 8. Coding Standards (มาตรฐานการเขียนโค้ด)
+
+1. **Naming Conventions:**
+   * **Component & Interface:** `PascalCase` (เช่น `RepairMainTable.tsx`, `interface RepairData`)
+   * **Variables, Functions, Hooks:** `camelCase` (เช่น `handleEdit`, `useFetchData`)
+   * **Constants:** `UPPER_SNAKE_CASE` (เช่น `MAX_PAGE_SIZE`, `API_URL`)
+2. **TypeScript Strictness:** 
+   * ห้ามใช้ `any` พร่ำเพรื่อ ให้กำหนด Type หรือ Interface ให้ชัดเจน
+   * Optional props ให้ใส่ `?` ให้ถูกต้อง
+3. **Clean Code:**
+   * ฟังก์ชันไม่ควรยาวเกินไป ควรแยก Logic ออกเป็น Custom Hook หรือ Helper Function ย่อย
+   * เลี่ยงการทำ Nested Ternary Operator ลึกๆ แนะนำให้เขียนแยกเป็น Function (เช่น `getStatusBadge()`)
+
+---
+
+## 9. AI Agent / Stitch Guidelines (สำหรับ Context ของ AI)
+
+หากนำเอกสารฉบับนี้ไปใช้เป็น Context ให้กับ AI Assistant (เช่น Stitch, Cursor, Copilot) ให้ AI ปฏิบัติตามกฎกติกา (Hard Rules) เหล่านี้อย่างเคร่งครัดเมื่อมีการ Generate Code:
+
+### 🚨 AI Strict Rules (DOs and DON'Ts)
+1. **DO NOT** ใช้ `any` Type ใน TypeScript เด็ดขาด ให้สร้าง Interface หรือ Type เสมอ
+2. **DO NOT** สร้างไฟล์ CSS ใหม่ ให้ใช้ Tailwind CSS Utilities ควบคุม Layout และสีทั้งหมด
+3. **ALWAYS** เคารพโครงสร้าง Feature-Based หากทำระบบใหม่ (เช่น Billing) ให้สร้างโฟลเดอร์ `src/features/billing/` และแบ่งย่อยเป็น `components`, `hooks`, `pages`, `services` 
+4. **ALWAYS** ใช้ named exports สำหรับ Components ปกติ (`export const MyComponent`) และใช้ `export default` เฉพาะกับ Page Components ที่ต้องทำ Lazy Loading ใน Router
+5. **ALWAYS** ใช้ `sonner` (`toast.success()`, `toast.error()`) สำหรับแจ้งเตือนสถานะการกระทำ (Action Status) และใช้ `sweetalert2` สำหรับกล่องโต้ตอบการยืนยัน (Confirmation Dialogs) ก่อนทำการลบหรือแก้ไขข้อมูลสำคัญ
+6. **IMPORT PATHS:** จัดกลุ่ม Import อย่างเป็นระเบียบ (Third-party packages (React, Icons) -> Global/Shared Components -> Feature Components)
+
+### 🧩 Standard Code Patterns (สำหรับ AI อ้างอิงเวลา Gen Code)
+
+**1. API Service Pattern:**
+```typescript
+// features/{feature-name}/services/api.ts
+import api from '../../../services/api'; // Axios instance
+import { MyData, PaginationParams, PaginatedResponse } from '../types';
+
+export const fetchData = async (params: PaginationParams): Promise<PaginatedResponse<MyData>> => {
+  const response = await api.get('/endpoint', { params });
+  return response.data;
+};
+```
+
+**2. Modern UI Container Pattern (V4 Style):**
+ให้ใช้ Component Wrapper ที่มีความโค้งมน (`rounded-[2.5rem]`) และมี Header สีเข้ม (Dark Mode Header) พร้อมลูกเล่นแสงไฟ (Glow Effect) เสมอ:
+```tsx
+import { IconName } from 'lucide-react'; // หรือ react-icons
+
+export const MyFeatureContainer = () => {
+  return (
+    <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden transition-all hover:shadow-md">
+      {/* 🧾 Standard V4 Header Bar */}
+      <div className="bg-gray-950 px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500 relative overflow-hidden group">
+        {/* Glow Effect */}
+        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500 rounded-full blur-[100px] opacity-10 -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:opacity-20 transition-opacity" />
+        
+        <div className="flex items-center gap-4 relative z-10">
+          <div className="p-3 bg-gray-900 border border-gray-800 text-orange-500 rounded-2xl shadow-sm group-hover:scale-105 transition-transform">
+             <IconName size={28} />
+          </div>
+          <div>
+            <h3 className="text-xl font-semibold text-white tracking-tight leading-tight">ชื่อหัวข้อ (Title)</h3>
+            <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-widest opacity-80 leading-none">
+              คำอธิบาย (Subtitle)
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* 📄 Content Area */}
+      <div className="p-6">
+        {/* Render ข้อมูลหรือตารางที่นี่ */}
+      </div>
+    </div>
+  );
+};
+```
+
+**3. Standard Status Badge Pattern:**
+การทำป้ายกำกับ (Badge) ให้ใช้โครงสร้าง Tailwind แบบเจาะจงสี (เช่น `emerald`, `amber`, `rose`) ตามสถานะ:
+```tsx
+<span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 shadow-sm uppercase tracking-wider">
+  <FaCheck className="w-3 h-3" /> ปกติ
+</span>
+```
+
+---
+**Document Revision:** v1.0.1 (Optimized for AI Agents - Sunshine v2.0+)
