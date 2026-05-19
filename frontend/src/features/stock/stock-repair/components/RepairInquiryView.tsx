@@ -264,9 +264,9 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
               <div className={`flex-1 space-y-10 min-w-0 transition-all duration-500`}>
                 {/* Quick Stats Summary */}
                 <section className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <SummaryCard label="จำนวนครั้งที่เข้าซ่อม" value={repairHistory.length} unit="ครั้ง" icon={TbHistory} color="orange" isActive isTransparent />
-                  <SummaryCard label="ต้นทุนสะสมรวม" value={totals.total.toLocaleString()} unit="บาท" icon={TbReceiptTax} color="emerald" isActive isTransparent />
-                  <SummaryCard label="เลขไมล์ล่าสุด" value="1,240" unit="km" icon={TbUserCircle} color="blue" isActive isTransparent />
+                  <SummaryCard label="จำนวนครั้งที่เข้าซ่อม" value={repairHistory.length} unit="ครั้ง" icon={TbHistory} color="orange" isActive />
+                  <SummaryCard label="ต้นทุนสะสมรวม" value={totals.total.toLocaleString()} unit="บาท" icon={TbReceiptTax} color="emerald" isActive />
+                  <SummaryCard label="เลขไมล์ล่าสุด" value="1,240" unit="km" icon={TbUserCircle} color="blue" isActive />
                 </section>
 
                 {/* History Table */}

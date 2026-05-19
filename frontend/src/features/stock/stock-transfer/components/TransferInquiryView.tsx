@@ -141,9 +141,9 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
               {/* History Table */}
               <div className="flex-1 space-y-10 min-w-0">
                 <section className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <SummaryCard label="จำนวนครั้งที่โอนย้าย" value={transferHistory.length} unit="ครั้ง" icon={TbArrowsTransferDown} color="orange" isActive isTransparent />
-                  <SummaryCard label="สถานะปัจจุบัน" value={vehicleInfo.status} unit="" icon={TbBuildingWarehouse} color="emerald" isActive isTransparent />
-                  <SummaryCard label="ตำแหน่งปัจจุบัน" value={vehicleInfo.warehouse_id} unit="" icon={TbUserCircle} color="blue" isActive isTransparent />
+                  <SummaryCard label="จำนวนครั้งที่โอนย้าย" value={transferHistory.length} unit="ครั้ง" icon={TbArrowsTransferDown} color="orange" isActive />
+                  <SummaryCard label="สถานะปัจจุบัน" value={vehicleInfo.status} unit="" icon={TbBuildingWarehouse} color="emerald" isActive />
+                  <SummaryCard label="ตำแหน่งปัจจุบัน" value={vehicleInfo.warehouse_id} unit="" icon={TbUserCircle} color="blue" isActive />
                 </section>
 
                 <div className="bg-white rounded-[3rem] border border-gray-100 shadow-xl shadow-gray-200/10 overflow-hidden">

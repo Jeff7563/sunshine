@@ -1,3 +1,12 @@
+/**
+ * SummaryCard — ERP-style summary metric card
+ * McLaren Color System: White 70% / Orange 20% / Black 5% / Gray 5%
+ *
+ * Usage:
+ *   <SummaryCard icon={TbTools} label="ทั้งหมด" value={12} unit="รายการ" color="orange" />
+ *   <SummaryCard icon={TbTools} label="เสร็จสิ้น" value={8} unit="รายการ" color="emerald" isActive onClick={...} />
+ */
+
 import React from 'react';
 import { IconType } from 'react-icons';
 
@@ -8,11 +17,83 @@ interface SummaryCardProps {
   unit: string;
   color: 'orange' | 'emerald' | 'amber' | 'blue' | 'purple' | 'gray' | 'red' | 'indigo' | 'cyan' | 'rose';
   isActive?: boolean;
-  isDark?: boolean;
-  isTransparent?: boolean;
   onClick?: () => void;
   isLoading?: boolean;
 }
+
+// ─── Color Tokens (muted, ERP-friendly, ไม่ฉูด) ──────────────────────────────
+const colorMap = {
+  orange: {
+    iconBg:       'bg-orange-100',
+    iconText:     'text-orange-600',
+    activeBar:    'border-l-orange-500',
+    activeBorder: 'border-orange-300',
+    valueText:    'text-orange-600',
+  },
+  emerald: {
+    iconBg:       'bg-emerald-100',
+    iconText:     'text-emerald-600',
+    activeBar:    'border-l-emerald-500',
+    activeBorder: 'border-emerald-300',
+    valueText:    'text-emerald-700',
+  },
+  amber: {
+    iconBg:       'bg-amber-100',
+    iconText:     'text-amber-600',
+    activeBar:    'border-l-amber-500',
+    activeBorder: 'border-amber-300',
+    valueText:    'text-amber-700',
+  },
+  blue: {
+    iconBg:       'bg-blue-100',
+    iconText:     'text-blue-600',
+    activeBar:    'border-l-blue-500',
+    activeBorder: 'border-blue-300',
+    valueText:    'text-blue-700',
+  },
+  purple: {
+    iconBg:       'bg-purple-100',
+    iconText:     'text-purple-600',
+    activeBar:    'border-l-purple-500',
+    activeBorder: 'border-purple-300',
+    valueText:    'text-purple-700',
+  },
+  gray: {
+    iconBg:       'bg-gray-100',
+    iconText:     'text-gray-500',
+    activeBar:    'border-l-gray-500',
+    activeBorder: 'border-gray-300',
+    valueText:    'text-gray-700',
+  },
+  red: {
+    iconBg:       'bg-red-100',
+    iconText:     'text-red-600',
+    activeBar:    'border-l-red-500',
+    activeBorder: 'border-red-300',
+    valueText:    'text-red-700',
+  },
+  indigo: {
+    iconBg:       'bg-indigo-100',
+    iconText:     'text-indigo-600',
+    activeBar:    'border-l-indigo-500',
+    activeBorder: 'border-indigo-300',
+    valueText:    'text-indigo-700',
+  },
+  cyan: {
+    iconBg:       'bg-cyan-100',
+    iconText:     'text-cyan-600',
+    activeBar:    'border-l-cyan-500',
+    activeBorder: 'border-cyan-300',
+    valueText:    'text-cyan-700',
+  },
+  rose: {
+    iconBg:       'bg-rose-100',
+    iconText:     'text-rose-600',
+    activeBar:    'border-l-rose-500',
+    activeBorder: 'border-rose-300',
+    valueText:    'text-rose-700',
+  },
+};
 
 const SummaryCard: React.FC<SummaryCardProps> = ({
   icon: Icon,
@@ -20,107 +101,11 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
   value,
   unit,
   color,
-  isActive,
-  isDark,
-  isTransparent,
+  isActive = false,
   onClick,
-  isLoading
+  isLoading = false,
 }) => {
-  const colorMap = {
-    // ... same as before
-    orange: {
-      bg: 'bg-orange-50',
-      text: 'text-orange-600',
-      iconBg: 'bg-orange-100',
-      iconText: 'text-orange-500',
-      activeBorder: 'border-orange-600',
-      ring: 'ring-orange-500/20',
-      bar: 'bg-orange-500',
-    },
-    emerald: {
-      bg: 'bg-emerald-50',
-      text: 'text-emerald-600',
-      iconBg: 'bg-emerald-100',
-      iconText: 'text-emerald-500',
-      activeBorder: 'border-emerald-600',
-      ring: 'ring-emerald-500/20',
-      bar: 'bg-emerald-500',
-    },
-    amber: {
-      bg: 'bg-amber-50',
-      text: 'text-amber-600',
-      iconBg: 'bg-amber-100',
-      iconText: 'text-amber-500',
-      activeBorder: 'border-amber-600',
-      ring: 'ring-amber-500/20',
-      bar: 'bg-amber-500',
-    },
-    blue: {
-      bg: 'bg-blue-50',
-      text: 'text-blue-600',
-      iconBg: 'bg-blue-100',
-      iconText: 'text-blue-500',
-      activeBorder: 'border-blue-600',
-      ring: 'ring-blue-500/20',
-      bar: 'bg-blue-500',
-    },
-    purple: {
-      bg: 'bg-purple-50',
-      text: 'text-purple-600',
-      iconBg: 'bg-purple-100',
-      iconText: 'text-purple-500',
-      activeBorder: 'border-purple-600',
-      ring: 'ring-purple-500/20',
-      bar: 'bg-purple-500',
-    },
-    gray: {
-      bg: 'bg-gray-50',
-      text: 'text-gray-700',
-      iconBg: 'bg-gray-100',
-      iconText: 'text-gray-500',
-      activeBorder: 'border-gray-600',
-      ring: 'ring-gray-500/20',
-      bar: 'bg-gray-500',
-    },
-    red: {
-      bg: 'bg-red-50',
-      text: 'text-red-600',
-      iconBg: 'bg-red-100',
-      iconText: 'text-red-500',
-      activeBorder: 'border-red-600',
-      ring: 'ring-red-500/20',
-      bar: 'bg-red-500',
-    },
-    indigo: {
-      bg: 'bg-indigo-50',
-      text: 'text-indigo-600',
-      iconBg: 'bg-indigo-100',
-      iconText: 'text-indigo-500',
-      activeBorder: 'border-indigo-600',
-      ring: 'ring-indigo-500/20',
-      bar: 'bg-indigo-500',
-    },
-    cyan: {
-      bg: 'bg-cyan-50',
-      text: 'text-cyan-600',
-      iconBg: 'bg-cyan-100',
-      iconText: 'text-cyan-500',
-      activeBorder: 'border-cyan-600',
-      ring: 'ring-cyan-500/20',
-      bar: 'bg-cyan-500',
-    },
-    rose: {
-      bg: 'bg-rose-50',
-      text: 'text-rose-600',
-      iconBg: 'bg-rose-100',
-      iconText: 'text-rose-500',
-      activeBorder: 'border-rose-600',
-      ring: 'ring-rose-500/20',
-      bar: 'bg-rose-500',
-    },
-  };
-
-  const colors = colorMap[color] || colorMap.orange;
+  const c = colorMap[color] ?? colorMap.orange;
 
   return (
     <button
@@ -128,50 +113,39 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       onClick={onClick}
       disabled={!onClick}
       className={`
-        relative overflow-hidden
-        ${isTransparent ? 'bg-transparent' : (isDark ? 'bg-gray-950' : 'bg-white')}
-        rounded-2xl px-6 py-4
-        flex items-center gap-5
-        border-2 transition-all duration-200
-        ${isActive && !isDark && !isTransparent 
-          ? `${colors.activeBorder} shadow-md z-20` 
-          : `${isDark ? 'border-orange-500/20' : 'border-gray-100'} shadow-xl shadow-gray-200/5 z-10`
+        relative w-full text-left bg-white
+        rounded-xl border-l-4 border
+        px-5 py-4 flex items-center gap-4
+        transition-all duration-150
+        ${isActive
+          ? `${c.activeBar} ${c.activeBorder} shadow-sm`
+          : 'border-l-transparent border-gray-100 hover:border-gray-200 hover:shadow-sm'
         }
-        ${isDark ? 'hover:border-orange-500/40 hover:shadow-orange-500/10' : 'hover:border-gray-200 hover:bg-gray-50/50'}
-        ${!onClick ? 'cursor-default' : 'cursor-pointer active:scale-[0.98]'}
+        ${!onClick ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}
       `}
     >
-      {isDark && (
-        <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-      )}
-
-      {/* Icon Section */}
-      <div className={`
-        relative z-10 p-3 rounded-xl shrink-0
-        ${isDark ? 'bg-white/5 border border-white/10' : colors.iconBg} ${colors.iconText}
-      `}>
-        <Icon size={26} />
+      {/* Icon */}
+      <div className={`p-2.5 rounded-lg shrink-0 ${c.iconBg} ${c.iconText}`}>
+        <Icon size={20} />
       </div>
 
-      {/* Content Section */}
-      <div className="relative z-10 text-left flex-1 min-w-0">
-        <p className={`text-sm font-bold ${isDark ? 'text-white/40' : 'text-gray-500'} mb-1 uppercase tracking-widest leading-none`}>
+      {/* Content */}
+      <div className="flex-1 min-w-0">
+        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide leading-none mb-1.5 truncate">
           {label}
         </p>
-        <div className="flex items-baseline gap-2">
-          {isLoading ? (
-            <div className={`h-7 w-24 ${isDark ? 'bg-white/5' : 'bg-gray-100'} rounded-lg mt-1`} />
-          ) : (
-            <>
-              <span className={`text-2xl font-bold tabular-nums tracking-tighter leading-none ${isDark ? 'text-white' : 'text-gray-950'}`}>
-                {value}
-              </span>
-              <span className={`text-sm font-bold ${isDark ? 'text-white/20' : 'text-gray-400'} uppercase`}>
-                {unit}
-              </span>
-            </>
-          )}
-        </div>
+        {isLoading ? (
+          <div className="h-6 w-20 bg-gray-100 rounded animate-pulse" />
+        ) : (
+          <div className="flex items-baseline gap-1.5">
+            <span className={`text-2xl font-semibold tabular-nums leading-none ${isActive ? c.valueText : 'text-gray-900'}`}>
+              {value}
+            </span>
+            <span className="text-xs font-medium text-gray-400 uppercase">
+              {unit}
+            </span>
+          </div>
+        )}
       </div>
     </button>
   );
