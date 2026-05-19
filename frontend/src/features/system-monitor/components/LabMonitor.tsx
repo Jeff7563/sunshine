@@ -68,13 +68,13 @@ const LabMonitor: React.FC<LabMonitorProps> = ({
               onClick={() => setViewMode('incidents')}
               className={`px-4 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${viewMode === 'incidents' ? 'bg-red-500 text-white shadow-lg shadow-red-900/20' : 'text-gray-400 hover:text-gray-200'}`}
             >
-              Incident Logs
+              บันทึกเหตุการณ์
             </button>
             <button
               onClick={() => setViewMode('audits')}
               className={`px-4 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${viewMode === 'audits' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20' : 'text-gray-400 hover:text-gray-200'}`}
             >
-              Audit Feed
+              บันทึกการตรวจสอบ
             </button>
           </div>
         </div>

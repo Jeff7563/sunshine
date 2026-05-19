@@ -46,7 +46,7 @@ export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) =>
   });
 
   // TEMPORARY BYPASS: อนุญาตให้เข้าถึงทุกหน้าได้ชั่วคราวระหว่างการพัฒนา (เพื่อแก้ปัญหาติด 403)
-  const hasAccess = true; // allowAdminBypass || hasModuleAccess;
+  const hasAccess = true || allowAdminBypass || hasModuleAccess;
 
   const reason = (() => {
     if (error) return error;

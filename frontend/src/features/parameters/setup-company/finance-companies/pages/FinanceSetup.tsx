@@ -1,10 +1,14 @@
 import { useState, useMemo, useEffect } from 'react';
 import { TbPlus, TbX, TbBuildingBank } from 'react-icons/tb';
-import { FaBuildingColumns } from 'react-icons/fa6';
+import { FaBuildingColumns, FaFloppyDisk, FaPlus } from 'react-icons/fa6';
+import { BiUser } from 'react-icons/bi';
+import Swal from 'sweetalert2';
 import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
+import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio';
+import TransferButton from '../../shared/components/TransferButton';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
@@ -286,21 +290,9 @@ const FinanceSetup = () => {
             <div className="lg:col-span-3">
               <OrganizationTypeRadio
                 value={formData.organizationType}
-                onChange={(e) => setFormData({ ...formData, organizationType: e.target.value as OrganizationType, branch: "" })}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                <option value="head-office">สำนักงาน</option>
-                <option value="branch">สาขา</option>
-              </select>
-            </div>
-
-            <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">สาขา</span>
-              <FormInput
-                label="สาขา"
-                placeholder="สาขาใต้"
-                value={formData.branch ?? ""}
-                onChange={(value) => setFormData({ ...formData, branch: String(value) })}
+                onChange={(value) => setFormData({ ...formData, organizationType: value, branch: "" })}
+                branchValue={formData.branch}
+                onBranchChange={(value) => setFormData({ ...formData, branch: value })}
               />
             </div>
 
