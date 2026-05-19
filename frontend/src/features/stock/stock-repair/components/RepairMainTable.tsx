@@ -52,7 +52,7 @@ const RepairMainTable = ({
       {/* 🧾 Standard V4 Header Bar */}
       <div className="bg-gray-950 px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-orange-500 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500 rounded-full blur-[100px] opacity-10 -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:opacity-20 transition-opacity" />
-        
+
         <div className="flex items-center gap-4 relative z-10">
           <div className="p-3 bg-gray-900 border border-gray-800 text-orange-500 rounded-2xl shadow-sm group-hover:scale-105 transition-transform">
             <Icon size={28} />
@@ -103,49 +103,49 @@ const RepairMainTable = ({
                     {getStatusBadge(item.current_status)}
                   </td>
                   <td className="px-6 py-6">
-                    <div className="font-semibold text-gray-900 text-base font-mono tracking-wider">{item.chassis_no}</div>
+                    <div className="font-semibold text-gray-950 text-base font-mono tracking-wider">{item.chassis_no}</div>
                   </td>
                   <td className="px-6 py-6">
-                    <div className="text-base text-gray-700 font-semibold uppercase">{item.license_plate || '-'}</div>
+                    <div className="text-base text-gray-950 font-semibold uppercase">{item.license_plate || '-'}</div>
                   </td>
                   <td className="px-6 py-6">
-                    <div className="font-semibold text-gray-800 text-base truncate max-w-[200px]">{item.model_desc || item.model_name}</div>
+                    <div className="font-semibold text-gray-950 text-base truncate max-w-[200px]">{item.model_desc || item.model_name}</div>
                   </td>
                   <td className="px-6 py-6 text-center">
-                    <div className="text-base font-semibold text-gray-500 uppercase">{item.sub_model || '-'}</div>
+                    <div className="text-base font-semibold text-gray-950 uppercase">{item.sub_model || '-'}</div>
                   </td>
                   <td className="px-6 py-6 text-center">
-                    <div className="text-base font-semibold text-gray-500 uppercase">{item.color || '-'}</div>
+                    <div className="text-base font-semibold text-gray-950 uppercase">{item.color || '-'}</div>
                   </td>
-                  <td className="px-6 py-6 text-center text-gray-800 font-semibold text-base tabular-nums">
+                  <td className="px-6 py-6 text-center text-gray-950 font-semibold text-base tabular-nums">
                     {item.record_date}
                   </td>
-                  <td className="px-6 py-6 text-right font-black text-gray-950 tabular-nums text-lg">
+                  <td className="px-6 py-6 text-right font-semibold text-gray-950 tabular-nums text-lg">
                     {total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>
                   <td className="px-6 py-6">
                     <div className="flex justify-center gap-3">
                       {!isInactive ? (
                         <>
-                          <button 
-                            onClick={(e) => { e.stopPropagation(); onEdit(item); }} 
-                            className="w-10 h-10 rounded-2xl flex items-center justify-center bg-white border border-gray-100 shadow-sm hover:bg-blue-50 hover:border-blue-100 transition-all active:scale-90 group/btn" 
+                          <button
+                            onClick={(e) => { e.stopPropagation(); onEdit(item); }}
+                            className="w-10 h-10 rounded-2xl flex items-center justify-center bg-white border border-gray-100 shadow-sm hover:bg-blue-50 hover:border-blue-100 transition-all active:scale-90 group/btn"
                             title="แก้ไขข้อมูล"
                           >
                             <TbPencil className="w-5 h-5 text-blue-600 group-hover/btn:scale-110 transition-transform" />
                           </button>
-                          <button 
-                            onClick={(e) => { e.stopPropagation(); onCancelRequest(item.id, ''); }} 
-                            className="w-10 h-10 rounded-2xl flex items-center justify-center bg-white border border-gray-100 shadow-sm hover:bg-red-600 hover:border-red-600 transition-all active:scale-90 group/btn shadow-red-50" 
+                          <button
+                            onClick={(e) => { e.stopPropagation(); onCancelRequest(item.id, ''); }}
+                            className="w-10 h-10 rounded-2xl flex items-center justify-center bg-white border border-gray-100 shadow-sm hover:bg-red-600 hover:border-red-600 transition-all active:scale-90 group/btn shadow-red-50"
                             title="ยกเลิกรายการ"
                           >
                             <TbBan className="w-5 h-5 text-red-600 group-hover/btn:text-white group-hover/btn:scale-110 transition-all" />
                           </button>
                         </>
                       ) : (
-                        <button 
-                          onClick={(e) => { e.stopPropagation(); onEdit(item); }} 
-                          className="w-10 h-10 rounded-2xl flex items-center justify-center bg-slate-600 text-white shadow-lg shadow-slate-200 hover:bg-slate-700 hover:scale-105 transition-all active:scale-90 group/btn" 
+                        <button
+                          onClick={(e) => { e.stopPropagation(); onEdit(item); }}
+                          className="w-10 h-10 rounded-2xl flex items-center justify-center bg-slate-600 text-white shadow-lg shadow-slate-200 hover:bg-slate-700 hover:scale-105 transition-all active:scale-90 group/btn"
                           title="ดูข้อมูล"
                         >
                           <FaMagnifyingGlass className="w-5 h-5 group-hover:rotate-12 transition-transform" />
@@ -160,12 +160,12 @@ const RepairMainTable = ({
         </table>
       </div>
       <div className="px-6 py-4 bg-gray-50/30 border-t border-gray-100">
-        <Pagination 
-          currentPage={currentPage} 
-          totalItems={totalItems} 
-          pageSize={pageSize} 
-          onPageChange={onPageChange} 
-          onPageSizeChange={onPageSizeChange} 
+        <Pagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={onPageChange}
+          onPageSizeChange={onPageSizeChange}
         />
       </div>
     </div>

@@ -71,30 +71,30 @@ const RepairDashboard = ({
         headerActions={
           <div className="flex items-center gap-6">
             <div className="w-80">
-              <SearchBar 
-                value={searchTerm} 
-                onChange={setSearchTerm} 
-                placeholder="ค้นหาเลข JOB, เลขตัวถัง..." 
-                isTransparent 
+              <SearchBar
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหาเลข JOB, เลขตัวถัง..."
+                isTransparent
               />
             </div>
             <div className="h-8 w-px bg-gray-800" /> {/* Divider */}
             <div className="flex items-center gap-1.5 p-1 bg-gray-900 border border-gray-800 rounded-xl shadow-inner shrink-0">
-              <button 
-                onClick={() => setStatusFilter('pending')} 
-                className={`px-4 py-1.5 rounded-lg text-[10px] font-bold transition-all ${statusFilter === 'pending' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+              <button
+                onClick={() => setStatusFilter('pending')}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${statusFilter === 'pending' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
               >
                 รอดำเนินการ
               </button>
-              <button 
-                onClick={() => setStatusFilter('recorded')} 
-                className={`px-4 py-1.5 rounded-lg text-[10px] font-bold transition-all ${statusFilter === 'recorded' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+              <button
+                onClick={() => setStatusFilter('recorded')}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${statusFilter === 'recorded' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
               >
                 เสร็จสิ้น
               </button>
-              <button 
-                onClick={() => setStatusFilter('all')} 
-                className={`px-4 py-1.5 rounded-lg text-[10px] font-bold transition-all ${statusFilter === 'all' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+              <button
+                onClick={() => setStatusFilter('all')}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${statusFilter === 'all' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
               >
                 ทั้งหมด
               </button>
