@@ -13,7 +13,7 @@ import { usePagination } from '@/features/stock/hooks/usePagination';
 
 import { MOCK_CAR_RESERVATIONS } from '@/mocks';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// ─── Typess ────────────────────────────────────────────────────────────────────
 
 type PrinterType = 'laser' | 'dot_matrix';
 type BookingSource = 'all' | 'ipad' | 'general';

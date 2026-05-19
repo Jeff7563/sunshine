@@ -1,5 +1,5 @@
 // Main Application Entry Point
-// Main App Component
+// Main App Componenttt
 
 import { BrowserRouter as Router } from 'react-router-dom';
 import { AuthProvider } from './features/auth';

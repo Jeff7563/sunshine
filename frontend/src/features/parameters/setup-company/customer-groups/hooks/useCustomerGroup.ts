@@ -7,7 +7,7 @@ export const useCustomerGroup = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchCustomerGroups = async () => {
+  const fetchData = async () => {
     setLoading(true);
     setError(null);
     try {
@@ -22,8 +22,8 @@ export const useCustomerGroup = () => {
   };
 
   useEffect(() => {
-    fetchCustomerGroups();
+    fetchData();
   }, []);
 
-  return { data, loading, error, refetch: fetchCustomerGroups };
+  return { data, loading, error, refetch: fetchData };
 };
