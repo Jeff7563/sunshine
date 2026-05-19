@@ -17,7 +17,7 @@ export const healthAPI = {
   checkBackend: async (): Promise<HealthStatus> => {
     const start = Date.now();
     try {
-      // พยายามเรียก endpoint พื้นฐานเพื่อเช็คว่า backend ยังอยู่ไหม
+      // พยายามเรียก endpoint พื้นฐานเพื่อเช็คว่า backend ยังอยู่ไหม[[]]
       // ในที่นี้สมมติว่าเป็น /auth/me หรือถ้ามี /health ก็จะดีมาก
       await api.get('/auth/me');
       return {
