@@ -11,5 +11,6 @@ export { default as StickyFormHeader } from './StickyFormHeader';
 export { default as InquiryButton } from './InquiryButton';
 export { default as SearchBar } from './SearchBar';
 export { default as ActionSpeedDial } from './ActionSpeedDial';
+export { default as FieldError } from './FieldError';
 export * from './LoadingSkeleton';
 export * from './types';

@@ -18,6 +18,7 @@ interface BackendVendorCompany {
   vendor_type?: string;
   account_code?: string;
   customer_ref_id?: string | null;
+  vendor_ref_id?: string;
   tax_id?: string;
   org_type?: string;
   branch_no?: string;
@@ -37,6 +38,7 @@ const mapToVendorCompany = (item: BackendVendorCompany): VendorCompany => ({
   vendor_type: (item.vendor_type === 'COMPANY' || item.vendor_type === 'PERSON') ? item.vendor_type : 'COMPANY',
   account_code: item.account_code ?? '',
   customer_ref_id: item.customer_ref_id?.toString() ?? '',
+  vendor_ref_id: item.vendor_ref_id ?? '',
   tax_id: item.tax_id ?? '',
   org_type: (item.org_type === 'HQ' || item.org_type === 'BRANCH') ? item.org_type : 'HQ',
   branch_no: item.branch_no ?? '',
@@ -52,13 +54,13 @@ const mapToBackendPayload = (data: VendorCompanyFormData) => ({
   address: data.address,
   phone_no: data.phone_no,
   email: data.email,
-  credit_term_days: data.credit_term_days,
+  credit_term_days: typeof data.credit_term_days === 'string' && data.credit_term_days === '' ? 0 : data.credit_term_days,
   vendor_type: data.vendor_type,
   account_code: data.account_code,
   customer_ref_id: data.customer_ref_id || null,
   tax_id: data.tax_id,
   org_type: data.org_type,
-  branch_no: data.branch_no,
+  branch_no: data.org_type === 'HQ' ? '' : data.branch_no,
   default_payment_method: data.default_payment_method,
   remark: data.remark,
   is_active: data.is_active,

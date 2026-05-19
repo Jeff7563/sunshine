@@ -23,6 +23,13 @@ import { type LookupColumn } from "@/components/LookupModal";
 import { vendorCompanyApi } from "../services/vendorCompanyApi";
 import { chartOfAccountsApi } from "../services/chartOfAccountsApi";
 import { customersApi } from "../services/customersApi";
+import {
+  type VendorFormErrors,
+  sanitizeDigits,
+  sanitizePhoneInput,
+  validateVendorForm,
+} from "../../../../../utils/vendorFormValidation";
+import { FieldError } from "@/components";
 
 const ACCOUNT_COLUMNS: LookupColumn[] = [
   { key: "account_code", label: "รหัสบัญชี", width: "150px" },
@@ -34,6 +41,12 @@ const CUSTOMER_COLUMNS: LookupColumn[] = [
   { key: "customer_code", label: "รหัสลูกค้า", width: "150px" },
   { key: "customer_name", label: "ชื่อลูกค้า" },
   { key: "phone_no", label: "เบอร์โทร", width: "120px" },
+];
+
+const VENDOR_COLUMNS: LookupColumn[] = [
+  { key: "vendor_id", label: "รหัสเจ้าหนี้", width: "100px" },
+  { key: "vendor_name", label: "ชื่อเจ้าหนี้" },
+  { key: "vendor_type", label: "ประเภท", width: "120px" },
 ];
 
 const VENDOR_TYPE_OPTIONS = [
@@ -54,14 +67,16 @@ const PAYMENT_METHOD_OPTIONS = [
 ] as const;
 
 const defaultFormData: VendorCompanyFormData = {
+  vendor_id: 0,
   vendor_name: "",
   address: "",
   phone_no: "",
   email: "",
-  credit_term_days: "",
+  credit_term_days: 0,
   vendor_type: "COMPANY",
   account_code: "",
   customer_ref_id: "",
+  vendor_ref_id: "",
   tax_id: "",
   org_type: "HQ",
   branch_no: "",
@@ -82,6 +97,7 @@ const VendorPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(false);
+  const [formErrors, setFormErrors] = useState<VendorFormErrors>({});
 
   // Lookup state
   const [accountLookupData, setAccountLookupData] = useState<
@@ -90,19 +106,51 @@ const VendorPage = () => {
   const [customerLookupData, setCustomerLookupData] = useState<
     Record<string, unknown>[]
   >([]);
+  const [vendorLookupData, setVendorLookupData] = useState<
+    Record<string, unknown>[]
+  >([]);
 
   const loadLookupData = async () => {
     try {
-      const [accounts, customers] = await Promise.all([
+      const [accounts, customers, vendors] = await Promise.all([
         chartOfAccountsApi.getAll(),
         customersApi.getAll(),
+        vendorCompanyApi.getAll(),
       ]);
       setAccountLookupData(accounts as Record<string, unknown>[]);
       setCustomerLookupData(customers as Record<string, unknown>[]);
+      setVendorLookupData(vendors as unknown as Record<string, unknown>[]);
     } catch (error) {
       setAccountLookupData([]);
       setCustomerLookupData([]);
+      setVendorLookupData([]);
     }
+  };
+
+  const getAccountDisplay = (code: string): string => {
+    if (!code) return "";
+    const account = accountLookupData.find(
+      (item: any) => String(item.account_code) === code,
+    );
+    return account ? `${code} - ${String(account.account_name || "")}` : code;
+  };
+
+  const getCustomerDisplay = (code: string): string => {
+    if (!code) return "";
+    const customer = customerLookupData.find(
+      (item: any) => String(item.customer_code) === code,
+    );
+    return customer
+      ? `${code} - ${String(customer.customer_name || "")}`
+      : code;
+  };
+
+  const getVendorDisplay = (code: string): string => {
+    if (!code) return "";
+    const vendor = vendorLookupData.find(
+      (item) => String(item.vendor_id) === code,
+    );
+    return vendor ? `${code} - ${String(vendor.vendor_name || "")}` : code;
   };
 
   useEffect(() => {
@@ -135,12 +183,10 @@ const VendorPage = () => {
     [items, searchTerm],
   );
 
-  // Reset to page 1 when search term changes
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
 
-  // Calculate paginated data
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
@@ -194,19 +240,55 @@ const VendorPage = () => {
     },
   ];
 
+  const clearFieldError = (field: keyof VendorCompanyFormData) => {
+    setFormErrors((prev: VendorFormErrors) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const applyFormUpdate = (
+    updater: (prev: VendorCompanyFormData) => VendorCompanyFormData,
+    fieldsToValidate: (keyof VendorCompanyFormData)[],
+  ) => {
+    setFormData((prev) => {
+      const next = updater(prev);
+      const validationErrors = validateVendorForm(next);
+
+      setFormErrors((prevErrors) => {
+        const updated = { ...prevErrors };
+        fieldsToValidate.forEach((field) => {
+          const message = validationErrors[field];
+          if (message) {
+            updated[field] = message;
+          } else {
+            delete updated[field];
+          }
+        });
+        return updated;
+      });
+
+      return next;
+    });
+  };
+
   const handleSubmit = async () => {
-    if (!formData.vendor_name || !formData.phone_no) {
+    const errors = validateVendorForm(formData);
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      const firstError = Object.values(errors).find(
+        (err) => typeof err === "string",
+      );
       await Alert.warning(
         "ข้อมูลไม่ครบถ้วน",
-        "กรุณาระบุชื่อเจ้าหนี้และเบอร์โทรศัพท์",
+        (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
       );
       return;
     }
 
-    if (formData.org_type === "BRANCH" && !formData.branch_no) {
-      await Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาระบุหมายเลขสาขา");
-      return;
-    }
+    setFormErrors({});
 
     try {
       if (editingId) {
@@ -232,8 +314,24 @@ const VendorPage = () => {
 
   const handleEdit = (item: VendorCompany) => {
     setEditingId(item.vendor_id);
-    const { id, ...editable } = item;
-    setFormData(editable);
+    setFormData({
+      vendor_id: item.vendor_id,
+      vendor_name: item.vendor_name,
+      address: item.address,
+      phone_no: item.phone_no,
+      email: item.email,
+      credit_term_days: item.credit_term_days,
+      vendor_type: item.vendor_type,
+      account_code: item.account_code,
+      customer_ref_id: item.customer_ref_id,
+      vendor_ref_id: item.vendor_ref_id,
+      tax_id: item.tax_id,
+      org_type: item.org_type,
+      branch_no: item.branch_no,
+      default_payment_method: item.default_payment_method,
+      remark: item.remark,
+      is_active: item.is_active,
+    });
     setShowForm(true);
     document
       .getElementById("form-section")
@@ -257,6 +355,7 @@ const VendorPage = () => {
 
   const resetForm = () => {
     setFormData(defaultFormData);
+    setFormErrors({});
     setEditingId(null);
     setShowForm(false);
   };
@@ -297,34 +396,82 @@ const VendorPage = () => {
           className="transition-all"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput
-              label="ชื่อเจ้าหนี้ / บริษัท"
-              placeholder="ระบุชื่อเจ้าหนี้ / บริษัท"
-              value={formData.vendor_name}
-              onChange={(value) =>
-                setFormData({ ...formData, vendor_name: String(value) })
-              }
-              required
+            <LookupInput
+              label="รหัสเจ้าหนี้"
+              placeholder="คลิกเพื่อค้นหารหัสเจ้าหนี้..."
+              value={String(formData.vendor_id || "")}
+              displayValue={getVendorDisplay(String(formData.vendor_id || ""))}
+              onChange={(val) => {
+                clearFieldError("vendor_id");
+                const numericValue = Number(val);
+                setFormData({
+                  ...formData,
+                  vendor_id:
+                    val === "" || Number.isNaN(numericValue) ? 0 : numericValue,
+                });
+              }}
+              onSelect={(item) => {
+                clearFieldError("vendor_id");
+                setFormData({
+                  ...formData,
+                  vendor_id: Number(item.vendor_id ?? 0),
+                });
+              }}
+              lookupColumns={VENDOR_COLUMNS}
+              lookupData={vendorLookupData}
+              lookupTitle="ค้นหารหัสเจ้าหนี้"
             />
-            <FormInput
-              label="เบอร์โทรศัพท์"
-              placeholder="เช่น 02-555-1234"
-              type="tel"
-              value={formData.phone_no}
-              onChange={(value) =>
-                setFormData({ ...formData, phone_no: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="E-mail"
-              placeholder="example@vendor.com"
-              type="email"
-              value={formData.email}
-              onChange={(value) =>
-                setFormData({ ...formData, email: String(value) })
-              }
-            />
+
+            <div>
+              <FormInput
+                label="ชื่อเจ้าหนี้ / บริษัท"
+                placeholder="ระบุชื่อเจ้าหนี้ / บริษัท"
+                value={formData.vendor_name}
+                onChange={(value) => {
+                  applyFormUpdate(
+                    (prev) => ({ ...prev, vendor_name: String(value) }),
+                    ["vendor_name"],
+                  );
+                }}
+                required
+              />
+              {formErrors.vendor_name && (
+                <FieldError message={formErrors.vendor_name} />
+              )}
+            </div>
+            <div>
+              <FormInput
+                label="เบอร์โทรศัพท์"
+                placeholder="เช่น 025551234"
+                type="tel"
+                value={formData.phone_no}
+                onChange={(value) => {
+                  const sanitizedPhone = sanitizePhoneInput(String(value));
+                  applyFormUpdate(
+                    (prev) => ({ ...prev, phone_no: sanitizedPhone }),
+                    ["phone_no"],
+                  );
+                }}
+              />
+              {formErrors.phone_no && (
+                <FieldError message={formErrors.phone_no} />
+              )}
+            </div>
+            <div>
+              <FormInput
+                label="E-mail"
+                placeholder="example@vendor.com"
+                type="email"
+                value={formData.email}
+                onChange={(value) => {
+                  applyFormUpdate(
+                    (prev) => ({ ...prev, email: String(value) }),
+                    ["email"],
+                  );
+                }}
+              />
+              {formErrors.email && <FieldError message={formErrors.email} />}
+            </div>
             <div className="md:col-span-2">
               <FormInput
                 label="ที่อยู่"
@@ -338,19 +485,32 @@ const VendorPage = () => {
               />
             </div>
 
-            <FormInput
-              label="เครดิต (วัน)"
-              placeholder="ระบุจำนวน (วัน)"
-              type="number"
-              value={formData.credit_term_days}
-              onChange={(value) =>
-                setFormData({ ...formData, credit_term_days: Number(value) })
-              }
-            />
+            <div>
+              <FormInput
+                label="เครดิต (วัน)"
+                placeholder="ระบุจำนวน (วัน)"
+                type="number"
+                value={formData.credit_term_days || ""}
+                onChange={(value) => {
+                  const digits = sanitizeDigits(String(value), 3);
+                  applyFormUpdate(
+                    (prev) => ({
+                      ...prev,
+                      credit_term_days: digits === "" ? 0 : Number(digits),
+                    }),
+                    ["credit_term_days"],
+                  );
+                }}
+              />
+              {formErrors.credit_term_days && (
+                <FieldError message={formErrors.credit_term_days} />
+              )}
+            </div>
             <LookupInput
               label="รหัสบัญชี"
               placeholder="คลิกเพื่อค้นหาบัญชี..."
               value={formData.account_code}
+              displayValue={getAccountDisplay(formData.account_code)}
               onChange={(val) =>
                 setFormData({ ...formData, account_code: val })
               }
@@ -363,12 +523,13 @@ const VendorPage = () => {
               lookupColumns={ACCOUNT_COLUMNS}
               lookupData={accountLookupData}
               lookupTitle="ค้นหารหัสบัญชี"
-              displayKey="account_name_th"
+              displayKey="account_name"
             />
             <LookupInput
               label="รหัสด้านลูกหนี้"
               placeholder="คลิกเพื่อค้นหาลูกค้า..."
               value={formData.customer_ref_id}
+              displayValue={getCustomerDisplay(formData.customer_ref_id)}
               onChange={(val) =>
                 setFormData({ ...formData, customer_ref_id: val })
               }
@@ -383,26 +544,40 @@ const VendorPage = () => {
               lookupTitle="ค้นหารหัสด้านลูกหนี้"
               displayKey="customer_name"
             />
-            <FormInput
-              label="เลขประจำตัวผู้เสียภาษี"
-              placeholder="เลขประจำตัวผู้เสียภาษี"
-              value={formData.tax_id}
-              onChange={(value) =>
-                setFormData({ ...formData, tax_id: String(value) })
-              }
-            />
+            <div>
+              <FormInput
+                label="เลขประจำตัวผู้เสียภาษี"
+                placeholder="เลขประจำตัวผู้เสียภาษี"
+                value={formData.tax_id}
+                onChange={(value) => {
+                  const sanitizedTaxId = sanitizeDigits(String(value), 13);
+                  applyFormUpdate(
+                    (prev) => ({ ...prev, tax_id: sanitizedTaxId }),
+                    ["tax_id"],
+                  );
+                }}
+              />
+              {formErrors.tax_id && <FieldError message={formErrors.tax_id} />}
+            </div>
             <div>
               <span className="block text-sm font-medium text-gray-700">
                 ประเภทสำนักงาน
               </span>
               <select
                 value={formData.org_type}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    org_type: e.target.value as OrgType,
-                  })
-                }
+                onChange={(e) => {
+                  const nextOrgType = e.target.value as OrgType;
+                  if (nextOrgType === "HQ") {
+                    clearFieldError("branch_no");
+                  }
+                  applyFormUpdate(
+                    (prev) => ({
+                      ...prev,
+                      org_type: nextOrgType,
+                    }),
+                    ["branch_no"],
+                  );
+                }}
                 className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
               >
                 {ORG_TYPE_OPTIONS.map((opt) => (
@@ -412,15 +587,23 @@ const VendorPage = () => {
                 ))}
               </select>
             </div>
-            <FormInput
-              label="หมายเลขสาขา"
-              placeholder="หมายเลขสาขา"
-              value={formData.branch_no}
-              onChange={(value) =>
-                setFormData({ ...formData, branch_no: String(value) })
-              }
-              disabled={formData.org_type === "HQ"}
-            />
+            <div>
+              <FormInput
+                label="หมายเลขสาขา"
+                placeholder="หมายเลขสาขา"
+                value={formData.branch_no}
+                onChange={(value) => {
+                  applyFormUpdate(
+                    (prev) => ({ ...prev, branch_no: String(value) }),
+                    ["branch_no"],
+                  );
+                }}
+                disabled={formData.org_type === "HQ"}
+              />
+              {formErrors.branch_no && (
+                <FieldError message={formErrors.branch_no} />
+              )}
+            </div>
 
             <div className="md:col-span-2 lg:col-span-3">
               <span className="block text-sm font-medium text-gray-700">

@@ -9,10 +9,11 @@ export interface VendorCompany {
   address: string;
   phone_no: string;
   email: string;
-  credit_term_days: number | '';
+  credit_term_days: number;
   vendor_type: VendorType;
   account_code: string;
   customer_ref_id: string;
+  vendor_ref_id: string;
   tax_id: string;
   org_type: OrgType;
   branch_no: string;
@@ -22,14 +23,16 @@ export interface VendorCompany {
 }
 
 export interface VendorCompanyFormData {
+  vendor_id: number;
   vendor_name: string;
   address: string;
   phone_no: string;
   email: string;
-  credit_term_days: number | '';
+  credit_term_days: number;
   vendor_type: VendorType;
   account_code: string;
   customer_ref_id: string;
+  vendor_ref_id: string;
   tax_id: string;
   org_type: OrgType;
   branch_no: string;
