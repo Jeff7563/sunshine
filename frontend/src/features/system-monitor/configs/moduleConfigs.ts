@@ -256,9 +256,72 @@ export const MODULE_CONFIGS: AppModule[] = [
         name: 'สาขา (Branches)',
         description: 'ตั้งค่ารายละเอียดและพิกัดสาขา',
         endpoints: [
-          { method: 'GET', url: '/stock/branches', description: 'รายการสาขาทั้งหมด' },
-          { method: 'POST', url: '/stock/branches', description: 'เพิ่มสาขาใหม่' },
-          { method: 'PUT', url: '/stock/branches/:id', description: 'แก้ไขข้อมูลสาขา' }
+          { method: 'GET', url: '/parameters/branches', description: 'รายการสาขาทั้งหมด' },
+          { method: 'POST', url: '/parameters/branches', description: 'เพิ่มสาขาใหม่' },
+          { method: 'PUT', url: '/parameters/branches/:id', description: 'แก้ไขข้อมูลสาขา' },
+          { method: 'DELETE', url: '/parameters/branches/:id', description: 'ลบข้อมูลสาขา' }
+        ]
+      },
+      {
+        id: 'param-vendor-company',
+        name: 'เจ้าหนี้ (Vendor Companies)',
+        description: 'จัดการข้อมูลเจ้าหนี้ / บริษัทคู่ค้า',
+        endpoints: [
+          { method: 'GET', url: '/company/vendors', description: 'ดึงรายการผู้ขาย/เจ้าหนี้ทั้งหมด' },
+          { 
+            method: 'POST', 
+            url: '/company/vendors', 
+            description: 'เพิ่มข้อมูลผู้ขาย/เจ้าหนี้ใหม่',
+            sampleData: {
+              "vendor_name": "ABC Supplier Co., Ltd.",
+              "address": "Bangkok",
+              "phone_no": "02-123-4567",
+              "email": "ap@abc.com",
+              "credit_term_days": 30,
+              "vendor_type": "COMPANY",
+              "account_code": "AP-001",
+              "customer_ref_id": null,
+              "tax_id": "1234567890123",
+              "org_type": "HQ",
+              "branch_no": "",
+              "default_payment_method": "CASH",
+              "remark": "",
+              "is_active": true
+            }
+          },
+          { 
+            method: 'PUT', 
+            url: '/company/vendors/:id', 
+            description: 'แก้ไขข้อมูลผู้ขาย/เจ้าหนี้',
+            sampleData: {
+              "vendor_name": "ABC Supplier Co., Ltd. (Updated)",
+              "address": "Bangkok Office",
+              "phone_no": "02-123-4567",
+              "email": "ap@abc.com",
+              "credit_term_days": 30,
+              "vendor_type": "COMPANY",
+              "account_code": "AP-001",
+              "customer_ref_id": null,
+              "tax_id": "1234567890123",
+              "org_type": "HQ",
+              "branch_no": "",
+              "default_payment_method": "CASH",
+              "remark": "",
+              "is_active": true
+            }
+          },
+          { method: 'DELETE', url: '/company/vendors/:id', description: 'ลบข้อมูลผู้ขาย/เจ้าหนี้' }
+        ]
+      },
+      {
+        id: 'param-name-prefix',
+        name: 'คำนำหน้าชื่อ (Name Prefixes)',
+        description: 'จัดการข้อมูลคำนำหน้าชื่อ',
+        endpoints: [
+          { method: 'GET', url: '/api/ctm/name-prefixes', description: 'ดึงรายการคำนำหน้าชื่อทั้งหมด' },
+          { method: 'POST', url: '/api/ctm/name-prefixes', description: 'เพิ่มคำนำหน้าชื่อใหม่' },
+          { method: 'PUT', url: '/api/ctm/name-prefixes/:id', description: 'แก้ไขคำนำหน้าชื่อ' },
+          { method: 'DELETE', url: '/api/ctm/name-prefixes/:id', description: 'ลบคำนำหน้าชื่อ' }
         ]
       },
       {
