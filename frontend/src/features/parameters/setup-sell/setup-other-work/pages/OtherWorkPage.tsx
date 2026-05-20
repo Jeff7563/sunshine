@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { TbX, TbPlus, TbBox } from "react-icons/tb";
+import { TbX, TbBox } from "react-icons/tb";
+import AddDataButton from "../../../shared/components/AddDataButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import LookupInput from "../../../../../components/LookupInput";
@@ -345,13 +346,7 @@ const OtherWorkPage = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
+        <AddDataButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

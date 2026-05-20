@@ -78,7 +78,7 @@ const NamePrefixSetup = () => {
       key: "name",
       width: "50%",
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -167,9 +167,6 @@ const NamePrefixSetup = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -177,6 +174,9 @@ const NamePrefixSetup = () => {
           placeholder="ค้นหารหัส, คำนำหน้าชื่อ..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 
@@ -184,7 +184,7 @@ const NamePrefixSetup = () => {
     <div className="space-y-6">
       <SetupPageHeader
         title="คำนำหน้าชื่อ"
-        subtitle="Setup Name Prefixes - จัดการข้อมูลคำนำหน้าชื่อ"
+        subtitle="จัดการข้อมูลคำนำหน้าชื่อ"
         icon={TbUser}
       />
 

@@ -210,14 +210,14 @@ const CustomerGroupSetup = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
-      )}
       <SearchFilter
         value={searchTerm}
         onChange={setSearchTerm}
         placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
       />
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 
@@ -225,7 +225,7 @@ const CustomerGroupSetup = () => {
     <div className="space-y-6">
       <SetupPageHeader
         title="กลุ่มลูกค้า"
-        subtitle="Setup Customer Groups - จัดการข้อมูลกลุ่มลูกค้า"
+        subtitle="จัดการข้อมูลกลุ่มลูกค้า"
         icon={TbUsers}
       />
 

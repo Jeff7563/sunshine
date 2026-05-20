@@ -14,7 +14,7 @@ import type { CompanySetupFormData, CompanyProfileItem } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import IsActive from "@/features/parameters/shared/components/IsActive";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 
 const defaultFormData: CompanySetupFormData = {
   license_key: "",
@@ -118,7 +118,7 @@ const SetupCompanyPage = () => {
       width: "15%",
       render: (item) => item.email || "-",
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -255,9 +255,6 @@ const SetupCompanyPage = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -265,6 +262,9 @@ const SetupCompanyPage = () => {
           placeholder="ค้นหา License, ชื่อบริษัท, เบอร์โทร, เลขภาษี..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 

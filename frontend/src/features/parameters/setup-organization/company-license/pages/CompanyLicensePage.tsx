@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { TbPlus, TbX, TbShieldCheck } from "react-icons/tb";
+import { TbX, TbShieldCheck } from "react-icons/tb";
+import AddDataButton from "../../../shared/components/AddDataButton";
 import { FaCertificate } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -89,7 +90,7 @@ const CompanyLicensePage = () => {
       width: "12%",
       render: (item: SoftwareLicenseCompany) => item.taxId || "-",
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -103,7 +104,7 @@ const CompanyLicensePage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "10%",
@@ -183,15 +184,6 @@ const CompanyLicensePage = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -199,6 +191,9 @@ const CompanyLicensePage = () => {
           placeholder="ค้นหาเลขลิขสิทธิ์, ชื่อบริษัท..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 

@@ -25,7 +25,10 @@ import {
   chartOfAccountsApi,
   type ChartOfAccountLookupItem,
 } from "../services/chartOfAccountsApi";
-import { customersApi, type CustomerLookupItem } from "../services/customersApi";
+import {
+  customersApi,
+  type CustomerLookupItem,
+} from "../services/customersApi";
 import {
   type VendorFormErrors,
   sanitizeDigits,
@@ -91,7 +94,10 @@ const defaultFormData: VendorCompanyFormData = {
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
-type VendorLookupItem = Pick<VendorCompany, "vendor_id" | "vendor_name" | "vendor_type">;
+type VendorLookupItem = Pick<
+  VendorCompany,
+  "vendor_id" | "vendor_name" | "vendor_type"
+>;
 
 const VendorPage = () => {
   const [items, setItems] = useState<VendorCompany[]>([]);
@@ -106,9 +112,15 @@ const VendorPage = () => {
   const [formErrors, setFormErrors] = useState<VendorFormErrors>({});
 
   // Lookup state
-  const [accountLookupData, setAccountLookupData] = useState<ChartOfAccountLookupItem[]>([]);
-  const [customerLookupData, setCustomerLookupData] = useState<CustomerLookupItem[]>([]);
-  const [vendorLookupData, setVendorLookupData] = useState<VendorLookupItem[]>([]);
+  const [accountLookupData, setAccountLookupData] = useState<
+    ChartOfAccountLookupItem[]
+  >([]);
+  const [customerLookupData, setCustomerLookupData] = useState<
+    CustomerLookupItem[]
+  >([]);
+  const [vendorLookupData, setVendorLookupData] = useState<VendorLookupItem[]>(
+    [],
+  );
 
   const loadLookupData = async () => {
     try {
@@ -227,7 +239,7 @@ const VendorPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -376,9 +388,6 @@ const VendorPage = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -386,6 +395,9 @@ const VendorPage = () => {
           placeholder="ค้นหาชื่อเจ้าหนี้, เบอร์โทรศัพท์, เลขภาษี..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 
@@ -393,7 +405,7 @@ const VendorPage = () => {
     <div className="space-y-6">
       <SetupPageHeader
         title="เจ้าหนี้"
-        subtitle="Setup Vendor Companies - จัดการข้อมูลเจ้าหนี้"
+        subtitle="จัดการข้อมูลเจ้าหนี้"
         icon={TbBuildingStore}
       />
 

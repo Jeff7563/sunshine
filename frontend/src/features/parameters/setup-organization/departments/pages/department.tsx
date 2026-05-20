@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { TbX, TbBuildingSkyscraper, TbPlus } from "react-icons/tb";
+import { TbX, TbBuildingSkyscraper } from "react-icons/tb";
+import AddDataButton from "../../../shared/components/AddDataButton";
 import { FaBuilding } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -80,7 +81,7 @@ const DepartmentPage = () => {
       width: "20%",
       render: (item: DepartmentResult) => item.remark || "-",
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -94,7 +95,7 @@ const DepartmentPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "10%",
@@ -175,15 +176,6 @@ const DepartmentPage = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -191,6 +183,9 @@ const DepartmentPage = () => {
           placeholder="ค้นหาชื่อแผนก, ประเภทองค์กร..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 

@@ -2,16 +2,16 @@ import { useState } from 'react';
 import { TbFolder } from 'react-icons/tb';
 import LookupModal, { type LookupColumn } from './LookupModal';
 
-interface LookupInputProps {
+interface LookupInputProps<T extends object> {
   label: string;
   placeholder: string;
   value: string;
   displayValue?: string;
   displayKey?: string;
   onChange: (value: string) => void;
-  onSelect: (item: Record<string, unknown>) => void;
+  onSelect: (item: T) => void;
   lookupColumns: LookupColumn[];
-  lookupData: Record<string, unknown>[];
+  lookupData: T[];
   lookupTitle: string;
   required?: boolean;
   /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */
@@ -20,7 +20,7 @@ interface LookupInputProps {
   selectOnRowClick?: boolean;
 }
 
-const LookupInput = ({
+const LookupInput = <T extends object,>({
   label,
   placeholder,
   value,
@@ -34,14 +34,15 @@ const LookupInput = ({
   required = false,
   lazy = false,
   selectOnRowClick = false,
-}: LookupInputProps) => {
+}: LookupInputProps<T>) => {
   const [showModal, setShowModal] = useState(false);
   const [internalDisplayValue, setInternalDisplayValue] = useState('');
 
-  const handleLookupSelect = (item: Record<string, unknown>) => {
+  const handleLookupSelect = (item: T) => {
     onSelect(item);
     if (displayKey) {
-      setInternalDisplayValue(String(item[displayKey] ?? ''));
+      const displaySource = item as Record<string, unknown>;
+      setInternalDisplayValue(String(displaySource[displayKey] ?? ''));
     }
     setShowModal(false);
   };

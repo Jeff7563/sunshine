@@ -107,7 +107,7 @@ const CustomerGradeSetup = () => {
       width: "20%",
       render: (item: CustomerGrade) => item.remark || "-",
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -197,9 +197,6 @@ const CustomerGradeSetup = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -207,6 +204,9 @@ const CustomerGradeSetup = () => {
           placeholder="ค้นหารหัสเกรด, ชื่อเกรด..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 
@@ -214,7 +214,7 @@ const CustomerGradeSetup = () => {
     <div className="space-y-6">
       <SetupPageHeader
         title="เกรดลูกค้า"
-        subtitle="Setup Customer Grades - จัดการข้อมูลเกรดลูกค้า"
+        subtitle="จัดการข้อมูลเกรดลูกค้า"
         icon={TbStar}
       />
 

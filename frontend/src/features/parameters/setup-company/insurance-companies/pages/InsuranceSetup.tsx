@@ -107,7 +107,7 @@ const InsuranceSetup = () => {
         </span>
       ),
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -207,9 +207,6 @@ const InsuranceSetup = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -217,6 +214,9 @@ const InsuranceSetup = () => {
           placeholder="ค้นหารหัส, ชื่อบริษัท..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 

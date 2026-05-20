@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { FiSave, FiEdit2, FiList } from "react-icons/fi";
-import { TbPlus, TbSettings, TbX } from "react-icons/tb";
+import { TbSettings, TbX } from "react-icons/tb";
+import AddDataButton from "../../../shared/components/AddDataButton";
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import { useMaritalStatus } from "../hooks/useMaritalStatus";
@@ -51,13 +52,7 @@ const MaritalStatusPage: React.FC = () => {
         />
 
         {!showForm && !isEditing && (
-          <button
-            onClick={() => setShowForm(true)}
-            className="flex items-center justify-center gap-2 bg-orange-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg hover:bg-orange-600 active:scale-95 transition-all w-full md:w-auto"
-          >
-            <TbPlus className="w-5 h-5" />
-            เพิ่มข้อมูล
-          </button>
+          <AddDataButton onClick={() => setShowForm(true)} />
         )}
       </div>
 
