@@ -1,9 +1,18 @@
+<<<<<<< HEAD
 import { useState, useMemo, useRef, useEffect } from "react";
 import { TbX, TbReceipt } from "react-icons/tb";
 import { FaPiggyBank } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import LookupInput from "../../../../../components/LookupInput";
 import type { LookupColumn } from "../../../../../components/LookupModal";
+=======
+﻿import { useState, useMemo, useRef, useEffect } from 'react';
+import { TbEdit, TbTrash, TbPlus, TbX, TbReceipt } from 'react-icons/tb';
+import { FaPiggyBank } from 'react-icons/fa6';
+import { Alert } from '../../../../../utils/sweetalert';
+import LookupInput from '../../../../../components/LookupInput';
+import type { LookupColumn } from '../../../../../components/LookupModal';
+>>>>>>> c210bc1da257681e17a68602b96640504cae594f
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
@@ -12,6 +21,7 @@ import FormSection from "../../../shared/components/FormSection";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { filterItems } from "../../../shared/utils/filterUtils";
 
+<<<<<<< HEAD
 import type { PaymentTypeFormData, PaymentTypeItem } from "../types";
 import {
   MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA,
@@ -21,6 +31,10 @@ import type { ColumnDefinition } from "../../../../../components/DashboardMainTa
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+=======
+import type { PaymentTypeFormData, PaymentTypeItem } from '../types';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+>>>>>>> c210bc1da257681e17a68602b96640504cae594f
 
 const getPaymentCodeDisplay = (code: string): string => {
   if (!code) return "";

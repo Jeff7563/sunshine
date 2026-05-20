@@ -1,5 +1,4 @@
 import type { CashierRegisterFormData, CashierRegisterItem } from '../types';
-import { CASHIER_REGISTER_MOCK_DATA } from '../mocks/lookupData';
 
 interface BackendCashierRegister {
   cashier_register_id?: number;
@@ -31,9 +30,11 @@ const mapToBackendPayload = (data: CashierRegisterFormData): BackendCashierRegis
   is_active: data.is_active,
 });
 
-// Mock data storage (in-memory)
-let mockRegisters: BackendCashierRegister[] = [...CASHIER_REGISTER_MOCK_DATA];
-let nextId = Math.max(...mockRegisters.map((r) => r.cashier_register_id ?? 0)) + 1;
+const CASHIER_REGISTER_UI_DATA: BackendCashierRegister[] = [];
+
+// ui data storage (in-memory)
+let uiRegisters: BackendCashierRegister[] = [...CASHIER_REGISTER_UI_DATA];
+let nextId = Math.max(...uiRegisters.map((r) => r.cashier_register_id ?? 0)) + 1;
 
 // Simulate API delay
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -41,7 +42,7 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export const cashierRegisterApi = {
   getCashierRegisters: async (): Promise<CashierRegisterItem[]> => {
     await delay(300);
-    const rows = Array.isArray(mockRegisters) ? mockRegisters : [];
+    const rows = Array.isArray(uiRegisters) ? uiRegisters : [];
     return rows.map(mapToCashierRegisterResult);
   },
 
@@ -53,35 +54,35 @@ export const cashierRegisterApi = {
       ...mapToBackendPayload(data),
     };
 
-    mockRegisters.push(newRegister);
+    uiRegisters.push(newRegister);
     return mapToCashierRegisterResult(newRegister);
   },
 
   updateCashierRegister: async (id: number, data: CashierRegisterFormData): Promise<CashierRegisterItem> => {
     await delay(300);
 
-    const index = mockRegisters.findIndex((item) => item.cashier_register_id === id);
+    const index = uiRegisters.findIndex((item) => item.cashier_register_id === id);
     if (index === -1) {
       throw new Error('Cashier register not found');
     }
 
-    mockRegisters[index] = {
-      ...mockRegisters[index],
+    uiRegisters[index] = {
+      ...uiRegisters[index],
       cashier_register_id: id,
       ...mapToBackendPayload(data),
     };
 
-    return mapToCashierRegisterResult(mockRegisters[index]);
+    return mapToCashierRegisterResult(uiRegisters[index]);
   },
 
   deleteCashierRegister: async (id: number): Promise<void> => {
     await delay(300);
 
-    const index = mockRegisters.findIndex((item) => item.cashier_register_id === id);
+    const index = uiRegisters.findIndex((item) => item.cashier_register_id === id);
     if (index === -1) {
       throw new Error('Cashier register not found');
     }
 
-    mockRegisters.splice(index, 1);
+    uiRegisters.splice(index, 1);
   },
 };

@@ -134,33 +134,33 @@ export const MODULE_CONFIGS: AppModule[] = [
       {
         id: 'inq-conditions',
         name: 'สอบถามตามเงื่อนไข',
-        description: 'ค้นหารถตามยี่ห้อ รุ่น สี และสถานะ (Mock)',
+        description: 'ค้นหารถตามยี่ห้อ รุ่น สี และสถานะ (ui)',
         endpoints: [
-          { method: 'GET', url: '/inquiry/mock/search-conditions', description: '[MOCK] ค้นหาตามเงื่อนไข' }
+          { method: 'GET', url: '/inquiry/ui/search-conditions', description: '[ui] ค้นหาตามเงื่อนไข' }
         ]
       },
       {
         id: 'inq-receiving',
         name: 'ตามวันที่รับรถ',
-        description: 'ตรวจสอบรถที่เข้าระบบตามช่วงวันที่รับ (Mock)',
+        description: 'ตรวจสอบรถที่เข้าระบบตามช่วงวันที่รับ (ui)',
         endpoints: [
-          { method: 'GET', url: '/inquiry/mock/search-receiving', description: '[MOCK] ค้นหาตามวันที่รับ' }
+          { method: 'GET', url: '/inquiry/ui/search-receiving', description: '[ui] ค้นหาตามวันที่รับ' }
         ]
       },
       {
         id: 'inq-transit',
         name: 'รถระหว่างทาง',
-        description: 'ตรวจสอบสถานะรถที่กำลังโอนย้าย (Mock)',
+        description: 'ตรวจสอบสถานะรถที่กำลังโอนย้าย (ui)',
         endpoints: [
-          { method: 'GET', url: '/inquiry/mock/in-transit', description: '[MOCK] ดึงรายการรถระหว่างทาง' }
+          { method: 'GET', url: '/inquiry/ui/in-transit', description: '[ui] ดึงรายการรถระหว่างทาง' }
         ]
       },
       {
         id: 'inq-sellable',
         name: 'รถพร้อมขาย',
-        description: 'ตรวจสอบรถที่มีสถานะว่างและพร้อมจำหน่าย (Mock)',
+        description: 'ตรวจสอบรถที่มีสถานะว่างและพร้อมจำหน่าย (ui)',
         endpoints: [
-          { method: 'GET', url: '/inquiry/mock/sellable', description: '[MOCK] รายการรถพร้อมขาย' }
+          { method: 'GET', url: '/inquiry/ui/sellable', description: '[ui] รายการรถพร้อมขาย' }
         ]
       }
     ]
@@ -216,15 +216,15 @@ export const MODULE_CONFIGS: AppModule[] = [
     id: 'sales',
     name: 'งานขาย (Sales)',
     icon: FaShoppingCart,
-    description: 'จัดการใบจองและงานขายรถ (สถานะ: Mock)',
+    description: 'จัดการใบจองและงานขายรถ (สถานะ: ui)',
     subModules: [
       {
         id: 'sales-main',
         name: 'ระบบงานขาย',
-        description: 'จัดการข้อมูลการขายและใบกำกับภาษี (Mocked)',
+        description: 'จัดการข้อมูลการขายและใบกำกับภาษี (uied)',
         endpoints: [
-          { method: 'GET', url: '/sales/mock/booking', description: '[MOCK] รายการใบจอง' },
-          { method: 'POST', url: '/sales/mock/invoice', description: '[MOCK] ออกใบกำกับภาษีขาย' }
+          { method: 'GET', url: '/sales/ui/booking', description: '[ui] รายการใบจอง' },
+          { method: 'POST', url: '/sales/ui/invoice', description: '[ui] ออกใบกำกับภาษีขาย' }
         ]
       }
     ]
@@ -233,14 +233,14 @@ export const MODULE_CONFIGS: AppModule[] = [
     id: 'premiums',
     name: 'ของแถม (Premiums)',
     icon: FaGift,
-    description: 'จัดการสต็อกของแถมและรายงาน (สถานะ: Mock)',
+    description: 'จัดการสต็อกของแถมและรายงาน (สถานะ: ui)',
     subModules: [
       {
         id: 'prem-reports',
         name: 'รายงานของแถม',
-        description: 'ตรวจสอบของแถมค้างจ่ายและความเคลื่อนไหว (Mocked)',
+        description: 'ตรวจสอบของแถมค้างจ่ายและความเคลื่อนไหว (uied)',
         endpoints: [
-          { method: 'GET', url: '/premiums/mock/reports', description: '[MOCK] รายงานสรุปของแถม' }
+          { method: 'GET', url: '/premiums/ui/reports', description: '[ui] รายงานสรุปของแถม' }
         ]
       }
     ]

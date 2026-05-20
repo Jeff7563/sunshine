@@ -93,7 +93,7 @@ const CarReservationReport = () => {
   }, [shouldScroll]);
 
   // ─── Derived / computed data ───────────────────────────────────────────────
-  // NOTE: Replace this mock logic with real hook (e.g. useCarReservation) when available.
+  // NOTE: Replace this ui logic with real hook (e.g. useCarReservation) when available.
   const summaryRows = useMemo<CarReservationRow[]>(() => {
     // TODO: replace with real data source
     return [];

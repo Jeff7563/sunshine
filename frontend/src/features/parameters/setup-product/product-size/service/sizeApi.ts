@@ -1,15 +1,5 @@
 import type { SizeApiPayload, SizeApiResponse, SizeFormData, SizeItem } from '../types';
-import { MOCK_SIZES } from '@/mocks/parameters';
-
-const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
-
-const getHeaders = (): HeadersInit => {
-	const token = localStorage.getItem('token');
-	return {
-		'Content-Type': 'application/json',
-		...(token ? { Authorization: `Bearer ${token}` } : {}),
-	};
-};
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 
 const mapSizeFromApi = (item: SizeApiResponse): SizeItem => ({
 	size_id: item.size_id,
@@ -22,18 +12,6 @@ const mapPayloadToApi = (form: SizeFormData): SizeApiPayload => ({
 	remark: form.remark,
 });
 
-const parseError = async (res: Response, fallbackMessage: string) => {
-	try {
-		const body = await res.json();
-		if (typeof body?.error === 'string' && body.error.trim()) {
-			return body.error;
-		}
-	} catch {
-		// Ignore JSON parse errors and use fallback message.
-	}
-	return fallbackMessage;
-};
-
 export const sizeApi = {
 	getAll: async (): Promise<SizeItem[]> => {
 		try {
@@ -43,10 +21,10 @@ export const sizeApi = {
 			}
 
 			const data = (await res.json()) as SizeApiResponse[];
-			return data.length > 0 ? data.map(mapSizeFromApi) : (MOCK_SIZES as any);
+			return data.length > 0 ? data.map(mapSizeFromApi) : (UI_SIZES as any);
 		} catch (error) {
-			console.warn('Backend unavailable, using MOCK_SIZES');
-			return MOCK_SIZES as any;
+			console.warn('Backend unavailable, using UI_SIZES');
+			return UI_SIZES as any;
 		}
 	},
 
@@ -102,3 +80,5 @@ export const sizeApi = {
 };
 
 export default sizeApi;
+
+

@@ -4,17 +4,7 @@ import type {
 	BrandFormData,
 	BrandItem,
 } from '../types';
-import { MOCK_BRANDS } from '@/mocks/parameters';
-
-const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
-
-const getHeaders = (): HeadersInit => {
-	const token = localStorage.getItem('token');
-	return {
-		'Content-Type': 'application/json',
-		...(token ? { Authorization: `Bearer ${token}` } : {}),
-	};
-};
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 
 const mapBrandFromApi = (item: BrandApiResponse): BrandItem => ({
 	id: item.brand_id,
@@ -31,18 +21,6 @@ const mapPayloadToApi = (form: BrandFormData, _categoryId: number): BrandApiPayl
 	is_active: form.is_active,
 });
 
-const parseError = async (res: Response, fallbackMessage: string) => {
-	try {
-		const body = await res.json();
-		if (typeof body?.error === 'string' && body.error.trim()) {
-			return body.error;
-		}
-	} catch {
-		// Ignore JSON parse errors and use fallback message.
-	}
-	return fallbackMessage;
-};
-
 export const brandApi = {
 	getAll: async (): Promise<BrandItem[]> => {
 		try {
@@ -55,10 +33,10 @@ export const brandApi = {
 			}
 
 			const data = (await res.json()) as BrandApiResponse[];
-			return data.length > 0 ? data.map(mapBrandFromApi) : (MOCK_BRANDS as any);
+			return data.length > 0 ? data.map(mapBrandFromApi) : (UI_BRANDS as any);
 		} catch (error) {
-			console.warn('Backend unavailable, using MOCK_BRANDS');
-			return MOCK_BRANDS as any;
+			console.warn('Backend unavailable, using UI_BRANDS');
+			return UI_BRANDS as any;
 		}
 	},
 
@@ -120,3 +98,5 @@ export const brandApi = {
 };
 
 export default brandApi;
+
+

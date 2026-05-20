@@ -1,37 +1,56 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useModule } from '../../../hooks';
+import { normalizeRoleCodes } from '@/regionAPI/auth/roleCodes';
 import { useAuth } from '../hooks/useAuth';
+import AuthLoadingScreen from './AuthLoadingScreen';
 
 interface ProtectedModuleRouteProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
-const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) => {
-  const { token, loading, isAdmin, modules, hasPermission } = useAuth();
+const normalizePath = (path: string): string => {
+  if (!path) return '/';
+  if (path.length > 1 && path.endsWith('/')) {
+    return path.slice(0, -1);
+  }
+  return path;
+};
+
+/**
+ * Component สำหรับป้องกันเส้นทางตามสิทธิ์โมดูล
+ * ถ้าไม่มีสิทธิ์เข้าถึงโมดูลนี้ จะแสดงหน้า 403
+ */
+export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) => {
+  const { modules, loading, error } = useModule();
+  const { logout, roleCodes } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const currentPath = normalizePath(location.pathname);
+  const flatModules = modules.flatMap((module) => [module, ...(module.children || [])]);
+  const firstModule = flatModules[0];
+  const displayRoleCodes = normalizeRoleCodes(roleCodes);
+  const accessibleModules = flatModules.slice(0, 8);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-slate-500 font-bold animate-pulse">กำลังตรวจสอบสิทธิ์โมดูล...</p>
-        </div>
-      </div>
-    );
+    return <AuthLoadingScreen message="กำลังตรวจสอบสิทธิ์..." />;
   }
 
-  if (!token) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
+  const hasModuleAccess = flatModules.some((module) => {
+    const modulePath = normalizePath(module.path || '/');
+    return currentPath === modulePath || currentPath.startsWith(`${modulePath}/`);
+  });
 
-  // Admins bypass module-level permission checks
-  if (isAdmin()) {
-    return <>{children}</>;
-  }
+  const reason = (() => {
+    if (error) return error;
+    if (flatModules.length === 0) {
+      return 'ไม่พบโมดูลที่ได้รับสิทธิ์สำหรับบัญชีนี้ หรือยังไม่ได้ผูก role/module permission';
+    }
+    return `เส้นทาง ${currentPath} ไม่อยู่ในรายการโมดูลที่บัญชีนี้ได้รับสิทธิ์`;
+  })();
 
-  // When modules are loaded, verify view permission for the current path
-  const currentPath = location.pathname.replace(/^\//, '');
-  if (modules.length > 0 && !hasPermission(currentPath, 'view')) {
+  if (!hasModuleAccess) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="text-center space-y-2">

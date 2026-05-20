@@ -11,7 +11,6 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ModelItem, ModelFormData } from '../types';
-import { MOCK_MODELS as MAIN_MODEL_MOCK_DATA, MOCK_BRANDS } from '../../../../../mocks';
 const MODEL_INITIAL_FORM: ModelFormData = {
   model_name: '',
   secondary_model_name: '',
@@ -22,8 +21,12 @@ const MODEL_INITIAL_FORM: ModelFormData = {
 };
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
+type BrandLookupItem = {
+  brand_id: number;
+  brand_name: string;
+};
 
-const brandLookupData = MOCK_BRANDS;
+const brandLookupData: BrandLookupItem[] = [];
 
 const getBrandDisplay = (brandId: number) => {
   if (!brandId) return '';
@@ -47,7 +50,7 @@ const ModelSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<ModelItem, ModelFormData>({
-    initialData: MAIN_MODEL_MOCK_DATA,
+    initialData: [],
     initialForm: MODEL_INITIAL_FORM,
     idField: 'model_id',
     searchFields: ['model_id', 'model_name', 'secondary_model_name', 'brand_id', 'remark', 'model_year'],
@@ -76,7 +79,7 @@ const ModelSetup = () => {
     },
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบรุ่นสินค้านี้?',
     entityLabel: 'รุ่นสินค้าหลัก',
-    // NOTE: hook will use modalApi when configured internally; if it defaults to mock mode, this still fixes errors
+    // NOTE: hook will use modalApi when configured internally; if it defaults to ui mode, this still fixes errors
   });
 
   const columns: ColumnDefinition<ModelItem>[] = [

@@ -25,7 +25,6 @@ import {
     TbCheck,
     TbTrash
 } from 'react-icons/tb';
-import { MOCK_TRANSFER_RECORDS, MOCK_PREMIUM_STOCK } from '@/mocks';
 import type { TransferVehicleItem } from '@/features/stock/stock-transfer/types';
 
 interface BranchTransferForm {
@@ -43,8 +42,11 @@ interface BranchOption {
     branch_name: string;
 }
 
+const TRANSFER_RECORDS_UI_ONLY: any[] = [];
+const PREMIUM_STOCK_UI_ONLY: TransferVehicleItem[] = [];
+
 // ข้อมูลสำหรับสาธิต (ถ้าไม่ได้ส่งมาผ่าน Props)
-const mockBranches: BranchOption[] = [
+const uiBranches: BranchOption[] = [
     { id: 1, branch_name: 'สำนักงานใหญ่' },
     { id: 2, branch_name: 'สาขาย่อย A' },
     { id: 3, branch_name: 'สาขาย่อย B' },
@@ -56,7 +58,7 @@ const BranchTransferPage = () => {
     const [tab, setTab] = useState<'info' | 'items'>('info');
     
     const [search, setSearch] = useState('');
-    const [records] = useState<any[]>(MOCK_TRANSFER_RECORDS);
+    const [records] = useState<any[]>(TRANSFER_RECORDS_UI_ONLY);
 
     const [form, setForm] = useState<BranchTransferForm>({
         transfer_code: 'TRF-' + Date.now().toString().slice(-6),
@@ -76,7 +78,7 @@ const BranchTransferPage = () => {
     });
 
     const [selectedItems, setSelectedItems] = useState<TransferVehicleItem[]>([]);
-    const [availableItems] = useState<TransferVehicleItem[]>(MOCK_PREMIUM_STOCK as any);
+    const [availableItems] = useState<TransferVehicleItem[]>(PREMIUM_STOCK_UI_ONLY);
 
     const handleSelectVehicle = (v: TransferVehicleItem) => {
         if (!selectedItems.find(item => item.id === v.id)) {
@@ -300,7 +302,7 @@ const BranchTransferPage = () => {
                                             className="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 outline-none text-sm font-bold bg-white"
                                         >
                                             <option value={0}>กรุณาเลือกสาขาต้นทาง</option>
-                                            {mockBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
+                                            {uiBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
                                         </select>
                                     </div>
                                 </div>
@@ -313,7 +315,7 @@ const BranchTransferPage = () => {
                                             className="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 outline-none text-sm font-bold bg-white"
                                         >
                                             <option value={0}>กรุณาเลือกสาขาปลายทาง</option>
-                                            {mockBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
+                                            {uiBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
                                         </select>
                                     </div>
                                 </div>

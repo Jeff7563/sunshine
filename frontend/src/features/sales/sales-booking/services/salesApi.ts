@@ -1,7 +1,6 @@
-// Sales Booking API Service
+﻿// Sales Booking API Service
 import { SalesOrderItem, SalesOrderFormData } from '../types';
-
-const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
+import { API_URL } from '@/regionAPI/pd';
 
 const getAuthToken = () => {
   return localStorage.getItem('token') || '';
@@ -89,3 +88,5 @@ export const salesBookingApi = {
     return response.json();
   },
 };
+
+

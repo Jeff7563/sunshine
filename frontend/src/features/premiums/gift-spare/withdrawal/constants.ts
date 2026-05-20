@@ -3,7 +3,7 @@ export interface ContractMock {
   freebies: { code: string; name: string; qty: number }[];
 }
 
-export const MOCK_CONTRACTS: ContractMock[] = [
+export const CONTRACTS_UI_ONLY: ContractMock[] = [
   {
     contractNo: 'CN-2604-1001',
     freebies: [
@@ -17,7 +17,7 @@ export const MOCK_CONTRACTS: ContractMock[] = [
   },
 ];
 
-export const MOCK_INQUIRY_RECORDS = [
+export const INQUIRY_RECORDS_UI_ONLY = [
     { id: 1, docNo: '01PK-260400265', date: '2024-04-22', customer: 'นางสาว ดวงดาว ดาวค้างฟ้า', total: 1845, status: 'เบิกแล้ว' },
     { id: 2, docNo: '01PK-260400264', date: '2024-04-21', customer: 'นาย ดาวอังคาร อยู่ดาวนาแม็ก', total: 1250, status: 'เบิกแล้ว' },
 ];

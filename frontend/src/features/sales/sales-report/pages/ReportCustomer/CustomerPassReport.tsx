@@ -1,27 +1,24 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from "../../../../stock/utils/excelUtils";
+import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
 import { FaArrowLeft } from 'react-icons/fa6';
 import {
   TbChartBar, TbFilter, TbPrinter, TbPlayerPlay,
   TbUser, TbDownload, TbFolder, TbBookmarkPlus,
   TbSortAscending, TbDeviceIpad, TbDeviceDesktop,
 } from 'react-icons/tb';
-import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
-import { usePagination } from '../../../../stock/hooks/usePagination';
+import { usePagination } from '@/features/stock/hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 
-// ─── Typess ────────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 type PrinterType = 'laser' | 'dot_matrix';
 type SortType = 'booking_no' | 'model_color';
 type BookingSource = 'all' | 'ipad' | 'general';
-type StatusCar = 'รถเก่า' | 'รถใหม่' | 'ทั้งหมด' ;
-type Sort = 'วันที่เปลี่ยน' | 'รหัสลูกค้า' | 'เลขที่สัญญา';
-type ReportType = 'แบบเต็ม' | 'แบบย่อ' ;
 
 interface CarReservationRow {
   id: number;
@@ -39,25 +36,28 @@ interface CarReservationRow {
   booking_source: BookingSource;
   deposit_amount: number;
   status: string;
-  payment_type: string;
-  status_car: StatusCar;
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-const CustomerPassReport = () => {
+const BookingUnsoldReport = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const [processedData, setProcessedData] = useState<CarReservationRow[]>([]);
- 
+
+  const {
+    currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
+    setCurrentPage, setPageSize,
+  } = usePagination(processedData);
+
   const { items: branches } = useSetupBranch();
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'à¹à¸­à¸”à¸¡à¸´à¸™à¸£à¸°à¸šà¸š';
 
-  // ─── Filter state ──────────────────────────────────────────────────────────
+  // â”€â”€â”€ Filter state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [filters, setFilters] = useState({
     branch_id: '', branch_name: '',
     sales_code: '',
@@ -67,30 +67,17 @@ const CustomerPassReport = () => {
     model: '', model_name: '',
     type_code: '', type_code_name: '',
     color: '', color_name: '',
-    payment_type: '', payment_type_name: '',
-     activities_type: '', activities_type_name: '', 
-    customer_group: '', customer_group_name: '', 
-    district: '', district_name: '',
-    seller: '', seller_name: '', 
-    subdistrict: '', subdistrict_name: '', 
-    province: '', province_name: '', 
-    customer: '',
-
   });
 
-  const [printerType, setPrinterType ] = useState<PrinterType>('dot_matrix');
+  const [printerType, setPrinterType] = useState<PrinterType>('laser');
   const [sortType, setSortType] = useState<SortType>('booking_no');
   const [bookingSource, setBookingSource] = useState<BookingSource>('all');
   const [shouldScroll, setShouldScroll] = useState(false);
-  const [statusCar, setStatusCar] = useState<StatusCar>('ทั้งหมด');
-  const [sort , setSort] = useState<Sort>('วันที่เปลี่ยน');
-  const [reportType, setReportType] = useState<ReportType>('แบบย่อ');
 
-  // ─── Modals ────────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Modals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [modals, setModals] = useState({
-    branch: false, sales: false, product_type: false, payment_type: false,
+    branch: false, sales: false, product_type: false,
     brand: false, model: false, type_code: false, color: false,
-    activities_type: false, customer_group: false, district: false, seller: false, subdistrict: false, province: false, customer_id: false,
   });
   const setModal = (key: keyof typeof modals, val: boolean) =>
     setModals((p) => ({ ...p, [key]: val }));
@@ -105,8 +92,8 @@ const CustomerPassReport = () => {
     }
   }, [shouldScroll]);
 
-  // ─── Derived / computed data ───────────────────────────────────────────────
-  // NOTE: Replace this mock logic with real hook (e.g. useCarReservation) when available.
+  // â”€â”€â”€ Derived / computed data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // NOTE: Replace this ui logic with real hook (e.g. useCarReservation) when available.
   const summaryRows = useMemo<CarReservationRow[]>(() => {
     // TODO: replace with real data source
     return [];
@@ -114,36 +101,12 @@ const CustomerPassReport = () => {
 
   const grandDeposit = processedData.reduce((s, r) => s + r.deposit_amount, 0);
 
-  // ─── Styles ────────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Styles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const inputCls =
     'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
- 
-  const NumberRangeField = ({
-    label, fromKey, toKey, icon: Icon,
-  }: { label: string; fromKey: keyof typeof filters; toKey: keyof typeof filters; icon?: any }) => (
-    <div className="flex flex-col group/field col-span-2">
-      <label className={labelCls + ' flex items-center gap-1.5'}>
-        {Icon && <Icon size={14} className="text-orange-400" />}
-        {label}
-      </label>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-gray-400 pointer-events-none">จาก</span>
-          <input type="number" min={0} value={filters[fromKey] as string}
-            onChange={(e) => setFilters((p) => ({ ...p, [fromKey]: e.target.value }))}
-            className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm" />
-        </div>
-        <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-gray-400 pointer-events-none">ถึง</span>
-          <input type="number" min={0} value={filters[toKey] as string}
-            onChange={(e) => setFilters((p) => ({ ...p, [toKey]: e.target.value }))}
-            className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm" />
-        </div>
-      </div>
-    </div>
-  );
-  // ─── Sub-components ────────────────────────────────────────────────────────
+
+  // â”€â”€â”€ Sub-components â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const LookupInput = ({
     label, value, onClick,
   }: { label: string; value: string; onClick: () => void }) => (
@@ -153,7 +116,7 @@ const CustomerPassReport = () => {
         <input
           readOnly
           value={value}
-          placeholder="-- ทั้งหมด --"
+          placeholder="-- à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸” --"
           onClick={onClick}
           className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
         />
@@ -167,38 +130,24 @@ const CustomerPassReport = () => {
     </div>
   );
 
-  // ─── Sidebar option groups ─────────────────────────────────────────────────
+  // â”€â”€â”€ Sidebar option groups â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const printerOptions: { val: PrinterType; label: string }[] = [
     { val: 'laser', label: 'Laser Print' },
     { val: 'dot_matrix', label: 'Dot Matrix' },
   ];
 
   const sortOptions: { val: SortType; label: string }[] = [
-    { val: 'booking_no', label: 'เรียงตามใบจอง' },
-    { val: 'model_color', label: 'เรียงตามรุ่น แบบ สี' },
+    { val: 'booking_no', label: 'à¹€à¸£à¸µà¸¢à¸‡à¸•à¸²à¸¡à¹ƒà¸šà¸ˆà¸­à¸‡' },
+    { val: 'model_color', label: 'à¹€à¸£à¸µà¸¢à¸‡à¸•à¸²à¸¡à¸£à¸¸à¹ˆà¸™ à¹à¸šà¸š à¸ªà¸µ' },
   ];
 
   const bookingSourceOptions: { val: BookingSource; label: string; icon: any }[] = [
-    { val: 'all', label: 'ทั้งหมด', icon: TbChartBar },
+    { val: 'all', label: 'à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”', icon: TbChartBar },
     { val: 'ipad', label: 'IPAD', icon: TbDeviceIpad },
-    { val: 'general', label: 'ทั่วไป', icon: TbDeviceDesktop },
-  ];
-  const statusCarOptions: { val: StatusCar; label: string }[] = [
-    { val: 'ทั้งหมด', label: 'ทั้งหมด' },
-    { val: 'รถใหม่', label: 'รถใหม่' },
-    { val: 'รถเก่า', label: 'รถเก่า' },
-  ];
-  const sortOptionsdata: { val: Sort; label: string }[] = [
-    { val: 'วันที่เปลี่ยน', label: 'วันที่เปลี่ยน' },
-    { val: 'รหัสลูกค้า', label: 'รหัสลูกค้า' },
-    { val: 'เลขที่สัญญา', label: 'เลขที่สัญญา' },
-  ];
-  const reportTypeOptions: { val: ReportType; label: string }[] = [
-    { val: 'แบบย่อ', label: 'แบบย่อ' },
-    { val: 'แบบเต็ม', label: 'แบบเต็ม' },
+    { val: 'general', label: 'à¸—à¸±à¹ˆà¸§à¹„à¸›', icon: TbDeviceDesktop },
   ];
 
-  // ─── Sidebar toggle button renderer ───────────────────────────────────────
+  // â”€â”€â”€ Sidebar toggle button renderer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const SidebarToggle = <T extends string>({
     value, options, onChange,
   }: {
@@ -211,11 +160,10 @@ const CustomerPassReport = () => {
         <button
           key={val}
           onClick={() => onChange(val)}
-          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-            value === val
+          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${value === val
               ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
               : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-          }`}
+            }`}
         >
           {value === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
           {Icon && <Icon size={16} />}
@@ -225,11 +173,11 @@ const CustomerPassReport = () => {
     </div>
   );
 
-  // ─── Render ────────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden">
 
-      {/* ── Top Bar ────────────────────────────────────────────────────────── */}
+      {/* â”€â”€ Top Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <div className="sticky top-0 z-10 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
         <div className="flex-1 flex items-center gap-3">
           <button
@@ -240,24 +188,24 @@ const CustomerPassReport = () => {
           </button>
           <PageHeader
             icon={TbBookmarkPlus}
-            title="รายงานการเปลียนรหัสลูกค้า"
+            title="à¸£à¸²à¸¢à¸‡à¸²à¸™à¸à¸²à¸£à¸‚à¸²à¸¢à¸£à¸–à¸ˆà¸­à¸‡"
             breadcrumbs={[
-              { label: 'ระบบการขาย', onClick: () => navigate('/sales') },
-              { label: 'รายงาน', onClick: () => navigate('/sales/report') },
-              { label: 'รายงานการเปลียนรหัสลูกค้า', active: true },
+              { label: 'à¸£à¸°à¸šà¸šà¸à¸²à¸£à¸‚à¸²à¸¢', onClick: () => navigate('/sales') },
+              { label: 'à¸£à¸²à¸¢à¸‡à¸²à¸™', onClick: () => navigate('/sales/report') },
+              { label: 'à¸£à¸²à¸¢à¸‡à¸²à¸™à¸à¸²à¸£à¸‚à¸²à¸¢à¸£à¸–à¸ˆà¸­à¸‡', active: true },
             ]}
           />
         </div>
 
         <div className="flex items-center gap-3">
           <button
-            onClick={() => exportRawToExcel(processedData, 'CustomerPassReport.xlsx')}
+            onClick={() => exportRawToExcel(processedData, 'BookingUnsoldReport.xlsx')}
             className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm"
           >
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
 
-          {/* Print — screen version triggers window.print(); for paper use printType */}
+          {/* Print â€” screen version triggers window.print(); for paper use printType */}
           <button
             onClick={() => window.print()}
             className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm"
@@ -272,74 +220,277 @@ const CustomerPassReport = () => {
             }}
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all shadow-xl shadow-orange-200/50"
           >
-            <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
+            <TbPlayerPlay size={18} /> à¸›à¸£à¸°à¸¡à¸§à¸¥à¸œà¸¥à¸«à¸™à¹‰à¸²à¸ˆà¸­
           </button>
         </div>
       </div>
-      {/* ── Main Content ───────────────────────────────────────────────────── */}
+
+      {/* â”€â”€ Main Content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <div className="flex-1 flex gap-0 overflow-hidden">
+
         {/* Left: Filter Form */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-gray-100">
-            {/* Row 1 — Branch & Sales code */}
+
+          <div className="grid grid-cols-2 gap-5">
+
+            {/* Row 1 â€” Branch & Sales code */}
             <LookupInput
-              label="เลขที่สัญญา"
-              value={filters.customer}
-              onClick={() => setModal('customer_id', true)}
+              label="à¸ˆà¸­à¸‡à¸—à¸µà¹ˆà¸ªà¸²à¸‚à¸²"
+              value={filters.branch_name}
+              onClick={() => setModal('branch', true)}
             />
-            <div className="grid grid-cols-2 gap-5">
-                {/* วันที่ — จากวันที่ / ถึงวันที่ */}
-             <div className="flex flex-col group/field">
-          <label className={labelCls}>จากวันที่</label>
-          <input
-           type="date"
-              value={filters.date_from}
-                  onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
-              className={inputCls}
-                  />
-                </div>
-
-                        <div className="flex flex-col group/field">
-                 <label className={labelCls}>ถึงวันที่</label>
-                 <input
-                  type="date"
-                  value={filters.date_to}
-              onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
-              className={inputCls}
-                  />
+            <div className="space-y-2 flex flex-col group/field">
+              <label className={labelCls}>à¸£à¸«à¸±à¸ªà¸žà¸™à¸±à¸à¸‡à¸²à¸™à¸‚à¸²à¸¢</label>
+              <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
+                <input
+                  type="text"
+                  value={filters.sales_code}
+                  placeholder="-- à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸” --"
+                  onChange={(e) => setFilters((p) => ({ ...p, sales_code: e.target.value }))}
+                  className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none bg-transparent"
+                />
+                <button
+                  onClick={() => setModal('sales', true)}
+                  className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+                >
+                  <TbFolder size={20} />
+                </button>
               </div>
-                   </div>
-          
+            </div>
 
-          {/* ── Result Table ──────────────────────────────────────────────── */}
-       
+            {/* Row 2 â€” Date range */}
+            <div className="space-y-2">
+              <label className={labelCls}>à¸§à¸±à¸™à¸—à¸µà¹ˆà¸ˆà¸­à¸‡ (à¸ˆà¸²à¸)</label>
+              <input
+                type="date"
+                value={filters.date_from}
+                onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
+                className={inputCls}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className={labelCls}>à¸–à¸¶à¸‡à¸§à¸±à¸™à¸—à¸µà¹ˆà¸ˆà¸­à¸‡</label>
+              <input
+                type="date"
+                value={filters.date_to}
+                onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
+                className={inputCls}
+              />
+            </div>
+
+            {/* Row 3 â€” Product type & Brand */}
+            <LookupInput
+              label="à¸›à¸£à¸°à¹€à¸ à¸—à¸ªà¸´à¸™à¸„à¹‰à¸²"
+              value={filters.product_type_name}
+              onClick={() => setModal('product_type', true)}
+            />
+            <LookupInput
+              label="à¸¢à¸µà¹ˆà¸«à¹‰à¸­"
+              value={filters.brand_name}
+              onClick={() => setModal('brand', true)}
+            />
+
+            {/* Row 4 â€” Model & Type */}
+            <LookupInput
+              label="à¸£à¸¸à¹ˆà¸™"
+              value={filters.model_name}
+              onClick={() => setModal('model', true)}
+            />
+            <LookupInput
+              label="à¹à¸šà¸š"
+              value={filters.type_code_name}
+              onClick={() => setModal('type_code', true)}
+            />
+
+            {/* Row 5 â€” Color (half row) */}
+            <LookupInput
+              label="à¸ªà¸µ"
+              value={filters.color_name}
+              onClick={() => setModal('color', true)}
+            />
+            <div /> {/* spacer */}
+          </div>
+
+          {/* â”€â”€ Result Table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {processedData.length > 0 && (
+            <div ref={resultRef} className="mt-8 print-section">
+              <DashboardMainTable
+                title="à¸£à¸²à¸¢à¸‡à¸²à¸™à¸à¸²à¸£à¸£à¸±à¸šà¸ˆà¸­à¸‡à¸£à¸–"
+                subtitle={`à¸£à¸§à¸¡à¸—à¸±à¹‰à¸‡à¸ªà¸´à¹‰à¸™: ${processedData.length} à¸£à¸²à¸¢à¸à¸²à¸£`}
+                icon={TbBookmarkPlus}
+                data={paginatedResults}
+                columns={[
+                  {
+                    header: '#',
+                    width: '60px',
+                    align: 'center',
+                    render: (_, idx) => (
+                      <span className="text-gray-400 font-bold">
+                        {(currentPage - 1) * pageSize + idx + 1}
+                      </span>
+                    ),
+                  },
+                  {
+                    header: 'à¹€à¸¥à¸‚à¸—à¸µà¹ˆà¹ƒà¸šà¸ˆà¸­à¸‡',
+                    key: 'booking_no',
+                    render: (row) => (
+                      <span className="text-orange-600 font-bold tracking-tight">{row.booking_no}</span>
+                    ),
+                  },
+                  {
+                    header: 'à¸§à¸±à¸™à¸—à¸µà¹ˆà¸ˆà¸­à¸‡',
+                    key: 'booking_date',
+                    render: (row) => (
+                      <span className="text-gray-700 font-bold tabular-nums">{row.booking_date}</span>
+                    ),
+                  },
+                  {
+                    header: 'à¸ªà¸²à¸‚à¸²',
+                    key: 'branch_name',
+                    render: (row) => <span className="text-gray-950 font-bold">{row.branch_name}</span>,
+                  },
+                  {
+                    header: 'à¸žà¸™à¸±à¸à¸‡à¸²à¸™à¸‚à¸²à¸¢',
+                    key: 'sales_name',
+                    render: (row) => <span className="text-gray-950 font-bold">{row.sales_name}</span>,
+                  },
+                  {
+                    header: 'à¸¥à¸¹à¸à¸„à¹‰à¸²',
+                    key: 'customer_name',
+                    render: (row) => <span className="text-gray-950 font-bold">{row.customer_name}</span>,
+                  },
+                  {
+                    header: 'à¸¢à¸µà¹ˆà¸«à¹‰à¸­ / à¸£à¸¸à¹ˆà¸™ / à¸ªà¸µ',
+                    render: (row) => (
+                      <div className="flex flex-col">
+                        <span className="text-gray-950 font-bold">{row.brand_name} {row.model_name}</span>
+                        <span className="text-gray-400 text-[12px] font-semibold">{row.type_name} Â· {row.color_name}</span>
+                      </div>
+                    ),
+                  },
+                  {
+                    header: 'à¹à¸«à¸¥à¹ˆà¸‡à¸ˆà¸­à¸‡',
+                    align: 'center',
+                    render: (row) => (
+                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${row.booking_source === 'ipad'
+                          ? 'bg-blue-50 text-blue-600 border border-blue-200'
+                          : 'bg-gray-50 text-gray-500 border border-gray-200'
+                        }`}>
+                        {row.booking_source === 'ipad' ? 'IPAD' : 'à¸—à¸±à¹ˆà¸§à¹„à¸›'}
+                      </span>
+                    ),
+                  },
+                  {
+                    header: 'à¹€à¸‡à¸´à¸™à¸ˆà¸­à¸‡',
+                    align: 'right',
+                    render: (row) => (
+                      <span className="text-gray-950 font-bold tabular-nums">
+                        {(row.deposit_amount || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                      </span>
+                    ),
+                  },
+                ]}
+                pagination={{
+                  currentPage,
+                  totalItems: totalResults,
+                  pageSize,
+                  onPageChange: setCurrentPage,
+                  onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); },
+                }}
+                footer={
+                  <div className="bg-gray-50/80 px-10 py-8 border-t-2 border-gray-100">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                      <div className="flex items-center gap-4">
+                        <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">
+                          à¸ªà¸£à¸¸à¸›à¸£à¸²à¸¢à¸à¸²à¸£à¸ˆà¸­à¸‡à¸—à¸±à¹‰à¸‡à¸ªà¸´à¹‰à¸™:
+                        </span>
+                        <div className="px-4 py-2 bg-white rounded-xl border border-gray-100 shadow-inner">
+                          <span className="text-2xl font-black text-gray-950 tracking-tighter">
+                            {processedData.length} à¸£à¸²à¸¢à¸à¸²à¸£
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end">
+                        <span className="text-base font-semibold text-orange-500 mb-2">à¸¢à¸­à¸”à¹€à¸‡à¸´à¸™à¸ˆà¸­à¸‡à¸£à¸§à¸¡à¸ªà¸¸à¸—à¸˜à¸´</span>
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-4xl font-black text-gray-950 tracking-tighter tabular-nums leading-none">
+                            {grandDeposit.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                          </span>
+                          <span className="text-sm font-bold text-gray-400 uppercase">à¸šà¸²à¸—</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              />
+            </div>
+          )}
         </div>
 
-           <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
+        {/* â”€â”€ Right: Filter Panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
           <div className="flex items-center gap-2">
             <TbFilter size={18} className="text-gray-400" />
-            <h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3>
+            <h3 className="text-[14px] font-bold text-gray-700">à¸•à¸±à¸§à¸à¸£à¸­à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥</h3>
           </div>
-          <div>
-            <label className="text-base font-semibold text-gray-700 ml-1">เรียงลำดับข้อมูล</label>
-            <SidebarToggle value={sort} options={sortOptionsdata} onChange={setSort} />
-          </div>
+
+          {/* Printer type */}
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">ประเภทเครื่องพิมพ์</label>
-            <SidebarToggle value={printerType} options={printerOptions} onChange={setPrinterType} />
+            <label className="text-base font-semibold text-gray-700 ml-1">à¸›à¸£à¸°à¹€à¸ à¸—à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸žà¸´à¸¡à¸žà¹Œ</label>
+            <SidebarToggle
+              value={printerType}
+              options={printerOptions}
+              onChange={setPrinterType}
+            />
           </div>
+
+          {/* Sort type */}
+          <div className="space-y-3">
+            <label className="text-base font-semibold text-gray-700 ml-1 flex items-center gap-2">
+              <TbSortAscending size={16} className="text-gray-400" /> à¸à¸²à¸£à¹€à¸£à¸µà¸¢à¸‡à¹ƒà¸™à¸£à¸²à¸¢à¸‡à¸²à¸™
+            </label>
+            <SidebarToggle
+              value={sortType}
+              options={sortOptions}
+              onChange={setSortType}
+            />
+          </div>
+
+          {/* Booking source */}
+          <div className="space-y-3">
+            <label className="text-base font-semibold text-gray-700 ml-1">à¸£à¸¹à¸›à¹à¸šà¸šà¸à¸²à¸£à¸ˆà¸­à¸‡</label>
+            <SidebarToggle
+              value={bookingSource}
+              options={bookingSourceOptions}
+              onChange={setBookingSource}
+            />
+          </div>
+
+          {/* Reporter info */}
+          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
+            <div className="flex items-center gap-2 text-gray-600">
+              <TbUser size={16} />
+              <span className="text-[11px] font-bold uppercase tracking-widest">à¹€à¸ˆà¹‰à¸²à¸«à¸™à¹‰à¸²à¸—à¸µà¹ˆà¸œà¸¹à¹‰à¸­à¸­à¸à¸£à¸²à¸¢à¸‡à¸²à¸™</span>
+            </div>
+            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
+          </div>
+
+          {/* Live summary (before running) */}
           {summaryRows.length > 0 && (
             <div className="space-y-2">
-              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สรุปผล</label>
+              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">à¸ªà¸£à¸¸à¸›à¸œà¸¥</label>
               <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 shadow-inner">
                 <div className="flex justify-between items-center">
-                  <span className="text-[12px] font-bold text-gray-400">รายการ</span>
-                  <span className="text-[14px] font-bold text-gray-900">{summaryRows.length} รายการ</span>
+                  <span className="text-[12px] font-bold text-gray-400">à¸£à¸²à¸¢à¸à¸²à¸£à¸ˆà¸­à¸‡</span>
+                  <span className="text-[14px] font-bold text-gray-900">{summaryRows.length} à¸£à¸²à¸¢à¸à¸²à¸£</span>
                 </div>
                 <div className="w-full h-px bg-gray-100" />
                 <div className="flex justify-between items-center">
-                  <span className="text-[12px] font-bold text-gray-400">เงินจองรวม</span>
+                  <span className="text-[12px] font-bold text-gray-400">à¹€à¸‡à¸´à¸™à¸ˆà¸­à¸‡à¸£à¸§à¸¡</span>
                   <span className="text-[13px] font-bold text-indigo-700 tabular-nums">
-                    {summaryRows.reduce((s, r) => s + r.deposit_amount, 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                    {summaryRows
+                      .reduce((s, r) => s + r.deposit_amount, 0)
+                      .toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
               </div>
@@ -347,12 +498,12 @@ const CustomerPassReport = () => {
           )}
         </div>
       </div>
-      
-      {/* ── Lookup Modals ──────────────────────────────────────────────────── */}
+
+      {/* â”€â”€ Lookup Modals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <LookupModal
         open={modals.branch}
-        title="เลือกสาขา"
-        columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]}
+        title="à¹€à¸¥à¸·à¸­à¸à¸ªà¸²à¸‚à¸²"
+        columns={[{ key: 'branch_code', label: 'à¸£à¸«à¸±à¸ª' }, { key: 'branch_name', label: 'à¸Šà¸·à¹ˆà¸­à¸ªà¸²à¸‚à¸²' }]}
         data={branches}
         onClose={() => setModal('branch', false)}
         onSelect={(s: any) => {
@@ -362,8 +513,8 @@ const CustomerPassReport = () => {
       />
       <LookupModal
         open={modals.sales}
-        title="เลือกพนักงานขาย"
-        columns={[{ key: 'sales_code', label: 'รหัส' }, { key: 'sales_name', label: 'ชื่อพนักงาน' }]}
+        title="à¹€à¸¥à¸·à¸­à¸à¸žà¸™à¸±à¸à¸‡à¸²à¸™à¸‚à¸²à¸¢"
+        columns={[{ key: 'sales_code', label: 'à¸£à¸«à¸±à¸ª' }, { key: 'sales_name', label: 'à¸Šà¸·à¹ˆà¸­à¸žà¸™à¸±à¸à¸‡à¸²à¸™' }]}
         data={[]} // TODO: inject from useSalesStaff hook
         onClose={() => setModal('sales', false)}
         onSelect={(s: any) => {
@@ -373,8 +524,8 @@ const CustomerPassReport = () => {
       />
       <LookupModal
         open={modals.product_type}
-        title="เลือกประเภทสินค้า"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]}
+        title="à¹€à¸¥à¸·à¸­à¸à¸›à¸£à¸°à¹€à¸ à¸—à¸ªà¸´à¸™à¸„à¹‰à¸²"
+        columns={[{ key: 'code', label: 'à¸£à¸«à¸±à¸ª' }, { key: 'name', label: 'à¸›à¸£à¸°à¹€à¸ à¸—' }]}
         data={[]} // TODO: inject from useProductTypes hook
         onClose={() => setModal('product_type', false)}
         onSelect={(t: any) => {
@@ -384,8 +535,8 @@ const CustomerPassReport = () => {
       />
       <LookupModal
         open={modals.brand}
-        title="เลือกยี่ห้อ"
-        columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]}
+        title="à¹€à¸¥à¸·à¸­à¸à¸¢à¸µà¹ˆà¸«à¹‰à¸­"
+        columns={[{ key: 'brand_code', label: 'à¸£à¸«à¸±à¸ª' }, { key: 'brand_name', label: 'à¸¢à¸µà¹ˆà¸«à¹‰à¸­' }]}
         data={brands}
         onClose={() => setModal('brand', false)}
         onSelect={(b: any) => {
@@ -395,8 +546,8 @@ const CustomerPassReport = () => {
       />
       <LookupModal
         open={modals.model}
-        title="เลือกรุ่น"
-        columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]}
+        title="à¹€à¸¥à¸·à¸­à¸à¸£à¸¸à¹ˆà¸™"
+        columns={[{ key: 'model_code', label: 'à¸£à¸«à¸±à¸ª' }, { key: 'model_name', label: 'à¸Šà¸·à¹ˆà¸­à¸£à¸¸à¹ˆà¸™' }]}
         data={models.filter((m) => !filters.brand || m.brand_id === Number(filters.brand))}
         onClose={() => setModal('model', false)}
         onSelect={(m: any) => {
@@ -406,8 +557,8 @@ const CustomerPassReport = () => {
       />
       <LookupModal
         open={modals.type_code}
-        title="เลือกแบบ"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อแบบ' }]}
+        title="à¹€à¸¥à¸·à¸­à¸à¹à¸šà¸š"
+        columns={[{ key: 'code', label: 'à¸£à¸«à¸±à¸ª' }, { key: 'name', label: 'à¸Šà¸·à¹ˆà¸­à¹à¸šà¸š' }]}
         data={[]} // TODO: inject from useTypeCode hook
         onClose={() => setModal('type_code', false)}
         onSelect={(t: any) => {
@@ -417,8 +568,8 @@ const CustomerPassReport = () => {
       />
       <LookupModal
         open={modals.color}
-        title="เลือกสี"
-        columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]}
+        title="à¹€à¸¥à¸·à¸­à¸à¸ªà¸µ"
+        columns={[{ key: 'color_code', label: 'à¸£à¸«à¸±à¸ª' }, { key: 'color_name', label: 'à¸Šà¸·à¹ˆà¸­à¸ªà¸µ' }]}
         data={colors}
         onClose={() => setModal('color', false)}
         onSelect={(c: any) => {
@@ -430,8 +581,10 @@ const CustomerPassReport = () => {
           setModal('color', false);
         }}
       />
+
       <ScrollToTop containerRef={scrollRef} />
     </div>
   );
 };
-export default CustomerPassReport;
+
+export default BookingUnsoldReport;

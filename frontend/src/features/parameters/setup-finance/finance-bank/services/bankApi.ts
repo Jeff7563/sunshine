@@ -1,14 +1,5 @@
-import type { BankFormData } from '../types';
-
-const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
-
-const getHeaders = () => {
-  const token = localStorage.getItem('token');
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-};
+﻿import type { BankFormData } from '../types';
+import { API_URL, getHeaders } from '@/regionAPI/og';
 
 export const bankApi = {
   getAll: async () => {
@@ -43,3 +34,5 @@ export const bankApi = {
     return res.json();
   },
 };
+
+

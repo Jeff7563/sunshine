@@ -1,9 +1,10 @@
-import { MOCK_DISTRICTS } from '../../../../../mocks/stockData';
 import type { DistrictFormData, DistrictItem } from '../types';
 
-// Generate unique IDs for mock data
+const UI_DISTRICTS: DistrictFormData[] = [];
+
+// Generate unique IDs for ui data
 let nextId = 100;
-let mockDistricts: DistrictItem[] = MOCK_DISTRICTS.map((d: any, idx: number) => ({
+let uiDistricts: DistrictItem[] = UI_DISTRICTS.map((d: any, idx: number) => ({
   ...d,
   district_id: idx + 1,
   id: idx + 1,
@@ -11,11 +12,11 @@ let mockDistricts: DistrictItem[] = MOCK_DISTRICTS.map((d: any, idx: number) => 
 
 export const districtApi = {
   getAll: async () => {
-    return mockDistricts;
+    return uiDistricts;
   },
   getByProvinceCode: async (provinceCode: string) => {
     if (!provinceCode) return [];
-    return mockDistricts.filter((d) => d.province_code === provinceCode);
+    return uiDistricts.filter((d) => d.province_code === provinceCode);
   },
   create: async (data: DistrictFormData) => {
     const newDistrict: DistrictItem = {
@@ -23,18 +24,20 @@ export const districtApi = {
       district_id: nextId++,
       id: nextId++,
     };
-    mockDistricts = [...mockDistricts, newDistrict];
+    uiDistricts = [...uiDistricts, newDistrict];
     return newDistrict;
   },
   update: async (id: number, data: DistrictFormData) => {
-    const index = mockDistricts.findIndex((d) => d.id === id);
+    const index = uiDistricts.findIndex((d) => d.id === id);
     if (index === -1) throw new Error('District not found');
-    const updated: DistrictItem = { ...mockDistricts[index], ...data };
-    mockDistricts = mockDistricts.map((d) => (d.id === id ? updated : d));
+    const current = uiDistricts[index];
+    if (!current) throw new Error('District not found');
+    const updated: DistrictItem = { ...current, ...data };
+    uiDistricts = uiDistricts.map((d) => (d.id === id ? updated : d));
     return updated;
   },
   delete: async (id: number) => {
-    mockDistricts = mockDistricts.filter((d) => d.id !== id);
+    uiDistricts = uiDistricts.filter((d) => d.id !== id);
     return { success: true };
   },
 };

@@ -1,8 +1,8 @@
 /**
- * ข้อมูลคงที่และ Mock Data สำหรับระบบติดตามใบสั่งซื้อ
+ * ข้อมูลคงที่และ ui Data สำหรับระบบติดตามใบสั่งซื้อ
  */
 
-export const MOCK_ORDERS = [
+export const ORDERS_UI_ONLY = [
     {
         orderId: 'PO-2024-001',
         customerName: 'เบส สาวมข.',
@@ -48,7 +48,7 @@ export const MOCK_ORDERS = [
     }
 ];
 
-export const MOCK_IN_TRANSIT = [
+export const IN_TRANSIT_UI_ONLY = [
     {
         transfer_code: 'TR-6705-001',
         transfer_date: '2024-05-01',

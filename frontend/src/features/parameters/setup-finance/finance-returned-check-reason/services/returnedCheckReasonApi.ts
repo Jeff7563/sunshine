@@ -1,4 +1,4 @@
-import api from '../../../../../services/api';
+﻿import api from '@/regionAPI/http';
 import type { ReturnedCheckReason, ReturnedCheckReasonFormData } from '../types';
 
 interface ApiResponse<T> {
@@ -63,3 +63,4 @@ export const returnedCheckReasonApi = {
     await api.delete(`/parameters/returned-check-reasons/${id}`);
   },
 };
+

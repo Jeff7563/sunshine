@@ -1,4 +1,4 @@
-import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
+import api, { USE_UI_DATA, uiDelay, type ApiResponse } from '../../services/stockApiBase';
 
 /**
  * 📊 STOCK REPORT API SERVICE
@@ -9,9 +9,9 @@ export const stockReportApi = {
    * ดึงข้อมูลรายงานสินค้าคงเหลือ (Inventory Report)
    */
   getInventory: async (filters?: any): Promise<any[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay(1000);
-      // ในอนาคตอาจแยก Mock Data รายงานออกมาต่างหาก
+    if (USE_UI_DATA) {
+      await uiDelay(1000);
+      // ในอนาคตอาจแยก ui Data รายงานออกมาต่างหาก
       return []; 
     }
     const res = await api.get<ApiResponse<any[]>>('/stock/reports/inventory', { params: filters });
@@ -22,8 +22,8 @@ export const stockReportApi = {
    * ดึงข้อมูลรายงานการรับรถ (Receive Report)
    */
   getReceiveSummary: async (filters?: any): Promise<any[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay(1000);
+    if (USE_UI_DATA) {
+      await uiDelay(1000);
       return [];
     }
     const res = await api.get<ApiResponse<any[]>>('/stock/reports/receive', { params: filters });
@@ -34,8 +34,8 @@ export const stockReportApi = {
    * ดึงข้อมูลรายงานการโอนย้าย (Transfer Report)
    */
   getTransferSummary: async (filters?: any): Promise<any[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay(1000);
+    if (USE_UI_DATA) {
+      await uiDelay(1000);
       return [];
     }
     const res = await api.get<ApiResponse<any[]>>('/stock/reports/transfer', { params: filters });
@@ -46,8 +46,8 @@ export const stockReportApi = {
    * ดึงข้อมูลรายงานรถค้างส่ง (In-Transit Report)
    */
   getInTransit: async (filters?: any): Promise<any[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay(1000);
+    if (USE_UI_DATA) {
+      await uiDelay(1000);
       return [];
     }
     const res = await api.get<ApiResponse<any[]>>('/stock/reports/in-transit', { params: filters });

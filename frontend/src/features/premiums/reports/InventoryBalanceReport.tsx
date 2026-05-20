@@ -5,8 +5,9 @@
 import { useState } from 'react';
 import { TbTable } from 'react-icons/tb';
 
-// Import Mock Data & Components
-import { REPORT_STOCK_BALANCE as MOCK_INVENTORY_BALANCE, INITIAL_INVENTORY_FILTERS } from '@/mocks';
+// Import ui Data & Components
+const INITIAL_INVENTORY_FILTERS = { dateFrom: '', dateTo: '', branch: 'all', category: 'all' };
+const INVENTORY_DATA_UI_ONLY: any[] = [];
 import InventoryReportHeader from './components/InventoryReportHeader';
 import InventoryReportFilters from './components/InventoryReportFilters';
 import InventoryReportTable from './components/InventoryReportTable';
@@ -39,7 +40,7 @@ const InventoryBalanceReport = () => {
             />
 
             {showResult ? (
-                <InventoryReportTable data={MOCK_INVENTORY_BALANCE} />
+                <InventoryReportTable data={INVENTORY_DATA_UI_ONLY} />
             ) : (
                 <div className="mt-8 bg-white rounded-[40px] border border-gray-100 p-16 text-center shadow-sm border-dashed">
                     <div className="max-w-md mx-auto space-y-6">

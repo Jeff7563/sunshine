@@ -15,10 +15,10 @@ import {
     StickyFormHeader
 } from '@/components';
 
-// Import Mock Data & Types
-import { 
-    MOCK_HISTORY 
-} from './mockData';
+const PRICE_UPDATE_HISTORY = [
+    { docNo: 'PRC-26040004', date: '2026-04-25', staff: 'SP137', count: 1, status: 'U' as const },
+    { docNo: 'PRC-26040005', date: '2026-04-26', staff: 'SP102', count: 3, status: 'P' as const },
+];
 
 // Import Modular Components
 import PriceUpdateHistory from './components/PriceUpdateHistory';
@@ -67,7 +67,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
         return (
             <div className="p-8 bg-[#f8fafc] min-h-screen font-sans space-y-8">
                 <PriceUpdateHistory 
-                    records={MOCK_HISTORY}
+                    records={PRICE_UPDATE_HISTORY}
                     search={search}
                     setSearch={setSearch}
                     onNewEntry={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}

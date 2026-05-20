@@ -1,4 +1,4 @@
-/**
+﻿/**
  * คอมโพเนนต์ฟอร์มข้อมูลสินค้าหลัก (Product Master Form)
  * ทำหน้าที่รับข้อมูลรายละเอียดพื้นฐานของสินค้า เช่น รหัสสินค้า ชื่อ และกลุ่มสินค้า
  */
@@ -6,7 +6,9 @@ import React from 'react';
 import { TbTag, TbLayoutGrid, TbBuildingWarehouse, TbNotes, TbArchive, TbHistory, TbBox } from 'react-icons/tb';
 import { ProductMaster } from '../types';
 import LookupInput from '../../../../components/LookupInput';
-import { MOCK_BRANDS, MOCK_PREMIUM_GROUPS } from '@/mocks';
+
+const groupLookupData: Array<{ id?: number | string; group_code?: string; group_name?: string }> = [];
+const brandLookupData: Array<{ id?: number | string; brand_id?: number | string; brand_name?: string }> = [];
 
 interface ProductMasterFormProps {
     form: ProductMaster;
@@ -62,11 +64,11 @@ const ProductMasterForm: React.FC<ProductMasterFormProps> = ({
                                 label="" 
                                 placeholder="เลือกกลุ่มสินค้า..." 
                                 value={String(form.group)} 
-                                displayValue={MOCK_PREMIUM_GROUPS.find(g => g.id === form.group || g.group_code === form.group)?.group_name}
+                                displayValue={groupLookupData.find(g => g.id === form.group || g.group_code === form.group)?.group_name}
                                 onChange={() => {}} 
                                 onSelect={(item) => setForm({...form, group: item.id as number})}
                                 lookupTitle="เลือกกลุ่มสินค้า"
-                                lookupData={MOCK_PREMIUM_GROUPS as any}
+                                lookupData={groupLookupData as any}
                                 lookupColumns={[
                                     { key: 'group_code', label: 'Code', width: '100px' },
                                     { key: 'group_name', label: 'ชื่อกลุ่ม' }
@@ -78,11 +80,11 @@ const ProductMasterForm: React.FC<ProductMasterFormProps> = ({
                                 label="" 
                                 placeholder="เลือกยี่ห้อ..." 
                                 value={String(form.brand)} 
-                                displayValue={MOCK_BRANDS.find(b => b.id === form.brand || b.brand_id === form.brand)?.brand_name}
+                                displayValue={brandLookupData.find(b => b.id === form.brand || b.brand_id === form.brand)?.brand_name}
                                 onChange={() => {}} 
                                 onSelect={(item) => setForm({...form, brand: item.id as number})}
                                 lookupTitle="เลือกยี่ห้อ"
-                                lookupData={MOCK_BRANDS as any}
+                                lookupData={brandLookupData as any}
                                 lookupColumns={[
                                     { key: 'brand_code', label: 'Code', width: '100px' },
                                     { key: 'brand_name', label: 'ชื่อยี่ห้อ' }

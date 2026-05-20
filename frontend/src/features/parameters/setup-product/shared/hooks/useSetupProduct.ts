@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
-import { MOCK_BRANDS, MOCK_MODELS, MOCK_COLORS } from '@/mocks';
 
 /**
- * Hook สำหรับดึงข้อมูลสินค้า (ยี่ห้อ, รุ่น, สี) จากระบบ Parameter Setup ส่วนกลาง
+ * Hook ????????????????????? (??????, ????, ??) ??????? Parameter Setup ????????
  */
 export const useSetupProduct = () => {
   const [brands, setBrands] = useState<any[]>([]);
@@ -14,10 +13,10 @@ export const useSetupProduct = () => {
     const fetchAllData = async () => {
       try {
         setLoading(true);
-        // ดึงข้อมูลจาก Centralized Mock Registry
-        setBrands(MOCK_BRANDS);
-        setModels(MOCK_MODELS);
-        setColors(MOCK_COLORS);
+        // ???????????? Centralized ui Registry
+        setBrands(UI_BRANDS);
+        setModels(UI_MODELS);
+        setColors(UI_COLORS);
       } catch (error) {
         console.error('Failed to fetch product setup data:', error);
       } finally {
@@ -33,6 +32,6 @@ export const useSetupProduct = () => {
     models,
     colors,
     loading,
-    productTypes: ['รถใหม่', 'รถมือสอง', 'อะไหล่', 'ของแถม'],
+    productTypes: ['??????', '????????', '??????', '??????'],
   };
 };

@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import {
   FALLBACK_BRANCH_CODE,
   FALLBACK_DOCUMENT_CODE,
   tabs,
 } from '../constants/numberSetup.constants';
-import { INITIAL_DOCUMENT_CODES } from '../mocks/documentCodes.mocks';
 import type {
   DocumentCode,
   DocumentCodesByTab,

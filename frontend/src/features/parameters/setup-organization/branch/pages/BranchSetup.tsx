@@ -14,8 +14,12 @@ import AddDataButton from "@/features/parameters/shared/components/AddDataButton
 import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
+<<<<<<< HEAD
 import type { BranchItem, BranchFormData } from "../types";
 import { MOCK_BRANCHES, INITIAL_BRANCH_FORM } from "@/mocks";
+=======
+import type { BranchItem, BranchFormData } from '../types';
+>>>>>>> c210bc1da257681e17a68602b96640504cae594f
 
 const BranchSetup = () => {
   const {
@@ -32,7 +36,7 @@ const BranchSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<BranchItem, BranchFormData>({
-    initialData: MOCK_BRANCHES as any,
+    initialData: UI_BRANCHES as any,
     initialForm: INITIAL_BRANCH_FORM as any,
     idField: "branch_id",
     searchFields: ["branch_code", "branch_name", "province"],
@@ -55,16 +59,23 @@ const BranchSetup = () => {
       ...form,
       branch_order: Number(form.branch_order) || 0,
     }),
+<<<<<<< HEAD
     validate: (form: BranchFormData) =>
       !form.branch_code || !form.branch_name
         ? "กรุณากรอกรหัสและชื่อสาขา"
         : null,
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบสาขานี้?",
     entityLabel: "สาขา",
+=======
+    validate: (form: BranchFormData) => (!form.branch_code || !form.branch_name ? '????????????????????????' : null),
+    deleteConfirmText: '??????????????????????????????',
+    entityLabel: '????',
+>>>>>>> c210bc1da257681e17a68602b96640504cae594f
   });
 
   const columns: ColumnDefinition<BranchItem>[] = [
     {
+<<<<<<< HEAD
       header: "รหัสสาขา",
       key: "branch_code",
       width: "12%",
@@ -110,6 +121,47 @@ const BranchSetup = () => {
       header: "จัดการ",
       align: "center",
       width: "120px",
+=======
+      header: '????????',
+      key: 'branch_code',
+      width: '12%',
+    },
+    {
+      header: '????????',
+      key: 'branch_name',
+      width: '15%',
+    },
+    {
+      header: '???????????',
+      key: 'address',
+      width: '18%',
+      render: (item: BranchItem) => item.address || '-',
+    },
+    {
+      header: '????????????',
+      key: 'org_type',
+      width: '10%',
+      render: (item: BranchItem) => item.org_type || '-',
+    },
+    {
+      header: '???????',
+      key: 'province',
+      width: '10%',
+      render: (item: BranchItem) => item.province || '-',
+    },
+    {
+      header: '?????',
+      align: 'center',
+      width: '120px',
+      render: (item: BranchItem) => (
+        <IsActive value={!!item.is_active} onChange={() => {}} />
+      ),
+    },
+    {
+      header: '??????',
+      align: 'center',
+      width: '120px',
+>>>>>>> c210bc1da257681e17a68602b96640504cae594f
       render: (item: BranchItem) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
@@ -122,21 +174,25 @@ const BranchSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="จัดการข้อมูลสาขา"
-        subtitle="จัดการข้อมูลสาขาและโครงสร้างองค์กรในระบบ"
+        title="????????????????"
+        subtitle="????????????????????????????????????????"
         icon={FaBuilding}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
+<<<<<<< HEAD
           title={editingId !== null ? "แก้ไขข้อมูลสาขา" : "เพิ่มข้อมูลสาขาใหม่"}
+=======
+          title={editingId !== null ? '???????????????' : '???????????????????'}
+>>>>>>> c210bc1da257681e17a68602b96640504cae594f
           icon={TbBuilding}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
-              label="รหัสสาขา"
-              placeholder="เช่น BR001"
+              label="????????"
+              placeholder="???? BR001"
               required
               value={formData.branch_code}
               onChange={(v: string | number | boolean) =>
@@ -144,41 +200,53 @@ const BranchSetup = () => {
               }
             />
             <FormInput
-              label="ชื่อสาขา"
-              placeholder="เช่น สาขาสำนักงานใหญ่"
+              label="????????"
+              placeholder="???? ????????????????"
               required
               value={formData.branch_name}
               onChange={(v: string | number | boolean) =>
                 updateField("branch_name", v as string)
               }
             />
+<<<<<<< HEAD
             <FormInput
               label="รหัสย่อ"
               placeholder="เช่น HQ"
+=======
+             <FormInput
+              label="???????"
+              placeholder="???? HQ"
+>>>>>>> c210bc1da257681e17a68602b96640504cae594f
               value={formData.branch_code_short}
               onChange={(v: string | number | boolean) =>
                 updateField("branch_code_short", v as string)
               }
             />
             <FormInput
-              label="ประเภทองค์กร"
-              placeholder="เช่น สำนักงานใหญ่ / สาขา"
+              label="????????????"
+              placeholder="???? ???????????? / ????"
               value={formData.org_type}
               onChange={(v: string | number | boolean) =>
                 updateField("org_type", v as string)
               }
             />
             <FormInput
-              label="ชื่อบริษัท"
-              placeholder="ระบุชื่อบริษัท"
+              label="??????????"
+              placeholder="??????????????"
               value={formData.company_name}
               onChange={(v: string | number | boolean) =>
                 updateField("company_name", v as string)
               }
             />
+<<<<<<< HEAD
             <FormInput
               label="จังหวัด"
               placeholder="เช่น กรุงเทพมหานคร"
+=======
+             <FormInput
+              label="???????"
+              placeholder="???? ?????????????"
+>>>>>>> c210bc1da257681e17a68602b96640504cae594f
               value={formData.province}
               onChange={(v: string | number | boolean) =>
                 updateField("province", v as string)
@@ -186,8 +254,8 @@ const BranchSetup = () => {
             />
             <div className="lg:col-span-2">
               <FormInput
-                label="ที่อยู่"
-                placeholder="ระบุที่อยู่สาขาแบบละเอียด"
+                label="???????"
+                placeholder="?????????????????????????"
                 value={formData.address}
                 type="textarea"
                 rows={2}
@@ -196,17 +264,29 @@ const BranchSetup = () => {
                 }
               />
             </div>
+<<<<<<< HEAD
             <div className="grid grid-cols-2 gap-4">
               <FormInput
                 label="เบอร์โทร"
                 placeholder="เช่น 02-xxx-xxxx"
+=======
+             <div className="grid grid-cols-2 gap-4">
+               <FormInput
+                label="????????"
+                placeholder="???? 02-xxx-xxxx"
+>>>>>>> c210bc1da257681e17a68602b96640504cae594f
                 value={formData.phone_number}
                 onChange={(v: string | number | boolean) =>
                   updateField("phone_number", v as string)
                 }
               />
+<<<<<<< HEAD
               <FormInput
                 label="อีเมล"
+=======
+               <FormInput
+                label="?????"
+>>>>>>> c210bc1da257681e17a68602b96640504cae594f
                 placeholder="example@mail.com"
                 value={formData.email}
                 onChange={(v: string | number | boolean) =>
@@ -230,18 +310,22 @@ const BranchSetup = () => {
       )}
 
       <DashboardMainTable<BranchItem>
-        title="รายการสาขา"
-        subtitle="ข้อมูลโครงสร้างสาขาทั้งหมด"
+        title="??????????"
+        subtitle="??????????????????????????"
         icon={FaBuilding}
         columns={columns}
         data={pagination.pagedItems}
+<<<<<<< HEAD
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+=======
+        emptyMessage={searchTerm ? '???????????????????' : '???????????'}
+>>>>>>> c210bc1da257681e17a68602b96640504cae594f
         headerActions={
           <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อสาขา, จังหวัด..."
+              placeholder="?????????, ????????, ???????..."
             />
             {!showForm && editingId === null && (
               <AddDataButton onClick={() => setShowForm(true)} />

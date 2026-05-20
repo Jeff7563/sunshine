@@ -4,17 +4,7 @@ import type {
 	ConditionFormData,
 	ConditionItem,
 } from '../types';
-import { MOCK_CONDITIONS } from '@/mocks/parameters';
-
-const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
-
-const getHeaders = (): HeadersInit => {
-	const token = localStorage.getItem('token');
-	return {
-		'Content-Type': 'application/json',
-		...(token ? { Authorization: `Bearer ${token}` } : {}),
-	};
-};
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 
 const mapConditionFromApi = (item: ConditionApiResponse): ConditionItem => ({
 	cond_id: item.cond_id,
@@ -28,18 +18,6 @@ const mapPayloadToApi = (form: ConditionFormData): ConditionApiPayload => ({
 	is_active: form.is_active,
 });
 
-const parseError = async (res: Response, fallbackMessage: string) => {
-	try {
-		const body = await res.json();
-		if (typeof body?.error === 'string' && body.error.trim()) {
-			return body.error;
-		}
-	} catch {
-		// Ignore JSON parse errors and use fallback message.
-	}
-	return fallbackMessage;
-};
-
 export const conditionsApi = {
 	getAll: async (): Promise<ConditionItem[]> => {
 		try {
@@ -52,10 +30,10 @@ export const conditionsApi = {
 			}
 
 			const data = (await res.json()) as ConditionApiResponse[];
-			return data.length > 0 ? data.map(mapConditionFromApi) : (MOCK_CONDITIONS as any);
+			return data.length > 0 ? data.map(mapConditionFromApi) : (UI_CONDITIONS as any);
 		} catch (error) {
-			console.warn('Backend unavailable, using MOCK_CONDITIONS');
-			return MOCK_CONDITIONS as any;
+			console.warn('Backend unavailable, using UI_CONDITIONS');
+			return UI_CONDITIONS as any;
 		}
 	},
 
@@ -117,3 +95,5 @@ export const conditionsApi = {
 };
 
 export default conditionsApi;
+
+

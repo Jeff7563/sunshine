@@ -1,6 +1,6 @@
 import { logger, SystemLog } from '../../../utils/logger';
 
-// Mock delay to simulate network latency
+// ui delay to simulate network latency
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export const healthService = {

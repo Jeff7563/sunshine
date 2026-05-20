@@ -10,10 +10,15 @@ import {
 } from 'react-icons/tb';
 import { ScrollToTop, StickyFormHeader } from '@/features/stock/components';
 
-// Import Mock Data & Types
-import { 
-    MOCK_RECORDS, MOCK_PRODUCTS 
-} from './mockData';
+const DEPRECIATION_RECORDS = [
+    { docNo: 'DP-260400042', date: '2026-04-29', staff: 'SP137', branch: 'RT', itemsCount: 2, totalValue: 5770, status: 'สำเร็จ' },
+    { docNo: 'DP-260400043', date: '2026-04-30', staff: 'SP102', branch: 'HQ', itemsCount: 1, totalValue: 950, status: 'รอดำเนินการ' },
+];
+
+const DEPRECIATION_PRODUCTS = [
+    { code: 'GF-001', name: 'หมวกกันน็อก Premium', category: 'ของแถม', stock: 12, unitPrice: 1500 },
+    { code: 'SP-002', name: 'ชุดเครื่องมืออเนกประสงค์', category: 'อะไหล่', stock: 8, unitPrice: 2200 },
+];
 
 // Import Modular Components
 import DepreciationHistory from './components/DepreciationHistory';
@@ -32,7 +37,7 @@ const InventoryDepreciationPage = () => {
     
     const [selectedItemCode, setSelectedItemCode] = useState('');
     const selectedProduct = useMemo(() => {
-        return MOCK_PRODUCTS.find(p => p.code === selectedItemCode);
+        return DEPRECIATION_PRODUCTS.find(p => p.code === selectedItemCode);
     }, [selectedItemCode]);
 
     const [form, setForm] = useState({
@@ -68,7 +73,7 @@ const InventoryDepreciationPage = () => {
         return (
             <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
                 <DepreciationHistory 
-                    records={MOCK_RECORDS}
+                    records={DEPRECIATION_RECORDS}
                     search={search}
                     setSearch={setSearch}
                     onNewEntry={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
@@ -149,7 +154,7 @@ const InventoryDepreciationPage = () => {
                     setSearchQuery={setInquirySearch}
                     searchType={inquirySearchType}
                     setSearchType={setInquirySearchType}
-                    products={MOCK_PRODUCTS}
+                    products={DEPRECIATION_PRODUCTS}
                     onSelect={(p) => {
                         setSelectedItemCode(p.code);
                         setShowInquiryModal(false);

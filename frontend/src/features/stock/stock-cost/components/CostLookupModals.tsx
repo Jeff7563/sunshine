@@ -7,7 +7,7 @@ interface CostLookupModalsProps {
   onSelectBranch: (row: Record<string, any>) => void;
   employeeModalOpen: boolean;
   onCloseEmployee: () => void;
-  mockEmployees: Record<string, any>[];
+  uiEmployees: Record<string, any>[];
   onSelectEmployee: (row: Record<string, any>) => void;
   creditorModalOpen: boolean;
   onCloseCreditor: () => void;
@@ -22,7 +22,7 @@ interface CostLookupModalsProps {
 
 const CostLookupModals = ({
   branchModalOpen, onCloseBranch, activeBranches, onSelectBranch,
-  employeeModalOpen, onCloseEmployee, mockEmployees, onSelectEmployee,
+  employeeModalOpen, onCloseEmployee, uiEmployees, onSelectEmployee,
   creditorModalOpen, onCloseCreditor, creditorOptions, onSelectCreditor,
   receiveModalOpen, onCloseReceive, receiveItems, onSelectReceive,
 }: CostLookupModalsProps) => {
@@ -74,7 +74,7 @@ const CostLookupModals = ({
           { key: 'display_name', label: 'ชื่อ-นามสกุล' },
           { key: 'role', label: 'ตำแหน่ง' },
         ]}
-        data={mockEmployees}
+        data={uiEmployees}
         onSelect={onSelectEmployee}
         onClose={onCloseEmployee}
       />

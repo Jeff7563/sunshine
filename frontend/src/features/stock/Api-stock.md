@@ -196,4 +196,4 @@
 > - ทุุก API Endpoint ควรคืนค่ารูปแบบ JSON ห่อหุ้มด้วย `{ status, message, data }`
 > - การระบุสิทธิ์ควรส่งแบบ **Bearer Token** ใน HTTP Header (`Authorization: Bearer <token>`)
 > - Status Codes: `200 OK`, `201 Created`, `400 Bad Request` (กรณีฟอร์มข้อมูลผิดพลาด), `401 Unauthorized`, `404 Not Found` (กรณีไม่พบ ID)
-> - **Mock Data Architecture:** โครงสร้างข้อมูลจำลองทั้งหมดถูกรวบรวมไว้ที่ `frontend/src/mocks/stock_mocks.ts` (Central Mock) ซึ่ง Frontend ใช้ทำงานอยู่ปัจจุบัน โครงสร้าง API จริงควรสอดคล้องกับ Data Shape ในไฟล์ดังกล่าว
+> - **ui Data Architecture:** โครงสร้างข้อมูลจำลองทั้งหมดถูกรวบรวมไว้ที่ `frontend/src/uis/stock_mocks.ts` (Central ui) ซึ่ง Frontend ใช้ทำงานอยู่ปัจจุบัน โครงสร้าง API จริงควรสอดคล้องกับ Data Shape ในไฟล์ดังกล่าว

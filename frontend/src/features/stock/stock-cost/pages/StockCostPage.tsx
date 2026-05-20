@@ -38,7 +38,7 @@ const StockCostPage = () => {
 
   const {
     items, formData, setFormData, vehicleList, setVehicleList,
-    branches, mockEmployees, isFormOpen, setIsFormOpen,
+    branches, uiEmployees, isFormOpen, setIsFormOpen,
     activeTab, setActiveTab, modals, setModalOpen, editingId,
     handleEdit, requestCancel, handleSave, resetForm,
     handleLookupReceive, creditorOptions, receiveItems, dueDate,
@@ -153,7 +153,7 @@ const StockCostPage = () => {
         )}
 
               {activeTab === 'cost' ? (
-                <CostInformationForm formData={formData} setFormData={setFormData} branches={branches} mockEmployees={mockEmployees}
+                <CostInformationForm formData={formData} setFormData={setFormData} branches={branches} uiEmployees={uiEmployees}
                   openReceiveModal={() => setModalOpen('receive', true)} setBranchModalOpen={() => setModalOpen('branch', true)}
                   setEmployeeModalOpen={() => setModalOpen('employee', true)} setCreditorModalOpen={() => setModalOpen('creditor', true)}
                   dueDate={dueDate as string} editingId={editingId} userName={userName} isReadOnly={isCancelled} />
@@ -221,7 +221,7 @@ const StockCostPage = () => {
         branchModalOpen={modals.branch} onCloseBranch={() => setModalOpen('branch', false)}
         activeBranches={branches.filter((b: BranchItem) => b.is_active)} onSelectBranch={(b: any) => { setFormData(p => ({ ...p, branch_id: Number(b.branch_id) })); setModalOpen('branch', false); }}
         employeeModalOpen={modals.employee} onCloseEmployee={() => setModalOpen('employee', false)}
-        mockEmployees={mockEmployees} onSelectEmployee={(row: any) => { setFormData(p => ({ ...p, receiver_id: row.employee_code })); setModalOpen('employee', false); }}
+        uiEmployees={uiEmployees} onSelectEmployee={(row: any) => { setFormData(p => ({ ...p, receiver_id: row.employee_code })); setModalOpen('employee', false); }}
         creditorModalOpen={modals.creditor} onCloseCreditor={() => setModalOpen('creditor', false)}
         creditorOptions={creditorOptions} onSelectCreditor={(row: any) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), supplier_id: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
         receiveModalOpen={modals.receive} onCloseReceive={() => setModalOpen('receive', false)}

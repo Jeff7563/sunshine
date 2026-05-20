@@ -9,18 +9,17 @@ import type { Account } from '@/features/auth/types';
 
 interface CancelLogItem {
   id: number;
-  cancel_date: string;    // วันที่ยกเลิก
-  cancelled_by: string;   // ใครเป็นคนยกเลิก
-  ref_doc_no: string;     // เลขที่เอกสาร
-  doc_date: string;       // วันที่เอกสาร
-  chassis_no: string;     // เลขถัง
-  amount: number;         // จำนวนเงิน
-  contract_no: string;    // เลขที่สัญญา
-  cancel_reason: string;  // สาเหตุยกเลิก
-  doc_type: string;       // ประเภทเอกสาร (Receive, Transfer, etc)
+  cancel_date: string;    // ????????????
+  cancelled_by: string;   // ???????????????
+  ref_doc_no: string;     // ????????????
+  doc_date: string;       // ????????????
+  chassis_no: string;     // ??????
+  amount: number;         // ?????????
+  contract_no: string;    // ???????????
+  cancel_reason: string;  // ????????????
+  doc_type: string;       // ???????????? (Receive, Transfer, etc)
 }
 
-import { MOCK_CANCEL_LOGS } from '@/mocks';
 
 const ReportStockCancellationPage = () => {
   const navigate = useNavigate();
@@ -28,7 +27,7 @@ const ReportStockCancellationPage = () => {
   const tableRef = useRef<HTMLDivElement>(null);
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : '??????????';
 
   const [filters, setFilters] = useState({ 
     date_from: new Date().toISOString().split('T')[0], 
@@ -51,7 +50,7 @@ const ReportStockCancellationPage = () => {
     }
   }, [processedData, shouldScroll]);
 
-  const filteredLogs = MOCK_CANCEL_LOGS.filter((log) => {
+  const filteredLogs = UI_CANCEL_LOGS.filter((log) => {
     if (filters.date_from && log.cancel_date && (log.cancel_date.split(' ')[0] || '') < filters.date_from) return false;
     if (filters.date_to && log.cancel_date && (log.cancel_date.split(' ')[0] || '') > filters.date_to) return false;
     if (filters.doc_type !== 'all' && log.doc_type !== filters.doc_type) return false;
@@ -65,8 +64,8 @@ const ReportStockCancellationPage = () => {
 
   const getDocTypeLabel = (type: string) => {
     switch (type) {
-      case 'STOCK_RECEIVE': return 'การรับสินค้า';
-      case 'STOCK_TRANSFER': return 'การโอนย้าย';
+      case 'STOCK_RECEIVE': return '????????????';
+      case 'STOCK_TRANSFER': return '??????????';
       default: return type;
     }
   };
@@ -78,7 +77,7 @@ const ReportStockCancellationPage = () => {
         <div className="flex-1 flex items-center gap-3">
           <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
           <div className="flex items-baseline gap-4">
-            <PageHeader icon={TbChartBar} title="รายงานการยกเลิกเกี่ยวกับสต๊อกรถ" />
+            <PageHeader icon={TbChartBar} title="???????????????????????????????" />
             <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
             </div>
           </div>
@@ -98,7 +97,7 @@ const ReportStockCancellationPage = () => {
             }} 
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 shadow-lg shadow-orange-200/50 transition-all"
           >
-            <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
+            <TbPlayerPlay size={18} /> ??????????????
           </button>
         </div>
       </div>
@@ -109,11 +108,11 @@ const ReportStockCancellationPage = () => {
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-gray-100">
           <div className="grid grid-cols-2 gap-5">
             <div className="space-y-2">
-              <label className={labelCls}>ตั้งแต่วันที่ยกเลิก</label>
+              <label className={labelCls}>???????????????????</label>
               <input type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} />
             </div>
             <div className="space-y-2">
-              <label className={labelCls}>ถึงวันที่ยกเลิก</label>
+              <label className={labelCls}>???????????????</label>
               <input type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} />
             </div>
           </div>
@@ -122,42 +121,42 @@ const ReportStockCancellationPage = () => {
           {processedData.length > 0 && (
             <div ref={tableRef} className="mt-8 print-section">
               <DashboardMainTable
-                title="รายการยกเลิกเอกสารสต๊อก"
-                subtitle={`รวมทั้งสิ้น: ${processedData.length} รายการ`}
+                title="???????????????????????"
+                subtitle={`???????????: ${processedData.length} ??????`}
                 icon={TbHistory}
                 data={paginatedLogs}
                 columns={[
                   {
-                    header: 'วันที่ยกเลิก',
+                    header: '????????????',
                     render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-950">{row.cancel_date}</span>
                   },
                   {
-                    header: 'ผู้ยกเลิก',
+                    header: '?????????',
                     render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-500">{row.cancelled_by}</span>
                   },
                   {
-                    header: 'เลขที่เอกสาร',
+                    header: '????????????',
                     render: (row: CancelLogItem) => <span className="text-base font-semibold text-orange-600">{row.ref_doc_no}</span>
                   },
                   {
-                    header: 'วันที่เอกสาร',
+                    header: '????????????',
                     render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-700">{row.doc_date}</span>
                   },
                   {
-                    header: 'ประเภท',
+                    header: '??????',
                     render: (row: CancelLogItem) => <span className="text-sm font-semibold bg-gray-100 px-2.5 py-1 rounded text-gray-500">{getDocTypeLabel(row.doc_type)}</span>
                   },
                   {
-                    header: 'เลขตัวถัง',
+                    header: '?????????',
                     render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-800 tracking-tight">{row.chassis_no}</span>
                   },
                   {
-                    header: 'จำนวนเงิน',
+                    header: '?????????',
                     align: 'right',
                     render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-950 tabular-nums">{row.amount > 0 ? row.amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) : '-'}</span>
                   },
                   {
-                    header: 'สาเหตุที่ยกเลิก',
+                    header: '???????????????',
                     render: (row: CancelLogItem) => <p className="text-sm font-semibold text-gray-700 leading-tight max-w-[200px] truncate" title={row.cancel_reason}>{row.cancel_reason}</p>
                   }
                 ]}
@@ -175,15 +174,15 @@ const ReportStockCancellationPage = () => {
 
         {/* Right: Filter Panel */}
         <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3></div>
+          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">?????????????</h3></div>
 
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">ประเภทเอกสารที่ยกเลิก</label>
+            <label className="text-base font-semibold text-gray-700 ml-1">?????????????????????</label>
             <div className="grid grid-cols-1 gap-2">
               {[
-                { val: 'all', label: 'ทั้งหมด' },
-                { val: 'STOCK_RECEIVE', label: 'การรับสินค้า' },
-                { val: 'STOCK_TRANSFER', label: 'การโอนย้าย' }
+                { val: 'all', label: '???????' },
+                { val: 'STOCK_RECEIVE', label: '????????????' },
+                { val: 'STOCK_TRANSFER', label: '??????????' }
               ].map(({ val, label }) => (
                 <button 
                   key={val} 
@@ -202,7 +201,7 @@ const ReportStockCancellationPage = () => {
           </div>
 
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">???????????????????????</span></div>
             <p className="text-[13px] font-bold text-gray-800">{userName}</p>
           </div>
         </div>

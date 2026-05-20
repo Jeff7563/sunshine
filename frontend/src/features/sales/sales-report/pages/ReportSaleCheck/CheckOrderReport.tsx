@@ -11,9 +11,8 @@ import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcy
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { usePagination } from '@/features/stock/hooks/usePagination';
 
-import { MOCK_CAR_RESERVATIONS } from '@/mocks';
 
-// ─── Typess ────────────────────────────────────────────────────────────────────
+// --- Types --------------------------------------------------------------------
 
 type PrinterType = 'laser' | 'dot_matrix';
 type BookingSource = 'all' | 'ipad' | 'general';
@@ -37,7 +36,7 @@ interface CarReservationRow {
   payment_type: string;
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
+// --- Component ----------------------------------------------------------------
 
 const CheckOrderReportRow = () => {
   const navigate = useNavigate();
@@ -54,9 +53,9 @@ const CheckOrderReportRow = () => {
   const { brands, models, colors } = useMotorcycleCategories();
   // const auth = useAuth();
   // const account = auth?.account as Account | null;
-  // const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  // const userName = account ? `${account.acc_fname} ${account.acc_lname}` : '??????????';
 
-  // ─── Filter state ──────────────────────────────────────────────────────────
+  // --- Filter state ----------------------------------------------------------
   const [filters, setFilters] = useState({
     branch_id: '', branch_name: '',
     sales_code: '',
@@ -75,7 +74,7 @@ const CheckOrderReportRow = () => {
   // const [bookingSource, setBookingSource] = useState<BookingSource>('all');
   const [shouldScroll, setShouldScroll] = useState(false);
 
-  // ─── Modals ────────────────────────────────────────────────────────────────
+  // --- Modals ----------------------------------------------------------------
   const [modals, setModals] = useState({
     branch: false, sales: false, product_type: false, payment_type: false,
     brand: false, model: false, type_code: false, color: false,
@@ -93,10 +92,10 @@ const CheckOrderReportRow = () => {
     }
   }, [shouldScroll]);
 
-  // ─── Derived / computed data ───────────────────────────────────────────────
-  // NOTE: Replace this mock logic with real hook (e.g. useCarReservation) when available.
+  // --- Derived / computed data -----------------------------------------------
+  // NOTE: Replace this ui logic with real hook (e.g. useCarReservation) when available.
   const summaryRows = useMemo<CarReservationRow[]>(() => {
-    return (MOCK_CAR_RESERVATIONS as CarReservationRow[]).filter((row) => {
+    return (UI_CAR_RESERVATIONS as CarReservationRow[]).filter((row) => {
       // 1. Branch filter
       if (filters.branch_id && row.branch_name !== filters.branch_name) return false;
 
@@ -123,12 +122,12 @@ const CheckOrderReportRow = () => {
 
   const grandDeposit = processedData.reduce((s, r) => s + r.deposit_amount, 0);
 
-  // ─── Styles ────────────────────────────────────────────────────────────────
+  // --- Styles ----------------------------------------------------------------
   const inputCls =
     'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
-  // ─── Sub-components ────────────────────────────────────────────────────────
+  // --- Sub-components --------------------------------------------------------
   const LookupInput = ({
     label, value, onClick,
   }: { label: string; value: string; onClick: () => void }) => (
@@ -138,7 +137,7 @@ const CheckOrderReportRow = () => {
         <input
           readOnly
           value={value}
-          placeholder="-- ทั้งหมด --"
+          placeholder="-- ??????? --"
           onClick={onClick}
           className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
         />
@@ -152,7 +151,7 @@ const CheckOrderReportRow = () => {
     </div>
   );
 
-  // ─── Sidebar option groups ─────────────────────────────────────────────────
+  // --- Sidebar option groups -------------------------------------------------
   const printerOptions: { val: PrinterType; label: string }[] = [
     { val: 'laser', label: 'Laser Print' },
     { val: 'dot_matrix', label: 'Dot Matrix' },
@@ -160,20 +159,20 @@ const CheckOrderReportRow = () => {
 
   /* 
   const sortOptions: { val: SortType; label: string }[] = [
-    { val: 'booking_no', label: 'เรียงตามใบจอง' },
-    { val: 'model_color', label: 'เรียงตามรุ่น แบบ สี' },
+    { val: 'booking_no', label: '?????????????' },
+    { val: 'model_color', label: '???????????? ??? ??' },
   ];
   */
 
   /* 
   const bookingSourceOptions: { val: BookingSource; label: string; icon: any }[] = [
-    { val: 'all', label: 'ทั้งหมด', icon: TbChartBar },
+    { val: 'all', label: '???????', icon: TbChartBar },
     { val: 'ipad', label: 'IPAD', icon: TbDeviceIpad },
-    { val: 'general', label: 'ทั่วไป', icon: TbDeviceDesktop },
+    { val: 'general', label: '??????', icon: TbDeviceDesktop },
   ];
   */
 
-  // ─── Sidebar toggle button renderer ───────────────────────────────────────
+  // --- Sidebar toggle button renderer ---------------------------------------
   const SidebarToggle = <T extends string>({
     value, options, onChange,
   }: {
@@ -186,11 +185,10 @@ const CheckOrderReportRow = () => {
         <button
           key={val}
           onClick={() => onChange(val)}
-          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-            value === val
+          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${value === val
               ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
               : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-          }`}
+            }`}
         >
           {value === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
           {Icon && <Icon size={16} />}
@@ -200,11 +198,11 @@ const CheckOrderReportRow = () => {
     </div>
   );
 
-  // ─── Render ────────────────────────────────────────────────────────────────
+  // --- Render ----------------------------------------------------------------
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden">
 
-      {/* ── Top Bar ────────────────────────────────────────────────────────── */}
+      {/* -- Top Bar ---------------------------------------------------------- */}
       <div className="sticky top-0 z-10 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
         <div className="flex-1 flex items-center gap-3">
           <button
@@ -215,11 +213,11 @@ const CheckOrderReportRow = () => {
           </button>
           <PageHeader
             icon={TbBookmarkPlus}
-            title="รายงานตรวจสอบการบันทึกการขายสด"
+            title="??????????????????????????????"
             breadcrumbs={[
-              { label: 'ระบบการขาย', onClick: () => navigate('/sales') },
-              { label: 'รายงาน', onClick: () => navigate('/sales/report') },
-              { label: 'รายงานตรวจสอบการบันทึกการขายสด', active: true },
+              { label: '??????????', onClick: () => navigate('/sales') },
+              { label: '??????', onClick: () => navigate('/sales/report') },
+              { label: '??????????????????????????????', active: true },
             ]}
           />
         </div>
@@ -232,7 +230,7 @@ const CheckOrderReportRow = () => {
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
 
-          {/* Print — screen version triggers window.print(); for paper use printType */}
+          {/* Print � screen version triggers window.print(); for paper use printType */}
           <button
             onClick={() => window.print()}
             className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm"
@@ -247,12 +245,12 @@ const CheckOrderReportRow = () => {
             }}
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all shadow-xl shadow-orange-200/50"
           >
-            <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
+            <TbPlayerPlay size={18} /> ??????????????
           </button>
         </div>
       </div>
 
-      {/* ── Main Content ───────────────────────────────────────────────────── */}
+      {/* -- Main Content ----------------------------------------------------- */}
       <div className="flex-1 flex gap-0 overflow-hidden">
 
         {/* Left: Filter Form */}
@@ -260,19 +258,19 @@ const CheckOrderReportRow = () => {
 
           <div className="grid grid-cols-2 gap-5">
 
-            {/* Row 1 — Branch & Sales code */}
+            {/* Row 1 � Branch & Sales code */}
             <LookupInput
-              label="รหัสสาขา"
+              label="????????"
               value={filters.branch_id}
               onClick={() => setModal('branch', true)}
             />
             <div className="space-y-2 flex flex-col group/field">
-              <label className={labelCls}>รหัสพนักงานขาย</label>
+              <label className={labelCls}>??????????????</label>
               <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
                 <input
                   type="text"
                   value={filters.sales_code}
-                  placeholder="-- ทั้งหมด --"
+                  placeholder="-- ??????? --"
                   onChange={(e) => setFilters((p) => ({ ...p, sales_code: e.target.value }))}
                   className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none bg-transparent"
                 />
@@ -285,9 +283,9 @@ const CheckOrderReportRow = () => {
               </div>
             </div>
 
-            {/* Row 2 — Date range */}
+            {/* Row 2 � Date range */}
             <div className="space-y-2">
-              <label className={labelCls}>วันที่จอง (จาก)</label>
+              <label className={labelCls}>????????? (???)</label>
               <input
                 type="date"
                 value={filters.date_from}
@@ -296,7 +294,7 @@ const CheckOrderReportRow = () => {
               />
             </div>
             <div className="space-y-2">
-              <label className={labelCls}>ถึงวันที่จอง</label>
+              <label className={labelCls}>????????????</label>
               <input
                 type="date"
                 value={filters.date_to}
@@ -307,81 +305,81 @@ const CheckOrderReportRow = () => {
 
             <LookupInput
 
-             label="ประเภทการชำระ"
+              label="?????????????"
               value={filters.payment_type_name}
               onClick={() => setModal('payment_type', true)}
             />
 
-              <LookupInput
-             label="กิจกรรมการขาย"
-              value={filters.payment_type_name} //คิดตัวแปร/
-              onClick={() => setModal('payment_type', true)}
-            />
-          
-              <LookupInput
-             label="กิจกรรมการขาย"
-              value={filters.payment_type_name} //คิดตัวแปร/
-              onClick={() => setModal('payment_type', true)}
-            />
-
-                  <LookupInput
-             label="กลุ่มลูกค้า"
-              value={filters.payment_type_name} //คิดตัวแปร/
-              onClick={() => setModal('payment_type', true)}
-            />
-
-                <LookupInput
-             label="อำเภอ"
-              value={filters.payment_type_name} //คิดตัวแปร/
-              onClick={() => setModal('payment_type', true)}
-            />
-
-            {/* Row 3 — Product type & Brand */}
             <LookupInput
-              label="ประเภทสินค้า"
+              label="?????????????"
+              value={filters.payment_type_name} //?????????/
+              onClick={() => setModal('payment_type', true)}
+            />
+
+            <LookupInput
+              label="?????????????"
+              value={filters.payment_type_name} //?????????/
+              onClick={() => setModal('payment_type', true)}
+            />
+
+            <LookupInput
+              label="???????????"
+              value={filters.payment_type_name} //?????????/
+              onClick={() => setModal('payment_type', true)}
+            />
+
+            <LookupInput
+              label="?????"
+              value={filters.payment_type_name} //?????????/
+              onClick={() => setModal('payment_type', true)}
+            />
+
+            {/* Row 3 � Product type & Brand */}
+            <LookupInput
+              label="????????????"
               value={filters.product_type_name}
               onClick={() => setModal('product_type', true)}
             />
             <LookupInput
-              label="ยี่ห้อ"
+              label="??????"
               value={filters.brand_name}
               onClick={() => setModal('brand', true)}
             />
 
-            {/* Row 4 — Model & Type */}
+            {/* Row 4 � Model & Type */}
             <LookupInput
-              label="รุ่น"
+              label="????"
               value={filters.model_name}
               onClick={() => setModal('model', true)}
             />
             <LookupInput
-              label="แบบ"
+              label="???"
               value={filters.type_code_name}
               onClick={() => setModal('type_code', true)}
             />
 
-            {/* Row 5 — Color (half row) */}
+            {/* Row 5 � Color (half row) */}
             <LookupInput
-              label="สี"
+              label="??"
               value={filters.color_name}
               onClick={() => setModal('color', true)}
             />
 
-              <LookupInput
-              label="ผู้แนะนำการซื้อ"
-              value={filters.color_name} //คิดตัวแปร
+            <LookupInput
+              label="???????????????"
+              value={filters.color_name} //?????????
               onClick={() => setModal('color', true)}
             />
 
-              <LookupInput
-              label="ตำบล"
-              value={filters.color_name} //คิดตัวแปร
+            <LookupInput
+              label="????"
+              value={filters.color_name} //?????????
               onClick={() => setModal('color', true)}
             />
 
-               <LookupInput
-              label="จังหวัด"
-              value={filters.color_name} //คิดตัวแปร
+            <LookupInput
+              label="???????"
+              value={filters.color_name} //?????????
               onClick={() => setModal('color', true)}
             />
 
@@ -390,12 +388,12 @@ const CheckOrderReportRow = () => {
             <div /> {/* spacer */}
           </div>
 
-          {/* ── Result Table ──────────────────────────────────────────────── */}
+          {/* -- Result Table ------------------------------------------------ */}
           {processedData.length > 0 && (
             <div ref={resultRef} className="mt-8 print-section">
               <DashboardMainTable
-                title="รายงานการรับจองรถ"
-                subtitle={`รวมทั้งสิ้น: ${processedData.length} รายการ`}
+                title="?????????????????"
+                subtitle={`???????????: ${processedData.length} ??????`}
                 icon={TbBookmarkPlus}
                 data={paginatedResults}
                 columns={[
@@ -410,58 +408,57 @@ const CheckOrderReportRow = () => {
                     ),
                   },
                   {
-                    header: 'เลขที่ใบจอง',
+                    header: '???????????',
                     key: 'booking_no',
                     render: (row) => (
                       <span className="text-orange-600 font-bold tracking-tight">{row.booking_no}</span>
                     ),
                   },
                   {
-                    header: 'วันที่จอง',
+                    header: '?????????',
                     key: 'booking_date',
                     render: (row) => (
                       <span className="text-gray-700 font-bold tabular-nums">{row.booking_date}</span>
                     ),
                   },
                   {
-                    header: 'สาขา',
+                    header: '????',
                     key: 'branch_name',
                     render: (row) => <span className="text-gray-950 font-bold">{row.branch_name}</span>,
                   },
                   {
-                    header: 'พนักงานขาย',
+                    header: '??????????',
                     key: 'sales_name',
                     render: (row) => <span className="text-gray-950 font-bold">{row.sales_name}</span>,
                   },
                   {
-                    header: 'ลูกค้า',
+                    header: '??????',
                     key: 'customer_name',
                     render: (row) => <span className="text-gray-950 font-bold">{row.customer_name}</span>,
                   },
                   {
-                    header: 'ยี่ห้อ / รุ่น / สี',
+                    header: '?????? / ???? / ??',
                     render: (row) => (
                       <div className="flex flex-col">
                         <span className="text-gray-950 font-bold">{row.brand_name} {row.model_name}</span>
-                        <span className="text-gray-400 text-[12px] font-semibold">{row.type_name} · {row.color_name}</span>
+                        <span className="text-gray-400 text-[12px] font-semibold">{row.type_name} � {row.color_name}</span>
                       </div>
                     ),
                   },
                   {
-                    header: 'แหล่งจอง',
+                    header: '????????',
                     align: 'center',
                     render: (row) => (
-                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${
-                        row.booking_source === 'ipad'
+                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${row.booking_source === 'ipad'
                           ? 'bg-blue-50 text-blue-600 border border-blue-200'
                           : 'bg-gray-50 text-gray-500 border border-gray-200'
-                      }`}>
-                        {row.booking_source === 'ipad' ? 'IPAD' : 'ทั่วไป'}
+                        }`}>
+                        {row.booking_source === 'ipad' ? 'IPAD' : '??????'}
                       </span>
                     ),
                   },
                   {
-                    header: 'เงินจอง',
+                    header: '???????',
                     align: 'right',
                     render: (row) => (
                       <span className="text-gray-950 font-bold tabular-nums">
@@ -482,21 +479,21 @@ const CheckOrderReportRow = () => {
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                       <div className="flex items-center gap-4">
                         <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">
-                          สรุปรายการจองทั้งสิ้น:
+                          ?????????????????????:
                         </span>
                         <div className="px-4 py-2 bg-white rounded-xl border border-gray-100 shadow-inner">
                           <span className="text-2xl font-black text-gray-950 tracking-tighter">
-                            {processedData.length} รายการ
+                            {processedData.length} ??????
                           </span>
                         </div>
                       </div>
                       <div className="flex flex-col items-end">
-                        <span className="text-base font-semibold text-orange-500 mb-2">ยอดเงินจองรวมสุทธิ</span>
+                        <span className="text-base font-semibold text-orange-500 mb-2">??????????????????</span>
                         <div className="flex items-baseline gap-2">
                           <span className="text-4xl font-black text-gray-950 tracking-tighter tabular-nums leading-none">
                             {grandDeposit.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                           </span>
-                          <span className="text-sm font-bold text-gray-400 uppercase">บาท</span>
+                          <span className="text-sm font-bold text-gray-400 uppercase">???</span>
                         </div>
                       </div>
                     </div>
@@ -507,36 +504,36 @@ const CheckOrderReportRow = () => {
           )}
         </div>
 
-        {/* ── Right: Filter Panel ─────────────────────────────────────────── */}
+        {/* -- Right: Filter Panel ------------------------------------------- */}
         <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
           <div className="flex items-center gap-2">
             <TbFilter size={18} className="text-gray-400" />
-            <h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3>
+            <h3 className="text-[14px] font-bold text-gray-700">?????????????</h3>
           </div>
 
 
 
-    {/* คิดตัวแปร*/}
-          <div className="สถานะรถ">
-            <label className="text-base font-semibold text-gray-700 ml-1">สถานะรถ</label>
-            <SidebarToggle
-              value={printerType}
-              options={printerOptions} 
-              onChange={setPrinterType}
-            /> 
-          </div> 
-{/* คิดตัวแปร*/}
-            <div className="เรียงลำดับข้อมูล">
-            <label className="text-base font-semibold text-gray-700 ml-1">เรียงลำดับข้อมูล</label>
+          {/* ?????????*/}
+          <div className="???????">
+            <label className="text-base font-semibold text-gray-700 ml-1">???????</label>
             <SidebarToggle
               value={printerType}
               options={printerOptions}
               onChange={setPrinterType}
             />
           </div>
-{/* คิดตัวแปร*/}
-                <div className="รูปแบบรายงาน">
-            <label className="text-base font-semibold text-gray-700 ml-1">รูปแบบรายงาน</label>
+          {/* ?????????*/}
+          <div className="????????????????">
+            <label className="text-base font-semibold text-gray-700 ml-1">????????????????</label>
+            <SidebarToggle
+              value={printerType}
+              options={printerOptions}
+              onChange={setPrinterType}
+            />
+          </div>
+          {/* ?????????*/}
+          <div className="????????????">
+            <label className="text-base font-semibold text-gray-700 ml-1">????????????</label>
             <SidebarToggle
               value={printerType}
               options={printerOptions}
@@ -545,7 +542,7 @@ const CheckOrderReportRow = () => {
           </div>
           {/* Printer type */}
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">ประเภทเครื่องพิมพ์</label>
+            <label className="text-base font-semibold text-gray-700 ml-1">??????????????????</label>
             <SidebarToggle
               value={printerType}
               options={printerOptions}
@@ -557,15 +554,15 @@ const CheckOrderReportRow = () => {
           {/* Live summary (before running) */}
           {summaryRows.length > 0 && (
             <div className="space-y-2">
-              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สรุปผล</label>
+              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">??????</label>
               <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 shadow-inner">
                 <div className="flex justify-between items-center">
-                  <span className="text-[12px] font-bold text-gray-400">รายการจอง</span>
-                  <span className="text-[14px] font-bold text-gray-900">{summaryRows.length} รายการ</span>
+                  <span className="text-[12px] font-bold text-gray-400">?????????</span>
+                  <span className="text-[14px] font-bold text-gray-900">{summaryRows.length} ??????</span>
                 </div>
                 <div className="w-full h-px bg-gray-100" />
                 <div className="flex justify-between items-center">
-                  <span className="text-[12px] font-bold text-gray-400">เงินจองรวม</span>
+                  <span className="text-[12px] font-bold text-gray-400">??????????</span>
                   <span className="text-[13px] font-bold text-indigo-700 tabular-nums">
                     {summaryRows
                       .reduce((s, r) => s + r.deposit_amount, 0)
@@ -578,11 +575,11 @@ const CheckOrderReportRow = () => {
         </div>
       </div>
 
-      {/* ── Lookup Modals ──────────────────────────────────────────────────── */}
+      {/* -- Lookup Modals ---------------------------------------------------- */}
       <LookupModal
         open={modals.branch}
-        title="เลือกสาขา"
-        columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]}
+        title="?????????"
+        columns={[{ key: 'branch_code', label: '????' }, { key: 'branch_name', label: '????????' }]}
         data={branches}
         onClose={() => setModal('branch', false)}
         onSelect={(s: any) => {
@@ -592,8 +589,8 @@ const CheckOrderReportRow = () => {
       />
       <LookupModal
         open={modals.sales}
-        title="เลือกพนักงานขาย"
-        columns={[{ key: 'sales_code', label: 'รหัส' }, { key: 'sales_name', label: 'ชื่อพนักงาน' }]}
+        title="???????????????"
+        columns={[{ key: 'sales_code', label: '????' }, { key: 'sales_name', label: '???????????' }]}
         data={[]} // TODO: inject from useSalesStaff hook
         onClose={() => setModal('sales', false)}
         onSelect={(s: any) => {
@@ -603,8 +600,8 @@ const CheckOrderReportRow = () => {
       />
       <LookupModal
         open={modals.product_type}
-        title="เลือกประเภทสินค้า"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]}
+        title="?????????????????"
+        columns={[{ key: 'code', label: '????' }, { key: 'name', label: '??????' }]}
         data={[]} // TODO: inject from useProductTypes hook
         onClose={() => setModal('product_type', false)}
         onSelect={(t: any) => {
@@ -614,8 +611,8 @@ const CheckOrderReportRow = () => {
       />
       <LookupModal
         open={modals.brand}
-        title="เลือกยี่ห้อ"
-        columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]}
+        title="???????????"
+        columns={[{ key: 'brand_code', label: '????' }, { key: 'brand_name', label: '??????' }]}
         data={brands}
         onClose={() => setModal('brand', false)}
         onSelect={(b: any) => {
@@ -625,8 +622,8 @@ const CheckOrderReportRow = () => {
       />
       <LookupModal
         open={modals.model}
-        title="เลือกรุ่น"
-        columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]}
+        title="?????????"
+        columns={[{ key: 'model_code', label: '????' }, { key: 'model_name', label: '????????' }]}
         data={models.filter((m) => !filters.brand || m.brand_id === Number(filters.brand))}
         onClose={() => setModal('model', false)}
         onSelect={(m: any) => {
@@ -636,8 +633,8 @@ const CheckOrderReportRow = () => {
       />
       <LookupModal
         open={modals.type_code}
-        title="เลือกแบบ"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อแบบ' }]}
+        title="????????"
+        columns={[{ key: 'code', label: '????' }, { key: 'name', label: '???????' }]}
         data={[]} // TODO: inject from useTypeCode hook
         onClose={() => setModal('type_code', false)}
         onSelect={(t: any) => {
@@ -647,8 +644,8 @@ const CheckOrderReportRow = () => {
       />
       <LookupModal
         open={modals.color}
-        title="เลือกสี"
-        columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]}
+        title="???????"
+        columns={[{ key: 'color_code', label: '????' }, { key: 'color_name', label: '??????' }]}
         data={colors}
         onClose={() => setModal('color', false)}
         onSelect={(c: any) => {

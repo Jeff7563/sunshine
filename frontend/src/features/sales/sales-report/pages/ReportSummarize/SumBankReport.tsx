@@ -1,28 +1,21 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from "../../../../stock/utils/excelUtils";
+import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
 import { FaArrowLeft } from 'react-icons/fa6';
 import {
-  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay,
-  TbUser, TbDownload, TbFolder, TbBookmarkPlus,
-  TbSortAscending, TbDeviceIpad, TbDeviceDesktop,
+  TbFilter, TbPrinter, TbPlayerPlay,
+  TbDownload, TbFolder, TbBookmarkPlus,
 } from 'react-icons/tb';
-import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
-import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
-import { usePagination } from '../../../../stock/hooks/usePagination';
-import type { Account } from '@/features/auth/types';
+import { usePagination } from '@/features/stock/hooks/usePagination';
 
-// ─── Typess ────────────────────────────────────────────────────────────────────
+
+// ─── Types ────────────────────────────────────────────────────────────────────
 
 type PrinterType = 'laser' | 'dot_matrix';
-type SortType = 'booking_no' | 'model_color';
 type BookingSource = 'all' | 'ipad' | 'general';
-type StatusCar = 'รถเก่า' | 'รถใหม่' | 'ทั้งหมด' ;
-type Sort = 'เลขที่สัญญา' | 'พนักงานขาย' | 'สาขา' | 'วันที่ขาย';
-type ReportType = 'แบบเต็ม' | 'แบบย่อ' ;
-type proviso = 'สรุป' | 'รายสัญญา' ;
 
 interface CarReservationRow {
   id: number;
@@ -41,12 +34,11 @@ interface CarReservationRow {
   deposit_amount: number;
   status: string;
   payment_type: string;
-  status_car: StatusCar;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-const SumBankReport = () => {
+const CheckOrderReportRow = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -59,9 +51,9 @@ const SumBankReport = () => {
 
   const { items: branches } = useSetupBranch();
   const { brands, models, colors } = useMotorcycleCategories();
-  const auth = useAuth();
-  const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  // const auth = useAuth();
+  // const account = auth?.account as Account | null;
+  // const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   // ─── Filter state ──────────────────────────────────────────────────────────
   const [filters, setFilters] = useState({
@@ -74,29 +66,18 @@ const SumBankReport = () => {
     type_code: '', type_code_name: '',
     color: '', color_name: '',
     payment_type: '', payment_type_name: '',
-     activities_type: '', activities_type_name: '', 
-    customer_group: '', customer_group_name: '', 
-    district: '', district_name: '',
-    seller: '', seller_name: '', 
-    subdistrict: '', subdistrict_name: '', 
-    province: '', province_name: '', 
 
   });
 
-  const [printerType, setPrinterType ] = useState<PrinterType>('laser');
-  const [sortType, setSortType] = useState<SortType>('booking_no');
-  const [bookingSource, setBookingSource] = useState<BookingSource>('all');
+  const [printerType, setPrinterType] = useState<PrinterType>('laser');
+  // const [sortType, setSortType] = useState<SortType>('booking_no');
+  // const [bookingSource, setBookingSource] = useState<BookingSource>('all');
   const [shouldScroll, setShouldScroll] = useState(false);
-  const [statusCar, setStatusCar] = useState<StatusCar>('ทั้งหมด');
-  const [sort , setSort] = useState<Sort>('เลขที่สัญญา');
-  const [reportType, setReportType] = useState<ReportType>('แบบย่อ');
-  const [proviso, setProviso] = useState<proviso>('สรุป');
 
   // ─── Modals ────────────────────────────────────────────────────────────────
   const [modals, setModals] = useState({
     branch: false, sales: false, product_type: false, payment_type: false,
     brand: false, model: false, type_code: false, color: false,
-    activities_type: false, customer_group: false, district: false, seller: false, subdistrict: false, province: false,
   });
   const setModal = (key: keyof typeof modals, val: boolean) =>
     setModals((p) => ({ ...p, [key]: val }));
@@ -112,11 +93,32 @@ const SumBankReport = () => {
   }, [shouldScroll]);
 
   // ─── Derived / computed data ───────────────────────────────────────────────
-  // NOTE: Replace this mock logic with real hook (e.g. useCarReservation) when available.
+  // NOTE: Replace this ui logic with real hook (e.g. useCarReservation) when available.
   const summaryRows = useMemo<CarReservationRow[]>(() => {
-    // TODO: replace with real data source
-    return [];
-  }, [filters, bookingSource]);
+    return (UI_CAR_RESERVATIONS as CarReservationRow[]).filter((row) => {
+      // 1. Branch filter
+      if (filters.branch_id && row.branch_name !== filters.branch_name) return false;
+
+      // 2. Salesperson filter
+      if (filters.sales_code && !row.sales_code.toLowerCase().includes(filters.sales_code.toLowerCase())) return false;
+
+      // 3. Date range filter
+      if (filters.date_from && row.booking_date < filters.date_from) return false;
+      if (filters.date_to && row.booking_date > filters.date_to) return false;
+
+      // 4. Product Category filters
+      if (filters.brand && row.brand_name !== filters.brand_name) return false;
+      if (filters.model && row.model_name !== filters.model_name) return false;
+      if (filters.type_code && row.type_name !== filters.type_code_name) return false;
+      if (filters.color && row.color_name !== filters.color_name) return false;
+
+      // 5. Payment & Product Type filters
+      if (filters.product_type && row.product_type !== filters.product_type_name) return false;
+      if (filters.payment_type && row.payment_type !== filters.payment_type_name) return false;
+
+      return true;
+    });
+  }, [filters]);
 
   const grandDeposit = processedData.reduce((s, r) => s + r.deposit_amount, 0);
 
@@ -155,35 +157,21 @@ const SumBankReport = () => {
     { val: 'dot_matrix', label: 'Dot Matrix' },
   ];
 
+  /* 
   const sortOptions: { val: SortType; label: string }[] = [
     { val: 'booking_no', label: 'เรียงตามใบจอง' },
     { val: 'model_color', label: 'เรียงตามรุ่น แบบ สี' },
   ];
+  */
 
+  /* 
   const bookingSourceOptions: { val: BookingSource; label: string; icon: any }[] = [
     { val: 'all', label: 'ทั้งหมด', icon: TbChartBar },
     { val: 'ipad', label: 'IPAD', icon: TbDeviceIpad },
     { val: 'general', label: 'ทั่วไป', icon: TbDeviceDesktop },
   ];
-  const statusCarOptions: { val: StatusCar; label: string }[] = [
-    { val: 'ทั้งหมด', label: 'ทั้งหมด' },
-    { val: 'รถใหม่', label: 'รถใหม่' },
-    { val: 'รถเก่า', label: 'รถเก่า' },
-  ];
-  const sortOptionsdata: { val: Sort; label: string }[] = [
-    { val: 'เลขที่สัญญา', label: 'เลขที่สัญญา' },
-    { val: 'พนักงานขาย', label: 'พนักงานขาย' },
-    { val: 'สาขา', label: 'สาขา' },
-    { val: 'วันที่ขาย', label: 'วันที่ขาย' },
-  ];
-  const reportTypeOptions: { val: ReportType; label: string }[] = [
-    { val: 'แบบย่อ', label: 'แบบย่อ' },
-    { val: 'แบบเต็ม', label: 'แบบเต็ม' },
-  ];
-  const provisoOptions: { val: proviso; label: string }[] = [
-    { val: 'สรุป', label: 'สรุป' },
-    { val: 'รายสัญญา', label: 'รายสัญญา' },
-  ];
+  */
+
   // ─── Sidebar toggle button renderer ───────────────────────────────────────
   const SidebarToggle = <T extends string>({
     value, options, onChange,
@@ -197,11 +185,10 @@ const SumBankReport = () => {
         <button
           key={val}
           onClick={() => onChange(val)}
-          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-            value === val
+          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${value === val
               ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
               : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-          }`}
+            }`}
         >
           {value === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
           {Icon && <Icon size={16} />}
@@ -226,18 +213,18 @@ const SumBankReport = () => {
           </button>
           <PageHeader
             icon={TbBookmarkPlus}
-            title="รายงานสรุปสัญญานำส่งธนาคาร"
+            title="รายงานตรวจสอบการบันทึกการขายสด"
             breadcrumbs={[
               { label: 'ระบบการขาย', onClick: () => navigate('/sales') },
               { label: 'รายงาน', onClick: () => navigate('/sales/report') },
-              { label: 'รายงานสรุปสัญญานำส่งธนาคาร', active: true },
+              { label: 'รายงานตรวจสอบการบันทึกการขายสด', active: true },
             ]}
           />
         </div>
 
         <div className="flex items-center gap-3">
           <button
-            onClick={() => exportRawToExcel(processedData, 'SumBankReport.xlsx')}
+            onClick={() => exportRawToExcel(processedData, 'CheckOrderReport.xlsx')}
             className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm"
           >
             <TbDownload size={18} className="text-gray-400" /> Export Excel
@@ -277,16 +264,128 @@ const SumBankReport = () => {
               value={filters.branch_id}
               onClick={() => setModal('branch', true)}
             />
-            <div /> {/* spacer */}
-             <div className="space-y-2">
-                <label className={labelCls}>ลูกหนี้ ณ วันที่</label>
+            <div className="space-y-2 flex flex-col group/field">
+              <label className={labelCls}>รหัสพนักงานขาย</label>
+              <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
                 <input
-                  type="date"
-                  value={filters.date_to}
-                    onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
-                    className={inputCls}
+                  type="text"
+                  value={filters.sales_code}
+                  placeholder="-- ทั้งหมด --"
+                  onChange={(e) => setFilters((p) => ({ ...p, sales_code: e.target.value }))}
+                  className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none bg-transparent"
                 />
-             </div>
+                <button
+                  onClick={() => setModal('sales', true)}
+                  className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+                >
+                  <TbFolder size={20} />
+                </button>
+              </div>
+            </div>
+
+            {/* Row 2 — Date range */}
+            <div className="space-y-2">
+              <label className={labelCls}>วันที่จอง (จาก)</label>
+              <input
+                type="date"
+                value={filters.date_from}
+                onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
+                className={inputCls}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className={labelCls}>ถึงวันที่จอง</label>
+              <input
+                type="date"
+                value={filters.date_to}
+                onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
+                className={inputCls}
+              />
+            </div>
+
+            <LookupInput
+
+              label="ประเภทการชำระ"
+              value={filters.payment_type_name}
+              onClick={() => setModal('payment_type', true)}
+            />
+
+            <LookupInput
+              label="กิจกรรมการขาย"
+              value={filters.payment_type_name} //คิดตัวแปร/
+              onClick={() => setModal('payment_type', true)}
+            />
+
+            <LookupInput
+              label="กิจกรรมการขาย"
+              value={filters.payment_type_name} //คิดตัวแปร/
+              onClick={() => setModal('payment_type', true)}
+            />
+
+            <LookupInput
+              label="กลุ่มลูกค้า"
+              value={filters.payment_type_name} //คิดตัวแปร/
+              onClick={() => setModal('payment_type', true)}
+            />
+
+            <LookupInput
+              label="อำเภอ"
+              value={filters.payment_type_name} //คิดตัวแปร/
+              onClick={() => setModal('payment_type', true)}
+            />
+
+            {/* Row 3 — Product type & Brand */}
+            <LookupInput
+              label="ประเภทสินค้า"
+              value={filters.product_type_name}
+              onClick={() => setModal('product_type', true)}
+            />
+            <LookupInput
+              label="ยี่ห้อ"
+              value={filters.brand_name}
+              onClick={() => setModal('brand', true)}
+            />
+
+            {/* Row 4 — Model & Type */}
+            <LookupInput
+              label="รุ่น"
+              value={filters.model_name}
+              onClick={() => setModal('model', true)}
+            />
+            <LookupInput
+              label="แบบ"
+              value={filters.type_code_name}
+              onClick={() => setModal('type_code', true)}
+            />
+
+            {/* Row 5 — Color (half row) */}
+            <LookupInput
+              label="สี"
+              value={filters.color_name}
+              onClick={() => setModal('color', true)}
+            />
+
+            <LookupInput
+              label="ผู้แนะนำการซื้อ"
+              value={filters.color_name} //คิดตัวแปร
+              onClick={() => setModal('color', true)}
+            />
+
+            <LookupInput
+              label="ตำบล"
+              value={filters.color_name} //คิดตัวแปร
+              onClick={() => setModal('color', true)}
+            />
+
+            <LookupInput
+              label="จังหวัด"
+              value={filters.color_name} //คิดตัวแปร
+              onClick={() => setModal('color', true)}
+            />
+
+
+
+            <div /> {/* spacer */}
           </div>
 
           {/* ── Result Table ──────────────────────────────────────────────── */}
@@ -350,11 +449,10 @@ const SumBankReport = () => {
                     header: 'แหล่งจอง',
                     align: 'center',
                     render: (row) => (
-                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${
-                        row.booking_source === 'ipad'
+                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${row.booking_source === 'ipad'
                           ? 'bg-blue-50 text-blue-600 border border-blue-200'
                           : 'bg-gray-50 text-gray-500 border border-gray-200'
-                      }`}>
+                        }`}>
                         {row.booking_source === 'ipad' ? 'IPAD' : 'ทั่วไป'}
                       </span>
                     ),
@@ -413,14 +511,35 @@ const SumBankReport = () => {
             <h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3>
           </div>
 
-           <div className="space-y-3">
-             <label className="text-base font-semibold text-gray-700 ml-1">เงื่อนไข</label>
-                <SidebarToggle
-                    value={proviso}
-                    options={provisoOptions}
-                    onChange={setProviso}
-                />
-           </div>            
+
+
+          {/* คิดตัวแปร*/}
+          <div className="สถานะรถ">
+            <label className="text-base font-semibold text-gray-700 ml-1">สถานะรถ</label>
+            <SidebarToggle
+              value={printerType}
+              options={printerOptions}
+              onChange={setPrinterType}
+            />
+          </div>
+          {/* คิดตัวแปร*/}
+          <div className="เรียงลำดับข้อมูล">
+            <label className="text-base font-semibold text-gray-700 ml-1">เรียงลำดับข้อมูล</label>
+            <SidebarToggle
+              value={printerType}
+              options={printerOptions}
+              onChange={setPrinterType}
+            />
+          </div>
+          {/* คิดตัวแปร*/}
+          <div className="รูปแบบรายงาน">
+            <label className="text-base font-semibold text-gray-700 ml-1">รูปแบบรายงาน</label>
+            <SidebarToggle
+              value={printerType}
+              options={printerOptions}
+              onChange={setPrinterType}
+            />
+          </div>
           {/* Printer type */}
           <div className="space-y-3">
             <label className="text-base font-semibold text-gray-700 ml-1">ประเภทเครื่องพิมพ์</label>
@@ -430,6 +549,8 @@ const SumBankReport = () => {
               onChange={setPrinterType}
             />
           </div>
+
+
           {/* Live summary (before running) */}
           {summaryRows.length > 0 && (
             <div className="space-y-2">
@@ -453,6 +574,7 @@ const SumBankReport = () => {
           )}
         </div>
       </div>
+
       {/* ── Lookup Modals ──────────────────────────────────────────────────── */}
       <LookupModal
         open={modals.branch}
@@ -529,14 +651,16 @@ const SumBankReport = () => {
         onSelect={(c: any) => {
           setFilters((p) => ({
             ...p,
-            color: String(c.color_id || c.coler_id),
-            color_name: String(c.color_name || c.coler_name),
+            color: String(c.color_id),
+            color_name: String(c.color_name),
           }));
           setModal('color', false);
         }}
       />
+
       <ScrollToTop containerRef={scrollRef} />
     </div>
   );
 };
-export default SumBankReport;
+
+export default CheckOrderReportRow;

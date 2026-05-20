@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import UsersTab from './components/UsersTab';
 import RolesTab from './components/RolesTab';
@@ -6,8 +6,7 @@ import ModulesTab from './components/ModulesTab';
 import ResourcesTab from './components/ResourcesTab';
 import ActionsTab from './components/ActionsTab';
 import MatrixTab from './components/MatrixTab';
-import api from '../../services/api';
-
+import api from '@/regionAPI/http';
 const Page = () => {
   const [activeTab, setActiveTab] = useState('users');
 
@@ -317,3 +316,4 @@ const Page = () => {
 };
 
 export default Page;
+

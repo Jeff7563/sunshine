@@ -2,45 +2,36 @@ import type {
   InquirySearchParams,
   InquiryResultItem,
 } from '../../types';
-import {
-  mockBrands,
-  mockModels,
-  mockStyles,
-  mockColors,
-  mockBranches,
-  mockWarehouses,
-  mockVehicleInventory,
-} from '../../mocks/vehicleInventory.mocks';
 
 export const inquiryApi = {
   search: async (params: InquirySearchParams): Promise<InquiryResultItem[]> => {
     await new Promise(resolve => setTimeout(resolve, 500));
 
-    let filtered = [...mockVehicleInventory];
+    let filtered = [...uiVehicleInventory];
 
     if (params.brandId) {
-      const brand = mockBrands.find(b => b.id === params.brandId || b.brand_id === params.brandId);
+      const brand = uiBrands.find(b => b.id === params.brandId || b.brand_id === params.brandId);
       if (brand) {
         filtered = filtered.filter(item => item.brand === brand.brand_name);
       }
     }
 
     if (params.modelId) {
-      const model = mockModels.find(m => m.id === params.modelId || m.model_id === params.modelId);
+      const model = uiModels.find(m => m.id === params.modelId || m.model_id === params.modelId);
       if (model) {
         filtered = filtered.filter(item => item.model === model.model_name);
       }
     }
 
     if (params.styleId) {
-      const style = mockStyles.find(s => s.id === params.styleId);
+      const style = uiStyles.find(s => s.id === params.styleId);
       if (style) {
         filtered = filtered.filter(item => item.style === style.styleName);
       }
     }
 
     if (params.colorId) {
-      const color = mockColors.find(c => c.id === params.colorId || c.coler_id === params.colorId);
+      const color = uiColors.find(c => c.id === params.colorId || c.coler_id === params.colorId);
       if (color) {
         filtered = filtered.filter(item => item.color === color.coler_name);
       }
@@ -51,14 +42,14 @@ export const inquiryApi = {
     }
 
     if (params.branchId) {
-      const branch = mockBranches.find(b => b.id === params.branchId);
+      const branch = uiBranches.find(b => b.id === params.branchId);
       if (branch) {
         filtered = filtered.filter(item => item.countLocation === branch.branch_name);
       }
     }
 
     if (params.warehouseId) {
-      const warehouse = mockWarehouses.find(w => w.id === params.warehouseId);
+      const warehouse = uiWarehouses.find(w => w.id === params.warehouseId);
       if (warehouse) {
         filtered = filtered.filter(item => item.warehouse === warehouse.warehouse_name);
       }
@@ -81,31 +72,31 @@ export const inquiryApi = {
 
   getBrands: async () => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return mockBrands;
+    return uiBrands;
   },
 
   getModels: async () => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return mockModels;
+    return uiModels;
   },
 
   getStyles: async () => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return mockStyles;
+    return uiStyles;
   },
 
   getColors: async () => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return mockColors;
+    return uiColors;
   },
 
   getBranches: async () => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return mockBranches;
+    return uiBranches;
   },
 
   getWarehouses: async () => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return mockWarehouses;
+    return uiWarehouses;
   },
 };
