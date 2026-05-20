@@ -71,7 +71,6 @@ const VendorPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [loading, setLoading] = useState(false);
   const [formErrors, setFormErrors] = useState<VendorFormErrors>({});
 
   // Lookup state
@@ -126,21 +125,7 @@ const VendorPage = () => {
     loadLookupData();
   }, []);
 
-  const loadVendors = async () => {
-    try {
-      setLoading(true);
-      const data = await vendorCompanyApi.getAll();
-      setItems(data);
-    } catch (error) {
-      await Alert.error("โหลดข้อมูลไม่สำเร็จ", "กรุณาลองใหม่ภายหลัง");
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  useEffect(() => {
-    loadVendors();
-  }, []);
 
   const filteredItems = useMemo(
     () =>
@@ -452,9 +437,8 @@ const VendorPage = () => {
               onChange={(value) => setFormData({ ...formData, tax_id: String(value) })}
             />
             <div className="md:col-span-2 lg:col-span-3">
-              <FormInput
-                label="ประเภทนิติบุคคล"
-                type="select"
+              <span className="block text-sm font-medium text-gray-700">ประเภทนิติบุคคล</span>
+              <select
                 value={formData.vendor_type}
                 onChange={(e) => setFormData({ ...formData, vendor_type: e.target.value as any })}
                 className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"

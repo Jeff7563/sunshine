@@ -44,9 +44,9 @@ const GradesSetup = () => {
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.grade_name ? "?????????????????" : null),
-    deleteConfirmText: "????????????????????????????????????",
-    entityLabel: "??????????",
+    validate: (form) => (!form.grade_name ? "กรุณากรอกชื่อเกรด" : null),
+    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบเกรดนี้?",
+    entityLabel: "เกรด",
   });
 
   const columns: ColumnDefinition<GradeItem>[] = [
@@ -56,40 +56,30 @@ const GradesSetup = () => {
       width: "25%",
     },
     {
-      header: "??????????????",
+      header: "ชื่อเกรด",
       key: "grade_name",
     },
     {
-      header: "??????????",
+      header: "คำอธิบาย",
       key: "grade_description",
       render: (item) => item.grade_description || "-",
     },
-<<<<<<< HEAD
-        {
-      header: "สถานะ",
-=======
     {
-      header: "?????",
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
+      header: "สถานะ",
       align: "center",
       width: "10%",
       render: (item) => (
-<<<<<<< HEAD
         <span
           className={
             item.is_active !== false ? "text-green-600" : "text-red-600"
           }
         >
           {item.is_active !== false ? "เปิด" : "ปิด"}
-=======
-        <span className={(item.is_active ?? item.isActive !== false) ? "text-green-600" : "text-red-600"}>
-          {(item.is_active ?? item.isActive !== false) ? "????" : "???"}
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
         </span>
       ),
     },
     {
-      header: "??????",
+      header: "จัดการ",
       align: "center",
       width: "120px",
       render: (item) => (
@@ -104,28 +94,28 @@ const GradesSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="??????????"
-        subtitle="??????????????????????????????????"
+        title="เกรด"
+        subtitle="จัดการข้อมูลเกรดสินค้า"
         icon={FaLayerGroup}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "???????????" : "????????????????????"}
+          title={editingId !== null ? "แก้ไขเกรด" : "เพิ่มเกรดใหม่"}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="??????????????"
-              placeholder="???? ???? A"
+              label="ชื่อเกรด"
+              placeholder="เช่น เกรด A"
               required
               value={formData.grade_name}
               onChange={(v) => updateField("grade_name", v as string)}
             />
             <div className="md:col-span-2">
               <FormInput
-                label="?????????? / ????????"
-                placeholder="?????????????????????????????????????????????..."
+                label="คำอธิบาย / รายละเอียด"
+                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับเกรด..."
                 value={formData.grade_description}
                 type="textarea"
                 rows={2}
@@ -148,18 +138,18 @@ const GradesSetup = () => {
       )}
 
       <DashboardMainTable<GradeItem>
-        title="?????????????????????????"
-        subtitle="??????????"
+        title="รายการเกรด"
+        subtitle="เกรดทั้งหมด"
         icon={FaLayerGroup}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "???????????????????" : "???????????"}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="?????????????, ??????????..."
+              placeholder="ค้นหาชื่อเกรด, คำอธิบาย..."
             />
             {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>

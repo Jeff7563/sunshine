@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useEffect } from "react";
 import { TbFileSad, TbList } from "react-icons/tb";
 import FormInput from "../../shared/components/FormInput";
@@ -15,23 +14,6 @@ import { INITIAL_REJECTION_REASON_FORM } from "../../../../mocks";
 import { useRejectionReason } from "../hooks/useRejectionReason";
 import { rejectionReasonApi } from "../services/rejectionReasonApi";
 import { Alert } from "@/utils/sweetalert";
-=======
-﻿import { useEffect } from 'react';
-import { TbFileSad, TbList } from 'react-icons/tb';
-import FormInput from '../../shared/components/FormInput';
-import FormSection from '../../shared/components/FormSection';
-import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import IsActive from '../../shared/components/IsActive';
-import DashboardMainTable from '../../../../components/DashboardMainTable';
-import type { ColumnDefinition } from '../../../../components/DashboardMainTable';
-import { useSetupCrud } from '../../setup-product/shared/hooks/useSetupCrud';
-import SetupFormActions from '../../setup-product/shared/components/SetupFormActions';
-import ActionButtons from '../../shared/components/ActionButtons';
-import type { RejectionReasonItem, RejectionReasonFormData } from '../types';
-import { useRejectionReason } from '../hooks/useRejectionReason';
-import { rejectionReasonApi } from '../services/rejectionReasonApi';
-import { Alert } from '@/utils/sweetalert';
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
 
 const RejectionReasonPage = () => {
   const { data: apiData, refetch } = useRejectionReason();

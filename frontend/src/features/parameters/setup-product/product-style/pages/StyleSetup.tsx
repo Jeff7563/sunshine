@@ -11,6 +11,7 @@ import ActionButtons from '../../../shared/components/ActionButtons';
 import type { StyleItem, StyleFormData } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import SearchFilter from '../../../shared/components/SearchFilter';
+import { MOCK_STYLES, INITIAL_STYLE_FORM } from '@/mocks/parameters';
 
 
 const StyleSetup = () => {
@@ -21,7 +22,7 @@ const StyleSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StyleItem, StyleFormData>({
-    initialData: UI_STYLES as any,
+    initialData: MOCK_STYLES as any,
     initialForm: INITIAL_STYLE_FORM as any,
     searchFields: ['brand_name', 'model_name', 'description'],
     idField: 'design_id',
@@ -39,38 +40,38 @@ const StyleSetup = () => {
       description: form.description,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.brand_name || !form.model_name ? '??????????????????????' : null),
-    deleteConfirmText: '???????????????????????????????',
-    entityLabel: '???????????',
+    validate: (form) => (!form.brand_name || !form.model_name ? 'กรุณากรอกยี่ห้อและรุ่น' : null),
+    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสไตล์นี้?',
+    entityLabel: 'สไตล์รถ',
   });
 
   const columns: ColumnDefinition<StyleItem>[] = [
     {
-      header: '??????',
+      header: 'ยี่ห้อ',
       key: 'brand_name',
       width: '30%',
     },
     {
-      header: '????',
+      header: 'รุ่น',
       key: 'model_name',
     },
     {
-      header: '??????????',
+      header: 'รายละเอียด',
       key: 'description',
       render: (item) => item.description || '-',
     },
     {
-      header: '?????',
+      header: 'สถานะ',
       align: 'center',
       width: '150px',
       render: (item) => (
         <span className={item.is_active !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active !== false ? '????' : '???'}
+          {item.is_active !== false ? 'เปิด' : 'ปิด'}
         </span>
       ),
     },
     {
-      header: '??????',
+      header: 'จัดการ',
       align: 'center',
       width: '120px',
       render: (item) => (
@@ -81,25 +82,25 @@ const StyleSetup = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="???????????" subtitle="??????????????????????????????????????" icon={FaSwatchbook} />
+      <SetupPageHeader title="สไตล์รถ" subtitle="จัดการข้อมูลสไตล์รถจักรยานยนต์" icon={FaSwatchbook} />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? '???????????' : '????????????????????'}>
+        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขสไตล์รถ' : 'เพิ่มสไตล์รถใหม่'}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
-              label="??????" placeholder="???? Honda" required
+              label="ยี่ห้อ" placeholder="เช่น Honda" required
               value={formData.brand_name}
               onChange={(v) => updateField('brand_name', v as string)}
             />
             <FormInput
-              label="????" placeholder="???? CB150R" required
+              label="รุ่น" placeholder="เช่น CB150R" required
               value={formData.model_name}
               onChange={(v) => updateField('model_name', v as string)}
             />
             <div className="lg:col-span-3">
               <FormInput
-                label="??????????"
-                placeholder="??????????????????..."
+                label="รายละเอียด"
+                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับสไตล์รถ..."
                 value={formData.description} type="textarea" rows={2}
                 onChange={(v) => updateField('description', v as string)}
               />
@@ -113,16 +114,16 @@ const StyleSetup = () => {
       )}
 
       <DashboardMainTable<StyleItem>
-        title="?????????????????????????"
-        subtitle="???????????"
+        title="รายการสไตล์รถ"
+        subtitle="สไตล์รถทั้งหมด"
         icon={FaSwatchbook}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? '???????????????????' : '???????????'}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
         headerActions={
           <>
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="???????????, ????, ??????????..." />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหายี่ห้อ, รุ่น, รายละเอียด..." />
+            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

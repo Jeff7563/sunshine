@@ -10,8 +10,10 @@ import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import type { BrandItem, BrandFormData } from "../types";
-const BRAND_INITIAL_FORM = { brand_name: "", remark: "", is_active: true };
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { MOCK_BRANDS } from "@/mocks/parameters";
+
+const BRAND_INITIAL_FORM = { brand_name: "", remark: "", is_active: true };
 
 // --- Component ----------------------------------------------------------------
 
@@ -30,7 +32,7 @@ const BrandSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<BrandItem, BrandFormData>({
-    initialData: UI_BRANDS as any,
+    initialData: MOCK_BRANDS as any,
     initialForm: BRAND_INITIAL_FORM,
     searchFields: ["brand_id", "brand_name", "remark"],
     toFormData: (item) => ({
@@ -47,34 +49,29 @@ const BrandSetup = () => {
       is_active: form.is_active,
     }),
     validate: (form) => {
-      if (!form.brand_name) return "?????????????????????????";
+      if (!form.brand_name) return "กรุณากรอกชื่อยี่ห้อ";
       return null;
     },
-    deleteConfirmText: "??????????????????????????????????????",
-    entityLabel: "????????????",
+    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบยี่ห้อนี้?",
+    entityLabel: "ยี่ห้อ",
   });
 
   const columns: ColumnDefinition<BrandItem>[] = [
     {
-      header: "??????????",
+      header: "รหัสยี่ห้อ",
       key: "brand_id",
     },
     {
-      header: "????????????????",
+      header: "ชื่อยี่ห้อ",
       key: "brand_name",
     },
     {
-      header: "????????",
+      header: "หมายเหตุ",
       key: "remark",
       render: (item) => item.remark || "-",
     },
-<<<<<<< HEAD
-        {
-      header: "สถานะ",
-=======
     {
-      header: "?????",
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
+      header: "สถานะ",
       align: "center",
       width: "10%",
       render: (item) => (
@@ -83,16 +80,12 @@ const BrandSetup = () => {
             item.is_active !== false ? "text-green-600" : "text-red-600"
           }
         >
-<<<<<<< HEAD
           {item.is_active !== false ? "เปิด" : "ปิด"}
-=======
-          {(item.is_active ?? item.isActive !== false) ? "????" : "???"}
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
         </span>
       ),
     },
     {
-      header: "??????",
+      header: "จัดการ",
       align: "center",
       width: "120px",
       render: (item) => (
@@ -107,29 +100,29 @@ const BrandSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="????????????"
-        subtitle="????????????????????????????????????"
+        title="ยี่ห้อ"
+        subtitle="จัดการข้อมูลยี่ห้อสินค้า"
         icon={FaPencil}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "???????????" : "????????????????????"}
+          title={editingId !== null ? "แก้ไขยี่ห้อ" : "เพิ่มยี่ห้อใหม่"}
           icon={FaPencil}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="????????????????"
-              placeholder="???? Honda"
+              label="ชื่อยี่ห้อ"
+              placeholder="เช่น Honda"
               value={formData.brand_name}
               onChange={(v) => updateField("brand_name", v as string)}
               required
             />
             <div className="md:col-span-2">
               <FormInput
-                label="???????? / ???????????????????"
-                placeholder="???????????????????????????????????????????????..."
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุรายละเอียดเพิ่มเติมของยี่ห้อ..."
                 value={formData.remark}
                 onChange={(v) => updateField("remark", v as string)}
                 type="textarea"
@@ -154,8 +147,8 @@ const BrandSetup = () => {
       )}
 
       <DashboardMainTable<BrandItem>
-        title="?????????????????????????"
-        subtitle="????????????"
+        title="รายการยี่ห้อ"
+        subtitle="ยี่ห้อทั้งหมด"
         icon={FaPencil}
         columns={columns}
         data={pagination.pagedItems as BrandItem[]}
@@ -164,7 +157,7 @@ const BrandSetup = () => {
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="????? ??????????, ??????????, ????????..."
+              placeholder="ค้นหา รหัสยี่ห้อ, ชื่อยี่ห้อ, หมายเหตุ..."
             />
             {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>

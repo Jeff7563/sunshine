@@ -11,6 +11,7 @@ import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { ColorItem, ColorFormData } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { MOCK_COLORS, INITIAL_COLOR_FORM } from "@/mocks/parameters";
 
 const ColorSetup = () => {
   const {
@@ -27,7 +28,7 @@ const ColorSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<ColorItem, ColorFormData>({
-    initialData: UI_COLORS,
+    initialData: MOCK_COLORS,
     initialForm: { ...INITIAL_COLOR_FORM, id: 0 },
     searchFields: ["color_id", "color_name", "remark"],
     toFormData: (item) => ({
@@ -44,9 +45,9 @@ const ColorSetup = () => {
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.color_name ? "???????????????" : null),
-    deleteConfirmText: "????????????????????????????",
-    entityLabel: "????????",
+    validate: (form) => (!form.color_name ? "กรุณากรอกชื่อสี" : null),
+    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบสีนี้?",
+    entityLabel: "สีรถ",
   });
 
   const columns: ColumnDefinition<ColorItem>[] = [
@@ -56,16 +57,16 @@ const ColorSetup = () => {
       width: "25%",
     },
     {
-      header: "??????",
+      header: "ชื่อสี",
       key: "color_name",
     },
     {
-      header: "????????",
+      header: "หมายเหตุ",
       key: "remark",
       render: (item) => item.remark || "-",
     },
     {
-      header: "?????",
+      header: "สถานะ",
       align: "center",
       width: "150px",
       render: (item) => (
@@ -74,12 +75,12 @@ const ColorSetup = () => {
             item.isActive !== false ? "text-green-600" : "text-red-600"
           }
         >
-          {item.isActive !== false ? "????" : "???"}
+          {item.isActive !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
     {
-      header: "??????",
+      header: "จัดการ",
       align: "center",
       width: "120px",
       render: (item) => (
@@ -95,8 +96,8 @@ const ColorSetup = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <SetupPageHeader
-          title="????????"
-          subtitle="????????????????????????????????"
+          title="สีรถ"
+          subtitle="จัดการข้อมูลสีรถจักรยานยนต์ทั้งหมด"
           icon={FaPalette}
         />
       </div>
@@ -104,20 +105,20 @@ const ColorSetup = () => {
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "???????????" : "????????????????????"}
+          title={editingId !== null ? "แก้ไขข้อมูลสีรถ" : "เพิ่มสีรถใหม่"}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="??????"
-              placeholder="???? ?????"
+              label="ชื่อสี"
+              placeholder="เช่น สีแดง"
               required
               value={formData.color_name}
               onChange={(v) => updateField("color_name", v as string)}
             />
             <div className="md:col-span-2">
               <FormInput
-                label="???????? / ???????????????????"
-                placeholder="?????????????????????????????????????..."
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
                 value={formData.remark}
                 type="textarea"
                 rows={2}
@@ -140,18 +141,18 @@ const ColorSetup = () => {
       )}
 
       <DashboardMainTable<ColorItem>
-        title="?????????????????????????"
-        subtitle="????????"
+        title="รายการข้อมูลสีรถ"
+        subtitle="สีรถทั้งหมด"
         icon={FaPalette}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "???????????????????" : "???????????"}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูลสีรถ"}
         headerActions={
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="????? Color ID, ??????, ????????..."
+              placeholder="ค้นหา Color ID, ชื่อสี, หมายเหตุ..."
             />
 
             {!showForm && editingId === null && (

@@ -11,6 +11,7 @@ import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { SizeItem, SizeFormData } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { MOCK_SIZES, INITIAL_SIZE_FORM } from "@/mocks/parameters";
 
 
 const SizeSetup = () => {
@@ -28,7 +29,7 @@ const SizeSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<SizeItem, SizeFormData>({
-    initialData: UI_SIZES as any,
+    initialData: MOCK_SIZES as any,
     initialForm: INITIAL_SIZE_FORM as any,
     idField: "size_id",
     searchFields: ["size_id", "size_cc", "remark"],
@@ -44,9 +45,9 @@ const SizeSetup = () => {
       remark: form.remark,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.size_cc ? "????????????? (????)" : null),
-    deleteConfirmText: "??????????????????????????????",
-    entityLabel: "???????????????",
+    validate: (form) => (!form.size_cc ? "กรุณากรอกขนาดกระบอกสูบ (ซีซี)" : null),
+    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบขนาดกระบอกสูบนี้?",
+    entityLabel: "ขนาดกระบอกสูบ",
   });
 
   const columns: ColumnDefinition<SizeItem>[] = [
@@ -56,16 +57,16 @@ const SizeSetup = () => {
       width: "30%",
     },
     {
-      header: "???? (????)",
+      header: "ขนาด (ซีซี)",
       key: "size_cc",
     },
     {
-      header: "????????",
+      header: "หมายเหตุ",
       key: "remark",
       render: (item) => item.remark || "-",
     },
     {
-      header: "?????",
+      header: "สถานะ",
       align: "center",
       width: "10%",
       render: (item) => (
@@ -79,7 +80,7 @@ const SizeSetup = () => {
       ),
     },
     {
-      header: "??????",
+      header: "จัดการ",
       align: "center",
       width: "120px",
       render: (item) => (
@@ -94,28 +95,28 @@ const SizeSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="??????????????? (????)"
-        subtitle="???????????????????????????????????????"
+        title="ขนาดกระบอกสูบ (ซีซี)"
+        subtitle="จัดการข้อมูลขนาดกระบอกสูบรถจักรยานยนต์"
         icon={FaRulerCombined}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "???????????" : "????????????????????"}
+          title={editingId !== null ? "แก้ไขขนาดกระบอกสูบ" : "เพิ่มขนาดกระบอกสูบใหม่"}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="???? (????)"
-              placeholder="???? 125"
+              label="ขนาด (ซีซี)"
+              placeholder="เช่น 125"
               required
               value={formData.size_cc}
               onChange={(v) => updateField("size_cc", v as string)}
             />
             <div className="md:col-span-2">
               <FormInput
-                label="???????? / ???????????????????"
-                placeholder="???????????????????????..."
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
                 value={formData.remark}
                 type="textarea"
                 rows={2}
@@ -138,18 +139,18 @@ const SizeSetup = () => {
       )}
 
       <DashboardMainTable<SizeItem>
-        title="?????????????????????????"
-        subtitle="??????????????? (????)"
+        title="รายการขนาดกระบอกสูบ"
+        subtitle="ขนาดกระบอกสูบทั้งหมด (ซีซี)"
         icon={FaRulerCombined}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "???????????????????" : "???????????"}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="????? Size ID, ???? (????), ????????..."
+              placeholder="ค้นหา Size ID, ขนาด (ซีซี), หมายเหตุ..."
             />
             {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbPlus, TbX, TbBook2 } from "react-icons/tb";
 import { FaBuildingColumns } from "react-icons/fa6";
@@ -21,25 +20,6 @@ import {
 } from "@/mocks";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-=======
-﻿import { useEffect, useMemo, useState, useRef } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbBook2 } from 'react-icons/tb';
-import { FaBuildingColumns } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
-import LookupInput from '../../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../../components/LookupModal';
-
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { passbookApi } from '../services/passbookApi';
-import type { DepositAccountFormData, DepositAccount } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
 
 const defaultFormData: DepositAccountFormData = {
   account_number: "",

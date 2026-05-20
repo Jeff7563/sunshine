@@ -5,6 +5,7 @@ import type {
 	BrandItem,
 } from '../types';
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
+import { MOCK_BRANDS } from '@/mocks/parameters';
 
 const mapBrandFromApi = (item: BrandApiResponse): BrandItem => ({
 	id: item.brand_id,
@@ -33,10 +34,10 @@ export const brandApi = {
 			}
 
 			const data = (await res.json()) as BrandApiResponse[];
-			return data.length > 0 ? data.map(mapBrandFromApi) : (UI_BRANDS as any);
+			return data.length > 0 ? data.map(mapBrandFromApi) : (MOCK_BRANDS as any);
 		} catch (error) {
-			console.warn('Backend unavailable, using UI_BRANDS');
-			return UI_BRANDS as any;
+			console.warn('Backend unavailable, using MOCK_BRANDS');
+			return MOCK_BRANDS as any;
 		}
 	},
 

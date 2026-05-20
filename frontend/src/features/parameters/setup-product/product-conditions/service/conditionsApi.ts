@@ -5,6 +5,7 @@ import type {
 	ConditionItem,
 } from '../types';
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
+import { MOCK_CONDITIONS } from '@/mocks/parameters';
 
 const mapConditionFromApi = (item: ConditionApiResponse): ConditionItem => ({
 	cond_id: item.cond_id,
@@ -30,10 +31,10 @@ export const conditionsApi = {
 			}
 
 			const data = (await res.json()) as ConditionApiResponse[];
-			return data.length > 0 ? data.map(mapConditionFromApi) : (UI_CONDITIONS as any);
+			return data.length > 0 ? data.map(mapConditionFromApi) : (MOCK_CONDITIONS as any);
 		} catch (error) {
-			console.warn('Backend unavailable, using UI_CONDITIONS');
-			return UI_CONDITIONS as any;
+			console.warn('Backend unavailable, using MOCK_CONDITIONS');
+			return MOCK_CONDITIONS as any;
 		}
 	},
 

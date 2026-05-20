@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useModule } from '../../../hooks';
-import { normalizeRoleCodes } from '@/regionAPI/auth/roleCodes';
-import { useAuth } from '../hooks/useAuth';
-import AuthLoadingScreen from './AuthLoadingScreen';
+// import { normalizeRoleCodes } from '@/regionAPI/auth/roleCodes';
+// import { useAuth } from '../hooks/useAuth';
+// import AuthLoadingScreen from './AuthLoadingScreen';
 
 interface ProtectedModuleRouteProps {
   children: ReactNode;
@@ -23,19 +23,19 @@ const normalizePath = (path: string): string => {
  */
 export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) => {
   const { modules, loading, error } = useModule();
-  const { logout, roleCodes } = useAuth();
+  // const { logout, roleCodes } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
   const currentPath = normalizePath(location.pathname);
   const flatModules = modules.flatMap((module) => [module, ...(module.children || [])]);
   const firstModule = flatModules[0];
-  const displayRoleCodes = normalizeRoleCodes(roleCodes);
+  // const displayRoleCodes = normalizeRoleCodes(roleCodes);
   const accessibleModules = flatModules.slice(0, 8);
 
-  if (loading) {
-    return <AuthLoadingScreen message="กำลังตรวจสอบสิทธิ์..." />;
-  }
+  // if (loading) {
+  //   return <AuthLoadingScreen message="กำลังตรวจสอบสิทธิ์..." />;
+  // }
 
   const hasModuleAccess = flatModules.some((module) => {
     const modulePath = normalizePath(module.path || '/');

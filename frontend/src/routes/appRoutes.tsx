@@ -30,7 +30,7 @@ import { MenuManagement } from '@/features/menu';
 import DepartmentSetup from '@/features/parameters/setup-organization/departments/pages/department';
 import EmployeePage from '@/features/parameters/setup-organization/employees/pages/EmployeePage';
 import CompanyLicensePage from '@/features/parameters/setup-organization/company-license';
- 
+
 import {
   StockLayout,
   StockReceivePage,
@@ -183,9 +183,9 @@ const AppRoutes = () => {
         <Route
           path="dashboard"
           element={
-            <ProtectedModuleRoute>
-              <Dashboard />
-            </ProtectedModuleRoute>
+            // <ProtectedModuleRoute>
+            <Dashboard />
+            // </ProtectedModuleRoute>
           }
         />
 
@@ -358,7 +358,7 @@ const AppRoutes = () => {
           <Route path="sales-report/booking/no-chassis" element={<BookingNoChassisReport />} />
           <Route path="sales-report/booking/reserved" element={<BookingReservedReport />} />
           <Route path="sales-report/booking/unsold" element={<BookingUnsoldReport />} />
-    
+
           <Route path="sales-report/sale-check" element={<CheckOrderReport />} />
           <Route path="sales-report/sale-check/order" element={<CheckOrderReportRow />} />
           <Route path="sales-report/sale-check/agent" element={<CheckAgentReport />} />
@@ -370,18 +370,18 @@ const AppRoutes = () => {
           <Route path="sales-report/sale-account/finance" element={<AuditFinanceReport />} />
           <Route path="sales-report/sale-account/installment" element={<AuditInstallmentReport />} />
           <Route path="sales-report/sale-account/cash-credit" element={<AuditOrderReport />} />
-          
+
           <Route path="sales-report/contract-summary/bank" element={<SumBankReport />} />
           <Route path="sales-report/contract-summary/monthly-income" element={<SumIncomeReport />} />
-        
+
           <Route path="sales-report/customer-history" element={<CustomerHistoryReport />} />
           <Route path="sales-report/customer-change-id" element={<CustomerPassReport />} />
-        
+
           <Route path="sales-report/sale-other/approve" element={<OtherApproveReport />} />
           <Route path="sales-report/sale-other/equipment-gift" element={<OtherEquipmentReport />} />
           <Route path="sales-report/sale-other/moved-out" element={<OtherLogoutReport />} />
           <Route path="sales-report/sale-other/status-report" element={<OtherStatusReport />} />
-        
+
 
         </Route>
 

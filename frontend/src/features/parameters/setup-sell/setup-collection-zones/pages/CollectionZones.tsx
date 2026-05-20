@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbPlus, TbMapPin } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
@@ -23,25 +22,6 @@ import {
   MOCK_AMPHOES as AMPHOE_LOOKUP_DATA,
   MOCK_PROVINCES as PROVINCE_LOOKUP_DATA,
 } from "@/mocks";
-=======
-﻿import { useEffect, useMemo, useState, useRef } from 'react';
-import { TbEdit, TbX, TbTrash, TbPlus, TbMapPin } from 'react-icons/tb';
-import { FaListUl } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
-import LookupInput from '../../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../../components/LookupModal';
-
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { useCollectionZone } from '../hooks/useCollectionZone';
-import { collectionZoneApi } from '../services/collectionZoneApi';
-import type { CollectionZoneFormData, CollectionZoneItem } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
 
 const getZoneDisplay = (
   code: string,

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TbPlus, TbX, TbPaperclip, TbPhoto, TbUpload, TbEye } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
@@ -20,24 +19,6 @@ import type {
 } from "../types";
 import { MOCK_DOCUMENT_TYPES as DOCUMENT_LOOKUP_DATA } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-=======
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
-import { TbEdit, TbTrash, TbPlus, TbX, TbPaperclip, TbPhoto, TbUpload, TbEye } from 'react-icons/tb';
-import { FaListUl } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
-import LookupInput from '../../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../../components/LookupModal';
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { useDocumentAttachment } from '../hooks/useDocumentAttachment';
-import { documentAttachmentApi } from '../services/documentAttachmentApi';
-import type { DocumentAttachmentFormData, DocumentAttachmentItem } from '../types';
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
 
 // ---------------------------------------------------------------------------
 // Photo upload field

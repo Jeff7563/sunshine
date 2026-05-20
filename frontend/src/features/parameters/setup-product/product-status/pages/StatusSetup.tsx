@@ -11,6 +11,7 @@ import type { StatusItem, StatusFormData } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import FormSection from '../../../shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
+import { MOCK_STATUSES, INITIAL_STATUS_FORM } from '@/mocks/parameters';
 
 const StatusSetup = () => {
   const {
@@ -20,7 +21,7 @@ const StatusSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StatusItem, StatusFormData>({
-    initialData: UI_STATUSES as any,
+    initialData: MOCK_STATUSES as any,
     initialForm: INITIAL_STATUS_FORM as any,
     idField: 'status_id',
     searchFields: ['status_id', 'status_name', 'warehouse_id'],
@@ -37,9 +38,9 @@ const StatusSetup = () => {
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.status_name || !form.warehouse_id ? '?????????????????? ??? Warehouse ID' : null),
-    deleteConfirmText: '???????????????????????????????',
-    entityLabel: '???????????',
+    validate: (form) => (!form.status_name || !form.warehouse_id ? 'กรุณากรอกชื่อสถานะและ Warehouse ID' : null),
+    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสถานะสินค้านี้?',
+    entityLabel: 'สถานะสินค้า',
   });
 
   const columns: ColumnDefinition<StatusItem>[] = [
@@ -49,7 +50,7 @@ const StatusSetup = () => {
       width: '25%',
     },
     {
-      header: '?????????',
+      header: 'ชื่อสถานะ',
       key: 'status_name',
     },
     {
@@ -57,17 +58,17 @@ const StatusSetup = () => {
       key: 'warehouse_id',
     },
     {
-      header: '?????',
+      header: 'สถานะ',
       align: 'center',
       width: '150px',
       render: (item) => (
         <span className={item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.isActive !== false ? '????' : '???'}
+          {item.isActive !== false ? 'เปิด' : 'ปิด'}
         </span>
       ),
     },
     {
-      header: '??????',
+      header: 'จัดการ',
       align: 'center',
       width: '120px',
       render: (item) => (
@@ -78,18 +79,18 @@ const StatusSetup = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="???????????" subtitle="???????????????????????????????????" icon={FaFlag} />
+      <SetupPageHeader title="สถานะสินค้า" subtitle="จัดการข้อมูลสถานะสินค้าทั้งหมด" icon={FaFlag} />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? '???????????' : '????????????????????'}>
+        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขสถานะสินค้า' : 'เพิ่มสถานะสินค้าใหม่'}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
-              label="?????????" placeholder="???? ????????????" required
+              label="ชื่อสถานะ" placeholder="เช่น พร้อมจำหน่าย" required
               value={formData.status_name}
               onChange={(v) => updateField('status_name', v as string)}
             />
             <FormInput
-              label="Warehouse ID" placeholder="???? 1" required type="number"
+              label="Warehouse ID" placeholder="เช่น 1" required type="number"
               value={formData.warehouse_id}
               onChange={(v) => updateField('warehouse_id', v)}
             />
@@ -102,16 +103,16 @@ const StatusSetup = () => {
       )}
 
       <DashboardMainTable<StatusItem>
-        title="?????????????????????????"
-        subtitle="???????????"
+        title="รายการสถานะสินค้า"
+        subtitle="สถานะสินค้าทั้งหมด"
         icon={FaFlag}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? '???????????????????' : '???????????'}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
         headerActions={
           <>
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา status_id, ชื่อสถานะ, warehouse_id..." />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

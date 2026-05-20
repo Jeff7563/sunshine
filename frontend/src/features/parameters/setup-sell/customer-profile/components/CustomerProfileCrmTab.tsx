@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 import { TbCar, TbDeviceFloppy, TbHeartHandshake, TbLoader2, TbUserScan } from "react-icons/tb";
-=======
-﻿import { TbCar, TbDeviceFloppy, TbHeartHandshake, TbLoader2, TbUserScan } from 'react-icons/tb';
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
 import { useCallback } from 'react';
 import type { CustomerProfileForm } from '../types';
 import CustomerProfileFormInput from './CustomerProfileFormInput';

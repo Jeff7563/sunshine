@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 import { TbBuildingSkyscraper, TbAlertTriangle } from "react-icons/tb";
-=======
-﻿import { TbBuildingSkyscraper, TbAlertTriangle } from 'react-icons/tb';
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
 import { useState } from 'react';
 import type { CustomerProfileForm } from '../types';
 import { COMPANY_TYPE_OPTIONS } from '../constants';

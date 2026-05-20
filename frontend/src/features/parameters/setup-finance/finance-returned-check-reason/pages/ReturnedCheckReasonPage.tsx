@@ -17,11 +17,8 @@ import type {
   ReturnedCheckReason,
 } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-<<<<<<< HEAD
 import { MOCK_RETURNED_CHECK_REASONS as RETURNED_CHECK_REASON_MOCKS } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-=======
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
 const RETURNED_CHECK_REASON_LOOKUP_DATA: any[] = [];
 
 const defaultFormData: ReturnedCheckReasonFormData = {
@@ -81,13 +78,8 @@ const ReturnedCheckReasonPage = () => {
   const fetchItems = async () => {
     setLoading(true);
     try {
-<<<<<<< HEAD
       // Use mock data and map id to returned_check_reason_id
       const mappedData = RETURNED_CHECK_REASON_MOCKS.map((item: any) => ({
-=======
-      // Use ui data
-      const mappedData = RETURNED_CHECK_REASON_MOCKS.map((item) => ({
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
         ...item,
         returned_check_reason_id: item.id,
       }));

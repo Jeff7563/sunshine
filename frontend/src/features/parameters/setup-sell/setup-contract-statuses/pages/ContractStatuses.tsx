@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbPlus, TbFileText } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
@@ -18,25 +17,6 @@ import type { ContractStatusFormData, ContractStatusItem } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import { MOCK_CONTRACT_STATUSES as CONTRACT_STATUS_LOOKUP_DATA } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-=======
-﻿import { useEffect, useMemo, useState, useRef } from 'react';
-import { TbEdit, TbX, TbTrash, TbPlus, TbFileText } from 'react-icons/tb';
-import { FaListUl } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
-import LookupInput from '../../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../../components/LookupModal';
-
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { useContractStatus } from '../hooks/useContractStatus';
-import { contractStatusApi } from '../services/contractStatusApi';
-import type { ContractStatusFormData, ContractStatusItem } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
 
 const DEFAULT_READONLY_CODE = "STS_NORMAL";
 const DEFAULT_READONLY_DESCRIPTION = "Status ป: Normal Debtor";

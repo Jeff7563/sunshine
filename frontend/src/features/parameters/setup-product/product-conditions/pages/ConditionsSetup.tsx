@@ -11,6 +11,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { ConditionItem, ConditionFormData } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import { MOCK_CONDITIONS, INITIAL_CONDITION_FORM } from '@/mocks/parameters';
 
 const ConditionsSetup = () => {
   const {
@@ -20,7 +21,7 @@ const ConditionsSetup = () => {
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<ConditionItem, ConditionFormData>({
-    initialData: UI_CONDITIONS as any,
+    initialData: MOCK_CONDITIONS as any,
     initialForm: INITIAL_CONDITION_FORM as any,
     searchFields: ['cond_id', 'cond_name'],
     toFormData: (item) => ({
@@ -28,10 +29,10 @@ const ConditionsSetup = () => {
       is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({ id, cond_id: id, cond_name: form.cond_name, isActive: form.is_active, is_active: form.is_active }),
-    validate: (form) => (!form.cond_name ? '??????????????????????' : null),
+    validate: (form) => (!form.cond_name ? 'กรุณากรอกชื่อสภาพพาหนะ' : null),
     idField: 'cond_id',
-    deleteConfirmText: '???????????????????????????????????',
-    entityLabel: '?????????',
+    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสภาพพาหนะนี้?',
+    entityLabel: 'สภาพ',
   });
 
   const columns: ColumnDefinition<ConditionItem>[] = [
@@ -41,11 +42,10 @@ const ConditionsSetup = () => {
       width: '30%',
     },
     {
-      header: '?????????????',
+      header: 'ชื่อสภาพพาหนะ',
       key: 'cond_name',
     },
-<<<<<<< HEAD
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -56,20 +56,11 @@ const ConditionsSetup = () => {
           }
         >
           {item.is_active !== false ? "เปิด" : "ปิด"}
-=======
-    {
-      header: '?????',
-      align: 'center',
-      width: '150px',
-      render: (item) => (
-        <span className={item.is_active ?? item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active ?? item.isActive !== false ? '????' : '???'}
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
         </span>
       ),
     },
     {
-      header: '??????',
+      header: 'จัดการ',
       align: 'center',
       width: '120px',
       render: (item) => (
@@ -80,13 +71,13 @@ const ConditionsSetup = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="?????????" subtitle="?????????????????????????????????" icon={FaShieldHalved} />
+      <SetupPageHeader title="สภาพพาหนะ" subtitle="จัดการข้อมูลสภาพพาหนะที่ใช้ในระบบ" icon={FaShieldHalved} />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? '???????????' : '????????????????????'}>
+        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขสภาพพาหนะ' : 'เพิ่มสภาพพาหนะใหม่'}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="?????????????" placeholder="???? ?????????" required
+              label="ชื่อสภาพพาหนะ" placeholder="เช่น สภาพดี" required
               value={formData.cond_name}
               onChange={(v) => updateField('cond_name', v as string)}
             />
@@ -99,21 +90,16 @@ const ConditionsSetup = () => {
       )}
 
       <DashboardMainTable<ConditionItem>
-        title="?????????????????????????"
-        subtitle="?????????"
+        title="รายการสภาพพาหนะ"
+        subtitle="สภาพพาหนะทั้งหมด"
         icon={FaShieldHalved}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? '???????????????????' : '???????????'}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
         headerActions={
           <>
-<<<<<<< HEAD
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา Cond ID, ชื่อสภาพพาหนะ..." />
             {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
-=======
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="????? Cond ID, ?????????????..." />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
           </>
         }
         pagination={{

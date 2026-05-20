@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbPlus, TbSpeakerphone } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
@@ -18,25 +17,6 @@ import type { CampaignFormData, CampaignItem } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import { MOCK_CAMPAIGNS as CAMPAIGN_LOOKUP_DATA } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-=======
-﻿import { useEffect, useMemo, useState, useRef } from 'react';
-import { TbEdit, TbX, TbTrash, TbPlus, TbSpeakerphone } from 'react-icons/tb';
-import { FaListUl } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
-import LookupInput from '../../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../../components/LookupModal';
-
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { useCampaign } from '../hooks/useCampaign';
-import { campaignApi } from '../services/campaignApi';
-import type { CampaignFormData, CampaignItem } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
->>>>>>> c210bc1da257681e17a68602b96640504cae594f
 
 const getCampaignDisplay = (
   code: string,
