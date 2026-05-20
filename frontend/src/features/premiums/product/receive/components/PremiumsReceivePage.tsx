@@ -15,21 +15,21 @@ import * as XLSX from 'xlsx';
 // Sub-components
 import ReceiveList from './ReceiveList';
 import ReceiveForm from './ReceiveForm';
-import { 
-    ReceiveInquiryModal, 
-    SupplierModal, 
-    WarehouseModal, 
-    ProductLookupModal, 
+import {
+    ReceiveInquiryModal,
+    SupplierModal,
+    WarehouseModal,
+    ProductLookupModal,
     ItemModal,
     BranchModal,
     EmployeeModal
 } from './ReceiveModals';
 
 // Constants & uis
-import { 
-    SUPPLIERS_UI_ONLY, 
-    PRODUCTS_UI_ONLY, 
-    WAREHOUSES_UI_ONLY, 
+import {
+    SUPPLIERS_UI_ONLY,
+    PRODUCTS_UI_ONLY,
+    WAREHOUSES_UI_ONLY,
     INITIAL_FORM,
     BRANCHES_UI_ONLY,
     EMPLOYEES_UI_ONLY
@@ -39,7 +39,7 @@ const PremiumsReceivePage = () => {
     // Navigation & View States
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [receiveTab, setReceiveTab] = useState<'receive' | 'items'>('receive');
-    
+
     // Modal States
     const [showInquiryModal, setShowInquiryModal] = useState(false);
     const [showSupplierModal, setShowSupplierModal] = useState(false);
@@ -71,14 +71,14 @@ const PremiumsReceivePage = () => {
     const [pendingLineProduct, setPendingLineProduct] = useState<{ productCode: string; productName: string } | null>(null);
 
     const clearPendingLineProduct = useCallback(() => setPendingLineProduct(null), []);
-    const filteredSuppliers = SUPPLIERS_UI_ONLY.filter(s =>
+    const filteredSuppliers = SUPPLIERS_UI_ONLY.filter((s: any) =>
         s.code.toLowerCase().includes(supplierSearch.toLowerCase()) ||
         s.name.toLowerCase().includes(supplierSearch.toLowerCase()) ||
         s.taxId.includes(supplierSearch)
     );
 
-    const filteredWarehouses = WAREHOUSES_UI_ONLY.filter(w => 
-        w.code.toLowerCase().includes(warehouseSearch.toLowerCase()) || 
+    const filteredWarehouses = WAREHOUSES_UI_ONLY.filter((w: any) =>
+        w.code.toLowerCase().includes(warehouseSearch.toLowerCase()) ||
         w.name.toLowerCase().includes(warehouseSearch.toLowerCase())
     );
 
@@ -154,9 +154,9 @@ const PremiumsReceivePage = () => {
         }
 
         void Swal.fire({
-            title: editingId ? 'ยืนยันการแก้ไขข้อมูล' : 'ยืนยันการบันทึกข้อมูล', 
+            title: editingId ? 'ยืนยันการแก้ไขข้อมูล' : 'ยืนยันการบันทึกข้อมูล',
             html: `คุณกำลัง${editingId ? 'แก้ไข' : 'บันทึก'}รายการรับสินค้าจำนวน <span class="text-orange-600 font-bold">${items.length}</span> รายการ<br/>มูลค่ารวม <span class="text-orange-600 font-bold">฿${items.reduce((sum, it) => sum + it.totalPrice, 0).toLocaleString()}</span>`,
-            icon: 'question', 
+            icon: 'question',
             showCancelButton: true,
             confirmButtonColor: '#ea580c', confirmButtonText: 'ยืนยัน', cancelButtonText: 'ยกเลิก'
         }).then((res) => {
@@ -254,7 +254,7 @@ const PremiumsReceivePage = () => {
     return (
         <>
             {view === 'list' ? (
-                <ReceiveList 
+                <ReceiveList
                     records={records}
                     search={search}
                     setSearch={setSearch}
@@ -265,7 +265,7 @@ const PremiumsReceivePage = () => {
                     onBack={() => window.history.back()}
                 />
             ) : (
-                <ReceiveForm 
+                <ReceiveForm
                     form={form}
                     setForm={setForm}
                     receiveTab={receiveTab}
@@ -299,7 +299,7 @@ const PremiumsReceivePage = () => {
             )}
 
             {/* Modals Container */}
-            <ReceiveInquiryModal 
+            <ReceiveInquiryModal
                 show={showInquiryModal}
                 onClose={() => setShowInquiryModal(false)}
                 search={inquirySearch}
@@ -310,38 +310,38 @@ const PremiumsReceivePage = () => {
                 onSelect={loadRecordIntoForm}
             />
 
-            <SupplierModal 
+            <SupplierModal
                 show={showSupplierModal}
                 onClose={() => setShowSupplierModal(false)}
                 search={supplierSearch}
                 setSearch={setSupplierSearch}
                 suppliers={filteredSuppliers}
-                onSelect={(s) => {
+                onSelect={(s: any) => {
                     setForm({ ...form, supplierCode: s.code, supplierName: s.name, credit: s.credit });
                     setShowSupplierModal(false);
                 }}
             />
 
-            <WarehouseModal 
+            <WarehouseModal
                 show={showWarehouseModal}
                 onClose={() => setShowWarehouseModal(false)}
                 search={warehouseSearch}
                 setSearch={setWarehouseSearch}
                 warehouses={filteredWarehouses}
-                onSelect={(w) => {
-                    setForm((f) => ({ ...f, warehouseCode: w.code, warehouseName: w.name }));
+                onSelect={(w: any) => {
+                    setForm((f: any) => ({ ...f, warehouseCode: w.code, warehouseName: w.name }));
                     setEditingItem((it: any) => (it ? { ...it, warehouse: w.code } : it));
                     setShowWarehouseModal(false);
                 }}
             />
 
-            <ProductLookupModal 
+            <ProductLookupModal
                 show={showProductLookup}
                 onClose={() => setShowProductLookup(false)}
                 search={productSearch}
                 setSearch={setProductSearch}
                 products={PRODUCTS_UI_ONLY}
-                onSelect={(p) => {
+                onSelect={(p: any) => {
                     if (editingItem) {
                         setEditingItem({ ...editingItem, productCode: p.code, productName: p.name });
                     } else {
@@ -351,7 +351,7 @@ const PremiumsReceivePage = () => {
                 }}
             />
 
-            <ItemModal 
+            <ItemModal
                 show={showItemModal}
                 onClose={() => {
                     setShowItemModal(false);
@@ -361,7 +361,7 @@ const PremiumsReceivePage = () => {
                 form={form}
                 pendingLineProduct={pendingLineProduct}
                 onPendingLineProductConsumed={clearPendingLineProduct}
-                onSave={(item) => {
+                onSave={(item: any) => {
                     if (editingItem) {
                         setItems(items.map(it => it.id === item.id ? item : it));
                     } else {
@@ -375,25 +375,25 @@ const PremiumsReceivePage = () => {
                 onLookupWarehouse={() => { setWarehouseSearch(''); setShowWarehouseModal(true); }}
             />
 
-            <BranchModal 
+            <BranchModal
                 show={showBranchModal}
                 onClose={() => setShowBranchModal(false)}
                 search={branchSearch}
                 setSearch={setBranchSearch}
                 branches={BRANCHES_UI_ONLY}
-                onSelect={(b) => {
+                onSelect={(b: any) => {
                     setForm({ ...form, branch: b.code });
                     setShowBranchModal(false);
                 }}
             />
 
-            <EmployeeModal 
+            <EmployeeModal
                 show={showEmployeeModal}
                 onClose={() => setShowEmployeeModal(false)}
                 search={employeeSearch}
                 setSearch={setEmployeeSearch}
                 employees={EMPLOYEES_UI_ONLY}
-                onSelect={(emp) => {
+                onSelect={(emp: any) => {
                     setForm({ ...form, employee: emp.code });
                     setShowEmployeeModal(false);
                 }}

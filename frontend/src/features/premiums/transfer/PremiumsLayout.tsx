@@ -21,8 +21,8 @@ import {
   TbArrowsRightLeft,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
-import WarehouseStatusPage from './gift-spare/pages/WarehouseStatusPage';
-import InTransitItemsPage from './transfer/in-transit/InTransitItemsPage';
+import WarehouseStatusPage from '../gift-spare/pages/WarehouseStatusPage';
+import InTransitItemsPage from './in-transit/InTransitItemsPage';
 import { SummaryCard } from '@/features/stock/components';
 import { TbSum, TbActivity, TbAlertTriangle } from 'react-icons/tb';
 interface SubMenuItem {
@@ -177,8 +177,8 @@ const PremiumsLayout = () => {
               </div>
               <div className="flex flex-col gap-1">
                 <h1 className="text-xl font-semibold text-gray-900 tracking-tight leading-none">
-                  {activeItem.id === 'dashboard' || activeItem.id === 'stock-mgmt-more' 
-                    ? 'จัดการสต็อกของแถม + อะไหล่' 
+                  {activeItem.id === 'dashboard' || activeItem.id === 'stock-mgmt-more'
+                    ? 'จัดการสต็อกของแถม + อะไหล่'
                     : `จัดการสต็อก${activeItem.label}`}
                 </h1>
                 <nav className="flex items-center text-sm text-gray-400 font-bold uppercase tracking-[0.15em]">
@@ -193,33 +193,33 @@ const PremiumsLayout = () => {
 
             {/* Stats Summary Cards Section */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 px-2">
-              <SummaryCard 
-                icon={TbSum} 
-                label="จำนวนรายการทั้งหมด" 
-                value={5} 
-                unit="รายการ" 
-                color="blue" 
+              <SummaryCard
+                icon={TbSum}
+                label="จำนวนรายการทั้งหมด"
+                value={5}
+                unit="รายการ"
+                color="blue"
               />
-              <SummaryCard 
-                icon={TbBox} 
-                label="ยอดคงเหลือรวม" 
-                value={59} 
-                unit="ชิ้น" 
-                color="orange" 
+              <SummaryCard
+                icon={TbBox}
+                label="ยอดคงเหลือรวม"
+                value={59}
+                unit="ชิ้น"
+                color="orange"
               />
-              <SummaryCard 
-                icon={TbActivity} 
-                label="มูลค่าสต็อกรวม" 
-                value="50,150" 
-                unit="฿" 
-                color="emerald" 
+              <SummaryCard
+                icon={TbActivity}
+                label="มูลค่าสต็อกรวม"
+                value="50,150"
+                unit="฿"
+                color="emerald"
               />
-              <SummaryCard 
-                icon={TbAlertTriangle} 
-                label="สินค้าใกล้หมด" 
-                value={2} 
-                unit="รายการ" 
-                color="rose" 
+              <SummaryCard
+                icon={TbAlertTriangle}
+                label="สินค้าใกล้หมด"
+                value={2}
+                unit="รายการ"
+                color="rose"
               />
             </div>
 
@@ -234,7 +234,7 @@ const PremiumsLayout = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   {activeItem.children.map((child) => {
                     const ChildIcon = child.icon || TbBox;
-                    
+
                     const isWarehouseStatus = child.path === '/premiums/warehouse-status';
                     const isInTransit = child.path === '/premiums/in-transit';
                     const isSectionOnPage = (isWarehouseStatus || isInTransit) && location.pathname === '/premiums/warehouse-status';
@@ -259,7 +259,7 @@ const PremiumsLayout = () => {
                       >
                         {/* Decorative background element */}
                         <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity" />
-                        
+
                         <div className="flex items-center gap-4 mb-6 relative z-10">
                           <div className="p-3.5 bg-orange-100 text-orange-600 rounded-2xl shadow-inner border border-orange-200 group-hover:bg-orange-600 group-hover:text-white transition-all duration-300">
                             <ChildIcon size={24} />
@@ -269,11 +269,11 @@ const PremiumsLayout = () => {
                             <span className="text-[10px] font-black text-orange-600/60 uppercase tracking-[0.2em] mt-1 group-hover:text-orange-600 transition-colors">Quick Entry</span>
                           </div>
                         </div>
-                        
+
                         <div className="relative z-10">
                           <p className="text-[13px] font-bold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">
-                            {isSectionOnPage 
-                              ? 'คลิกเพื่อเลื่อนไปดูข้อมูลสถานะสต็อกในหน้านี้' 
+                            {isSectionOnPage
+                              ? 'คลิกเพื่อเลื่อนไปดูข้อมูลสถานะสต็อกในหน้านี้'
                               : `บันทึกข้อมูลและจัดการรายการ ${child.label} เข้าสู่ระบบพรีเมียม`}
                           </p>
                         </div>

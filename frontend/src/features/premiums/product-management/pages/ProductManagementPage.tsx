@@ -1,4 +1,4 @@
-﻿/**
+/**
  * หน้า "จัดการข้อมูลสินค้า" (Product Management Page)
  * ทำหน้าที่จัดการข้อมูลรายละเอียดสินค้าพรีเมียมและอะไหล่แบบครบวงจรในระบบสต็อก
  */
@@ -58,10 +58,10 @@ const INITIAL_PRODUCTS: Product[] = [
 ];
 
 // Import Modular Components
-import Header from './components/Header';
-import FilterBar from './components/FilterBar';
-import ProductTable from './components/ProductTable';
-import ProductModal from './components/ProductModal';
+import Header from '../components/Header';
+import FilterBar from '../components/FilterBar';
+import ProductTable from '../components/ProductTable';
+import ProductModal from '../components/ProductModal';
 
 const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
     // --- State Management ---

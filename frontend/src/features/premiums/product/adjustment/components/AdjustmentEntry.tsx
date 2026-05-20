@@ -9,7 +9,7 @@ import {
     TbPlus, TbTrash, TbReceipt, TbInfoCircle 
 } from 'react-icons/tb';
 import { StickyFormHeader, ScrollToTop } from '@/components';
-import { FormRow } from '../../shared/components/FormRow';
+import { FormRow } from '../../../gift-spare/shared/components/FormRow';
 
 interface AdjustmentEntryProps {
     onBack: () => void;           // กลับไปหน้า List
