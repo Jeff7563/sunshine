@@ -21,6 +21,7 @@ export { default as ActionSpeedDial }    from './ActionSpeedDial';
 export { default as SubNavbar }          from './SubNavbar';
 export * from './LoadingSkeleton';
 export * from './types';
+export * from './FormLayout';
 
 // ─── Typography System ────────────────────────────────────────────────────────
 // 3 ระดับ: PageTitle / SectionTitle / BodyText

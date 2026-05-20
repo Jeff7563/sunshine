@@ -18,10 +18,7 @@ import {
   TbBuildingWarehouse,
   TbCurrencyBaht,
   TbArrowsTransferDown,
-  TbArrowBackUp,
-  TbFileReport,
   TbLayoutNavbar,
-  TbSearch,
   TbAdjustments
 } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
@@ -45,7 +42,10 @@ import {
   PageTitle,
   SectionTitle,
   BodyText,
-  SubNavbar
+  SubNavbar,
+  FormCard,
+  FormSection,
+  FormField
 } from '@/components';
 
 import { DateFilterValue } from '@/components/DashboardMainTable';
@@ -124,12 +124,12 @@ const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, pre
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 const StockDesignStandardV4 = () => {
   // ── Tab Management State ──
-  const [activeTab, setActiveTab] = useState<'theme' | 'navigation' | 'data' | 'inputs'>('theme');
+  const [activeTab, setActiveTab] = useState<'theme' | 'navigation' | 'data' | 'inputs' | 'layouts'>('theme');
 
   // ── States for playground interactive demos ──
   const [activeBadgeStatus, setActiveBadgeStatus] = useState<string>('pending');
-  const [activeSummaryColor, setActiveSummaryColor] = useState<'orange' | 'emerald' | 'amber' | 'blue' | 'purple'>('orange');
-  const [activeSummaryValue, setActiveSummaryValue] = useState<number>(45);
+  const activeSummaryColor = 'orange';
+  const activeSummaryValue = 45;
 
   // Table State
   const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({
@@ -267,6 +267,14 @@ const StockDesignStandardV4 = () => {
             >
               <TbAdjustments size={15} />
               รับข้อมูลและโหลด (Inputs & Loaders)
+            </button>
+            <button
+              onClick={() => setActiveTab('layouts')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap outline-none
+                ${activeTab === 'layouts' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+            >
+              <TbGridDots size={15} />
+              โครงสร้างฟอร์ม (Form Layouts)
             </button>
           </div>
         </div>
@@ -891,6 +899,155 @@ return (
 
 // 2. โครงตารางข้อมูลจำลอง
 <TableSkeleton rows={3} cols={5} />`}
+            />
+          </div>
+        )}
+
+        {/* TAB 5: Central Form Layout Components */}
+        {activeTab === 'layouts' && (
+          <div className="space-y-8 animate-fadeIn text-left">
+            <section className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
+                <div className="p-2.5 bg-orange-50 text-orange-500 rounded-lg border border-orange-100">
+                  <TbGridDots size={20} />
+                </div>
+                <div>
+                  <SectionTitle>Form Layout System (ระบบโครงสร้างฟอร์ม V4)</SectionTitle>
+                  <BodyText className="text-gray-400 font-medium text-xs mt-0.5">การจัดเรียงช่องข้อมูลในฟอร์มด้วยระบบ 3-Column Grid แบบพรีเมียมและสวยงามเป็นมาตรฐานขององค์กร</BodyText>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="p-4 bg-orange-50/30 border border-orange-100 rounded-xl space-y-2">
+                  <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">1. FormCard</span>
+                  <p className="text-xs font-medium text-gray-500 leading-relaxed font-sans">การ์ดคอนเทนเนอร์หลัก สีขาวตัดขอบสีเทาอ่อนสุดคลีน มีการเว้นระยะขอบ (Padding) ที่เหมาะสม 10 หน่วย พร้อมรองรับชื่อฟอร์ม คำอธิบาย และปุ่มการกระทำมุมขวา</p>
+                </div>
+                <div className="p-4 bg-orange-50/30 border border-orange-100 rounded-xl space-y-2">
+                  <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">2. FormSection</span>
+                  <p className="text-xs font-medium text-gray-500 leading-relaxed font-sans">ตัวแบ่งหมวดหมู่ย่อยในฟอร์ม มีเส้นแบ่งแยกกลุ่มชัดเจน หัวข้อเป็นตัวพิมพ์ใหญ่กว้างดูพรีเมียม และควบคุม Grid ระบบคอลัมน์ได้อย่างยืดหยุ่น</p>
+                </div>
+                <div className="p-4 bg-orange-50/30 border border-orange-100 rounded-xl space-y-2">
+                  <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">3. FormField</span>
+                  <p className="text-xs font-medium text-gray-500 leading-relaxed font-sans">ส่วนครอบ Label ของช่องข้อมูล จัดวางข้อความกำกับ ตัวดอกจันแจ้งฟิลด์จำเป็น (*) และแสดงข้อความเตือนเมื่อกรอกข้อมูลผิดพลาดได้อย่างเป็นระบบ</p>
+                </div>
+              </div>
+            </section>
+
+            {/* Live Interactive Form Layout Playground */}
+            <CodePlayground
+              title="Full Premium Form Layout (ตัวอย่างประกอบร่างฟอร์มจริง)"
+              filePath="src/components/FormLayout.tsx"
+              description="ตัวอย่างการผสมผสาน FormCard, FormSection, และ FormField เข้าด้วยกันเพื่อสร้างฟอร์ม 3 คอลัมน์พรีเมียม"
+              preview={
+                <div className="w-full text-left">
+                  <FormCard
+                    icon={TbMotorbike}
+                    title="บันทึกข้อมูลรถจักรยานยนต์"
+                    subtitle="กรอกรายละเอียดข้อมูลทางเทคนิคของตัวรถและการรับซื้อเข้าคลัง"
+                    headerActions={
+                      <button
+                        type="button"
+                        onClick={() => Alert.success('ดึงข้อมูลสำเร็จ', 'ระบบดึงประวัติรถต้นแบบเรียบร้อยแล้ว')}
+                        className="px-4 py-2 bg-orange-500 text-white rounded-xl text-xs font-bold hover:bg-orange-600 transition-all shadow-sm active:scale-95"
+                      >
+                        ดึงข้อมูลต้นแบบ
+                      </button>
+                    }
+                  >
+                    {/* Section 1 */}
+                    <FormSection title="รายละเอียดการรับเข้า" showDivider={false} cols={3}>
+                      <FormField label="เลขคัสซีตัวรถ" required>
+                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-medium" placeholder="เช่น ML163-XXX..." />
+                      </FormField>
+
+                      <FormField label="ยี่ห้อรถยนต์/รถจักรยานยนต์">
+                        <select className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-medium bg-white">
+                          <option>Honda</option>
+                          <option>Yamaha</option>
+                          <option>Kawasaki</option>
+                        </select>
+                      </FormField>
+
+                      <FormField label="ประเภทสต็อก">
+                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-xs font-medium cursor-default select-none" value="สต็อกพร้อมจำหน่าย (Readonly)" readOnly />
+                      </FormField>
+                    </FormSection>
+
+                    {/* Section 2 */}
+                    <FormSection title="ข้อมูลเงื่อนไขและราคา" showDivider={true} cols={3}>
+                      <FormField label="ราคาประเมินเบื้องต้น (บาท)">
+                        <input type="number" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-medium" placeholder="0.00" />
+                      </FormField>
+
+                      <FormField label="อัตราภาษีมูลค่าเพิ่ม (%)">
+                        <input type="number" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-medium" defaultValue={7} />
+                      </FormField>
+
+                      <FormField label="หมายเหตุสถานะการประมูล" error="⚠️ มีประวัติการเคลมแชสซีจากศูนย์บริการ">
+                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50/20 text-rose-900 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 outline-none transition-all text-xs font-medium" defaultValue="เคลมทำสีฝาครอบเครื่องยนต์ขวา" />
+                      </FormField>
+
+                      {/* ช่องพิเศษ Span 3 คอลัมน์ */}
+                      <FormField label="รายละเอียดข้อเสนอเพิ่มเติม (ขยายกว้างเต็มหน้า)" colSpan={3}>
+                        <textarea className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-medium h-20" placeholder="ระบุข้อตกลงหรือบันทึกภายในเพิ่มเติม..." />
+                      </FormField>
+                    </FormSection>
+                  </FormCard>
+                </div>
+              }
+              code={`import { FormCard, FormSection, FormField } from '@/components';
+import { TbMotorbike } from 'react-icons/tb';
+
+return (
+  <FormCard
+    icon={TbMotorbike}
+    title="บันทึกข้อมูลรถจักรยานยนต์"
+    subtitle="กรอกรายละเอียดข้อมูลทางเทคนิคของตัวรถและการรับซื้อเข้าคลัง"
+    headerActions={
+      <button className="px-4 py-2 bg-orange-500 text-white rounded-xl text-xs font-bold hover:bg-orange-600">
+        ดึงข้อมูลต้นแบบ
+      </button>
+    }
+  >
+    {/* Section 1: กริต 3 คอลัมน์เริ่มต้น */}
+    <FormSection title="รายละเอียดการรับเข้า" showDivider={false} cols={3}>
+      <FormField label="เลขคัสซีตัวรถ" required>
+        <input className="input-class" placeholder="เช่น ML163-XXX..." />
+      </FormField>
+
+      <FormField label="ยี่ห้อรถยนต์/รถจักรยานยนต์">
+        <select className="select-class">
+          <option>Honda</option>
+          <option>Yamaha</option>
+        </select>
+      </FormField>
+
+      <FormField label="ประเภทสต็อก">
+        <input className="readonly-class" value="สต็อกพร้อมขาย" readOnly />
+      </FormField>
+    </FormSection>
+
+    {/* Section 2: กริต 3 คอลัมน์พร้อมฟิลด์พิเศษเต็มหน้า */}
+    <FormSection title="ข้อมูลเงื่อนไขและราคา" showDivider={true} cols={3}>
+      <FormField label="ราคาประเมินเบื้องต้น (บาท)">
+        <input type="number" className="input-class" placeholder="0.00" />
+      </FormField>
+
+      <FormField label="อัตราภาษีมูลค่าเพิ่ม (%)">
+        <input type="number" className="input-class" defaultValue={7} />
+      </FormField>
+
+      <FormField label="หมายเหตุสถานะการประมูล" error="⚠️ มีประวัติการเคลมแชสซี">
+        <input className="input-error-class" defaultValue="มีประวัติ..." />
+      </FormField>
+
+      {/* ช่องบันทึกยาวพิเศษ กางเต็มหน้า (colSpan={3}) */}
+      <FormField label="รายละเอียดข้อเสนอเพิ่มเติม (ขยายกว้างเต็มหน้า)" colSpan={3}>
+        <textarea className="textarea-class" placeholder="ระบุข้อตกลง..." />
+      </FormField>
+    </FormSection>
+  </FormCard>
+);`}
             />
           </div>
         )}
