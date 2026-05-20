@@ -118,9 +118,9 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
         grants,
       });
       await Promise.resolve(handleMatrixUpdate());
-      toast.success('à¸šà¸±à¸™à¸—à¸¶à¸ Matrix à¸ªà¸´à¸—à¸˜à¸´à¹Œà¸ªà¸³à¹€à¸£à¹‡à¸ˆ');
+      toast.success('บันทึก Matrix สิทธิ์สำเร็จ');
     } catch {
-      toast.error('à¸šà¸±à¸™à¸—à¸¶à¸ Matrix à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ');
+      toast.error('บันทึก Matrix ไม่สำเร็จ');
     } finally {
       setSaving(false);
     }
@@ -135,13 +135,13 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
     >
       <div className="border-b border-zinc-200 pb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
         <div>
-          <h2 className="text-sm font-semibold tracking-wider uppercase text-zinc-900">à¸•à¸²à¸£à¸²à¸‡à¸ªà¸´à¸—à¸˜à¸´à¹Œà¸£à¸°à¸šà¸šà¸ªà¸²à¸à¸¥ (Permission Matrix)</h2>
-          <p className="text-xs text-zinc-500 mt-1">à¸§à¸´à¹€à¸„à¸£à¸²à¸°à¸«à¹Œà¸„à¸§à¸²à¸¡à¸ªà¸±à¸¡à¸žà¸±à¸™à¸˜à¹Œà¹à¸šà¸šà¸ªà¸­à¸‡à¸¡à¸´à¸•à¸´ (Resources/Modules vs Actions) à¸ªà¸²à¸¡à¸²à¸£à¸–à¸„à¸¥à¸´à¸à¹€à¸žà¸·à¹ˆà¸­à¸ªà¸¥à¸±à¸šà¹€à¸›à¸¥à¸µà¹ˆà¸¢à¸™à¹„à¸”à¹‰à¸—à¸±à¸™à¸—à¸µ</p>
+          <h2 className="text-sm font-semibold tracking-wider uppercase text-zinc-900">ตารางสิทธิ์ระบบสากล (Permission Matrix)</h2>
+          <p className="text-xs text-zinc-500 mt-1">วิเคราะห์ความสัมพันธ์แบบสองมิติ (Resources/Modules vs Actions) สามารถคลิกเพื่อสลับเปลี่ยนได้ทันที</p>
         </div>
         
         {/* Select Active Role Selector */}
         <div className="flex items-center gap-2">
-          <label className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">à¸šà¸—à¸šà¸²à¸— (Role):</label>
+          <label className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">บทบาท (Role):</label>
           <select
             value={matrixSelectedRole || ''}
             onChange={e => setMatrixSelectedRole(Number(e.target.value))}
@@ -160,7 +160,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
             <table className="w-full text-left border-collapse min-w-[650px]">
               <thead>
                 <tr className="border-b border-zinc-200 bg-zinc-50 text-[10px] text-zinc-400 font-medium uppercase tracking-widest sticky top-0 z-10">
-                  <th className="py-3 px-5 w-80 font-semibold">Resource / à¸Ÿà¸±à¸‡à¸à¹Œà¸Šà¸™à¸à¸²à¸£à¸—à¸³à¸‡à¸²à¸™à¸¢à¹ˆà¸­à¸¢</th>
+                  <th className="py-3 px-5 w-80 font-semibold">Resource / ฟังก์ชันการทำงานย่อย</th>
                   {safeActions.map(action => (
                     <th key={action.action_id} className="py-3 px-2 text-center w-24 font-mono font-semibold">{action.action_code}</th>
                   ))}
@@ -220,19 +220,19 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
               onClick={selectAllMatrixCells}
               className="px-4 py-2 border border-zinc-200 hover:border-zinc-450 text-zinc-650 hover:text-zinc-950 text-xs font-medium uppercase tracking-wider transition-all"
             >
-              à¹€à¸¥à¸·à¸­à¸à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”
+              เลือกทั้งหมด
             </button>
             <button
               onClick={clearAllMatrixCells}
               className="px-4 py-2 border border-zinc-200 hover:border-zinc-450 text-zinc-650 hover:text-zinc-950 text-xs font-medium uppercase tracking-wider transition-all"
             >
-              à¸¢à¸à¹€à¸¥à¸´à¸à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”
+              ยกเลิกทั้งหมด
             </button>
             <button
               onClick={resetMatrixDraft}
               className="px-4 py-2 border border-zinc-200 hover:border-zinc-450 text-zinc-650 hover:text-zinc-950 text-xs font-medium uppercase tracking-wider transition-all"
             >
-              à¸¢à¸à¹€à¸¥à¸´à¸à¸à¸²à¸£à¹à¸à¹‰à¹„à¸‚
+              ยกเลิกการแก้ไข
             </button>
             <button
               onClick={handleSaveMatrix}
@@ -240,14 +240,14 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
               className="px-5 py-2 bg-zinc-950 hover:bg-zinc-900 disabled:opacity-60 text-white text-xs font-medium uppercase tracking-wider shadow transition-all flex items-center gap-2"
             >
               <Save className="w-4 h-4" />
-              {saving ? 'à¸à¸³à¸¥à¸±à¸‡à¸šà¸±à¸™à¸—à¸¶à¸...' : 'à¸šà¸±à¸™à¸—à¸¶à¸ Matrix à¸ªà¸´à¸—à¸˜à¸´à¹Œ'}
+              {saving ? 'กำลังบันทึก...' : 'บันทึก Matrix สิทธิ์'}
             </button>
           </div>
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center py-16 text-zinc-400">
           <Grid className="w-12 h-12 text-zinc-200 stroke-1 mb-3" />
-          <p className="font-medium text-xs uppercase tracking-wider">à¹„à¸¡à¹ˆà¸žà¸šà¸šà¸—à¸šà¸²à¸—à¹ƒà¸™à¸à¸²à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥</p>
+          <p className="font-medium text-xs uppercase tracking-wider">ไม่พบบทบาทในฐานข้อมูล</p>
         </div>
       )}
     </motion.div>
