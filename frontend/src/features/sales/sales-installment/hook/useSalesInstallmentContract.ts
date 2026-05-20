@@ -3,7 +3,6 @@ import type {
   SalesInstallmentContractFormData,
   SalesInstallmentContractItem,
 } from '../type';
-import { MOCK_SALES_CONTRACTS } from '@/mocks';
 
 let nextId = 100;
 
@@ -16,7 +15,7 @@ const computeGrandTotal = (data: SalesInstallmentContractFormData): number => {
 };
 
 export const useSalesInstallmentContract = () => {
-  const [items, setItems] = useState<SalesInstallmentContractItem[]>(MOCK_SALES_CONTRACTS as any);
+  const [items, setItems] = useState<SalesInstallmentContractItem[]>(UI_SALES_CONTRACTS as any);
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredItems = useMemo(() => {

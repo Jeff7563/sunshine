@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import type { RepairCostItem, RepairCostFormData, RepairPartItem } from '../repair-types';
 
-const MOCK_REPAIR_ITEMS: RepairCostItem[] = [
+const UI_REPAIR_ITEMS: RepairCostItem[] = [
   {
     id: 1,
     job_no: 'JOB-2026-0001',
@@ -30,7 +30,7 @@ const MOCK_REPAIR_ITEMS: RepairCostItem[] = [
 ];
 
 export const useRepairCost = () => {
-  const [items, setItems] = useState<RepairCostItem[]>(MOCK_REPAIR_ITEMS);
+  const [items, setItems] = useState<RepairCostItem[]>(UI_REPAIR_ITEMS);
 
   const addItem = useCallback((data: RepairCostFormData, partList: Omit<RepairPartItem, 'id'>[]) => {
     const partsWithId: RepairPartItem[] = partList.map((p, idx) => ({ ...p, id: idx + 1 }));

@@ -80,7 +80,7 @@ const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, pre
             </span>
           </div>
           <p className="text-[11px] text-gray-400 font-medium mt-0.5 leading-relaxed">{description}</p>
-          
+
           {filePath && (
             <div className="mt-2.5 flex items-center gap-1.5 bg-gray-100/60 border border-gray-200/50 rounded-lg px-2.5 py-1.5 w-fit">
               <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider select-none">File Path:</span>
@@ -156,7 +156,7 @@ const StockDesignStandardV4 = () => {
     { key: 'name', label: 'ชื่อรายการรถยนต์', width: '50%' },
     { key: 'type', label: 'ประเภท', width: '25%', align: 'center' as const }
   ];
-  
+
   const lookupData = [
     { id: 1, code: 'WAVE-110I', name: 'Honda Wave 110i (2026)', type: 'รถใหม่' },
     { id: 2, code: 'NMAX-155', name: 'Yamaha NMAX 155 (2025)', type: 'รถใหม่' },
@@ -232,7 +232,7 @@ const StockDesignStandardV4 = () => {
       </div>
 
       <div className="max-w-[1600px] mx-auto px-6 py-8 space-y-8">
-        
+
         {/* ── Sub Navigation Tabs (Unified System Selector) ── */}
         <div className="flex items-center justify-center">
           <div className="bg-white border border-gray-200 rounded-xl p-1 shadow-sm flex items-center gap-1 max-w-full overflow-x-auto scrollbar-none">
@@ -280,7 +280,7 @@ const StockDesignStandardV4 = () => {
         </div>
 
         {/* ── TAB CONTENT ── */}
-        
+
         {/* TAB 1: Core System & Styles */}
         {activeTab === 'theme' && (
           <div className="space-y-8 animate-fadeIn">
@@ -486,7 +486,7 @@ import { TbTools } from 'react-icons/tb';
         {/* TAB 3: Data & Cards */}
         {activeTab === 'data' && (
           <div className="grid grid-cols-1 gap-8 animate-fadeIn">
-            
+
             {/* SummaryCards Showcase */}
             <CodePlayground
               title="SummaryCard (การ์ดสรุปจำนวนตัวเลขและเมตริก)"
@@ -650,7 +650,7 @@ return (
                     <StatusBadge status="draft" />
                     <StatusBadge status="inprogress" />
                   </div>
-                  
+
                   {/* Interactive status selector */}
                   <div className="p-3 bg-orange-50/20 border border-orange-100 rounded-xl flex items-center justify-between gap-3 text-xs flex-wrap">
                     <div className="flex items-center gap-1.5">
@@ -711,7 +711,7 @@ return (
                     error={plainInputError}
                     required
                   />
-                  
+
                   <InputField
                     label="คลังสินค้า (ระบุแบบปิดใช้งาน)"
                     placeholder="กำลังดึงข้อมูลสาขา..."

@@ -4,7 +4,7 @@ import { vehicleApi } from '../services/vehicleApi';
 
 /**
  * 🛰️ useVehicleMaster
- * เดิมเก็บใน LocalStorage ปัจจุบันเปลี่ยนมาดึงข้อมูลผ่าน API (Hybrid Mocking)
+ * เดิมเก็บใน LocalStorage ปัจจุบันเปลี่ยนมาดึงข้อมูลผ่าน API (Hybrid uiing)
  * ทำหน้าที่เป็นหัวใจหลักในการจัดการข้อมูลรถ (Single Source of Truth จาก Backend)
  */
 export const useVehicleMaster = () => {

@@ -10,11 +10,11 @@ import {
 import Swal from 'sweetalert2';
 import { StickyFormHeader } from '@/components';
 
-// Import Mock Data & Types
-import { 
-    MOCK_INQUIRY_RECORDS, MOCK_CUSTOMERS, MOCK_PRODUCTS 
-} from '@/mocks';
+// Import ui Data & Types
 import type { SaleItem, Product, InquiryRecord } from './types';
+const PRODUCTS_UI_ONLY: Product[] = [];
+const CUSTOMERS_UI_ONLY: any[] = [];
+const INQUIRY_RECORDS_UI_ONLY: InquiryRecord[] = [];
 
 // Import Modular Components
 import SalesForm from './components/SalesForm';
@@ -79,7 +79,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
     };
 
     const handleCodeChange = (code: string) => {
-        const found = MOCK_PRODUCTS.find(p => p.code === code);
+        const found = PRODUCTS_UI_ONLY.find(p => p.code === code);
         if (found) {
             setEntryForm(prev => ({
                 ...prev, code, name: found.name, price: found.price, category: found.category, cost: found.cost, stock: found.stock 
@@ -110,7 +110,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
 
     const handleProductSearch = () => {
         const term = productSearchQuery.toLowerCase();
-        const filtered = MOCK_PRODUCTS.filter(p => {
+        const filtered = PRODUCTS_UI_ONLY.filter(p => {
             return p.name.toLowerCase().includes(term) || p.code.toLowerCase().includes(term);
         });
         setProductSearchResults(filtered);
@@ -252,7 +252,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                 onClose={() => setIsCustomerSearchOpen(false)}
                 searchQuery={customerSearchQuery}
                 setSearchQuery={setCustomerSearchQuery}
-                customers={MOCK_CUSTOMERS}
+                customers={CUSTOMERS_UI_ONLY}
                 onSelect={(customer) => setHeaderForm({...headerForm, customerId: customer.id, customerName: customer.name})}
             />
 
@@ -263,7 +263,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                 setSearchQuery={setInquirySearch}
                 searchType={inquirySearchType}
                 setSearchType={setInquirySearchType}
-                records={MOCK_INQUIRY_RECORDS}
+                records={INQUIRY_RECORDS_UI_ONLY}
                 onSelect={(r) => {
                     setHeaderForm(prev => ({
                         ...prev,

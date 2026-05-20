@@ -1,6 +1,22 @@
 import React from 'react';
 import { TbBox, TbBolt, TbTicket, TbTags, TbEdit, TbTrash } from 'react-icons/tb';
-import { Product } from '../mockData';
+
+interface Product {
+    id: number;
+    name: string;
+    sku: string;
+    category: string;
+    description: string;
+    stock: number;
+    retailPrice: number;
+    specialPrice: number;
+    couponDiscount: number;
+    isFlashSale: boolean;
+    bundlePromotion: string;
+    color: string;
+    size: string;
+    orderStatus: 'pending' | 'processing' | 'shipped' | 'none';
+}
 
 interface ProductTableProps {
     products: Product[];

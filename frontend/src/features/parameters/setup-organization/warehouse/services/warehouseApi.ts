@@ -1,4 +1,4 @@
-import api from '../../../../../services/api';
+import api from '@/regionAPI/http';
 import type { WarehouseFormData, WarehouseItem } from '../types';
 import type { BranchItem } from '../../branch/types';
 
@@ -41,41 +41,41 @@ const mapToBackendPayload = (data: WarehouseFormData) => ({
   is_active: data.is_active,
 });
 
-const USE_MOCK_DATA = true;
-const mockDelay = () => new Promise(resolve => setTimeout(resolve, 300));
+const USE_UI_DATA = true;
+const uiDelay = () => new Promise(resolve => setTimeout(resolve, 300));
 
 export const warehouseApi = {
   getAll: async (): Promise<WarehouseItem[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const { MOCK_WAREHOUSES } = await import('@/mocks');
-      return MOCK_WAREHOUSES as any;
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const { UI_WAREHOUSES } = await Promise.resolve({});
+      return UI_WAREHOUSES as any;
     }
-    const res = await api.get<ApiResponse<BackendWarehouse[]>>('/stock/warehouses');
+    const res = await api.get<ApiResponse<BackendWarehouse[]>>('/organization/warehouses');
     const rows = Array.isArray(res.data?.data) ? res.data.data : [];
     return rows.map(mapToWarehouseResult);
   },
 
   create: async (data: WarehouseFormData): Promise<WarehouseItem> => {
-    const res = await api.post<ApiResponse<BackendWarehouse>>('/stock/warehouses', mapToBackendPayload(data));
+    const res = await api.post<ApiResponse<BackendWarehouse>>('/organization/warehouses', mapToBackendPayload(data));
     const row = res.data?.data;
     if (!row) throw new Error('Failed to create warehouse');
     return mapToWarehouseResult(row);
   },
 
   update: async (id: number, data: WarehouseFormData): Promise<WarehouseItem> => {
-    const res = await api.put<ApiResponse<BackendWarehouse>>(`/stock/warehouses/${id}`, mapToBackendPayload(data));
+    const res = await api.put<ApiResponse<BackendWarehouse>>(`/organization/warehouses/${id}`, mapToBackendPayload(data));
     const row = res.data?.data;
     if (!row) throw new Error('Failed to update warehouse');
     return mapToWarehouseResult(row);
   },
 
   delete: async (id: number): Promise<void> => {
-    await api.delete(`/stock/warehouses/${id}`);
+    await api.delete(`/organization/warehouses/${id}`);
   },
 
   getBranches: async (): Promise<BranchItem[]> => {
-    const res = await api.get<ApiResponse<BranchItem[]>>('/stock/branches');
+    const res = await api.get<ApiResponse<BranchItem[]>>('/organization/branches');
     const rows = Array.isArray(res.data?.data) ? res.data.data : [];
     return rows;
   },

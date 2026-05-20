@@ -4,10 +4,11 @@ interface FormInputProps {
   value: string | number | '';
   onChange: (value: string | number) => void;
   required?: boolean;
-  type?: 'text' | 'number' | 'email' | 'tel' | 'textarea' | 'date' | 'time';
+  type?: 'text' | 'number' | 'email' | 'tel' | 'textarea' | 'date' | 'time' | 'password' | 'select';
   disabled?: boolean;
   readOnly?: boolean;
   rows?: number;
+  options?: Array<{ value: string | number; label: string }>;
 }
 
 const FormInput = ({
@@ -19,9 +20,10 @@ const FormInput = ({
   type = 'text',
   disabled = false,
   readOnly = false,
-  rows = 1
+  rows = 1,
+  options = [],
 }: FormInputProps) => {
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const inputValue = e.target.value;
     if (type === 'number') {
       onChange(inputValue === '' ? '' : parseFloat(inputValue));
@@ -45,6 +47,19 @@ const FormInput = ({
           className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm"
           placeholder={placeholder}
         />
+      ) : type === 'select' ? (
+        <select
+          value={value}
+          onChange={handleChange}
+          disabled={disabled}
+          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm bg-white"
+        >
+          {options.map((option) => (
+            <option key={String(option.value)} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
       ) : (
         <input
           type={type}

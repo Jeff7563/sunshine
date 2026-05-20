@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, useRef } from 'react';
-import { TbEdit, TbX, TbTrash, TbPlus, TbBox } from 'react-icons/tb';
-import { FaListUl } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
-import LookupInput from '../../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../../components/LookupModal';
+import { useEffect, useMemo, useState, useRef } from "react";
+import { TbX, TbBox } from "react-icons/tb";
+import AddDataButton from "../../../shared/components/AddDataButton";
+import { FaListUl } from "react-icons/fa6";
+import { Alert } from "../../../../../utils/sweetalert";
+import LookupInput from "../../../../../components/LookupInput";
+import type { LookupColumn } from "../../../../../components/LookupModal";
 
 import FormInput from '../../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
@@ -15,22 +16,21 @@ import { useOtherWork } from '../hooks/useOtherWork';
 import { otherWorkApi } from '../services/otherWorkApi';
 import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { MOCK_BRANCHES as BRANCH_LOOKUP_DATA, MOCK_PAYMENT_TYPES as PAYMENT_LOOKUP_DATA } from '@/mocks';
 
 const OPTION_CHOICES: OptionChoice[] = [
-  { value: 'Y', label: 'Y', description: 'ของแถม' },
-  { value: 'A', label: 'A', description: 'จำหน่ายแทนลูกค้า' },
+  { value: "Y", label: "Y", description: "ของแถม" },
+  { value: "A", label: "A", description: "จำหน่ายแทนลูกค้า" },
 ];
 
 const getBranchDisplay = (code: string, items: OtherWorkItem[]): string => {
-  if (!code) return '';
+  if (!code) return "";
   const selected = items.find((item) => item.branch_code === code);
   if (!selected) return code;
   return `${selected.branch_code} - ${selected.branch_name}`;
 };
 
 const getPaymentDisplay = (code: string, items: OtherWorkItem[]): string => {
-  if (!code) return '';
+  if (!code) return "";
   const selected = items.find((item) => item.payment_code === code);
   if (!selected) return code;
   return `${selected.payment_code} - ${selected.payment_name}`;
@@ -38,18 +38,18 @@ const getPaymentDisplay = (code: string, items: OtherWorkItem[]): string => {
 
 const defaultFormData: OtherWorkFormData = {
   branch_id: 0,
-  branch_code: '',
-  branch_name: '',
-  product_code: '',
-  product_name: '',
-  uom: '',
+  branch_code: "",
+  branch_name: "",
+  product_code: "",
+  product_name: "",
+  uom: "",
   frt_rate: null,
   cost_per_unit: null,
   selling_price_per_unit: null,
-  payment_code: '',
-  payment_name: '',
-  option: 'Y',
-  remark: '',
+  payment_code: "",
+  payment_name: "",
+  option: "Y",
+  remark: "",
   is_active: true,
 };
 
@@ -59,20 +59,20 @@ const OtherWorkPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<OtherWorkFormData>(defaultFormData);
-  const [searchTerm] = useState('');
+  const [searchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const branchLookupColumns: LookupColumn[] = [
-    { key: 'branch_code', label: 'รหัสสาขา' },
-    { key: 'branch_name', label: 'ชื่อสาขา' },
-    { key: 'province', label: 'จังหวัด' },
+    { key: "branch_code", label: "รหัสสาขา" },
+    { key: "branch_name", label: "ชื่อสาขา" },
+    { key: "province", label: "จังหวัด" },
   ];
 
   const paymentLookupColumns: LookupColumn[] = [
-    { key: 'code', label: 'รหัสการชำระเงิน' },
-    { key: 'name', label: 'ชื่อการชำระเงิน' },
-    { key: 'description', label: 'คำอธิบาย' },
+    { key: "code", label: "รหัสการชำระเงิน" },
+    { key: "name", label: "ชื่อการชำระเงิน" },
+    { key: "description", label: "คำอธิบาย" },
   ];
 
   const filteredItems = useMemo(
@@ -81,13 +81,13 @@ const OtherWorkPage = () => {
         items,
         searchTerm,
         searchFields: [
-          'branch_name',
-          'product_code',
-          'product_name',
-          'payment_name',
+          "branch_name",
+          "product_code",
+          "product_name",
+          "payment_name",
         ],
       }),
-    [items, searchTerm]
+    [items, searchTerm],
   );
 
   useEffect(() => {
@@ -96,9 +96,9 @@ const OtherWorkPage = () => {
 
   const columns: ColumnDefinition<OtherWorkItem>[] = [
     {
-      header: 'สาขา',
-      key: 'branch_name',
-      width: '12%',
+      header: "สาขา",
+      key: "branch_name",
+      width: "12%",
       render: (item) => (
         <div>
           <div className="font-medium text-gray-900">{item.branch_code}</div>
@@ -107,9 +107,9 @@ const OtherWorkPage = () => {
       ),
     },
     {
-      header: 'สินค้า',
-      key: 'product_name',
-      width: '15%',
+      header: "สินค้า",
+      key: "product_name",
+      width: "15%",
       render: (item) => (
         <div>
           <div className="font-medium text-gray-900">{item.product_code}</div>
@@ -118,48 +118,52 @@ const OtherWorkPage = () => {
       ),
     },
     {
-      header: 'UOM',
-      key: 'uom',
-      width: '8%',
-      align: 'center',
+      header: "UOM",
+      key: "uom",
+      width: "8%",
+      align: "center",
     },
     {
-      header: 'อัตรา FRT ',
-      key: 'frt_rate',
-      width: '10%',
-      align: 'right',
+      header: "อัตรา FRT ",
+      key: "frt_rate",
+      width: "10%",
+      align: "right",
       render: (item) => (
         <span className="text-sm text-gray-600">
-          {item.frt_rate != null ? item.frt_rate.toLocaleString() : '-'}
+          {item.frt_rate != null ? item.frt_rate.toLocaleString() : "-"}
         </span>
       ),
     },
     {
-      header: 'ต้นทุน/หน่วย',
-      key: 'cost_per_unit',
-      width: '12%',
-      align: 'right',
+      header: "ต้นทุน/หน่วย",
+      key: "cost_per_unit",
+      width: "12%",
+      align: "right",
       render: (item) => (
         <span className="text-sm text-gray-600">
-          {item.cost_per_unit != null ? item.cost_per_unit.toLocaleString() : '-'}
+          {item.cost_per_unit != null
+            ? item.cost_per_unit.toLocaleString()
+            : "-"}
         </span>
       ),
     },
     {
-      header: 'ราคาขาย/หน่วย',
-      key: 'selling_price_per_unit',
-      width: '12%',
-      align: 'right',
+      header: "ราคาขาย/หน่วย",
+      key: "selling_price_per_unit",
+      width: "12%",
+      align: "right",
       render: (item) => (
         <span className="text-sm text-gray-600">
-          {item.selling_price_per_unit != null ? item.selling_price_per_unit.toLocaleString() : '-'}
+          {item.selling_price_per_unit != null
+            ? item.selling_price_per_unit.toLocaleString()
+            : "-"}
         </span>
       ),
     },
     {
-      header: 'การชำระเงิน',
-      key: 'payment_name',
-      width: '12%',
+      header: "การชำระเงิน",
+      key: "payment_name",
+      width: "12%",
       render: (item) => (
         <div>
           <div className="font-medium text-gray-900">{item.payment_code}</div>
@@ -168,19 +172,18 @@ const OtherWorkPage = () => {
       ),
     },
     {
-      header: 'ตัวเลือก',
-      key: 'option',
-      width: '10%',
-      align: 'center',
+      header: "ตัวเลือก",
+      key: "option",
+      width: "10%",
+      align: "center",
       render: (item) => {
         const option = OPTION_CHOICES.find((opt) => opt.value === item.option);
         return (
           <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-              item.option === 'Y'
-                ? 'bg-green-100 text-green-800'
-                : 'bg-blue-100 text-blue-800'
-            }`}
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.option === "Y"
+                ? "bg-green-100 text-green-800"
+                : "bg-blue-100 text-blue-800"
+              }`}
           >
             {option?.label}
           </span>
@@ -188,45 +191,28 @@ const OtherWorkPage = () => {
       },
     },
     {
-      header: 'สถานะ',
-      align: 'center',
-      width: '5%',
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
       render: (item) => (
-        <div className="flex justify-center">
-          <IsActive
-            value={Boolean(item.is_active ?? true)}
-            onChange={(v) => handleToggleActive(item.id, v)}
-          />
-        </div>
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
       ),
     },
     {
-      header: 'จัดการ',
-      align: 'center',
-      width: '8%',
+      header: "จัดการ",
+      align: "center",
+      width: "8%",
       render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
@@ -238,8 +224,8 @@ const OtherWorkPage = () => {
       !formData.payment_code.trim()
     ) {
       Alert.warning(
-        'ข้อมูลไม่ครบถ้วน',
-        'กรุณากรอกสาขา รหัสสินค้า และรหัสการชำระเงิน'
+        "ข้อมูลไม่ครบถ้วน",
+        "กรุณากรอกสาขา รหัสสินค้า และรหัสการชำระเงิน",
       );
       return false;
     }
@@ -259,23 +245,27 @@ const OtherWorkPage = () => {
     try {
       if (editingId !== null) {
         const updated = await otherWorkApi.update(editingId, formData);
-        setItems((prev) => prev.map((item) => (item.id === editingId ? updated : item)));
+        setItems((prev) =>
+          prev.map((item) => (item.id === editingId ? updated : item)),
+        );
       } else {
         const created = await otherWorkApi.create(formData);
         setItems((prev) => [...prev, created]);
       }
 
       await Alert.success(
-        editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-        editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว'
+        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
+        editingId !== null
+          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
+          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
       );
 
       resetForm();
     } catch (err) {
-      console.error('Error saving other work item:', err);
+      console.error("Error saving other work item:", err);
       await Alert.error(
-        'บันทึกไม่สำเร็จ',
-        err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลได้'
+        "บันทึกไม่สำเร็จ",
+        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลได้",
       );
     } finally {
       setIsSaving(false);
@@ -301,7 +291,7 @@ const OtherWorkPage = () => {
       is_active: item.is_active ?? true,
     });
     setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleToggleActive = async (id: number, value: boolean) => {
@@ -316,30 +306,33 @@ const OtherWorkPage = () => {
     try {
       const updated = await otherWorkApi.update(id, payload);
       setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
-      await Alert.success('อัพเดตสถานะ', 'สถานะถูกอัพเดตเรียบร้อยแล้ว');
+      await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
     } catch (err) {
-      console.error('Error toggling active:', err);
+      console.error("Error toggling active:", err);
       await Alert.error(
-        'อัพเดตสถานะไม่สำเร็จ',
-        err instanceof Error ? err.message : 'ไม่สามารถอัพเดตสถานะได้'
+        "อัพเดตสถานะไม่สำเร็จ",
+        err instanceof Error ? err.message : "ไม่สามารถอัพเดตสถานะได้",
       );
     }
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
+    const result = await Alert.confirmDelete(
+      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
+      "ยืนยันการลบ",
+    );
 
     if (!result.isConfirmed) return;
 
     try {
       await otherWorkApi.delete(id);
       setItems((prev) => prev.filter((item) => item.id !== id));
-      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
-      console.error('Error deleting other work item:', err);
+      console.error("Error deleting other work item:", err);
       await Alert.error(
-        'ลบไม่สำเร็จ',
-        err instanceof Error ? err.message : 'ไม่สามารถลบข้อมูลได้'
+        "ลบไม่สำเร็จ",
+        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลได้",
       );
     }
   };
@@ -347,13 +340,7 @@ const OtherWorkPage = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
+        <AddDataButton onClick={() => setShowForm(true)} />
       )}
     </>
   );
@@ -371,8 +358,8 @@ const OtherWorkPage = () => {
           ref={formSectionRef}
           title={
             editingId !== null
-              ? 'แก้ไขข้อมูลงานนอก/ของแถม'
-              : 'เพิ่มข้อมูลงานนอก/ของแถมใหม่'
+              ? "แก้ไขข้อมูลงานนอก/ของแถม"
+              : "เพิ่มข้อมูลงานนอก/ของแถมใหม่"
           }
           icon={TbBox}
         >
@@ -382,13 +369,15 @@ const OtherWorkPage = () => {
                 label="สาขา"
                 placeholder="เลือกสาขา..."
                 value={formData.branch_code}
-                onChange={(value) => setFormData({ ...formData, branch_code: value })}
+                onChange={(value) =>
+                  setFormData({ ...formData, branch_code: value })
+                }
                 onSelect={(item) => {
                   setFormData({
                     ...formData,
                     branch_id: Number(item.branch_id ?? 0),
-                    branch_code: String(item.branch_code ?? ''),
-                    branch_name: String(item.branch_name ?? ''),
+                    branch_code: String(item.branch_code ?? ""),
+                    branch_name: String(item.branch_name ?? ""),
                   });
                 }}
                 lookupColumns={branchLookupColumns}
@@ -419,16 +408,18 @@ const OtherWorkPage = () => {
               label="หน่วยนับ (UOM)"
               placeholder="ระบุหน่วยนับ"
               value={formData.uom}
-              onChange={(value) => setFormData({ ...formData, uom: String(value) })}
+              onChange={(value) =>
+                setFormData({ ...formData, uom: String(value) })
+              }
             />
             <FormInput
               label="อัตรา FRT"
               placeholder="0.00"
-              value={formData.frt_rate ?? ''}
+              value={formData.frt_rate ?? ""}
               onChange={(value) =>
                 setFormData({
                   ...formData,
-                  frt_rate: value === '' ? null : Number(value),
+                  frt_rate: value === "" ? null : Number(value),
                 })
               }
               type="number"
@@ -436,18 +427,24 @@ const OtherWorkPage = () => {
             <FormInput
               label="ต้นทุนต่อหน่วย"
               placeholder="0.00"
-              value={formData.cost_per_unit ?? ''}
+              value={formData.cost_per_unit ?? ""}
               onChange={(value) =>
-                setFormData({ ...formData, cost_per_unit: value === '' ? null : Number(value) })
+                setFormData({
+                  ...formData,
+                  cost_per_unit: value === "" ? null : Number(value),
+                })
               }
               type="number"
             />
             <FormInput
               label="ราคาขายต่อหน่วย"
               placeholder="0.00"
-              value={formData.selling_price_per_unit ?? ''}
+              value={formData.selling_price_per_unit ?? ""}
               onChange={(value) =>
-                setFormData({ ...formData, selling_price_per_unit: value === '' ? null : Number(value) })
+                setFormData({
+                  ...formData,
+                  selling_price_per_unit: value === "" ? null : Number(value),
+                })
               }
               type="number"
             />
@@ -462,8 +459,8 @@ const OtherWorkPage = () => {
                 onSelect={(item) => {
                   setFormData({
                     ...formData,
-                    payment_code: String(item.code ?? ''),
-                    payment_name: String(item.name ?? ''),
+                    payment_code: String(item.code ?? ""),
+                    payment_name: String(item.name ?? ""),
                   });
                 }}
                 lookupColumns={paymentLookupColumns}
@@ -491,7 +488,7 @@ const OtherWorkPage = () => {
                       onChange={(e) =>
                         setFormData({
                           ...formData,
-                          option: e.target.value as 'Y' | 'A',
+                          option: e.target.value as "Y" | "A",
                         })
                       }
                       className="w-4 h-4 text-orange-500 border-gray-300 focus:ring-orange-500"
@@ -533,10 +530,10 @@ const OtherWorkPage = () => {
               className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSaving
-                ? 'กำลังบันทึก...'
+                ? "กำลังบันทึก..."
                 : editingId !== null
-                ? 'บันทึกการแก้ไข'
-                : 'บันทึกข้อมูล'}
+                  ? "บันทึกการแก้ไข"
+                  : "บันทึกข้อมูล"}
             </button>
             <button
               onClick={resetForm}

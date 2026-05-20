@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TbEdit, TbX, TbBriefcase, TbTrash, TbPlus } from 'react-icons/tb';
+import { TbX, TbBriefcase } from 'react-icons/tb';
+import AddDataButton from '../../../shared/components/AddDataButton';
 import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
@@ -14,6 +15,7 @@ import { useCareer } from '../hooks/useCareer';
 import { careerApi } from '../services/careerApi';
 import type { CareerFormData, CareerItem } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: CareerFormData = {
   career_name: '',
@@ -56,43 +58,29 @@ const CareersPage = () => {
       width: '20%',
       render: (item) => String(item.score ?? ''),
     },
-    {
-      header: 'สถานะ',
-      align: 'center',
-      width: '20%',
+        {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
       render: (item) => (
-        <div className="flex justify-center">
-          <IsActive value={Boolean(item.is_active ?? true)} onChange={(v) => handleToggleActive(item.id, v)} />
-        </div>
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
       ),
     },
-    {
-      header: 'จัดการ',
-      align: 'center',
+        {
+      header: "จัดการ",
+      align: "center",
       width: '20%',
       render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
@@ -242,13 +230,7 @@ const CareersPage = () => {
               placeholder="ค้นหาชื่ออาชีพ..."
             />
             {!showForm && editingId === null && (
-              <button
-                onClick={() => setShowForm(true)}
-                className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-              >
-                <TbPlus className="w-4 h-4" />
-                เพิ่มข้อมูล
-              </button>
+              <AddDataButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

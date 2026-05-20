@@ -1,9 +1,8 @@
-import api from '../../../../../services/api';
+import api from '@/regionAPI/http';
 import type { BranchItem, BranchFormData } from '../types';
-import { MOCK_BRANCHES } from '@/mocks';
 
-const USE_MOCK_DATA = true; // Temporary hardcode for dev, or use env
-const mockDelay = () => new Promise(resolve => setTimeout(resolve, 300));
+const USE_UI_DATA = true; // Temporary hardcode for dev, or use env
+const uiDelay = () => new Promise(resolve => setTimeout(resolve, 300));
 
 interface ApiResponse<T> {
   status?: string;
@@ -58,9 +57,9 @@ const mapToBackendPayload = (data: BranchFormData) => ({
 
 export const branchApi = {
   getAll: async (): Promise<BranchItem[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      return MOCK_BRANCHES as any;
+    if (USE_UI_DATA) {
+      await uiDelay();
+      return UI_BRANCHES as any;
     }
     const res = await api.get<ApiResponse<BackendBranch[]>>('/parameters/branches');
     const rows = Array.isArray(res.data?.data) ? res.data.data : [];
@@ -85,3 +84,4 @@ export const branchApi = {
     await api.delete(`/parameters/branches/${id}`);
   },
 };
+

@@ -1,4 +1,4 @@
-import { TbSearch } from 'react-icons/tb';
+import { TbSearch } from "react-icons/tb";
 import { FaXmark } from 'react-icons/fa6';
 
 interface SearchFilterProps {

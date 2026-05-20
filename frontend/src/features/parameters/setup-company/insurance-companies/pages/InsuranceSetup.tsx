@@ -1,7 +1,7 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
-import { TbPlus, TbX, TbShieldCheck } from 'react-icons/tb';
-import { FaShield } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
+import { useState, useMemo, useRef, useEffect } from "react";
+import { TbX, TbShieldCheck } from "react-icons/tb";
+import { FaShield } from "react-icons/fa6";
+import { Alert } from "../../../../../utils/sweetalert";
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
@@ -18,12 +18,30 @@ import ActionButtons from '../../../shared/components/ActionButtons';
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
+const defaultFormData: InsuranceCompanyFormData = {
+  insurverse_company_code: '',
+  insurverse_company_name: '',
+  insurverse_address_line1: '',
+  insurverse_address_line2: '',
+  insurverse_phone_number1: '',
+  insurverse_phone_number2: '',
+  insurverse_tax_id: '',
+  insurverse_organization_type: 'head-office',
+  insurverse_branch_no: '00000',
+  insurverse_commission_insurance_pct: 0,
+  insurverse_commission_compulsory_pct: 0,
+  insurverse_commission_insurance_sales_pct: 0,
+  insurverse_commission_compulsory_sales_pct: 0,
+  insurverse_remark: '',
+  insurverse_is_active: true,
+};
+
 const InsuranceSetup = () => {
   const [items, setItems] = useState<InsuranceCompany[]>(MOCK_INSURANCE_COMPANIES_DETAIL as any);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<InsuranceCompanyFormData>(INITIAL_INSURANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
@@ -35,14 +53,13 @@ const InsuranceSetup = () => {
         searchTerm,
         searchFields: ['companyCode', 'companyName'],
       }),
-    [items, searchTerm]
+    [items, searchTerm],
   );
 
   // Reset to page 1 when search term changes
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
-
 
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
@@ -110,9 +127,9 @@ const InsuranceSetup = () => {
       ),
     },
     {
-      header: 'จัดการ',
-      align: 'center',
-      width: '10%',
+      header: "จัดการ",
+      align: "center",
+      width: "10%",
       render: (item: InsuranceCompany) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
@@ -163,7 +180,7 @@ const InsuranceSetup = () => {
       is_active: item.is_active,
     });
     setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDelete = async (id: number) => {
@@ -174,7 +191,7 @@ const InsuranceSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(INITIAL_INSURANCE_COMPANY_FORM as any);
+    setFormData(defaultFormData);
     setEditingId(null);
     setShowForm(false);
   };
@@ -197,6 +214,9 @@ const InsuranceSetup = () => {
           placeholder="ค้นหารหัส, ชื่อบริษัท..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 
@@ -250,28 +270,28 @@ const InsuranceSetup = () => {
               onChange={(value) => setFormData({ ...formData, taxId: String(value) })}
             />
             <FormInput
-              label="องค์สินเชือพานก %"
+              label="คอมมิชชันประกันภัยสมัครใจ %"
               placeholder="5.0"
               type="number"
               value={formData.insuranceCommission}
               onChange={(value) => setFormData({ ...formData, insuranceCommission: Number(value) })}
             />
             <FormInput
-              label="พนกลักอบริษัท % (บังช้)"
+              label="คอมมิชชันประกันภัย พ.ร.บ. %"
               placeholder="3.0"
               type="number"
               value={formData.compulsoryInsuranceCommission}
               onChange={(value) => setFormData({ ...formData, compulsoryInsuranceCommission: Number(value) })}
             />
             <FormInput
-              label="พนกลักอบริษัท % (ขาย)"
+              label="คอมมิชชันทีมขายประกันสมัครใจ %"
               placeholder="2.0"
               type="number"
               value={formData.salesStaffCommission}
               onChange={(value) => setFormData({ ...formData, salesStaffCommission: Number(value) })}
             />
             <FormInput
-              label="พนกลักอบริษัท % (ขาย)"
+              label="คอมมิชชันทีมขาย พ.ร.บ. %"
               placeholder="1.5"
               type="number"
               value={formData.compulsoryInsuranceSalesStaffCommission}
@@ -298,7 +318,7 @@ const InsuranceSetup = () => {
               onClick={handleSubmit}
               className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
             >
-              {editingId ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล'}
+              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
             </button>
             <button
               onClick={resetForm}
@@ -312,12 +332,12 @@ const InsuranceSetup = () => {
       )}
 
       <DashboardMainTable
-        title="รายการบริษัทประกันภัย"
+        title="รายการ...บริษัทประกันภัย"
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaShield}
         columns={columns}
         data={paginatedItems}
-        loading={false}
+        loading={loading}
         headerActions={headerActions}
         pagination={{
           currentPage,

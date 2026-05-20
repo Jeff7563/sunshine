@@ -1,15 +1,5 @@
 import type { EmployeeFormData, EmployeeResult } from '../types';
-import { MOCK_STAFF } from '@/mocks/organization';
-
-const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
-
-const getHeaders = () => {
-  const token = localStorage.getItem('token');
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-};
+import { API_URL, getHeaders } from '@/regionAPI/og';
 
 export const employeeApi = {
   getAll: async (): Promise<EmployeeResult[]> => {
@@ -18,10 +8,10 @@ export const employeeApi = {
       if (!res.ok) throw new Error('Failed to fetch employees');
       const data = await res.json();
       const finalData = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : []);
-      return finalData.length > 0 ? finalData : (MOCK_STAFF as any);
+      return finalData.length > 0 ? finalData : (UI_STAFF as any);
     } catch (error) {
-      console.warn('Backend unavailable or invalid data, using MOCK_STAFF');
-      return MOCK_STAFF as any;
+      console.warn('Backend unavailable or invalid data, using UI_STAFF');
+      return UI_STAFF as any;
     }
   },
 
@@ -54,3 +44,5 @@ export const employeeApi = {
     return res.json();
   },
 };
+
+

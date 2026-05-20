@@ -6,14 +6,19 @@ import { useState } from 'react';
 import Swal from 'sweetalert2';
 import { ScrollToTop } from '@/components';
 
-// Import Mock Data & Components
-import { 
-    MOCK_PROMOTIONS, 
-    MOCK_SALE_RECORDS, 
-    MOCK_INQUIRY_PRODUCTS, 
-    INITIAL_PROMOTION_FORM,
-} from '@/mocks';
+// Import ui Data & Components
 import type { PromotionConfig } from './types';
+const INITIAL_PROMOTION_FORM = {
+    name: '',
+    startDate: '',
+    endDate: '',
+    discountType: 'percent',
+    discountValue: 0,
+    products: []
+};
+const PROMOTIONS_UI_ONLY: PromotionConfig[] = [];
+const SALE_RECORDS_UI_ONLY: any[] = [];
+const INQUIRY_PRODUCTS_UI_ONLY: any[] = [];
 import PromotionHistory from './components/PromotionHistory';
 import PromotionUsageHistory from './components/PromotionUsageHistory';
 import PromotionForm from './components/PromotionForm';
@@ -29,8 +34,8 @@ const SalesPromotionPage = () => {
     const [inquiryType, setInquiryType] = useState<'promotion' | 'product'>('promotion');
     
     // Data State
-    const [promotions, setPromotions] = useState<PromotionConfig[]>(MOCK_PROMOTIONS as any);
-    const [saleRecords] = useState(MOCK_SALE_RECORDS);
+    const [promotions, setPromotions] = useState<PromotionConfig[]>(PROMOTIONS_UI_ONLY);
+    const [saleRecords] = useState(SALE_RECORDS_UI_ONLY);
     const [selectedPromo, setSelectedPromo] = useState<PromotionConfig | null>(null);
     const [form, setForm] = useState(INITIAL_PROMOTION_FORM as any);
 
@@ -127,7 +132,7 @@ const SalesPromotionPage = () => {
                 inquirySearch={inquirySearch}
                 setInquirySearch={setInquirySearch}
                 promotions={promotions}
-                mockProducts={MOCK_INQUIRY_PRODUCTS}
+                uiProducts={INQUIRY_PRODUCTS_UI_ONLY}
                 getStatus={getStatus}
                 onSelectPromotion={(p) => {
                     setSelectedPromo(p);

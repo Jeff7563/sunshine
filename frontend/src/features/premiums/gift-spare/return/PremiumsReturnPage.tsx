@@ -1,4 +1,4 @@
-/**
+﻿/**
  * หน้า "บันทึกคืนสินค้า / เปลี่ยนสินค้า" (Premiums Return & Exchange Page)
  * ทำหน้าที่จัดการการรับคืนสินค้าพรีเมียมจากลูกค้า หรือการเปลี่ยนสินค้าในกรณีชำรุดหรือผิดพลาด
  */
@@ -16,13 +16,49 @@ import {
     StickyFormHeader
 } from '@/components';
 
-// Import Mock Data & Components
-import { 
-    MOCK_RETURN_RECORDS as MOCK_RECORDS, 
-    MOCK_WAREHOUSES,
-    MOCK_CUSTOMERS,
-    MOCK_INVOICES
-} from '@/mocks';
+const RETURN_RECORDS: ReturnRecord[] = [
+    {
+        id: 1,
+        docNo: 'RTN-26040001',
+        date: '2026-04-28',
+        time: '10:30',
+        itemCode: 'GIFT-001',
+        itemName: 'หมวกกันน็อกเต็มใบ Premium',
+        invoiceNo: 'INV-26040077',
+        returnQty: 1,
+        amount: 999,
+        status: 'สำเร็จ',
+        customerName: 'นางสาวดวงดาว ดาวค้างฟ้า'
+    },
+    {
+        id: 2,
+        docNo: 'RTN-26040002',
+        date: '2026-04-29',
+        time: '14:20',
+        itemCode: 'SPARE-021',
+        itemName: 'ถุงมือขี่รถกันลื่น',
+        invoiceNo: 'INV-26040079',
+        returnQty: 2,
+        amount: 780,
+        status: 'รอดำเนินการ',
+        customerName: 'นายสมชาย ใจดี'
+    }
+];
+
+const WAREHOUSES = [
+    { code: '01', name: 'สำนักงานใหญ่' },
+    { code: '02', name: 'คลังสาขาเหนือ' }
+];
+
+const CUSTOMERS = [
+    { code: '01ARS0010716', name: 'นางสาวดวงดาว ดาวค้างฟ้า', phone: '0812345678' },
+    { code: '01ARS0010717', name: 'นายสมชาย ใจดี', phone: '0899999999' }
+];
+
+const INVOICES = [
+    { invoiceNo: 'INV-26040077', date: '2026-04-28', total: 999 },
+    { invoiceNo: 'INV-26040079', date: '2026-04-29', total: 780 }
+];
 
 const INITIAL_FORM_STATE = {
     docNo: '',
@@ -66,7 +102,7 @@ const PremiumsReturnPage = () => {
     const [inquirySearchType, setInquirySearchType] = useState('docNo');
     
     // Data State
-    const [records] = useState<ReturnRecord[]>(MOCK_RECORDS);
+    const [records] = useState<ReturnRecord[]>(RETURN_RECORDS);
     const [form, setForm] = useState(INITIAL_FORM_STATE);
 
     // Lookup State
@@ -174,9 +210,9 @@ const PremiumsReturnPage = () => {
                             <ReturnForm 
                                 form={form} 
                                 setForm={setForm} 
-                                onLookupWarehouse={() => openLookup('warehouse', 'เลือกคลังสินค้า', MOCK_WAREHOUSES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อคลัง', key: 'name'}], (item) => { setForm({...form, warehouse: `${item.code} (${item.name})`}); setLookupConfig({...lookupConfig, show: false}); })}
-                                onLookupCustomer={() => openLookup('customer', 'เลือกลูกค้า', MOCK_CUSTOMERS, [{header: 'รหัสลูกค้า', key: 'code'}, {header: 'ชื่อลูกค้า', key: 'name'}, {header: 'เบอร์โทร', key: 'phone'}], (item) => { setForm({...form, customerName: item.name}); setLookupConfig({...lookupConfig, show: false}); })}
-                                onLookupInvoice={() => openLookup('invoice', 'เลือกใบกำกับ', MOCK_INVOICES, [{header: 'เลขที่ใบกำกับ', key: 'invoiceNo'}, {header: 'วันที่', key: 'date'}, {header: 'ยอดรวม', key: 'total'}], (item) => { setForm({...form, invoiceRef: item.invoiceNo}); setLookupConfig({...lookupConfig, show: false}); })}
+                                onLookupWarehouse={() => openLookup('warehouse', 'เลือกคลังสินค้า', WAREHOUSES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อคลัง', key: 'name'}], (item) => { setForm({...form, warehouse: `${item.code} (${item.name})`}); setLookupConfig({...lookupConfig, show: false}); })}
+                                onLookupCustomer={() => openLookup('customer', 'เลือกลูกค้า', CUSTOMERS, [{header: 'รหัสลูกค้า', key: 'code'}, {header: 'ชื่อลูกค้า', key: 'name'}, {header: 'เบอร์โทร', key: 'phone'}], (item) => { setForm({...form, customerName: item.name}); setLookupConfig({...lookupConfig, show: false}); })}
+                                onLookupInvoice={() => openLookup('invoice', 'เลือกใบกำกับ', INVOICES, [{header: 'เลขที่ใบกำกับ', key: 'invoiceNo'}, {header: 'วันที่', key: 'date'}, {header: 'ยอดรวม', key: 'total'}], (item) => { setForm({...form, invoiceRef: item.invoiceNo}); setLookupConfig({...lookupConfig, show: false}); })}
                             />
                         </div>
                         <div className="lg:col-span-4">

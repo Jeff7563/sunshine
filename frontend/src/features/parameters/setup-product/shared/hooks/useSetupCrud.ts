@@ -1,4 +1,4 @@
-﻿
+
 
 // Generic CRUD Hook สำหรับหน้า setup ทั้งหมดใน parameters โดยรวม logic ที่ซ้ำกันทุกหน้าไว้ในที่เดียว (ถ้ามีการเชื่อม API จริงๆ หน้านี้ก็ไม่จำเป็นต้องใช้)
 
@@ -10,7 +10,7 @@ import { usePagination } from '../../../../../shared';
 // ─── ประเภทข้อมูล ─────────────────────────────────────────────────────────────
 
 interface UseSetupCrudOptions<T extends object, F extends object> {
-  /** ข้อมูลเริ่มต้น (mock หรือข้อมูลจาก API) */
+  /** ข้อมูลเริ่มต้น (ui หรือข้อมูลจาก API) */
   initialData: T[];
   /** ค่าเริ่มต้นของฟอร์ม ใช้ตอนเพิ่มใหม่และหลัง reset */
   initialForm: F;

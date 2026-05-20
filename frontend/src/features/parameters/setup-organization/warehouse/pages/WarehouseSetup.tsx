@@ -1,19 +1,19 @@
-import { TbBuildingWarehouse } from 'react-icons/tb';
-import { FaWarehouse } from 'react-icons/fa6';
+import { TbBuildingWarehouse } from "react-icons/tb";
+import { FaWarehouse } from "react-icons/fa6";
 
-import FormInput from '../../../shared/components/FormInput';
-import FormSection from '../../../shared/components/FormSection';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import IsActive from '../../../shared/components/IsActive';
-import DashboardMainTable from '@/components/DashboardMainTable';
-import LookupInput from '@/components/LookupInput';
-import type { ColumnDefinition } from '@/components/DashboardMainTable';
+import FormInput from "../../../shared/components/FormInput";
+import FormSection from "../../../shared/components/FormSection";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import IsActive from "../../../shared/components/IsActive";
+import DashboardMainTable from "@/components/DashboardMainTable";
+import LookupInput from "@/components/LookupInput";
+import type { ColumnDefinition } from "@/components/DashboardMainTable";
 
-import { useSetupCrud } from '@/features/parameters/setup-product/shared/hooks/useSetupCrud';
-import SetupAddButton from '@/features/parameters/setup-product/shared/components/SetupAddButton';
-import SetupFormActions from '@/features/parameters/setup-product/shared/components/SetupFormActions';
-import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
+import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 import type { WarehouseItem, WarehouseFormData } from '../types';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
@@ -36,16 +36,16 @@ const WarehouseSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<WarehouseItem, WarehouseFormData>({
-    initialData: MOCK_WAREHOUSES as any,
+    initialData: UI_WAREHOUSES as any,
     initialForm: INITIAL_WAREHOUSE_FORM as any,
-    idField: 'id',
-    searchFields: ['warehouse_code', 'warehouse_name', 'branch_name'],
+    idField: "id",
+    searchFields: ["warehouse_code", "warehouse_name", "branch_name"],
     toFormData: (item: WarehouseItem) => ({
       branch_id: item.branch_id,
       warehouse_code: item.warehouse_code,
       warehouse_name: item.warehouse_name,
-      warehouse_type: item.warehouse_type || 'available_for_sale',
-      remarks: item.remarks ?? '',
+      warehouse_type: item.warehouse_type || "available_for_sale",
+      remarks: item.remarks ?? "",
       is_active: item.is_active ?? true,
     }),
     toItem: (form: WarehouseFormData, id: number) => ({
@@ -114,8 +114,8 @@ const WarehouseSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="จัดการคลังสินค้า"
-        subtitle="จัดการข้อมูลคลังสินค้าและจุดจัดเก็บรถในระบบ"
+        title="????????????????"
+        subtitle="???????????????????????????????????????????"
         icon={FaWarehouse}
       />
 
@@ -127,33 +127,37 @@ const WarehouseSetup = () => {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <LookupInput
-              label="สาขา"
-              placeholder="เลือกสาขา..."
+              label="????"
+              placeholder="?????????..."
               required
               value={String(formData.branch_id)}
               displayValue={getBranchDisplay(formData.branch_id)}
-              onSelect={(item: any) => updateField('branch_id', item.branch_id)}
+              onSelect={(item: any) => updateField("branch_id", item.branch_id)}
               onChange={() => {}}
-              lookupTitle="เลือกสาขา"
+              lookupTitle="?????????"
               lookupColumns={[
                 { key: 'branch_code', label: 'รหัสสาขา', width: '30%' },
                 { key: 'branch_name', label: 'ชื่อสาขา', width: '70%' }
               ]}
-              lookupData={MOCK_BRANCHES as any}
+              lookupData={UI_BRANCHES as any}
             />
             <FormInput
-              label="รหัสคลัง"
-              placeholder="เช่น W01"
+              label="????????"
+              placeholder="???? W01"
               required
               value={formData.warehouse_code}
-              onChange={(v: string | number | boolean) => updateField('warehouse_code', v as string)}
+              onChange={(v: string | number | boolean) =>
+                updateField("warehouse_code", v as string)
+              }
             />
             <FormInput
-              label="ชื่อคลังสินค้า"
-              placeholder="เช่น คลังหลักฝ่ายขาย"
+              label="??????????????"
+              placeholder="???? ???????????????"
               required
               value={formData.warehouse_name}
-              onChange={(v: string | number | boolean) => updateField('warehouse_name', v as string)}
+              onChange={(v: string | number | boolean) =>
+                updateField("warehouse_name", v as string)
+              }
             />
              <div className="flex flex-col gap-2">
               <label className="text-sm font-medium text-gray-700">ประเภทคลัง</label>
@@ -170,7 +174,7 @@ const WarehouseSetup = () => {
           <div className="mt-4">
             <IsActive
               value={!!formData.is_active}
-              onChange={(v: boolean) => updateField('is_active', v)}
+              onChange={(v: boolean) => updateField("is_active", v)}
             />
           </div>
           <SetupFormActions
@@ -182,8 +186,8 @@ const WarehouseSetup = () => {
       )}
 
       <DashboardMainTable<WarehouseItem>
-        title="รายการคลังสินค้า"
-        subtitle="คลังสินค้าทั้งหมดในระบบ"
+        title="????????????????"
+        subtitle="???????????????????????"
         icon={FaWarehouse}
         columns={columns}
         data={pagination.pagedItems}
@@ -193,9 +197,11 @@ const WarehouseSetup = () => {
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อคลัง, สาขา..."
+              placeholder="?????????, ????????, ????..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && (
+              <AddDataButton onClick={() => setShowForm(true)} />
+            )}
           </>
         }
         pagination={{

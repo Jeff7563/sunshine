@@ -1,6 +1,13 @@
 import React from 'react';
 import { TbSearch, TbX } from 'react-icons/tb';
-import { DepreciationProduct } from '../mockData';
+
+interface DepreciationProduct {
+    code: string;
+    name: string;
+    category: string;
+    stock: number;
+    unitPrice: number;
+}
 
 interface InquiryModalProps {
     isOpen: boolean;

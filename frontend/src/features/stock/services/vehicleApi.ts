@@ -1,9 +1,9 @@
-import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from './stockApiBase';
+import api, { USE_UI_DATA, uiDelay, type ApiResponse } from './stockApiBase';
 import type { MasterVehicle } from '../types';
-import { 
-  MOCK_VEHICLES as MASTER_VEHICLE_MOCK_DATA,
-  MOCK_SALES_BOOKINGS 
-} from '@/mocks';
+
+const MASTER_VEHICLE_UI_DATA: MasterVehicle[] = [];
+const UI_SALES_BOOKINGS: Array<{ status?: string; vehicle?: { chassis_no?: string } }> = [];
+const BOOKED_STOCK_STATUS: MasterVehicle['stock_status'] = 'จองแล้ว';
 
 /**
  * Mapping Layer
@@ -23,7 +23,7 @@ const mapFromBackend = (item: any): MasterVehicle => ({
   warehouse_name: item.warehouse_name || item.WarehouseName,
   stock_status: item.stock_status || item.StockStatus,
   condition: item.condition || item.Condition,
-  type_code: item.type_code || item.TypeCode, // 🏷️ Mapping แบบ (TH)
+  type_code: item.type_code || item.TypeCode, // ??? Mapping ??? (TH)
   receive_id: item.receive_id || item.ReceiveId,
   receive_date: item.receive_date || item.ReceiveDate,
   contract_no: item.contract_no,
@@ -35,28 +35,29 @@ const mapFromBackend = (item: any): MasterVehicle => ({
 
 export const vehicleApi = {
   /**
-   * ดึงข้อมูลรถทั้งหมด (Master Vehicle Inquiry)
-   * 🔗 พิเศษ: ซิงค์สถานะกับการจองในฝั่ง Sales (Mock Mode)
+   * ?????????????????? (Master Vehicle Inquiry)
+   * ?? ?????: ????????????????????????? Sales (ui Mode)
    */
   getAll: async (): Promise<MasterVehicle[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const stored = localStorage.getItem('sunshine_master_vehicles');
-      let vehicles: MasterVehicle[] = stored ? JSON.parse(stored) : [...MASTER_VEHICLE_MOCK_DATA];
+      let vehicles: MasterVehicle[] = stored ? JSON.parse(stored) : [...MASTER_VEHICLE_UI_DATA];
       
-      // 🔄 Sync Status with Sales Bookings
-      // ถ้าพบว่ารถคันไหนถูกจองในหน้า Sale ให้ตั้งสถานะเป็น 'จองแล้ว' อัตโนมัติ
+      // ?? Sync Status with Sales Bookings
+      // ???????????????????????????? Sale ???????????????? '???????' ?????????
       const bookedChassis = new Set(
-        MOCK_SALES_BOOKINGS
+        UI_SALES_BOOKINGS
           .filter(b => b.status === 'pending' && b.vehicle?.chassis_no)
-          .map(b => b.vehicle.chassis_no)
+          .map(b => b.vehicle?.chassis_no)
+          .filter((chassisNo): chassisNo is string => Boolean(chassisNo))
       );
 
       vehicles = vehicles.map(v => {
-        // 🔄 Sync Status with Sales Bookings
-        // ถ้าพบว่ารถคันไหนถูกจองในหน้า Sale ให้ตั้งสถานะเป็น 'จองแล้ว' อัตโนมัติ
-        if (bookedChassis.has(v.chassis_no) && (v.stock_status as string) !== 'ขายแล้ว') {
-          return { ...v, stock_status: 'จองแล้ว' };
+        // ?? Sync Status with Sales Bookings
+        // ???????????????????????????? Sale ???????????????? '???????' ?????????
+        if (bookedChassis.has(v.chassis_no) && v.stock_status !== BOOKED_STOCK_STATUS) {
+          return { ...v, stock_status: BOOKED_STOCK_STATUS };
         }
         return v;
       });
@@ -73,13 +74,13 @@ export const vehicleApi = {
   },
 
   /**
-   * อัปเดตข้อมูลรถ
+   * ??????????????
    */
   update: async (id: string, data: Partial<MasterVehicle>): Promise<MasterVehicle> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const stored = localStorage.getItem('sunshine_master_vehicles');
-      let vehicles = stored ? JSON.parse(stored) : [...MASTER_VEHICLE_MOCK_DATA];
+      let vehicles = stored ? JSON.parse(stored) : [...MASTER_VEHICLE_UI_DATA];
       
       const idx = vehicles.findIndex((v: any) => v.vehicle_id === id || v.chassis_no === data.chassis_no);
       let updatedVehicle;
@@ -103,19 +104,19 @@ export const vehicleApi = {
 
     const res = await api.put<ApiResponse<any>>(`/stock/vehicles/${id}`, data);
     const row = res.data?.data;
-    if (!row) throw new Error('ไม่สามารถอัปเดตข้อมูลรถได้');
+    if (!row) throw new Error('??????????????????????????');
     return mapFromBackend(row);
   },
 
   /**
-   * อัปเดตข้อมูลรถแบบกลุ่ม (Bulk Update)
-   * 🚩 รองรับ Excel Import และการซิงค์ข้อมูลจำนวนมาก
+   * ?????????????????????? (Bulk Update)
+   * ?? ?????? Excel Import ?????????????????????????
    */
   bulkUpdate: async (vehiclesData: (Partial<MasterVehicle> & { chassis_no: string })[]): Promise<MasterVehicle[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const stored = localStorage.getItem('sunshine_master_vehicles');
-      let vehicles = stored ? JSON.parse(stored) : [...MASTER_VEHICLE_MOCK_DATA];
+      let vehicles = stored ? JSON.parse(stored) : [...MASTER_VEHICLE_UI_DATA];
       
       const updatedList: MasterVehicle[] = [];
 
@@ -147,11 +148,11 @@ export const vehicleApi = {
   },
 
   /**
-   * ❌ ลบข้อมูลรถ
+   * ? ??????????
    */
   delete: async (chassisNo: string): Promise<void> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const stored = localStorage.getItem('sunshine_master_vehicles');
       if (stored) {
         let vehicles = JSON.parse(stored);

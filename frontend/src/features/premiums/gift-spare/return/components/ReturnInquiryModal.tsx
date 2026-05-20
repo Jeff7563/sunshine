@@ -1,6 +1,19 @@
 import React from 'react';
 import { TbArrowBackUp, TbX, TbSearch } from 'react-icons/tb';
-import { ReturnRecord } from '../mockData';
+
+interface ReturnRecord {
+    id: number;
+    docNo: string;
+    date: string;
+    time: string;
+    itemCode: string;
+    itemName: string;
+    invoiceNo: string;
+    returnQty: number;
+    amount: number;
+    status: string;
+    customerName?: string;
+}
 
 interface ReturnInquiryModalProps {
     isOpen: boolean;

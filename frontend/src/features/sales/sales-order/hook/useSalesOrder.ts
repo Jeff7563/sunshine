@@ -6,7 +6,7 @@ import type {
   SalesOrderSummary,
 } from '../types';
 
-// ─── Types ─────────────────────────────────────────────────────────────────────
+// --- Types ---------------------------------------------------------------------
 
 export type SalesOrderStatus = 'pending' | 'completed' | 'cancelled';
 
@@ -21,11 +21,17 @@ export type SalesOrderListItem = SalesOrderFormData & {
   updated_at?: string;
 };
 
-// ─── Constants ─────────────────────────────────────────────────────────────────
+// --- Constants -----------------------------------------------------------------
 
-import { MOCK_PREMIUM_PRODUCTS as ALL_GIFT_ITEMS } from '@/mocks';
+type GiftMasterItem = {
+  id: string;
+  nameTh: string;
+  group: number;
+};
 
-const MOCK_GIFTS: SalesOrderGiftItem[] = ALL_GIFT_ITEMS
+const ALL_GIFT_ITEMS: GiftMasterItem[] = [];
+
+const UI_GIFTS: SalesOrderGiftItem[] = ALL_GIFT_ITEMS
   .filter(item => item.group === 2)
   .map(item => ({
     id: Number(item.id.replace('GF-', '')),
@@ -35,7 +41,7 @@ const MOCK_GIFTS: SalesOrderGiftItem[] = ALL_GIFT_ITEMS
   }));
 
 const INITIAL_FORM: SalesOrderFormData = {
-  // ── เอกสาร ──
+  // -- ?????? --
   saleDocumentNo: '',
   contractDate: new Date().toISOString().split('T')[0] ?? '',
   salesDate: new Date().toISOString().split('T')[0] ?? '',
@@ -60,7 +66,7 @@ const INITIAL_FORM: SalesOrderFormData = {
   insuranceDocumentNo: '',
   insurancePolicyNo: '',
 
-  // ── สาขา / พนักงาน ──
+  // -- ???? / ??????? --
   branch_id: 0,
   salesPersonId: '',
   salesPersonName: '',
@@ -70,7 +76,7 @@ const INITIAL_FORM: SalesOrderFormData = {
   externalCommission: 0,
   commission: 0,
 
-  // ── ลูกค้า ──
+  // -- ?????? --
   customerId: '',
   customerCode: '',
   customerName: '',
@@ -79,14 +85,14 @@ const INITIAL_FORM: SalesOrderFormData = {
   firstName: '',
   lastName: '',
 
-  // ── สินค้า ──
+  // -- ?????? --
   productCode: '',
   productName: '',
   chassisNo: '',
   licensePlate: '',
   color: '',
 
-  // ── ราคา ──
+  // -- ???? --
   vehiclePrice: 0,
   discount: 0,
   cashDiscount: 0,
@@ -96,13 +102,13 @@ const INITIAL_FORM: SalesOrderFormData = {
   creditTerm: 0,
   dueDate: '',
 
-  // ── ประเภทการขาย ──
+  // -- ???????????? --
   saleType: 'cash',
   vatType: 'include',
   paymentMethod: '',
   printAddress: '1',
 
-  // ── ประกัน / พ.ร.บ ──
+  // -- ?????? / ?.?.? --
   hasInsurance: false,
   insurancePremium: 0,
   insuranceAmount: 0,
@@ -112,7 +118,7 @@ const INITIAL_FORM: SalesOrderFormData = {
   prorateAmount: 0,
   prorateCost: 0,
 
-  // ── กิจกรรม / เอกสาร ──
+  // -- ??????? / ?????? --
   salesActivity: '',
   referrer: '',
   referrerId: '',
@@ -123,16 +129,16 @@ const INITIAL_FORM: SalesOrderFormData = {
   remark: '',
   otherNotes: '',
 
-  // ── เอกสารรับ ──
+  // -- ????????? --
   idCardReceived: false,
   contractSigned: false,
 
-  // ── รายการ ──
+  // -- ?????? --
   accessories: [],
-  gifts: MOCK_GIFTS,
+  gifts: UI_GIFTS,
   paymentItems: [],
 
-  // ── อื่นๆ ──
+  // -- ????? --
   order_type: '',
   order_code: '',
   order_date: '',
@@ -146,7 +152,7 @@ const INITIAL_FORM: SalesOrderFormData = {
   grand_total: 0,
   salesperson_code: '',
 
-    // ── เพิ่มใหม่ ──
+    // -- ????????? --
   booking_code: '',
   booking_date: '',
 
@@ -154,7 +160,7 @@ const INITIAL_FORM: SalesOrderFormData = {
   
 };
 
-// ─── Helpers ───────────────────────────────────────────────────────────────────
+// --- Helpers -------------------------------------------------------------------
 
 const calcAccessoryTotal = (accessories: SalesAccessoryItem[]): number =>
   (accessories ?? []).reduce(
@@ -202,9 +208,9 @@ const makeEmptyPaymentItem = () => ({
   discount: 0,
 });
 
-// ══════════════════════════════════════════════════════════════════════════════
+// ------------------------------------------------------------------------------
 // HOOK
-// ══════════════════════════════════════════════════════════════════════════════
+// ------------------------------------------------------------------------------
 
 export const useSalesOrder = () => {
   const [formData, setFormData] = useState<SalesOrderFormData>({
@@ -214,7 +220,7 @@ export const useSalesOrder = () => {
 
   const [items, setItems] = useState<SalesOrderListItem[]>([]);
 
-  // ── Summary (derived) ────────────────────────────────────────────────────────
+  // -- Summary (derived) --------------------------------------------------------
 
   const summary = useMemo<SalesOrderSummary>(() => {
     const giftTotal = (formData.gifts ?? []).reduce(
@@ -234,7 +240,7 @@ export const useSalesOrder = () => {
     return { giftTotal, netVehiclePrice, insuranceTotal, totalDue, balance };
   }, [formData]);
 
-  // ── Form Field Setter ────────────────────────────────────────────────────────
+  // -- Form Field Setter --------------------------------------------------------
 
   const setField = <K extends keyof SalesOrderFormData>(
     key: K,
@@ -243,7 +249,7 @@ export const useSalesOrder = () => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
-  // ── Gift Items ───────────────────────────────────────────────────────────────
+  // -- Gift Items ---------------------------------------------------------------
 
   const addGiftItem = () => {
     setFormData((prev) => ({
@@ -266,7 +272,7 @@ export const useSalesOrder = () => {
     }));
   };
 
-  // ── Accessories ──────────────────────────────────────────────────────────────
+  // -- Accessories --------------------------------------------------------------
 
   const addAccessory = (item: Omit<SalesAccessoryItem, 'id'>) => {
     setFormData((prev) => ({
@@ -282,7 +288,7 @@ export const useSalesOrder = () => {
     }));
   };
 
-  // ── Payment Items ────────────────────────────────────────────────────────────
+  // -- Payment Items ------------------------------------------------------------
 
   const addPaymentItem = () => {
     setFormData((prev) => ({
@@ -307,7 +313,7 @@ export const useSalesOrder = () => {
     }));
   };
 
-  // ── Form Actions ─────────────────────────────────────────────────────────────
+  // -- Form Actions -------------------------------------------------------------
 
   const resetForm = () => {
     setFormData({ ...INITIAL_FORM, paymentItems: [makeEmptyPaymentItem()] });
@@ -315,7 +321,7 @@ export const useSalesOrder = () => {
 
   const submitOrder = (): SalesOrderFormData => ({ ...formData });
 
-  // ── List CRUD ────────────────────────────────────────────────────────────────
+  // -- List CRUD ----------------------------------------------------------------
 
   const addItem = (payload: SalesOrderFormData) => {
     setItems((prev) => [...prev, mapToListItem(payload, Date.now(), 'pending')]);
@@ -351,7 +357,7 @@ export const useSalesOrder = () => {
     );
   };
 
-  // ── Return ───────────────────────────────────────────────────────────────────
+  // -- Return -------------------------------------------------------------------
 
   return {
     // state

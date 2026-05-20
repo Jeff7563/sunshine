@@ -1,6 +1,5 @@
 import { FaCar, FaFileLines, FaDollarSign, FaFilter, FaWrench, FaClipboardList } from 'react-icons/fa6';
 import type { VehicleStockData } from '../types';
-import { mockRepairData } from '../mocks/repairHistory.mocks';
 
 interface ContentTabsProps {
     vehicleData: VehicleStockData;
@@ -62,7 +61,7 @@ const DocRow = ({ label, value }: DocRowProps) => (
 );
 
 const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps) => {
-    const activeRepairs = mockRepairData.filter(r => r.status !== CANCELLED_STATUS);
+    const activeRepairs = uiRepairData.filter(r => r.status !== CANCELLED_STATUS);
     const totalCost = activeRepairs.reduce((acc, curr) => acc + curr.cost, 0);
     const totalTax = activeRepairs.reduce((acc, curr) => acc + curr.tax, 0);
     const totalAmount = activeRepairs.reduce((acc, curr) => acc + curr.total, 0);
@@ -121,7 +120,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200">
-                                    {mockRepairData.map((row, idx) => (
+                                    {uiRepairData.map((row, idx) => (
                                         <tr
                                             key={idx}
                                             className={`hover:bg-orange-50/50 transition-colors ${row.status === 'ยกเลิก' ? 'bg-red-50/30' : ''}`}

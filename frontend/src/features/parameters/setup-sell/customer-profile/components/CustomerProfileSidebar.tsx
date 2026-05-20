@@ -1,4 +1,4 @@
-import { TbCamera, TbPhotoPlus } from 'react-icons/tb';
+import { TbCamera, TbPhotoPlus } from "react-icons/tb";
 import SectionHeader from './SectionHeader';
 import type { CustomerAddress, CustomerAddressOrderItem, CustomerAddressOrderKey } from '../types';
 

@@ -4,14 +4,14 @@ import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { StatusItem, StatusFormData } from '../types';
-import { MOCK_STATUSES, INITIAL_STATUS_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import FormSection from '../../../shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
+import { MOCK_STATUSES, INITIAL_STATUS_FORM } from '@/mocks/parameters';
 
 const StatusSetup = () => {
   const {
@@ -38,8 +38,8 @@ const StatusSetup = () => {
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.status_name || !form.warehouse_id ? 'กรุณากรอกชื่อสถานะ และ Warehouse ID' : null),
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสถานะนี้?',
+    validate: (form) => (!form.status_name || !form.warehouse_id ? 'กรุณากรอกชื่อสถานะและ Warehouse ID' : null),
+    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสถานะสินค้านี้?',
     entityLabel: 'สถานะสินค้า',
   });
 
@@ -79,10 +79,10 @@ const StatusSetup = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="สถานะสินค้า" subtitle="จัดการข้อมูลสถานะสินค้าที่ใช้ในระบบ" icon={FaFlag} />
+      <SetupPageHeader title="สถานะสินค้า" subtitle="จัดการข้อมูลสถานะสินค้าทั้งหมด" icon={FaFlag} />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
+        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขสถานะสินค้า' : 'เพิ่มสถานะสินค้าใหม่'}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
               label="ชื่อสถานะ" placeholder="เช่น พร้อมจำหน่าย" required
@@ -103,8 +103,8 @@ const StatusSetup = () => {
       )}
 
       <DashboardMainTable<StatusItem>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="สถานะสินค้า"
+        title="รายการสถานะสินค้า"
+        subtitle="สถานะสินค้าทั้งหมด"
         icon={FaFlag}
         columns={columns}
         data={pagination.pagedItems}
@@ -112,7 +112,7 @@ const StatusSetup = () => {
         headerActions={
           <>
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา status_id, ชื่อสถานะ, warehouse_id..." />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{
